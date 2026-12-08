@@ -1,0 +1,6979 @@
+{
+  "total_unique_reviews": 590,
+  "total_repos": 6,
+  "total_slices": 13,
+  "completed_report_files": 593,
+  "report_stats_by_seat": {
+    "carbon": {
+      "count": 197,
+      "total_mb": 3.86,
+      "median_words": 2242,
+      "mean_words": 2197
+    },
+    "opus": {
+      "count": 198,
+      "total_mb": 4.94,
+      "median_words": 3304,
+      "mean_words": 3460
+    },
+    "neon": {
+      "count": 198,
+      "total_mb": 3.75,
+      "median_words": 2085,
+      "mean_words": 2216
+    }
+  },
+  "by_model_all": {
+    "gemini-4-neon": {
+      "n": 200,
+      "mean_score": 8.27,
+      "median_score": 8.0,
+      "pass10_count": 31,
+      "pass10_rate": 0.155,
+      "critical": 31,
+      "major": 208,
+      "minor": 356,
+      "improvement": 38,
+      "mean_defects_per_review": 2.975
+    },
+    "gemini-4-carbon": {
+      "n": 196,
+      "mean_score": 8.25,
+      "median_score": 8.0,
+      "pass10_count": 27,
+      "pass10_rate": 0.1378,
+      "critical": 10,
+      "major": 218,
+      "minor": 302,
+      "improvement": 41,
+      "mean_defects_per_review": 2.704
+    },
+    "claude-opus-5-5": {
+      "n": 194,
+      "mean_score": 8.237,
+      "median_score": 9.0,
+      "pass10_count": 2,
+      "pass10_rate": 0.0103,
+      "critical": 13,
+      "major": 76,
+      "minor": 377,
+      "improvement": 209,
+      "mean_defects_per_review": 2.402
+    }
+  },
+  "triplets_all": {
+    "n_triplets": 193,
+    "unanimous_10": 1,
+    "unanimous_exact_score": 30,
+    "mean_score_spread": 1.295,
+    "median_score_spread": 1.0,
+    "max_score_spread": 6.0,
+    "single_seat_false_pass_10": {
+      "gemini-4-carbon": 26,
+      "gemini-4-neon": 30,
+      "claude-opus-5-5": 1
+    },
+    "single_seat_false_pass_with_other_crit_or_maj": {
+      "gemini-4-carbon": 6,
+      "gemini-4-neon": 8,
+      "claude-opus-5-5": 1
+    },
+    "sole_blocker_when_other_two_10": {
+      "claude-opus-5-5": 15
+    },
+    "sole_crit_or_maj_catcher": {
+      "gemini-4-neon": 9,
+      "claude-opus-5-5": 6,
+      "gemini-4-carbon": 35
+    },
+    "pairwise_mae": {
+      "gemini-4-neon__vs__gemini-4-carbon": 0.756,
+      "gemini-4-neon__vs__claude-opus-5-5": 0.886,
+      "gemini-4-carbon__vs__claude-opus-5-5": 0.948
+    },
+    "pairwise_pass10_agreement_rate": {
+      "gemini-4-neon__vs__gemini-4-carbon": 0.8653,
+      "gemini-4-neon__vs__claude-opus-5-5": 0.8394,
+      "gemini-4-carbon__vs__claude-opus-5-5": 0.8601
+    }
+  },
+  "triplets_strictly_blind": {
+    "n_triplets": 176,
+    "unanimous_10": 0,
+    "unanimous_exact_score": 28,
+    "mean_score_spread": 1.312,
+    "median_score_spread": 1.0,
+    "max_score_spread": 6.0,
+    "single_seat_false_pass_10": {
+      "gemini-4-carbon": 21,
+      "gemini-4-neon": 23,
+      "claude-opus-5-5": 1
+    },
+    "single_seat_false_pass_with_other_crit_or_maj": {
+      "gemini-4-carbon": 6,
+      "gemini-4-neon": 8,
+      "claude-opus-5-5": 1
+    },
+    "sole_blocker_when_other_two_10": {
+      "claude-opus-5-5": 10
+    },
+    "sole_crit_or_maj_catcher": {
+      "gemini-4-neon": 8,
+      "claude-opus-5-5": 6,
+      "gemini-4-carbon": 35
+    },
+    "pairwise_mae": {
+      "gemini-4-neon__vs__gemini-4-carbon": 0.761,
+      "gemini-4-neon__vs__claude-opus-5-5": 0.898,
+      "gemini-4-carbon__vs__claude-opus-5-5": 0.966
+    },
+    "pairwise_pass10_agreement_rate": {
+      "gemini-4-neon__vs__gemini-4-carbon": 0.8636,
+      "gemini-4-neon__vs__claude-opus-5-5": 0.8636,
+      "gemini-4-carbon__vs__claude-opus-5-5": 0.875
+    }
+  },
+  "theme_by_model": {
+    "gemini-4-neon": {
+      "CAD/Mechanics/Geometry": 46,
+      "Control/Firmware/RL-Safety": 78,
+      "Docs/BOM/Build-Guide": 60,
+      "Validation/Parsing/Numerics": 46,
+      "Other": 17,
+      "Memory/Crash/Concurrency": 30,
+      "Test/Mutation-Adequacy": 53
+    },
+    "gemini-4-carbon": {
+      "CAD/Mechanics/Geometry": 49,
+      "Control/Firmware/RL-Safety": 94,
+      "Docs/BOM/Build-Guide": 71,
+      "Test/Mutation-Adequacy": 57,
+      "Other": 15,
+      "Memory/Crash/Concurrency": 18,
+      "Validation/Parsing/Numerics": 45
+    },
+    "claude-opus-5-5": {
+      "CAD/Mechanics/Geometry": 43,
+      "Docs/BOM/Build-Guide": 74,
+      "Test/Mutation-Adequacy": 122,
+      "Control/Firmware/RL-Safety": 84,
+      "Memory/Crash/Concurrency": 24,
+      "Other": 8,
+      "Validation/Parsing/Numerics": 30
+    }
+  },
+  "slice_trajectories": {
+    "dog1/cad-docs": {
+      "2": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 1,
+          "sha": "64779d0",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "64779d0",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 0,
+          "imp": 0,
+          "sha": "64779d0",
+          "blind": false
+        }
+      },
+      "3": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 4,
+          "imp": 2,
+          "sha": "94e1f3d",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 3,
+          "imp": 0,
+          "sha": "94e1f3d",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 4,
+          "min": 2,
+          "imp": 0,
+          "sha": "94e1f3d",
+          "blind": true
+        }
+      },
+      "4": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 2,
+          "sha": "5b3ed6c",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "5b3ed6c",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 3,
+          "min": 2,
+          "imp": 0,
+          "sha": "5b3ed6c",
+          "blind": true
+        }
+      },
+      "5": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 3,
+          "imp": 2,
+          "sha": "e8e2d66",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 1,
+          "imp": 0,
+          "sha": "e8e2d66",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 2,
+          "imp": 0,
+          "sha": "e8e2d66",
+          "blind": true
+        }
+      },
+      "6": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "ad9fd93",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "ad9fd93",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 4,
+          "min": 1,
+          "imp": 0,
+          "sha": "ad9fd93",
+          "blind": true
+        }
+      },
+      "7": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 2,
+          "sha": "f37b47d",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "f37b47d",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "f37b47d",
+          "blind": true
+        }
+      },
+      "8": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 1,
+          "sha": "c0c8ca6",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "c0c8ca6",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "c0c8ca6",
+          "blind": true
+        }
+      },
+      "9": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 3,
+          "sha": "2857db4",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "2857db4",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 0,
+          "sha": "2857db4",
+          "blind": true
+        }
+      }
+    },
+    "dog1/firmware-pi-sim-app": {
+      "1": {
+        "gemini-4-neon": {
+          "score": 5.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 2,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "f96de7e",
+          "blind": false
+        }
+      },
+      "2": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "22812dd",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "22812dd",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "22812dd",
+          "blind": false
+        }
+      },
+      "3": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "9798098",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "9798098",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "9798098",
+          "blind": false
+        }
+      },
+      "4": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 6,
+          "imp": 2,
+          "sha": "1c56657",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "1c56657",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "1c56657",
+          "blind": false
+        }
+      },
+      "5": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "31792d0",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 3,
+          "imp": 0,
+          "sha": "31792d0",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "31792d0",
+          "blind": true
+        }
+      },
+      "6": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "9cf8c3b",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "9cf8c3b",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "9cf8c3b",
+          "blind": true
+        }
+      },
+      "7": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "0c5c034",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "0c5c034",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "0c5c034",
+          "blind": true
+        }
+      },
+      "8": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "e47a2ae",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "e47a2ae",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "e47a2ae",
+          "blind": true
+        }
+      },
+      "9": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "8c6036a",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "8c6036a",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "8c6036a",
+          "blind": true
+        }
+      },
+      "10": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "dc10a6b",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "dc10a6b",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 0,
+          "imp": 0,
+          "sha": "dc10a6b",
+          "blind": true
+        }
+      },
+      "11": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "0854ac9",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "0854ac9",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "0854ac9",
+          "blind": true
+        }
+      },
+      "12": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "8ca998f",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "8ca998f",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "8ca998f",
+          "blind": true
+        }
+      },
+      "13": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "90bd87b",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "90bd87b",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "90bd87b",
+          "blind": true
+        }
+      },
+      "14": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "c1c3395",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "c1c3395",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "c1c3395",
+          "blind": true
+        }
+      },
+      "15": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 7,
+          "imp": 3,
+          "sha": "497acf1",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "497acf1",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "497acf1",
+          "blind": true
+        }
+      },
+      "16": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "38cf9aa",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 1,
+          "min": 4,
+          "imp": 0,
+          "sha": "38cf9aa",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 4,
+          "imp": 1,
+          "sha": "38cf9aa",
+          "blind": true
+        }
+      },
+      "17": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 2,
+          "sha": "291fe74",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "291fe74",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 0,
+          "imp": 0,
+          "sha": "291fe74",
+          "blind": true
+        }
+      },
+      "18": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "66486e2",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 0,
+          "imp": 0,
+          "sha": "66486e2",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 0,
+          "imp": 0,
+          "sha": "66486e2",
+          "blind": true
+        }
+      },
+      "19": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "611f3a5",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "611f3a5",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "611f3a5",
+          "blind": true
+        }
+      },
+      "20": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 1,
+          "sha": "dffa777",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "dffa777",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "dffa777",
+          "blind": true
+        }
+      },
+      "21": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 1,
+          "sha": "382ab28",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "382ab28",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "382ab28",
+          "blind": true
+        }
+      },
+      "22": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "623d16c",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "623d16c",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "623d16c",
+          "blind": true
+        }
+      },
+      "23": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 0,
+          "imp": 0,
+          "sha": "7f8e653",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "7f8e653",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "7f8e653",
+          "blind": true
+        }
+      },
+      "24": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "640c462",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "640c462",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 2,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "640c462",
+          "blind": true
+        }
+      },
+      "25": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "8dea84d",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "8dea84d",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "8dea84d",
+          "blind": true
+        }
+      },
+      "26": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 0,
+          "imp": 0,
+          "sha": "4c4b513",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "4c4b513",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "4c4b513",
+          "blind": true
+        }
+      },
+      "27": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 0,
+          "imp": 1,
+          "sha": "fd7d0fc",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 3,
+          "min": 1,
+          "imp": 0,
+          "sha": "fd7d0fc",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 1,
+          "imp": 0,
+          "sha": "fd7d0fc",
+          "blind": true
+        }
+      },
+      "28": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 2,
+          "sha": "efdc975",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "efdc975",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "efdc975",
+          "blind": true
+        }
+      },
+      "29": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 1,
+          "sha": "7e9dfa2",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "7e9dfa2",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 1,
+          "imp": 0,
+          "sha": "7e9dfa2",
+          "blind": true
+        }
+      },
+      "30": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "b8a3b16",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 0,
+          "imp": 0,
+          "sha": "b8a3b16",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "b8a3b16",
+          "blind": true
+        }
+      },
+      "31": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "3471847",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 0,
+          "imp": 0,
+          "sha": "3471847",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "3471847",
+          "blind": true
+        }
+      }
+    },
+    "glove1/cad-docs": {
+      "1": {
+        "gemini-4-neon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 2,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "748056e",
+          "blind": false
+        }
+      },
+      "2": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 1,
+          "sha": "adea6d8",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "adea6d8",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "adea6d8",
+          "blind": false
+        }
+      },
+      "3": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "5e96a71",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 2,
+          "imp": 0,
+          "sha": "5e96a71",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 3,
+          "imp": 0,
+          "sha": "5e96a71",
+          "blind": true
+        }
+      },
+      "4": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 5,
+          "imp": 0,
+          "sha": "e7bdd25",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "e7bdd25",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 1,
+          "min": 2,
+          "imp": 1,
+          "sha": "e7bdd25",
+          "blind": true
+        }
+      },
+      "5": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "407f981",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "407f981",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 2,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "407f981",
+          "blind": true
+        }
+      },
+      "6": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 2,
+          "sha": "71a3976",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "71a3976",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 2,
+          "min": 2,
+          "imp": 1,
+          "sha": "71a3976",
+          "blind": true
+        }
+      },
+      "7": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "a8170ef",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "a8170ef",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 3,
+          "min": 1,
+          "imp": 0,
+          "sha": "a8170ef",
+          "blind": true
+        }
+      },
+      "8": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 4,
+          "imp": 1,
+          "sha": "16584f9",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "16584f9",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 1,
+          "sha": "16584f9",
+          "blind": true
+        }
+      },
+      "9": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "3079421",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "3079421",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "3079421",
+          "blind": true
+        }
+      },
+      "10": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "f1538f1",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "f1538f1",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "f1538f1",
+          "blind": true
+        }
+      },
+      "11": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 2,
+          "sha": "3239eae",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "3239eae",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "3239eae",
+          "blind": true
+        }
+      }
+    },
+    "glove1/firmware-app": {
+      "1": {
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "dc445a6",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 4,
+          "imp": 0,
+          "sha": "dc445a6",
+          "blind": false
+        }
+      },
+      "2": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 2,
+          "sha": "a0742df",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "a0742df",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "a0742df",
+          "blind": false
+        }
+      },
+      "3": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "ca26e03",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "ca26e03",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "ca26e03",
+          "blind": false
+        }
+      },
+      "4": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "2f6a880",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "2f6a880",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "2f6a880",
+          "blind": false
+        }
+      },
+      "5": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 1,
+          "sha": "29aa7d5",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "29aa7d5",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "29aa7d5",
+          "blind": true
+        }
+      },
+      "6": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "af90594",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "af90594",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 0,
+          "imp": 0,
+          "sha": "af90594",
+          "blind": true
+        }
+      },
+      "7": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 2,
+          "sha": "7fa3565",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "7fa3565",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "7fa3565",
+          "blind": true
+        }
+      },
+      "8": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "d972736",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 1,
+          "sha": "d972736",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "d972736",
+          "blind": true
+        }
+      },
+      "9": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "4091e8a",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "4091e8a",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "4091e8a",
+          "blind": true
+        }
+      },
+      "10": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "406b1ac",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "406b1ac",
+          "blind": true
+        }
+      },
+      "11": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "328d041",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "328d041",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "328d041",
+          "blind": true
+        }
+      },
+      "12": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "0e87409",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "0e87409",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "0e87409",
+          "blind": true
+        }
+      },
+      "13": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "a124014",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "a124014",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "a124014",
+          "blind": true
+        }
+      },
+      "14": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 2,
+          "sha": "43b68a5",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 2,
+          "sha": "43b68a5",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "43b68a5",
+          "blind": true
+        }
+      },
+      "15": {
+        "claude-opus-5-5": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "d900145",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 0,
+          "sha": "d900145",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 0,
+          "sha": "d900145",
+          "blind": true
+        }
+      },
+      "16": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 1,
+          "sha": "1528b09",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 3,
+          "imp": 0,
+          "sha": "1528b09",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 1,
+          "sha": "1528b09",
+          "blind": true
+        }
+      },
+      "17": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "71574bd",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 0,
+          "sha": "71574bd",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "71574bd",
+          "blind": true
+        }
+      },
+      "18": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "172a21a",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "172a21a",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "172a21a",
+          "blind": true
+        }
+      },
+      "19": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "ddc780d",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 4,
+          "imp": 0,
+          "sha": "ddc780d",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "ddc780d",
+          "blind": true
+        }
+      },
+      "20": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "3af589a",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "3af589a",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "3af589a",
+          "blind": true
+        }
+      },
+      "21": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "3207464",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "3207464",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "3207464",
+          "blind": true
+        }
+      },
+      "22": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "881a4c4",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "881a4c4",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "881a4c4",
+          "blind": true
+        }
+      },
+      "23": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "d15eb4e",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "d15eb4e",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "d15eb4e",
+          "blind": true
+        }
+      },
+      "24": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "d0af618",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 1,
+          "sha": "d0af618",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "d0af618",
+          "blind": true
+        }
+      },
+      "25": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "adfd01e",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 1,
+          "imp": 0,
+          "sha": "adfd01e",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 1,
+          "sha": "adfd01e",
+          "blind": true
+        }
+      },
+      "26": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "f40ab63",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "f40ab63",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 4,
+          "imp": 1,
+          "sha": "f40ab63",
+          "blind": true
+        }
+      },
+      "27": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 2,
+          "sha": "4ba73a4",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 0,
+          "sha": "4ba73a4",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "4ba73a4",
+          "blind": true
+        }
+      },
+      "28": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 1,
+          "sha": "2666c93",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "2666c93",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "2666c93",
+          "blind": true
+        }
+      },
+      "29": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "4d42d6f",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "4d42d6f",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "4d42d6f",
+          "blind": true
+        }
+      },
+      "30": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 1,
+          "sha": "8bdb60a",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "8bdb60a",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "8bdb60a",
+          "blind": true
+        }
+      },
+      "31": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "56488ba",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "56488ba",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "56488ba",
+          "blind": true
+        }
+      },
+      "32": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "5f38a93",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 2,
+          "sha": "5f38a93",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "5f38a93",
+          "blind": true
+        }
+      }
+    },
+    "hand1/cad-guide": {
+      "1": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "c727cdc",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 1,
+          "sha": "c727cdc",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 6,
+          "imp": 0,
+          "sha": "c727cdc",
+          "blind": false
+        }
+      },
+      "2": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 2,
+          "sha": "278b11b",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 2,
+          "min": 1,
+          "imp": 1,
+          "sha": "278b11b",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 5.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 3,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "278b11b",
+          "blind": true
+        }
+      },
+      "3": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 2,
+          "sha": "16c73ef",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "16c73ef",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "16c73ef",
+          "blind": true
+        }
+      },
+      "4": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 3,
+          "sha": "53fc934",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 0,
+          "imp": 0,
+          "sha": "53fc934",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 2,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "53fc934",
+          "blind": true
+        }
+      },
+      "5": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 2,
+          "sha": "d8aaef2",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 0,
+          "imp": 0,
+          "sha": "d8aaef2",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 1,
+          "min": 2,
+          "imp": 1,
+          "sha": "d8aaef2",
+          "blind": true
+        }
+      },
+      "6": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 0,
+          "imp": 1,
+          "sha": "1538a3c",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "1538a3c",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "1538a3c",
+          "blind": true
+        }
+      },
+      "7": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 1,
+          "sha": "f19ec95",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "f19ec95",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 4,
+          "min": 0,
+          "imp": 0,
+          "sha": "f19ec95",
+          "blind": true
+        }
+      },
+      "8": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 2,
+          "sha": "9f90ade",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "9f90ade",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "9f90ade",
+          "blind": true
+        }
+      },
+      "9": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "7961f7f",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "7961f7f",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "7961f7f",
+          "blind": true
+        }
+      },
+      "10": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "56286a5",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "56286a5",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "56286a5",
+          "blind": true
+        }
+      },
+      "11": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "723f76f",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "723f76f",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "723f76f",
+          "blind": true
+        }
+      },
+      "12": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 4,
+          "imp": 0,
+          "sha": "412772e",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "412772e",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 3,
+          "imp": 0,
+          "sha": "412772e",
+          "blind": true
+        }
+      },
+      "13": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 1,
+          "sha": "f5c417b",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "f5c417b",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "f5c417b",
+          "blind": true
+        }
+      }
+    },
+    "hand1/firmware-app": {
+      "1": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "7b25e3b",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 1,
+          "sha": "7b25e3b",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 4,
+          "min": 2,
+          "imp": 0,
+          "sha": "7b25e3b",
+          "blind": false
+        }
+      },
+      "2": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 3,
+          "sha": "b6f982c",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "b6f982c",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "b6f982c",
+          "blind": false
+        }
+      },
+      "3": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 2,
+          "sha": "049ddfa",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "049ddfa",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "049ddfa",
+          "blind": false
+        }
+      },
+      "4": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 3,
+          "sha": "d8086dd",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 0,
+          "sha": "d8086dd",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "d8086dd",
+          "blind": true
+        }
+      },
+      "5": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "cc3d635",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "cc3d635",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "cc3d635",
+          "blind": true
+        }
+      },
+      "6": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "37fa894",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "37fa894",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "37fa894",
+          "blind": true
+        }
+      },
+      "7": {
+        "claude-opus-5-5": {
+          "score": 3.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "90a9c8c",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 1,
+          "imp": 0,
+          "sha": "90a9c8c",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "90a9c8c",
+          "blind": true
+        }
+      },
+      "8": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "ca146ad",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "ca146ad",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "ca146ad",
+          "blind": true
+        }
+      },
+      "9": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 2,
+          "sha": "4252583",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "4252583",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "4252583",
+          "blind": true
+        }
+      },
+      "10": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 2,
+          "sha": "41767dc",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "41767dc",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "41767dc",
+          "blind": true
+        }
+      },
+      "11": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 2,
+          "sha": "fafd96a",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "fafd96a",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "fafd96a",
+          "blind": true
+        }
+      },
+      "12": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "f4a21b8",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "f4a21b8",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "f4a21b8",
+          "blind": true
+        }
+      },
+      "13": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 3,
+          "sha": "8538cc4",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 2,
+          "sha": "8538cc4",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "8538cc4",
+          "blind": true
+        }
+      },
+      "14": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "fcef5ff",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 2,
+          "sha": "fcef5ff",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "fcef5ff",
+          "blind": true
+        }
+      },
+      "15": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "c26ec10",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 4,
+          "imp": 0,
+          "sha": "c26ec10",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "c26ec10",
+          "blind": true
+        }
+      },
+      "16": {
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 4,
+          "imp": 0,
+          "sha": "440b6c2",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "440b6c2",
+          "blind": true
+        }
+      },
+      "17": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "09d3e7f",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 2,
+          "sha": "09d3e7f",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "09d3e7f",
+          "blind": true
+        }
+      },
+      "18": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "af1cf15",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 1,
+          "sha": "af1cf15",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 4,
+          "imp": 1,
+          "sha": "af1cf15",
+          "blind": true
+        }
+      },
+      "19": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "4177f6b",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "4177f6b",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 1,
+          "sha": "4177f6b",
+          "blind": true
+        }
+      },
+      "20": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 2,
+          "sha": "067574b",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "067574b",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "067574b",
+          "blind": true
+        }
+      },
+      "21": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "1d8c3f6",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "1d8c3f6",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "1d8c3f6",
+          "blind": true
+        }
+      },
+      "22": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "9d5c557",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "9d5c557",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "9d5c557",
+          "blind": true
+        }
+      },
+      "23": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "d2ed50d",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "d2ed50d",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 1,
+          "sha": "d2ed50d",
+          "blind": true
+        }
+      },
+      "24": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "5d9e83b",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "5d9e83b",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "5d9e83b",
+          "blind": true
+        }
+      },
+      "25": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "164408d",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "164408d",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "164408d",
+          "blind": true
+        }
+      },
+      "26": {
+        "claude-opus-5-5": {
+          "score": 3.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "0898ff5",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "0898ff5",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "0898ff5",
+          "blind": true
+        }
+      },
+      "27": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "5a4f290",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "5a4f290",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "5a4f290",
+          "blind": true
+        }
+      },
+      "28": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "b30d88a",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "b30d88a",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "b30d88a",
+          "blind": true
+        }
+      },
+      "29": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "2fa62c7",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 0,
+          "imp": 0,
+          "sha": "2fa62c7",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 1,
+          "imp": 0,
+          "sha": "2fa62c7",
+          "blind": true
+        }
+      },
+      "30": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 1,
+          "sha": "f6936a3",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "f6936a3",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "f6936a3",
+          "blind": true
+        }
+      },
+      "31": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 0,
+          "imp": 0,
+          "sha": "dc9dab3",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "dc9dab3",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "dc9dab3",
+          "blind": true
+        }
+      }
+    },
+    "robotics-builds/full": {
+      "3": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 10,
+          "imp": 3,
+          "sha": "95bed88",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 5,
+          "min": 4,
+          "imp": 1,
+          "sha": "95bed88",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 4,
+          "min": 7,
+          "imp": 1,
+          "sha": "95bed88",
+          "blind": true
+        }
+      },
+      "4": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 6,
+          "imp": 3,
+          "sha": "b711f89",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 4,
+          "imp": 0,
+          "sha": "b711f89",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 5,
+          "imp": 1,
+          "sha": "b711f89",
+          "blind": true
+        }
+      },
+      "5": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 5,
+          "imp": 0,
+          "sha": "26e1045",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 4,
+          "imp": 0,
+          "sha": "26e1045",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 4,
+          "imp": 1,
+          "sha": "26e1045",
+          "blind": true
+        }
+      },
+      "6": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 4,
+          "imp": 4,
+          "sha": "e5fe95f",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "e5fe95f",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 4,
+          "imp": 0,
+          "sha": "e5fe95f",
+          "blind": true
+        }
+      },
+      "7": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 1,
+          "sha": "3406034",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "3406034",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 4,
+          "imp": 0,
+          "sha": "3406034",
+          "blind": true
+        }
+      },
+      "8": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "69031b1",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 4,
+          "min": 2,
+          "imp": 1,
+          "sha": "69031b1",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 3,
+          "imp": 0,
+          "sha": "69031b1",
+          "blind": true
+        }
+      },
+      "9": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "41026ea",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 4,
+          "imp": 0,
+          "sha": "41026ea",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 4,
+          "imp": 0,
+          "sha": "41026ea",
+          "blind": true
+        }
+      },
+      "10": {
+        "claude-opus-5-5": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 2,
+          "min": 2,
+          "imp": 1,
+          "sha": "3008cc4",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 4,
+          "min": 2,
+          "imp": 0,
+          "sha": "3008cc4",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 5,
+          "imp": 0,
+          "sha": "3008cc4",
+          "blind": true
+        }
+      },
+      "11": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 9,
+          "imp": 5,
+          "sha": "569a0af",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 3,
+          "imp": 1,
+          "sha": "569a0af",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 5,
+          "min": 3,
+          "imp": 0,
+          "sha": "569a0af",
+          "blind": true
+        }
+      }
+    },
+    "site/site-full": {
+      "1": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 3,
+          "sha": "c1ad63d",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 0,
+          "sha": "c1ad63d",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 4,
+          "imp": 2,
+          "sha": "c1ad63d",
+          "blind": false
+        }
+      },
+      "2": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 2,
+          "sha": "d8993cd",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "d8993cd",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "d8993cd",
+          "blind": false
+        }
+      },
+      "3": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 1,
+          "sha": "2169275",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 3,
+          "imp": 0,
+          "sha": "2169275",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 1,
+          "sha": "2169275",
+          "blind": true
+        }
+      }
+    },
+    "tk1/cad-spec": {
+      "1": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 3,
+          "sha": "39764f2",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "39764f2",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 4,
+          "min": 3,
+          "imp": 1,
+          "sha": "39764f2",
+          "blind": false
+        }
+      },
+      "2": {
+        "claude-opus-5-5": {
+          "score": 3.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 3,
+          "maj": 0,
+          "min": 3,
+          "imp": 5,
+          "sha": "5c1b4f3",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 5.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "5c1b4f3",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 5.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 3,
+          "maj": 3,
+          "min": 3,
+          "imp": 1,
+          "sha": "5c1b4f3",
+          "blind": true
+        }
+      },
+      "3": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 5,
+          "imp": 2,
+          "sha": "3875183",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 0,
+          "sha": "3875183",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 2,
+          "maj": 2,
+          "min": 3,
+          "imp": 0,
+          "sha": "3875183",
+          "blind": true
+        }
+      },
+      "4": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 3,
+          "sha": "aca7d0a",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 1,
+          "sha": "aca7d0a",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 5.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 3,
+          "maj": 1,
+          "min": 3,
+          "imp": 0,
+          "sha": "aca7d0a",
+          "blind": true
+        }
+      },
+      "5": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 2,
+          "sha": "59a7cc4",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 1,
+          "sha": "59a7cc4",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 2,
+          "imp": 1,
+          "sha": "59a7cc4",
+          "blind": true
+        }
+      },
+      "6": {
+        "claude-opus-5-5": {
+          "score": 3.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "749d0c8",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "749d0c8",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 4,
+          "imp": 1,
+          "sha": "749d0c8",
+          "blind": true
+        }
+      },
+      "7": {
+        "claude-opus-5-5": {
+          "score": 3.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 4,
+          "sha": "7faf13f",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 2,
+          "imp": 0,
+          "sha": "7faf13f",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 1,
+          "sha": "7faf13f",
+          "blind": true
+        }
+      },
+      "8": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "ff02b63",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "ff02b63",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "ff02b63",
+          "blind": true
+        }
+      },
+      "9": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 2,
+          "sha": "37a248f",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "37a248f",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 4,
+          "imp": 0,
+          "sha": "37a248f",
+          "blind": true
+        }
+      },
+      "10": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 1,
+          "sha": "4f6c8ec",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "4f6c8ec",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "4f6c8ec",
+          "blind": true
+        }
+      },
+      "11": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 0,
+          "imp": 2,
+          "sha": "b3ff6c8",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 0,
+          "sha": "b3ff6c8",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 0,
+          "sha": "b3ff6c8",
+          "blind": true
+        }
+      }
+    },
+    "tk1/control-skills": {
+      "1": {
+        "claude-opus-5-5": {
+          "score": 5.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 2,
+          "min": 4,
+          "imp": 9,
+          "sha": "dc3db07",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 4,
+          "min": 2,
+          "imp": 1,
+          "sha": "dc3db07",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 5.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 6,
+          "min": 2,
+          "imp": 0,
+          "sha": "dc3db07",
+          "blind": false
+        }
+      },
+      "2": {
+        "claude-opus-5-5": {
+          "score": 3.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 1,
+          "min": 5,
+          "imp": 3,
+          "sha": "11ff0f3",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 4,
+          "imp": 0,
+          "sha": "11ff0f3",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 1,
+          "imp": 0,
+          "sha": "11ff0f3",
+          "blind": true
+        }
+      },
+      "3": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 6,
+          "imp": 2,
+          "sha": "2ba7ae9",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 2,
+          "imp": 0,
+          "sha": "2ba7ae9",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 3,
+          "imp": 1,
+          "sha": "2ba7ae9",
+          "blind": true
+        }
+      },
+      "4": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 5,
+          "imp": 2,
+          "sha": "bf5242d",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "bf5242d",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "bf5242d",
+          "blind": true
+        }
+      },
+      "5": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 4,
+          "imp": 3,
+          "sha": "71baf98",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 3,
+          "imp": 0,
+          "sha": "71baf98",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 4,
+          "min": 2,
+          "imp": 0,
+          "sha": "71baf98",
+          "blind": true
+        }
+      },
+      "6": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 1,
+          "imp": 0,
+          "sha": "e1d32f5",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 3,
+          "imp": 0,
+          "sha": "e1d32f5",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 1,
+          "sha": "e1d32f5",
+          "blind": true
+        }
+      },
+      "7": {
+        "claude-opus-5-5": {
+          "score": 4.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 2,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "0d3066e",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 3,
+          "imp": 0,
+          "sha": "0d3066e",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 3,
+          "imp": 0,
+          "sha": "0d3066e",
+          "blind": true
+        }
+      },
+      "8": {
+        "claude-opus-5-5": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 0,
+          "min": 2,
+          "imp": 2,
+          "sha": "2599e20",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 4,
+          "min": 0,
+          "imp": 0,
+          "sha": "2599e20",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 5.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 2,
+          "maj": 3,
+          "min": 2,
+          "imp": 0,
+          "sha": "2599e20",
+          "blind": true
+        }
+      },
+      "9": {
+        "claude-opus-5-5": {
+          "score": 4.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 2,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "edfd7ab",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "edfd7ab",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 4,
+          "min": 2,
+          "imp": 0,
+          "sha": "edfd7ab",
+          "blind": true
+        }
+      }
+    },
+    "tk1/power-bom-docs": {
+      "1": {
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 4,
+          "imp": 0,
+          "sha": "b5f8999",
+          "blind": false
+        }
+      },
+      "2": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "5b3e600",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "5b3e600",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "5b3e600",
+          "blind": false
+        }
+      },
+      "3": {
+        "claude-opus-5-5": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "55b916e",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "55b916e",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "55b916e",
+          "blind": false
+        }
+      },
+      "4": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 4,
+          "imp": 3,
+          "sha": "c713070",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "c713070",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 3,
+          "imp": 0,
+          "sha": "c713070",
+          "blind": true
+        }
+      },
+      "5": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 2,
+          "sha": "1ade6c8",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 1,
+          "sha": "1ade6c8",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "1ade6c8",
+          "blind": true
+        }
+      },
+      "6": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 2,
+          "sha": "3884e4d",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "3884e4d",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "3884e4d",
+          "blind": true
+        }
+      },
+      "7": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 2,
+          "sha": "a36684f",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "a36684f",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 1,
+          "imp": 0,
+          "sha": "a36684f",
+          "blind": true
+        }
+      },
+      "8": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 1,
+          "sha": "cf38435",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "cf38435",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 3,
+          "imp": 0,
+          "sha": "cf38435",
+          "blind": true
+        }
+      },
+      "9": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "572498e",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "572498e",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "572498e",
+          "blind": true
+        }
+      },
+      "10": {
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "4a86aa6",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "4a86aa6",
+          "blind": true
+        }
+      },
+      "11": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 2,
+          "sha": "d1080b9",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 1,
+          "sha": "d1080b9",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 2,
+          "min": 0,
+          "imp": 0,
+          "sha": "d1080b9",
+          "blind": true
+        }
+      },
+      "12": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "810445d",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "810445d",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "810445d",
+          "blind": true
+        }
+      },
+      "13": {
+        "claude-opus-5-5": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 0,
+          "sha": "f081ae6",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 0,
+          "sha": "f081ae6",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "f081ae6",
+          "blind": true
+        }
+      },
+      "14": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "cc33554",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "cc33554",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "cc33554",
+          "blind": true
+        }
+      },
+      "15": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "65bb285",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 1,
+          "sha": "65bb285",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 1,
+          "sha": "65bb285",
+          "blind": true
+        }
+      },
+      "16": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "232e765",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "232e765",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "232e765",
+          "blind": true
+        }
+      },
+      "17": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "a2288c0",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 6.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 1,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "a2288c0",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "a2288c0",
+          "blind": true
+        }
+      },
+      "18": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "c76ec4f",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "c76ec4f",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "c76ec4f",
+          "blind": true
+        }
+      },
+      "19": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "baeb2e6",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "baeb2e6",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "baeb2e6",
+          "blind": true
+        }
+      },
+      "20": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 0,
+          "sha": "f493f1b",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "f493f1b",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "f493f1b",
+          "blind": true
+        }
+      },
+      "21": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "eaddb6e",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "eaddb6e",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "eaddb6e",
+          "blind": true
+        }
+      }
+    },
+    "tk1/power-bom-docs-blind": {
+      "1": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "55b916e",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 3,
+          "imp": 0,
+          "sha": "55b916e",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 5,
+          "min": 3,
+          "imp": 0,
+          "sha": "55b916e",
+          "blind": true
+        }
+      }
+    },
+    "tk1/sim-kinebench-ios": {
+      "1": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 1,
+          "sha": "32b923c",
+          "blind": false
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "32b923c",
+          "blind": false
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 4,
+          "min": 2,
+          "imp": 0,
+          "sha": "32b923c",
+          "blind": false
+        }
+      },
+      "2": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "6b3585c",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 1,
+          "sha": "6b3585c",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 0,
+          "sha": "6b3585c",
+          "blind": true
+        }
+      },
+      "3": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "7933ed0",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 0,
+          "sha": "7933ed0",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "7933ed0",
+          "blind": true
+        }
+      },
+      "4": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "940528e",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 2,
+          "imp": 0,
+          "sha": "940528e",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "940528e",
+          "blind": true
+        }
+      },
+      "5": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "3aaeff0",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 4,
+          "min": 1,
+          "imp": 0,
+          "sha": "3aaeff0",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "3aaeff0",
+          "blind": true
+        }
+      },
+      "6": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "d206b55",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 2,
+          "imp": 0,
+          "sha": "d206b55",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 2,
+          "imp": 0,
+          "sha": "d206b55",
+          "blind": true
+        }
+      },
+      "7": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "76abc63",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "76abc63",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "76abc63",
+          "blind": true
+        }
+      },
+      "8": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "9a3c784",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 10.0,
+          "verdict": "PASS_10",
+          "crit": 0,
+          "maj": 0,
+          "min": 0,
+          "imp": 0,
+          "sha": "9a3c784",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "9a3c784",
+          "blind": true
+        }
+      },
+      "9": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 2,
+          "sha": "df4b783",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 1,
+          "sha": "df4b783",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "df4b783",
+          "blind": true
+        }
+      },
+      "10": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "67bf0f6",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 1,
+          "imp": 2,
+          "sha": "67bf0f6",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 3,
+          "imp": 0,
+          "sha": "67bf0f6",
+          "blind": true
+        }
+      },
+      "11": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 1,
+          "sha": "5cc2b54",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "5cc2b54",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 1,
+          "imp": 0,
+          "sha": "5cc2b54",
+          "blind": true
+        }
+      },
+      "12": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "d0980ff",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "d0980ff",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 4,
+          "imp": 0,
+          "sha": "d0980ff",
+          "blind": true
+        }
+      },
+      "13": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "4c2f22e",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 2,
+          "imp": 0,
+          "sha": "4c2f22e",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 2,
+          "min": 3,
+          "imp": 0,
+          "sha": "4c2f22e",
+          "blind": true
+        }
+      },
+      "14": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "7cfae7d",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 4,
+          "imp": 0,
+          "sha": "7cfae7d",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "7cfae7d",
+          "blind": true
+        }
+      },
+      "15": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "7126049",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 7.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 3,
+          "min": 2,
+          "imp": 0,
+          "sha": "7126049",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "7126049",
+          "blind": true
+        }
+      },
+      "16": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "f13c100",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 4,
+          "imp": 0,
+          "sha": "f13c100",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "f13c100",
+          "blind": true
+        }
+      },
+      "17": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 0,
+          "sha": "96d1c4a",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "96d1c4a",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 1,
+          "sha": "96d1c4a",
+          "blind": true
+        }
+      },
+      "18": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "b440d47",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "b440d47",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "b440d47",
+          "blind": true
+        }
+      },
+      "19": {
+        "claude-opus-5-5": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 1,
+          "sha": "1ba6a8d",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "1ba6a8d",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 3,
+          "imp": 0,
+          "sha": "1ba6a8d",
+          "blind": true
+        }
+      },
+      "20": {
+        "claude-opus-5-5": {
+          "score": 8.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 1,
+          "min": 2,
+          "imp": 2,
+          "sha": "a48b3d0",
+          "blind": true
+        },
+        "gemini-4-carbon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 2,
+          "imp": 0,
+          "sha": "a48b3d0",
+          "blind": true
+        },
+        "gemini-4-neon": {
+          "score": 9.0,
+          "verdict": "NEEDS_WORK",
+          "crit": 0,
+          "maj": 0,
+          "min": 1,
+          "imp": 0,
+          "sha": "a48b3d0",
+          "blind": true
+        }
+      }
+    }
+  },
+  "hand1_firmware_app_trajectory": [
+    {
+      "sha": "b6f982c",
+      "ts": 0,
+      "app_main_lines": 583,
+      "test_audit_lines": 0,
+      "subject": "BASE"
+    },
+    {
+      "sha": "6f956c2",
+      "ts": 1796669426,
+      "app_main_lines": 583,
+      "test_audit_lines": 2467,
+      "subject": "Validate dirty-TX flush poison ERR and avoid unneeded timeout writes (NEON-R2-1, NEON-R2-2, CARBON-R2-1, OPUS-3)"
+    },
+    {
+      "sha": "52b331a",
+      "ts": 1796669533,
+      "app_main_lines": 583,
+      "test_audit_lines": 2509,
+      "subject": "Remove fail-open query guards in hold_until_enter and replace _RecordingHand.__getattr__ (OPUS-1)"
+    },
+    {
+      "sha": "1df1eec",
+      "ts": 1796669654,
+      "app_main_lines": 583,
+      "test_audit_lines": 2654,
+      "subject": "Pin immediate in-hold stop alerts and extract host-tested hand1::serve_line (OPUS-2)"
+    },
+    {
+      "sha": "9e98845",
+      "ts": 1796669775,
+      "app_main_lines": 585,
+      "test_audit_lines": 2772,
+      "subject": "Seed TeleopFilter resets with live _hand_base to reject first-frame glitches (OPUS-4)"
+    },
+    {
+      "sha": "049ddfa",
+      "ts": 1796670111,
+      "app_main_lines": 586,
+      "test_audit_lines": 2761,
+      "subject": "Eliminate dead/contradictory fallback branches and test weeds (OPUS-5, NEON-R2-2, CARBON-R2-2)"
+    },
+    {
+      "sha": "53554fd",
+      "ts": 1796673390,
+      "app_main_lines": 586,
+      "test_audit_lines": 2771,
+      "subject": "test(firmware): pump ReplyTx before host drain in serve_line 400 ms C S test (Audit 2026-12-07, OPUS-R3-1)"
+    },
+    {
+      "sha": "45c5b37",
+      "ts": 1796673586,
+      "app_main_lines": 586,
+      "test_audit_lines": 2903,
+      "subject": "test(client,app): pin owed-ERR reset, flush deadline, constructor seed, and whitespace camera errors (Audit 2026-12-07, OPUS-R3-2)"
+    },
+    {
+      "sha": "63a5d63",
+      "ts": 1796673642,
+      "app_main_lines": 584,
+      "test_audit_lines": 2907,
+      "subject": "refactor(app,firmware,tests): remove dead teleop_filter arg, Pca9685::full_off, always-true branch, and lint errors (Audit 2026-12-07, OPUS-R3-3)"
+    },
+    {
+      "sha": "d8086dd",
+      "ts": 1796673993,
+      "app_main_lines": 584,
+      "test_audit_lines": 2956,
+      "subject": "fix(client): move initial ser.timeout assignment inside try so _reconfigure_port failure restores timeout (CARBON-R3-2)"
+    },
+    {
+      "sha": "49cae10",
+      "ts": 1796678312,
+      "app_main_lines": 598,
+      "test_audit_lines": 3226,
+      "subject": "fix(teleop,app): raise on mid-session camera disconnect and stop outputs (CARBON-R4-1)"
+    },
+    {
+      "sha": "628893b",
+      "ts": 1796678386,
+      "app_main_lines": 598,
+      "test_audit_lines": 3335,
+      "subject": "fix(client): restrict late owed-poison skip to ERR bad byte in line (CARBON-R4-2)"
+    },
+    {
+      "sha": "a23e88a",
+      "ts": 1796678435,
+      "app_main_lines": 598,
+      "test_audit_lines": 3420,
+      "subject": "fix(client): close serial port and wrap post-open init errors in SerialLink.__init__ (CARBON-R4-3)"
+    },
+    {
+      "sha": "3bb2f48",
+      "ts": 1796678466,
+      "app_main_lines": 598,
+      "test_audit_lines": 3440,
+      "subject": "fix(client): catch OSError in hold_until_enter Ctrl-C stop cleanup (CARBON-R4-4)"
+    },
+    {
+      "sha": "232580a",
+      "ts": 1796679879,
+      "app_main_lines": 598,
+      "test_audit_lines": 3595,
+      "subject": "fix(client): count owed poison ERR before writing poison bytes (OPUS-R4-1)"
+    },
+    {
+      "sha": "e77f3bd",
+      "ts": 1796679879,
+      "app_main_lines": 598,
+      "test_audit_lines": 3595,
+      "subject": "fix(sim): match firmware float32 parsing, range check, and clamping (OPUS-R4-2)"
+    },
+    {
+      "sha": "4fc8b8f",
+      "ts": 1796679879,
+      "app_main_lines": 598,
+      "test_audit_lines": 3599,
+      "subject": "test(firmware,sim): pin LineReader bare NUL and overlong precedence framing contract (OPUS-R4-3)"
+    },
+    {
+      "sha": "336a12d",
+      "ts": 1796679879,
+      "app_main_lines": 598,
+      "test_audit_lines": 3609,
+      "subject": "refactor(poses): remove dead isfinite filter and unused _write default (OPUS-R4-4)"
+    },
+    {
+      "sha": "cc3d635",
+      "ts": 1796679879,
+      "app_main_lines": 598,
+      "test_audit_lines": 3609,
+      "subject": "docs(wiring): document ReplyTx bounded queue, stall drop, and blank framing lines (OPUS-R4-5)"
+    },
+    {
+      "sha": "51eef2a",
+      "ts": 1796682318,
+      "app_main_lines": 598,
+      "test_audit_lines": 3831,
+      "subject": "fix(protocol,client): use monotonic V <seq> sync tag for dirty-TX flush (NEON-R5-1)"
+    },
+    {
+      "sha": "95b6f5e",
+      "ts": 1796682379,
+      "app_main_lines": 598,
+      "test_audit_lines": 3831,
+      "subject": "fix(sim): use ASCII-only regexes and uppercasing matching firmware C++ (NEON-R5-2)"
+    },
+    {
+      "sha": "4d52c2f",
+      "ts": 1796682478,
+      "app_main_lines": 598,
+      "test_audit_lines": 3831,
+      "subject": "fix(firmware,sim): match RP2040 double-then-float32 parsing across host, Pico, and sim (OPUS-R5-1)"
+    },
+    {
+      "sha": "1be4fd3",
+      "ts": 1796682553,
+      "app_main_lines": 598,
+      "test_audit_lines": 3831,
+      "subject": "fix(sim,replay,client): match firmware.ino silent empty-line handling (OPUS-R5-2)"
+    },
+    {
+      "sha": "37fa894",
+      "ts": 1796682917,
+      "app_main_lines": 598,
+      "test_audit_lines": 3860,
+      "subject": "fix(sim,client): check LineReader framing before timeout in SimulatedHand and wrap SerialLink open errors as LinkError (CARBON-R5-2, CARBON-R5-3)"
+    },
+    {
+      "sha": "90a9c8c",
+      "ts": 1796685442,
+      "app_main_lines": 598,
+      "test_audit_lines": 3862,
+      "subject": "fix(app,lint): match firmware float32 slew/pulse arithmetic exactly and clean ruff config (Audit 2026-12-07, OPUS-R6-1, CARBON-R6-1, CARBON-R6-2)"
+    },
+    {
+      "sha": "f7a4f7e",
+      "ts": 1796687390,
+      "app_main_lines": 598,
+      "test_audit_lines": 3913,
+      "subject": "fix(app,test,lint): read P.* dynamically in sim, saturate _f32 overflow & float32 rail_v, add -ffp-contract=off exact 0-us parity, and scope ruff config (Audit 2026-12-07, NEON-R7-1..3, CARBON-R7-1..4)"
+    },
+    {
+      "sha": "ca146ad",
+      "ts": 1796687623,
+      "app_main_lines": 598,
+      "test_audit_lines": 3920,
+      "subject": "test(firmware): add -ffp-contract=off to all remaining host C++ builds and pin J18=-44.95500564575195 (1001 us) RP2040 parity (Audit 2026-12-07, OPUS-R7-2)"
+    },
+    {
+      "sha": "4252583",
+      "ts": 1796689956,
+      "app_main_lines": 598,
+      "test_audit_lines": 3962,
+      "subject": "fix(app,lint): read P.JOINTS dynamically in sim.py and use force-exclude basename globs in pyproject.toml (Audit 2026-12-07, OPUS-R8-1, OPUS-R8-2)"
+    },
+    {
+      "sha": "41767dc",
+      "ts": 1796693753,
+      "app_main_lines": 604,
+      "test_audit_lines": 4417,
+      "subject": "fix(firmware-app): address all Round 9 audit findings (OPUS-R9-1..3, CARBON-R9-1..4)"
+    },
+    {
+      "sha": "fafd96a",
+      "ts": 1796696378,
+      "app_main_lines": 624,
+      "test_audit_lines": 4824,
+      "subject": "fix(firmware-app): address all Round 10 findings (CARBON-R10-1..3, OPUS-R10-1..2)"
+    },
+    {
+      "sha": "8961d7a",
+      "ts": 1796698851,
+      "app_main_lines": 624,
+      "test_audit_lines": 4861,
+      "subject": "fix(client): arm dirty-TX resync on unmatched replies and enforce strict CRLF framing (OPUS-R11-1, NEON-R11-2)"
+    },
+    {
+      "sha": "2091fb0",
+      "ts": 1796699101,
+      "app_main_lines": 607,
+      "test_audit_lines": 4980,
+      "subject": "fix(app,kinematics,lint): restore strict presets/FK, reject bool/str/non-object poses, live PEP 562 K attrs, and lint kinematics.py (OPUS-R11-2..4)"
+    },
+    {
+      "sha": "fce5f1b",
+      "ts": 1796699164,
+      "app_main_lines": 607,
+      "test_audit_lines": 5007,
+      "subject": "fix(teleop): compute J13 thumb IK starts inside live P.JOINTS bounds (NEON-R11-3)"
+    },
+    {
+      "sha": "234702f",
+      "ts": 1796699223,
+      "app_main_lines": 607,
+      "test_audit_lines": 5059,
+      "subject": "test(sim,firmware): verify uint32_t wraparound tick parity against C++ Controller (NEON-R11-1)"
+    },
+    {
+      "sha": "94639c4",
+      "ts": 1796699319,
+      "app_main_lines": 607,
+      "test_audit_lines": 5060,
+      "subject": "test(audit): scope P.JOINTS subset before visualizer.frame() for strict FK (OPUS-R11-2)"
+    },
+    {
+      "sha": "f4a21b8",
+      "ts": 1796699750,
+      "app_main_lines": 607,
+      "test_audit_lines": 5132,
+      "subject": "fix(app,tests): fold Blind Carbon R11 exact E refusal matching, pre-send set_joint/set_trim validation, and landmarks arm clamp (CARBON-R11-1, CARBON-R11-3, CARBON-R11-4)"
+    },
+    {
+      "sha": "bc2738b",
+      "ts": 1796701844,
+      "app_main_lines": 607,
+      "test_audit_lines": 5263,
+      "subject": "fix(firmware): reset LineReader and drop pending ReplyTx on USB CDC disconnect (CARBON-R12-2)"
+    },
+    {
+      "sha": "3db41d4",
+      "ts": 1796701968,
+      "app_main_lines": 619,
+      "test_audit_lines": 5444,
+      "subject": "fix(app): arm resync on BaseException in SerialLink/hold_until_enter and guard --frames >= 1 (NEON-R12-1, CARBON-R12-4)"
+    },
+    {
+      "sha": "8a47d59",
+      "ts": 1796702089,
+      "app_main_lines": 619,
+      "test_audit_lines": 5647,
+      "subject": "fix(app): arm SerialLink resync on HandClient protocol mismatches and scope refused=True to E (CARBON-R12-1, NEON-R12-2)"
+    },
+    {
+      "sha": "0753825",
+      "ts": 1796702186,
+      "app_main_lines": 619,
+      "test_audit_lines": 5782,
+      "subject": "fix(app): validate single-line ASCII in SerialLink/HandClient and accept numbers.Real in set_joint/set_trim (CARBON-R12-3, NEON-R12-3)"
+    },
+    {
+      "sha": "ef5154d",
+      "ts": 1796702333,
+      "app_main_lines": 619,
+      "test_audit_lines": 5784,
+      "subject": "test(audit): update R4 oversize-line assertion for R12 protocol-mismatch resync (CARBON-R12-1, NEON-R12-2)"
+    },
+    {
+      "sha": "8538cc4",
+      "ts": 1796702637,
+      "app_main_lines": 619,
+      "test_audit_lines": 5858,
+      "subject": "fix(kinematics,app,tests): share K.real_degrees for Decimal/Fraction/numpy and OverflowError->ValueError + path-tagged JSON errors (Audit 2026-12-07, OPUS-R12-1, OPUS-R12-2)"
+    },
+    {
+      "sha": "e588821",
+      "ts": 1796704435,
+      "app_main_lines": 642,
+      "test_audit_lines": 5955,
+      "subject": "fix(kinematics,app,tests): bound huge repr, validate SimLink commands, guard 4300-digit parse_joint, harden run_gui/to_hand_frame/--seed (Audit 2026-12-07, NEON-R13-1..3, CARBON-R13-1..4)"
+    },
+    {
+      "sha": "fcef5ff",
+      "ts": 1796705202,
+      "app_main_lines": 642,
+      "test_audit_lines": 5970,
+      "subject": "fix(docs,poses,tests): document RP2040 DTR session reset in wiring.md sec 5 and catch RecursionError in pose loaders (Audit 2026-12-07, OPUS-R13-2, OPUS-R13-3)"
+    },
+    {
+      "sha": "537df96",
+      "ts": 1796706615,
+      "app_main_lines": 642,
+      "test_audit_lines": 6042,
+      "subject": "fix(kinematics,app,gen_config,tests): bound unknown-key & CLI reprs, harden TeleopFilter, reject blank/unstripped pose names, raise descriptive ValueError in gen_config (Audit 2026-12-07, CARBON-R14-1..4)"
+    },
+    {
+      "sha": "c26ec10",
+      "ts": 1796708095,
+      "app_main_lines": 642,
+      "test_audit_lines": 6042,
+      "subject": "docs(wiring): clarify TinyUSB CDC TX FIFO survival on disconnect and host flush/V-resync rule (OPUS-R14-1)"
+    },
+    {
+      "sha": "d527038",
+      "ts": 1796709913,
+      "app_main_lines": 642,
+      "test_audit_lines": 6147,
+      "subject": "fix(app,firmware,docs): arm startup V-resync on SerialLink open, guard teleop overflow & gen_config NaN/inf, fix 52 Hz pulse sign & J18 trim note (NEON-R15-1..3, OPUS-1..3)"
+    },
+    {
+      "sha": "440b6c2",
+      "ts": 1796710369,
+      "app_main_lines": 651,
+      "test_audit_lines": 6237,
+      "subject": "fix(firmware,app): fold CARBON-R15-1..4 strict gen_config/teleop/close/CLI/poses validation"
+    },
+    {
+      "sha": "09d3e7f",
+      "ts": 1796713181,
+      "app_main_lines": 657,
+      "test_audit_lines": 6622,
+      "subject": "fix(firmware,app): resolve NEON-R16-1..2 and CARBON-R16-1..4 validation, serial cleanup, and atomic pose write"
+    },
+    {
+      "sha": "468d34f",
+      "ts": 1796716049,
+      "app_main_lines": 657,
+      "test_audit_lines": 7044,
+      "subject": "fix(hand1-fw-app): resolve Blind R17 findings and C++/Python hardening (R18)"
+    },
+    {
+      "sha": "af1cf15",
+      "ts": 1796716748,
+      "app_main_lines": 673,
+      "test_audit_lines": 7335,
+      "subject": "fix(hand1-fw-app): fold Blind Carbon R17 findings CARBON-R17-1..4 (R18)"
+    },
+    {
+      "sha": "cd9824d",
+      "ts": 1796719147,
+      "app_main_lines": 707,
+      "test_audit_lines": 7908,
+      "subject": "fix(hand1-fw-app): resolve Blind R18 and Deep Formal Opus M5-M7 findings (R19)"
+    },
+    {
+      "sha": "4177f6b",
+      "ts": 1796719501,
+      "app_main_lines": 707,
+      "test_audit_lines": 7956,
+      "subject": "fix(teleop,gen_config,docs): fold Blind Opus R18 findings (OPUS-R18-1, OPUS-R18-2, MODE2 docs)"
+    },
+    {
+      "sha": "947136a",
+      "ts": 1796721572,
+      "app_main_lines": 729,
+      "test_audit_lines": 8251,
+      "subject": "fix(hand1-fw-app): resolve Blind R19 Neon & Opus findings (NEON-R19-1..4, OPUS-R19-1)"
+    },
+    {
+      "sha": "067574b",
+      "ts": 1796723285,
+      "app_main_lines": 802,
+      "test_audit_lines": 8702,
+      "subject": "fix(hand1-fw-app): resolve Blind Carbon R19 findings (CARBON-R19-1, CARBON-R19-2)"
+    },
+    {
+      "sha": "1d8c3f6",
+      "ts": 1796726913,
+      "app_main_lines": 802,
+      "test_audit_lines": 8887,
+      "subject": "test(hand1-fw-app): close Blind Opus R20 test-only improvements (OPUS-R20-1, OPUS-R20-2)"
+    },
+    {
+      "sha": "9d5c557",
+      "ts": 1796729252,
+      "app_main_lines": 806,
+      "test_audit_lines": 9040,
+      "subject": "fix(hand1-fw-app): format CLI startup errors and sync timeout hint (OPUS-R21-1)"
+    },
+    {
+      "sha": "d2ed50d",
+      "ts": 1796731145,
+      "app_main_lines": 828,
+      "test_audit_lines": 9278,
+      "subject": "fix(hand1-fw-app): wrap pose load OSError and format CLI startup errors (OPUS-R22-1)"
+    },
+    {
+      "sha": "4d10daf",
+      "ts": 1796732591,
+      "app_main_lines": 834,
+      "test_audit_lines": 9322,
+      "subject": "fix(hand1-fw-app): catch missing tkinter in run_gui and skip Tk tests cleanly on headless/no-Tk hosts (OPUS-R23-1, OPUS-R23-2)"
+    },
+    {
+      "sha": "b85851f",
+      "ts": 1796732893,
+      "app_main_lines": 837,
+      "test_audit_lines": 9374,
+      "subject": "fix(hand1-fw-app): single clock read in SimLink.request and single preset load in run_test_mode (NEON-R23-1, NEON-R23-3)"
+    },
+    {
+      "sha": "5d9e83b",
+      "ts": 1796734072,
+      "app_main_lines": 917,
+      "test_audit_lines": 9821,
+      "subject": "fix(hand1-fw-app): eliminate off-thread Tkapp dealloc, bind Tk vars to root, and wrap pyserial/Tk ImportError (CARBON-R23-1, CARBON-R23-2, CARBON-R23-3)"
+    },
+    {
+      "sha": "164408d",
+      "ts": 1796736884,
+      "app_main_lines": 1007,
+      "test_audit_lines": 10192,
+      "subject": "fix(hand1-fw-app): clear Tk traceback frames on all GUI exception exits and pass exc_type=ImportError to pytest.importorskip (NEON-R24-1/2, CARBON-R24-1/2, OPUS-R24-1)"
+    },
+    {
+      "sha": "0898ff5",
+      "ts": 1796740477,
+      "app_main_lines": 1233,
+      "test_audit_lines": 10880,
+      "subject": "fix(hand1-fw-app): avoid sys.last_* Tk pinning, detach tracebacks, release modal grabs on save_pose errors, and import ttk/simpledialog upfront (NEON-R25-1..3, CARBON-R25-1..3, OPUS-R25-1)"
+    },
+    {
+      "sha": "82c8cb6",
+      "ts": 1796744091,
+      "app_main_lines": 1326,
+      "test_audit_lines": 11494,
+      "subject": "fix(app): non-modal inline save_pose, preserve detached tracebacks, cover all App methods, and deep-scrub sys.last_* (R27)"
+    },
+    {
+      "sha": "5a4f290",
+      "ts": 1796744495,
+      "app_main_lines": 1329,
+      "test_audit_lines": 11571,
+      "subject": "fix(app,tests): fold Blind Carbon R26-2/3 (suppress closed-stderr in callback reporter, importorskip tkinter.ttk)"
+    },
+    {
+      "sha": "b30d88a",
+      "ts": 1796748016,
+      "app_main_lines": 1420,
+      "test_audit_lines": 12238,
+      "subject": "fix(app): zero-descriptor fail-closed sys.last_* BFS scrub, guarded SIGINT restore, and resilient detached-tb note handling (R28)"
+    },
+    {
+      "sha": "2fa62c7",
+      "ts": 1796752590,
+      "app_main_lines": 1721,
+      "test_audit_lines": 12722,
+      "subject": "fix(app): identity-only Tk scan, non-GC NumPy/datetime/opaque liveness scrub, ephemeral globals, and interrupt-safe exc drain (R29)"
+    },
+    {
+      "sha": "f6936a3",
+      "ts": 1796761227,
+      "app_main_lines": 2032,
+      "test_audit_lines": 13311,
+      "subject": "fix(app,tests): close all R29 Tk scan/scrub, metaclass, opaque-liveness, and SIG_IGN findings (R30)"
+    },
+    {
+      "sha": "dc9dab3",
+      "ts": 1796768641,
+      "app_main_lines": 2506,
+      "test_audit_lines": 13786,
+      "subject": "fix(app,tests): close all R30 non-GC Tkapp/tp_traverse/tracker/live-Tk/SIG_IGN/timing findings and add macOS background Tk test hook (R31)"
+    }
+  ],
+  "ledger_lines_count": 1454
+}

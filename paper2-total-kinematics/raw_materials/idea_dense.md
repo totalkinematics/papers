@@ -1,0 +1,17 @@
+# Paper 2 Core Idea & Methodology Specification
+
+## Working Title
+Total Kinematics: A Verification-First Open-Source Architecture for Co-Designed Humanoid, Dexterous Hand, Exoskeleton Glove, and Quadruped Robotics
+
+## Core Problem & Thesis
+Open-source robotics repositories frequently suffer from silent drift between CAD geometry, URDF/MJCF simulation models, embedded C++ firmware, host control/RL stacks, bills of materials (BOMs), wiring diagrams, and human assembly guides. When those artifacts diverge, builders discover mechanical clashes, stripped fasteners, thermal/power brownouts, or protocol mismatches only after purchasing parts and printing hardware.
+
+We present **Total Kinematics**, an open-source, verification-first multi-robot ecosystem spanning four mechanically and software-integrated platforms plus a benchmark and web distribution portal:
+1. **`tk1` (Humanoid Robot):** Parametric CadQuery CAD with VDI 2230 countersunk/socket fastener preload & torque verification, byte-exact MJCF generation (`assets/tk1.xml`), CAN powerboard & fail-closed thermal/battery/watchdog supervisor (`lowlevel/safety.py`, `lowlevel/powerboard.py`), PPO locomotion training with strict optimizer/buffer/checkpoint invariants (`sim/train/{ppo,env,train}.py`), Swift 6 strict-concurrency iOS ARKit face/depth/odometry companion (`ios/TK1Face`), and **`KineBench`**, a 7-task physics-grounded embodied manipulation & navigation benchmark.
+2. **`hand1` (16-DOF Dexterous Anthropomorphic Hand):** Parametric CAD generating 55 watertight STLs (70 prints), exact half-space polygon-subtraction collision hulls (`cad/_collision_hulls.py`, 26-direction Sutherland-Hodgman slab polytopes verified over 297,018 faces with worst signed distance `-0.0294 mm`), RP2040 C++17 firmware (0 warnings, ASan/UBSan 930 host checks, 6,696/6,696 bit-exact replay lines across 8 seeds vs Python `SimLink`), $541.48 BOM, and an automated 73-page Chrome-layout-verified HTML/SVG/PDF build guide (`0` overflows, `0` path leaks).
+3. **`glove1` (Wearable Exoskeleton & Teleoperation Glove):** Parametric Size M/L ergonomic CAD with 3D flexed/abducted pinch-clearance sweeps, ESP32-S3 firmware with 421,456/421,456 C++/Python differential fuzz parity, current-capped teleoperation mapping directly driving `hand1`, and cross-repo integration tests.
+4. **`dog1` (Compact Quadruped Robot):** Parametric CAD with custom analytical/FEM mechanics (`_SAPCGSolver`, unified PDAS+L-BFGS-B bore-slip solver, M4 shear-slip & spline joints), Pi/MCU WebSocket control stack with causal idle-safe & power-risk latches, and MuJoCo locomotion simulation.
+5. **`totalkinematics.tech`:** Automated WebGL/asset export pipeline synchronizing CAD/KineBench/BOM artifacts across all four robots with automated Playwright & UI-smell verification.
+
+## Strict Hardware-Honesty Principle
+A core contribution of this work is **explicit hardware honesty**: no physical hardware has been ordered, printed, or assembled on a physical bench yet. Every mechanical, electrical, thermal, firmware, and control claim is rigorously partitioned into (a) properties mathematically or computationally verified prior to fabrication (watertightness, exact triangle containment, FEA/VDI 2230 margins, ASan/UBSan bit-exact replay, stateful chaos/mutation testing, Swift 6 concurrency) vs (b) physical bench parameters explicitly quarantined as strict owner-decision `xfail`s or bring-up gates requiring real hardware measurement.
