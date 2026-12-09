@@ -1,0 +1,13 @@
+% =============================================================================
+% Paper 10 (Volume III): hand1 RP2040 C++17 Firmware, Bit-Exact Replay, and
+% Automated 73-Page Build-Guide Pipeline
+% File: sections/00_meta_and_abstract.tex
+% =============================================================================
+
+\title{\texttt{hand1}: Fail-Closed RP2040 C++17 Firmware, Bit-Exact Differential Replay, and an Automated 73-Page Build-Guide Pipeline}
+
+\newcommand{\paperSubtitle}{Non-Blocking USB CDC Transport, Host-Compiled Binary32 Replay Parity, \texorpdfstring{$O(1)$}{O(1)} Identity-Snapshot GUI Teardown, and Browser-Gated Hardware Documentation}
+
+\begin{abstract}
+Low-cost anthropomorphic robot hands (\$\num{541.48} pre-tax bill of materials, BOM, for \texttt{hand1}) rarely fail first in kinematics. They fail when blocking serial I/O stalls a \tkqty{10}{\milli\second} control loop, simulator math drifts from firmware, GUI teardown triggers off-thread Tcl/Tk panics, or manuals diverge from CAD. We engineer this embedded, host, and publishing stack as a fail-closed, machine-checked contract for \texttt{hand1}, an \num{18}\nobreakdash-degree-of-freedom (\num{18}\nobreakdash-DOF) actuated (\num{23}\nobreakdash-joint) RP2040 and dual-\texttt{PCA9685} robotic hand. A \num{979}\nobreakdash-line portable C++17 core (\num{1261} C++17 lines plus a \num{441}\nobreakdash-line Python generator, totaling \num{1702} lines under \tkpath{firmware/}) compiles unchanged into the RP2040 binary, a host unit suite, and a differential replay harness. \texttt{ReplyTx} caps USB Communications Device Class (CDC) stalls at \tkqty{60}{\milli\second} with bidirectional NUL-poison framing, while a \num{42}\nobreakdash-line $O(1)$ identity snapshot replaces a \num{1288}\nobreakdash-line CPython heap scanner (\num{-1753} net lines). Downstream, a \num{4599}\nobreakdash-line generator builds the \num{73}\nobreakdash-page, \num{194}\nobreakdash-SVG manual directly from CAD under headless Chrome zero-overflow gates. In automated tests, the RP2040 binary builds cleanly with \num{0} warnings (\tkqty{68540}{\byte} flash, \tkqty{15736}{\byte} SRAM), AddressSanitizer plus UndefinedBehaviorSanitizer (ASan+UBSan) passes \num{930}/\num{930} host checks, compiled C++ and Python match on \num{6696}/\num{6696} lines across \num{8} seeds (\tkqty{0}{\micro\second} error), all \num{512} CAD/guide tests pass, and \num{0}/\num{73} pages overflow (tightest slack \tkqty{-1.68}{\milli\metre}). Every result is pre-fabrication software verification; no physical \texttt{hand1} hardware has been built, flashed, or bench-tested, and an \num{8}\nobreakdash-file branch merge plus nested-GUI teardown remain open.
+\end{abstract}

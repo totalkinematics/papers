@@ -1,0 +1,116 @@
+% =============================================================================
+% Paper 10 (Volume III): Section 4 -- ReplyTx: Non-Blocking USB CDC Transport
+% File: sections/04_replytx_transport.tex
+% =============================================================================
+
+\section{\texttt{ReplyTx}: non-blocking USB CDC transport}
+\label{sec:replytx}
+
+This section analyzes why blocking serial output breaks embedded safety supervision on RP2040 USB CDC. We then present \texttt{ReplyTx}, a \tkqty{4096}{\byte} non-blocking ring buffer paired with symmetric bidirectional NUL poisoning and a strictly ordered timeout ladder.
+
+\subsection{Why a blocking serial write is a safety bug}
+\label{sec:replytx_motivation}
+
+Microcontroller servo firmware often treats serial logging as casual diagnostic output rather than a real-time \tkqty{10}{\milli\second} safety boundary. Under Philhower \tkpath{arduino-pico} 6.4.0 on RP2040, TinyUSB sizes its USB CDC buffers to \tkqty{256}{\byte} RX and TX bulk FIFOs with \tkqty{64}{\byte} packets:
+\begin{tkcode}
+CFG\_TUD\_CDC\_RX\_BUFSIZE = 256, \quad CFG\_TUD\_CDC\_TX\_BUFSIZE = 256,\\
+USBD\_CDC\_IN\_OUT\_MAX\_SIZE = 64
+\end{tkcode}
+\noindent As noted in \tksrc{serial_tx.hpp}{1-11}, one \texttt{L} limits table or \texttt{Q} reply easily exceeds \tkqty{256}{\byte}. If a connected host stops reading USB IN packets while holding DTR high, the TX FIFO fills immediately and a blocking \tkpath{SerialUSB::write()} busy-waits for up to \tkqty{1000}{\milli\second} (a core-stack bound cited in code comments, not yet measured on silicon).
+
+A \tkqty{1000}{\milli\second} blocking write inside \tkpath{loop()} breaks every safety deadline at once. While stalled, the \tkqty{10}{\milli\second} \tkpath{controller.tick()} stops running, delaying \texttt{PCA9685} brownout checks (\tkqty{10}{\milli\second}), rail-collapse detection (\tkqty{30}{\milli\second}), and command timeout (\tkqty{300}{\milli\second}). Meanwhile, \tkpath{rp2040.wdt_reset()} starves until the \tkqty{1000}{\milli\second} watchdog resets the MCU \citep{koopman2010better}. To break this coupling, \texttt{ReplyTx} in \tksrc{serial_tx.hpp}{1-194} enforces one strict rule: \emph{never write more bytes in a single loop pass than \textup{\texttt{sink.availableForWrite()}} guarantees it can accept without blocking}.
+
+\subsection{Fixed-capacity ring buffer, stall dropping, and blocked-time crediting}
+\label{sec:replytx_queue}
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig02_replytx_fsm.pdf}
+  \caption{Non-blocking \texttt{ReplyTx} evicts stalled replies at \tkqty{60}{\milli\second}, poisons partial lines with \texttt{\textbackslash 0\textbackslash r\textbackslash n}, and credits internal flash-erase stalls so \texttt{C S} never self-drops. \textbf{(a)}~Derived state machine of \texttt{firmware/src/serial\_tx.hpp} (\num{194}~LOC; $k = \texttt{sep\_pending\_}$) across connected and DTR-disconnected states. \textbf{(b)}~Host \texttt{SerialLink} mirror (\texttt{app/client.py}) enforcing \texttt{\textbackslash x00\textbackslash nV <seq>\textbackslash n} resynchronization. \textbf{(c)}~Illustrative \texttt{serve\_line()} blocked-time credit strip. Logic is host-verified; live TinyUSB scheduling remains unmeasured.}
+  \label{fig:fig02_replytx_fsm}
+\end{figure*}
+
+\Cref{fig:fig02_replytx_fsm} shows the derived state machine of \texttt{ReplyTx}, its host resync mirror, and its blocked-time credit strip. \texttt{ReplyTx} stores no explicit \texttt{enum} state tag. Instead, reachable states follow from three private fields---ring occupancy \tkpath{count_}, partial-line flag \tkpath{mid_line_}, and separator counter \tkpath{sep_pending_} $\in \{0,1,2,3\}$ (\tksrc{serial_tx.hpp}{32}, \tkline{142-148})---together with USB DTR session edges polled in \tkpath{poll_serial_session()} (\tkline{175-192}).
+
+\paragraph{Compile-time ring sizing}
+\texttt{ReplyTx} allocates a static \tkcodeid{CAPACITY}~$=$~\tkqty{4096}{\byte} ring buffer (\tkqty{1.52}{\percent} of \tkqty{264}{\kibi\byte} RP2040 SRAM), verified by the compile-time assertion in \cref{eq:replytx_capacity} (\tksrc{serial_tx.hpp}{29-30}):
+\begin{equation}
+  \texttt{CAPACITY} \ge 2 \cdot (\texttt{REPLY\_MAX\_LEN} + 2) + 3 = 2 \cdot (\num{1536} + 2) + 3 = \tkqty{3079}{\byte}.
+  \label{eq:replytx_capacity}
+\end{equation}
+\Cref{eq:replytx_capacity} reserves room for at least two maximal \tkqty{1538}{\byte} replies (roughly six full \texttt{L} tables) plus separator bytes. In \tksrc{serial_tx.hpp}{54-74}, \tkpath{send_line()} truncates any reply above \tkpath{REPLY_MAX_LEN} (\tkqty{1536}{\byte}), replaces embedded \texttt{\textbackslash r} or \texttt{\textbackslash n} bytes with spaces (\tkline{70}) so payloads cannot forge extra frames, and appends \texttt{\textbackslash r\textbackslash n} (\tkline{72-73}). When free ring space is insufficient, \tkpath{send_line()} evicts whole oldest lines via \tkpath{drop_oldest_line()} (\tkline{59-61}) until the incoming reply fits.
+
+\paragraph{\tkqty{60}{\milli\second} stall expiration and \textup{\texttt{serve\_line()}} blocked-time credit}
+On every call, \tkpath{pump()} (\tksrc{serial_tx.hpp}{80-122}) exits at once when idle (both \tkcodeid{count\_~==~0} and \tkcodeid{sep\_pending\_~==~0}, \tkline{81}) and never writes past \tkpath{availableForWrite()}. Whenever at least one byte drains, \tkpath{last_progress_ms_} updates to \tkpath{now_ms}. If no byte drains while replies remain queued and the elapsed wait satisfies \cref{eq:stall_timeout},
+\begin{equation}
+\begin{split}
+  \mathtt{uint32\_t}(\texttt{now\_ms} - \texttt{last\_progress\_ms\_})
+  &\ge \texttt{STALL\_TIMEOUT\_MS} \\
+  &= \tkqty{60}{\milli\second},
+\end{split}
+\label{eq:stall_timeout}
+\end{equation}
+\tkpath{pump()} drops every queued reply in one pass (\tkline{117-121}) so stale snapshots cannot pile up. As documented in \tksrc{serial_tx.hpp}{24-26}, the \tkqty{60}{\milli\second} threshold sits strictly above the host's \tkqty{50}{\milli\second} per-read timeout (\tkcodeid{timeout\_s~=~0.05}, \tksrc{app/client.py}{195}) to avoid false drops under host jitter, yet stays well below \tkcodeid{COMMAND\_TIMEOUT\_MS}~$=$~\tkqty{300}{\milli\second}.
+
+Saving calibration via \texttt{C S} causes an internal stall on RP2040 silicon. Calling \tkpath{EEPROM.commit()} erases and programs a \tkqty{4}{\kibi\byte} external QSPI flash sector, halting Execute-in-Place (XIP) fetches for an estimated \num{45}\nobreakdash--\tkqty{400}{\milli\second} (\tksrc{serial_tx.hpp}{51-53}, \tkline{152-154}). Similarly, an I\textsuperscript{2}C bus fault inside \texttt{E} can stall \texttt{Wire} for \num{10}\nobreakdash--\tkqty{20}{\milli\second}, and a stuck-bus fault during \tkpath{tick()} reaches up to \tkqty{30}{\milli\second} across $1 + 2$ transfers (\cref{sec:fw_boot_loop}, still half the \tkqty{60}{\milli\second} drop threshold, with \tkpath{reply_tx.pump()} reading fresh \tkpath{millis()}). Unless \tkpath{last_progress_ms_} adjusts across handler stalls, a save longer than \tkqty{60}{\milli\second} would cause \tkpath{pump()} to blame the host and drop or poison the \texttt{"OK C S"} reply.
+
+To prevent self-drops, \tkpath{serve_line()} (\tksrc{serial_tx.hpp}{155-168}) brackets \tkpath{Controller::handle()} with two clock samples in \cref{eq:blocked_credit}:
+\begin{equation}
+\begin{split}
+  t_{\mathrm{cmd}} &= \texttt{now\_ms()}, \qquad \texttt{handle}(\dots, t_{\mathrm{cmd}}), \\
+  t_{\mathrm{tx}} &= \texttt{now\_ms()}, \qquad \Delta t_{\mathrm{blk}} = \mathtt{uint32\_t}(t_{\mathrm{tx}} - t_{\mathrm{cmd}}).
+\end{split}
+\label{eq:blocked_credit}
+\end{equation}
+\tkpath{send_line()} then advances \tkpath{last_progress_ms_} by $\Delta t_{\mathrm{blk}}$ whenever lines are already queued, or resets it to $t_{\mathrm{tx}}$ if the queue was empty (\tkline{62-67}). Internal flash or I\textsuperscript{2}C delays therefore never consume the host's \tkqty{60}{\milli\second} drain budget.
+
+\subsection{Symmetric bidirectional \texttt{\textbackslash 0} poisoning and host resynchronization}
+\label{sec:replytx_poison}
+
+Evicting queued lines is clean only before a line begins leaving the serial port. Once \tkpath{pump()} transmits a prefix without its trailing \texttt{\textbackslash n}, it sets \tkcodeid{mid\_line\_~=~true} (\tksrc{serial_tx.hpp}{108}). If that partial line is subsequently evicted by overflow, a \tkqty{60}{\milli\second} stall, or a DTR drop, emitting the next reply directly splices two fragments: a truncated \mbox{\texttt{"Q 1 none 10 0.00"}} followed by \mbox{\texttt{"OK E\textbackslash r\textbackslash n"}} fuses into one corrupted line. \texttt{hand1} prevents splicing via a symmetric bidirectional NUL-poison protocol without binary headers.
+
+\paragraph{Firmware \texorpdfstring{\textrightarrow}{to} host poison terminator \textup{(\texttt{\textbackslash 0\textbackslash r\textbackslash n})}}
+In \tksrc{serial_tx.hpp}{130-140}, whenever \tkpath{drop_oldest_line()} evicts a partial line (\tkpath{mid_line_} set), it sets \tkpath{sep_pending_} to~\num{3} (\tkline{132}) and increments \tkpath{dropped_} (\tkline{139}). On later \tkpath{pump()} passes, before sending any new reply byte, \texttt{ReplyTx} drains the 3-byte constant \texttt{SEP~=~\{'\textbackslash 0',~'\textbackslash r',~'\textbackslash n'\}} (\tkline{86-100}). It steps \tkpath{sep_pending_} down $3 \to 2 \to 1 \to 0$ and clears \tkpath{mid_line_} only once all three bytes leave (\tkline{93}). If a separator write is refused, \tkpath{pump()} halts data output for that pass while keeping the \tkqty{60}{\milli\second} stall timer active (\tkline{97-98}). Every LF-terminated line seen by the host is thus either an intact reply, a truncated prefix poisoned with \texttt{\textbackslash 0\textbackslash r\textbackslash n}, or a bare \texttt{\textbackslash 0\textbackslash r\textbackslash n} separator.
+
+On the host (\tksrc{app/client.py}{1-729}), \tkpath{_readline_nonempty()} (\tkline{266-298}) silently drops bare separator lines, while \tkpath{request()} (\tkline{389-390}) rejects any reply with \texttt{\textbackslash x00}, raises \texttt{HandError}, and latches \texttt{\_dirty\_tx = True} (\tkline{370}). Crucially, \texttt{HandError(refused=True)} fires \emph{only} when an enable command \texttt{E} matches \tkpath{_ENABLE_REFUSAL_RE} verbatim; any truncated, timed-out, or poisoned reply leaves \texttt{refused=False} and keeps \texttt{was\_enabled~=~True} so fail-safe shutdown stays armed.
+
+\paragraph{Host \texorpdfstring{\textrightarrow}{to} firmware poison resynchronization \textup{(\texttt{\textbackslash x00\textbackslash nV <seq>\textbackslash n})}}
+A symmetric hazard occurs if a host write times out after sending \texttt{"E"} or \tkflag{"S J02 9"} without a newline. Sending a bare \texttt{"\textbackslash nV 1\textbackslash n"} to resync would terminate and execute that partial command on the hand. Instead, \tkpath{_flush_dirty_tx()} (\tksrc{client.py}{300-356}) sends a NUL-prefixed resync frame (\tkline{311}):
+\begin{tkcode}
+b"\textbackslash x00\textbackslash nV <seq>\textbackslash n"
+\end{tkcode}
+\noindent The leading NUL forces \tkpath{LineReader::feed()} (\tksrc{controller.cpp}{129-130}) to set \texttt{bad\_byte\_ = true}. Next, \tkpath{loop()} (\tksrc{firmware.ino}{99-104}) rejects the partial line with \texttt{"ERR bad byte in line"} before parsing \texttt{"V <seq>"} and echoing \texttt{"V hand1 0.1.0 <seq>"}.
+
+To prevent a stale \texttt{V} echo from an earlier flush or session from satisfying resynchronization, \tkpath{_fresh_sync_seq()} (\tksrc{app/client.py}{137-145,214}) initializes each session's 64-bit sequence counter via \cref{eq:sync_nonce}:
+\begin{equation}
+  \texttt{seq}_0 = (\texttt{session\_id} \ll 40) \mathbin{\mid} \bigl(\mathrm{randbelow}(2^{40} - 2) + 1\bigr).
+  \label{eq:sync_nonce}
+\end{equation}
+\Cref{eq:sync_nonce} packs a monotonic session counter into the upper \num{24}~bits and a non-zero \num{40}-bit CSPRNG nonce into the lower bits. Each flush increments \texttt{seq} by \num{1} (\tkline{308}) and drains up to \num{1024} incoming lines within \tkpath{timeout_s} until matching the exact four-field \texttt{V} echo.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig03_stall_timeline.pdf}
+  \caption{Strict separation across the \tkqty{10}{\milli\second} to \tkqty{1000}{\milli\second} timeout ladder isolates a stalled USB host at \tkqty{60}{\milli\second} without starving control ticks or triggering a watchdog reset. \textbf{(a)}~Log-scale ladder of committed constants (filled) and stack comment bounds (hollow). \textbf{(b)}~Schematic stalled-host episode showing continuous \tkqty{10}{\milli\second} ticking, \tkqty{60}{\milli\second} queue drop with \texttt{\textbackslash 0\textbackslash r\textbackslash n} poisoning, independent \tkqty{300}{\milli\second} servo shutdown, and host resynchronization. Design schematic, not an oscilloscope trace.}
+  \label{fig:fig03_stall_timeline}
+\end{figure}
+
+\paragraph{USB CDC session edges}
+Each pass of the main loop polls USB DTR state via \tkpath{poll_serial_session()} (\tksrc{serial_tx.hpp}{175-192}), testing \texttt{Serial} as a boolean (\texttt{!static\_cast<bool>(Serial)}). When DTR drops, \tkpath{loop()} pauses reply pumping (\tksrc{firmware.ino}{85}), resets \texttt{LineReader}, drains up to \tkqty{258}{\byte} of stale RX, and calls \tkpath{drop_pending()} (\tksrc{serial_tx.hpp}{40-44}) while retaining any owed \texttt{sep\_pending\_ = 3}. On reconnect (\tkline{187-190}), \texttt{LineReader} resets \emph{without} draining hardware RX so byte~\num{0} of the next host session is never silently dropped.
+
+\subsection{The strictly ordered timeout ladder}
+\label{sec:replytx_ladder}
+
+\Cref{fig:fig03_stall_timeline} shows the timing hierarchy in \cref{eq:timeout_ladder} governing fault isolation across host and firmware layers:
+\begin{equation}
+\begin{split}
+  \underbrace{\tkqty{10}{\milli\second}}_{\substack{\text{control tick}\\\text{\& I\textsuperscript{2}C timeout}}}
+  &< \underbrace{\tkqty{30}{\milli\second}}_{\substack{\text{rail-low stop}\\\text{(3 ticks)}}}
+  < \underbrace{\tkqty{50}{\milli\second}}_{\substack{\text{host read}\\\text{timeout}}} \\
+  &< \underbrace{\tkqty{60}{\milli\second}}_{\substack{\texttt{ReplyTx}\\\text{stall drop}}}
+  < \underbrace{\tkqty{300}{\milli\second}}_{\substack{\text{command}\\\text{timeout}}}
+  < \underbrace{\tkqty{1000}{\milli\second}}_{\substack{\text{RP2040 WDT}\\\text{\& \texttt{C S} save}}}
+\end{split}
+\label{eq:timeout_ladder}
+\end{equation}
+Each failure in \cref{eq:timeout_ladder} is contained at the lowest safe layer \citep{avizienis2004dependable}. A stalled host reader triggers queue eviction at \tkqty{60}{\milli\second} while the \tkqty{10}{\milli\second} control loop keeps running. If valid motion or heartbeat commands cease arriving, \tkpath{controller.tick()} disables all actuators at \tkqty{300}{\milli\second}. If firmware execution locks up, the \tkqty{1000}{\milli\second} hardware watchdog resets the RP2040 back to the \texttt{/OE}-high boot state. On the host CLI hold loop (\tkpath{hold_until_enter}, \tkpath{app/client.py}), a background daemon sends \texttt{H} every \tkqty{50}{\milli\second}, polls \texttt{Q} every \tkqty{100}{\milli\second}, tolerates one transient \texttt{LinkError}, and issues \texttt{X} on persistent link failure or \texttt{Ctrl-C} interrupt.

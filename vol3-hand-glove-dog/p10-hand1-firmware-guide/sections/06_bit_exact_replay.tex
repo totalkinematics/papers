@@ -1,0 +1,90 @@
+% =============================================================================
+% Paper 10 (Volume III): Section 6 -- Bit-Exact Differential Replay
+% File: sections/06_bit_exact_replay.tex
+% =============================================================================
+
+\section{Bit-exact differential replay and sanitizer verification}
+\label{sec:replay}
+
+This section shows how \texttt{hand1} achieves string-identical differential replay between its host-compiled C++17 firmware core and its Python simulator. We describe the shared fault-injection script, state the compiler and IEEE-754 invariants engineered for host-to-Cortex-M0+ binary32 parity, report the \num{930}\nobreakdash-check ASan+UBSan and \num{6696}\nobreakdash-line replay outcomes, and bound what software replay leaves untested.
+
+\subsection{One adversarial script, two independent implementations}
+\label{sec:replay_arch}
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig04_replay_parity.pdf}
+  \caption{The host-compiled C++17 firmware core and Python \texttt{SimulatedHand} match byte for byte on all \num{6696}/\num{6696} transcript lines across \num{8} seeds with \tkqty{0}{\byte} of ASan+UBSan stderr. \textbf{(a)}~Shared replay pipeline comparing every text reply and 18-channel pulse vector via \texttt{\_same()}. \textbf{(b)}~Complete $8 \times 837$ transcript raster partitioned into edge-case, fault, and randomized blocks with five \tkqty{400}{\milli\second} silences. \textbf{(c)}~Per-seed accepted and refused counts by command class plus \texttt{NaN} and clamped paths. Excludes \texttt{ReplyTx}, \texttt{firmware.ino}, and live hardware timing.}
+  \label{fig:fig04_replay_parity}
+\end{figure*}
+
+A desktop simulator used for teleoperation, GUI tests, and headless continuous integration (CI) stays trustworthy only if every state transition matches firmware \citep{mckeeman1998differential,afzal2020challenges}. Inside \texttt{hand1}, module \tkpath{app/sim.py} (\num{368}~LOC) gives the pure-Python mirror \texttt{SimulatedHand} (\tkline{161}) matching \texttt{Controller}, while \tkpath{tests/firmware_replay.cpp} (\num{91}~LOC) wraps the \emph{actual} production C++17 \texttt{Controller} and \texttt{LineReader} around the \texttt{Fake} output adapter (\tkline{13-32}).
+
+In \cref{fig:fig04_replay_parity}(a), \tkpath{_script(seed)} (\tksrc{tests/test_app.py}{50-127}) feeds five scripted operations into both implementations:
+\begin{tkcode}
+\begin{tabular}{@{}ll@{}}
+T <ms>        & advance clock and run Controller::tick()\\
+C <ms> <cmd>  & feed raw bytes through LineReader and dispatch\\
+O             & dump 18 PWM pulses in us (0 when disabled)\\
+R <volts>     & inject rail voltage (including nan)\\
+B <b> <0|1|2> & inject board NACK (0), healthy (1), or reset (2)
+\end{tabular}
+\end{tkcode}
+\noindent Each dispatched command emits a status bit and reply (\texttt{<ok:0|1>} \texttt{<reply>}), while each \texttt{O} step prints \texttt{O} followed by \num{18} microsecond pulses. Comparing both transcripts, the oracle \tkpath{_same()} (\tksrc{test_app.py}{130-132}) requires \emph{exact string equality} on every line with zero numeric tolerance.
+
+\subsection{Neutralizing four floating-point and parser parity traps}
+\label{sec:replay_floats}
+
+Comparing a host-compiled C++ core against a Python simulator routinely fails within dozens of commands \citep{goldberg1991floating,monniaux2008pitfalls}. Our host-compiled C++17 versus Python parity---engineered to align host builds with RP2040 Cortex-M0+ binary32 semantics---rests on four explicit compiler and IEEE-754 invariants: binary32 round-to-nearest-even arithmetic, FMA contraction disabled via \tkcodeid{-ffp-contract=off}, subnormal flushing below $10^{-30}$, and ASCII-only command and float parsing:
+
+\begin{enumerate}
+  \item \emph{FMA contraction.} Modern 64-bit ARM compilers (emitting \texttt{fmadd}) and FMA-enabled x86-64 builds (via \texttt{-mfma} or \texttt{-march=haswell} and newer, emitting \texttt{vfmadd}) can fuse \texttt{a * b + c} in \cref{eq:kin_pulse} into a single rounded step. Because RP2040 Cortex-M0+ lacks a hardware FPU, it evaluates soft-float \texttt{fmuls} and \texttt{fadds} in two separate rounding steps, matching Python's \texttt{struct.pack('<f', ...)} cast (\tksrc{sim.py}{33}). Near a \texttt{.5f} midpoint, single versus double rounding shifts the integer pulse by $\pm\tkqty{1}{\micro\second}$. Both host C++17 wrappers therefore pass \tkflag{-ffp-contract=off} (\tksrc{tests/test_firmware.py}{284-312} and \tksrc{tests/test_app.py}{135-147}) so ARM64 and x86-64 replay binaries match Python and Cortex-M0+ binary32 rounding; running ARMv6\nobreakdash-M Thumb-1 and \texttt{newlib} soft-float machine code on silicon or in an emulator remains future work.
+  \item \emph{Subnormal narrowing divergence ($|d| < 10^{-30} \to 0.0$).} Inputs such as \texttt{1e-40} or \texttt{1e-45} fall in the binary32 subnormal zone ($< 1.175\times 10^{-38}$), where RP2040 ROM/newlib narrowing differs from host \texttt{fcvt} ops. Both \tksrc{controller.cpp}{84-85} and \tksrc{sim.py}{127} flush parsed doubles with $|d| < 10^{-30}$ to \texttt{0.0} before binary32 narrowing.
+  \item \emph{Negated \textup{\texttt{NaN}} comparisons and unsigned wraparound.} Both implementations guard servo power via \texttt{!(rail >= RAIL\_MIN\_V)} (\cref{eq:nan_safe_rail}) and emulate 32-bit millisecond rollover (\texttt{\& 0xFFFFFFFF} at \tksrc{sim.py}{41}, matching C++ \texttt{uint32\_t} wrap across \texttt{0xFFFFFFF6} $\to$ \texttt{10} $\to$ \texttt{500}).
+  \item \emph{Cross-language ASCII parser parity.} Standard C \tkpath{strtod()} accepts hex floats (\texttt{"0x10"} $\to 16.0$), \texttt{"inf"}, and \texttt{"nan"}, while Python \tkpath{float()} accepts non-ASCII digits such as Arabic-Indic \texttt{"\textbackslash u0665"} ($\to 5.0$), \tkpath{str.split()} splits on non-breaking space \texttt{"\textbackslash u00a0"}, and \tkpath{str.upper()} maps Latin Small Letter Long~S (\texttt{"\textbackslash u017f"}) to ASCII \texttt{"S"}, aliasing \texttt{"C \textbackslash u017f"} to flash-writing \tkflag{C S} (\tksrc{test_app.py}{255-282}). To enforce Unicode parity, firmware (\tksrc{controller.cpp}{75-77}) and simulation (\tksrc{sim.py}{127}) restrict commands, spaces, and numeric tokens to strict ASCII (\texttt{[0-9+-.eE]} for float values).
+\end{enumerate}
+
+Dedicated unit tests inside \tkpath{tests/test_app.py} verify each boundary individually: binary32 parsing (\tkline{204}), ASCII-only rejection (\tkline{255}), slewing and pulses (\tkline{285}), \tkcodeid{uint32\_t} rollover (\tkline{334}), silent \num{0}\nobreakdash-byte empty lines versus whitespace \texttt{"ERR empty command"} (\tkline{388}), and polarity inversion (\tkline{447-490}). Flipping \tkcodeid{SERVO\_PULSE\_TURN["MG90S"] = -1} regenerates \tkpath{config.h} and rebuilds both C++ targets, confirming that all \num{15} MG90S pulses mirror about \tkqty{1500}{\micro\second} while every text reply stays identical.
+
+\subsection{Host ASan+UBSan suite and 8-seed replay results}
+\label{sec:replay_results}
+
+Core firmware checks combine unit assertions, seeded property testing \citep{claessen2000quickcheck}, and memory plus undefined-behavior sanitizers \citep{serebryany2012asan,dietz2015integer}:
+
+\paragraph{\num{930} host ASan+UBSan checks \textup{(\texttt{tests/firmware\_host\_test.cpp}, \num{929}~LOC)}}
+Compiled as C++17 (\texttt{-O1}, \tkcodeid{-ffp-contract=off}, \texttt{-Wall}, \texttt{-Wextra}, \texttt{-Werror}) under non-recovering ASan and UBSan:
+\begin{tkcode}
+-fsanitize=address,undefined -fno-sanitize-recover=all
+\end{tkcode}
+\noindent all \num{13} test functions pass \num{930} checks with \num{0} failures and \tkqty{0}{\byte} of sanitizer stderr across isolated builds (\cref{sec:council}). Appendix~\ref{sec:appendix_host_checks} lists all \num{13} functions, verifying pulse mapping, all \num{18} polarities, sign-invariant estimates, timeout and slew safety, atomic enable, \texttt{NaN}-safe rail checks, and I\textsuperscript{2}C NACK plus \tkqty{10}{\milli\second} brownout readback. Additional checks cover \texttt{PCA9685} \num{224}\nobreakdash-tick phase rules, five-joint cross-coupling, FNV-1a calibration, \texttt{LineReader} NUL poisoning, and \texttt{ReplyTx} overflow, stall eviction, separator drain, clock credit, and DTR edges.
+
+\paragraph{\num{6696}/\num{6696} byte-identical replay lines}
+Each seeded run of \tkpath{_script(seed)} (\tksrc{tests/test_app.py}{50-127}) executes three structured blocks yielding \num{837} transcript lines. Block~(i) runs an edge-case preamble covering 64- and 65-char \texttt{V} tags, binary32 double-rounding traps, binary32 subnormal \texttt{1e-45}, binary64 underflow-to-zero input \texttt{1e-400}, NUL-tainted and ${>}\,\tkqty{256}{\byte}$ frames, and empty versus whitespace lines. Block~(ii) injects rail-low, \texttt{NaN}-rail, and board faults. Block~(iii) sends \num{300} randomized commands (\texttt{S}~\tkqty{35}{\percent}, \texttt{P}~\tkqty{15}{\percent}, \texttt{C}~trim~\tkqty{10}{\percent}, \texttt{Q}~\tkqty{20}{\percent}, \texttt{H}~\tkqty{10}{\percent}, \texttt{E}~\tkqty{10}{\percent}), each followed by \num{1}--\num{7} ticks and an \texttt{O} readout. Every \num{60} commands, \num{40} ticks (\tkqty{400}{\milli\second}) of silence trip the \tkqty{300}{\milli\second} command timeout.
+
+The repository replay check (\tksrc{tests/test_app.py}{181-200}):
+\begin{tkcode}
+test\_simulated\_hand\_matches\_firmware\_core
+\end{tkcode}
+\noindent verifies equal length ${>}\,\num{600}$, \num{0} diffs, a timeout stop, \num{12} required error replies, over \num{300} \texttt{O} pulse rows across live and off states, and bidirectional travel across center on all \num{18} joints. Across standalone ASan+UBSan verification runs (\cref{sec:council}):
+\begin{itemize}
+  \item \emph{Commit \textup{\texttt{dc9dab3}}.} Eight diverse seeds (\texttt{3}, \texttt{0}, \texttt{1}, \texttt{7}, \texttt{11}, \texttt{42}, \texttt{2024}, \texttt{99991}) produced $8 \times 837 = \num{6696}$ lines with \num{6696}/\num{6696} byte-identical matches (\tkqty{0}{\micro\second} error), plus a \num{1500}\nobreakdash-step, \num{2312}\nobreakdash-line rollover fuzz with \num{0} diffs.
+  \item \emph{Commit \textup{\texttt{336cc74}}.} Both Clang and GCC ASan+UBSan builds across seeds \num{0}--\num{7} recorded $8 \times 837 = \num{6696}$ lines, with \num{6696}/\num{6696} byte-identical and \tkqty{0}{\byte} sanitizer stderr (\cref{fig:fig04_replay_parity}(b)--(c)).
+\end{itemize}
+
+\subsection{Explicit replay coverage boundaries}
+\label{sec:replay_limits}
+
+Rigor requires stating what differential replay demonstrates and what it leaves untested:
+\begin{enumerate}
+  \item \emph{Tested agreement versus full equivalence.} Exact equality confirms that \texttt{Controller} and \texttt{SimulatedHand} agree on all \num{6696} replayed lines and \num{2312} rollover-fuzz lines, which falls short of proving equivalence on all possible inputs. Any shared misconception in both implementations would pass replay unless caught by independent unit or bench checks.
+  \item \emph{Excluded modules.} The replay harness (\tkpath{firmware_replay.cpp}) excludes \tkpath{serial_tx.hpp}, \tkpath{firmware.ino}, and \tkpath{pca9685.cpp}; no timing-aware integration replay yet couples \tkpath{firmware.ino}, \texttt{ReplyTx}, and stubbed \texttt{Wire} timeouts. Instead, \texttt{ReplyTx} is exercised by a dedicated unit test and two audit C++ harnesses:
+  \begin{tkcode}
+  \begin{tabular}{@{}l@{\hspace{6pt}}l@{}}
+  test\_usb\_cdc\_disconnect\_reset & (firmware\_host\_test.cpp:752-868)\\
+  test\_audit\_20261207\_fw\_app.py & (:90-296, :1370-1647)
+  \end{tabular}
+  \end{tkcode}
+  \noindent Audit lines \tkline{90-296} inside \tkpath{tests/} verify chunked draining, stall eviction \tkqty{5}{\milli\second} past the \tkqty{60}{\milli\second} timeout (\tkpath{STALL_TIMEOUT_MS}), safety stops during stalls, and refused writes. Lines \tkline{1370-1647} verify pipelined replies, separator latching on overflow, and \tkflag{C S} clock crediting, while three stubbed I\textsuperscript{2}C harnesses in the same file verify \tkpath{pca9685.cpp}, including an ASan+UBSan build (\tkline{7035-7046}).
+  \item \emph{Host-ISA targets and build flags.} \tkpath{fw_replay} and Python \texttt{SimulatedHand} run on the host ISA built with \texttt{clang++} or \texttt{g++} (\tkflag{-ffp-contract=off}). Cross-compiled ARMv6\nobreakdash-M Thumb-1 code (\texttt{newlib} \tkpath{strtod()} midpoint rounding and RP2040 soft-float) has not yet run in an ARMv6\nobreakdash-M emulator or on silicon. In addition, standalone Appendix~\ref{sec:appendix_host_checks} commands build \tkpath{fw_host_test} and the \num{8}\nobreakdash-seed \tkpath{fw_replay} under ASan+UBSan, whereas the committed \texttt{pytest} wrapper runs single-seed replay (\texttt{seed=3}, \num{837} lines; \tksrc{test_app.py}{184}, \tkline{454}) without sanitizer flags.
+  \item \emph{Scripted timing and faults.} Ticks step deterministically and rail or board faults are injected software values; neither TinyUSB scheduling nor physical I\textsuperscript{2}C capacitance is modeled.
+\end{enumerate}

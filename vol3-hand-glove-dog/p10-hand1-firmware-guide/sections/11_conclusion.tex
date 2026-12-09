@@ -1,0 +1,32 @@
+% =============================================================================
+% Paper 10 (Volume III): Section 11 -- Conclusion
+% File: sections/11_conclusion.tex
+% =============================================================================
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This monograph showed that fail-closed embedded firmware, bit-exact host simulation, bounded GUI teardown, and machine-gated manuals can be verified as one coherent stack prior to fabrication. We distill four reusable systems patterns and outline the five ordered steps needed to bring \texttt{hand1} onto physical hardware.
+
+\subsection{Summary of engineering patterns}
+\label{sec:conc_summary}
+
+The \texttt{hand1} software stack spans \num{1261} lines of RP2040 C++17 firmware (\num{1702} lines including its \num{441}\nobreakdash-line Python generator), \num{3248} lines of desktop host code, and \num{4599} lines of publishing tooling. Together, these layers verify the failure-prone plumbing of a low-cost (\$\num{541.48} pre-tax BOM) \num{18}\nobreakdash-DOF hand before parts are ordered. Four composable engineering patterns carry that assurance:
+\begin{enumerate}
+  \item \emph{One hardware-free core behind one seam.} Isolating control, kinematics, calibration, and framing behind \texttt{Output} and generating \tkpath{config.h} from \tkpath{firmware/gen_config.py} lets identical C++17 code compile into three targets: the \tkqty{68540}{\byte} warning-free RP2040 binary, a \num{930}\nobreakdash-check ASan+UBSan suite, and a replay binary. Hardware protection adds \texttt{/OE}-high boot, \num{224}\nobreakdash-tick phase staggering, \tkqty{100}{\hertz} brownout readback, and FNV-1a table-bound EEPROM calibration.
+  \item \emph{Non-blocking transport with bidirectional poison framing.} \texttt{ReplyTx} isolates telemetry from control supervision using a \tkqty{4096}{\byte} bounded ring, a \tkqty{60}{\milli\second} stall drop with flash-erase time crediting, and symmetric NUL-poison framing paired with CSPRNG host nonce resynchronization.
+  \item \emph{Bit-exact host replay parity and architectural reset.} Compiling C++17 with \tkflag{-ffp-contract=off} prevents FMA contraction; paired with flushing values below $10^{-30}$, negating \texttt{NaN} rail checks, and strict ASCII parsing, it yields \num{6696}/\num{6696} byte-identical lines between host firmware and Python's simulator (engineered for Cortex-M0+ binary32 parity; ARMv6\nobreakdash-M soft-float execution awaits silicon or emulation). On the host, replacing the \num{1288}\nobreakdash-line heap scanner with a compact \num{42}\nobreakdash-line ABA-proof $O(1)$ identity snapshot (\num{-1753} net lines) confirms that deleting patch complexity for a clear invariant outperforms incremental heap allowlisting \citep{tk2026p02}.
+  \item \emph{Browser-gated, content-addressed documentation-as-code.} Generating all \num{73} pages and \num{194} hybrid z-buffer SVGs directly from CAD turns the manual into a verified build artifact. Headless Chrome \tkpath{measure()} zero-overflow gates (\num{0}/\num{73} overflows), two-commit SHA content-hash PDF stamping, \num{1}:\num{1} PDF scale checks, and Flate-stream path audits block stale or clipped releases automatically.
+\end{enumerate}
+
+\subsection{Ordered roadmap to physical bring-up}
+\label{sec:conc_next}
+
+Five ordered engineering milestones bridge this verified software baseline to the first physical \texttt{hand1} build:
+\begin{enumerate}
+  \item \emph{Unify branches and close open software items.} Merge the \num{8} two-way modified files across firmware-app and CAD-guide, regenerate \tkpath{firmware/config.h} with \tkcodeid{J17~=~3.1969f}, and wire \tkpath{self_collision_free(q)} into host teleoperation and preset checks \citep{tk2026p09,tk2026p12}. Close the residual nested-GUI teardown case (\texttt{ab2f52f}) and the two minor CAD/guide items (\texttt{031f657}) before running a unified multi-clone pass.
+  \item \emph{Promote sanitizers into default CI.} Enable ASan+UBSan and multi-seed replay directly inside the committed \texttt{pytest} wrappers (\cref{sec:lim_coverage}).
+  \item \emph{Finalize forearm power distribution and procure parts.} Select a compliant forearm bus layout (\tkpath{docs/wiring.md} Section~3.4), finalize out-of-stock substitutes, print all \num{70} parts, and order the BOM.
+  \item \emph{Execute physical bench, pull, and meter gates.} Measure servo polarity and loss-of-PWM behavior (Stage~0), run the \tkqty{60}{\second} proof pulls (\tkqty{295}{\newton}, \tkqty{82}{\newton}, \tkqty{27.4}{\newton}), and pass all \num{10} Stage~7 multimeter checks before energizing servos.
+  \item \emph{Validate hardware traces against simulation.} Record real USB CDC stall, QSPI flash-erase, and I\textsuperscript{2}C timing traces on an RP2040 Pico, and replay a captured physical transcript byte for byte against \texttt{SimulatedHand}.
+\end{enumerate}

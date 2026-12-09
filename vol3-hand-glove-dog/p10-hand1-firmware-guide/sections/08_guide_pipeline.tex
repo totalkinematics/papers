@@ -1,0 +1,183 @@
+% =============================================================================
+% Paper 10 (Volume III): Section 8 -- Automated 73-Page Build-Guide Pipeline
+% File: sections/08_guide_pipeline.tex
+% =============================================================================
+
+\section{Deterministic 73-page build-guide publishing pipeline}
+\label{sec:guide}
+
+This section describes how \texttt{hand1} compiles its \num{73}\nobreakdash-page assembly manual and \num{194} technical illustrations directly from parametric CAD, STL meshes, and BOM tables. We cover parameter-mutation and literal checks, pure-NumPy z-buffer SVG synthesis with two-commit SHA stamping, headless Chrome zero-overflow gating, binary PDF checks, and page-level inspection of the committed PDF.
+
+\subsection{CAD-sourced content and parameter-fidelity checks}
+\label{sec:guide_cad_source}
+
+Open-hardware standards document completeness and drift risks when screw lengths, print masses, prices, and diagrams live outside CAD files \citep{bonvoisin2020standardisation,dinspec3105_1_2020}. In \texttt{hand1}, running \texttt{python -m tools.guide} builds the HTML and PDF manual (\tkpath{docs/guide/hand1-build-guide.html} and \tkpath{.pdf}) plus \num{194} hybrid SVGs (\tkpath{docs/guide/img/*.svg}). Its generator spans \num{9} modules under \tkpath{tools/guide/} (\num{4599}~LOC at \texttt{764b939}; \num{4613}~LOC at \texttt{031f657}), whose five stages and two build-refusal gates appear in \cref{fig:fig05_guide_pipeline}.
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig05_guide_pipeline.pdf}
+  \caption{Two automated Chrome gates refuse any \texttt{hand1} build guide whose layout overflows a US Letter page or whose printed PDF title lacks the HTML content hash (\texttt{tools/guide/}, \num{4599}~LOC at \texttt{764b939} and \num{4613}~LOC at \texttt{031f657}). Pipeline stages and refusal gates (center) sit beside verified counts and hashes for both pinned commits (right; \num{194} byte-identical SVGs, \num{0}/\num{73} overflows). Gates check publishing integrity, not physical buildability.}
+  \label{fig:fig05_guide_pipeline}
+\end{figure*}
+
+Two tests in \tkpath{tests/test_guide.py} (\num{1047}~LOC at \texttt{764b939}; \num{1082}~LOC at \texttt{031f657}; \num{37} test functions at both) enforce single-source fidelity:
+\begin{enumerate}
+  \item \emph{Dynamic 11-parameter mutation.}
+  \begin{tkcode}
+  test\_numbers\_are\_read\_when\_the\_guide\_is\_built
+  \end{tkcode}
+  \noindent This test spawns an isolated subprocess that perturbs \num{11} constants in \tkpath{cad.parameters} before importing \tkpath{tools.guide}. It confirms that the corresponding prose quantities, clearance cells, and SVG callouts update from live parameters.
+  \item \emph{Deny-listed computed-literal check.}
+  \begin{tkcode}
+  test\_guide\_source\_has\_no\_typed\_results
+  \end{tkcode}
+  \noindent This check scans every \tkpath{tools/guide/*.py} file and fails if any of \num{15} deny-listed derived literals (including \texttt{"295"}, \texttt{"5.50"}, \texttt{"25 A"}, \texttt{"36.4"}, \texttt{"98.4"}, and \texttt{"86.2"}) appears typed in generator code. Values must load via \tkpath{data.py} from \tkpath{cad/parameters.py}, \tkpath{bom/bom.csv}, \tkpath{stl/manifest.csv}, \tkpath{tools/loads.py}, \tkpath{tools/turns.py}, or Markdown extractors (\tkpath{doc_num}, \tkpath{md_table}, \tkpath{md_list}).
+\end{enumerate}
+
+\subsection{NumPy z-buffer rendering, SVG caching, and SHA stamping}
+\label{sec:guide_render_hash}
+
+For deterministic illustrations independent of GPU drivers and aligned with assembly-instruction graphics \citep{agrawala2003assembly,li2008exploded}, \tkpath{tools/guide/render.py} (\num{345}~LOC) implements an orthographic software z-buffer in pure NumPy. It uses resolution \tkcodeid{DPMM}~$=$~\tkqty{10.0}{\pixel\per\milli\metre}, dihedral threshold \tkcodeid{CREASE\_DEG}~$=$~\tkqty{28.0}{\degree}, and depth tolerance \tkcodeid{DEPTH\_EPS}~$=$~\tkqty{0.05}{\milli\metre}. Following comprehensible 3D rendering \citep{saito1990comprehensible}, each assembly view layers two aligned elements in one SVG:
+\begin{enumerate}
+  \item A 4-tone flat-shaded raster across four semantic classes (\texttt{old} fitted parts, \texttt{new} parts installed in the current step, \texttt{metal} hardware from \tkpath{solids.py}, and \texttt{ghost} context), stored as an embedded lossless indexed PNG with transparent index~\num{0}.
+  \item Depth-tested silhouette (\tkqty{0.24}{\milli\metre}) and crease (\tkqty{0.10}{\milli\metre}) vector strokes chained into polylines and simplified via Douglas--Peucker \citep{douglas1973algorithms} (tolerance \tkqty{0.35}{\pixel}), overlaid with 3D-projected arrows, tags, tendon routes, and callouts (\tkpath{figs.py}). Three auto-padding passes expand the viewport until no label clips.
+\end{enumerate}
+
+\begin{table*}[tbp]
+  \centering
+  \caption{Nine modules (\num{4599}~LOC at \texttt{764b939}; \num{4613}~LOC at \texttt{031f657}) compile all \num{73} pages, \num{73} steps, \num{289} images, and \num{194} byte-identical SVGs (\tkqty{4063591}{\byte}) of \texttt{hand1-build-guide.pdf}. Outputs span \tkqty{311370}{\byte} HTML / \tkqty{7349385}{\byte} PDF at \texttt{764b939} (from \texttt{1b875b0}) and \tkqty{311614}{\byte} / \tkqty{7350758}{\byte} at \texttt{031f657} (from \texttt{e61408b}).}
+  \label{tab:tab05_guide_modules_map}
+  \tkwide{\small\setlength{\tabcolsep}{4.5pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.05in}r>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \multicolumn{3}{@{}l}{\emph{Part A: Publishing modules \textup{(\texttt{tools/guide/}, \num[mode=text]{4599}~LOC at \texttt{764b939}; \texttt{\_\_init\_\_.py} $= 0$~LOC)}}} \\
+    \midrule
+    Module & LOC & Core engineering responsibility \\
+    \midrule
+    \tkpath{render.py} & \num{345} & Pure-NumPy z-buffer (\tkqty{10.0}{\pixel\per\milli\metre}), 4-tone shading, base64 PNG + Douglas--Peucker SVG \\
+    \tkpath{solids.py} & \num{128} & Procedural CAD-matched meshes (bearings, dowels, inserts, screws, washers, servos, PSU, Pico) \\
+    \tkpath{scene.py} & \num{515} & Home-pose transforms, \tkpath{manifold3d} cutaways, tendon cut lengths, M{\"o}ller\nobreakdash--Trumbore ray casts \\
+    \tkpath{figs.py} & \num{234} & 20-hex SHA-256 \tkpath{data-key} SVG cache, 3D vector overlays, 3-pass zero-clip auto-padding \\
+    \addlinespace[2.5pt]
+    \tkpath{data.py} & \num{447} & \tkpath{source_revision()} git SHA, BOM/manifest/load ingestion, Markdown table/list extractors \\
+    \tkpath{book.py} & \num{1579} & 73 steps, \texttt{[[key]]} cross-refs, \num{25} checked steps (\num{32} check boxes), conservation bills \\
+    \tkpath{pages.py} & \num{1235} & US Letter pagination, \tkpath{step_height} packer, 1:1 screw sheet, wiring SVGs, 16-hex \tkpath{content_hash} \\
+    \tkpath{__main__.py} & \num{116} & Headless Chrome \tkpath{measure()} overflow gate (${>}\,\tkqty{0}{\milli\metre}$ refuses), \tkpath{print_pdf}, PDF \texttt{/Title} gate \\
+    \midrule
+    \multicolumn{3}{@{}l}{\emph{Part B: \num[mode=text]{73}-page, \num[mode=text]{73}-step book map (\num[mode=text]{16} front matter + \num[mode=text]{52} build stage + \num[mode=text]{5} safety/reference pages)}} \\
+    \midrule
+    Pages (n) & Steps & Section / stage scope (head label \& key artifacts) \\
+    \midrule
+    \texttt{p1} (1) & --- & Cover (\tkpath{cover.svg}, code SHA, 55~STLs, 70~prints, 48~BOM lines, \$\num{541.48}~USD) \\
+    \texttt{p2}--\texttt{p16} (15) & --- & Front matter: overview/tools (\texttt{p2}--\texttt{p4}), BOM (\texttt{p5}--\texttt{p7}), print cards (\texttt{p8}--\texttt{p11}) \& bed map (\texttt{p12}), sorting trays (\texttt{p13}--\texttt{p15}), 1:1 screw sheet \& \tkqty{50.0}{\milli\metre} bar (\texttt{p16}) \\
+    \addlinespace[2.5pt]
+    \texttt{p17}--\texttt{p22} (6) & 1--6 & Stage~0: Check before you build (servo polarity, Step~3 bench rig on \texttt{p19}, crimp/wire pull gates) \\
+    \texttt{p23}--\texttt{p26} (4) & 7--13 & Stage~1: Fingers (4 fingers $\times$ bearings, dowels, four-bar couplers, TPU pads) \\
+    \texttt{p27}--\texttt{p28} (2) & 14--17 & Stage~2: Palm (M2/M3 heat-set inserts, finger knuckle blocks, abduction stubs, palm cover) \\
+    \texttt{p29}--\texttt{p31} (3) & 18--23 & Stage~3: Thumb (16:24 gear turret, pinion/rotor reaming, MCP/IP, CMC) \\
+    \texttt{p32}--\texttt{p34} (3) & 24--29 & Stage~4: Wrist (ring bearings, J16 pivots, \tkqty{295}{\newton} pull gate, J17 washer-backed anchors) \\
+    \addlinespace[2.5pt]
+    \texttt{p35}--\texttt{p50} (16) & 30--46 & Stage~5: Forearm (spine, 15 MG90S + 2 MG996R wrist servos \texttt{J16}--\texttt{J17}, sheaves \texttt{p40}, row combs \texttt{p43}) \\
+    \texttt{p51}--\texttt{p55} (5) & 47--53 & Stage~6: Tendons (30 finger/thumb liners \& \tkqty{0.5}{\milli\metre} ropes, 4 wrist \tkqty{0.8}{\milli\metre} ropes, 4 Century~5406 springs \texttt{p55}) \\
+    \texttt{p56}--\texttt{p63} (8) & 54--66 & Stage~7: Wiring (\texttt{p56}--\texttt{p60}, Step~61 meter table) \& Roll base (\texttt{p61}--\texttt{p63}, 3rd MG996R \texttt{J18}, Step~64 \texttt{p62}) \\
+    \texttt{p64}--\texttt{p68} (5) & 67--73 & Stage~8: Calibration and first power (\texttt{p64}--\texttt{p65} first power, \texttt{p66}--\texttt{p68} joint trims/ratios) \\
+    \addlinespace[2.5pt]
+    \texttt{p69}--\texttt{p73} (5) & --- & Safety (\texttt{p69}--\texttt{p70}), Troubleshooting (\texttt{p71}), Reference: \emph{Not verified on hardware} (\texttt{p72}) \& \emph{Still open} (\texttt{p73}) \\
+    \bottomrule
+  \end{tabularx}}
+\end{table*}
+
+\Cref{tab:tab05_guide_modules_map} maps all \num{9} modules under \tkpath{tools/guide/} and the 73-page, 73-step manual layout. Within that pipeline, \tkpath{scene.py} (\num{515}~LOC) computes home-pose placements from \tkpath{cad/kinematics.py}, builds \tkpath{manifold3d} cutaways, and runs M{\"o}ller\nobreakdash--Trumbore ray-triangle tests. In \tkpath{tests/test_guide.py}, the ray-cast check:
+\begin{tkcode}
+test\_tendon\_routes\_run\_inside\_real\_channels
+\end{tkcode}
+\noindent runs \num{60} counted route-segment assertions (\num{80} \tkpath{S.ray_hits()} mesh queries including yoke, yaw, and pitch bores; \num{84} across the full repository including \tkpath{S.yoke_bore_walls()}) against locked STL meshes to verify that drawn tendon lines pass inside real CAD channels.
+
+\paragraph{Content-addressed SVG cache}
+Every figure built by \tkpath{tools/guide/figs.py} (\num{234}~LOC) hashes its inputs into a 20-hex SHA-256 \tkpath{data-key} (\tksrc{figs.py}{28}, \tkline{39-40}, and \tkline{75-80}). That digest includes the renderer hash \tkpath{_code_hash()} over \tkpath{render.py} and \tkpath{figs.py}, mesh vertices and faces, $4\times 4$ transforms, semantic palettes, camera matrices, padding flags, and overlays. On unchanged rebuilds, all \num{194} SVGs hit cache (\texttt{0 rendered}); erasing the \tkpath{docs/guide/img/} tree to force a cold render reproduces all \num{194}/\num{194} SVGs byte-identically (\tkqty{4063591}{\byte}: \num{58} \texttt{s-} step views, \num{55} \texttt{t-} sorting thumbnails, \num{55} \texttt{pp-} print-plan cards, \num{23} \texttt{h-} hardware thumbnails, and \num{3} plates \tkpath{cover.svg}, \tkpath{overview.svg}, and \tkpath{bench.svg}).
+
+\paragraph{Two-commit SHA stamping and self-blanked content hash}
+Embedding a git commit SHA inside a committed artifact creates a hash circularity. The \tkpath{tools/guide/} package breaks this circularity with two-commit stamping:
+\begin{enumerate}
+  \item \emph{Commit~1 (source commit).} Lands edits to \tkpath{cad/}, \tkpath{bom/}, \tkpath{docs/}, or \tkpath{tools/guide/} (such as \texttt{1b875b0} or \texttt{e61408b}).
+  \item \emph{Commit~2 (artifact commit).} Invoking \tkpath{source_revision()} in \tkpath{data.py} runs \texttt{git log -1} across all source trees excluding \tkpath{docs/guide/} and stamps the code SHA onto both the cover page and the HTML \texttt{<title>}. Next, \tksrc{pages.py}{1227-1235} at \texttt{764b939} (\tkline{1230-1238} at \texttt{031f657}) hashes the HTML with its 16-hex \tkpath{content_hash} slot blanked, writes \texttt{hand1 build guide <sha> <content\_hash>} into the HTML title, prints the PDF, and commits both outputs (\texttt{764b939}: \texttt{1b875b0 a94d2e40b9a49dbf}; \texttt{031f657}: \texttt{e61408b af7a30ed4d0050d5}).
+\end{enumerate}
+Across clean rebuilds at \texttt{764b939} and \texttt{031f657} (\cref{sec:council_guide}), isolated clones reproduced the HTML and all \num{194} SVGs byte for byte, while fresh PDFs differed by only \tkqty{8}{\byte} in Chrome's \texttt{/CreationDate} and \texttt{/ModDate} stamps.
+
+\subsection{Headless Chrome \texttt{measure()} zero-overflow gating}
+\label{sec:guide_measure_gate}
+
+Each page of \tkpath{hand1-build-guide.html} uses fixed US Letter CSS geometry (\tkqty{215.9}{\milli\metre} $\times$ \tkqty{279.4}{\milli\metre}, side margins \tkqty{15}{\milli\metre}, top \tkqty{19}{\milli\metre}, bottom \tkqty{15}{\milli\metre}, usable height \tkqty{245.4}{\milli\metre}; \tksrc{pages.py}{32-34}). Its \tkqty{186}{\milli\metre} content width also prints at \tkqty{100}{\percent} scale on A4 sheets. Each \texttt{.page} block sets \texttt{overflow: hidden} and \texttt{break-after: page}, placing the header \tkqty{9}{\milli\metre} from top and footer \tkqty{7}{\milli\metre} from bottom (\tkline{49-53}). Without a browser gate, any step taller than \tkpath{step_height()}'s static estimate (\tkline{302-328}) would silently clip its trailing lines off the page.
+
+Building on automated presentation localization \citep{mahajan2015html} and oracle-free DOM layout checking \citep{walsh2017layout}, \tkpath{tools/guide/__main__.py} (\tkline{50-80}) defines the JavaScript probe \texttt{MEASURE} (\tkline{50-61}) and Python helper \tkpath{measure()} (\tkline{64-80}) for fixed print pages. In \tkpath{tests/test_guide.py}, the suite aliases this helper as \tkpath{G.measure} (lines~29 and~412 at \texttt{764b939}; lines~29 and~420 at \texttt{031f657}). Before running \tkpath{print_pdf}, \tkpath{measure()} injects \texttt{MEASURE} and a \texttt{<base>} tag into headless Chrome with a \tkqty{20}{\second} budget:
+\begin{tkcode}
+--dump-dom --virtual-time-budget=20000
+\end{tkcode}
+\noindent For every \tkpath{div.page} element, the probe measures footer slack in millimeters:
+\begin{equation}
+  \Delta y_p = y_{\mathrm{content,bottom}}(p) - y_{\mathrm{footer,top}}(p),
+  \label{eq:guide_slack}
+\end{equation}
+where negative values in \cref{eq:guide_slack} denote clearance above the footer, alongside each step block's laid-out height (\tksrc{__main__.py}{58}). Gate~1 (\tkline{100}) aborts with exit code~\num{1} whenever $\max_{p=1}^{73} \Delta y_p > \tkqty{0.0}{\milli\metre}$.
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig06_margin_histogram.pdf}
+  \caption{Gate~1 refuses any page above \tkqty{0}{\milli\metre}: \num{0}/\num{73} US Letter pages overflow in headless Chrome at both \texttt{764b939} and \texttt{031f657} (tightest page \texttt{p33} at \tkqty{-1.68}{\milli\metre}), and DOM slack tracks printed PDF ink closely ($r = \num{0.9995}$). \textbf{(a)}~Per-page DOM slack at \texttt{764b939} (plus \texttt{p34} shift at \texttt{031f657}), \tkqty{10}{\milli\metre} marginal histogram, and five tightest pages overlaid with two independent readouts (matching within the \tkqty{0.05}{\milli\metre} one-decimal rounding bound). \textbf{(b)}~Static packing estimate versus Chrome step-block height ($r = \num{0.968}$). \textbf{(c)}~Printed ink minus DOM slack across all \num{72} footed pages (median \tkqty{-4.04}{\milli\metre}).}
+  \label{fig:fig06_margin_histogram}
+\end{figure*}
+
+\Cref{fig:fig06_margin_histogram} plots per-page slack across all \num{73} pages, \tkpath{step_height()} estimates versus Chrome block heights, and an independent PDF ink-bottom cross-check. Isolated rebuilds at both \texttt{764b939} and \texttt{031f657} confirm \num{0}/\num{73} overflowing pages.
+
+At \texttt{764b939}, the five tightest pages measured unrounded (two-decimal DOM readout) versus one-decimal \tkpath{.toFixed(1)} gate output are:
+\begin{enumerate}
+  \item \emph{\textup{\texttt{p33}} (Stage~4 Wrist):} \tkqty{-1.68}{\milli\metre} unrounded / \tkqty{-1.7}{\milli\metre} (one-decimal gate output)---tightest page in the manual;
+  \item \emph{\textup{\texttt{p58}} (Stage~7 Wiring):} \tkqty{-2.99}{\milli\metre} / \tkqty{-3.0}{\milli\metre};
+  \item \emph{\textup{\texttt{p71}} (Troubleshooting):} \tkqty{-3.65}{\milli\metre} / \tkqty{-3.6}{\milli\metre};
+  \item \emph{\textup{\texttt{p72}} (Not verified on hardware):} \tkqty{-3.80}{\milli\metre} / \tkqty{-3.8}{\milli\metre};
+  \item \emph{\textup{\texttt{p2}} (What you are building):} \tkqty{-3.86}{\milli\metre} / \tkqty{-3.9}{\milli\metre};
+\end{enumerate}
+with wider margins at \texttt{p3} (\tkqty{-24.3}{\milli\metre}) and \texttt{p15} (\tkqty{-93.6}{\milli\metre}). At \texttt{031f657}, lengthening Step~64's tool list on \texttt{p62} and the wrist check on \texttt{p34} shifted only \texttt{p34} (from \tkqty{-22.96}{\milli\metre} to \tkqty{-15.59}{\milli\metre}). All \num{73} pages stayed clear with unchanged tightest margins (\texttt{p33} at \tkqty{-1.68}{\milli\metre} unrounded, \tkqty{-1.7}{\milli\metre} in Gate~1).
+
+\subsection{PDF title, 1:1 scale, conservation, and path-leak checks}
+\label{sec:guide_print_verify}
+
+After Gate~1, \tkpath{print_pdf()} (\tksrc{__main__.py}{41-47}) launches headless Chrome with five flags:
+\begin{tkcode}
+--headless --disable-gpu --no-first-run\\
+--no-pdf-header-footer --print-to-pdf
+\end{tkcode}
+\noindent Gate~2 (\tkline{105-109}) parses the PDF \texttt{/Title} string via \tkpath{pdf_title()} (\tkline{30-38}) and fails unless it matches the HTML \tkpath{content_hash}. Every page carries US Letter \texttt{MediaBox [0 0 612 792]}. Beyond build-time gates, the \num{512}\nobreakdash-test CAD/guide suite enforces three binary checks on the committed artifacts:
+
+\begin{enumerate}
+  \item \emph{1:1 PDF calibration-bar geometry.} Page~16 prints full-scale silhouettes of every screw and dowel next to a \tkqty{50.0}{\milli\metre} $\times$ \tkqty{2.0}{\milli\metre} bar filled in \texttt{\#141415} (\tkpath{BAR_FILL}). Rather than trusting CSS units, \tksrc{test_guide.py}{314-367} executes this check:
+  \begin{tkcode}
+  test\_fifty\_mm\_bar\_is\_fifty\_mm\_in\_the\_pdf
+  \end{tkcode}
+  \noindent inflates each Flate stream with \tkpath{zlib.decompress()}, parses PDF \texttt{q}/\texttt{Q}, \texttt{cm}, \texttt{rg}, and \texttt{re} operators, finds the unique \texttt{\#141415} rectangle, and checks printed dimensions of \tkqty{50.0}{\milli\metre} (\tkqty{141.73}{\pt}) $\times$ \tkqty{2.0}{\milli\metre} within $\pm\tkqty{0.05}{\pt}$.
+  \item \emph{\tkqty{100}{\percent} part and hardware conservation.} Two automated conservation checks inside \tkpath{tests/test_guide.py}:
+  \begin{tkcode}
+  test\_every\_stl\_is\_fitted\_in\_exactly\_one\_step\\
+  test\_step\_hardware\_adds\_up\_to\_the\_cad
+  \end{tkcode}
+  \noindent verify that all \num{55} STL files (\num{70} printed instances) are installed once and that step bills match CAD totals. Conserved fasteners include \num{34} MF63ZZ bearings, \num{28} dowels (\tkqty{3}{\milli\metre}) and \num{10} dowels (\tkqty{2}{\milli\metre}), \num{22} M3 and \num{4} M2 inserts, and \num{18} M3 and \num{4} M4 nuts. Tendon and drive totals cover \num{60} \#1 and \num{16} \#2 crimps, \num{16} stainless steel No.~0 washers (316~SS), \num{4} Century~5406 springs, \num{15} MG90S servos, and \num{3} MG996R servos (\num{2} in Stage~5 Forearm plus \num{1} in Stage~7 Roll base, \cref{tab:tab05_guide_modules_map}).
+  \item \emph{Raw plus decompressed Flate-stream path-leak audit.} Headless Chrome and build tools can leak local file paths into PDF metadata or compressed streams. The CAD audit check:
+  \begin{tkcode}
+  tests/test\_audit\_20261207\_cad.py \quad (:1342-1378)
+  \end{tkcode}
+  \noindent checks every tracked \tkflag{git ls-files} text file as well as the generated \tkpath{hand1-build-guide.pdf}. It scans raw PDF bytes and every inflated \tkpath{zlib.decompress()} stream against user-home and temp-path regexes. Both \texttt{764b939} and \texttt{031f657} record \num{0} leaks across inflated PDF streams, HTML, all \num{194} SVGs, docs, and source code.
+\end{enumerate}
+
+\subsection{Builder view: 73-page overview and \texttt{764b939} \texorpdfstring{\textrightarrow}{to} \texttt{031f657} fixes}
+\label{sec:guide_builder_view}
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig07_guide_contact_sheet.pdf}
+  \caption{All \num{73} pages of the committed \texttt{031f657} build guide render cleanly with intact step boxes and zero footer overflow, shown in overview and three uniform \num{0.87}$\times$ detail crops. \textbf{(a)}~Overview across \num{13} stages; cobalt frames mark cropped pages (\texttt{p33}, \texttt{p62}, \texttt{p72}). \textbf{(b)}~Unclipped Step~27 on \texttt{p33} with intact parts box, CAD render, and tightest \tkqty{1.68}{\milli\metre} DOM footer clearance (\tkqty{6.01}{\milli\metre} ink gap). \textbf{(c)}~Step~64 tools (\texttt{p62}) with the two \texttt{031f657} additions directly labeled in cobalt tint. \textbf{(d)}~Page~72 pre-fabrication disclosure in amber tint. Digital renders of a generated PDF, not hardware photographs.}
+  \label{fig:fig07_guide_contact_sheet}
+\end{figure*}
+
+\Cref{fig:fig07_guide_contact_sheet} pairs a two-row thumbnail overview of all \num{73} pages (\texttt{031f657}) across \num{13} stages (panel~a) with three uniform \num{0.87}$\times$ detail crops (panels~b\nobreakdash--d). Front matter spans \texttt{p1}--\texttt{p16}. Per-page image density peaks on the front-matter stage-by-stage parts-sorting trays (\texttt{p13}: \num{50} \texttt{<img>} tags; \texttt{p14}: \num{26}; \texttt{p15}: \num{12}) and the 55-part \emph{Print plan} orientation cards (\texttt{p9}--\texttt{p10}: \num{20} each; \texttt{p11}: \num{15}, preceding the inline \texttt{<svg>} batch bed map on \texttt{p12}). Among build stages, image density peaks on Stage~5 wrist-sheave fork assembly (\texttt{p40}, Step~36: \num{11}). By contrast, Stage~0 bench-test setup sits on \texttt{p19} (Step~3, inline wiring \texttt{<svg>}) and Stage~2 palm assembly occupies \texttt{p27}--\texttt{p28}. Build stages span \texttt{p17}--\texttt{p68} (\num{73} steps packed \num{1}--\num{3} per page across \num{50} pages, plus schematics on \texttt{p56} and the 10-check multimeter table on \texttt{p60}), and safety, troubleshooting, and reference occupy \texttt{p69}--\texttt{p73}.
+
+Panel~(c) of \cref{fig:fig07_guide_contact_sheet} highlights two step fixes between \texttt{764b939} and \texttt{031f657} (\cref{sec:council_guide}). First, Step~58 (\texttt{p58}, \emph{Ribbon clock spring}, \tksrc{book.py}{1462}) wrote its extra jumper note with a comma (\texttt{"9, cut in half"}), missing the parenthesized \tkpath{_COUNTED_NOTE} regex (\tksrc{pages.py}{220}) and dropping the \texttt{9$\times$} count on \texttt{p15} and \texttt{p58}. Second, Step~64 on \texttt{p62} (\emph{Bolt the base down and wire it}, \tksrc{book.py}{1388-1395}) omitted \emph{screwdriver} and \emph{computer} from its \texttt{tools} list despite wiring PSU terminals and repeating the meter and USB check. Commit \texttt{031f657} (from \texttt{e61408b}, where Step~64 spans \tksrc{book.py}{1389-1396}) fixed both \tkpath{_COUNTED_NOTE} and Step~64's tools, while \texttt{p72} continues to state verbatim: \emph{``Not verified on hardware. No hand has been built from these files yet\dots{} The meter checks in \textup{\texttt{docs/wiring.md}} and the steps in \textup{\texttt{docs/calibration.md}} are untested on hardware.''}

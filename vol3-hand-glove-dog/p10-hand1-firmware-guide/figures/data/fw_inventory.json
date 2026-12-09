@@ -1,0 +1,130 @@
+{
+ "sha": "dc9dab3",
+ "firmware_identical_at": {
+  "336cc74": true,
+  "ab2f52f": true
+ },
+ "lines": {
+  "firmware/config.h": 79,
+  "firmware/firmware.ino": 108,
+  "firmware/gen_config.py": 441,
+  "firmware/src/calibration.hpp": 78,
+  "firmware/src/controller.cpp": 423,
+  "firmware/src/controller.h": 121,
+  "firmware/src/kinematics.cpp": 54,
+  "firmware/src/kinematics.h": 35,
+  "firmware/src/pca9685.cpp": 65,
+  "firmware/src/pca9685.h": 30,
+  "firmware/src/pca9685_regs.h": 74,
+  "firmware/src/serial_tx.hpp": 194
+ },
+ "total_lines": 1702,
+ "includes": {
+  "firmware/config.h": [],
+  "firmware/firmware.ino": [
+   "config.h",
+   "src/calibration.hpp",
+   "src/controller.h",
+   "src/pca9685.h",
+   "src/serial_tx.hpp"
+  ],
+  "firmware/gen_config.py": [],
+  "firmware/src/calibration.hpp": [
+   "../config.h"
+  ],
+  "firmware/src/controller.cpp": [
+   "controller.h",
+   "kinematics.h"
+  ],
+  "firmware/src/controller.h": [
+   "../config.h",
+   "calibration.hpp"
+  ],
+  "firmware/src/kinematics.cpp": [
+   "kinematics.h"
+  ],
+  "firmware/src/kinematics.h": [
+   "../config.h"
+  ],
+  "firmware/src/pca9685.cpp": [
+   "pca9685.h",
+   "pca9685_regs.h"
+  ],
+  "firmware/src/pca9685.h": [],
+  "firmware/src/pca9685_regs.h": [],
+  "firmware/src/serial_tx.hpp": [
+   "../config.h"
+  ]
+ },
+ "host_lines": {
+  "tests/firmware_host_test.cpp": 929,
+  "tests/firmware_replay.cpp": 91,
+  "tests/test_firmware.py": 333,
+  "tests/test_app.py": 1290,
+  "app/sim.py": 368,
+  "app/client.py": 729
+ },
+ "targets": {
+  "uf2": [
+   "firmware/config.h",
+   "firmware/firmware.ino",
+   "firmware/src/calibration.hpp",
+   "firmware/src/controller.cpp",
+   "firmware/src/controller.h",
+   "firmware/src/kinematics.cpp",
+   "firmware/src/kinematics.h",
+   "firmware/src/pca9685.cpp",
+   "firmware/src/pca9685.h",
+   "firmware/src/pca9685_regs.h",
+   "firmware/src/serial_tx.hpp"
+  ],
+  "unit": [
+   "firmware/config.h",
+   "firmware/src/calibration.hpp",
+   "firmware/src/controller.cpp",
+   "firmware/src/controller.h",
+   "firmware/src/kinematics.cpp",
+   "firmware/src/kinematics.h",
+   "firmware/src/pca9685_regs.h",
+   "firmware/src/serial_tx.hpp"
+  ],
+  "replay": [
+   "firmware/config.h",
+   "firmware/src/calibration.hpp",
+   "firmware/src/controller.cpp",
+   "firmware/src/controller.h",
+   "firmware/src/kinematics.cpp",
+   "firmware/src/kinematics.h"
+  ],
+  "audit": [
+   "firmware/config.h",
+   "firmware/src/calibration.hpp",
+   "firmware/src/controller.cpp",
+   "firmware/src/controller.h",
+   "firmware/src/kinematics.cpp",
+   "firmware/src/kinematics.h",
+   "firmware/src/pca9685.cpp",
+   "firmware/src/pca9685.h",
+   "firmware/src/pca9685_regs.h",
+   "firmware/src/serial_tx.hpp"
+  ]
+ },
+ "audit_harness_includes": [
+  "src/controller.h",
+  "src/pca9685.h",
+  "src/pca9685_regs.h",
+  "src/serial_tx.hpp"
+ ],
+ "audit_harness_compiled": [
+  "controller.cpp",
+  "kinematics.cpp",
+  "pca9685.cpp"
+ ],
+ "uf2_sizes_council": {
+  "flash_B": 68540,
+  "sram_B": 15736,
+  "uf2_B": 171008,
+  "warnings": 0,
+  "source": "firmware-app R32 seat-A council report, gate table row G2 (arduino-cli compile --fqbn rp2040:rp2040:rpipico --warnings all)"
+ }
+}

@@ -1,0 +1,125 @@
+% =============================================================================
+% Paper 10 (Volume III): Section 5 -- Protocol, Safety & Calibration
+% File: sections/05_protocol_safety_calibration.tex
+% =============================================================================
+
+\section{Fail-closed protocol, parsing, and calibration}
+\label{sec:protocol}
+
+This section defines the wire-level ASCII command grammar, the runtime enable and rail interlocks inside \texttt{Controller}, the zero-\texttt{printf} parser and formatter, and the FNV-1a table-bound EEPROM checksum that invalidates stale trims after CAD kinematic updates.
+
+\subsection{Complete ASCII command grammar}
+\label{sec:proto_commands}
+
+The serial link (\tksrc{controller.h}{1-23} and \tksrc{controller.cpp}{212-421} under \tkpath{firmware/src/}) uses printable 7-bit ASCII lines ending in \texttt{\textbackslash n} (optionally preceded by \texttt{\textbackslash r}) up to \tkqty{256}{\byte} (\tkpath{LINE_MAX_LEN}). Every command yields one deterministic reply except a \num{0}\nobreakdash-byte empty line (\texttt{"\textbackslash r\textbackslash n"}). On empty lines, \tkpath{LineReader::feed()} returns \tkpath{LineReader::NONE} (\tksrc{controller.cpp}{121-128}; \tksrc{firmware.ino}{105-106}) to stay silent on trailing breaks. By contrast, a space-only line (\texttt{"   \textbackslash r\textbackslash n"}) reaches \tkpath{Controller::handle()} and yields \texttt{"ERR empty command"} (\tkline{230-233}), an edge case checked in differential replay.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{All \num{12} \texttt{hand1} ASCII command forms enforce fail-closed refusals, and only \texttt{H}, \texttt{E}, \texttt{S}, and \texttt{P} refresh the \tkqty{300}{\milli\second} watchdog timer (\texttt{firmware/src/controller.cpp:212-421}). Empty \num{0}\nobreakdash-byte lines produce no reply (\texttt{LineReader::NONE}, \texttt{:121-128}), whereas whitespace-only lines return \texttt{ERR empty command} (\texttt{:230-233}).}
+  \label{tab:tab03_command_protocol}
+  \tkwide{\small\setlength{\tabcolsep}{5pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{0.88in}>{\raggedright\arraybackslash}p{1.94in}c>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Command & Accepted reply grammar & Refresh & Fail-closed refusal conditions \\
+    \midrule
+    \texttt{H} & \texttt{OK H} & Yes & Extra tokens (\texttt{ERR unknown command or wrong arguments}) \\
+    \texttt{V [tag]} & \texttt{V hand1 0.1.0 [tag]} & No & Tag length ${>}\,64$ or non-ASCII-alphanumeric (\tksrc{controller.h}{34}, \tkline{245-251}) \\
+    \texttt{E} & \texttt{OK E} & Yes & Board A/B NACK or brownout; \tkcodeid{!(rail~>=~4.50~V)}; \tkpath{need_pose_} latched \\
+    \texttt{X} & \texttt{OK X} & No & Always accepted; runs \tkpath{stop("host")} and latches \tkpath{need_pose_} \\
+    \addlinespace[3pt]
+    \texttt{S <j> <deg>} & \texttt{OK S <Jnn> <deg>} \texttt{[clamped]} & Yes & Unknown joint; bad float (\texttt{ERR bad angle}); keeps \tkpath{need_pose_} \\
+    \texttt{P <18 deg>} & \texttt{OK P clamped=<0..18>} & Yes & Wrong arity; bad float (\texttt{ERR bad angle for <Jnn>}); clears \tkpath{need_pose_} (\tkline{337}) \\
+    \texttt{Q} & \texttt{Q <0|1> <reason> <ms>} \texttt{<18 tgt> | <18 est>} & No & Never refreshes timer; omits rail voltage and raw \tkpath{goal_} (\tkline{342-358}) \\
+    \texttt{L} & \texttt{L <18 joint rows>} & No & Extra tokens refused (\tkline{359}) \\
+    \addlinespace[3pt]
+    \texttt{C ?} & \texttt{C <18 trim values>} & No & Extra tokens refused (\tkline{375}) \\
+    \texttt{C R} & \texttt{OK C R} & No & Zeroes SRAM trims (no flash write); extra tokens refused (\tkline{382}) \\
+    \texttt{C S} & \texttt{OK C S} & No & Refused while enabled (\texttt{ERR stop first: C S writes flash}, \tkline{386-396}) or EEPROM fail \\
+    \texttt{C <j> <trim>} & \texttt{OK C <Jnn> <trim>} & No & Unknown joint; bad float; $|\mathrm{trim}| > \tkqty{20.0}{\degree}$ (\texttt{ERR trim outside +/-}, \tkline{397-413}) \\
+    \bottomrule
+  \end{tabularx}}
+\end{table*}
+
+\Cref{tab:tab03_command_protocol} lists all accepted commands, their reply grammars, whether they refresh the \tkqty{300}{\milli\second} timeout (\tkline{419}), and their refusal conditions. Every \texttt{Q} status reply shares one layout across firmware, host client, and simulator (\tksrc{controller.cpp}{342-358}, \tksrc{client.py}{574-597}, and \tksrc{sim.py}{340-343}):
+\begin{tkcode}
+Q <enabled:0|1> <reason> <since\_ms> <18 targets> | <18 estimates>
+\end{tkcode}
+\noindent Here \tkpath{since_ms}~$= \mathtt{uint32\_t}(\texttt{now\_ms} - \texttt{last\_cmd\_ms\_})$ measures time since the last accepted \texttt{H}, \texttt{S}, \texttt{P}, or \texttt{E}. The left 18-vector gives slewed \tkpath{target_} angles and the right gives open-loop \tkpath{est_} angles. Neither un-slewed \tkpath{goal_} angles nor rail voltage appear in \texttt{Q}. Rail voltage is reported only in enable refusals of the form \texttt{"ERR no servo power: rail <V> V, needs 4.50 V"} (\tksrc{controller.cpp}{277-286}). Stop reasons belong to \texttt{\{boot, timeout, rail, board, host\}}, with \texttt{none} while enabled.
+
+\subsection{Enable interlock, \texttt{NaN}-safe rail guard, and slewing}
+\label{sec:proto_safety}
+
+Safety logic in \texttt{Controller} (\tksrc{controller.cpp}{163-299}) transitions every ambiguous or faulted state to disabled outputs with \texttt{/OE} driven high.
+
+\paragraph{Post-stop \textup{\texttt{need\_pose\_}} interlock}
+Whenever \tkpath{stop()} runs for a host stop or fault (\texttt{X}, \texttt{timeout}, \texttt{rail}, or \texttt{board}), it disables outputs and latches \tkcodeid{need\_pose\_ = true} (\tkline{163-168}). While latched, \texttt{E} fails with \texttt{"ERR send P first: after a stop E needs a new pose"} (\tkline{260,287-291}). Single-joint \texttt{S} commands never clear \tkpath{need_pose_}; only a full 18-DOF \texttt{P} pose clears it (\tkline{337}), preventing a reconnecting host from re-energizing stale pre-fault target goals.
+
+When \texttt{E} arrives while outputs are off and \tkpath{need_pose_} is false (\tkline{252-299}), \texttt{Controller} runs a four-stage atomic bring-up:
+\begin{enumerate}
+  \item Calls \tkpath{board_setup(0)} and \tkpath{board_setup(1)} to initialize both \texttt{PCA9685} boards, returning \texttt{"ERR board A/B not answering"} on I\textsuperscript{2}C negative acknowledgment (NACK, \tkline{275-279}).
+  \item Samples \texttt{GP26} (mean of \num{8} 12-bit ADC reads across the \tkqty{10}{\kilo\ohm}/\tkqty{10}{\kilo\ohm} divider, scaled by $(3.3/\num{4095})\times 2.0$, nominal \tkqty{2.75}{\volt} at \tkqty{5.50}{\volt}) and tests \tkcodeid{!(rail >= RAIL\_MIN\_V)} (\tkqty{4.50}{\volt}, \tkline{280-286}).
+  \item Writes all \num{18} pulse widths for \tkcodeid{(goal\_, cal\_.trim)} over the I\textsuperscript{2}C bus \emph{while \textup{\texttt{/OE}} stays HIGH} (\tkline{253-274}). Only if all \num{18} writes succeed does \texttt{Controller} commit \tkcodeid{target\_ = goal\_} with \tkcodeid{trim\_now\_ = cal\_.trim} and assert \tkpath{enable_outputs()} (\texttt{/OE} LOW); any bus write failure triggers \tkpath{all_off()} and preserves old targets.
+  \item If \texttt{E} arrives while outputs are already enabled, it skips re-init, runs \tkpath{board_check()} and \tkpath{rail_volts()}, replies \texttt{"OK E"} if healthy, or immediately calls \tkpath{stop()} on fault (\tkline{276,281,291-298}).
+\end{enumerate}
+
+\paragraph{\textup{\texttt{NaN}}-safe rail guard}
+Both \tkpath{Controller::tick()} and the enable handler \texttt{E} (\tksrc{controller.cpp}{187}, \tkline{259-260,280}) guard servo power using the negated predicate in \cref{eq:nan_safe_rail}:
+\begin{equation}
+  \texttt{if (!(rail >= RAIL\_MIN\_V))} \qquad (\texttt{RAIL\_MIN\_V} = \tkqty{4.50}{\volt}).
+  \label{eq:nan_safe_rail}
+\end{equation}
+Under IEEE-754 arithmetic \citep{goldberg1991floating}, every ordered comparison with \texttt{NaN} evaluates to \texttt{false}. A naive \texttt{rail < RAIL\_MIN\_V} check would therefore fail \emph{open} on a \texttt{NaN} reading. Negating \cref{eq:nan_safe_rail} flips \texttt{!(false)} to \texttt{true}, forcing refusal on \texttt{E} (\texttt{"ERR no servo power: rail nan V, needs 4.50 V"}) and triggering \tkpath{stop("rail")} after \num{3} consecutive ticks (\tkpath{RAIL_LOW_PERIODS}, \tkqty{30}{\milli\second}). Command expiration is checked in both \tkpath{tick()} (\tkline{183}) and \tkpath{handle()} (\tkline{215}) so a late packet after a missed tick cannot bypass timeout shutdown.
+
+\paragraph{Dual-rate slewing}
+Inside \tkpath{Controller::tick()} (\tksrc{controller.cpp}{178-210}), \tkpath{dt_ms} caps at \tkqty{100}{\milli\second} so pauses never cause jumps. Each target \tkpath{target_[j]} slews to \tkpath{goal_[j]} at \tkqty{360.0}{\degree\per\second} (\tkpath{SLEW_DEG_PER_S}, \tkline{200}), while each stored trim \tkpath{trim_now_[j]} slews smoothly to its saved \tkpath{cal_.trim[j]} at \tkqty{60.0}{\degree\per\second} (\tkpath{TRIM_SLEW_DEG_PER_S}, \tkline{199}), stepping \emph{only once} \texttt{target\_[j]} reaches its \texttt{goal\_[j]} (\cref{eq:slew_target,eq:slew_trim}):
+\begin{align}
+  q^{\mathrm{tgt}}_j(t + \Delta t) &= \operatorname{approach}\!\bigl(q^{\mathrm{tgt}}_j(t),\, q^{\mathrm{goal}}_j,\, 360.0\,\Delta t\bigr), \label{eq:slew_target}\\
+  \tau^{\mathrm{now}}_j(t + \Delta t) &= \begin{cases}
+    \operatorname{approach}\!\bigl(\tau^{\mathrm{now}}_j(t),\, \tau^{\mathrm{cal}}_j,\, 60.0\,\Delta t\bigr), & q^{\mathrm{tgt}}_j(t) = q^{\mathrm{goal}}_j,\\
+    \tau^{\mathrm{now}}_j(t), & \text{otherwise.}
+  \end{cases} \label{eq:slew_trim}
+\end{align}
+Mutual exclusion prevents pose and trim slews from summing during live calibration. Even on \texttt{J12} (\tkpath{pinky_pip_flex}, which has the smallest ratio $r_{12} = 0.5352$), a \tkqty{60.0}{\degree\per\second} trim slew yields \tkqty{112.1}{\degree\per\second} ($60.0 / 0.5352$) in joint space, well below the \tkqty{360.0}{\degree\per\second} pose cap. Because hobby servos lack encoders, \tkpath{est_[j]} integrates a sign-invariant open-loop estimate (\tkline{201}) from \texttt{JOINTS[j].speed * dt / JOINTS[j].ratio} per tick.
+
+\paragraph{Cross-coupled kinematics and pulse-width mapping}
+For joint $j \in \{0,\dots,17\}$ with midpoint $m_j = \tfrac{1}{2}(q_j^{\mathrm{lo}} + q_j^{\mathrm{hi}})$, \tksrc{kinematics.cpp}{1-54} clamps inputs via \tkpath{clamp_joint()} (returning \texttt{home} on \texttt{NaN}, \tkline{10-16}). It then applies tendon cross-coupling on \texttt{J03}, \texttt{J06}, \texttt{J09}, \texttt{J12}, and \texttt{J15} in \cref{eq:kin_d}, computes trimmed servo angle $s_j \in [\tkqty{0}{\degree}, \tkqty{180}{\degree}]$ in \cref{eq:kin_servo}, and converts $s_j$ to integer microseconds in \cref{eq:kin_pulse} (\tkline{28-36}):
+\begin{align}
+  d_j &= r_j\bigl(\operatorname{clamp}(q_j, q_j^{\mathrm{lo}}, q_j^{\mathrm{hi}}) - m_j\bigr) \nonumber \\
+      &\quad + c_j\bigl(\operatorname{clamp}(q_{k(j)}, q_{k(j)}^{\mathrm{lo}}, q_{k(j)}^{\mathrm{hi}}) - m_{k(j)}\bigr), \label{eq:kin_d}\\
+  s_j &= \operatorname{clamp}\bigl(90.0 + \sigma_j\,(d_j + \tau_j),\, 0.0,\, 180.0\bigr), \label{eq:kin_servo}\\
+  u_j &= \mathtt{uint16\_t}\!\left(500.0 + \num{2000.0} \cdot \left(\frac{s_j}{180.0}\right) + 0.5\right). \label{eq:kin_pulse}
+\end{align}
+To align host and RP2040 soft-float arithmetic under \tkcodeid{-ffp-contract=off} (\cref{sec:replay_floats}), every C++ literal in \crefrange{eq:kin_d}{eq:kin_pulse} carries an explicit \texttt{f} binary32 suffix and \cref{eq:kin_pulse} separates each multiply and add.
+
+\subsection{Strict ASCII parsing and zero-\texttt{printf} fixed-point formatting}
+\label{sec:proto_parsing}
+
+Standard C \tkpath{strtod()} accepts hex floats (\texttt{"0x10"}), \texttt{"nan"}, and \texttt{"inf"}, while linking \texttt{printf} float formatting bloats flash and varies across C libraries. \tkpath{firmware/src/controller.cpp} avoids both in under \num{80} lines:
+\begin{itemize}
+  \item \emph{\textup{\texttt{parse\_float()}} (\textup{\tksrc{controller.cpp}{73-89}}).} Validates each byte against ASCII \texttt{[0-9+-.eE]} (\tkline{75-77}) before calling \tkpath{strtod()}, rejecting hex floats, \texttt{nan}/\texttt{inf}, and non-ASCII text. It bounds the \texttt{double} at $|d| < 10^7$ (\tkline{80}), flushes $|d| < 10^{-30}$ to \texttt{0.0} (\tkline{84-85}), narrows to binary32 \texttt{float}, and requires $|v| < 10^6$ (\tkline{86}).
+  \item \emph{\textup{\texttt{Writer::fixed2()}} (\textup{\tksrc{controller.cpp}{13-56}}, fixed-point \textup{\tkline{36-50}}).} Prints two-decimal angles and voltages directly into a caller buffer via integer scaling and half-away-from-zero rounding without \texttt{snprintf} float support, emitting \texttt{"nan"} for non-finite values or binary32 $|v| \ge 2\times 10^7$.
+\end{itemize}
+
+\subsection{Table-bound EEPROM calibration and post-merge invalidation}
+\label{sec:proto_calibration}
+
+Stored servo trims occupy an \tkqty{80}{\byte} record in \tksrc{calibration.hpp}{1-78}:
+\begin{tkcode}
+struct Calibration \{\\
+\quad uint32\_t magic;\\
+\quad float trim[18];\\
+\quad uint32\_t checksum;\\
+\};
+\end{tkcode}
+\noindent The header stores \texttt{magic = 0x48314341} (ASCII \texttt{"H1CA"}) and bounds trims to $\pm\tkqty{20.0}{\degree}$ (\tkpath{CAL_TRIM_LIMIT_DEG}). Because \tkflag{C S} erases flash and halts XIP execution, firmware refuses \tkflag{C S} while enabled (\texttt{"ERR stop first: C S writes flash"}, \tksrc{controller.cpp}{386-396}).
+
+Changing a CAD ratio and reflashing firmware risks reusing stale EEPROM trims calibrated for older geometry. Inside \tksrc{calibration.hpp}{20-52}, checksum logic calls \tkcodeid{joint\_table\_hash(JOINTS, NUM\_JOINTS)} to seed its 32-bit FNV-1a digest (offset basis \num{2166136261}, prime \num{16777619}), hashing the raw bytes of \texttt{(sign, ratio, cross, cross\_from, lo, hi, board, channel)} for all \num{18} \texttt{JOINTS} rows. On boot, \tkpath{cal_valid()} (\tkline{62-68}) rejects any record with a bad magic word, out-of-range trim, or mismatched digest and resets trims to zero.
+
+This guard already protects \texttt{hand1} across its own parallel branches. On firmware-app (\texttt{dc9dab3} and \texttt{336cc74}), joint \texttt{J17} (\tkpath{wrist_yaw}) carries ratio \texttt{3.197f}. On CAD-guide (\texttt{764b939}), deepening the \tkpath{wrist_hand_mount} ear to \tkqty{20.0}{\milli\metre} (\texttt{EAR\_Z0}) refined \texttt{J17} to \texttt{3.1969f}, shifting \num{420}~ULPs across the low \num{9} mantissa bits:
+\begin{tkcode}
+J17 ratio: 3.197f (0x404c9ba6) -> 3.1969f (0x404c9a02)\\
+joint\_table\_hash(JOINTS, NUM\_JOINTS):\\
+\quad 0x8278f5a7 -> 0x5a9a8be6\\
+zero-trim cal\_checksum: 0x8d99939a -> 0x426e8fa3
+\end{tkcode}
+\noindent Rebuilding \tkpath{config.h} after branch merge therefore changes the table digest and invalidates EEPROM trims from the older wrist geometry.

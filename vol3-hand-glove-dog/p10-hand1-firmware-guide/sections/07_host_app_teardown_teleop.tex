@@ -1,0 +1,121 @@
+% =============================================================================
+% Paper 10 (Volume III): Section 7 -- Host App, Teleop & O(1) Teardown
+% File: sections/07_host_app_teardown_teleop.tex
+% =============================================================================
+
+\section{Host control application, teleoperation, and \texorpdfstring{\textit{O}(1)}{O(1)} teardown}
+\label{sec:host_app}
+
+This section covers the Python desktop stack under \tkpath{app/} (\num{3248}~LOC at \texttt{336cc74}), spanning vision teleoperation, headless CLI degradation, and GUI finalization. We derive the consequences of the planar rank-2 Umeyama palm singularity, document four-mode no-Tk degradation, and explain how replacing a \num{1288}\nobreakdash-line heap scanner with a \num{42}\nobreakdash-line $O(1)$ identity snapshot removed opaque-C crashes while isolating nested-GUI boundaries.
+
+\subsection{MediaPipe retargeting and the planar rank-2 Umeyama singularity}
+\label{sec:host_teleop}
+
+At commit \texttt{336cc74}, the desktop package \tkpath{app/} totals \num{3248}~LOC (down from \num{4368}~LOC at \texttt{dc9dab3}): \tkpath{main.py} (\num{1386}~LOC vs.\ \num{2506}), \tkpath{client.py} (\num{729}), \tkpath{teleop.py} (\num{449}), \tkpath{sim.py} (\num{368}), \tkpath{poses.py} (\num{183}), \tkpath{visualizer.py} (\num{89}), and \tkpath{presets/gestures.json} (\num{44}). Vision teleoperation in \tkpath{app/teleop.py} maps \num{21} metric 3D landmarks from MediaPipe Hands \citep{zhang2020mediapipe} to the \num{15} finger and thumb DOFs (\mbox{\texttt{J01}--\texttt{J15}}), leaving wrist and forearm axes (\mbox{\texttt{J16}--\texttt{J18}}) under base/slider control.
+
+\paragraph{Mathematical structure of the planar rank-2 palm alignment}
+To register an operator's palm onto the \texttt{hand1} CAD frame regardless of hand size, \tkpath{similarity()} in \tksrc{teleop.py}{129-176} aligns five source points $X_s \in \mathbb{R}^{5\times 3}$ onto the parametric palm template $X_d(\theta_{\mathrm{abd}}) \in \mathbb{R}^{5\times 3}$ (\tksrc{teleop.py}{179-185}; see companion Paper~9's exploded CAD plates \citep{tk2026p09}). The five landmarks are wrist~\num{0} and four metacarpophalangeal (MCP) knuckles (\num{5}, \num{9}, \num{13}, \num{17}). Alignment runs closed-form Umeyama similarity estimation \citep{umeyama1991least} for up to \num{8} passes (\tkpath{PALM_ITERS}, tolerance \tkqty{0.0001}{\degree}).
+
+Every point in the \texttt{hand1} template $X_d$ lies strictly on the palmar plane $y = 0$. The centered matrix $\tilde{X}_d$ therefore has rank at most \num{2}, so the $3\times 3$ cross-covariance matrix in \cref{eq:umeyama_rank2},
+\begin{equation}
+  \Sigma = \frac{1}{5}\,\tilde{X}_d^{\top}\tilde{X}_s = U\,\operatorname{diag}(\sigma_1, \sigma_2, \sigma_3)\,V^{\top},
+  \qquad \sigma_1 \ge \sigma_2 \ge \sigma_3 \equiv 0,
+  \label{eq:umeyama_rank2}
+\end{equation}
+has an identically zero third singular value on \emph{every} frame. This singularity dictates three rules in \tkpath{app/teleop.py}:
+\begin{enumerate}
+  \item \emph{Collinearity guard uses $\sigma_2 / \sigma_1$, not $\sigma_3 / \sigma_1$.} Any positive threshold on $\sigma_3 / \sigma_1$ would reject every valid frame. Instead, \tksrc{teleop.py}{56,161-163} enforces $\sigma_2 / \sigma_1 > 0.02$ (\tkpath{_PALM_RANK_RATIO}) on both point sets to catch collapsed planar fans.
+  \item \emph{Zero-residual projection onto $\mathrm{SO}(3)$.} In Umeyama's theorem \citep{umeyama1991least}, enforcing a proper rotation $R = U D V^{\top} \in \mathrm{SO}(3)$ when $\det(U V^{\top}) < 0$ sets $D = \operatorname{diag}(1, 1, -1)$ and shifts the trace $\operatorname{tr}(R^{\top}\Sigma) = \sigma_1 + \sigma_2 + D_{33}\sigma_3$ by $-2\sigma_3$. Because $\sigma_3 \equiv 0$, projecting reflections into $\mathrm{SO}(3)$ adds zero least-squares residual penalty.
+  \item \emph{Reflection ambiguity needs handedness mirroring and metric data.} On $y = 0$, the proper rotation $R_z(\pi) \in \mathrm{SO}(3)$ acts on $(x, 0, z)$ exactly as a planar mirror, so five-point alignment alone cannot separate a left hand from a right hand rolled by \tkqty{180}{\degree}. In response, the helper \tkpath{hand_from_result()} mirrors left-hand points via $(x, y, z) \mapsto (-x, y, z)$ at \tksrc{teleop.py}{387-409} (line~\num{408}) whenever MediaPipe reports webcam \texttt{"Right"} (physical left hand) and requires isotropic metric landmarks from \tkpath{multi_hand_world_landmarks} instead of aspect-distorted normalized image landmarks.
+\end{enumerate}
+
+Because \texttt{PalmFrame} assumes strictly coplanar wrist and MCP landmarks ($y \equiv 0$), human palmar arch curvature (roughly \num{8}--\tkqty{15}{\milli\metre} out-of-plane relief during power grasp or thumb opposition) and monocular MediaPipe depth jitter can bias the similarity scale~$s$ and MCP pitch projection below the \tkqty{45}{\degree} / \num{2}\nobreakdash-frame outlier gate; quantifying error versus depth noise~$\sigma_z$ awaits live-camera testing (\cref{sec:lim_not_built}).
+
+\paragraph{Finger analytics, thumb IK, filtering, and atomic presets}
+After palm registration, finger MCP flexion and abduction solve analytically with a gimbal-flip guard (\texttt{MIN\_COS\_FLEX}~$= 0.2$, ${\approx}\,\tkqty{78.5}{\degree}$). Proximal interphalangeal (PIP) flexion averages middle and distal phalanx bends via the \num{0.7} four-bar ratio. Thumb inverse kinematics (IK, \mbox{\texttt{J13}--\texttt{J15}}) solves bounded nonlinear least squares via Trust Region Reflective (\texttt{method='trf'}, \tksrc{teleop.py}{288}; tolerance \num{1e-10}) from three starts \texttt{(1/6, 1/2, 5/6)} (\tkpath{THUMB_START_FRACS}) to escape local minima. Temporal filtering in \texttt{TeleopFilter} combines an exponential moving average (EMA, $\alpha = 0.4$) with spike rejection (\tkqty{45.0}{\degree} threshold, \num{2} confirm frames) gated against \tkpath{_last_raw} so rapid grasps pass cleanly. Nine built-in gestures (\texttt{open}, \texttt{spread}, \texttt{fist}, \texttt{point}, \texttt{peace}, \tkpath{thumbs_up}, \texttt{rock}, \texttt{pinch}, \tkpath{wrist_wave}) pass Flexible Collision Library (FCL) \citep{pan2012fcl} clash checks and persist atomically through \tkpath{app/poses.py} (\num{183}~LOC, combining \tkpath{NamedTemporaryFile}, \texttt{fsync}, and \tkpath{os.replace}).
+
+\subsection{GUI safety loop, zero-popup Tk testing, and CLI degradation}
+\label{sec:host_gui_degradation}
+
+The desktop application (\tkpath{app/main.py}) transmits heartbeats every \tkqty{50}{\milli\second} (\tkpath{HEARTBEAT_MS}), polls status every \tkqty{200}{\milli\second} (\tkpath{QUERY_MS}), and allows \tkqty{400}{\milli\second} for preset settling (\tkpath{SETTLE_MS}). Five safety invariants govern desktop runs:
+\begin{enumerate}
+  \item \emph{Non-modal inline \textup{\texttt{save\_pose}}.} Saving a pose pauses camera tracking without opening a modal dialog, keeping \texttt{STOP} clickable at all times (\tkpath{docs/safety.md} row~1).
+  \item \emph{Status-to-enable TOCTOU guard and \textup{\texttt{stop\_pending}}.} The host method \tkpath{App.enable()} guards \texttt{Q} $\to$ \texttt{E} transitions against time-of-check to time-of-use (TOCTOU) races, while \tkpath{stop_pending} retries only \texttt{X} and suppresses \texttt{Q} polls during link drops.
+  \item \emph{Signal and Tcl error hygiene.} Tk~9 on macOS installs its own \texttt{SIGINT} handler on interpreter startup. \tkpath{app/main.py} restores the caller's signal disposition---preserving inherited \tkpath{SIG_IGN} under non-interactive supervisors---and registers a Tcl \texttt{bgerror} hook to unwind failed child \texttt{Toplevel} widgets.
+  \item \emph{Zero-popup macOS Tk testing (\textup{\tkpath{tests/conftest.py}}, \num[mode=text]{111}~LOC).} Standard Tk tests on macOS steal focus and flash windows. \tkpath{tests/conftest.py} keeps windows withdrawn during \texttt{pytest} so all \num{321} non-CAD tests run without popups under both default \texttt{SIGINT} and inherited \tkpath{SIG_IGN}.
+  \item \emph{Headless self-test \textup{(\tkcodeid{--test-mode})}.} \tkpath{run_test_mode()} defaults to \tkcodeid{seed=0} and \tkcodeid{frames=25}, testing \num{12} invariants covering version, CAD limits, disabled boot, preset error (${\le}\,\tkqty{0.011}{\degree}$), high-flexion teleop, finite in-bounds angles, round-trip accuracy (${<}\,\tkqty{0.05}{\degree}$), pulse bounds, bad-frame refusal, timeout stop, and zero drops:
+  \begin{tkcode}
+  version, limits\_match\_parameters, starts\_with\_outputs\_off,\\
+  presets\_reached, teleop\_high\_flex, teleop\_angles\_finite,\\
+  teleop\_angles\_within\_limits, teleop\_round\_trip,\\
+  servo\_pulses\_in\_range, bad\_frame\_rejected,\\
+  timeout\_turns\_outputs\_off, no\_comm\_drops
+  \end{tkcode}
+  \begin{table*}[tbp]
+    \centering
+    \caption{All four no-Tk failure modes exit with \num{0} tracebacks and \num{12}/\num{12} headless passes (Part~A), while replacing the \texttt{app/main.py} heap scanner with an $O(1)$ snapshot removed \num{1753} net lines (Part~B). On hosts with Tk present, all \num{321} non-CAD tests (\num{322} at \texttt{ab2f52f}) pass with \num{0} skips and \num{0} strict \texttt{xfail}s.}
+    \label{tab:tab04_host_degradation}
+    \tkwide{\small\setlength{\tabcolsep}{5pt}%
+    \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.30in}>{\raggedright\arraybackslash}p{1.46in}>{\raggedright\arraybackslash}p{1.56in}>{\raggedright\arraybackslash}X@{}}
+      \toprule
+      \multicolumn{4}{@{}l}{\emph{Part A: Four-mode no-Tk CLI degradation matrix (\num[mode=text]{0} tracebacks, \tkqty{100}{\percent} headless pass)}} \\
+      \midrule
+      Degradation mode & Injected failure condition & \tkpath{app.main} \tkcodeid{--sim} (GUI) & \tkcodeid{--test-mode} / slice pytest \\
+      \midrule
+      \tkpath{nodisplay} & Unset \tkcodeid{\$DISPLAY} / no display & \texttt{rc=1}, 1 stderr line, \mbox{0 tracebacks} & \texttt{rc=0} (12/12); 148 pass, 42 skip, \mbox{0 fail} \\
+      \addlinespace[2.5pt]
+      \tkpath{notk_modulenotfound} & \texttt{ModuleNotFoundError} (\texttt{\_tkinter}) & \texttt{rc=1}, 1 stderr line, \mbox{0 tracebacks} & \texttt{rc=0} (12/12); 146 pass, 44 skip, \mbox{0 fail} \\
+      \addlinespace[2.5pt]
+      \tkpath{notk_importerror} & \texttt{ImportError} (\tkcodeid{dlopen(\_tkinter.so)}) & \texttt{rc=1}, 1 stderr line, \mbox{0 tracebacks} & \texttt{rc=0} (12/12); 146 pass, 44 skip, \mbox{0 fail} \\
+      \addlinespace[2.5pt]
+      \tkpath{partial_ttk} & \texttt{ImportError:} \tkpath{tkinter.ttk} & \texttt{rc=1}, 1 stderr line, \mbox{0 tracebacks} & \texttt{rc=0} (12/12); 146 pass, 44 skip, \mbox{0 fail} \\
+      \midrule
+      \multicolumn{4}{@{}l}{\emph{Part B: \textup{\texttt{app/main.py}} teardown evolution (\textup{\texttt{firmware/}} byte-identical at \num[mode=text]{1702}~LOC across all three commits)}} \\
+      \midrule
+      Commit & Teardown mechanism & \tkpath{app/main.py} LOC ($\Delta$) & Verified teardown status (\cref{sec:council_fw}) \\
+      \midrule
+      \texttt{dc9dab3} & \num{1288}\nobreakdash-LOC garbage collector (GC) + raw \texttt{ctypes} scanner & \num{2506} (baseline) & Opaque-C use-after-free (UAF) \& off-thread aborts \\
+      \addlinespace[2.5pt]
+      \texttt{336cc74} & \num{42}\nobreakdash-LOC $O(1)$ \tkpath{pre_last} identity snapshot & \num{1386} (\num{-1120} in \tkpath{main.py}; \num{-1753} two-file net) & Eliminates heap-scan crashes; 4 exception-link edges \\
+      \addlinespace[2.5pt]
+      \texttt{ab2f52f} & Atomic \tkpath{sys.last_*} \& stop-set restore & \num{1678} ($+292$ vs.\ \texttt{336cc74}) & Closes link edges; 1 nested-GUI teardown case open \\
+      \bottomrule
+    \end{tabularx}}
+  \end{table*}
+  For faster CLI smoke verification, \tkflag{--frames 10} passes all \num{12}/\num{12} checks with zero preset error, round-trip error below \tkqty{2.1e-7}{\radian} (JSON \tkpath{teleop_max_error_deg}~$= 1.2\times 10^{-5}$), and \num{0} drops.
+\end{enumerate}
+
+Headless servers, SSH sessions, and stripped Python installations frequently lack Tk. Following chaos-inspired fault-injection checks \citep{avizienis2004dependable,basiri2016chaos}, \cref{tab:tab04_host_degradation} summarizes verified behavior across all four injected no-Tk failure modes. In every mode, launching the GUI exits with \texttt{rc=1}, one actionable stderr line naming \tkcodeid{--test-mode}, \num{0} stdout bytes, and \num{0} tracebacks. Headless \tkcodeid{--test-mode} passes \num{12}/\num{12}, and the firmware/app test slice passes with \num{0} failures (\num{42} or \num{44} GUI tests skipping via conditional \tkpath{pytest.skip} guards, \cref{sec:appendix_host_checks}).
+
+\subsection{Case study: from a 1,288-line heap scanner to \texorpdfstring{\textit{O}(1)}{O(1)} teardown}
+\label{sec:host_teardown_collapse}
+
+Although the RP2040 firmware stabilized early, repeated iterative edits to \tkpath{app/main.py} across commits \texttt{dc9dab3}, \texttt{336cc74}, and \texttt{ab2f52f} produced an empirical instance of the \emph{Local Patch Divergence Trap} \citep{tk2026p02}, echoing patch-overfitting studies in automated program repair \citep{smith2015cure,qi2015analysis,legoues2019automated}.
+
+\paragraph{Root hazard: off-thread \textup{\texttt{Tcl\_AsyncDelete}}}
+Under Tcl/Tk~9 on \mbox{macOS} and POSIX, every \tkpath{_tkinter.tkapp} interpreter must be finalized on the thread that created it. When an unhandled exception escapes \tkpath{main()}, CPython stores the exception and its traceback frames (retaining locals bound to \tkcodeid{root = tk.Tk()}) inside CPython's four global post-mortem \texttt{sys} attributes: \tkpath{sys.last_exc}, \tkpath{sys.last_type}, \tkpath{sys.last_value}, and \tkpath{sys.last_traceback}. Unless \tkpath{main()} clears those attributes before returning, \texttt{tkapp} can outlive the call until a background thread triggers GC, invoking \tkpath{Tcl_Panic} inside \tkpath{Tcl_AsyncDelete} and aborting Python with \texttt{SIGTRAP} (exit code \texttt{-5} or \num{133}).
+
+\paragraph{Why heap scanning failed (through \textup{\texttt{dc9dab3}})}
+Over seven patches ending at \texttt{dc9dab3}, incremental fixes sought to separate session \tkpath{sys.last_*} handles pointing to \tkpath{tk.Tk} from caller state by walking the CPython heap. That scrubber grew to \num{1288} lines in \tksrc{app/main.py}{171-1458} (over half the file), accumulating \tkpath{gc.get_referents()} walkers, six import-time C-struct offset probes, opaque-type allowlists, raw \texttt{ctypes} readers (\tkpath{_read_ptr_at}, \tkpath{_read_pyobj_at}), and a global \tkpath{_tkinter.create} hook.
+
+Adversarial testing of \texttt{dc9dab3} (\cref{sec:council_fw}) broke open-world heap scanning in three ways, showing why CPython graphs are unobservable across native C extensions lacking \tkpath{Py_TPFLAGS_HAVE_GC}:
+\begin{enumerate}
+  \item \emph{Opaque C-extension objects.} Native types lacking \tkpath{Py_TPFLAGS_HAVE_GC}---including buffered \tkpath{np.nditer} and \tkcodeid{zlib.Decompress->zdict}---hide raw \tkcodeid{PyObject*} pointers from \tkpath{gc.get_referents()}; an escaped \texttt{tkapp} then aborts Python on a worker thread (\texttt{rc=-5}/\num{133}).
+  \item \emph{Raw \textup{\texttt{ctypes}} use-after-free races.} Reading calibrated raw struct offsets with \texttt{ctypes} raced against worker threads and \tkpath{sys.setprofile} hooks, crashing the process with \texttt{SIGSEGV}/\texttt{SIGBUS} (\texttt{rc=139}/\num{138}).
+  \item \emph{Failing open on \textup{\texttt{PyCapsule}} instances.} Tracking unrelated interpreters via \tkpath{live_unrelated_tkapp_ids} failed open whenever a \tkpath{tk.Tk()} handle sat inside an opaque \texttt{PyCapsule}.
+\end{enumerate}
+
+\paragraph{Architectural collapse (\textup{\texttt{336cc74}}, \num{-1753} net LOC)}
+Rather than extending the allowlist, commit \texttt{336cc74} deleted the \num{1200}+ line scanner and replaced it with a \num{42}\nobreakdash-line $O(1)$ identity snapshot in \tkpath{_clear_session_sys_last()} (\tksrc{main.py}{355-396}). Between \texttt{dc9dab3} and \texttt{336cc74}, only two files changed ($+\num{732}$ insertions, ${-}\num{2485}$ deletions, \num{-1753} net lines): \tkpath{app/main.py} shrank by \tkqty{44.7}{\percent} from \num{2506} to \num{1386}~LOC ($+\num{101}/{-}\num{1221}$), while the \num{13786}\nobreakdash-line \tkpath{tests/test_audit_20261207_fw_app.py} shrank to \num{13153}~LOC ($+\num{631}/{-}\num{1264}$, retaining \num{117} test functions), while \tkpath{firmware/} stayed untouched at \num{1702}~LOC.
+
+At entry to \tkpath{_run_gui_body()} (\tksrc{main.py}{1113-1116}), the host captures strong references to any pre-existing attributes listed in \tkpath{_SYS_LAST_ATTRS} (\texttt{last\_exc}, \texttt{last\_value}, \texttt{last\_traceback}, and \texttt{last\_type}; \tkline{169}), as defined in \cref{eq:pre_last}:
+\begin{equation}
+  \texttt{pre\_last} = \bigl\{\,a \mapsto \operatorname{getattr}(\texttt{sys},\, a,\, \texttt{\_MISSING}) \;\big|\; a \in \texttt{\_SYS\_LAST\_ATTRS}\,\bigr\}.
+  \label{eq:pre_last}
+\end{equation}
+Inside the \texttt{finally} block (\tkline{1265-1278}), \tkpath{_clear_session_sys_last()} tests each live attribute \texttt{cur} against \tkpath{pre_last[a]} using object identity (\texttt{cur is pre} or \texttt{cur is \_MISSING}), leaving caller state intact. For any attribute created or rebound during the session, cleanup clears traceback frames using \tkpath{_clear_exc_frames()} (\tkline{229-313}, setting \texttt{preserve\_tb=False} at \tkline{381-382}) alongside \tkpath{traceback.clear_frames()} (\tkline{383-384}). Deleting those \texttt{sys} attributes, clearing \texttt{app} and \texttt{root} to \texttt{None}, and invoking \tkpath{gc.collect()} then finalizes Tk on the main thread.
+
+\paragraph{ABA safety, \textup{\texttt{str}} collision guard, and scope}
+Holding strong references inside \tkpath{pre_last} keeps every pre-existing \tkpath{sys.last_*} object at reference count $\ge 1$ across \tkpath{_run_gui_body()}. That prevents address-reuse (ABA) aliasing: \texttt{cur is pre\_last[a]} holds if and only if \texttt{sys.<a>} was never rebound. Next, \tkpath{_record_detached_tb_note()} (\tksrc{main.py}{173-226}) checks \tkpath{dict.items()} for exact \texttt{type(k) is str} before writing \texttt{"\_\_notes\_\_"}. If an adversarial exception dict holds a hash-colliding \texttt{str} subclass whose \tkpath{__eq__} could capture frames or raise, the write is skipped.
+
+Identity snapshotting handles standard \tkcodeid{sys.last\_*~=~new\_exc} rebinding, whereas in-place mutation of a caller-owned mutable container inside \tkpath{sys.last_value} lies outside its scope. Moreover, testing of \texttt{336cc74} surfaced four exception-link restoration edge cases, and testing of \texttt{ab2f52f} (\num{1678}~LOC in \tkpath{app/main.py}) identified one residual nested-GUI teardown fault: because CPython \texttt{\_tkinter} binds each \texttt{Tcl\_Interp} to its creating OS thread, off-thread finalization across nested \tkpath{run_gui()} lifecycles can still trigger \tkpath{Tcl_AsyncDelete} (\texttt{abort()}), motivating isolation of Tk allocation, explicit pre-destroy \tkpath{gc.collect()}, and interpreter teardown inside a dedicated UI worker thread or child process (\cref{tab:tab04_host_degradation}, \cref{sec:council_fw}). Every open issue at \texttt{336cc74} and \texttt{ab2f52f} stays isolated to desktop GUI teardown, with zero open issues in firmware, protocol, or replay.

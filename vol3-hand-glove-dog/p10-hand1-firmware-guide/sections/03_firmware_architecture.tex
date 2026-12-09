@@ -1,0 +1,198 @@
+% =============================================================================
+% Paper 10 (Volume III): Section 3 -- RP2040 C++17 Firmware Architecture
+% File: sections/03_firmware_architecture.tex
+% =============================================================================
+
+\section{RP2040 C++17 firmware architecture}
+\label{sec:fw_arch}
+
+This section details how \texttt{hand1} partitions its \num{1702}\nobreakdash-line \tkpath{firmware/} directory (\num{1261} C++17 lines plus a \num{441}\nobreakdash-line Python generator) so identical C++17 code compiles for both the RP2040 target and host test binaries. We examine the single \texttt{Output} seam, the \num{20}+ compile-time checks in \tkpath{firmware/gen_config.py}, the glitch-free \texttt{/OE}-high-first boot order, and register-level \texttt{PCA9685} phase staggering and brownout guards.
+
+\subsection{One C++17 core, four build targets, and one hardware seam}
+\label{sec:fw_core_builds}
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig01_fw_architecture.pdf}
+  \caption{One hardware-free C++17 core (\num{979} lines across \num{7} files) serves all four \texttt{hand1} compilation targets behind a single \texttt{Output} seam (commit \texttt{dc9dab3}, identical at \texttt{336cc74} and \texttt{ab2f52f}). \textbf{(a)}~Runtime command path from \texttt{app/client.py} through USB CDC into \texttt{LineReader}, \texttt{Controller}, and \texttt{ReplyTx}, meeting \texttt{PcaOutput} (RP2040) or \texttt{Fake} (host replay) at \texttt{Output}. \textbf{(b)}~File-by-file line counts (\num{1702} lines total under \texttt{firmware/}) and build membership across the \tkqty{68540}{\byte} UF2 image, unit tests, differential replay, and I\textsuperscript{2}C stub audits. Cross-compiled and host-tested only; no physical board has been flashed.}
+  \label{fig:fig01_fw_architecture}
+\end{figure*}
+
+The \texttt{hand1} firmware isolates portable C++17 control logic from thin microcontroller I/O adapters. At commits \texttt{dc9dab3}, \texttt{336cc74}, and \texttt{ab2f52f} (byte-identical under \tkpath{firmware/}), the tree spans \num{1702} lines in \num{12} files: \num{1182} lines of hand-written C++17, the \num{79}\nobreakdash-line generated header \tkpath{config.h}, and the \num{441}\nobreakdash-line compiler \tkpath{firmware/gen_config.py}. \Cref{fig:fig01_fw_architecture} maps every source file, its line count, target membership across all four builds, and the single abstract hardware seam.
+
+Seven portable files form the \num{979}\nobreakdash-line core. \texttt{LineReader}, \texttt{Controller}, and fixed-point \texttt{Writer} live in \tkpath{controller.h} (\num{121}~LOC) and \tkpath{controller.cpp} (\num{423}~LOC), while joint clamping, cross-coupling, and PWM pulse math reside in \tkpath{kinematics.h} (\num{35}~LOC) and \tkpath{kinematics.cpp} (\num{54}~LOC). EEPROM checks live in \tkpath{calibration.hpp} (\num{78}~LOC), \tkpath{serial_tx.hpp} (\num{194}~LOC) runs \texttt{ReplyTx} and USB CDC sessions, and \tkpath{pca9685_regs.h} (\num{74}~LOC) handles register math and readback. Board I/O stays inside \tkpath{firmware.ino} (\num{108}~LOC) and \texttt{pca9685.\{h,cpp\}} (\num{30} and \num{65}~LOC).
+
+This layout supports four build targets with zero conditional \texttt{\#ifdef} forks in the control law:
+\begin{enumerate}
+  \item \emph{RP2040 target.} Building with \tkpath{arduino-cli} 1.5.1 and Philhower \texttt{rp2040} 6.4.0 for \texttt{rpipico} (\texttt{--warnings all}; \tksrc{test_firmware.py}{25}, \tkline{315-333}) links \tkpath{firmware.ino}, all nine \tkpath{firmware/src/} files, and \tkpath{config.h}. Across isolated verification builds (\cref{sec:council}), the firmware compiles with \num{0} warnings to \tkqty{68540}{\byte} flash (\tkqty{3}{\percent} of \tkqty{2}{\mebi\byte}) and \tkqty{15736}{\byte} static SRAM (\tkqty{6}{\percent} of \tkqty{264}{\kibi\byte}). The \texttt{.uf2} image spans \tkqty{171008}{\byte} (\tkqty{167.0}{\kibi\byte}); flash rose $+\tkqty{56}{\byte}$ over \tkqty{68484}{\byte} after adding \tkpath{SYNC_TAG_MAX_LEN} and session guards.
+  \item \emph{Host unit suite.} Links \tkpath{controller.cpp}, \tkpath{kinematics.cpp}, and all five core headers with the \num{929}\nobreakdash-line harness in \tkpath{tests/firmware_host_test.cpp}. The Python test wrapper (\tksrc{test_firmware.py}{284-312}) invokes host C++17 with \tkflag{-ffp-contract=off}, \texttt{-Wall}, \texttt{-Wextra}, and \texttt{-Werror}; standalone sanitizer builds add \texttt{-O1} and non-recovering ASan/UBSan flags (\cref{sec:appendix_host_checks}).
+  \item \emph{Host replay binary.} Compiles \tkpath{tests/firmware_replay.cpp} (\num{91}~LOC) together with \tkpath{controller.cpp}, \tkpath{kinematics.cpp}, and three core headers (\tkpath{controller.h}, \tkpath{calibration.hpp}, and \tkpath{config.h}). It omits the serial ring and PWM register headers while keeping the same strict C++17 flags (\tksrc{test_app.py}{135-147}).
+  \item \emph{Audit harnesses.} Thirteen C++ compile sites live inside the firmware-app audit file:
+  \begin{tkcode}
+  tests/test\_audit\_20261207\_fw\_app.py
+  \end{tkcode}
+  \noindent These comprise \num{9} calls to \tkpath{_compile_and_run_cpp} (\tkline{22-46}) plus \num{4} direct builds (\tkline{2317}, \tkline{7035}, \tkline{7627}, \tkline{8924}). Three sites compile \tkpath{pca9685.cpp} on the host against \texttt{TwoWire} I\textsuperscript{2}C stubs, including one ASan+UBSan driver harness (\tkline{7035-7046}).
+\end{enumerate}
+
+One abstract class, \texttt{Output} (\tksrc{controller.h}{36-46}), isolates the portable core from peripherals behind seven pure-virtual methods:
+\begin{tkcode}
+board\_setup(b), board\_check(b), enable\_outputs(), all\_off(),\\
+rail\_volts(), save\_calibration(c), set\_pulse(board, channel, us)
+\end{tkcode}
+\noindent On RP2040, \texttt{PcaOutput} (\tksrc{firmware.ino}{24-43}) bridges these calls to \texttt{Wire}, \texttt{EEPROM}, general-purpose I/O (GPIO) pin \texttt{GP6}, and \tkpath{analogRead(GP26)}. In host replay, \texttt{Fake} (\tksrc{firmware_replay.cpp}{13-32}) records all \num{18} pulse widths in memory and returns scripted rail voltages and board health flags.
+
+\subsection{Single-source configuration compiler (\texttt{cad/parameters.py} \texorpdfstring{\textrightarrow}{to} \texttt{config.h})}
+\label{sec:fw_gen_config}
+
+Every kinematic ratio, joint limit, polarity, I\textsuperscript{2}C address, GPIO pin, watchdog bound, and serial buffer limit originates in \tkpath{cad/parameters.py} (\num{628}~LOC on firmware-app; \num{741}~LOC on CAD-guide, \cref{sec:lim_divergence}). The \num{441}\nobreakdash-line compiler \tkpath{firmware/gen_config.py} emits \tkpath{firmware/config.h} (\num{79}~LOC). Running \texttt{python} \tkpath{firmware/gen_config.py} \texttt{--check} (\tksrc{gen_config.py}{423-441}) exits \num{0} if and only if the committed header matches fresh output byte for byte, preventing silent CAD-to-firmware drift.
+
+Rather than expanding a blind template, \tkpath{gen_config.py} runs compile-time safety guards before \tkpath{render()} (\tkline{346-420}), grouped into eight categories (\cref{tab:tab01_gen_config_guards}). Across the repository, \tkpath{parameters.py} asserts exactly \num{18} entries in \texttt{JOINTS} (\tkline{626} on firmware-app; \tkline{739} on CAD-guide), so the generator (\tkline{358}) emits \texttt{NUM\_JOINTS~=~18} and an \num{18}\nobreakdash-row \texttt{JOINTS} array. Independently, \tkline{226} enforces $1 \le |\texttt{JOINTS}| \le 127$ so the signed \texttt{int8\_t} \tkpath{cross_from} index cannot overflow if a future hand adds joints.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{Over \num{20} compile-time structural, electrical, numerical, and stack guards in \texttt{gen\_config.py} (\num{441}~LOC at \texttt{dc9dab3} and \texttt{336cc74}) pass before writing \texttt{firmware/config.h}. All line anchors are verified against the pinned firmware-app tree.}
+  \label{tab:tab01_gen_config_guards}
+  \tkwide{\small\setlength{\tabcolsep}{5pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.22in}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.52in}@{}}
+    \toprule
+    Guard category & Enforced compile-time invariant & Verified source lines \\
+    \midrule
+    Identifiers \& protocol & \tkpath{FIRMWARE_NAME} (\texttt{"hand1"}), semver \texttt{"0.1.0"}, strict ASCII regex on codes/names; no \texttt{\string^[Jj]\string\d+\$} collision & \tksrc{gen_config.py}{30-33}, \tkline{136-148}, \tkline{230-246} \\
+    \addlinespace[3pt]
+    RP2040 GPIO pins & I\textsuperscript{2}C0 SDA $\in \{0,4,8,\dots,28\}$ (\texttt{GP4}), SCL $\in \{1,5,9,\dots,29\}$ (\texttt{GP5}), \mbox{ADC $\in [26,29]$} (\texttt{GP26}), \texttt{/OE} (\texttt{GP6}); disjoint & \tksrc{gen_config.py}{48-50}, \tkline{161-181} \\
+    \addlinespace[3pt]
+    I\textsuperscript{2}C \& serial bus & Exactly \num{2} unique 7-bit addresses in \texttt{0x08..0x77} (\texttt{0x40}, \texttt{0x41}); \tkqty{400}{\kilo\hertz} $\in [\tkqty{10}{\kilo\hertz}, \tkqty{1}{\mega\hertz}]$; baud $\in [1, 2^{31}-1]$ & \tksrc{gen_config.py}{47}, \tkline{150-159}, \tkline{183-184} \\
+    \addlinespace[3pt]
+    PCA9685 PWM math & $f_{\mathrm{PWM}} = \tkqty{50}{\hertz} \in [\tkqty{24}{\hertz}, \tkqty{1526}{\hertz}]$; $\mathrm{prescale} = \operatorname{round}(25\times 10^6/(\num{4096}\cdot 50))-1 = 121 \in [3,255]$; $1 \le 102 < 512 < \num{4095}$ & \tksrc{gen_config.py}{43-45}, \tkline{186-205} \\
+    \addlinespace[3pt]
+    Timing \& watchdog & \tkpath{WATCHDOG_MS}~$=$~\tkqty{1000}{\milli\second} $\le \tkqty{8388}{\milli\second}$ (\texttt{0x00FFFFFF // 2000} RP2040 WDT ceiling); period \tkqty{10}{\milli\second}, timeout \tkqty{300}{\milli\second}, \num{3}~rail ticks & \tksrc{gen_config.py}{42,46}, \tkline{208-222} \\
+    \addlinespace[3pt]
+    IEEE-754 \& fixed-point & Finite normal binary32 ($10^{-30}$--$3.4\times 10^{38}$); $|q_{\mathrm{bound}}| < 10^6$; $|V_{\mathrm{rail,min}}| < 2\times 10^7$; \tkpath{CAL_TRIM_LIMIT_DEG}~$=$~\tkqty{20.0}{\degree} & \tksrc{gen_config.py}{34-37}, \tkline{53-106}, \tkline{213-221}, \tkline{268-276} \\
+    \addlinespace[3pt]
+    Joint table geometry & $1 \le |\texttt{JOINTS}| \le 127$ (\tkcodeid{int8\_t} safety; \tkpath{parameters.py} asserts \num{18}); unique \texttt{(board, ch)}; $\mathrm{lo} \le \mathrm{home} \le \mathrm{hi}$; worst-case span $\le \tkqty{180.0}{\degree}$ & \tksrc{gen_config.py}{226-307} \\
+    \addlinespace[3pt]
+    Stack \& ring bounds & \tkpath{LINE_MAX_LEN}~$=$~\num{256} $\le \num{2048}$ (RP2040 \tkqty{8}{\kibi\byte} stack); \tkpath{REPLY_MAX_LEN}~$=$~\num{1536} $\le \lfloor(\num{4096}-3)/2\rfloor - 2 = \num{2044}$; \tkpath{SYNC_TAG_MAX_LEN}~$=$~\num{64} & \tksrc{gen_config.py}{38-41}, \tkline{216-217}, \tkline{309-343} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table*}
+
+Board~A (\texttt{0x40}, index~\num{0}) carries all \num{15} finger and thumb joints (\mbox{\texttt{J01}--\texttt{J15}}, MG90S at \tkqty{687.5}{\degree\per\second}) plus \texttt{J16} (\tkpath{wrist_pitch}, MG996R at \tkqty{364.9}{\degree\per\second}) on channel~\num{15}, filling all \num{16} channels. Board~B (\texttt{0x41}, index~\num{1}) carries \texttt{J17} (\tkpath{wrist_yaw}) on channel~\num{0} and \texttt{J18} (\tkpath{forearm_roll}) on channel~\num{1}. Across all \num{18} active joints in \tksrc{firmware/config.h}{60-79} (rendered in companion Paper~9's exploded CAD plates \citep{tk2026p09}, Section~1), \num{9} have negative sign (\texttt{J01}, \texttt{J02}, \texttt{J03}, \texttt{J04}, \texttt{J06}, \texttt{J11}, \texttt{J15}, \texttt{J16}, \texttt{J17}) and \num{9} have positive sign. Five joints (\texttt{J03}, \texttt{J06}, \texttt{J09}, \texttt{J12}, \texttt{J15}) add proximal tendon cross-coupling and drive passive four-bar linkages tying proximal interphalangeal (PIP) to distal interphalangeal (DIP) motion (\tkcodeid{PIP\_DIP\_RATIO}~$= 0.7$) and thumb interphalangeal (IP) motion (\tkcodeid{THUMB\_IP\_RATIO}~$= 0.875$). For each joint~$j$, \tksrc{gen_config.py}{296-306} checks that worst-case servo excursion in \cref{eq:servo_span},
+\begin{equation}
+  \Delta s_j^{\max} = r_j (q_j^{\mathrm{hi}} - q_j^{\mathrm{lo}}) + |c_j|\bigl(q_{k(j)}^{\mathrm{hi}} - q_{k(j)}^{\mathrm{lo}}\bigr) \le \tkqty{180.0}{\degree},
+  \label{eq:servo_span}
+\end{equation}
+stays inside physical \tkqty{180}{\degree} servo travel before trimming. For example, \texttt{J06} (\tkpath{middle_pip_flex}) spans $0.6524 \times 100 + 0.7138 \times 90 = \tkqty{129.48}{\degree}$, and \texttt{J17} (\tkpath{wrist_yaw}) spans $3.1970 \times 50 = \tkqty{159.85}{\degree}$. \Cref{tab:tab02_joint_table} lists every joint's bounds, ratios, signs, and cross-coupling terms.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{All \num{18} active \texttt{hand1} joints stay within \tkqty{180}{\degree} worst-case servo travel and balance polarities (\num{9} negative, \num{9} positive) in \texttt{firmware/config.h:60-79} (commits \texttt{dc9dab3} and \texttt{336cc74}). Passive four-bar ratios are \texttt{PIP\_DIP\_RATIO}~$= 0.7$ (\texttt{Cpl}~$= 1$) and \texttt{THUMB\_IP\_RATIO}~$= 0.875$ (\texttt{Cpl}~$= 2$); all home angles are \tkqty{0}{\degree}.}
+  \label{tab:tab02_joint_table}
+  \tkwide{\small\setlength{\tabcolsep}{4pt}%
+  \begin{threeparttable}
+  \begin{tabularx}{\tkwidewidth}{@{}ll>{\centering\arraybackslash}p{0.72in}S[table-format=1.4,table-space-text-post=\textsuperscript{$\dagger$}]rS[table-format=3.1]ccS[table-format=+1.4]>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Code & Joint name & {Range (\tkunit{\degree})} & {Ratio} & Sign & {Speed (\tkunit{\degree\per\second})} & Bd/Ch\textsuperscript{$\ddagger$} & Cpl & {Cross} & Source \\
+    \midrule
+    \texttt{J01} & \texttt{index\_mcp\_abd}  & $[-15,\,15]$  & 0.9000 & $-1$ & 687.5 & \texttt{A/0}  & 0 &  0.0000 & --- \\
+    \texttt{J02} & \texttt{index\_mcp\_flex} & $[0,\,90]$    & 0.6803 & $-1$ & 687.5 & \texttt{A/1}  & 0 &  0.0000 & --- \\
+    \texttt{J03} & \texttt{index\_pip\_flex} & $[0,\,100]$   & 0.6230 & $-1$ & 687.5 & \texttt{A/2}  & 1 & +0.6803 & \texttt{J02} (idx~1) \\
+    \addlinespace[2.5pt]
+    \texttt{J04} & \texttt{middle\_mcp\_abd} & $[-10,\,10]$  & 0.9357 & $-1$ & 687.5 & \texttt{A/3}  & 0 &  0.0000 & --- \\
+    \texttt{J05} & \texttt{middle\_mcp\_flex}& $[0,\,90]$    & 0.7138 & $+1$ & 687.5 & \texttt{A/4}  & 0 &  0.0000 & --- \\
+    \texttt{J06} & \texttt{middle\_pip\_flex}& $[0,\,100]$   & 0.6524 & $-1$ & 687.5 & \texttt{A/5}  & 1 & +0.7138 & \texttt{J05} (idx~4) \\
+    \addlinespace[2.5pt]
+    \texttt{J07} & \texttt{ring\_mcp\_abd}   & $[-15,\,15]$  & 0.9000 & $+1$ & 687.5 & \texttt{A/6}  & 0 &  0.0000 & --- \\
+    \texttt{J08} & \texttt{ring\_mcp\_flex}  & $[0,\,90]$    & 0.6817 & $+1$ & 687.5 & \texttt{A/7}  & 0 &  0.0000 & --- \\
+    \texttt{J09} & \texttt{ring\_pip\_flex}  & $[0,\,100]$   & 0.6237 & $+1$ & 687.5 & \texttt{A/8}  & 1 & +0.6817 & \texttt{J08} (idx~7) \\
+    \addlinespace[2.5pt]
+    \texttt{J10} & \texttt{pinky\_mcp\_abd}  & $[-20,\,20]$  & 0.7571 & $+1$ & 687.5 & \texttt{A/9}  & 0 &  0.0000 & --- \\
+    \texttt{J11} & \texttt{pinky\_mcp\_flex} & $[0,\,90]$    & 0.5859 & $-1$ & 687.5 & \texttt{A/10} & 0 &  0.0000 & --- \\
+    \texttt{J12} & \texttt{pinky\_pip\_flex} & $[0,\,100]$   & 0.5352 & $+1$ & 687.5 & \texttt{A/11} & 1 & +0.5859 & \texttt{J11} (idx~10) \\
+    \addlinespace[2.5pt]
+    \texttt{J13} & \texttt{thumb\_cmc\_rot}  & $[0,\,90]$    & 1.5000 & $+1$ & 687.5 & \texttt{A/12} & 0 &  0.0000 & --- \\
+    \texttt{J14} & \texttt{thumb\_cmc\_abd}  & $[0,\,60]$    & 0.8340 & $+1$ & 687.5 & \texttt{A/13} & 0 &  0.0000 & --- \\
+    \texttt{J15} & \texttt{thumb\_mcp\_flex} & $[0,\,80]$    & 0.7569 & $-1$ & 687.5 & \texttt{A/14} & 2 & -0.8340 & \texttt{J14} (idx~13) \\
+    \addlinespace[2.5pt]
+    \texttt{J16} & \texttt{wrist\_pitch}     & $[-45,\,45]$  & 1.7750 & $-1$ & 364.9 & \texttt{A/15} & 0 &  0.0000 & --- \\
+    \texttt{J17} & \texttt{wrist\_yaw}       & $[-25,\,25]$  & 3.1970\textsuperscript{$\dagger$} & $-1$ & 364.9 & \texttt{B/0}  & 0 &  0.0000 & --- \\
+    \texttt{J18} & \texttt{forearm\_roll}    & $[-90,\,90]$  & 1.0000 & $+1$ & 364.9 & \texttt{B/1}  & 0 &  0.0000 & --- \\
+    \bottomrule
+  \end{tabularx}
+  \begin{tablenotes}[flushleft]
+    \footnotesize
+    \item[\textsuperscript{$\dagger$}] \texttt{3.1970f} on firmware-app (\texttt{dc9dab3}, \texttt{336cc74}); \texttt{3.1969f} on CAD-guide (\texttt{764b939}, \texttt{031f657}) after deepening the wrist ear.
+    \item[\textsuperscript{$\ddagger$}] Board~A (\texttt{0x40}) maps to C++ index~\num{0} and Board~B (\texttt{0x41}) to index~\num{1}; uncoupled rows store \texttt{cross\_from = -1}.
+  \end{tablenotes}
+  \end{threeparttable}}
+\end{table*}
+
+\subsection{Glitch-free \texttt{/OE}-high-first boot and priority-ordered main loop}
+\label{sec:fw_boot_loop}
+
+Preventing servo twitching during power-up, brownout, or watchdog reset requires coordinated electrical and firmware ordering \citep{koopman2010better,avizienis2004dependable}. At the circuit level (\tkpath{docs/wiring.md}, Meter Check~3), one external \tkqty{1.0}{\kilo\ohm} pull-up resistor ties the shared active-low \texttt{/OE} bus (\texttt{GP6}, physical pin~9) to \tkqty{3.3}{\volt}. Because both \texttt{PCA9685} breakouts include onboard \tkqty{10}{\kilo\ohm} pull-downs (\tkqty{5.0}{\kilo\ohm} in parallel), the divider sets the idle voltage in \cref{eq:oe_pullup}:
+\begin{equation}
+  V_{\overline{\mathrm{OE}}} = \tkqty{3.3}{\volt} \cdot \frac{\tkqty{5.0}{\kilo\ohm}}{\tkqty{1.0}{\kilo\ohm} + \tkqty{5.0}{\kilo\ohm}} = \tkqty{2.75}{\volt} \ge \tkqty{2.6}{\volt},
+  \label{eq:oe_pullup}
+\end{equation}
+staying well above the \tkqty{2.31}{\volt} ($0.7\,V_{\mathrm{DD}}$) CMOS logic-high threshold while the RP2040 is held in reset or floats its GPIO pins.
+
+Inside \tkpath{setup()} (\tksrc{firmware/firmware.ino}{53-74}), startup preserves this disabled state without any low-going glitch:
+\begin{enumerate}
+  \item \emph{Latch pre-load.} \tkpath{setup()} calls \tkcodeid{digitalWrite(OE\_PIN, HIGH)} first, then calls \tkcodeid{pinMode(OE\_PIN, OUTPUT)} (\tkline{54-55}), pre-loading the output latch high prior to driving the line.
+  \item \emph{ADC priming.} \tkpath{analogReadResolution(12)} is followed by a discarded \tkpath{(void)analogRead(RAIL_SENSE_PIN)} call to settle the analog-to-digital converter (ADC) multiplexer on \texttt{GP26}.
+  \item \emph{Serial and I\textsuperscript{2}C setup.} USB CDC opens at \tkqty{115200}{\baud}, while I\textsuperscript{2}C0 binds pins \texttt{GP4}/\texttt{GP5} at \tkqty{400}{\kilo\hertz}, and \tkcodeid{Wire.setTimeout(10, true)} (\tkline{17,66}) replaces the \tkqty{1000}{\milli\second} default with a \tkqty{10}{\milli\second} bus-recovery timeout.
+  \item \emph{PWM driver init.} Both \texttt{PCA9685} boards start via \texttt{boards[b].begin(50)} while \texttt{/OE} stays high.
+  \item \emph{Calibration load.} Startup calls \tkpath{EEPROM.begin(256)} to restore the \tkqty{80}{\byte} \texttt{Calibration} struct (checked by \texttt{static\_assert}) and passes that record with \tkpath{millis()} into \tkpath{controller.begin()}, which runs \tkpath{stop("boot")} and then \tkpath{all_off()} with \tkpath{need_pose_} kept false so goals initialize at home.
+  \item \emph{Watchdog arm.} Finally, \tkpath{rp2040.wdt_begin(1000)} arms the \tkqty{1000}{\milli\second} hardware watchdog timer (WDT, \tkline{73}).
+\end{enumerate}
+
+Inside \tkpath{PcaOutput::all_off()} (\tksrc{firmware.ino}{27-30}), firmware sets \texttt{/OE} high first via \texttt{digitalWrite} on \tkpath{OE_PIN}. That tri-states all \num{32} PWM channels in under a microsecond even if I\textsuperscript{2}C is shorted, before sending I\textsuperscript{2}C shutdown writes to both boards. While \tkcodeid{Wire.setTimeout(10,~true)} caps one hung transfer at \tkqty{10}{\milli\second}, a stuck-bus fault during \tkpath{tick()} adds up to $2 \times \tkqty{10}{\milli\second}$ across \texttt{boards[0].all\_off()} and \texttt{boards[1].all\_off()}, yielding a \tkqty{30}{\milli\second} ($1 + 2$ transfer, $3\times$ control period) worst-case synchronous blocking cascade after \texttt{/OE} has already disabled outputs.
+
+In steady state, \tkpath{loop()} (\tksrc{firmware.ino}{76-108}) enforces strict safety-before-I/O ordering on every pass:
+\begin{tkcode}
+wdt\_reset() -> controller.tick(10 ms) -> poll\_serial\_session()\\
+\quad -> reply\_tx.pump() -> reader.pump(<= 258 B)
+\end{tkcode}
+\noindent Running \tkpath{controller.tick(now)} before draining serial input ensures that the \tkqty{300}{\milli\second} command timeout, \tkqty{30}{\milli\second} rail-undervoltage latch, and \tkqty{10}{\milli\second} \texttt{PCA9685} readback preempt host traffic. Reading at most \tkcodeid{LINE\_MAX\_LEN + 2}~$=$~\tkqty{258}{\byte} and dispatching at most one line per pass prevents a host byte flood from starving the \tkqty{100}{\hertz} tick or watchdog.
+
+\subsection{Phase-staggered \texttt{PCA9685} driver, silent brownout detection, and \texttt{AI}-independent shutdown}
+\label{sec:fw_pca9685}
+
+PWM register math lives in \tkpath{firmware/src/pca9685_regs.h} (\num{74}~LOC) and \tkpath{firmware/src/pca9685.cpp} (\num{65}~LOC). From the chip's nominal \tkqty{25}{\mega\hertz} internal oscillator (\tkcodeid{OSC\_HZ}~$=$~\num{25000000}), the integer prescaler for $f_{\mathrm{PWM}} = \tkqty{50}{\hertz}$ (\tksrc{pca9685_regs.h}{27-38}) satisfies \cref{eq:pca_prescale}:
+\begin{equation}
+  \mathrm{prescale}(50) = \left\lfloor \frac{25\times 10^6 + \num{2048} \cdot 50}{\num{4096} \cdot 50} \right\rfloor - 1 = 121.
+  \label{eq:pca_prescale}
+\end{equation}
+At prescale~\num{121}, one tick spans $\Delta t_{\mathrm{tick}} = 122 / (25\times 10^6) = \tkqty{4.88}{\micro\second}$ exactly (nominal \tkqty{4.883}{\micro\second} per 12-bit count at \tkqty{50}{\hertz}). Thus \tkcodeid{ticks\_for(us, 121)} maps \tkqty{500}{\micro\second} $\to \num{102}$, \tkqty{1500}{\micro\second} $\to \num{307}$, and \tkqty{2500}{\micro\second} $\to \num{512}$ ticks.
+
+\paragraph{224-tick non-wrapping phase staggering}
+If all \num{16} channels on Board~A rise at tick~\num{0}, every servo control stage draws current bursts together, worsening rail droop and inductive noise. Instead, \tksrc{pca9685_regs.h}{25,48-62} offsets channel $c \in \{0,\dots,15\}$ by \num{224} ticks (\tkpath{CHANNEL_PHASE_STEP}, \tkqty{1.09}{\milli\second} spacing at \tkqty{50}{\hertz}), as given by \cref{eq:phase_stagger}:
+\begin{equation}
+  t_{\mathrm{on}}(c) = (224\,c) \bmod \num{4096}, \qquad t_{\mathrm{off}}(c, w) = \bigl(t_{\mathrm{on}}(c) + w\bigr) \bmod \num{4096}.
+  \label{eq:phase_stagger}
+\end{equation}
+Channel~$15$ begins at $t_{\mathrm{on}}(15) = \num{3360}$. Even at the widest \tkqty{2500}{\micro\second} pulse ($w = 512$ ticks), $t_{\mathrm{off}}(15, 512) = \num{3872} < \num{4096}$, so no channel wraps past tick~\num{0} and no two channels on Board~A rise together. In addition, \texttt{channel\_counts(c, w)} (\tkline{48-62}) enforces PCA9685 datasheet section~7.3.3 edge encodings: $w = 0 \mapsto (0, \texttt{0x1000})$ (Full-OFF), $w \ge \num{4096} \mapsto (\texttt{0x1000}, 0)$ (Full-ON), and $1 \le w \le \num{4095} \mapsto (t_{\mathrm{on}}, t_{\mathrm{off}})$ with $t_{\mathrm{on}} \ne t_{\mathrm{off}}$.
+
+\paragraph{Clean boot and \tkqty{100}{\hertz} brownout checks}
+During setup, \tkpath{Pca9685::begin()} puts the chip to sleep (\tksrc{pca9685.cpp}{9-20}; \texttt{MODE1\_SLEEP}, \texttt{AI} $= 0$), writes \texttt{PRE\_SCALE}~$= 121$, enables auto-increment (\texttt{MODE1\_SLEEP}~$|$~\texttt{MODE1\_AI}), and runs \tkpath{all_off()}. It next clears \texttt{SLEEP}, waits \tkpath{delay(1)} (${\ge}\,\tkqty{500}{\micro\second}$ oscillator settle), writes \texttt{MODE1\_RESTART} with \texttt{MODE1\_AI}, enables totem-pole outputs (\texttt{MODE2\_OUTDRV}, \texttt{0x04}), and runs \tkpath{verify()}.
+
+A brief $V_{\mathrm{DD}}$ dip can reset a \texttt{PCA9685} while the RP2040 stays alive, leaving the chip at power-on defaults \texttt{MODE1}~$=$~\texttt{0x11} (\texttt{SLEEP} $= 1$, \texttt{AI} $= 0$) and \texttt{PRE\_SCALE}~$=$~\texttt{0x1E} (${\approx}\,\tkqty{200}{\hertz}$). Even then, a write-only I\textsuperscript{2}C driver gets a hardware \texttt{ACK} (\tkpath{endTransmission()} returning~\num{0}) on every 4-byte \texttt{LEDn} write. With \texttt{AI} $= 0$, however, all four bytes overwrite register \tkpath{LEDn_ON_L} while PWM outputs stay dead or corrupt. To catch this fault within one tick, \tkpath{Pca9685::verify()} (\tksrc{pca9685.cpp}{22-26}) reads back \tkpath{REG_MODE1}, \tkpath{REG_MODE2}, and \tkpath{REG_PRESCALE} every \tkqty{10}{\milli\second} while enabled and checks \tkpath{still_set_up()} (\tksrc{pca9685_regs.h}{69-71}) plus \texttt{MODE2} (\tksrc{pca9685.cpp}{25}) via \cref{eq:still_set_up}:
+\begin{equation}
+\begin{split}
+  (\texttt{mode1} \mathbin{\&} (\texttt{EXTCLK} \mid \texttt{SLEEP} \mid \texttt{AI})) == \texttt{AI}
+  &\;\land\; \texttt{prescale} == 121 \\
+  &\;\land\; (\texttt{mode2} \mathbin{\&} \texttt{0x1F}) == \texttt{OUTDRV}.
+\end{split}
+\label{eq:still_set_up}
+\end{equation}
+Any mismatch in \cref{eq:still_set_up} immediately latches \tkpath{stop("board")} within one \tkqty{10}{\milli\second} tick.
+
+\paragraph{\textup{\texttt{AI}}-independent single-byte \textup{\texttt{all\_off()}} precedence}
+If \tkpath{all_off()} used a 4-byte auto-increment write, a brownout clearing \texttt{MODE1.AI} would ignore the off-high register. Instead, \tkpath{Pca9685::all_off()} (\tksrc{pca9685.cpp}{34-38}, separate from \tkpath{write_led()} at \tkline{55-63}) sends two single-byte writes:
+\begin{tkcode}
+\begin{tabular}{@{}ll@{}}
+REG\_ALL\_LED\_OFF\_H (0xFD) <- 0x10 & // Full-OFF bit [4]\\
+REG\_ALL\_LED\_ON\_H (0xFB) <- 0x00  & // clear Full-ON [4]
+\end{tabular}
+\end{tkcode}
+\noindent Because the Full-OFF bit takes hardware precedence over Full-ON, all \num{16} channels shut off on the first I\textsuperscript{2}C byte even when \texttt{AI} $= 0$.

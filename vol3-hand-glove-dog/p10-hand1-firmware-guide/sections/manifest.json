@@ -1,0 +1,492 @@
+{
+  "paper_id": "P10",
+  "volume": "vol3-hand-glove-dog",
+  "slug": "p10-hand1-firmware-guide",
+  "title": "hand1: Fail-Closed RP2040 C++17 Firmware, Bit-Exact Differential Replay, and an Automated 73-Page Build-Guide Pipeline",
+  "subtitle": "Non-Blocking USB CDC Transport, Cross-ISA Floating-Point Parity, O(1) Identity-Snapshot GUI Teardown, and Browser-Gated Hardware Documentation",
+  "master_bibliography": "_design_system/master_references.bib",
+  "evidence_pins": {
+    "merge_base": "b6f982caa3d53e1bf5b3d4e9a1f3ad17733d97a9",
+    "firmware_app_r31_commit": "dc9dab3aaedcac0739dd0600fb7508b578257640",
+    "firmware_app_r32_commit": "336cc7415d90bf4454b6909c5ca8171a7477fef7",
+    "firmware_app_r33_commit": "ab2f52f",
+    "cad_guide_r14_commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+    "cad_guide_r14_code_commit": "1b875b005540a3a73e1b321e9ef0f73273e3bcf1",
+    "cad_guide_r15_commit": "031f657",
+    "cad_guide_r15_code_commit": "e61408b"
+  },
+  "hardware_honesty_status": "Pre-fabrication software, compiler, sanitizer, replay, CAD, and browser-layout verification only; zero physical hand1 hardware ordered, 3D-printed, crimped, wired, flashed, calibrated, or bench-tested.",
+  "section_files": [
+    {
+      "file": "00_meta_and_abstract.tex",
+      "title": "Metadata and Abstract",
+      "section_label": null,
+      "word_count": 749,
+      "figures": [],
+      "tables": [],
+      "citations": []
+    },
+    {
+      "file": "01_introduction.tex",
+      "title": "Introduction",
+      "section_label": "sec:intro",
+      "word_count": 1394,
+      "figures": [],
+      "tables": [],
+      "citations": [
+        "mckeeman1998differential",
+        "monniaux2008pitfalls",
+        "tk2026p01",
+        "tk2026p04",
+        "tk2026p09"
+      ]
+    },
+    {
+      "file": "02_related_work.tex",
+      "title": "Related Work",
+      "section_label": "sec:related_work",
+      "word_count": 860,
+      "figures": [],
+      "tables": [],
+      "citations": [
+        "afzal2020challenges",
+        "agrawala2003assembly",
+        "avizienis2004dependable",
+        "basiri2016chaos",
+        "bonvoisin2018openometer",
+        "bonvoisin2020standardisation",
+        "cadene2026lerobot",
+        "chowdhury2018slforge",
+        "christoph2025orcahand",
+        "claessen2000quickcheck",
+        "darulova2014sound",
+        "dietz2015integer",
+        "dinspec3105_1_2020",
+        "douglas1973algorithms",
+        "garcia2020robotics",
+        "goldberg1991floating",
+        "handa2020dexpilot",
+        "higham2002accuracy",
+        "iec60204_1_2016",
+        "iso13849_1_2023",
+        "jia2011mutation",
+        "koopman2010better",
+        "leveson2012safer",
+        "li2008exploded",
+        "luckcuck2019formal",
+        "ma2017yaleopenhand",
+        "mahajan2015html",
+        "mckeeman1998differential",
+        "mehta2014cogeneration",
+        "monniaux2008pitfalls",
+        "ore2017dimensional",
+        "oshwa2012bestpractices",
+        "pearce2012building",
+        "pearce2020economic",
+        "pollen2025amazinghand",
+        "saito1990comprehensible",
+        "serebryany2012asan",
+        "shaw2023leaphand",
+        "timperley2018crashing",
+        "tk2026p12",
+        "tk2026p14",
+        "walsh2017layout",
+        "wu2024gello",
+        "xu2016biomimetic",
+        "zorin2025ruka"
+      ]
+    },
+    {
+      "file": "03_firmware_architecture.tex",
+      "title": "RP2040 C++17 Firmware Architecture",
+      "section_label": "sec:fw_arch",
+      "word_count": 2713,
+      "figures": [
+        "fig:fig01_fw_architecture"
+      ],
+      "tables": [
+        "tab:tab01_gen_config_guards",
+        "tab:tab02_joint_table"
+      ],
+      "citations": [
+        "avizienis2004dependable",
+        "koopman2010better"
+      ]
+    },
+    {
+      "file": "04_replytx_transport.tex",
+      "title": "ReplyTx: Non-Blocking USB CDC Transport and Session Hygiene",
+      "section_label": "sec:replytx",
+      "word_count": 1813,
+      "figures": [
+        "fig:fig02_replytx_fsm",
+        "fig:fig03_stall_timeline"
+      ],
+      "tables": [],
+      "citations": [
+        "avizienis2004dependable",
+        "koopman2010better"
+      ]
+    },
+    {
+      "file": "05_protocol_safety_calibration.tex",
+      "title": "Fail-Closed Protocol, Edge Parsing, and Table-Bound Calibration",
+      "section_label": "sec:protocol",
+      "word_count": 1707,
+      "figures": [],
+      "tables": [
+        "tab:tab03_command_protocol"
+      ],
+      "citations": [
+        "goldberg1991floating"
+      ]
+    },
+    {
+      "file": "06_bit_exact_replay.tex",
+      "title": "Bit-Exact Differential Replay and Sanitizer Verification",
+      "section_label": "sec:replay",
+      "word_count": 1374,
+      "figures": [
+        "fig:fig04_replay_parity"
+      ],
+      "tables": [],
+      "citations": [
+        "afzal2020challenges",
+        "claessen2000quickcheck",
+        "dietz2015integer",
+        "goldberg1991floating",
+        "mckeeman1998differential",
+        "monniaux2008pitfalls",
+        "serebryany2012asan"
+      ]
+    },
+    {
+      "file": "07_host_app_teardown_teleop.tex",
+      "title": "Host Control Application, Teleoperation, and O(1) Teardown",
+      "section_label": "sec:host_app",
+      "word_count": 2125,
+      "figures": [],
+      "tables": [
+        "tab:tab04_host_degradation"
+      ],
+      "citations": [
+        "basiri2016chaos",
+        "legoues2019automated",
+        "pan2012fcl",
+        "qi2015analysis",
+        "smith2015cure",
+        "tk2026p02",
+        "umeyama1991least",
+        "zhang2020mediapipe"
+      ]
+    },
+    {
+      "file": "08_guide_pipeline.tex",
+      "title": "Deterministic 73-Page Build-Guide Publishing Pipeline",
+      "section_label": "sec:guide",
+      "word_count": 2544,
+      "figures": [
+        "fig:fig05_guide_pipeline",
+        "fig:fig06_margin_histogram",
+        "fig:fig07_guide_contact_sheet"
+      ],
+      "tables": [
+        "tab:tab05_guide_modules_map"
+      ],
+      "citations": [
+        "agrawala2003assembly",
+        "bonvoisin2020standardisation",
+        "dinspec3105_1_2020",
+        "douglas1973algorithms",
+        "li2008exploded",
+        "mahajan2015html",
+        "saito1990comprehensible",
+        "walsh2017layout"
+      ]
+    },
+    {
+      "file": "09_council_hardening.tex",
+      "title": "Blind Multi-Seat Adversarial Hardening",
+      "section_label": "sec:council",
+      "word_count": 1162,
+      "figures": [
+        "fig:fig08_council_ledger"
+      ],
+      "tables": [
+        "tab:tab06_verification_gates"
+      ],
+      "citations": [
+        "avizienis1985nversion",
+        "knight1986experimental",
+        "tk2026p01"
+      ]
+    },
+    {
+      "file": "10_limitations_and_honesty.tex",
+      "title": "Limitations, Cross-Branch Divergence, and Hardware Honesty",
+      "section_label": "sec:limitations",
+      "word_count": 1243,
+      "figures": [],
+      "tables": [
+        "tab:tab07_track_divergence"
+      ],
+      "citations": [
+        "gilbert1988gjk",
+        "pan2012fcl",
+        "tk2026p09",
+        "tk2026p15"
+      ]
+    },
+    {
+      "file": "11_conclusion.tex",
+      "title": "Conclusion",
+      "section_label": "sec:conclusion",
+      "word_count": 471,
+      "figures": [],
+      "tables": [],
+      "citations": [
+        "tk2026p02",
+        "tk2026p09",
+        "tk2026p12"
+      ]
+    },
+    {
+      "file": "12_appendix.tex",
+      "title": "Appendices: BOM, Power/Stop Hierarchy, Host ASan/UBSan Suite, Skip Audit, and Colophon",
+      "section_label": "sec:appendix_bom_power",
+      "word_count": 1171,
+      "figures": [],
+      "tables": [
+        "tab:tab08_appendix_bom_power",
+        "tab:tab09_appendix_host_checks",
+        "tab:tab10_font_report"
+      ],
+      "citations": []
+    }
+  ],
+  "total_word_count": 19326,
+  "figures": [
+    {
+      "figure_id": "fig01_fw_architecture",
+      "label": "fig:fig01_fw_architecture",
+      "asset_path": "figures/fig01_fw_architecture.pdf",
+      "environment": "figure*",
+      "section_file": "03_firmware_architecture.tex"
+    },
+    {
+      "figure_id": "fig02_replytx_fsm",
+      "label": "fig:fig02_replytx_fsm",
+      "asset_path": "figures/fig02_replytx_fsm.pdf",
+      "environment": "figure*",
+      "section_file": "04_replytx_transport.tex"
+    },
+    {
+      "figure_id": "fig03_stall_timeline",
+      "label": "fig:fig03_stall_timeline",
+      "asset_path": "figures/fig03_stall_timeline.pdf",
+      "environment": "figure",
+      "section_file": "04_replytx_transport.tex"
+    },
+    {
+      "figure_id": "fig04_replay_parity",
+      "label": "fig:fig04_replay_parity",
+      "asset_path": "figures/fig04_replay_parity.pdf",
+      "environment": "figure*",
+      "section_file": "06_bit_exact_replay.tex"
+    },
+    {
+      "figure_id": "fig05_guide_pipeline",
+      "label": "fig:fig05_guide_pipeline",
+      "asset_path": "figures/fig05_guide_pipeline.pdf",
+      "environment": "figure*",
+      "section_file": "08_guide_pipeline.tex"
+    },
+    {
+      "figure_id": "fig06_margin_histogram",
+      "label": "fig:fig06_margin_histogram",
+      "asset_path": "figures/fig06_margin_histogram.pdf",
+      "environment": "figure*",
+      "section_file": "08_guide_pipeline.tex"
+    },
+    {
+      "figure_id": "fig07_guide_contact_sheet",
+      "label": "fig:fig07_guide_contact_sheet",
+      "asset_path": "figures/fig07_guide_contact_sheet.pdf",
+      "environment": "figure*",
+      "section_file": "08_guide_pipeline.tex"
+    },
+    {
+      "figure_id": "fig08_council_ledger",
+      "label": "fig:fig08_council_ledger",
+      "asset_path": "figures/fig08_council_ledger.pdf",
+      "environment": "figure",
+      "section_file": "09_council_hardening.tex"
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "tab01_gen_config_guards",
+      "label": "tab:tab01_gen_config_guards",
+      "environment": "table*",
+      "section_file": "03_firmware_architecture.tex"
+    },
+    {
+      "table_id": "tab02_joint_table",
+      "label": "tab:tab02_joint_table",
+      "environment": "table*",
+      "section_file": "03_firmware_architecture.tex"
+    },
+    {
+      "table_id": "tab03_command_protocol",
+      "label": "tab:tab03_command_protocol",
+      "environment": "table*",
+      "section_file": "05_protocol_safety_calibration.tex"
+    },
+    {
+      "table_id": "tab04_host_degradation",
+      "label": "tab:tab04_host_degradation",
+      "environment": "table*",
+      "section_file": "07_host_app_teardown_teleop.tex"
+    },
+    {
+      "table_id": "tab05_guide_modules_map",
+      "label": "tab:tab05_guide_modules_map",
+      "environment": "table*",
+      "section_file": "08_guide_pipeline.tex"
+    },
+    {
+      "table_id": "tab06_verification_gates",
+      "label": "tab:tab06_verification_gates",
+      "environment": "table*",
+      "section_file": "09_council_hardening.tex"
+    },
+    {
+      "table_id": "tab07_track_divergence",
+      "label": "tab:tab07_track_divergence",
+      "environment": "table*",
+      "section_file": "10_limitations_and_honesty.tex"
+    },
+    {
+      "table_id": "tab08_appendix_bom_power",
+      "label": "tab:tab08_appendix_bom_power",
+      "environment": "table*",
+      "section_file": "12_appendix.tex"
+    },
+    {
+      "table_id": "tab09_appendix_host_checks",
+      "label": "tab:tab09_appendix_host_checks",
+      "environment": "table*",
+      "section_file": "12_appendix.tex"
+    },
+    {
+      "table_id": "tab10_font_report",
+      "label": "tab:tab10_font_report",
+      "environment": "table",
+      "section_file": "12_appendix.tex"
+    }
+  ],
+  "citations": {
+    "unique_count": 59,
+    "missing_in_master_bib": 0,
+    "deprecated_aliases_used": 0,
+    "cross_robot_banned_used": 0,
+    "keys": [
+      "afzal2020challenges",
+      "agrawala2003assembly",
+      "avizienis1985nversion",
+      "avizienis2004dependable",
+      "basiri2016chaos",
+      "bonvoisin2018openometer",
+      "bonvoisin2020standardisation",
+      "cadene2026lerobot",
+      "chowdhury2018slforge",
+      "christoph2025orcahand",
+      "claessen2000quickcheck",
+      "darulova2014sound",
+      "dietz2015integer",
+      "dinspec3105_1_2020",
+      "douglas1973algorithms",
+      "garcia2020robotics",
+      "gilbert1988gjk",
+      "goldberg1991floating",
+      "handa2020dexpilot",
+      "higham2002accuracy",
+      "iec60204_1_2016",
+      "iso13849_1_2023",
+      "jia2011mutation",
+      "knight1986experimental",
+      "koopman2010better",
+      "legoues2019automated",
+      "leveson2012safer",
+      "li2008exploded",
+      "luckcuck2019formal",
+      "ma2017yaleopenhand",
+      "mahajan2015html",
+      "mckeeman1998differential",
+      "mehta2014cogeneration",
+      "monniaux2008pitfalls",
+      "ore2017dimensional",
+      "oshwa2012bestpractices",
+      "pan2012fcl",
+      "pearce2012building",
+      "pearce2020economic",
+      "pollen2025amazinghand",
+      "qi2015analysis",
+      "saito1990comprehensible",
+      "serebryany2012asan",
+      "shaw2023leaphand",
+      "smith2015cure",
+      "timperley2018crashing",
+      "tk2026p01",
+      "tk2026p02",
+      "tk2026p04",
+      "tk2026p09",
+      "tk2026p12",
+      "tk2026p14",
+      "tk2026p15",
+      "umeyama1991least",
+      "walsh2017layout",
+      "wu2024gello",
+      "xu2016biomimetic",
+      "zhang2020mediapipe",
+      "zorin2025ruka"
+    ]
+  },
+  "validation_summary": {
+    "issues_count": 0,
+    "all_braces_balanced": true,
+    "all_environments_balanced": true,
+    "all_tabular_columns_aligned": true,
+    "all_siunitx_macros_valid": true,
+    "pure_7bit_ascii": true,
+    "zero_path_or_username_leaks": true,
+    "zero_codename_or_internal_jargon_leaks": true,
+    "zero_quarantined_hand1_dossier_values": true,
+    "zero_fragile_macros_in_captions": true,
+    "figure_parity_with_outline": true,
+    "all_refs_resolved": true,
+    "all_figures_and_tables_referenced": true
+  },
+  "forensic_audit_checklist": {
+    "P10_D1_exact_Q_protocol_no_rail_no_goal": true,
+    "P10_D2_complete_8_file_cross_branch_divergence_and_asymmetric_loc": true,
+    "P10_D3_all_8_gen_config_line_ranges_corrected": true,
+    "P10_D4_joint_count_1_to_127_gen_config_vs_18_parameters": true,
+    "P10_D5_exact_pca9685_and_pca9685_regs_line_anchors": true,
+    "P10_D6_exact_controller_line_anchors_and_empty_vs_whitespace_framing": true,
+    "P10_D7_r31_to_r32_to_r33_app_main_O1_teardown_collapse_minus_1753_net_loc": true,
+    "P10_D8_tools_guide_main_measure_symbol_and_G_alias_disclosed": true,
+    "P10_D9_r14_512_of_512_pytest_completed_and_r15_fixes_and_scores_disclosed": true,
+    "quarantine_paper2_hand1_dossier_6_errors_excluded": true,
+    "adversarial_3p1_open_world_heap_scan_undecidability_and_aba_proof_pre_last_plus_exact_str": true,
+    "adversarial_3p2_planar_rank2_umeyama_sigma3_zero_proof": true,
+    "adversarial_3p3_four_cross_isa_ieee754_and_parser_traps": true,
+    "adversarial_3p4_xip_flash_erase_blocked_ms_credit_and_bidirectional_nul_framing": true,
+    "adversarial_3p5_silent_pca9685_brownout_and_ai_independent_single_byte_all_off": true,
+    "adversarial_3p6_post_merge_j17_3p197f_vs_3p1969f_fnv1a_invalidation_proof": true,
+    "claim_scoping_scipy_least_squares_trf_never_lbfgsb_no_cobs_crc": true,
+    "canonical_master_bib_keys_only_zero_missing_zero_aliases": true,
+    "hardware_honesty_explicit_in_abstract_intro_limitations_conclusion_captions": true,
+    "zero_reviewer_codenames_anonymized_seats_A_B_C": true
+  }
+}

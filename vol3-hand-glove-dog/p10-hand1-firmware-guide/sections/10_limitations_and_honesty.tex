@@ -1,0 +1,71 @@
+% =============================================================================
+% Paper 10 (Volume III): Section 10 -- Limitations & Hardware Honesty
+% File: sections/10_limitations_and_honesty.tex
+% =============================================================================
+
+\section{Limitations, cross-branch divergence, and hardware honesty}
+\label{sec:limitations}
+
+This section defines the pre-fabrication boundary of all evidence reported here. We also document the open software issues, the exact \num{8}\nobreakdash-file divergence between parallel branches, and four bounded coverage gaps in the repository test suite.
+
+\subsection{Pre-fabrication boundary: zero hardware built or bench-tested}
+\label{sec:lim_not_built}
+
+Every result in this monograph sits strictly upstream of physical fabrication, following the hardware-honesty standard of our companion mechanical and printable-robotics studies \citep{tk2026p09,tk2026p15} and pages~72--73 of the generated build guide:
+
+\begin{enumerate}
+  \item \emph{Zero silicon execution.} The RP2040 \texttt{.uf2} image (\tkqty{171008}{\byte}, \tkqty{68540}{\byte} flash, \tkqty{15736}{\byte} SRAM, \num{0} warnings) has never been flashed to a Raspberry Pi Pico or wired to \texttt{PCA9685} boards, a Mean Well LRS-200-5 PSU, or servos. Every constant in \cref{eq:timeout_ladder} and stack bound (\tkqty{256}{\byte} TX FIFO, \tkqty{1000}{\milli\second} blocking write bound, \num{45}\nobreakdash--\tkqty{400}{\milli\second} QSPI flash erase) is a design constant or code-comment bound, not an oscilloscope trace.
+  \item \emph{Ten unexecuted pre-power multimeter checks \textup{(\tkpath{docs/wiring.md}, Stage~7 Steps~54--61)}.} Physical bring-up requires \num{10} multimeter checks (Step~61 on \texttt{p59}--\texttt{p60}) before attaching servos. They verify the \tkqty{2.75}{\volt} (${\ge}\,\tkqty{2.6}{\volt}$) \texttt{/OE} pull-up, \texttt{GP26} divider scaling (\tkqty{2.75}{\volt} at \tkqty{5.50}{\volt}), WAGO star-ground continuity, and \tkqty{5.50}{\volt} PSU trim. Normal shutdown must switch off the \tkqty{5.50}{\volt} rail \emph{before} unplugging USB so the \texttt{GP26} divider never back-powers an unpowered RP2040 through its electrostatic-discharge (ESD) clamp diode.
+  \item \emph{Unmeasured servo polarity and loss-of-PWM behavior.} Neither MG90S nor MG996R datasheets specify rotation polarity versus pulse width or whether clone servos go limp or hold position when \texttt{/OE} tri-states PWM. \tkcodeid{SERVO\_PULSE\_TURN = +1} (counterclockwise for longer pulse) in \tkpath{config.h} therefore remains a convention pending Stage~0 Step~5 bench checks; our polarity test (\tksrc{tests/test_app.py}{447-490}) verifies that reversing polarity requires only regenerating \tkpath{config.h}.
+  \item \emph{Unrated mechanical parts and mandatory \tkqty{60}{\second} proof pulls.} No vendor rates pull strength for \#1/\#2 crimp tubes, compressive creep for \tkqty{1}{\milli\metre} $\times$ \tkqty{2}{\milli\metre} PTFE liners (\tkqty{11.6}{\mega\pascal} wall stress at \tkqty{27.4}{\newton} stall), or clone MF63ZZ bearings (wrist factors \num{1.18}--\num{2.00} assume NSK specs). Stage~0 and Stage~4 require \tkqty{60}{\second} physical pulls: \tkqty{295}{\newton} (\tkqty{30}{\kilo\gram} mass) on washer-backed \#2 wrist crimps, \tkqty{82}{\newton} (\tkqty{8.4}{\kilo\gram}) on steel-fixture \#1 finger crimps, and \tkqty{27.4}{\newton} bare-PETG creep checks.
+  \item \emph{Open mechanical, electrical, and sensing items \textup{(\texttt{p72}--\texttt{p73})}.} Five wrist-bay clearances (rendered in companion Paper~9's CAD plates \citep{tk2026p09}) pass the \tkqty{0.3}{\milli\metre} rule by \num{0.02}--\tkqty{0.09}{\milli\metre} (\mbox{\num{0.32}--\tkqty{0.39}{\milli\metre}}) against $\pm\tkqty{0.3}{\milli\metre}$ clone-servo variance, and yaw ropes graze eyelet edges past ${\approx}\,\tkqty{27}{\degree}$ pitch at \tkqty{0}{\degree} yaw (${\approx}\,\tkqty{7}{\degree}$ at full yaw). Forearm stripboard power distribution (\tkpath{docs/wiring.md} Section~3.4) is not yet specified because \tkqty{16}{\awg} links exceed \tkqty{1.0}{\milli\metre} stripboard holes and straight plugs leave ${\approx}\,\tkqty{1}{\milli\metre}$ shell clearance. Ten phalanx magnet pockets (\tkqty{4.1}{\milli\metre} $\times$ \tkqty{2.1}{\milli\metre}) lack a Hall-sensor PCB, and \$\num{220.17} (\tkqty{40.7}{\percent} of the \$\num{541.48} BOM) uses estimated pricing with three Adafruit lines (\$\num{12.95}) out of stock when checked.
+  \item \emph{Live webcam teleoperation and self-collision integration.} \tkpath{app/teleop.py} has been tested solely on synthetic landmark trajectories (round-trip error below \tkqty{2.1e-7}{\radian}, JSON \texttt{teleop\_max\_error\_deg}~$= 1.2\times 10^{-5}$), never on live human video. Its planar $y \equiv 0$ palm template omits human palmar arch relief (${\approx}\,\num{8}$--\tkqty{15}{\milli\metre}) and monocular MediaPipe depth jitter, leaving sensitivity to out-of-plane depth noise~$\sigma_z$ unmeasured. Moreover, neither \tkpath{firmware/} nor \tkpath{app/teleop.py} yet runs pairwise self-collision rejection: the pure-NumPy 3D Gilbert--Johnson--Keerthi (GJK) guard \tkpath{self_collision_free(q)} in \tkpath{cad/kinematics.py} \citep{gilbert1988gjk,tk2026p09}---verified with zero false negatives against FCL \citep{pan2012fcl} across four coupled collision zones---resides on the CAD-guide branch awaiting host integration once both tracks merge.
+\end{enumerate}
+
+\subsection{Open software items and exact cross-branch divergence ledger}
+\label{sec:lim_divergence}
+
+Two repository states remain open prior to any physical build:
+\begin{itemize}
+  \item \emph{Open technical defects.} On the firmware-app track (\texttt{ab2f52f}), one major nested-GUI teardown defect (off-thread \tkpath{Tcl_AsyncDelete} across nested \tkpath{run_gui()} calls, requiring a dedicated UI worker thread or child process) and five minor desktop-app items remain open (\cref{sec:council}). On the CAD-guide branch (\texttt{031f657}), two minor items remain open: discrete $\{\tkqty{0}{\degree}, \tkqty{90}{\degree}, \tkqty{150}{\degree}\}$ axial-roll sampling of the \#2 rectangular crimp ferrule on the \texttt{J16} pitch cable stack against \tkpath{wrist_hand_mount} (\tkqty{0.8119}{\milli\metre} via \tkpath{_lug_stack}, \tksrc{tests/test_audit_20261207_cad.py}{3926-3946}), missing the \tkqty{83}{\degree} continuous minimum (\tkqty{0.8061}{\milli\metre}), plus a step-ordering note for the ring-to-spine rub check.
+  \item \emph{Parallel-track divergence (\num[mode=text]{8} shared files).} Both tracks remain unmerged since base commit \texttt{b6f982c}, preventing single-commit checks across firmware, host software, and the manual. \Cref{tab:tab07_track_divergence} summarizes the \texttt{git diff} from \texttt{b6f982c} to \texttt{764b939} against \texttt{dc9dab3} and \texttt{336cc74}: all eight shared files changed on both tracks (\tkpath{README.md}, \tkpath{cad/kinematics.py}, \tkpath{tests/test_docs.py}, and five Markdown documents under \tkpath{docs/}: assembly, calibration, decisions, safety, and wiring). Source sizes also diverged for both \tkpath{cad/parameters.py} (\num{628} vs.\ \num{741}~LOC) and \tkpath{firmware/gen_config.py} (\num{441} vs.\ \num{147}~LOC). Because joint \texttt{J17} moved from \texttt{3.197f} to \texttt{3.1969f}, the digest \tkcodeid{joint\_table\_hash(JOINTS, NUM\_JOINTS)} shifted from \texttt{0x8278f5a7} to \texttt{0x5a9a8be6} (\cref{sec:proto_calibration}). As a result, the committed \texttt{031f657} build guide still reflects base firmware calibration and protocol text rather than the hardened \texttt{dc9dab3}\nobreakdash--\texttt{ab2f52f} track. Merging all eight files, running the \num{441}\nobreakdash-line generator against \tkpath{cad/parameters.py} (\num{741}~LOC), rebuilding the guide, and passing one unified test run remain mandatory before fabrication.
+\end{itemize}
+
+\begin{table*}[tbp]
+  \centering
+  \caption{Eight shared files diverged across both tracks since merge base \texttt{b6f982c}, requiring a three-way merge, \texttt{firmware/config.h} regeneration, and guide rebuild to unify \texttt{dc9dab3}\nobreakdash--\texttt{ab2f52f} with \texttt{764b939}\nobreakdash--\texttt{031f657}.}
+  \label{tab:tab07_track_divergence}
+  \tkwide{\small\setlength{\tabcolsep}{5pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.42in}>{\raggedright\arraybackslash}p{1.52in}>{\raggedright\arraybackslash}p{1.62in}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Artifact / subsystem & Firmware-app (\texttt{dc9dab3}\nobreakdash--\texttt{ab2f52f}) & CAD-guide (\texttt{764b939}\nobreakdash--\texttt{031f657}) & Required merge action \\
+    \midrule
+    Two-way modified files (\tkcodeid{comm -12} vs.\ \texttt{b6f982c}) & \multicolumn{2}{>{\raggedright\arraybackslash}p{3.24in}}{\num{8} shared files modified on \emph{both} branches: \tkpath{README.md}, \tkpath{cad/kinematics.py}, \tkpath{docs/} (\texttt{assembly}, \texttt{calibration}, \texttt{decisions}, \texttt{safety}, \texttt{wiring}), \tkpath{tests/test_docs.py}} & Three-way semantic merge + unified doc tests \\
+    \addlinespace[2.5pt]
+    \tkpath{cad/parameters.py} & \num{628}~LOC (base \texttt{b6f982c}; \texttt{J17}~$= 3.197$) & \num{741}~LOC (\texttt{J17}~$= 3.1969$, deepened ear) & Keep CAD-guide \num{741}~LOC \\
+    \addlinespace[2.5pt]
+    \tkpath{firmware/gen_config.py} & \num{441}~LOC (\num{20}+ compile-time guards) & \num{147}~LOC (base \texttt{b6f982c}) & Keep FW-app \num{441}~LOC \\
+    \addlinespace[2.5pt]
+    \tkpath{firmware/} C++ files (\mbox{\num{11}~files}, \num{1261}~LOC) & Hardened core ($+124/{-}44$ vs.\ base; $+437/{-}63$ incl.\ \tkpath{gen_config.py}) & Base + \tksrc{config.h}{77} \tkcodeid{J17~=~3.1969f} & Keep FW-app + regenerate \tkpath{config.h} \\
+    \addlinespace[2.5pt]
+    \tkpath{cad/kinematics.py} & \num{285}~LOC (host teleop/sim helpers) & \num{466}~LOC at \texttt{764b939} (\num{484} at \texttt{031f657}; GJK hulls) & Merge host API + GJK guard \\
+    \addlinespace[2.5pt]
+    \tkpath{app/sim.py}, \tkpath{firmware_replay.cpp} & $+145/{-}64$ and $+41/{-}17$~LOC hardened & Base \texttt{b6f982c} implementations & Keep FW-app hardened versions \\
+    \addlinespace[2.5pt]
+    BOM / STL summary & Base \texttt{b6f982c} (\$\num{529.48}, \mbox{\num{54}~STLs}) & \$\num{541.48}, \num{55}~STLs / \num{70}~prints (\num{29}~modified, \num{2}~added, \num{1}~deleted vs.\ base) & Keep CAD-guide \mbox{BOM \& STLs} \\
+    \addlinespace[2.5pt]
+    \tkpath{docs/safety.md} & Non-modal inline \tkpath{save_pose} STOP text & 4-zone self-collision + heat-gun warning & Combine both additions \\
+    \bottomrule
+  \end{tabularx}}
+\end{table*}
+
+\subsection{Verification coverage gaps}
+\label{sec:lim_coverage}
+
+Four bounded gaps remain in the committed repository test suites:
+\begin{enumerate}
+  \item \emph{Sanitizers and multi-seed replay in default CI.} Committed \texttt{pytest} wrappers run only single-seed replay (\texttt{seed=3}, \num{837} lines) and build both host C++ binaries (\tkpath{fw_host_test}, \tkpath{fw_replay}) without ASan or UBSan flags. Inside \texttt{pytest}, sanitizers run only on the stubbed \tkpath{pca9685.cpp} harness (\tkline{7035-7046} of the firmware-app audit suite); full ASan+UBSan 8-seed replay runs via the standalone commands in \cref{sec:appendix_host_checks}. Promoting those flags into default \texttt{pytest} is direct follow-up work.
+  \item \emph{No joint \textup{\texttt{ReplyTx}} + replay integration.} \texttt{ReplyTx} is verified through unit tests and dedicated C++ harnesses rather than interleaved inside the \num{6696}\nobreakdash-line replay loop; no timing-aware integration test yet combines \tkpath{firmware.ino}, \texttt{ReplyTx}, and stubbed \texttt{Wire} timeouts (including the \tkqty{30}{\milli\second} $1+2$ transfer fault cascade, \cref{sec:fw_boot_loop}), nor models TinyUSB DMA interrupts or I\textsuperscript{2}C bus capacitance.
+  \item \emph{Browser font-metric dependence.} Vertical slack reported by \tkpath{measure()} in \tkpath{tools/guide} depends on the Chrome release and host fonts. Another browser build could shift tight pages such as \texttt{p33} (\tkqty{-1.68}{\milli\metre} unrounded; \tkqty{-1.7}{\milli\metre} gate output), so Gate~1 runs directly inside the printing engine at build time.
+  \item \emph{Layout integrity versus human usability.} Passing zero-overflow, \num{1}:\num{1} bar geometry, and part-conservation gates verifies page clearance, printed scale, and part-count conservation across all \num{73} pages, not that every instruction is free of ergonomic ambiguity during physical assembly.
+\end{enumerate}

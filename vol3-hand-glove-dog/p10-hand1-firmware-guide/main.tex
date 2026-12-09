@@ -1,0 +1,124 @@
+% =============================================================================
+% Total Kinematics Technical Series — Volume III, Paper 10 of 16
+% Build: tectonic --print --keep-logs --keep-intermediates main.tex
+% =============================================================================
+\documentclass[11pt]{article}
+\PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
+\usepackage{tk_series}
+
+% Paper-local mono font override: map italic/bold-italic to upright faces (zero faux slant),
+% disable mono hyphenation, and keep monospace word spaces rigid
+\ifdefined\XeTeXrevision
+  \setmonofont{Inconsolatazi4}[
+    Extension=.otf,
+    UprightFont=*-Regular,
+    ItalicFont=*-Regular,
+    BoldFont=*-Bold,
+    BoldItalicFont=*-Bold,
+    Scale=MatchLowercase,
+    HyphenChar=None,
+    WordSpace={1,0,0},
+    PunctuationSpace=WordSpace]
+\fi
+
+\usepackage{threeparttable}
+\usepackage{makecell}
+\usepackage{longtable}
+
+% Consistent 4+ digit integer comma grouping; inherit surrounding text weight and shape
+\sisetup{mode=match,group-digits=integer,group-minimum-digits=4,group-separator={,},reset-text-series=false,reset-text-shape=false}
+\DeclareSIUnit\pixel{px}
+\DeclareSIUnit\byte{B}
+\DeclareSIUnit\kibibyte{KiB}
+\DeclareSIUnit\mebibyte{MiB}
+\DeclareSIUnit\bit{bit}
+\DeclareSIUnit\baud{baud}
+\DeclareSIUnit\awg{AWG}
+\DeclareSIUnit\pt{pt}
+\DeclareSIUnit\inch{in}
+
+% Breakable \tkpath tokens: break only at '/' with zero inter-character stretch
+\makeatletter
+\g@addto@macro\UrlOrds{\do\.\do\@\do\\\do\!\do\_\do\|\do\;\do\>\do\]\do\)\do\,\do\?\do\'\do+\do\=\do\#\do\:\do\-\do\(\do\[\do\{\do\<}
+\def\UrlBreaks{\do\/}
+\def\UrlBigBreaks{\do\/}
+\makeatother
+\mathchardef\UrlBreakPenalty=200
+\mathchardef\UrlBigBreakPenalty=100
+\Urlmuskip=0mu
+% Never hyphenate cross-reference nouns
+\hyphenation{Equation Figure Table Section Invariant}
+
+% Unified source-anchor macros (no space before colon, single hyphen-minus convention)
+\newcommand{\tksrc}[2]{\tkpath{#1}\nobreak\mbox{\texttt{:#2}}}
+\newcommand{\tkline}[1]{\mbox{\texttt{:#1}}}
+\newcommand{\tkcodeid}[1]{\texttt{#1}}
+\newcommand{\tkflag}[1]{\mbox{\texttt{#1}}}
+
+% Breakable monospace code/grammar display with uniform fixed space above and below
+\makeatletter
+\newenvironment{tkcode}{%
+  \par\nopagebreak[4]%
+  \begin{list}{}{%
+    \@beginparpenalty=10000%
+    \setlength{\topsep}{6pt}%
+    \setlength{\partopsep}{0pt}%
+    \setlength{\parsep}{0pt}%
+    \setlength{\itemsep}{0pt}%
+    \setlength{\leftmargin}{0pt}%
+    \setlength{\rightmargin}{0pt}%
+    \setlength{\listparindent}{0pt}%
+    \setlength{\itemindent}{0pt}%
+  }%
+  \item\relax\small\ttfamily\raggedright}{%
+  \end{list}}
+\makeatother
+
+% Map figure*/table* in single-column article onto standard [tbp] floats
+\renewenvironment{figure*}[1][tbp]{\begin{figure}[#1]}{\end{figure}}
+\renewenvironment{table*}[1][tbp]{\begin{table}[#1]}{\end{table}}
+
+\tkpdfmeta{hand1: Fail-Closed RP2040 C++17 Firmware, Bit-Exact Differential Replay, and an Automated 73-Page Build-Guide Pipeline}{Total Kinematics Technical Series Contributors}
+\tkseriesheader{Vol.~III}{Paper 10}{hand1 Firmware, Replay \& Guide}
+
+\begin{document}
+
+\tktitleblock
+  {\texttt{hand1}: Fail-Closed RP2040 C++17 Firmware, Bit-Exact Differential Replay, and an Automated 73-Page Build-Guide Pipeline}
+  {Non-Blocking USB CDC Transport, Host-Compiled Binary32 Replay Parity, \textit{O}(1) Identity-Snapshot GUI Teardown, and Browser-Gated Hardware Documentation}
+  {Total Kinematics Technical Series Contributors}
+  {December 2026}
+  {https://github.com/totalkinematics/papers}
+  {Volume~III, Paper~10 of~16}
+
+\begingroup
+\renewcommand\title[1]{}
+\renewcommand\author[1]{}
+\renewcommand\date[1]{}
+\input{sections/00_meta_and_abstract}
+\endgroup
+
+\begin{tkhonesty}
+\tkhardwarestatement[monograph]
+\end{tkhonesty}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_firmware_architecture}
+\input{sections/04_replytx_transport}
+\input{sections/05_protocol_safety_calibration}
+\input{sections/06_bit_exact_replay}
+\input{sections/07_host_app_teardown_teleop}
+\input{sections/08_guide_pipeline}
+\input{sections/09_council_hardening}
+\input{sections/10_limitations_and_honesty}
+\input{sections/11_conclusion}
+
+\FloatBarrier
+\bibliographystyle{unsrtnat}
+\bibliography{../../_design_system/master_references}
+
+\appendix
+\input{sections/12_appendix}
+
+\end{document}

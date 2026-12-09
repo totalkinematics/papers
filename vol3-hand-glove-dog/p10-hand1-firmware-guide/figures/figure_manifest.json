@@ -1,0 +1,624 @@
+{
+ "paper": "P10: hand1: Fail-Closed RP2040 C++17 Firmware, Bit-Exact Differential Replay, and an Automated 73-Page Build-Guide Pipeline",
+ "paper_dir": "papers/vol3-hand-glove-dog/p10-hand1-firmware-guide",
+ "paths": "relative to the paper directory, as in the \\includegraphics calls of sections/*.tex",
+ "generated": "2026-12-09",
+ "figure_count": 8,
+ "rebuild": {
+  "all": "python figures/make_all.py",
+  "one": "python figures/make_<stem>.py, or python figures/make_all.py figNN",
+  "data": "python figures/extract_data.py all (or fw, replay, guide, measure, steps, ink, council). Reads the hand1 repository only through git show, ls-tree and archive with GIT_OPTIONAL_LOCKS=0, unpacking into temporary directories. measure needs Google Chrome (path overridable with the CHROME environment variable); guide, ink and fig07 need PyMuPDF; replay needs a host clang++ with ASan and UBSan; steps runs the hand1 project's own Python environment on a temporary archive; council reads the audit directory via TK_AUDIT_DIR. Renders never re-extract.",
+  "render_time_checks": "figures 02, 03, 04, 05 and 06 re-check every printed code anchor (line number and expected substring) against the pinned commit with read-only git show; fig07 rasterises the committed PDF in memory as opaque RGB (zero /SMask); fig08 recounts firmware/ at R33",
+  "interpreter": "projects/robot/.venv/bin/python (T3 workspace; Python 3.12, matplotlib 3.11.2, PyMuPDF)",
+  "environment": {
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "VECLIB_MAXIMUM_THREADS": "1",
+   "NUMEXPR_NUM_THREADS": "1",
+   "MPLBACKEND": "Agg",
+   "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "shared_helper": "figures/_common.py (puts papers/_design_system on sys.path relative to itself, applies the house style with Inter required, loads figures/data/, point-based schematic primitives, layout audit)",
+  "make_all_gate": "each script runs in a fresh interpreter and exits 1 on any TkStyleWarning, missing glyph or layout problem; make_all.py fails on a non-zero exit and on a missing, empty or not-rewritten PDF or PNG",
+  "last_make_all": "8 figures rendered in about 40 s, 0 TkStyleWarnings, 0 layout problems; a final clean run after every edit reproduced all 8 PDFs and all 8 PNGs byte for byte"
+ },
+ "style": {
+  "module": "papers/_design_system/tk_plot_style.py (apply_tk_style, tk_figure, save_tk_fig, TK_PALETTE, TK_CYCLE, TK_DASHES)",
+  "widths_in": {
+   "text": 4.6,
+   "wide": 6.5
+  },
+  "bbox_inches_tight": false,
+  "font": "Inter, embedded TrueType subsets (pdf.fonttype 42); no Type 3 fonts",
+  "sizes_pt": {
+   "labels": 8,
+   "ticks": 7,
+   "minimum_text": 7
+  },
+  "background": "#FFFFFF",
+  "grid": "#E2E6EC, dashed",
+  "axes_linewidth_pt": 0.6,
+  "spines": "left and bottom only",
+  "line_widths_pt": {
+   "data series": 1.2,
+   "schematic flows": 0.9,
+   "function calls": 0.7,
+   "box outlines": 0.6,
+   "leaders": 0.4
+  },
+  "text_colours": {
+   "ink": "#15171C",
+   "slatedeep": "#3A4150",
+   "slate": "#6A7282",
+   "cobalt": "#2C5896",
+   "amberdeep (honesty notes)": "#8C5E14"
+  },
+  "series_encoding": "TK_CYCLE colours always paired with TK_DASHES, marker shape, fill/outline contrast or a grey ramp, so every series reads in grayscale and under colour-vision deficiency; series are labelled directly",
+  "png": "300 dpi, RGB, opaque white"
+ },
+ "hardware_status": "Pre-fabrication software, compiler, sanitizer, replay, CAD and browser-layout verification only; zero physical hand1 hardware ordered, 3D-printed, crimped, wired, flashed, calibrated or bench-tested (sections/manifest.json). Every figure carries an amber honesty note; the only drawn hardware, the two PCA9685 boards in fig01, is dashed and unfilled.",
+ "evidence_pins": {
+  "firmware_app_R31": "dc9dab3aaedcac0739dd0600fb7508b578257640",
+  "firmware_app_R32": "336cc7415d90bf4454b6909c5ca8171a7477fef7",
+  "firmware_app_R33": "ab2f52f791b4fa4b1f1b7525628026a9655d5f5a",
+  "firmware_app_R20": "067574b62397371f410fa7efa2d5122d8134633b",
+  "firmware_tree_frozen": "b18f7154b0d518e7176fe208d2b3c6328402d3ad (the firmware/ tree of every firmware-app round from R20 through R33)",
+  "cad_guide_R14": "764b93935cbfef090b1b3a73c0081a5e3e45a409 (guide built from 1b875b005540a3a73e1b321e9ef0f73273e3bcf1)",
+  "cad_guide_R15": "031f6579baa4b7b1088651e351dcd1254d8b90a0 (guide built from e61408b0f8ae25e99f6f54dc48b1a1d031e3af75)"
+ },
+ "data_files": [
+  {
+   "file": "figures/data/fw_inventory.json",
+   "written_by": "extract_data.py fw",
+   "used_by": [
+    "fig01"
+   ],
+   "content": "per-file line counts, include closures and build-target membership of firmware/ at dc9dab3, identity checks at 336cc74 and ab2f52f, host line counts, UF2 footprint row"
+  },
+  {
+   "file": "figures/data/replay_lines.csv",
+   "written_by": "extract_data.py replay",
+   "used_by": [
+    "fig04"
+   ],
+   "content": "6,696 transcript lines (seed, index, block, silence, kind, class, ok, match, NaN, clamped, reply) from the re-run at 336cc74"
+  },
+  {
+   "file": "figures/data/replay_summary.json",
+   "written_by": "extract_data.py replay",
+   "used_by": [
+    "fig04"
+   ],
+   "content": "per-seed line, mismatch and sanitizer-stderr counts, compiler and flags"
+  },
+  {
+   "file": "figures/data/guide_build.json",
+   "written_by": "extract_data.py guide",
+   "used_by": [
+    "fig05",
+    "fig07",
+    "fig06"
+   ],
+   "content": "R14 and R15 HTML/PDF/SVG byte and count figures, titles, MediaBoxes, tools/guide line counts and the page map (tab, section, h1, steps, <img> per page)"
+  },
+  {
+   "file": "figures/data/guide_measure.json",
+   "written_by": "extract_data.py measure",
+   "used_by": [
+    "fig05",
+    "fig06"
+   ],
+   "content": "per-page slack and per-step heights from headless Chrome 158.0.8127.108, gate-rounded and unrounded, at R14 and R15"
+  },
+  {
+   "file": "figures/data/guide_steps.json",
+   "written_by": "extract_data.py steps",
+   "used_by": [
+    "fig06"
+   ],
+   "content": "73 step_height() estimates recorded during a byte-identical rebuild of the R14 HTML"
+  },
+  {
+   "file": "figures/data/guide_pdf_ink.json",
+   "written_by": "extract_data.py ink",
+   "used_by": [
+    "fig06"
+   ],
+   "content": "per-page footer top, content bottom and ink slack of the R14 PDF at 300 dpi"
+  },
+  {
+   "file": "figures/data/council_ledger.json",
+   "written_by": "extract_data.py council",
+   "used_by": [
+    "fig08"
+   ],
+   "content": "143 seat rows (round, track, seat, sha, score, verdict, critical/major/minor), report cross-check results, the R31 count correction, the R16 missing seat and the freeze round"
+  }
+ ],
+ "evidence_classes": {
+  "design": "a structure, constant, code path or line count in committed source at a pinned commit; not a measurement",
+  "derived": "computed from committed source (for example the ReplyTx states as field predicates); not named in the code",
+  "software run (re-executed here)": "the differential replay rebuilt and re-run read-only at 336cc74 on the host; software parity, not hardware",
+  "browser layout measurement (re-run here)": "the committed HTML laid out by headless Chrome with the repository's own MEASURE script",
+  "PDF ink measurement (re-run here)": "the committed PDF rasterised at 300 dpi and its ink rows located",
+  "generator estimate": "the guide generator's own step_height() packing estimate, recorded during a byte-identical rebuild",
+  "document render": "pixels of the committed PDF, not photographs",
+  "build output as reported by a review seat": "compiler footprint quoted from a council report",
+  "reported by review seats": "per-page values quoted in council reports (Seats B and C)",
+  "audit record": "per-round seat scores and finding counts from the T3 audit table, each checked against its report",
+  "illustrative timing": "schematic durations, labelled as such in the figure"
+ },
+ "latex_placement": "All six wide figures (fig01, fig02, fig04, fig05, fig06, fig07) are placed at native 6.5 in width via \\tkwidegraphic{figures/<stem>.pdf} (100% scale); the two text-width figures (fig03, fig08) are placed at native 4.6 in width via \\includegraphics[width=\\linewidth]{figures/<stem>.pdf}.",
+ "automated_checks": {
+  "layout_qa": "_common.audit_layout on every render at 300 dpi (text below 7 pt, text ink outside ink/slatedeep/slate/cobalt/amberdeep/white, text off the canvas, text overlapping text, text on a plot marker), with no per-figure exemptions: 0 problems for all 8",
+  "tk_style_warnings": 0,
+  "pdf_space_audit": "each figure rebuilt and measured inside the real PDF draw (matplotlib PDF renderer, 72 dpi, unhinted) and the real 300 dpi Agg draw: 0 overlaps, 0 texts off the canvas and 0 texts on markers in PDF space; text width PDF minus PNG at most +2.16 pt (fig04), medians +0.05 % to +0.56 %; no clearance shrinks below 0.5 pt in the PDF",
+  "edge_band": "the 2 px border band of every PNG is pure white",
+  "pdf": "single page; MediaBox width 468.0 pt (6.5 in) or 331.2 pt (4.6 in); zero /SMask transparency objects; zero alpha graphics states; fonts are Inter subsets only, embedded as TrueType; no Type 3; Creator 'tk_plot_style 1.0 (Total Kinematics Technical Series)', Producer 'Matplotlib pdf backend v3.11.2'",
+  "png": "RGB, 300 dpi, white corners, 1950 px (wide) or 1380 px (text) wide, height = PDF height x 300",
+  "path_leaks": "0 absolute or home paths (literal and the rubric G3 pattern) in the 11 scripts, the 8 data files, this manifest, the PDFs (raw and inflated streams, extracted text, metadata) and the PNG metadata",
+  "reviewer_identity": "seats appear only as A, B and C; no reviewer model or vendor name in the scripts, data files, PDFs or this manifest; extract_data.py maps seats through SHA-256 keys instead of literal names",
+  "banned_colours": "none of the series' banned colours (the indigo and violet accents and the cream page tint) in any script, data file, PDF or this manifest",
+  "data_reextraction": "after the last edit of extract_data.py, the council, fw, steps and guide extractions were re-run and wrote byte-identical files",
+  "rebuild_determinism": "the 16 inspected outputs were copied aside and make_all.py re-run from scratch: every PDF is byte-identical and every PNG is byte- and pixel-identical, so the inspected images are exactly what the scripts produce",
+  "repository_untouched": "the hand1 repository's git status --porcelain is empty after all extraction and renders"
+ },
+ "visual_inspection": "Every PNG was read in full at 300 dpi after the final make_all render and judged for clipping, overlap, colliding or crossing arrows, cut-off annotations, cramped margins, legibility and agreement of every printed number with the data files. Dense regions were also checked in zoom crops and in 420-500 dpi rasters of the PDFs. No defect is outstanding.",
+ "tex_consistency_notes": [],
+ "figures": [
+  {
+   "stem": "fig01_fw_architecture",
+   "pdf": "figures/fig01_fw_architecture.pdf",
+   "png": "figures/fig01_fw_architecture.png",
+   "script": "figures/make_fig01_fw_architecture.py",
+   "tier": "wide",
+   "width_in": 6.5,
+   "height_in": 4.3,
+   "png_px": [
+    1950,
+    1290
+   ],
+   "dpi": 300,
+   "png_mode": "RGB",
+   "pdf_bytes": 45409,
+   "png_bytes": 456180,
+   "panels": [
+    "a",
+    "b"
+   ],
+   "tex": {
+    "file": "sections/03_firmware_architecture.tex",
+    "environment": "figure*",
+    "label": "fig:fig01_fw_architecture",
+    "include": "\\tkwidegraphic{figures/fig01_fw_architecture.pdf}"
+   },
+   "content": "Layered architecture and build-target membership of the hand1 RP2040 C++17 firmware. Left, the runtime path: the host SerialLink (app/client.py, 729 lines) sends command lines through USB CDC RX into LineReader::feed, serve_line and Controller::handle; replies return through ReplyTx (send_line, pump) and USB CDC TX; loop() calls Controller::tick on the 10 ms tick. Below the path, the abstract Output interface (controller.h:36-46, 'the only hardware seam': set_pulse, all_off, enable_outputs, save_calibration, board_setup, board_check, rail_volts) and its two implementations: Fake for host replay (tests/firmware_replay.cpp:13-32, records all 18 pulse widths) and PcaOutput (firmware.ino:24-43; Wire, EEPROM, GP6, GP26), which drives pca9685.{h,cpp} on I2C0 at 400 kHz to two PCA9685 boards (0x40, 0x41). Right: firmware/ as 12 files and 1,702 lines in four groups (portable core 7 files / 979 lines, RP2040 adapters 3 / 203, generated config.h 79, host generator gen_config.py 441). Each file has a line-count bar and membership dots for the UF2, Unit, Replay and Audit builds. A footer gives the UF2 footprint (68,540 B flash, 15,736 B SRAM, 0 warnings) and what each host build adds.",
+   "data_provenance": [
+    "figures/data/fw_inventory.json (extract_data.py fw): line count, include closure and build-target membership of every file under firmware/ at dc9dab3 (R31), with firmware/ checked identical at 336cc74 (R32) and ab2f52f (R33); host line counts of app/client.py (729), tests/firmware_host_test.cpp (929) and tests/firmware_replay.cpp (91)",
+    "UF2 footprint (68,540 B flash, 15,736 B SRAM, 0 warnings; arduino-cli compile --fqbn rp2040:rp2040:rpipico --warnings all): gate-table row G2 of the firmware-app R32 Seat A council report in the archived verification ledger, recorded in fw_inventory.json",
+    "code anchors at dc9dab3, checked with read-only git show: controller.cpp:121-137 (LineReader::feed), :178-210 (Controller::tick), :212-421 (Controller::handle); serial_tx.hpp:54-122 (send_line, pump), :155-168 (serve_line); controller.h:36-46 (Output); firmware.ino:24-43 (PcaOutput), :59-62 (Wire at I2C_HZ), :76-108 (loop); config.h:15 (I2C_HZ 400000); tests/firmware_replay.cpp:13-32 (Fake)",
+    "the script asserts 12 files, 1,702 lines (1,182 hand-written, 79 generated, 441 generator) and the footprint triple before drawing"
+   ],
+   "code_anchors_rechecked_at_render": 0,
+   "evidence_class": [
+    "design (source structure and line counts at a pinned commit)",
+    "build output as reported by a review seat (UF2 footprint)"
+   ],
+   "honesty_tags_in_figure": [
+    "Cross-compiled and host-tested only; no board has been flashed."
+   ],
+   "qa": {
+    "layout_qa_problems": 0,
+    "tk_style_warnings": 0,
+    "pdf_space_problems": 0,
+    "visual_inspection": "passed: full 300 dpi PNG read after the final render; zoom crops and a PDF raster of the Output rows, the implementation row and the inventory; no clipping, overlap, crossing arrows or text touching strokes"
+   },
+   "judgement_calls": [
+    "Output drawn as a dashed green interface box with dashed, hollow-headed UML 'implements' arrows; the PCA9685 boards as a dashed, unfilled slate box because they have never been built",
+    "method names match controller.h:36-46 and sections/03_firmware_architecture.tex verbatim (set_pulse, save_calibration)",
+    "a fourth membership column, Audit (the review harness that compiles pca9685.cpp against TwoWire stubs), next to UF2, Unit and Replay",
+    "every line-count bar sits in a box at the full 441-line scale, so lengths compare across groups",
+    "arrow key: ink 0.9 pt for bytes on a link, slate 0.7 pt for function calls",
+    "drawing shifted 1.5 pt right so the left column keeps a trim margin at exactly 6.5 in"
+   ],
+   "pdf_sha256": "b4cd7e2ea4611a5b3697daf4a45b1d356f9077cc9722d87e3444919a82a65d30",
+   "png_sha256": "521f704dfcfbdb83f1a6e0c775c0ed74f11440530768bbda265ed5371e5ed189"
+  },
+  {
+   "stem": "fig02_replytx_fsm",
+   "pdf": "figures/fig02_replytx_fsm.pdf",
+   "png": "figures/fig02_replytx_fsm.png",
+   "script": "figures/make_fig02_replytx_fsm.py",
+   "tier": "wide",
+   "width_in": 6.5,
+   "height_in": 4.9,
+   "png_px": [
+    1950,
+    1470
+   ],
+   "dpi": 300,
+   "png_mode": "RGB",
+   "pdf_bytes": 46928,
+   "png_bytes": 480648,
+   "panels": [
+    "a",
+    "b",
+    "c"
+   ],
+   "tex": {
+    "file": "sections/04_replytx_transport.tex",
+    "environment": "figure*",
+    "label": "fig:fig02_replytx_fsm",
+    "include": "\\tkwidegraphic{figures/fig02_replytx_fsm.pdf}"
+   },
+   "content": "Derived state machine of ReplyTx, the non-blocking USB CDC reply queue (firmware/src/serial_tx.hpp). ReplyTx keeps no state tag, so its four states are predicates on private fields: IDLE (count_ = 0, k = 0), QUEUED (count_ > 0, k = 0, mid_line_ false), MID-LINE (count_ > 0, k = 0, mid_line_ true) and SEPARATOR OWED (k = sep_pending_ >= 1, drained first). They sit inside Connected (DTR high) and Disconnected (DTR low) super-states, and every transition is labelled with its guard and source line. Also drawn: the host-side SerialLink mirror (DIRTY/CLEAN, app/client.py), the ring bound 4,096 B >= 2 x (1,536 + 2) + 3 = 3,079 B (serial_tx.hpp:29-30), the NUL byte that voids a cut-off command (bad_byte_, controller.cpp:129-130; firmware.ino:99-104) and a strip showing how serve_line() credits handle() time as blocked time (serial_tx.hpp:155-168, :62-66), with illustrative durations.",
+   "data_provenance": [
+    "committed source at dc9dab3 (identical at 336cc74 and ab2f52f), read with read-only git show: firmware/src/serial_tx.hpp, firmware/src/controller.cpp, firmware/firmware.ino, firmware/config.h and app/client.py",
+    "the script re-checks every printed anchor and constant (line number plus expected substring) against the committed files before drawing; no number is typed in by hand",
+    "the state predicates follow serial_tx.hpp :81 (IDLE return), :86-100 (separator drained first), :108 (mid_line_), :117-121 (60 ms stall drop) and :132 (k = 3 latched)"
+   ],
+   "code_anchors_rechecked_at_render": 68,
+   "evidence_class": [
+    "design (committed code paths and constants)",
+    "derived (states as predicates over committed fields; not named in the code)",
+    "illustrative timing (credit-strip durations)"
+   ],
+   "honesty_tags_in_figure": [
+    "Host-verified logic; live TinyUSB scheduling unmeasured.",
+    "serial_tx.hpp:155-168 \u00b7 schematic, durations illustrative"
+   ],
+   "qa": {
+    "layout_qa_problems": 0,
+    "tk_style_warnings": 0,
+    "pdf_space_problems": 0,
+    "visual_inspection": "passed: full 300 dpi PNG read after the final render; zoom crops and PDF rasters of the header rows, the guard labels and the credit strip; no clipping, overlapping labels, crossing transitions or cramped margins"
+   },
+   "judgement_calls": [
+    "height 4.9 in so every guard label stays at 7 pt or more without crossings",
+    "states derived from field predicates and labelled as such, because the code has no state enum",
+    "credit strip drawn to an illustrative time scale (60 ms = 90 pt) and tagged as a schematic",
+    "the counterfactual 'refused write at tx_now would drop the queue, OK C S too' shown beside the strip to explain why serve_line() passes the blocked time",
+    "math variables k, a and b set in Inter Italic across panels (a) and (c)"
+   ],
+   "pdf_sha256": "bbe09c322be33d474eb634842dad8ec4659c389b303f8ed47c3366ba128fabf5",
+   "png_sha256": "4dc2cc814532e4a9a46b4029ed0e83202906f435cbf813d168ed7c6045ee2458"
+  },
+  {
+   "stem": "fig03_stall_timeline",
+   "pdf": "figures/fig03_stall_timeline.pdf",
+   "png": "figures/fig03_stall_timeline.png",
+   "script": "figures/make_fig03_stall_timeline.py",
+   "tier": "text",
+   "width_in": 4.6,
+   "height_in": 4.46,
+   "png_px": [
+    1380,
+    1338
+   ],
+   "dpi": 300,
+   "png_mode": "RGB",
+   "pdf_bytes": 37337,
+   "png_bytes": 313492,
+   "panels": [
+    "a",
+    "b"
+   ],
+   "tex": {
+    "file": "sections/04_replytx_transport.tex",
+    "environment": "figure",
+    "label": "fig:fig03_stall_timeline",
+    "include": "\\includegraphics[width=\\linewidth]{figures/fig03_stall_timeline.pdf}"
+   },
+   "content": "Top: a logarithmic ladder of the hand1 timing constants: control tick 10 ms (config.h:30), I2C timeout 10 ms (firmware.ino:17), rail-low stop 3 ticks = 30 ms (config.h:39), host read timeout 50 ms (client.py:195), ReplyTx stall drop 60 ms (serial_tx.hpp:26), command timeout 300 ms (config.h:26), RP2040 watchdog 1,000 ms (config.h:27) and C S save timeout 1,000 ms (client.py:131). Filled markers are constants defined in code; hollow markers are bounds quoted in code comments (I2C in handle() 10-20 ms and flash erase 45-400 ms, serial_tx.hpp:52; write() busy-wait 1,000 ms, serial_tx.hpp:5). Bottom: one schematic stalled-host episode in five lanes (host app, USB TX FIFO 256 B, ReplyTx, loop(), servos). The host stops reading at 0 ms; the 10 ms tick keeps running; ReplyTx drops its stalled queue at 60 ms and latches the separator; the command timeout turns the outputs off at the first tick past 300 ms; the host resynchronises after it resumes.",
+   "data_provenance": [
+    "committed constants and code anchors at dc9dab3, re-checked by the script against firmware/config.h, firmware/firmware.ino, firmware/src/serial_tx.hpp, firmware/src/controller.cpp and app/client.py (read-only git show) before drawing",
+    "the 10, 60 and 300 ms marks are drawn to scale; the 330 ms pause and the 310 ms stop tick that follows from it are illustrative"
+   ],
+   "code_anchors_rechecked_at_render": 35,
+   "evidence_class": [
+    "design (constants and code paths)",
+    "illustrative timeline of documented bounds (not a recorded trace)"
+   ],
+   "honesty_tags_in_figure": [
+    "Schematic of verified design constants, not a hardware oscilloscope trace.",
+    "schematic; 10, 60 and 300 ms to scale, pause length illustrative"
+   ],
+   "qa": {
+    "layout_qa_problems": 0,
+    "tk_style_warnings": 0,
+    "pdf_space_problems": 0,
+    "visual_inspection": "passed: full 300 dpi PNG read after the final render; PNG crops and a 420 dpi PDF raster of the lanes confirm the 60 and 300 ms reference lines pass behind the lane boxes and never cross text"
+   },
+   "judgement_calls": [
+    "an illustrative 330 ms pause, long enough for both deadlines to pass, with the stop at the 310 ms tick",
+    "x label 'time after the host pauses (ms)'",
+    "filled markers for constants in code, hollow markers for bounds quoted in comments, direct-labelled inline without a legend box",
+    "an 'after the host resumes' column instead of stretching the time axis"
+   ],
+   "pdf_sha256": "29edf0da18f630967245f6cabd8144bedf7f2dc88f0494eaad8482dc0b86e8f6",
+   "png_sha256": "c359fde97efcc6ed837e6be6e96ed38d2d4287b4e6ec705f5635df119f4a5b70"
+  },
+  {
+   "stem": "fig04_replay_parity",
+   "pdf": "figures/fig04_replay_parity.pdf",
+   "png": "figures/fig04_replay_parity.png",
+   "script": "figures/make_fig04_replay_parity.py",
+   "tier": "wide",
+   "width_in": 6.5,
+   "height_in": 5.05,
+   "png_px": [
+    1950,
+    1515
+   ],
+   "dpi": 300,
+   "png_mode": "RGB",
+   "pdf_bytes": 49216,
+   "png_bytes": 390844,
+   "panels": [
+    "a",
+    "b",
+    "c"
+   ],
+   "tex": {
+    "file": "sections/06_bit_exact_replay.tex",
+    "environment": "figure*",
+    "label": "fig:fig04_replay_parity",
+    "include": "\\tkwidegraphic{figures/fig04_replay_parity.pdf}"
+   },
+   "content": "(a) Shared replay pipeline: _script(seed) (tests/test_app.py:50-127; seeds 0-7, 837 lines each, five primitives) drives the compiled C++17 core (tests/firmware_replay.cpp, 91 lines; Controller + LineReader with the Fake output; clang++ -O1 -ffp-contract=off, ASan+UBSan) and the Python SimulatedHand (app/sim.py, 368 lines; binary32 rounding via struct.pack). _same(a, b) (:130-132) compares every line as a string: 6,696/6,696 identical, sanitizer stderr 0 bytes. (b) Transcript raster: one cell per output line, 8 seeds x 837 lines, coloured by kind (pulse line, accepted reply, refused reply). The edge-case (125), fault (102) and random (610) blocks and the five 400 ms silences are marked, with 837/837 identical per seed. (c) Per-seed accepted and refused replies for each command class (S, P, C, Q, H, E, V L X, framing/syntax), plus the NaN and clamped subsets.",
+   "data_provenance": [
+    "figures/data/replay_lines.csv and replay_summary.json (extract_data.py replay): the replay re-run read-only at 336cc74 (R32) from a git archive in a temporary directory, seeds 0-7, Apple clang 21.0.0 with -std=c++17 -ffp-contract=off -Wall -Wextra -Werror -O1 -fsanitize=address,undefined -fno-sanitize-recover=all; every line of both implementations recorded with its block, kind, command class, accept/refuse, NaN and clamp flags",
+    "code anchors in tests/test_app.py, tests/firmware_replay.cpp, app/sim.py and firmware/src/controller.cpp re-checked at 336cc74 by the script before drawing"
+   ],
+   "code_anchors_rechecked_at_render": 18,
+   "evidence_class": [
+    "software run (re-executed here, host-compiled; not hardware)"
+   ],
+   "honesty_tags_in_figure": [
+    "Parity between two software implementations, not a hardware test: ReplyTx, firmware.ino, pca9685.cpp and physical timing are not replayed."
+   ],
+   "qa": {
+    "layout_qa_problems": 0,
+    "tk_style_warnings": 0,
+    "pdf_space_problems": 0,
+    "visual_inspection": "passed: full 300 dpi PNG read after the final render; zoom crops of the raster, the class table and the 'dots are seeds' line, plus a PDF raster of that line; no clipping, overlap or cramped labels"
+   },
+   "judgement_calls": [
+    "refusals raised before a verb is dispatched counted as framing/syntax rather than under the verb, as stated in the panel subtitle",
+    "high-contrast greyscale + CVD encoding: pale grey (#E2E6EC, L~0.90) for pulse lines, light sky tint (L~0.72) for accepted replies, and vermilion with dark ink caps/notch (L~0.24) for refused replies",
+    "NaN and clamped lines shown as subsets below the class table",
+    "seeds 0-7 of the R32 run (the seeds the replay_summary records); the R31 seat ran a different seed list that is not re-run here"
+   ],
+   "pdf_sha256": "ab0358fd5dd865523d1df46c5e515f2bc45e82ef2ae4d5fc35039533ec192a32",
+   "png_sha256": "9f55e9b919c44ea987b967f640463a12be707160888f2a6b6a80bdf2e20454a8"
+  },
+  {
+   "stem": "fig05_guide_pipeline",
+   "pdf": "figures/fig05_guide_pipeline.pdf",
+   "png": "figures/fig05_guide_pipeline.png",
+   "script": "figures/make_fig05_guide_pipeline.py",
+   "tier": "wide",
+   "width_in": 6.5,
+   "height_in": 4.6,
+   "png_px": [
+    1950,
+    1380
+   ],
+   "dpi": 300,
+   "png_mode": "RGB",
+   "pdf_bytes": 39526,
+   "png_bytes": 445421,
+   "panels": [],
+   "tex": {
+    "file": "sections/08_guide_pipeline.tex",
+    "environment": "figure*",
+    "label": "fig:fig05_guide_pipeline",
+    "include": "\\tkwidegraphic{figures/fig05_guide_pipeline.pdf}"
+   },
+   "content": "Publishing pipeline of the hand1 build guide (python -m tools.guide, line anchors at 764b939): repository sources (14 paths, data.py:31-32) -> SVG synthesis (pure NumPy, 20-hex key per SVG, figs.py:73-80, 118-125) -> paginated HTML (US Letter, 16-hex hash in <title>, pages.py:1227-1235) -> Gate 1 measure() (__main__.py:64-80, 100-103; exit 1 before printing if a page runs > 0.0 mm past its footer line) -> Chrome print (__main__.py:41-47, 104) -> Gate 2 pdf_title() (__main__.py:30-38, 105-109; exit 1 after printing if the PDF /Title lacks the HTML content hash) -> committed outputs (docs/guide/, re-tested by test_guide.py:369-413). Right: what each stage produced at Round 14 (764b939; tools/guide/ 4,599 lines) and Round 15 (031f657; 4,613 lines): source commits 1b875b0 / e61408b; 194 SVG, 4,063,591 B, byte-identical; HTML 311,370 / 311,614 B with 73 pages and 289 <img>; hashes a94d2e40b9a49dbf / af7a30ed4d0050d5; 0 of 73 pages over (tightest p33, -1.7 mm); PDF 7,349,385 / 7,350,758 B, 73 US Letter pages.",
+   "data_provenance": [
+    "figures/data/guide_build.json (extract_data.py guide): byte, page, <img> and SVG counts, titles, PDF metadata and MediaBoxes at 764b939 and 031f657 (read-only git show and ls-tree)",
+    "figures/data/guide_measure.json (extract_data.py measure): Gate 1 re-measured on the committed HTML with the unmodified MEASURE script (__main__.py:50-61) in headless Google Chrome 158.0.8127.108",
+    "the 16-hex content hashes recomputed by the script from the committed HTML with the algorithm of pages.py:1227-1231 and compared with the HTML <title> and with the PDF /Title as pdf_title() (__main__.py:30-38) parses it; the script asserts __main__.py is identical at both rounds",
+    "commit topology (parent, files changed, last source commit, last img/ commit) from read-only git; every printed line anchor re-checked at 764b939"
+   ],
+   "code_anchors_rechecked_at_render": 42,
+   "evidence_class": [
+    "design (pipeline order, gates and line anchors)",
+    "build artefacts (committed files, re-measured and re-hashed here)",
+    "browser layout measurement (re-run here)"
+   ],
+   "honesty_tags_in_figure": [
+    "Gates check publishing integrity, not physical buildability. Guide p72: \u201cNo hand has been built from these files yet.\u201d"
+   ],
+   "qa": {
+    "layout_qa_problems": 0,
+    "tk_style_warnings": 0,
+    "pdf_space_problems": 0,
+    "visual_inspection": "passed: full 300 dpi PNG read after the final render; zoom crops and a PDF raster of the refusal boxes and gate diamonds; no clipping, overlap, crossing arrows or cramped margins"
+   },
+   "judgement_calls": [
+    "vertical spine with refusal side boxes on the left and the two rounds as columns on the right",
+    "Gate 1 values re-measured in Chrome rather than copied from reports; hashes recomputed",
+    "the honesty note framed as the head of the refusal column"
+   ],
+   "pdf_sha256": "820c79c82ac672aaf911105b590f152d9c17b784d361c9d869b04c45b2cba2dc",
+   "png_sha256": "22b0b744ce766c8022a714467c316a2c8f775f8581e2418525b07c7694c75b28"
+  },
+  {
+   "stem": "fig06_margin_histogram",
+   "pdf": "figures/fig06_margin_histogram.pdf",
+   "png": "figures/fig06_margin_histogram.png",
+   "script": "figures/make_fig06_margin_histogram.py",
+   "tier": "wide",
+   "width_in": 6.5,
+   "height_in": 4.75,
+   "png_px": [
+    1950,
+    1425
+   ],
+   "dpi": 300,
+   "png_mode": "RGB",
+   "pdf_bytes": 34783,
+   "png_bytes": 276575,
+   "panels": [
+    "a",
+    "b",
+    "c"
+   ],
+   "tex": {
+    "file": "sections/08_guide_pipeline.tex",
+    "environment": "figure*",
+    "label": "fig:fig06_margin_histogram",
+    "include": "\\tkwidegraphic{figures/fig06_margin_histogram.pdf}"
+   },
+   "content": "(a) Per-page slack (content bottom minus footer top, the quantity Gate 1 tests; __main__.py:100 refuses any page above 0 mm) for all 73 pages of the committed R14 guide in headless Chrome 158.0.8127.108, unrounded, from -171.79 mm (p59) to -1.683 mm (p33). A marginal histogram uses 10 mm bins, the five tightest pages are enlarged (p33 -1.68, p58 -2.99, p71 -3.65, p72 -3.80, p2 -3.86), and the R14 values of Seat B and Seat C are overlaid as hollow markers. R15 moved only p34 (open square). (b) The static step_height() estimate (pages.py:302-328) against Chrome's laid-out .step height for all 73 steps: r = 0.968, 41 of 73 steps lay out taller than estimated, outliers Step 51 +87.6 mm and Step 2 -33.3 mm. (c) Ink slack read from the printed R14 PDF minus DOM slack, 72 pages (the cover has no footer): all below 0, median -4.04 mm, r = 0.9995 between the two slacks.",
+   "data_provenance": [
+    "figures/data/guide_measure.json (extract_data.py measure): the MEASURE script (tools/guide/__main__.py:50-61) run in headless Google Chrome 158.0.8127.108 on the committed HTML of 764b939 (R14) and 031f657 (R15), once as committed (the 0.1 mm values Gate 1 sees) and once with its two toFixed(1) calls removed (the unrounded values plotted)",
+    "figures/data/guide_steps.json (extract_data.py steps): every step_height() estimate, recorded while pages.build() regenerated the committed R14 HTML byte for byte (html_identical true) from a git archive in a temporary directory",
+    "figures/data/guide_pdf_ink.json (extract_data.py ink): the committed R14 PDF rasterised at 300 dpi with PyMuPDF (ink = gray < 245)",
+    "figures/data/guide_build.json: page map (the steps on each page)",
+    "reviewer values from the R14 cad-guide council reports in the archived verification ledger (Seat B report line 80, Seat C report line 20), seats anonymised as in the paper; code anchors re-checked at 764b939"
+   ],
+   "code_anchors_rechecked_at_render": 7,
+   "evidence_class": [
+    "browser layout measurement (re-run here)",
+    "generator estimate (step_height())",
+    "PDF ink measurement (re-run here)",
+    "reported by review seats (hollow markers)"
+   ],
+   "honesty_tags_in_figure": [
+    "Layout of a generated document; no hand has been built from it."
+   ],
+   "qa": {
+    "layout_qa_problems": 0,
+    "tk_style_warnings": 0,
+    "pdf_space_problems": 0,
+    "visual_inspection": "passed: full 300 dpi PNG read after the final render; zoom crops of the five-page zoom, the histogram counts and the outlier labels; 500 dpi view of the '14' count label shows clear ink separation from the 0 mm line"
+   },
+   "judgement_calls": [
+    "overview plus a five-tightest zoom instead of a broken axis; no in-axes chart title",
+    "non-crossing explicit solid (ls='-') direct marker leaders on p33, p58, and p2",
+    "a difference plot (ink minus DOM) for (c) rather than a scatter on the identity line",
+    "10 mm histogram bins",
+    "Seat A has no per-page values in its R14 report, so only Seats B and C appear in the zoom",
+    "the R15 change (p34) drawn as an open square in the overview",
+    "unified DOM slack Delta-y (mm) axis labels across panels (a) and (c) matching Eq. 19"
+   ],
+   "pdf_sha256": "910546b18f41d23552f5462a992a9cd5964b5160751d513a877900d55033471b",
+   "png_sha256": "2cf106d8603084561b8366c837c0476b73f8b866830c940cbe5e938e102300e8"
+  },
+  {
+   "stem": "fig07_guide_contact_sheet",
+   "pdf": "figures/fig07_guide_contact_sheet.pdf",
+   "png": "figures/fig07_guide_contact_sheet.png",
+   "script": "figures/make_fig07_guide_contact_sheet.py",
+   "tier": "wide",
+   "width_in": 6.5,
+   "height_in": 7.018,
+   "png_px": [
+    1950,
+    2105
+   ],
+   "dpi": 300,
+   "png_mode": "RGB",
+   "pdf_bytes": 507255,
+   "png_bytes": 643492,
+   "panels": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "tex": {
+    "file": "sections/08_guide_pipeline.tex",
+    "environment": "figure*",
+    "label": "fig:fig07_guide_contact_sheet",
+    "include": "\\tkwidegraphic{figures/fig07_guide_contact_sheet.pdf}"
+   },
+   "content": "(a) Compact two-row overview strip of all 73 US Letter pages of docs/guide/hand1-build-guide.pdf at 031f657 across the 13 stages on a single opaque RGB canvas (zero /SMask), with 3 px cobalt frames marking cropped pages p33, p62, and p72. (b)-(d) Three uniform 0.87x opaque 302 dpi RGB crops with array-derived placed extents (exact 302.00 x 302.00 dpi on all four embedded rasters) and flush right edges: (b) complete unclipped Step 27 on p33 (heading, intact parts box, CAD wrist-anchor render, check/tools, and positive 1.68 mm DOM / 6.01 mm ink footer clearance); (c) p62 Step 64 tools block with two 031f657 additions directly labelled in cobalt tint; (d) p72 verbatim hardware-honesty header directly labelled in amber tint.",
+   "data_provenance": [
+    "every pixel rasterised with PyMuPDF from git show 031f657:docs/guide/hand1-build-guide.pdf (read-only, in memory)",
+    "before drawing, the script checks the PDF size and page count against data/guide_build.json, every MediaBox (612 x 792 pt), every quote against the text layer, and the Step 64 tool-list change against the same block at 764b939",
+    "stage bands (_common.STAGES) checked section by section against the committed page map in guide_build.json; steps per page from the page map"
+   ],
+   "code_anchors_rechecked_at_render": 0,
+   "evidence_class": [
+    "document render (committed PDF, not photographs)"
+   ],
+   "honesty_tags_in_figure": [
+    "Renders of a generated document (031f657), not photographs of physical hardware."
+   ],
+   "qa": {
+    "layout_qa_problems": 0,
+    "tk_style_warnings": 0,
+    "pdf_space_problems": 0,
+    "visual_inspection": "passed: full 300 dpi PNG read after the final render; zoom crops of every callout, highlight and stage label; page-number labels sit on the thumbnail gutters by design; no clipping or overlap"
+   },
+   "judgement_calls": [
+    "compact 2-row 73-page overview strip (37 + 36 thumbnails) composited onto a single opaque RGB canvas with 3 px cobalt frames marking p33, p62, and p72",
+    "uniform 0.87x print scale across detail panels (b), (c), and (d) with flush right edges and array-derived extents guaranteeing exact 302.00 x 302.00 dpi (>= 300.5 dpi on both axes)",
+    "distinct RGB-blended highlight tints (zero /SMask) with direct in-panel leaders and labels (cobalt for 031f657 additions in (c), amber for verbatim honesty disclosure in (d); no separate legend key)",
+    "complete unclipped Step 27 crop in (b) labelled with positive DOM clearance 1.68 mm (ink 6.01 mm) matching panel header and Fig. 6(c)"
+   ],
+   "pdf_sha256": "b0da61fcf2586835b88bea926f960958719d2e0421e4d5291ed3f6f378f7d91a",
+   "png_sha256": "c6ec5860e46dc666c21c6276471905bc59a90135904226f514704ca46b8147ac"
+  },
+  {
+   "stem": "fig08_council_ledger",
+   "pdf": "figures/fig08_council_ledger.pdf",
+   "png": "figures/fig08_council_ledger.png",
+   "script": "figures/make_fig08_council_ledger.py",
+   "tier": "text",
+   "width_in": 4.6,
+   "height_in": 5.45,
+   "png_px": [
+    1380,
+    1635
+   ],
+   "dpi": 300,
+   "png_mode": "RGB",
+   "pdf_bytes": 35218,
+   "png_bytes": 274693,
+   "panels": [
+    "a",
+    "b"
+   ],
+   "tex": {
+    "file": "sections/12_appendix.tex",
+    "environment": "figure",
+    "label": "fig:fig08_council_ledger",
+    "include": "\\includegraphics[width=\\linewidth]{figures/fig08_council_ledger.pdf}"
+   },
+   "content": "(a) Firmware-app track R1-R33 (with the byte-identical R20-R33 firmware/ freeze span shaded directly in opaque tint) and (b) CAD-guide track R1-R15. Upper plots show per-seat scores with small +/-0.16 vertical tie-offsets so coincident series stay visually distinct; lower strips show stacked finding counts by severity with major, critical, and minor directly labelled on panel (a) bars (no separate legend key). Both panels share right-margin direct end-labels for Seats A-C and explicit audit round (index) x-axis labels.",
+   "data_provenance": [
+    "figures/data/council_ledger.json (extract_data.py council): the 143 hand1 rows of council_scores.tsv in the archived verification ledger (first row per round, track and seat), seats anonymised as A, B and C as in the paper; every score re-read from the seat's report: 143 of 143 agree",
+    "finding counts checked against the Flaws section of each report; one correction, firmware-app R31 Seat A (TSV 0/3/0, report 0/3/1; the report is plotted)",
+    "firmware-app R16 Seat A: the report carries only 'pending, interim 9/10', so there is no Seat A row and the R16 bar sums Seats B and C",
+    "freeze marker: git rev-parse <sha>:firmware returns tree b18f7154b0 for every firmware-app round from R20 (067574b) to R33 (ab2f52f) and a different tree for every earlier round; 1,702 lines recounted with git show at R33"
+   ],
+   "code_anchors_rechecked_at_render": 0,
+   "evidence_class": [
+    "audit record (reviewer scores and finding counts, checked against each report)"
+   ],
+   "honesty_tags_in_figure": [
+    "Scores are reviewer judgments; no hand was built or measured."
+   ],
+   "qa": {
+    "layout_qa_problems": 0,
+    "tk_style_warnings": 0,
+    "pdf_space_problems": 0,
+    "visual_inspection": "passed: full 300 dpi PNG read after the final render; zoom crops of the dodged markers, the R16 gap, the freeze label and the R32-R33 bracket; no clipping, overlap or ambiguous ties"
+   },
+   "judgement_calls": [
+    "small +/-0.16 vertical tie-offsets combined with horizontal round dodging keep coincident seat scores visually distinct",
+    "unified right-margin direct end-labels (Seats A-C) on both panels (a) and (b) with non-crossing, non-converging leaders",
+    "direct severity tier labels (major, critical, minor) pointing to panel (a) stacked bar segments with zero separate legend box",
+    "R20-R33 firmware/ byte-identical freeze span encoded directly via opaque pale cobalt shading behind panel (a) alongside the top bracket",
+    "explicit audit round (index) x-axis labels on both panels (a) and (b); 4.600 x 5.450 in"
+   ],
+   "pdf_sha256": "9d91e406193900043d9c188452f533a74243db39f2910955a3b21bc8e0220a40",
+   "png_sha256": "8ddba99d2f2a25bb637de9145f33aae3f9e1f4a447f9f6dace633db65bf831fb"
+  }
+ ]
+}

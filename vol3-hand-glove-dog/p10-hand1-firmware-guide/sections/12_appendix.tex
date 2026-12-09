@@ -1,0 +1,162 @@
+% =============================================================================
+% Paper 10 (Volume III): Appendices A, B, and C
+% File: sections/12_appendix.tex
+% =============================================================================
+
+\section{Bill of materials, power budget, and stop layers}
+\label{sec:appendix_bom_power}
+
+\begin{table*}[tbp]
+  \centering
+  \caption{All \num{48} BOM lines sum to \$\num{541.48} pre-tax (\$\num{58.52} below the \$\num{600} cap; \$\num{220.17} or \tkqty{40.7}{\percent} estimated, Part~A), while six electrical and firmware stop layers bound shutdown (Part~B). Estimated lines include \num{24} full-estimate rows (\$\num{205.18}) plus one MG996R 2-pack (\$\num{14.99}); forearm stripboard (\$\num{7.99}) and headers (\$\num{4.95}) are unspecified.}
+  \label{tab:tab08_appendix_bom_power}
+  \tkwide{\small\setlength{\tabcolsep}{4pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}lS[table-format=2.0]S[table-format=3.2]S[table-format=3.1]>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \multicolumn{5}{@{}l}{\emph{Part A: Pre-tax bill of materials (\$\num[mode=text]{541.48} USD across \num[mode=text]{48} lines; \$\num[mode=text]{58.52} below \$\num[mode=text]{600} cap)}} \\
+    \midrule
+    Category & {Lines} & {Subtotal (USD)} & {Share (\%)} & Key components \\
+    \midrule
+    Power & 10 & 105.67 & 19.5 & Mean Well LRS-200-5 (\$\num{32.75}), WAGO~221\nobreakdash-415, \tkqty{30}{\ampere} XT60 switch, \tkqty{25}{\ampere} fuse/spares, \tkqty{16}{\awg}/ribbon \\
+    Actuators & 2 & 83.94 & 15.5 & 20$\times$ MG90S (\$\num{53.96}: 15 used + 5 spares), 4$\times$ MG996R (\$\num{29.98}: 3 used + 1 spare) \\
+    Mechanical & 5 & 77.34 & 14.3 & 40$\times$ MF63ZZ bearings (34 used), 5$\times$ Century~5406 springs (4 used), plywood board, \tkqty{2}{\milli\metre}/\tkqty{3}{\milli\metre} dowels \\
+    \addlinespace[1.5pt]
+    Transmission & 7 & 72.21 & 13.3 & \tkqty{9}{\metre} $1\times\tkqty{2}{\milli\metre}$ \& \tkqty{1}{\metre} $2\times\tkqty{3}{\milli\metre}$ PTFE, \tkqty{0.5}{\milli\metre}/\tkqty{0.8}{\milli\metre} 304~SS rope, \#1/\#2 crimps, 100$\times$ No.~0 316~SS washers \\
+    Electronics & 9 & 52.67 & 9.7 & \tkqty{22}{\awg} wire, 2$\times$ PCA9685 (\$\num{11.38}), RP2040 Pico (\$\num{4.00}), F/F jumpers, USB, \tkqty{1}{\kilo\ohm}/\tkqty{10}{\kilo\ohm}, stripboard (unspecified) \\
+    Fasteners & 4 & 45.97 & 8.5 & M2/M2.5/M3 socket kit + 100 M3 nuts, M3 inserts, M2 inserts, M4$\times$20 bench bolts \\
+    \addlinespace[1.5pt]
+    Shipping & 5 & 41.50 & 7.7 & TRC Electronics (\$\num{12.00}), McMaster-Carr (\$\num{9.50}), MW Components (\$\num{8.00}), Adafruit, Super Bright LEDs \\
+    Filament & 2 & 35.99 & 6.6 & SUNLU PETG \tkqty{1}{\kilo\gram} (\$\num{13.99}; \tkqty{678}{\gram} solid, \num{65} PETG + \num{5} TPU = \num{70} prints), Overture TPU 95A \tkqty{1}{\kilo\gram} (\$\num{22.00}; ${\approx}\,\tkqty{1}{\gram}$) \\
+    Consumables & 4 & 26.19 & 4.8 & 60/40 solder (\$\num{9.25}), BSI Insta-Cure+ CA glue (\$\num{6.00}), foam tape (\$\num{5.99}), heat shrink (\$\num{4.95}) \\
+    \midrule
+    Total & {48} & {541.48} & {100.0} & Pre-tax; \$\num{220.17} (\tkqty{40.7}{\percent}) estimated; 3 Adafruit lines (\$\num{12.95}) out of stock on check \\
+    \midrule
+    \multicolumn{5}{@{}l}{\emph{Part B: Six independent actuator stop layers \textup{(\tksrc{docs/safety.md}{30-39})}}} \\
+    \midrule
+    \multicolumn{2}{@{}l}{Layer \& trigger} & \multicolumn{2}{l}{Latency bound} & Enforcement mechanism \\
+    \midrule
+    \multicolumn{2}{@{}l}{1. GUI STOP / \texttt{X} command} & \multicolumn{2}{l}{1 frame (\tkqty{300}{\milli\second} fallback)} & Immediate \tkpath{stop("host")} + \tkpath{need_pose_}; non-modal \tkpath{save_pose} keeps STOP clickable \\
+    \multicolumn{2}{@{}l}{2. Host crash / app close} & \multicolumn{2}{l}{\tkqty{300}{\milli\second}} & \tkpath{COMMAND_TIMEOUT_MS} expiry in \tkpath{tick()} and \tkpath{handle()} $\to$ \tkpath{stop("timeout")} \\
+    \multicolumn{2}{@{}l}{3. USB unplug (logic loss)} & \multicolumn{2}{l}{Immediate (unverified)} & Pico \texttt{3V3 OUT} drops, removing RP2040 and PCA9685 \texttt{VCC} so pulses halt (\texttt{/OE} pull-up drops too); cut \tkqty{5.50}{\volt} \emph{first} (ESD) \\
+    \multicolumn{2}{@{}l}{4. Firmware hang} & \multicolumn{2}{l}{\tkqty{1000}{\milli\second} (unverified)} & RP2040 hardware watchdog resets MCU into \texttt{/OE}-high \tkpath{stop("boot")} state \\
+    \multicolumn{2}{@{}l}{5. Inline switch / XT60 cut} & \multicolumn{2}{l}{Immediate + \tkqty{30}{\milli\second} latch} & Hardware power removal + 3-tick \texttt{rail}~$<$~\tkqty{4.50}{\volt} latch prevents auto-restart on return \\
+    \multicolumn{2}{@{}l}{6. PCA9685 brownout / NACK} & \multicolumn{2}{l}{\tkqty{10}{\milli\second} (1 tick)} & \tkqty{100}{\hertz} \texttt{MODE1}/\texttt{MODE2}/\tkpath{PRE_SCALE} readback $\to$ \texttt{GP6} \texttt{/OE} high + single-byte \tkpath{all_off()} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table*}
+
+\Cref{tab:tab08_appendix_bom_power} compiles the verified \$\num{541.48} pre-tax BOM across all \num{9} categories (\num{48} lines at \texttt{764b939}, \$\num{58.52} below the \$\num{600.00} ceiling) alongside the six independent actuator stop layers documented in \tksrc{docs/safety.md}{30-39} and \tksrc{docs/wiring.md}{1-197}.
+
+\paragraph{Power budget and rail isolation}
+The Mean Well LRS-200-5 PSU (\tkqty{200}{\watt}, \tkqty{215}{\milli\metre} $\times$ \tkqty{115}{\milli\metre} $\times$ \tkqty{30}{\milli\metre}, \tkqty{0.66}{\kilo\gram}) trimmed to \tkqty{5.50}{\volt} provides \tkqty{36.4}{\ampere} of steady output (\num{40}--\tkqty{51}{\ampere} internal foldback). Simultaneous stall across all \num{18} actuators draws $15 \times \tkqty{1.0}{\ampere} + 3 \times \tkqty{2.3}{\ampere} = \tkqty{21.9}{\ampere}$ (\tkqty{66}{\percent} supply headroom; operational peak \tkqty{18.1}{\ampere}; steady grasp \num{8.5}--\tkqty{10}{\ampere}, nominal \tkqty{9.8}{\ampere} plus \tkqty{1.3}{\ampere} wrist load). An inline \tkqty{25}{\ampere} automotive blade (ATC) fuse within \tkqty{100}{\milli\metre} of the positive PSU terminal protects the \tkqty{16}{\awg} bus against sustained overload (not thin servo pigtails), paired with a \tkqty{30}{\ampere} DC-rated XT60 switch and a WAGO~221\nobreakdash-415 star ground. Forearm stripboard power distribution (\$\num{7.99} board plus \$\num{4.95} headers; \tkpath{docs/wiring.md} Section~3.4) is not yet specified, and three Adafruit BOM lines (\$\num{12.95}) were out of stock when checked.
+
+\paragraph{Logic-loss mechanism and pre-power verification}
+Logic power (\tkqty{3.3}{\volt} from the USB-fed Pico \texttt{3V3 OUT} pin~36) supplies both \texttt{PCA9685} logic \texttt{VCC} pins and the external \tkqty{1.0}{\kilo\ohm} \texttt{/OE} pull-up (\tksrc{docs/wiring.md}{34-35,52}; \tksrc{docs/safety.md}{35}). It stays isolated from the \tkqty{5.50}{\volt} servo rail, sharing only the star ground. Unplugging USB therefore cuts \tkqty{3.3}{\volt} logic power to both the RP2040 and both \texttt{PCA9685} chips, halting PWM pulses through logic-supply loss rather than a high \texttt{/OE} pull-up. Because the pull-up loses its supply too, the breakout pull-downs draw \texttt{/OE} toward ground as \texttt{VCC} falls. If \tkqty{5.50}{\volt} remains live with USB removed, the \texttt{GP26} divider pushes roughly \tkqty{0.5}{\milli\ampere} into the unpowered RP2040 ESD clamp diode, so operators must cut \tkqty{5.50}{\volt} first during normal shutdown.
+
+Before energizing any servo, \tkpath{docs/wiring.md} requires \num{10} multimeter checks covering \tkqty{3.3}{\volt} isolation, the \tkqty{2.75}{\volt} \texttt{/OE} pull-up, and \tkqty{5.50}{\volt} unloaded PSU trim. Stop layers~1, 2, 5, and~6 in \cref{tab:tab08_appendix_bom_power} are host-verified in \tkpath{firmware_host_test.cpp}, whereas physical fuse clearing, XT60 arcing, layer~3 logic-loss sequencing, and layer~4 silicon watchdog resets remain unverified until assembly. All \num{48} BOM lines reflect commit \texttt{764b939} (\tkpath{bom/bom.csv}), including spare servos (\num{5} MG90S, \num{1} MG996R) and \tkqty{678}{\gram} of solid PETG across \num{65} PETG plus \num{5} TPU prints (\num{70} total). No physical power bus or hand has been assembled or tested.
+
+\section{Host C++17 sanitizer suite, reproducibility, and skip audit}
+\label{sec:appendix_host_checks}
+
+\begin{table*}[tbp]
+  \centering
+  \caption{All \num{13} host C++17 test functions in \texttt{firmware\_host\_test.cpp} (\num{929}~LOC, Part~A) pass \num{930}/\num{930} checks under ASan+UBSan, while all \num{35} cross-track conditional \texttt{pytest.skip} sites (\num{36} at \texttt{ab2f52f}) trigger \num{0} skips on standard hosts (Part~B).}
+  \label{tab:tab09_appendix_host_checks}
+  \tkwide{\small\setlength{\tabcolsep}{4.2pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}r>{\raggedright\arraybackslash}p{2.48in}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \multicolumn{3}{@{}l}{\emph{Part A: Host C++17 ASan+UBSan suite \textup{(\tkpath{tests/firmware_host_test.cpp}: \num[mode=text]{930} checks, \num[mode=text]{0} failures)}}} \\
+    \midrule
+    \# & Test function & Verified firmware invariants \\
+    \midrule
+    1 & \texttt{test\_mapping} & Joint bounds clamping, \texttt{NaN} $\to$ home, \num{500}--\tkqty{2500}{\micro\second} pulse saturation \\
+    2 & \texttt{test\_signs} & All \num{9} negative-sign and \num{9} positive-sign joints match \tkpath{config.h} polarities \\
+    3 & \texttt{test\_signed\_outputs\_unsigned\_estimate} & Sign invariance of the open-loop \tkpath{est_} rate estimate \\
+    \addlinespace[1.5pt]
+    4 & \texttt{test\_protocol\_and\_safety} & \tkpath{need_pose_} interlock, \tkqty{300}{\milli\second} timeout, \texttt{H/S/P/E} refresh, dual-rate slew, \texttt{C S} refusal \\
+    5 & \texttt{test\_enable\_goes\_to\_the\_latest\_goal} & Atomic \texttt{E} writes all \num{18} channels while \texttt{/OE} stays high before committing \\
+    6 & \texttt{test\_rail\_sense} & \tkcodeid{!(rail~>=~4.50~V)} 3-tick (\tkqty{30}{\milli\second}) latch on low voltage and \texttt{NaN}; immediate \texttt{E} refusal \\
+    \addlinespace[1.5pt]
+    7 & \texttt{test\_board\_not\_answering} & I\textsuperscript{2}C NACK on Board~A or B refuses \texttt{E} without lowering \texttt{/OE} \\
+    8 & \texttt{test\_board\_fault\_stops\_the\_hand} & Brownout \texttt{MODE1}/\texttt{MODE2}/\tkpath{PRE_SCALE} mismatch trips \tkpath{stop("board")} in \tkqty{10}{\milli\second} \\
+    9 & \texttt{test\_pca9685\_rules} & \tkpath{PRE_SCALE}~$= 121$, \num{224}\nobreakdash-tick phase non-wrap, PCA9685 Section~7.3.3 full-ON/OFF, single-byte \tkpath{all_off} \\
+    \addlinespace[1.5pt]
+    10 & \texttt{test\_cross\_term} & Exact tendon cross-coupling on \texttt{J03}, \texttt{J06}, \texttt{J09}, \texttt{J12}, and \texttt{J15} \\
+    11 & \texttt{test\_stored\_calibration} & 32-bit FNV-1a \tkpath{joint_table_hash} invalidation, $\pm\tkqty{20}{\degree}$ trim bounds, \tkqty{80}{\byte} round-trip \\
+    12 & \texttt{test\_line\_reader} & Framing, ${>}\,\tkqty{256}{\byte}$ \tkpath{TOO_LONG}, NUL poisoning, silent \num{0}\nobreakdash-byte vs.\ whitespace lines \\
+    13 & \texttt{test\_usb\_cdc\_disconnect\_reset} & \texttt{ReplyTx} \tkqty{4096}{\byte} overflow, \tkqty{60}{\milli\second} stall drop, \texttt{\textbackslash 0\textbackslash r\textbackslash n} poison, \tkpath{serve_line} credit, DTR edges \\
+    \midrule
+    \multicolumn{3}{@{}l}{\emph{Part B: Conditional \textup{\tkpath{pytest.skip(...)}} inventory (\num[mode=text]{35} union sites, \textup{\texttt{336cc74}}+\textup{\texttt{764b939}}/\textup{\texttt{031f657}}; \num[mode=text]{36} at \textup{\texttt{ab2f52f}})}} \\
+    \midrule
+    \multicolumn{2}{@{}l}{Condition triggering runtime skip} & Verified file sites (\num{33} on \texttt{336cc74} + \num{2} CAD/guide; \num{11} on unmerged \texttt{764b939}/\texttt{031f657}) \\
+    \midrule
+    \multicolumn{2}{@{}l}{Missing Tk / display (\num{26} sites; \num{27} at \texttt{ab2f52f})} & \tksrc{tests/test_app.py}{780,826,1003} (3); \tkpath{tests/test_audit_20261207_fw_app.py} (23 sites; +1 at \tkline{13182} in \texttt{ab2f52f}) \\
+    \multicolumn{2}{@{}l}{Missing host C++17 compiler (\num{4} sites)} & \tksrc{tests/test_firmware.py}{287}, \tksrc{test_app.py}{138}, \tksrc{test_audit_20261207_fw_app.py}{25,2310} \\
+    \multicolumn{2}{@{}l}{Missing \tkpath{arduino-cli} / \texttt{rp2040} core (\num{2} sites)} & \tksrc{tests/test_firmware.py}{318,321} \\
+    \multicolumn{2}{@{}l}{Missing \texttt{ruff} (\num{1}) / headless Chrome (\num{1})} & \tksrc{tests/test_audit_20261207_fw_app.py}{4045}; \tksrc{tests/test_guide.py}{397} (\tkline{411} at \texttt{764b939}, \tkline{419} at \texttt{031f657}) \\
+    \multicolumn{2}{@{}l}{Shallow-clone baseline absent (\num{1} site)} & \tksrc{tests/test_wrist_gate.py}{432} (\tkline{445} at \texttt{764b939}, \texttt{031f657}); passes when git history resolves \\
+    \bottomrule
+  \end{tabularx}}
+\end{table*}
+
+\Cref{tab:tab09_appendix_host_checks} itemizes all \num{13} functions in the \num{930}\nobreakdash-check host C++17 sanitizer binary (\tkpath{tests/firmware_host_test.cpp}, \num{929}~LOC) and every conditional \tkpath{pytest.skip} call across both tracks. Across commits \texttt{dc9dab3}, \texttt{336cc74}, \texttt{ab2f52f}, \texttt{764b939}, and \texttt{031f657}, the repository contains \num{0} strict \texttt{xfail} and \num{0} static \tkpath{@pytest.mark.skip} markers. Standard hosts run \num{321}/\num{321} non-CAD tests (\num{322}/\num{322} at \texttt{ab2f52f}) and \num{512}/\num{512} CAD/guide tests with \num{0} skips; runtime skips fire only when optional tools, shallow-clone git history, or display servers are withheld (\cref{tab:tab04_host_degradation}).
+
+Every software check and figure in this monograph reproduces using repository-relative commands on full git checkouts of the pinned commits. Inside a clean checkout of the firmware-app track (\texttt{336cc74}), header parity, the \num{930}\nobreakdash-check ASan+UBSan unit binary, the \num{8}\nobreakdash-seed ASan+UBSan differential replay, RP2040 compilation, all \num{321} non-CAD tests across \num{6} files, and the headless CLI smoke check execute verbatim via:
+\begin{tkcode}
+python firmware/gen\_config.py --check\\
+clang++ -std=c++17 -O1 -ffp-contract=off -Wall -Wextra -Werror \textbackslash\\
+\quad -fsanitize=address,undefined -fno-sanitize-recover=all \textbackslash\\
+\quad -Ifirmware tests/firmware\_host\_test.cpp \textbackslash\\
+\quad firmware/src/controller.cpp firmware/src/kinematics.cpp \textbackslash\\
+\quad -o fw\_host\_test \&\& ./fw\_host\_test\\
+clang++ -std=c++17 -O1 -ffp-contract=off -Wall -Wextra -Werror \textbackslash\\
+\quad -fsanitize=address,undefined -fno-sanitize-recover=all \textbackslash\\
+\quad -Ifirmware tests/firmware\_replay.cpp \textbackslash\\
+\quad firmware/src/controller.cpp firmware/src/kinematics.cpp \textbackslash\\
+\quad -o fw\_replay\\
+python -c "from pathlib import Path; \textbackslash\\
+\quad from tests.test\_app import \_replayed,\_script,\_simulated; \textbackslash\\
+\quad e=Path('fw\_replay').resolve(); \textbackslash\\
+\quad n=sum(len(a) for s in range(8) for a,b in \textbackslash\\
+\quad \quad [(\_replayed(e,\_script(s)),\_simulated(\_script(s)))] if a==b); \textbackslash\\
+\quad assert n==6696, n; print(f'\{n\}/6696 exact')"\\
+arduino-cli compile --fqbn rp2040:rp2040:rpipico \textbackslash\\
+\quad --warnings all firmware\\
+pytest -q tests/test\_firmware.py tests/test\_app.py \textbackslash\\
+\quad tests/test\_audit\_20261207\_fw\_app.py tests/test\_docs.py \textbackslash\\
+\quad tests/test\_loads.py tests/test\_name\_case.py\\
+python -m app.main --test-mode --frames 10
+\end{tkcode}
+\noindent Inside a clean checkout of the CAD-guide track (\texttt{764b939} or \texttt{031f657}), rebuilding the \num{73}\nobreakdash-page manual under Chrome Gates~1 and~2, running all \num{512} CAD/BOM/guide tests, and linting execute via:
+\begin{tkcode}
+python -m tools.guide\\
+pytest -q \&\& ruff check .
+\end{tkcode}
+\noindent From the monograph directory (\tkpath{p10-hand1-firmware-guide/}), all eight figures regenerate byte-identically via:
+\begin{tkcode}
+python -B figures/make\_all.py
+\end{tkcode}
+\noindent As \cref{sec:lim_coverage} notes, these standalone \texttt{clang++} commands verify clean sanitizer exits on both the \num{930}\nobreakdash-check unit suite and the \num{8}\nobreakdash-seed (\num{6696}\nobreakdash-line) replay. Committed \texttt{pytest} wrappers instead run single-seed (\texttt{seed=3}) replay without sanitizers and enable ASan+UBSan only on the stubbed \tkpath{pca9685.cpp} harness. Combined, these commands confirm header parity, sanitizer clean exit, \num{0}/\num{73} page overflows, \num{1}:\num{1} bar geometry, and zero path leaks with zero physical hardware telemetry.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig08_council_ledger.pdf}
+  \caption{Archival seat scores hold between \num{8} and \num{10} across most pre-merge rounds (except two Seat~A score-\num{3} \texttt{pytest} failures at \texttt{R7} and \texttt{R26}), while stacked findings converge to \num{10} \texttt{app/main.py} items across \texttt{R32}\nobreakdash--\texttt{R33} and \num{2} minor CAD/guide items at \texttt{R15}. Small vertical offsets separate tied integer scores, and panel~(a) directly labels the stacked severity tiers shared by both strips. \textbf{(a)}~Firmware-app track (\texttt{R1}\nobreakdash--\texttt{R33}), with the byte-identical \texttt{firmware/} span (\texttt{R20}\nobreakdash--\texttt{R33}, \texttt{067574b}\nobreakdash--\texttt{ab2f52f}) shaded directly. \textbf{(b)}~CAD-guide track (\texttt{R1}\nobreakdash--\texttt{R15}). Reviewer judgments, not physical measurements.}
+  \label{fig:fig08_council_ledger}
+\end{figure}
+
+\paragraph{Archival defect-convergence record}
+\Cref{fig:fig08_council_ledger} archives round-by-round finding counts and evaluation trajectories from pre-merge hardening across both tracks. It illustrates that \tkpath{firmware/} remained byte-identical from commit \texttt{067574b} through \texttt{ab2f52f} while residual items isolated strictly to \tkpath{app/main.py} and two minor CAD/guide items.
+
+\section{Colophon and build provenance}
+\label{sec:appendix_colophon}
+
+This monograph was compiled with Tectonic (XeTeX) under the Total Kinematics Technical Series stylesheet (\tkpath{tk_series.sty}). \Cref{tab:tab10_font_report} records the five OpenType and TrueType font families resolved automatically during this build via \texttt{\textbackslash tkfontreport}. All eight figures were generated at native width (\tkqty{4.6}{\inch} text tier or \tkqty{6.5}{\inch} wide tier, with \cref{fig:fig05_guide_pipeline} using the wide tier so its three-column comparative layout stays at \num{7}--\tkqty{8}{\pt}) via \tkpath{figures/make_all.py} with \tkpath{tk_plot_style.py}. Every numeric figure and line anchor corresponds to the pinned repository commits (\texttt{dc9dab3}, \texttt{336cc74}, \texttt{ab2f52f}, \texttt{764b939}, and \texttt{031f657}) archived alongside the build manifest.
+
+\begin{table}[tbp]
+  \centering
+  \caption{All five house faces resolve with no fallback.}
+  \label{tab:tab10_font_report}
+  \small
+  \tkfontreport
+\end{table}

@@ -1,0 +1,72 @@
+% =============================================================================
+% Paper 10 (Volume III): Section 9 -- Verification Provenance & Multi-Clone Checks
+% File: sections/09_council_hardening.tex
+% =============================================================================
+
+\section{Verification provenance and multi-clone reproduction}
+\label{sec:council}
+
+This section records the pinned commit provenance, executable verification gates, and open software defects across both \texttt{hand1} development tracks. We summarize the isolated multi-clone verification protocol, tabulate every checked gate and pinned revision, and trace the remaining open items on each branch.
+
+\subsection{Isolated multi-clone verification protocol}
+\label{sec:council_process}
+
+Both \texttt{hand1} branches were verified iteratively using isolated repository checkouts following the series verification methodology \citep{tk2026p01} and classical multi-version software diversity principles \citep{avizienis1985nversion,knight1986experimental}. On each pinned commit, three independent clean checkouts execute every compiler, sanitizer, differential replay, CAD, and browser-layout command from scratch without sharing build caches. Defects surfaced by those runs are tracked as regression tests in subsequent commits; the archival defect-convergence trajectory across development iterations is archived in full in Appendix~\ref{sec:appendix_host_checks}.
+
+\subsection{Firmware-app track provenance (\texttt{dc9dab3}, \texttt{336cc74}, \texttt{ab2f52f})}
+\label{sec:council_fw}
+
+At commit \texttt{dc9dab3}, all eight firmware and host-CLI gates passed across isolated clones: \tkqty{68540}{\byte} flash, \tkqty{15736}{\byte} SRAM, \num{0} compiler warnings, \num{930}/\num{930} ASan+UBSan checks, \num{6696}/\num{6696} replay matches, \num{321}/\num{321} non-CAD tests under both \texttt{SIGINT} modes, and \num{0} tracebacks across all four no-Tk modes. However, the \num{1288}\nobreakdash-line heap scanner in \tkpath{app/main.py} failed under opaque-C extensions and raw \texttt{ctypes} concurrency races (\cref{sec:host_teardown_collapse}).
+
+Commit \texttt{336cc74} replaced that scanner with the \num{42}\nobreakdash-line $O(1)$ identity snapshot (\num{-1753} net lines) while leaving \tkpath{firmware/} untouched. Independent re-verification confirmed zero heap-scanner crashes and narrowed residual issues to four exception-link restoration edge cases in \tkpath{app/main.py}. Commit \texttt{ab2f52f} (\num{1678}~LOC in \tkpath{app/main.py}; \num{322}/\num{322} non-CAD tests passing) closed those link-restoration edge cases atomically, leaving one major nested-GUI teardown case open (off-thread \tkpath{Tcl_AsyncDelete} under nested \tkpath{run_gui()} and mid-session Tk teardown) plus five minor host-app items. From commit \texttt{067574b} through \texttt{ab2f52f}, \tkpath{firmware/} remained byte-identical with zero open defects. \Cref{tab:tab06_verification_gates} compiles every verification gate, verified outcome, and pinned commit across both tracks.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{All \num{14} software, compiler, sanitizer, replay, CAD, and browser-layout gates pass across pinned firmware-app (\texttt{dc9dab3}\nobreakdash--\texttt{ab2f52f}) and CAD-guide (\texttt{764b939}\nobreakdash--\texttt{031f657}) commits. Every gate is verified in software only; zero gates executed on physical RP2040 silicon.}
+  \label{tab:tab06_verification_gates}
+  \tkwide{\small\setlength{\tabcolsep}{5pt}%
+  \begin{threeparttable}
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.28in}>{\raggedright\arraybackslash}p{1.86in}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.06in}@{}}
+    \toprule
+    Track / gate & Checked invariant & Verified outcome & Commits \\
+    \midrule
+    FW G1 (\tkpath{gen_config}) & \tkpath{config.h} vs.\ \tkpath{parameters.py} & \texttt{rc=0} (\texttt{"up to date"}) & \texttt{dc9dab3}, \texttt{336cc74} \\
+    FW G2 (RP2040) & \tkpath{arduino-cli} 1.5.1, \texttt{rp2040} 6.4.0 & \tkqty{68540}{\byte} flash, \tkqty{15736}{\byte} SRAM, \num{0}~warn & \texttt{dc9dab3}--\texttt{ab2f52f} \\
+    FW G3a (Host unit) & \tkpath{firmware_host_test.cpp} (ASan/UBSan) & \num{930}/\num{930} pass, \num{0}~fail, empty stderr & \texttt{dc9dab3}--\texttt{ab2f52f} \\
+    FW G3b (8-seed) & \tkpath{firmware_replay.cpp} vs.\ \tkpath{sim.py} & \num{6696}/\num{6696} exact; \num{2312} wrap fuzz & \texttt{dc9dab3}, \texttt{336cc74} \\
+    \addlinespace[2.5pt]
+    FW G4 (Lint) & \tkcodeid{ruff check --no-cache .} & \texttt{All checks passed!} (\num{0}~diags) & \texttt{dc9dab3}, \texttt{336cc74} \\
+    FW G5 (CLI smoke) & \tkpath{app/main.py} \tkcodeid{--test-mode} & \texttt{ok: true}, \num{12}/\num{12}, \tkqty{2.1e-7}{\radian}, \num{0}~drops & \texttt{dc9dab3}, \texttt{336cc74} \\
+    FW G6 (Non-CAD) & \num{6} suites (\texttt{-W error}), \texttt{SIGINT}/\tkpath{SIG_IGN} & \num{321}/\num{321}; \num{322}/\num{322} (\texttt{ab2f52f}), \num{0}~skip & \texttt{dc9dab3}--\texttt{ab2f52f} \\
+    FW G7 (\mbox{No-Tk 4-mode}) & \texttt{nodisplay}, \tkpath{notk_*}, \tkpath{partial_ttk} & \num{0}~tracebacks; \num{12}/\num{12}; slice pass\textsuperscript{$\dagger$} & \texttt{dc9dab3} \\
+    FW G8 (Hygiene) & Tracked diff user-home / temp scan & \num{0}~leaks across \texttt{b6f982c..336cc74} & \texttt{336cc74} \\
+    \midrule
+    CG G1--G3 (CAD/BOM) & \tkpath{gen_config}, \tkpath{bom/total.py}, 55~STLs & \$\num{541.48} $\le$ \$\num{600}; 55/55 identical & \texttt{764b939}, \texttt{031f657} \\
+    CG G4a (Guide) & Clean rebuild of HTML, PDF, \num{194}~SVGs & HTML + 194~SVGs identical; \texttt{/Title} ok & \texttt{764b939}, \texttt{031f657} \\
+    CG G4b (Overflow) & Headless Chrome \tkpath{measure()} & \num{0}/\num{73} over; \texttt{p33} \tkqty{-1.68}{\milli\metre} (\tkqty{-1.7}{\milli\metre}) & \texttt{764b939}, \texttt{031f657} \\
+    CG G4c (PDF audits) & 1:1 \tkqty{50.0}{\milli\metre} bar + raw/zlib scan & \tkqty{141.73}{\pt} within $\pm\tkqty{0.05}{\pt}$; \num{0}~leaks & \texttt{764b939}, \texttt{031f657} \\
+    CG G5 (Full pytest) & All \num{13} test suites & \num{512}/\num{512} pass, \num{0}~skip (${\approx}\,\tkqty{2697}{\second}$) & \texttt{764b939} \\
+    \bottomrule
+  \end{tabularx}
+  \begin{tablenotes}[flushleft]
+    \footnotesize
+    \item[\textsuperscript{$\dagger$}] Injected no-Tk firmware/app slice passes \num{148} tests with \num{42} GUI skips under \tkpath{nodisplay}, and \num{146} pass with \num{44} skips under the three Tk import-failure modes (\cref{tab:tab04_host_degradation}).
+  \end{tablenotes}
+  \end{threeparttable}}
+\end{table*}
+
+\subsection{CAD-guide track provenance (\texttt{764b939} and \texttt{031f657})}
+\label{sec:council_guide}
+
+On the parallel CAD-guide track, commit \texttt{764b939} (compiled from \texttt{1b875b0}) passed all \num{512}/\num{512} tests across \num{13} suites in roughly \tkqty{2697}{\second} with \num{0} skips, \num{0} strict \texttt{xfail}s, \num{0}/\num{73} page overflows, and \num{0} Flate-stream path leaks. Source inspection at \texttt{764b939} logged seven minor defects spanning \tkpath{tools/guide/}, \tkpath{cad/}, and \tkpath{docs/}, including Step~58's comma-formatted jumper count and Step~64's omitted tools (\cref{sec:guide_builder_view}).
+
+Commit \texttt{031f657} (compiled from \texttt{e61408b}) closed all seven minor items across \num{14} files while preserving byte-identical HTML, \num{194}/\num{194} SVGs, and \num{0}/\num{73} overflows (tightest page \texttt{p33} at \tkqty{-1.68}{\milli\metre} unrounded, or \tkqty{-1.7}{\milli\metre} from Gate~1). Two minor items remain open at \texttt{031f657}: first, in the audit file \tksrc{tests/test_audit_20261207_cad.py}{3926-3946}, the \texttt{J16} lug-stack check (\tkpath{_lug_stack} inside):
+\begin{tkcode}
+test\_r12\_neon\_r11\_1\_ferrule\_tail\_trim\_pip\_and\_j16\_lug\_clearance
+\end{tkcode}
+\noindent samples the axial roll angle (\texttt{rot}) of the \tkqty{3.0}{\milli\metre} $\times$ \tkqty{2.2}{\milli\metre} \#2 rectangular crimp ferrule on the \texttt{J16} pitch cable stack against \tkpath{wrist_hand_mount} only at $\{\tkqty{0}{\degree}, \tkqty{90}{\degree}, \tkqty{150}{\degree}\}$ (\tkqty{0.8119}{\milli\metre}), missing the continuous \tkqty{83}{\degree} minimum (\tkqty{0.8061}{\milli\metre}, \tkqty{5.8}{\micro\metre} lower, still above the \tkqty{0.80}{\milli\metre} floor; a \tkqty{1}{\degree} grid plus local minimum check closes this); and second, a step-ordering note placing a ring-to-spine rub check ahead of spine installation.
+
+\subsection{DOM rounding reconciliation}
+\label{sec:council_disagreement}
+
+Comparing \tkpath{measure()} outputs across isolated runs highlighted one numerical formatting detail worth making explicit. Because \tksrc{tools/guide/__main__.py}{58} formats Gate~1 output with JavaScript \tkpath{.toFixed(1)}, gate logs report \tkqty{-1.7}{\milli\metre} (\texttt{p33}), \tkqty{-3.0}{\milli\metre} (\texttt{p58}), \tkqty{-3.6}{\milli\metre} (\texttt{p71}), \tkqty{-3.8}{\milli\metre} (\texttt{p72}), and \tkqty{-3.9}{\milli\metre} (\texttt{p2}). Unrounded two-decimal DOM readouts on the identical HTML bytes report \tkqty{-1.68}{\milli\metre}, \tkqty{-2.99}{\milli\metre}, \tkqty{-3.65}{\milli\metre}, \tkqty{-3.80}{\milli\metre}, and \tkqty{-3.86}{\milli\metre}. Every pair differs by at most \tkqty{0.05}{\milli\metre}, which is the exact one-decimal rounding bound rather than cross-environment drift; \cref{fig:fig06_margin_histogram}(a) plots both values side by side to eliminate rounding ambiguity.
