@@ -184,8 +184,8 @@ def pdf_record(stem, path, errors):
         errors.append("%s: PDF embeds %s fonts" % (stem, sorted(s.decode() for s in subtypes)))
     names = re.findall(rb"/BaseFont /(?:[A-Z]{6}\+)?([\w\-]+)", data)
     faces = sorted({n.decode() for n in names})
-    if not faces or any(not f.startswith("Inter-") for f in faces):
-        errors.append("%s: PDF fonts are %r, expected Inter-* only" % (stem, faces))
+    if not faces or any(not f.startswith(("Inter-", "Inconsolata")) for f in faces):
+        errors.append("%s: PDF fonts are %r, expected Inter/Inconsolata only" % (stem, faces))
     if b"/FontFile2" not in data:
         errors.append("%s: PDF has no embedded TrueType font program" % stem)
     return {"path": rel(path), "creator": creator, "fonts": faces,

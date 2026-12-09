@@ -168,31 +168,31 @@ ROW_GROUPS = [  # sec07:31-35
     ("Rendered contrast and APG carousel accessibility", (13, 21)),
 ]
 TAGS = {  # sec07:16-18
-    2: ("allow404", "honest"),
+    2: ("allow404", "codehonest"),
     3: ("self-test", "note"),
-    6: ("ignoreProblems", "honest"),
-    9: ("ignoreProblems", "honest"),
-    23: ("ignoreProblems", "honest"),
+    6: ("ignoreProblems", "codehonest"),
+    9: ("ignoreProblems", "codehonest"),
+    23: ("ignoreProblems", "codehonest"),
 }
 STRIP_HEADING = [("Fails on any", "head"), ("page error,", "body"), ("console error or", "body"),
                  ("CSP violation", "body")]
 FAULT_TEXT = {  # sec10:92-104, dossier:231-243
-    3: "missing asset; its 404 must be recorded",
-    5: "WebGL context lost and restored",
-    6: "first hand1 model fetch aborted",
-    7: "blur, pointercancel, right-click, buttons: 0",
-    9: "tk1 model files return 404, 503",
-    15: "hand1, scene .json delayed 800 ms",
+    3: [("missing asset; its 404 must be recorded", "body")],
+    5: [("WebGL context lost and restored", "body")],
+    6: [("first ", "body"), ("hand1", "code"), (" model fetch aborted", "body")],
+    7: [("blur", "code"), (", ", "body"), ("pointercancel", "code"), (", right-click, ", "body"), ("buttons: 0", "code")],
+    9: [("tk1", "code"), (" model files return 404, 503", "body")],
+    15: [("hand1", "code"), (", ", "body"), ("scene", "code"), (" ", "body"), (".json", "code"), (" delayed 800 ms", "body")],
 }
 FAULT_LINES = [(3, 5, 6), (7, 9, 15)]
 KEY = [("default", "runs at the default 1440" + TS + TIMES + TS + "900 viewport"),
        ("set", "viewport or mode set by the check"),
        ("fault", "injected fault")]
-EXEMPTIONS = [("allow404", "honest"), (" accepts a 404 only on /no-such-page; ", "body"),
-              ("ignoreProblems", "honest"),
+EXEMPTIONS = [("allow404", "codehonest"), (" accepts a 404 only on ", "body"), ("/no-such-page", "code"),
+              ("; ", "body"), ("ignoreProblems", "codehonest"),
               (" is set only where a fault raises a browser error on purpose.", "body")]
-STATUS = [("Coverage only, pass state not logged: the development report records 23/23 passing "
-           "at 65bfe3f; no CI run log is committed.", "honest")]
+STATUS = [("Coverage only, pass state not logged: the development report records 23/23 passing at ", "honest"),
+          ("65bfe3f", "codehonest"), ("; no CI run log is committed.", "honest")]
 
 # ---------------------------------------------------------------------------
 # Geometry (inches)
@@ -214,7 +214,7 @@ BOTTOM_RULE_PAD = 0.035   # extra clearance under the last check row (2.5 pt for
 ENTRY_GAP = 0.03          # extra space between key entries
 FOOT_TEXT_GAP = 0.10      # widest key label to key text
 NUM_GAP = 0.045           # fault number to its description
-FAULT_GAP = 0.16          # widest description in a fault column to the next column
+FAULT_GAP = 0.11          # widest description in a fault column to the next column
 GLYPHS = {
     "default": {"kind": "circle", "size": 5.0, "face": C.PAPER, "edge": C.SLATE, "mew": 0.8},
     "set": {"kind": "circle", "size": 5.0, "face": C.COBALT, "edge": C.COBALT, "mew": 0.8},
@@ -345,7 +345,7 @@ def main():
     # horizontal budget: numbers, names, matrix, strip
     num_r = X0 + max(C.measure(fig, str(n), "note") for n in CHECKS)
     name_x = num_r + NAME_GAP
-    names_end = name_x + max(C.measure(fig, nm, "ink") for nm, _ in CHECKS.values())
+    names_end = name_x + max(C.measure(fig, nm, "codeink") for nm, _ in CHECKS.values())
     mx0 = names_end + MATRIX_GAP
     strip_w = max(max(C.measure(fig, s, st) for s, st in STRIP_HEADING),
                   TAG_DX + max(C.measure(fig, t, st) for t, st in TAGS.values()))
@@ -397,7 +397,7 @@ def main():
             gy = base + cap() / 2.0
             name, conds = CHECKS[val]
             C.free_text(fig, [C.put(ax, num_r, base, str(val), "note", ha="right")])
-            C.free_text(fig, [C.put(ax, name_x, base, name, "ink")])
+            C.free_text(fig, [C.put(ax, name_x, base, name, "codeink")])
             for i, (key, _, _, _) in enumerate(COLUMNS):
                 if (val, key) in cells:
                     glyph(ax, xs[i], gy, cells[(val, key)])
@@ -437,7 +437,7 @@ def main():
     ncol = max(len(line) for line in FAULT_LINES)
     numw = [max(C.measure(fig, str(line[j]), "head") for line in FAULT_LINES if j < len(line))
             for j in range(ncol)]
-    txtw = [max(C.measure(fig, FAULT_TEXT[line[j]], "body") for line in FAULT_LINES if j < len(line))
+    txtw = [max(C.line_width(fig, FAULT_TEXT[line[j]]) for line in FAULT_LINES if j < len(line))
             for j in range(ncol)]
     cols = [fx]
     for j in range(ncol - 1):
@@ -446,7 +446,7 @@ def main():
     for line in FAULT_LINES:
         for j, n in enumerate(line):
             C.free_text(fig, [C.put(ax, cols[j] + numw[j], base, str(n), "head", ha="right")])
-            C.free_text(fig, [C.put(ax, cols[j] + numw[j] + NUM_GAP, base, FAULT_TEXT[n], "body")])
+            C.free_text(fig, C.put_runs(ax, cols[j] + numw[j] + NUM_GAP, base, FAULT_TEXT[n]))
         base -= lead()
     base -= ENTRY_GAP
 

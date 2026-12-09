@@ -40,7 +40,7 @@ if str(HERE) not in sys.path:
 import matplotlib  # noqa: E402
 import numpy as np  # noqa: E402
 import scipy  # noqa: E402
-from PIL import Image  # noqa: E402
+from PIL import Image, ImageDraw  # noqa: E402
 from scipy import ndimage  # noqa: E402
 from matplotlib.collections import LineCollection  # noqa: E402
 
@@ -377,26 +377,43 @@ def render_plate(asset_dir: Path, out_dir: Path):
     sil_in = px_to_in(sil_segs)
     brep_in = px_to_in(brep_segs)
 
-    # Pick deterministic visible surface anchor points for 3 callouts using zbuf/col_idx
+    # Rasterize silhouette and B-Rep ink in the 2x buffer so callout anchors land strictly on visible
+    # un-inked part faces (away from dark ink outlines, per cad_plate_spec.md sec. 9).
+    ink_img = Image.new("L", (BUF_W_PX, BUF_H_PX), 0)
+    ink_draw = ImageDraw.Draw(ink_img)
+    for arr in sil_segs:
+        for s in arr:
+            ink_draw.line([(float(s[0, 0]), float(s[0, 1])), (float(s[1, 0]), float(s[1, 1]))],
+                          fill=255, width=10)
+    for arr in brep_segs:
+        for s in arr:
+            ink_draw.line([(float(s[0, 0]), float(s[0, 1])), (float(s[1, 0]), float(s[1, 1]))],
+                          fill=255, width=6)
+    ink_mask = np.asarray(ink_img) > 0
+
+    # Pick deterministic visible surface anchor points strictly inside un-inked fill regions
     def pick_anchor(ramp_name: str, y_frac_lo: float, y_frac_hi: float, side: str = "right"):
         ridx = ramps.index(ramp_name)
-        mask = (col_idx >= ridx * TONES + 1) & (col_idx <= (ridx + 1) * TONES)
-        ys, xs = np.nonzero(mask)
+        mask = (col_idx >= ridx * TONES + 1) & (col_idx <= (ridx + 1) * TONES) & (~ink_mask)
+        dist = ndimage.distance_transform_edt(mask)
         y_lo = int(BUF_H_PX * y_frac_lo)
         y_hi = int(BUF_H_PX * y_frac_hi)
-        sel = (ys >= y_lo) & (ys <= y_hi)
-        ys, xs = ys[sel], xs[sel]
-        # Pick an interior point near the right edge of that ramp band
+        sub_dist = np.zeros_like(dist)
+        sub_dist[y_lo:y_hi + 1, :] = dist[y_lo:y_hi + 1, :]
+        # Prefer light tones (t0/t1) when open surface clearance is comparable so the tkink dot reads crisply
+        light_mask = (col_idx >= ridx * TONES + 1) & (col_idx <= ridx * TONES + 2) & (sub_dist >= 5.0)
+        cand = light_mask if light_mask.any() else (sub_dist >= 4.0)
+        assert cand.any(), (ramp_name, y_frac_lo, y_frac_hi)
+        ys, xs = np.nonzero(cand)
+        ds = sub_dist[ys, xs]
         if side == "right":
-            x_target = np.percentile(xs, 88)
-            near = np.abs(xs - x_target) <= 8
-            px_x = float(np.median(xs[near]))
-            px_y = float(np.median(ys[near]))
+            # Favor interior face points with high clearance toward the right side of the band
+            score = ds + 0.08 * (xs - xs.min())
         else:
-            x_target = np.percentile(xs, 20)
-            near = np.abs(xs - x_target) <= 8
-            px_x = float(np.median(xs[near]))
-            px_y = float(np.median(ys[near]))
+            score = ds + 0.08 * (xs.max() - xs)
+        best = int(np.argmax(score))
+        px_x, px_y = float(xs[best]), float(ys[best])
+        assert dist[int(px_y), int(px_x)] >= 4.0, (ramp_name, dist[int(px_y), int(px_x)])
         return (px_x / (DPI * SS), PLATE_H_IN - px_y / (DPI * SS))
 
     a_fingers = pick_anchor("neutral", 0.12, 0.28, "right")
@@ -420,12 +437,12 @@ def render_plate(asset_dir: Path, out_dir: Path):
         ))
 
     # Aligned right-column callouts + one balanced left-column callout (4 total, <= 6 limit)
-    # All plate labels strictly in Inter at 7 pt per cad_plate_spec.md sec. 16 item 8.
+    # Primary labels in 8 pt Inter bold (cad_plate_spec.md sec. 9), secondary notes in 7 pt Inter.
     label_x = 2.74
     callouts = [
-        (a_fingers, "Articulated finger links", [("Uint16 indices, 22 links", "body")]),
+        (a_fingers, "Articulated finger links", [("Uint16", "code"), (" indices, 22 links", "body")]),
         (a_servos,  "Instanced MG90S servos", [("1 shared mesh, 15 placements", "body")]),
-        (a_body,    "Forearm and palm body", [("wide: true (78\u2009046 verts, Uint32)", "body")]),
+        (a_body,    "Forearm and palm body", [("wide: true", "code"), (" (78\u2009046 verts, ", "body"), ("Uint32", "code"), (")", "body")]),
     ]
     ys_target = [c[0][1] for c in callouts]
     ys_placed = tk.spread_labels(ys_target, min_gap=0.58)
@@ -442,10 +459,10 @@ def render_plate(asset_dir: Path, out_dir: Path):
         C.line(ax, pts, color=C.SLATEDEEP, lw=tk.LINE_WIDTHS_PT["leader"], zorder=5)
         ax.plot([ax_pt[0]], [ax_pt[1]], marker="o", markersize=tk.LINE_WIDTHS_PT["dot"],
                 markerfacecolor=C.INK, markeredgecolor=C.INK, linestyle="none", zorder=6)
-        assert label_x + max(C.measure(fig, head_line, "head"),
+        assert label_x + max(C.measure(fig, head_line, "title"),
                              C.line_width(fig, sub_runs)) < PLATE_W_IN - 0.06, (head_line, sub_runs)
-        C.put(ax, label_x, ly + 0.018, head_line, "head", ha="left", va="baseline", zorder=6)
-        C.put_runs(ax, label_x, ly - 0.102, sub_runs, ha="left", zorder=6)
+        C.put(ax, label_x, ly + 0.018, head_line, "title", ha="left", va="baseline", zorder=6)
+        C.put_runs(ax, label_x, ly - 0.106, sub_runs, ha="left", zorder=6)
 
     # Left-side callout for OpenCASCADE B-Rep drawing edges (aligned right edge at x = 1.60 in)
     left_x = 1.60
@@ -455,10 +472,10 @@ def render_plate(asset_dir: Path, out_dir: Path):
     ax.plot([a_brep[0]], [a_brep[1]], marker="o", markersize=tk.LINE_WIDTHS_PT["dot"],
             markerfacecolor=C.INK, markeredgecolor=C.INK, linestyle="none", zorder=6)
     l_lines = ("B-Rep drawing edges", "20\u2009780 segments, no seams")
-    assert left_x - max(C.measure(fig, l_lines[0], "head"),
+    assert left_x - max(C.measure(fig, l_lines[0], "title"),
                         C.measure(fig, l_lines[1], "body")) > 0.10, l_lines
-    C.put(ax, left_x, ly_brep + 0.018, l_lines[0], "head", ha="right", va="baseline", zorder=6)
-    C.put(ax, left_x, ly_brep - 0.102, l_lines[1], "body", ha="right", va="baseline", zorder=6)
+    C.put(ax, left_x, ly_brep + 0.018, l_lines[0], "title", ha="right", va="baseline", zorder=6)
+    C.put(ax, left_x, ly_brep - 0.106, l_lines[1], "body", ha="right", va="baseline", zorder=6)
 
     # Axis triad at lower left (0.25 in arms, 0.9 pt, X vermilion, Y green, Z cobalt, italic 7 pt ink)
     ox, oy = 0.34, 0.36

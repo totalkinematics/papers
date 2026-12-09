@@ -108,74 +108,79 @@ LQ, RQ = "\u2018", "\u2019"
 
 
 def q(s):
-    """Quoted example string with typographic single quotes."""
+    """Quoted prose string with typographic single quotes."""
     return LQ + s + RQ
+
+
+def cq(s, st="code"):
+    """Quoted code/literal pattern in Inconsolatazi4 with straight ASCII single quotes."""
+    return ("'" + s + "'", st)
 
 
 RULES = [  # number, rule ID, row name, branches: (scopes, severity, signature lines)
     (1, "monospace-eyebrow", "Monospace eyebrow", [
-        (("markup",), WARN, ["font-mono + uppercase +",
-                             "tracking-* + text-xs or 9\u201311 px"]),
-        (("copy",), ERROR, ["eyebrow prefixes: " + q("// 01 \u2014") + ",",
-                            q("01 //") + ", " + q("// SYSTEM STATUS")]),
+        (("markup",), WARN, [[("font-mono", "code"), (" + ", "body"), ("uppercase", "code"), (" +", "body")],
+                             [("tracking-*", "code"), (" + ", "body"), ("text-xs", "code"), (" / 9\u201311 px", "body")]]),
+        (("copy",), ERROR, [[("eyebrow: ", "body"), cq("// 01 -"), (",", "body")],
+                            [cq("01 //"), (", ", "body"), cq("// SYSTEM STATUS")]]),
     ]),
     (2, "context-leakage", "Context leakage", [
-        (("copy",), ERROR, [q("built with astro/react/wasm") + ",",
-                            q("no backend required") + ", \u2026"]),
+        (("copy",), ERROR, [[cq("built with astro/react/wasm"), (",", "body")],
+                            [cq("no backend required"), (", \u2026", "body")]]),
     ]),
     (3, "fake-telemetry-pulse", "Fake telemetry pulse", [
-        (("markup",), ERROR, ["animate-ping/pulse dot within",
+        (("markup",), ERROR, [[("animate-ping/pulse", "code"), (" dot within", "body")],
                               "\u22123 to +4 lines of a static status",
                               "word and no in-flight word"]),
-        (("copy",), ERROR, [q("system ready") + ",",
-                            q("all systems operational") + ", \u2026"]),
+        (("copy",), ERROR, [[cq("system ready"), (",", "body")],
+                            [cq("all systems operational"), (", \u2026", "body")]]),
     ]),
     (4, "aurora-purple-slop", "Aurora purple", [
-        (("markup",), ERROR, ["orb: blur-3xl + rounded-full +",
-                              "purple/violet/cyan + positioned"]),
-        (("markup", "css"), WARN, ["indigo/violet/purple utility or a 135deg hex gradient"]),
+        (("markup",), ERROR, [[("orb: ", "body"), ("blur-3xl", "code"), (" + ", "body"), ("rounded-full", "code"), (" +", "body")],
+                              [("purple/violet/cyan", "code"), (" + positioned", "body")]]),
+        (("markup", "css"), WARN, [[("indigo/violet/purple", "code"), (" utility or a ", "body"), ("135deg", "code"), (" hex gradient", "body")]]),
     ]),
     (5, "fat-accent-stripe", "Fat accent stripe", [
-        (("markup",), ERROR, ["border-l-4, -8 or -[3\u20139px]",
-                              "+ rounded-md to 3xl, same line"]),
-        (("css",), ERROR, ["border-left: 3\u20139 px",
-                           "solid within \u00b16 lines",
-                           "of a border-radius"]),
+        (("markup",), ERROR, [[("border-l-4", "code"), (", ", "body"), ("-8", "code"), (" or ", "body"), ("-[3-9px]", "code")],
+                              [("+ ", "body"), ("rounded-md", "code"), (" to ", "body"), ("3xl", "code"), (", same line", "body")]]),
+        (("css",), ERROR, [[("border-left: 3-9px", "code")],
+                           [("solid", "code"), (" within \u00b16 lines", "body")],
+                           [("of a ", "body"), ("border-radius", "code")]]),
     ]),
     (6, "emoji-ui-chrome", "Emoji UI chrome", [
-        (("copy",), ERROR, ["31 emoji in h1\u2013h6, button, a,",
-                            "label, th, nav or copy props"]),
+        (("copy",), ERROR, [[("31 emoji in ", "body"), ("h1-h6", "code"), (", ", "body"), ("button", "code"), (", ", "body"), ("a", "code"), (",", "body")],
+                            [("label", "code"), (", ", "body"), ("th", "code"), (", ", "body"), ("nav", "code"), (" or copy props", "body")]]),
     ]),
     (7, "marketing-slop-copy", "Marketing copy", [
-        (("copy",), ERROR, [q("revolutionize") + ", " + q("synergize") + ",",
-                            q("It\u2019s not just X \u2014 it\u2019s Y") + ", \u2026"]),
+        (("copy",), ERROR, [[cq("revolutionize"), (", ", "body"), cq("synergize"), (",", "body")],
+                            [cq("It's not just X - it's Y"), (", \u2026", "body")]]),
     ]),
     (8, "tasteful-ai-trap", q("Tasteful AI") + " trap", [
         (("whole",), WARN, ["\u2265 2 of 4 signals:",
-                            "oatmeal-bg,",
-                            "editorial-serif,",
-                            "jetbrains-mono,",
-                            "terracotta-sage",
+                            [("oatmeal-bg", "code"), (",", "body")],
+                            [("editorial-serif", "code"), (",", "body")],
+                            [("jetbrains-mono", "code"), (",", "body")],
+                            [("terracotta-sage", "code")],
                             "(\u2265 1 of first two)"]),
     ]),
 ]
 
 KEY = [
-    (ERROR, [("error", "head"), (": 9 branches; exit code 1 unless suppressed", "body")]),
-    (WARN, [("warn", "head"), (": 3 branches; reported only, exit code 0", "body")]),
+    (ERROR, [("error", "codebold"), (": 9 branches; exit code 1 unless suppressed", "body")]),
+    (WARN, [("warn", "codebold"), (": 3 branches; reported only, exit code 0", "body")]),
 ]
-FOOTER = [  # head, lines
+FOOTER = [  # head, lines (each a run list)
     ("Files", [
-        "Scans 7 markup extensions (.tsx .jsx .html .htm .vue .svelte .astro) and 2 stylesheet "
-        "extensions (.css .scss).",
-        "Skips 15 generated or vendor directories, and *.test.* and *.spec.* files unless named "
-        "on the command line.",
+        [("Scans 7 markup extensions (", "note"), (".tsx .jsx .html .htm .vue .svelte .astro", "codenote"),
+         (") and 2 stylesheet extensions (", "note"), (".css .scss", "codenote"), (").", "note")],
+        [("Skips 15 generated or vendor directories, and ", "note"), ("*.test.*", "codenote"),
+         (" and ", "note"), ("*.spec.*", "codenote"), (" files unless named on the command line.", "note")],
     ]),
     ("Suppression", [
-        "Needs a written reason: " + q("ui-smell-ok: <reason>") + " on the finding line or the "
-        "line before, or",
-        q("ui-smell-ok-file: <reason>") + " in the first 10 lines. Bare markers without a reason "
-        "are rejected.",
+        [("Needs a written reason: ", "note"), cq("ui-smell-ok: <reason>", "codenote"),
+         (" on the finding line or the line before, or", "note")],
+        [cq("ui-smell-ok-file: <reason>", "codenote"),
+         (" in the first 10 lines. Bare markers without a reason are rejected.", "note")],
     ]),
 ]
 
@@ -184,8 +189,8 @@ FOOTER = [  # head, lines
 # ---------------------------------------------------------------------------
 X0, X1 = 0.06, 6.44
 GAP = 0.05                       # between columns
-LABEL_W = 0.92                   # rule column
-COL_W = {"markup": 1.56, "css": 1.12, "copy": 1.48, "whole": 1.10}
+LABEL_W = 0.90                   # rule column
+COL_W = {"markup": 1.62, "css": 1.06, "copy": 1.60, "whole": 1.00}
 COL_X = {}
 _x = X0 + LABEL_W + GAP
 for _k, _ in SCOPES:
@@ -332,8 +337,8 @@ def main():
         assert X0 + C.measure(fig, head, "head") < tx - 0.08, head
         C.free_text(fig, [C.put(ax, X0, base, head, "head")])
         for ln in lines:
-            assert tx + C.measure(fig, ln, "note") < X1, (C.measure(fig, ln, "note"), ln)
-            C.free_text(fig, [C.put(ax, tx, base, ln, "note")])
+            assert tx + C.line_width(fig, ln) < X1, (C.line_width(fig, ln), ln)
+            C.free_text(fig, C.put_runs(ax, tx, base, ln))
             base -= lead()
     assert abs((base + lead()) - desc() - BOTTOM) < 0.002, base + lead() - desc()
     return C.save(fig, STEM)

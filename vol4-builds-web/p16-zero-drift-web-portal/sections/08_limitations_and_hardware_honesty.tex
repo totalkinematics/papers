@@ -16,21 +16,21 @@ Every wireframe mesh (\texttt{model.bin.gz}), motion clip (\texttt{motion.bin.gz
 Specifically, all portal figures derive solely from OpenCASCADE CAD, analytical mechanics, host-verified firmware, vendor BOMs, and MuJoCo physics simulation~\citep{todorov2012mujoco,tk2026p04}.
 
 \paragraph{Visible disclosures versus four residual copy-level gaps}
-Commit \texttt{ce3a042} hardened visible copy so \tkpath{src/components/Mission.astro} (lines~\mbox{12--15}) states verbatim: \emph{``All models, walks, and benchmark traces shown here are CAD and physics simulations; physical hardware is not yet built.''}
+Commit \texttt{ce3a042} hardened portal copy so \tkpath{src/components/Mission.astro} (lines~\mbox{12--15}) states verbatim: \emph{``All models, walks, and benchmark traces shown here are CAD and physics simulations; physical hardware is not yet built.''}
 Every platform subtitle in \tkpath{src/data/site.ts} appends ``(in design and simulation).''
 Six of the twelve specification labels carry qualifiers: \texttt{Height (CAD)} and \texttt{Mass (CAD)} on \texttt{tk1}, \texttt{Parts (BOM)} on \texttt{hand1}, \texttt{Lets go in (firmware)} on \texttt{glove1}, plus \texttt{Mass (CAD)} and \texttt{Trot (simulated)} on \texttt{dog1}.
 Forensic reading of \texttt{65bfe3f} still surfaced four residual phrases that over-claim and must be fixed before unified release:
 \begin{enumerate}
-  \item \emph{HTML metadata description (\textup{\tkpath{src/layouts/Layout.astro}}, line~12):} The default \texttt{<meta name="description">} and \texttt{og:description} tags state \emph{``Total Kinematics builds modular open-architecture robotics hardware and simulation benchmarks\dots,''} implying built physical hardware in link previews.
+  \item \emph{HTML metadata description (\textup{\tkpath{src/layouts/Layout.astro}}, line~12):} Both the \texttt{<meta name="description">} and \texttt{og:description} tags read \emph{``Total Kinematics builds modular open-architecture robotics hardware and simulation benchmarks\dots,''} implying built physical hardware in link previews.
   \item \emph{Unqualified part count and pre-flash firmware label (\textup{\tkpath{src/data/site.ts}}, lines~31 and~42):} The \texttt{hand1} label \texttt{"Printed parts: 70"} omits a \texttt{(CAD)} qualifier despite zero physical parts having been printed.
   Likewise, the \texttt{glove1} card label \texttt{"Lets go in (firmware): 120~ms"} states an analytical and host-tested target before any physical SAMD21 has been flashed~\citep{tk2026p12}.
   \item \emph{Benchmark headline wording:} The KineBench section omits an explicit \texttt{"simulated"} qualifier in its header copy despite scoring exclusively inside MuJoCo.
   \item \emph{Simulated odometry attribution in scene tool output:} In the replayed \texttt{pick-named} episode, 0-indexed \texttt{walk\_to} console rows~4 and~7 (items~5 and~8 of \texttt{<ol>}) attribute walked displacements (\tkqty{1.99}{\meter} and \tkqty{0.85}{\meter}) to \texttt{"the phone's tracking"}, even though MuJoCo base odometry produced those values.
 \end{enumerate}
 
-\paragraph{Active \textup{\texttt{glove1}} structural engineering hold}
-Among the four robots, \texttt{glove1} stays under a \emph{mandatory pre-print and powered-wear engineering hold}~\citep{tk2026p11}: analytical bending stress in its \qtyproduct{2.5 x 3.5}{\milli\meter} unfilleted finger-carriage bridge neck (\texttt{parts.carriage()}, \texttt{GLOVE1-CAD-1}) reaches \tkqty{479}{\mega\pascal} against \tkqty{50}{\mega\pascal} PETG yield.
-Accordingly, \texttt{totalkinematics.tech} classifies \texttt{glove1} strictly as \texttt{"in design and simulation"} and blocks any re-export presenting it as printable or wearable until the carriage redesign passes re-verification.
+\paragraph{Active \textup{\texttt{glove1}} structural hold}
+Analytical bending stress in the unfilleted \qtyproduct{2.5 x 3.5}{\milli\meter} finger-carriage bridge neck of \texttt{glove1} (\texttt{parts.\allowbreak carriage()}, \texttt{GLOVE1-\allowbreak CAD-1}) reaches \tkqty{479}{\mega\pascal} against \tkqty{50}{\mega\pascal} PETG yield~\citep{tk2026p11}.
+The portal therefore classifies \texttt{glove1} as \texttt{"in design and simulation"} under a mandatory pre-print and powered-wear hold until the carriage redesign passes re-verification.
 
 \subsection{Evidence boundaries, unreviewed pin, and conditional skip accounting}\label{sec:evidence_limits}
 
@@ -49,19 +49,14 @@ Four operational boundaries constrain how verification artifacts at \texttt{65bf
 
 \subsection{Threats to validity}\label{sec:threats}
 
-Three methodological constraints bound how far these measurements generalize beyond \texttt{totalkinematics.tech}.
+Three constraints bound how far these measurements generalize beyond \texttt{totalkinematics.tech}.
 
 \paragraph{Single-portfolio external validity}
-This study audits one static portal publishing four robots from one organization.
-We expect its failure classes---export-time versus committed-data lag, untyped JSON skew, rolling-deploy races, and lexical UI-smell blind spots---to recur in other multi-repository technical portals.
-Our byte counts, compression ratios, and 14-file scan, however, do not carry over to arbitrary web applications, and we hand-labeled no external corpus to estimate UI-smell precision or recall.
-We likewise make no size-advantage claim over glTF~2.0 or Draco because we ran no head-to-head benchmark.
+This study audits one four-robot portal from one organization.
+Its failure classes---export-time versus committed-data lag, untyped JSON skew, rolling-deploy races, and lexical UI-smell blind spots---should recur in other multi-repo technical portals, whereas our byte counts, compression ratios, and 14-file scan do not generalize arbitrarily, we hand-labeled no external corpus for UI-smell precision or recall, and we claim no size advantage over glTF~2.0 or Draco without a head-to-head benchmark.
 
 \paragraph{Snapshot volatility}
-Upstream commit lags (22, 26, 30, and 154~commits; \cref{fig:fig_pin_staleness_snapshot}) and cross-volume sync values (\cref{tab:upstream_sync}) reflect local clones on \mbox{December~8, 2026}.
-Because upstream branches continue advancing, re-measuring lags and re-exporting from merged heads remain mandatory at release time.
+Upstream lags (22, 26, 30, and 154~commits; \cref{fig:fig_pin_staleness_snapshot}) and sync values (\cref{tab:upstream_sync}) reflect clones on \mbox{December~8, 2026}; re-measuring and re-exporting from merged heads remain mandatory at release.
 
 \paragraph{Author-maintained evaluation tools}
-Both the 23-check Playwright harness and the 8-rule UI-smell linter are authored by the portal's maintainers.
-Independent blind cross-family panels mitigate single-author confirmation bias~\citep{panickssery2024self,goel2025greatmodels,kim2025correlated,verga2024poll}.
-Still, they remain expert code and visual audits rather than controlled usability or screen-reader trials with external participants.
+Both the 23-check Playwright harness and 8-rule UI-smell linter are maintainer-authored; blind panels across model families mitigate confirmation bias~\citep{panickssery2024self,goel2025greatmodels,kim2025correlated,verga2024poll} but remain expert code and visual audits rather than user or screen-reader trials.

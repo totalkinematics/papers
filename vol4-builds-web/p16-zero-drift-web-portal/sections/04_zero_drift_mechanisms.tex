@@ -47,13 +47,13 @@ Straight \texttt{LINE} edges emit as single segments, while curved edges split i
 where $\ell$ is the arc length (\tkunit{\milli\meter}).
 Repeated rigid parts (actuators, servos, fasteners, and repeated phalanges) store once as shared meshes and place across sorted links via \numproduct{4 x 4} column-major affine matrices rounded to seven decimal places.
 
-\paragraph{Per-mesh 16-bit quantization, analytic error bound, and degenerate-axis proof}
+\paragraph{Per-mesh 16-bit quantization and analytic error bound}
 Following mesh-quantization practice~\citep{deering1995geometry,khronos2020meshquant}, each mesh $m$ computes one tight axis-aligned bounding box $[\symbfit{b}_{\min}, \symbfit{b}_{\max}] \subset \mathbb{R}^3$ over both its triangle vertices $V_m \in \mathbb{R}^{N_v \times 3}$ and drawing line endpoints $L_m \in \mathbb{R}^{N_l \times 3}$.
 To prevent $0/0$ \texttt{NaN} collapse on planar sheets or collinear edges where $b_{\max,i} = b_{\min,i}$~\citep{goldberg1991floating}, line~255 of \texttt{tkmodel.py} enforces the strictly positive span in \cref{eq:span_guard}:
 \begin{equation}\label{eq:span_guard}
   s_i = \max\!\left(b_{\max,i} - b_{\min,i},\, \varepsilon_s\right), \qquad \varepsilon_s = \tkqty{1e-9}{\meter} \quad (i \in \{x,y,z\}).
 \end{equation}
-Because \texttt{tkmodel.py} stores $s_i = \tkqty{1e-9}{\meter}$ in \texttt{span} on zero-span axes, every coordinate on that axis quantizes deterministically to $q_i = 0$ and reconstructs cleanly as $\hat{p}_i = b_{\min,i} + (0/G)\cdot \tkqty{1e-9}{\meter} = b_{\min,i}$.
+Because \texttt{tkmodel.py} stores $s_i = \tkqty{1e-9}{\meter}$ in \texttt{span} on zero-span axes, every coordinate along that axis maps deterministically to $q_i = 0$ and decodes cleanly as $\hat{p}_i = b_{\min,i} + (0/G)\cdot \tkqty{1e-9}{\meter} = b_{\min,i}$.
 With grid resolution $G = 2^{16} - 1 = \num{65535}$, each coordinate $p_i \in [b_{\min,i}, b_{\max,i}]$ quantizes via \cref{eq:quantize}:
 \begin{equation}\label{eq:quantize}
   q_i = \operatorname{round}\!\left(\frac{p_i - b_{\min,i}}{s_i} \cdot G\right) \in \{0, 1, \dots, \num{65535}\},
@@ -63,7 +63,7 @@ Because rounding introduces at most half a grid quantum per axis, the worst-case
 \begin{equation}\label{eq:quant_bound}
   \|\hat{\symbfit{p}} - \symbfit{p}\|_\infty \le \frac{1}{2G}\max_{i \in \{x,y,z\}}\!\bigl(b_{\max,i} - b_{\min,i}\bigr) = \frac{L_{\max}}{\num{131070}}.
 \end{equation}
-For a \tkqty{0.5}{\meter} limb link, \cref{eq:quant_bound} guarantees $\|\hat{\symbfit{p}} - \symbfit{p}\|_\infty \le \tkqty{3.82}{\micro\meter}$ (exact $0.5/\num{131070} \approx \tkqty{3.815}{\micro\meter}$, analytical evidence); browser \texttt{Float32Array} rounding adds at most \tkqty{0.03}{\micro\meter} ($u = 2^{-24}$, combined $\le \tkqty{3.85}{\micro\meter}$), roughly $26\times$ finer than consumer fused deposition modeling and stereolithography (FDM/SLA) tolerances ($\approx\tkqty{100}{\micro\meter}$).
+For a \tkqty{0.5}{\meter} link with local $|p_i| \le \tkqty{0.5}{\meter}$ (all 118~committed meshes satisfy $\max |p_i| = \tkqty{0.4693}{\meter}$), \cref{eq:quant_bound} bounds reconstruction error to $\|\hat{\symbfit{p}} - \symbfit{p}\|_\infty \le \tkqty{3.82}{\micro\meter}$ ($0.5/\num{131070} \approx \tkqty{3.815}{\micro\meter}$, analytical evidence). Rounding in \texttt{Float32Array} ($|p_i|\cdot 2^{-24}$) adds at most \tkqty{0.03}{\micro\meter} (combined $\le \tkqty{3.85}{\micro\meter}$), roughly $26\times$ finer than consumer FDM/SLA tolerances ($\approx\tkqty{100}{\micro\meter}$).
 Quantization also halves raw coordinate width relative to \texttt{Float32} (\tkqty{6}{\byte} vs.\ \tkqty{12}{\byte} per vertex).
 
 \paragraph{Stride-3 modular delta coding}
@@ -82,8 +82,8 @@ Spatial locality in CAD tessellations clusters $\Delta \symbfit{r}_j$ near zero,
 
 \paragraph{WebGL2 \textup{\texttt{0xFFFF}} primitive-restart boundary}
 Because WebGL2 permanently enables \texttt{PRIMITIVE\_\allowbreak RESTART\_\allowbreak FIXED\_\allowbreak INDEX}, index \texttt{0xFFFF} ($\num{65535} = G$) acts as a restart sentinel rather than a valid vertex index.
-A mesh with \num{65536}~vertices therefore cannot address vertex \num{65535} inside a \texttt{Uint16Array} element buffer without breaking triangles.
-The encoder \texttt{Model.mesh()} enforces \mbox{\texttt{wide = len(vertices) > GRID}}: meshes with $N_v \le \num{65535}$ use \texttt{Uint16Array}, while meshes with $N_v \ge \num{65536}$ promote automatically to \texttt{Uint32Array} (\mbox{\texttt{wide: true}}).
+A mesh with \num{65536}~vertices cannot address vertex \num{65535} inside a \texttt{Uint16Array} element buffer without breaking triangles.
+Accordingly, \texttt{Model.mesh()} enforces \texttt{wide = len(vertices)} \texttt{> GRID}: meshes with $N_v \le \num{65535}$ use \texttt{Uint16Array}, while $N_v \ge \num{65536}$ promotes automatically to \texttt{Uint32Array} (\mbox{\texttt{wide: true}}).
 In the committed portfolio, \tkpath{public/hand1/} exercises this promotion on its \num{78046}-vertex forearm-and-palm body mesh.
 \Cref{fig:hand1_tkmodel_iso} shows a digital render of the committed \texttt{hand1} archive decoded back through the exact \texttt{tkmodel} reader.
 
@@ -97,7 +97,7 @@ In the committed portfolio, \tkpath{public/hand1/} exercises this promotion on i
 \paragraph{Gzip magic-byte guard}
 Edge hosts deliver gzipped \texttt{.bin.gz} archives unevenly: Cloudflare serves raw gzip bytes with no \texttt{Content-\allowbreak Encoding} header, while local dev servers often decompress responses on the fly.
 The helper \texttt{fetchBuffer()} (\texttt{stage.ts}, lines~\mbox{223--260}) inspects the leading two bytes at lines~\mbox{257--259} (\mbox{\texttt{out[0] === 0x1f}} and \mbox{\texttt{out[1] === 0x8b}}).
-Matching payloads decode via \texttt{DecompressionStream} (\texttt{'gzip'}); plain buffers pass through unchanged.
+Matching payloads inflate via \texttt{DecompressionStream} (\texttt{'gzip'}); plain buffers pass through directly.
 
 Without a producer guard, an uncompressed \texttt{Uint16} payload whose first coordinate equaled \texttt{0x8b1f} (\num{35615}, probability $1/\num{65536}$) would cause erroneous double decompression.
 To prevent that collision, \texttt{Blob.add()} prepends four zero bytes (\texttt{b"\textbackslash 0" * 4}) whenever \mbox{\texttt{self.size == 0}} and a chunk opens with \mbox{\texttt{0x1f 0x8b}}, preserving 4-byte alignment.
@@ -209,26 +209,26 @@ Each offline exporter enforces clause~M3 of \cref{inv:zero_drift}, verifying geo
 \label{tab:exporter_gates}
 \small
 \tkwide{%
-\begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.25in} L L@{}}
+\begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.42in} L L@{}}
 \toprule
 Exporter (LOC) and output & Tessellation and physics pipeline & Built-in self-checks and pre-export hardening \\
 \midrule
-\texttt{export\_robot.py} (252) \newline \texttt{tk1} $\to$ \tkpath{public/tk1/} & Shared actuators (\tkqty{0.6}{\milli\meter}, min \tkqty{2.5}{\milli\meter}), custom (\tkqty{0.2}{\milli\meter}, \tkqty{0.4}{\milli\meter}), vendor (\tkqty{0.4}{\milli\meter}, \tkqty{1.5}{\milli\meter}); \texttt{walk.onnx} at \tkqty{50}{\hertz} over \tkqty{250}{\hertz}, 3~strides. & Placed actuator bbox \mbox{$<$\,\tkqty{1}{\milli\meter}}; CAD vs.\ MuJoCo frames \mbox{$<$\,\tkqty{1}{\milli\meter}} standing and every 25th frame; seam \mbox{$\le$\,\tkqty{15}{\milli\meter}}, \mbox{$\le$\,\tkqty{10}{\degree}}; \texttt{--motion-only} lock; no byte cap. \\
+\texttt{export\_robot.py} \newline 252~LOC $\to$ \tkpath{public/tk1/} & Shared actuators (\tkqty{0.6}{\milli\meter}, min \tkqty{2.5}{\milli\meter}), custom (\tkqty{0.2}{\milli\meter}, \tkqty{0.4}{\milli\meter}), vendor (\tkqty{0.4}{\milli\meter}, \tkqty{1.5}{\milli\meter}); \texttt{walk.onnx} at \tkqty{50}{\hertz} over \tkqty{250}{\hertz}, 3~strides. & Placed actuator bbox \mbox{$<$\,\tkqty{1}{\milli\meter}}; CAD vs.\ MuJoCo frames \mbox{$<$\,\tkqty{1}{\milli\meter}} standing and every 25th frame; seam \mbox{$\le$\,\tkqty{15}{\milli\meter}}, \mbox{$\le$\,\tkqty{10}{\degree}}; \texttt{--motion-only} lock; no byte cap. \\
 \midrule
-\texttt{export\_hand1.py} (324) \newline \texttt{hand1} $\to$ \tkpath{public/hand1/} & \texttt{part\_table()} and \tkpath{cad/kinematics.py}, 15~MG90S + wrist servos; \tkqty{5.0}{\second} (\tkqty{30}{\hertz}, 150~frames) quintic wave, 18-joint \texttt{jointData}. & Servo envelope parity \mbox{$<$\,\tkqty{1e-6}{\milli\meter}}; \texttt{trimesh} clash-free across 150~frames; \texttt{thumb\_gap} margin; read-back FK \mbox{$<$\,\tkqty{5}{\micro\meter}}, STL bbox \mbox{$<$\,\tkqty{0.3}{\milli\meter}}, floor $z=0$ within \mbox{$<$\,\tkqty{1}{\micro\meter}}; no byte cap. \\
+\texttt{export\_hand1.py} \newline 324~LOC $\to$ \tkpath{public/hand1/} & \texttt{part\_table()} and \tkpath{cad/kinematics.py}, 15~MG90S + wrist servos; \tkqty{5.0}{\second} (\tkqty{30}{\hertz}, 150~frames) quintic wave, 18-joint \texttt{jointData}. & Servo envelope parity \mbox{$<$\,\tkqty{1e-6}{\milli\meter}}; \texttt{trimesh} clash-free across 150~frames; \texttt{thumb\_gap} margin; read-back FK \mbox{$<$\,\tkqty{5}{\micro\meter}}, STL bbox \mbox{$<$\,\tkqty{0.3}{\milli\meter}}, floor $z=0$ within \mbox{$<$\,\tkqty{1}{\micro\meter}}; no byte cap. \\
 \midrule
-\texttt{export\_glove1.py} (423) \newline \texttt{glove1} $\to$ \tkpath{public/glove1/} & Size~M exoskeleton, \tkqty{4.0}{\second} (\tkqty{30}{\hertz}, 120~frames) cosine flex loop; $\varnothing\,\qtyproduct{5.0 x 12.5}{\milli\meter}$ ball-link barrels closing \mbox{\tkqty{9.0}{\milli\meter}--\tkqty{9.4}{\milli\meter}} gaps. & Upstream \texttt{check.Scene} (ranges, limits, IK, clash, pinch); closed-chain checks; read-back pos \mbox{$<$\,\tkqty{1}{\micro\meter}}, rot \mbox{$<$\,\num{1e-5}}, rod \mbox{$<$\,\tkqty{10}{\micro\meter}}; caps \mbox{$\le$\,\num{150000}}~tris and \mbox{$\le$\,\tkqty{1500000}{\byte}} gzipped. \\
+\texttt{export\_glove1.py} \newline 423~LOC $\to$ \tkpath{public/glove1/} & Size~M exoskeleton, \tkqty{4.0}{\second} (\tkqty{30}{\hertz}, 120~frames) cosine flex loop; $\varnothing\,\qtyproduct{5.0 x 12.5}{\milli\meter}$ ball-link barrels closing \mbox{\tkqty{9.0}{\milli\meter}--\tkqty{9.4}{\milli\meter}} gaps. & Upstream \texttt{check.Scene} (ranges, limits, IK, clash, pinch); closed-chain checks; read-back pos \mbox{$<$\,\tkqty{1}{\micro\meter}}, rot \mbox{$<$\,\num{1e-5}}, rod \mbox{$<$\,\tkqty{10}{\micro\meter}}; caps \mbox{$\le$\,\num{150000}}~tris and \mbox{$\le$\,\tkqty{1500000}{\byte}} gzipped. \\
 \midrule
-\texttt{export\_dog1.py} (754) \newline \texttt{dog1} $\to$ \tkpath{public/dog1/} & Torso + 16~shared parts; \tkqty{1}{\kilo\hertz} firmware trot (\tkqty{500}{\milli\meter\per\second} cmd, \tkqty{50}{\hertz}), passive 5-bar re-closure, 12-joint \texttt{jointData}. & Placed bbox/Y-station \mbox{$<$\,\tkqty{1}{\micro\meter}}; rope-on-rim (25~angles/joint); 3~holes via B-Rep \texttt{isInside}; zero-pose pins/feet \mbox{$<$\,\tkqty{10}{\micro\meter}} (loop pins \mbox{$<$\,\tkqty{5}{\micro\meter}}, feet \mbox{$<$\,\tkqty{100}{\micro\meter}}) vs.\ MuJoCo and FW FK; speed within \tkqty{0.005}{\meter\per\second} of \tkqty{0.43}{\meter\per\second}; seam \mbox{$\le$\,\tkqty{1}{\milli\meter}}, \mbox{$\le$\,\tkqty{5}{\degree}}; slerp \mbox{$<$\,\tkqty{0.5}{\milli\meter}}; caps \mbox{$\le$\,\num{150000}}~tris, \mbox{$\le$\,\tkqty{1.5}{\mega\byte}}. \\
+\texttt{export\_dog1.py} \newline 754~LOC $\to$ \tkpath{public/dog1/} & Torso + 16~shared parts; \tkqty{1}{\kilo\hertz} firmware trot (\tkqty{500}{\milli\meter\per\second} cmd, \tkqty{50}{\hertz}), passive 5-bar re-closure, 12-joint \texttt{jointData}. & Placed bbox/Y-station \mbox{$<$\,\tkqty{1}{\micro\meter}}; rope-on-rim (25~angles/joint); 3~holes via B-Rep \texttt{isInside}; zero-pose pins/feet \mbox{$<$\,\tkqty{10}{\micro\meter}} (loop pins \mbox{$<$\,\tkqty{5}{\micro\meter}}, feet \mbox{$<$\,\tkqty{100}{\micro\meter}}) vs.\ MuJoCo and FW FK; speed within \tkqty{0.005}{\meter\per\second} of \tkqty{0.43}{\meter\per\second}; seam \mbox{$\le$\,\tkqty{1}{\milli\meter}}, \mbox{$\le$\,\tkqty{5}{\degree}}; slerp \mbox{$<$\,\tkqty{0.5}{\milli\meter}}; caps \mbox{$\le$\,\num{150000}}~tris, \mbox{$\le$\,\tkqty{1.5}{\mega\byte}}. \\
 \midrule
-\texttt{export\_scene.py} (505) \newline \texttt{tk1} $\to$ \tkpath{public/scene/} & Simulated \texttt{pick-named} MCP episode (\texttt{SEED=11}, \tkqty{20}{\hertz}, \texttt{STANDOFF}=\tkqty{0.22}{\meter}, \numproduct{200 x 150} depth clouds, \tkqty{4.0}{\meter} range, props, console). & Explicit \texttt{log\_path=CALL\_LOG} (fixes \tkpath{/dev/null} crash); \texttt{sim.diverged} checks; back-projection $\text{atol}=10^{-9}$; camera \mbox{$<$\,\tkqty{1}{\milli\meter}}; locate \mbox{$<$\,\tkqty{3}{\centi\meter}}; grip \mbox{$<$\,\tkqty{3}{\centi\meter}}; \texttt{tk1} lock; cap \mbox{$\le$\,\tkqty{3000000}{\byte}} (\texttt{'sphere'} gap, \cref{sec:drift_schema}). \\
+\texttt{export\_scene.py} \newline 505~LOC $\to$ \tkpath{public/scene/} & Simulated \texttt{pick-named} MCP episode (\texttt{SEED=11}, \tkqty{20}{\hertz}, \texttt{STANDOFF}=\tkqty{0.22}{\meter}, \numproduct{200 x 150} depth clouds, \tkqty{4.0}{\meter} range, props, console). & Explicit \texttt{log\_path=CALL\_LOG} (fixes \tkpath{/dev/null} crash); \texttt{sim.diverged} checks; back-projection $\text{atol}=10^{-9}$; camera \mbox{$<$\,\tkqty{1}{\milli\meter}}; locate \mbox{$<$\,\tkqty{3}{\centi\meter}}; grip \mbox{$<$\,\tkqty{3}{\centi\meter}}; \texttt{tk1} lock; cap \mbox{$\le$\,\tkqty{3000000}{\byte}} (\texttt{'sphere'} gap, \cref{sec:drift_schema}). \\
 \bottomrule
 \end{tabularx}}
 \end{table*}
 
 Two catches in \cref{tab:exporter_gates} show how cross-repository auditing prevents geometric corruption before re-export.
 First, after upstream \texttt{glove1} shortened \texttt{link2} and \texttt{thumb\_link2}, the older \texttt{export\_glove1.py} left \mbox{\tkqty{9.0}{\milli\meter}--\tkqty{9.4}{\milli\meter}} floating gaps between eye spheres and pushrods.
-Commit \texttt{0062055} added $\varnothing\,\qtyproduct{5.0 x 12.5}{\milli\meter}$ RC~M2 ball-link stem barrels meeting the $\varnothing\,\tkqty{7.0}{\milli\meter}$ eye spheres at the analytic plane $z_{\mathrm{meet}} = \sqrt{3.5^2 - 2.5^2} \approx \tkqty{2.449}{\milli\meter}$.
+Commit \texttt{0062055} added $\varnothing\,\qtyproduct{5.0 x 12.5}{\milli\meter}$ RC~M2 ball-link stem barrels meeting the $\varnothing\,\tkqty{7.0}{\milli\meter}$ eye spheres at the analytic plane $z_{\mathrm{meet}} = (3.5^2 - 2.5^2)^{1/2} \approx \tkqty{2.449}{\milli\meter}$.
 It added a \tkqty{0.4}{\milli\meter} washer offset on \texttt{thumb\_link2} and verified read-back rod alignment to \mbox{$<$\,\tkqty{10}{\micro\meter}}.
 Second, upstream \texttt{tk1} redirected \texttt{mcp.LOG} to \tkpath{/dev/null} and tightened arrival limits (\texttt{ARRIVED}~$= \tkqty{0.03}{\meter}$).
 Commit \texttt{0062055} updated \texttt{export\_scene.py} to pass \texttt{log\_path=CALL\_LOG} and raised \texttt{STANDOFF} from \tkqty{0.18}{\meter} to \tkqty{0.22}{\meter}.
@@ -266,7 +266,7 @@ Six brand SVGs under \tkpath{public/brand/} (\tkqty{16835}{\byte}, synced to ups
 That test also confirms that lowercase \texttt{tk1.svg} keeps \mbox{\texttt{viewBox="0 0 344.5 185.5"}} instead of the retired \texttt{432.8} width.
 In local checkouts, Test~16 (\cref{app:python_tests}) verifies byte equality against a sibling \texttt{tk1} or \texttt{robot} clone and calls \texttt{pytest.skip} in isolated CI.
 
-Finally, Test~17 (\cref{app:python_tests}) checks \texttt{README.md}, \tkpath{src/}, and \tkpath{scripts/} using the word-bounded pattern \texttt{\textbackslash b(TK1|\allowbreak TK2|\allowbreak tkdog|\allowbreak tkbench|\allowbreak tkhand)\textbackslash b} to block retired names while keeping environment variables such as \texttt{TK1\_\allowbreak MCP\_LOG}.
+Finally, Test~17 (\cref{app:python_tests}) scans \texttt{README.md}, \tkpath{src/}, and \tkpath{scripts/} using the word-bounded pattern \texttt{\textbackslash b(TK1|\allowbreak TK2|\allowbreak tkdog|\allowbreak tkbench|\allowbreak tkhand)\textbackslash b} to block retired names while keeping symbols such as \mbox{\texttt{TK1\_MCP\_LOG}}.
 
 \subsection{Build-coupled Content Security Policy and edge caching}\label{sec:csp}
 
@@ -285,11 +285,11 @@ To keep headers synchronized with built HTML, \texttt{astro.config.mjs} hooks \t
 
 Rather than relying on backtracking-prone regular expressions~\citep{davis2018redos}, the scanner \texttt{inlineScriptSources()} executes a linear single-pass HTML5 lexical state machine that:
 \begin{enumerate}
-  \item skips HTML5 comment forms (\texttt{<!-->}, \texttt{<!--->}, \texttt{-->}, \texttt{--!>}) and CDATA sections (\texttt{<![CDATA[...]]>}), while isolating raw-text \texttt{<script>} and \texttt{<style>} bodies;
+  \item skips HTML5 comments (\texttt{<!-->}, \texttt{<!--->}, \texttt{-->}, \texttt{--!>}) and raw CDATA sections (\texttt{<![CDATA[}\allowbreak\texttt{...]]>}), isolating raw-text \texttt{<script>} and \texttt{<style>} bodies (HTML5 RCDATA elements like \texttt{<textarea>} and \texttt{<title>} are not tracked separately, so literal \texttt{<script>} text in RCDATA is hashed conservatively; neither built page has one);
   \item parses quoted attributes so \texttt{<script>} or \texttt{<!--} inside attribute values cannot spoof tag boundaries;
-  \item rejects \texttt{on[a-z]+} event handlers, \texttt{srcdoc} attributes, or \texttt{javascript:} URLs inside \texttt{href}, \texttt{xlink:href}, \texttt{action}, \texttt{formaction}, \texttt{src}, or \texttt{data} after entity decoding and stripping \mbox{\texttt{\textbackslash x00}--\texttt{\textbackslash x20}};
+  \item rejects \texttt{on[a-z]+} event handlers, \texttt{srcdoc} attributes, and \texttt{javascript:} URLs in \texttt{href}, \texttt{xlink:href}, \texttt{action}, \texttt{formaction}, \texttt{src}, or \texttt{data} after entity decoding and stripping \mbox{\texttt{\textbackslash x00}--\texttt{\textbackslash x20}};
   \item selects inline \texttt{<script>} tags lacking \texttt{src}, \texttt{href}, and \texttt{xlink:href} whose \texttt{type} matches \texttt{EXECUTABLE\_\allowbreak SCRIPT\_TYPES} (empty, \texttt{module}, \texttt{importmap}, \texttt{speculationrules}, or JavaScript MIME types); and
-  \item normalizes \texttt{\textbackslash r\textbackslash n} and lone \texttt{\textbackslash r} to \texttt{\textbackslash n} per HTML5 Section~13.2.3.5, then hashes with SHA-256 and sorts deduplicated digests across sorted HTML outputs in \tkpath{dist/}.
+  \item normalizes \texttt{\textbackslash r\textbackslash n} and lone \texttt{\textbackslash r} to \texttt{\textbackslash n} per HTML5 Section~13.2.3.5, hashing with SHA-256 and sorting deduplicated digests across built HTML files in \tkpath{dist/}.
 \end{enumerate}
 The emitter \texttt{writeInlineScriptHashes()} requires \texttt{\{inline-scripts\}} once inside \tkpath{dist/_headers}, collapses spaces when zero inline scripts exist, and throws if any header reaches Cloudflare's \num{2000}-character line ceiling.
 At \texttt{65bfe3f}, the build emits one digest covering the 70-byte \texttt{no-js} $\to$ \texttt{js} class swap (\texttt{'sha256-oRW4srJaN/}\allowbreak\texttt{1gynlNlELSnSD9T7cMopn}\allowbreak\texttt{CchSVGQZ3k0c='}).
@@ -297,7 +297,7 @@ Thirteen Node unit tests in \tkpath{scripts/csp.test.mjs} (158~lines) verify byp
 
 At the Cloudflare Workers Static Assets edge (\tkpath{public/_headers}, \tkqty{767}{\byte}), seven global security headers apply to \tkpath{/*}:
 \begin{itemize}
-  \item \texttt{Content-Security-Policy} (hash-strict): permits Cloudflare Web Analytics from \texttt{static.\allowbreak cloudflare\allowbreak insights.com}, omits \texttt{'unsafe-inline'} and \texttt{'unsafe-eval'} in \texttt{script-src}, sets \texttt{object-src}, \texttt{form-action}, and \texttt{frame-ancestors} to \texttt{'none'}, and locks \texttt{base-uri} to \texttt{'self'};
+  \item \texttt{Content-Security-Policy} (hash-strict): permits Cloudflare Web Analytics from \tkpath{static.cloudflareinsights.com} via origin trust (no Subresource Integrity), omits \texttt{'unsafe-inline'} and \texttt{'unsafe-eval'} from \texttt{script-src}, sets \texttt{object-src}, \texttt{form-action}, and \texttt{frame-ancestors} to \texttt{'none'}, and locks \texttt{base-uri} to \texttt{'self'};
   \item \texttt{Strict-\allowbreak Transport-\allowbreak Security}: \texttt{max-age=31536000}; \texttt{includeSubDomains};
   \item \texttt{X-Content-\allowbreak Type-Options}: \texttt{nosniff} and \texttt{X-Frame-Options}: \texttt{DENY};
   \item \texttt{Referrer-Policy}: \texttt{strict-origin-when-cross-origin};
@@ -308,5 +308,5 @@ As a documented residual limit, \texttt{style-src} retains \texttt{'unsafe-inlin
 
 Caching splits by content addressing.
 Hashed assets under \tkpath{/_astro/*} return \texttt{Cache-Control: public,} \texttt{max-age=31536000,} \texttt{immutable}; Cloudflare Workers Static Assets also attaches that header to 404 responses under \tkpath{/_astro/*} without a custom Worker.
-Unhashed model and scene paths (\tkpath{/tk1/*}, \tkpath{/hand1/*}, \tkpath{/glove1/*}, \tkpath{/dog1/*}, and \tkpath{/scene/*}) omit \texttt{immutable} and revalidate via strong ETags, though deploy races motivate Guard~\texttt{C2} (\cref{sec:drift_schema}).
+Unhashed model and scene routes (\tkpath{/tk1/*}, \tkpath{/hand1/*}, \tkpath{/glove1/*}, \tkpath{/dog1/*}, \tkpath{/scene/*}) omit \texttt{immutable} and revalidate via strong ETags, though deploy races motivate Guard~\texttt{C2} (\cref{sec:drift_schema}).
 Preview and \texttt{workers.dev} host rules inject \texttt{X-Robots-Tag: noindex} while leaving the production apex indexable.

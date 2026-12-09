@@ -3,17 +3,17 @@
 % =============================================================================
 \section{Conclusion}\label{sec:conclusion}
 
-Publishing a multi-robot portfolio on the open web without silent drift demands the same verification discipline applied to controllers and physics pipelines.
-Auditing \texttt{totalkinematics.tech} at commit \texttt{65bfe3f} isolates one operational rule: \emph{export-time invariants} in offline tools cannot protect committed bytes until \emph{committed-data invariants} check \cref{inv:zero_drift} on every CI run.
+Publishing a multi-robot portal without silent drift requires the same verification rigor applied to controllers and physics pipelines.
+Auditing \texttt{totalkinematics.tech} at \texttt{65bfe3f} yields one rule: \emph{export-time invariants} in offline tools cannot guard committed bytes until \emph{committed-data invariants} enforce \cref{inv:zero_drift} in CI.
 
-Whenever build pipelines verify committed bytes directly (KineBench copy derivation, brand \mbox{SHA-256} pinning, and HTML5 state-machine CSP hashing), drift aborts compilation before reaching the edge.
-Where checks stop at offline writers or unmonitored cross-language edges, eleven concrete gaps survived at \texttt{65bfe3f}, spanning four frozen-data lags (G1--G3, G5) and seven coverage boundaries (G4, \mbox{G6--G11}).
+Where build checks inspect committed bytes directly (KineBench copy derivation, brand \mbox{SHA-256} pins, and HTML5 state-machine CSP hashing), drift aborts compilation before deploy.
+Where checks stop at offline writers or unmonitored edges, eleven gaps survived at \texttt{65bfe3f}: four frozen-data lags (G1--G3, G5) and seven coverage boundaries (G4, \mbox{G6--G11}).
 
-For the next unified post-integration release, enforcing $\mathcal{Z}(P)$ turns release sign-off from manual spot-checking into five concrete merge gates:
+For the next unified release, enforcing $\mathcal{Z}(P)$ reduces sign-off to five merge gates:
 \begin{enumerate}
-  \item add dirty-tree git rejection (\texttt{C1}) in \tkpath{scripts/tkmodel.py} and \tkpath{scripts/kinebench.mjs};
-  \item verify \texttt{geometry.byteLength === manifest.bytes} (or adopt hashed asset URLs) alongside a CI validator over committed manifests and gzip headers (\texttt{C2});
+  \item reject dirty git worktrees (\texttt{C1}) inside \texttt{scripts/\allowbreak tkmodel.py} and \texttt{scripts/\allowbreak kinebench.mjs};
+  \item adopt hashed URLs or SHA-256 digests (dominating a \texttt{byteLength} check against \texttt{manifest.bytes}, which misses topology-preserving edits and omits \texttt{motion.json} and \texttt{scene.json}) plus a CI validator over committed manifests and gzip headers (\texttt{C2});
   \item add an exhaustive \texttt{switch} and \texttt{THREE.SphereGeometry} contract test to \tkpath{src/scripts/run.ts};
-  \item pin GitHub Action commit SHAs and run one unified re-export across merged upstream heads on macOS and Linux to verify \mbox{SHA-256} byte identity across hosts, archive a hashed CI log, close the four copy honesty gaps (\cref{sec:hardware_honesty}), and keep \texttt{glove1} under its \tkqty{479}{\mega\pascal} hold; and
-  \item close the final audit boundary (Gap~G11) by wiring the linter \tkpath{bin/lint-ui-smells.mjs} into portal CI while preserving Tier~2 semantic review for custom stylesheets and hardware-honesty claims.
+  \item pin GitHub Action SHAs, run one macOS/Linux re-export from merged heads verifying \mbox{SHA-256} identity, archive a hashed CI log, close the four copy honesty gaps (\cref{sec:hardware_honesty}), and keep \texttt{glove1} under its \tkqty{479}{\mega\pascal} hold; and
+  \item close Gap~G11 by wiring \tkpath{bin/lint-ui-smells.mjs} into portal CI while retaining Tier~2 semantic review for custom CSS and honesty claims.
 \end{enumerate}

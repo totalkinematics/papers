@@ -171,22 +171,24 @@ def main():
             h = (MS / 2.0 + 0.4) * C.PT
             C.obstacle(ov, fx(v) - h, y - h, 2 * h, 2 * h)
 
-    # Group headers and column headers.
-    C.put(ov, 0.06, head1, "Robot geometry \u00b7 model.bin.gz", "head")
-    C.put(ov, 0.06, head2, "Motion clips \u00b7 motion.bin.gz", "head")
-    C.put(ov, 0.06, head3, "Recorded MCP scene \u00b7 scene.bin.gz", "head")
+    # Group headers (with white knockout over decade gridlines) and column headers.
+    ko = dict(boxstyle="square,pad=0.08", facecolor=C.PAPER, edgecolor="none")
+    C.put_runs(ov, 0.06, head1, [("Robot geometry \u00b7 ", "head"), ("model.bin.gz", "codebold")], bbox=ko)
+    C.put_runs(ov, 0.06, head2, [("Motion clips \u00b7 ", "head"), ("motion.bin.gz", "codebold")], bbox=ko)
+    C.put_runs(ov, 0.06, head3, [("Recorded MCP scene \u00b7 ", "head"), ("scene.bin.gz", "codebold")], bbox=ko)
     C.put(ov, COL_SAVED, head1, "Saved", "head", ha="right")
     C.put(ov, COL_TRIS, head1, "Triangles", "head", ha="right")
     C.put(ov, COL_SEGS, head1, "Segments", "head", ha="right")
 
     for kind, r, y in rows:
         name, raw, gz = r[0], r[1], r[2]
-        row_label(y, name)
+        row_label(y, name, "codeink")
         dumbbell(y, raw, gz)
         C.put(ov, COL_SAVED, y - cap / 2.0, "%.1f\u2009%%" % saved(raw, gz), "body", ha="right")
         if kind == "model":
-            mark = "\u2020" if name in ("glove1", "dog1") else ""
-            C.put(ov, COL_TRIS, y - cap / 2.0, fmt(r[4]) + mark, "body", ha="right")
+            C.put(ov, COL_TRIS, y - cap / 2.0, fmt(r[4]), "body", ha="right")
+            if name in ("glove1", "dog1"):
+                C.put(ov, COL_TRIS + 0.014, y - cap / 2.0, "\u2020", "body", ha="left")
             C.put(ov, COL_SEGS, y - cap / 2.0, fmt(r[5]), "body", ha="right")
 
     # Direct labels for the two encodings, on the first row.
@@ -220,7 +222,7 @@ def main():
     budget(BYTE_BUDGET["glove1"], ys["glove1"], ys["dog1"], ["1\u2009500\u2009000 B", "budget"])
     budget(BYTE_BUDGET["scene"], y_scene, y_scene, ["3\u2009000\u2009000 B", "budget"])
 
-    C.put(ov, 0.06, 0.07, "\u2020 Exporter budget: at most 150\u2009000 triangles.  "
+    C.put(ov, 0.06, 0.07, "\u2020 Exporter budget: at most 150\u2009000 triangles. "
           "Segments: B-Rep drawing-line segments.", "note")
     return C.save(fig, STEM)
 

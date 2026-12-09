@@ -31,7 +31,7 @@ It also includes \texttt{glove1} (a 13-DOF exoskeleton teleoperation glove~\cite
 Built on Astro~7.4.12, Three.js~0.187.0, and Cloudflare Workers Static Assets with zero backend services or external telemetry, the portal advanced 35~commits from production \texttt{main} (\texttt{44df4e4}) to commit \texttt{65bfe3f} under multi-stage independent verification~\citep{tk2026p01}.
 
 Our audit separates \emph{export-time invariants} (checks active in exporter code for future runs) from \emph{committed-data invariants} (checks verified on frozen bytes under \tkpath{public/} and \tkpath{src/data/} at \texttt{65bfe3f}).
-We inspect committed manifests, decompressed payloads, RFC~1952 gzip headers~\citep{deutsch1996gzip}, local upstream clones, exporters, tests, and browser loaders line by line.
+We examine the committed manifests, decompressed binaries, RFC~1952 gzip headers~\citep{deutsch1996gzip}, local upstream clones, exporters, tests, and browser loaders line by line.
 This inspection shows both what the architecture enforces and where committed bytes escape it.
 
 \paragraph{Hardware-honesty scope}
@@ -50,7 +50,7 @@ This monograph makes five engineering contributions:
   Nine binary archives and nine JSON manifests total \tkqty{3833796}{\byte}, reported via compressed fraction, space savings, and compression \mbox{ratio}.
   \item \emph{Forensic audit of eleven drift gaps and pre-release guards (\cref{sec:drift}):}
   At commit \texttt{65bfe3f}, we measure four committed-data lag gaps and seven coverage boundaries.
-  We disclose a latent schema bug between \tkpath{scripts/export_scene.py} (lines~\mbox{389--390}) and \tkpath{src/scripts/run.ts} (lines~\mbox{12--13}, 186, and~\mbox{291--298}), where \texttt{'sphere'} props render as a $\text{diameter}\,{\times}\,\tkqty{1}{\meter}\,{\times}\,\tkqty{1}{\meter}$ box.
+  We disclose a latent schema bug linking \tkpath{scripts/export_scene.py} (lines~\mbox{389--390}) to \tkpath{src/scripts/run.ts} (lines~\mbox{12--13}, 186, and~\mbox{291--298}), where \texttt{'sphere'} props render as a $\text{diameter}\,{\times}\,\tkqty{1}{\meter}\,{\times}\,\tkqty{1}{\meter}$ box.
   We also specify pre-release guards \texttt{C1} and \texttt{C2}.
   \item \emph{Deterministic two-tier UI-smell auditing (\cref{sec:uismell}):}
   We specify an 8-rule, 12-branch lexical linter (\tkpath{bin/lint-ui-smells.mjs}, 559~lines, zero dependencies) with mandatory suppression reasons and a 256-line post-edit hook (\tkpath{hooks/ui-smell-guard.py}).

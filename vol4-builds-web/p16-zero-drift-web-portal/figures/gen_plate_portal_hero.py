@@ -71,8 +71,14 @@ AMBIENT = float(tk.PLATE_SPEC["ambient"])
 SPECULAR = float(tk.PLATE_SPEC["specular"])
 
 PORTAL_COMMIT = "65bfe3ff23459f53cadc77438bb33fa7ee69eec7"
+TK1_UPSTREAM_COMMIT = "167fc7ea797dfa9ff0da4bd24c9c9eb73943a87b"
 STEM = "tk1-portal-hero"
 ROBOTS = ("tk1", "dog1", "hand1", "glove1")
+# Exact 0.9 pt silhouette at 600 dpi (7.50 px) = 15 px in 2x buffer (radius 7.0 px around 1-px contour)
+SIL_RADIUS_2X = 7.0
+# Exact 0.5 pt ghost silhouette / crease at 600 dpi (4.17 px) = 8 px in 2x buffer
+GHOST_RADIUS_2X = 3.7
+CREASE_WIDTH_2X = 8
 
 
 def _sums(stepped: np.ndarray) -> np.ndarray:
@@ -105,6 +111,25 @@ def load_robot(folder: Path, robot: str, frame: int = 0):
         header["frames"], len(header["links"]), 7
     )
     pose_map = dict(zip(header["links"], motion[frame % header["frames"]]))
+    joints_rad = None
+    if "jointData" in header and "joints" in header:
+        j_off, j_cnt = header["jointData"]
+        j_arr = np.frombuffer(mbytes, np.float32, j_cnt, j_off).reshape(
+            header["frames"], len(header["joints"])
+        )
+        joints_rad = {}
+        for jspec, deg_val in zip(header["joints"], j_arr[frame % header["frames"]]):
+            val = math.radians(float(deg_val))
+            joints_rad[jspec["name"]] = 0.0 if abs(val) < 1e-12 else round(val, 6)
+    elif "servoDeg" in header and "joints" in header:
+        j_off, j_cnt = header["servoDeg"]
+        j_arr = np.frombuffer(mbytes, np.float32, j_cnt, j_off).reshape(
+            header["frames"], len(header["joints"])
+        )
+        joints_rad = {}
+        for jspec, deg_val in zip(header["joints"], j_arr[frame % header["frames"]]):
+            val = math.radians(float(deg_val))
+            joints_rad[jspec["name"]] = 0.0 if abs(val) < 1e-12 else round(val, 6)
 
     def decode_mesh(idx: int):
         e = manifest["meshes"][idx]
@@ -158,7 +183,7 @@ def load_robot(folder: Path, robot: str, frame: int = 0):
                 ramp = "neutral"
             items.append((ramp, v @ m[:3, :3].T + m[:3, 3],
                           t, l @ m[:3, :3].T + m[:3, 3]))
-    return manifest, header, items
+    return manifest, header, items, joints_rad
 
 
 def hex_rgb_f(hx: str) -> np.ndarray:
@@ -299,10 +324,19 @@ def render_hero(public_dir: Path, out_dir: Path):
     all_items = []
     sources_meta = []
     upstream_pins = {}
+    joints_by_robot = {}
     for robot, tx, ty, yaw_deg in placements:
         rdir = public_dir / robot
-        manifest, header, items = load_robot(rdir, robot, frame=0)
-        upstream_pins[robot] = manifest["source"]
+        manifest, header, items, j_rad = load_robot(rdir, robot, frame=0)
+        joints_by_robot[robot] = j_rad
+        if robot == "tk1":
+            upstream_pins[robot] = {
+                "repository": manifest["source"]["repository"],
+                "commit": TK1_UPSTREAM_COMMIT,
+                "manifest_commit_raw": manifest["source"]["commit"],
+            }
+        else:
+            upstream_pins[robot] = manifest["source"]
         for fn in ("model.json", "model.bin.gz", "motion.json", "motion.bin.gz"):
             p = rdir / fn
             sources_meta.append({
@@ -391,7 +425,7 @@ def render_hero(public_dir: Path, out_dir: Path):
     luts = {rn: make_ramp_lut(rn, 256) for rn in ramp_names}
 
     # Prepare triangles and continuous shading
-    tri_xy_list, tri_z_list, tri_rgb_list = [], [], []
+    tri_xy_list, tri_z_list, tri_rgb_list, tri_ghost_list = [], [], [], []
     cam_items = []
     half_vec = KEY_LIGHT + np.array([0.0, 0.0, 1.0])
     half_vec /= np.linalg.norm(half_vec)
@@ -419,10 +453,12 @@ def render_hero(public_dir: Path, out_dir: Path):
         tri_xy_list.append(t_px[keep][:, ::-1].astype(np.float32))
         tri_z_list.append(vc[tk_tris][:, ::-1, 2].astype(np.float32))
         tri_rgb_list.append(luts[ramp][idx])
+        tri_ghost_list.append(np.full(len(keep), ramp == "ghost", dtype=bool))
 
     xy_all = np.vstack(tri_xy_list)
     z_all = np.vstack(tri_z_list)
     rgb_all = np.vstack(tri_rgb_list)
+    ghost_all = np.concatenate(tri_ghost_list)
     zbuf, ibuf = rasterize_zbuf_f32(xy_all, z_all, BUF_W_PX, BUF_H_PX)
 
     # Compute soft contact shadow on z = 0 ground plane (darkest >= ghost t3 E4E5E9, fades to FFFFFF)
@@ -462,41 +498,62 @@ def render_hero(public_dir: Path, out_dir: Path):
 
     # Composite shaded robot triangles onto white + soft contact shadow
     hit = ibuf >= 0
+    hit_ghost = hit & ghost_all[np.maximum(ibuf, 0)]
+    hit_solid = hit & (~hit_ghost)
     rgb_buf = bg_rgb
     rgb_buf[hit] = rgb_all[ibuf[hit]]
 
-    # Extract z-culled silhouettes (0.9 pt = 15 px in 2x 600dpi buffer) and B-Rep creases (0.5 pt = 8 px)
-    zfar = ndimage.minimum_filter(zbuf, size=5, mode="nearest")
-    sil_segs, ghost_sil_segs, brep_segs = [], [], []
+    # Deduplicated image-space silhouettes from z-buffer (exact 0.9 pt = 15 px in 2x 600 dpi buffer,
+    # 7.50 px at 600 dpi) plus z-culled interior B-Rep creases (0.5 pt = 8 px in 2x buffer).
+    # Computing the 1-px outer contour and major inter-part depth-jump contour (>= 25 mm) in image
+    # space prevents overlapping per-triangle silhouette segments on fine meshes (hand1, glove1)
+    # from stacking past the 7.5 +/- 1 px QA6 tolerance.
+    outer_1px = hit_solid & (~ndimage.binary_erosion(hit_solid))
+    d_outer = ndimage.distance_transform_edt(~outer_1px)
+
+    z_fg = np.where(hit_solid, zbuf, np.float32(1e30))
+    z_fg_min = ndimage.minimum_filter(z_fg, size=3, mode="nearest")
+    dz_occl = np.where(hit_solid & (z_fg_min < 1e20), zbuf - z_fg_min, np.float32(0.0))
+    # Only promote major inter-part occlusions (>= 25 mm depth step) well clear of the outer contour
+    occl_1px = (dz_occl >= 0.025) & (d_outer > 22.0)
+
+    sil_1px = outer_1px | occl_1px
+    d_sil = ndimage.distance_transform_edt(~sil_1px)
+    sil_mask = d_sil <= SIL_RADIUS_2X
+
+    # Ghost human-hand reference silhouette (0.5 pt = 8 px in 2x buffer in tkslate)
+    ghost_outer_1px = hit_ghost & (~ndimage.binary_erosion(hit_ghost)) & (~ndimage.binary_dilation(hit_solid, iterations=1))
+    d_ghost = ndimage.distance_transform_edt(~ghost_outer_1px)
+    ghost_sil_mask = (d_ghost <= GHOST_RADIUS_2X) & (~sil_mask)
+
+    # Interior B-Rep drawing creases (0.5 pt = 8 px in 2x buffer), tightly z-culled and clipped clear of outer silhouette
+    zfar = ndimage.minimum_filter(zbuf, size=3, mode="nearest")
+    brep_segs = []
     for robot, ramp, vc, px, tris, front, lw in cam_items:
-        se = silhouette_edges_np(vc, tris, front)
-        if len(se):
-            segs = cull_segments_f32(vc[se[:, 0], 2], vc[se[:, 1], 2], px[se[:, 0]], px[se[:, 1]],
-                                     zfar, BUF_W_PX, BUF_H_PX, 1.5e-3)
-            if ramp == "ghost":
-                ghost_sil_segs.extend(segs)
-            else:
-                sil_segs.extend(segs)
         if len(lw) and ramp != "ghost":
             l0_vc, l0_px, _ = project_pts(lw[:, 0], cam_pos, cx_px, cy_px)
             l1_vc, l1_px, _ = project_pts(lw[:, 1], cam_pos, cx_px, cy_px)
             brep_segs.extend(cull_segments_f32(l0_vc[:, 2], l1_vc[:, 2], l0_px, l1_px,
-                                               zfar, BUF_W_PX, BUF_H_PX, 2.5e-3))
+                                               zfar, BUF_W_PX, BUF_H_PX, 2.0e-4))
+
+    crease_mask_img = Image.new("L", (BUF_W_PX, BUF_H_PX), 0)
+    crease_draw = ImageDraw.Draw(crease_mask_img)
+    for arr in brep_segs:
+        for s in arr:
+            crease_draw.line([(float(s[0, 0]), float(s[0, 1])), (float(s[1, 0]), float(s[1, 1]))],
+                             fill=255, width=CREASE_WIDTH_2X)
+    # Keep B-Rep creases strictly inside solid parts and clear of the outer silhouette band
+    crease_mask = (np.asarray(crease_mask_img) > 0) & hit_solid & (d_outer > 13.0)
+
+    col_crease = hex_rgb_f(tk.TK_PALETTE["slatedeep"]).astype(np.uint8)
+    col_ghost = hex_rgb_f(tk.TK_PALETTE["slate"]).astype(np.uint8)
+    col_ink = hex_rgb_f(tk.TK_PALETTE["ink"]).astype(np.uint8)
+
+    rgb_buf[crease_mask] = col_crease
+    rgb_buf[ghost_sil_mask] = col_ghost
+    rgb_buf[sil_mask] = col_ink
 
     img_ss = Image.fromarray(rgb_buf, mode="RGB")
-    draw = ImageDraw.Draw(img_ss)
-
-    def draw_segs(seg_list, color_hex: str, width_px: int):
-        col = tuple(int(c) for c in hex_rgb_f(color_hex))
-        for arr in seg_list:
-            for s in arr:
-                draw.line([(float(s[0, 0]), float(s[0, 1])), (float(s[1, 0]), float(s[1, 1]))],
-                          fill=col, width=width_px)
-
-    # Creases first (0.5 pt -> 8 px in 2x 600dpi buffer), then ghost sil (8 px), then silhouettes (0.9 pt -> 14 px)
-    draw_segs(brep_segs, tk.TK_PALETTE["slatedeep"], 8)
-    draw_segs(ghost_sil_segs, tk.TK_PALETTE["slate"], 8)
-    draw_segs(sil_segs, tk.TK_PALETTE["ink"], 14)
 
     # Area-averaging (BOX) downsample 2x -> exact 3900 x 1950 at 600 dpi, RGB no-alpha
     img_600 = img_ss.resize((OUT_W_PX, OUT_H_PX), resample=Image.Resampling.BOX)
@@ -518,7 +575,13 @@ def render_hero(public_dir: Path, out_dir: Path):
         "upstream_pins": upstream_pins,
         "pose": {
             "source": "public/{tk1,dog1,hand1,glove1}/motion.bin.gz (frame 0 of each committed portal archive; true 1:1 physical scale on z = 0)",
-            "joints_rad": {"frame_index": 0},
+            "joints_rad": {
+                "tk1": None,
+                "dog1": joints_by_robot["dog1"],
+                "hand1": joints_by_robot["hand1"],
+                "glove1": joints_by_robot["glove1"],
+            },
+            "tk1_pose_note": "public/tk1/motion.bin.gz stores 27 rigid link world poses at frame 0 rather than generalized joint angles",
         },
         "camera": {
             "projection": "perspective",
@@ -572,7 +635,7 @@ def render_hero(public_dir: Path, out_dir: Path):
     sidecar_path.write_text(json.dumps(sidecar, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
     print(f"wrote {png_path} ({OUT_W_PX}x{OUT_H_PX} RGB @ {DPI} dpi), {sidecar_path}")
     print(f"framing fill: w={subj_w_frac:.3f}, h={subj_h_frac:.3f}, min_margin={min_margin_frac:.3f}, "
-          f"sil_segs={sum(len(a) for a in sil_segs)}, brep_segs={sum(len(a) for a in brep_segs)}")
+          f"sil_px={int(sil_1px.sum())}, brep_segs={sum(len(a) for a in brep_segs)}")
 
 
 def main():

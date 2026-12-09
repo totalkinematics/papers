@@ -55,7 +55,7 @@ That freeze keeps displayed BOM and mass cards aligned with frozen meshes until 
 \toprule
 Platform & Frozen pin at \texttt{65bfe3f} & Displayed in \texttt{site.ts} & Latest upstream commit & Verified upstream state and re-export gate \\
 \midrule
-\texttt{tk1} & \texttt{robot@167fc7e} (7-ch); \texttt{scene} \texttt{314e369}; \texttt{kinebench} (no SHA) & \tkqty{1.12}{\meter}, \tkqty{21.8}{\kilo\gram} (CAD), 22+4 servos; 6~tasks & \texttt{744e8cc} (\texttt{cad-spec-r12}), \texttt{96587d7} (\texttt{sim-ios-r21}), \texttt{14990fa} (\texttt{power-r22}) & \tkqty{21.77}{\kilo\gram} CAD (\tkqty{21.88}{\kilo\gram} mass budget cap), \$\num{9816} / \$\num{13497} BOM, \tkqty{12.48}{\newton\meter} peak \texttt{hip\_roll}, 7~tasks (+\texttt{walk-and-pick}). Ready on merge; fix \texttt{run.ts} \texttt{'sphere'} before exporting ball tasks. \\
+\texttt{tk1} & \texttt{robot@167fc7e} (7-ch); \texttt{scene} \texttt{314e369}; \texttt{kinebench} (no SHA) & \tkqty{1.12}{\meter}, \tkqty{21.8}{\kilo\gram} (CAD), 22+4 servos; 6~tasks & \texttt{744e8cc} (\texttt{cad-spec-r12}), \texttt{96587d7} (\texttt{sim-ios-r21}), \texttt{14990fa} (\texttt{power-r22}) & \tkqty{21.77}{\kilo\gram} CAD (\tkqty{21.88}{\kilo\gram} mass budget cap), \$\num{9816} / \$\num{13497} BOM, \tkqty{12.48}{\newton\meter} cyclic \texttt{hip\_roll}, 7~tasks (+\texttt{walk-and-pick}). Ready on merge; fix \texttt{run.ts} \texttt{'sphere'} before exporting ball tasks. \\
 \midrule
 \texttt{hand1} & \texttt{hand1@0ddae41} (22~behind) & 18~joints, 70~printable (CAD), \$529 BOM & \texttt{764b939} (\texttt{hand1-cad-guide-r14}) & 18~actuated DOFs (+5~coupled = 23~joints), 55~STLs / 70~printable parts (CAD, split CW/CCW \texttt{servo\_spool}), \$541.48 BOM. Ready on merge ($54 \to 55$~STLs, 70~prints, \$529 $\to$ \$541). \\
 \midrule
@@ -94,7 +94,7 @@ Line-by-line inspection across the Python exporter and TypeScript scene runner e
     \item Lines~\mbox{12--13} restrict prop shapes strictly to \texttt{'cylinder'} or \texttt{'box'}.
     \item Line~186 reads \texttt{thing.size[2]}, yielding \texttt{undefined} (and \texttt{NaN} in Z-offset arithmetic before trajectory override) on a single-element \texttt{'sphere'} array.
     \item At lines~\mbox{291--298} of \texttt{run.ts}, \texttt{propGeometry()} relies on an open \texttt{else} branch rather than a full \texttt{switch}, falling back to \texttt{THREE.BoxGeometry} for every non-cylinder prop.
-    With \texttt{size} holding only a diameter, the second and third arguments evaluate to \texttt{undefined}, which Three.js defaults to \tkqty{1.0}{\meter}, silently drawing a \emph{$\text{diameter}\,{\times}\,\tkqty{1}{\meter}\,{\times}\,\tkqty{1}{\meter}$ box} instead of a sphere.
+    With \texttt{size} holding only a diameter, the second and third arguments evaluate to \texttt{undefined}, which Three.js defaults to \tkqty{1.0}{\meter}, silently drawing a $\text{diameter}\,{\times}\,\tkqty{1}{\meter}\,{\times}\,\tkqty{1}{\meter}$ \emph{box} instead of a sphere.
   \end{itemize}
 \end{enumerate}
 Because committed \tkpath{public/scene/scene.json} replays \texttt{pick-named} (cylindrical bottles and boxes only), live visuals at \texttt{65bfe3f} are unaffected.
@@ -104,20 +104,18 @@ Closing it requires an exhaustive discriminated \texttt{switch} with a compile-t
 
 \paragraph{Manifest-to-binary skew under rolling edge deploys (Gap~G8, Guard~\textup{\texttt{C2}})}
 The \texttt{tkmodel.py} serializer writes \texttt{"bytes"} (the uncompressed length of \texttt{model.bin}) into each \texttt{model.json}.
-Yet \texttt{stage.ts} (lines~\mbox{5--8}) omits \texttt{bytes} from its \texttt{Manifest} interface.
-As a result, \texttt{fetchModel()} (lines~\mbox{556--586}) retrieves \texttt{model.json} and \texttt{model.bin.gz} in parallel (lines~\mbox{569--570}, via \texttt{fetchJson} and \texttt{fetchBuffer}) without checking that \texttt{geometry.byteLength} matches \texttt{manifest.bytes}.
+Yet \texttt{stage.ts} (lines~\mbox{5--8}) omits \texttt{bytes} from its \texttt{Manifest} interface, so \texttt{fetchModel()} (lines~\mbox{556--586}) retrieves \texttt{model.json} and \texttt{model.bin.gz} in parallel (lines~\mbox{569--570}, via \texttt{fetchJson} and \texttt{fetchBuffer}) without verifying that \texttt{geometry.byteLength} matches \texttt{manifest.bytes}.
 During a rolling deploy from revision $C_1$ to $C_2$, a browser can pair \texttt{model.json} from $C_2$ with \texttt{model.bin.gz} from $C_1$.
-Because retries wrap each individual fetch rather than \texttt{new Model(manifest, geometry)}, mismatched offsets either raise an unretried \texttt{RangeError} or silently decode shifted coordinates whenever $C_1$'s buffer exceeds $C_2$'s offsets.
-Checking that \texttt{buf.byteLength} equals \texttt{manifest.bytes} also reinforces the magic-byte check (\texttt{stage.ts}, lines~\mbox{257--259}) with independent defense-in-depth.
+Because retries wrap each fetch rather than \texttt{new Model(manifest, geometry)}, mismatched offsets either raise an unretried \texttt{RangeError} or silently decode shifted coordinates whenever $C_1$'s buffer outgrows $C_2$'s offsets.
+Comparing \texttt{buf.byteLength} to \texttt{manifest.bytes} reinforces the magic-byte guard (\texttt{stage.ts}, lines~\mbox{257--259}) for size-changing \texttt{model.bin.gz} skew, yet misses topology-preserving edits and omits \texttt{motion.json} and \texttt{scene.json} (no \texttt{bytes} field); hashed asset URLs or SHA-256 digests strictly dominate length checks.
 
 \subsection{Toolchain, supply-chain pinning, and audit-coverage drift}\label{sec:drift_toolchain}
 
 The final three gaps sit at the CI toolchain, checkout isolation, and external linter boundaries:
 \begin{enumerate}
-  \item \emph{Unpinned CI actions and Python packages (Gap~G9):} While \tkpath{public/_headers} pins browser scripts by SHA-256, \tkpath{.github/workflows/ci.yml} (lines~20, 21, 29, and~32) uses mutable major tags under \tkpath{actions/} (\texttt{checkout@v4}, \texttt{setup-node@v4}, and \texttt{setup-python@v5}) and unpinned \texttt{pip install} commands for \texttt{numpy} and \texttt{pytest}.
+  \item \emph{Unpinned CI actions and Python packages (Gap~G9):} While \tkpath{public/_headers} pins browser scripts by SHA-256, \tkpath{.github/workflows/ci.yml} (lines~20, 21, 29, 32) relies on mutable major tags under \tkpath{actions/} (\texttt{checkout@v4}, \texttt{setup-node@v4}, \texttt{setup-python@v5}) and unpinned \texttt{pip install} calls for \texttt{numpy} and \texttt{pytest}.
   \item \emph{Sibling-repo brand check skipped in CI (Gap~G10):} Because CI clones the portal standalone, Test~16 (\cref{app:python_tests}) skips unconditionally in CI, leaving only the hardcoded SHA-256 pin active.
-  \item \emph{External UI-smell linter with CSS blind spot (Gap~G11):} The lexical linter (\tkpath{bin/lint-ui-smells.mjs}) lives outside the portal repository and has no \texttt{package.json} script or CI job.
-  It also cannot resolve custom stylesheet classes such as \texttt{.mono} in \tkpath{src/styles/global.css} (lines~\mbox{140--147}; \cref{sec:uismell}).
+  \item \emph{External UI-smell linter (Gap~G11):} The standalone linter \texttt{bin/\allowbreak lint-\allowbreak ui-\allowbreak smells.mjs} resides outside the portal repo without a \texttt{package.json} script or CI job, and cannot resolve custom CSS classes such as \texttt{.mono} in \tkpath{src/styles/global.css} (lines~\mbox{140--147}; \cref{sec:uismell}).
 \end{enumerate}
 
 Line~97 of \texttt{export\_robot.py} surfaced one nuance.
@@ -149,7 +147,7 @@ G4 & Provenance & \texttt{hand1}/\texttt{glove1}/\texttt{dog1} pins 22/26/30 beh
 G5 & Byte determ. & All 9~\texttt{.bin.gz} archives carry \texttt{OS=0x13} & Data predates code & Re-export with \texttt{OS=0x03} + two-host byte-identity test \\
 G6 & Copy drift & 12~hand-typed values in \texttt{site.ts} unbound & No check reaches & Derive or verify \texttt{site.ts} facts on re-export \\
 G7 & Schema & \texttt{export\_scene.py} emits \texttt{'sphere'}; \texttt{run.ts} draws box & Untyped JSON edge & Exhaustive \texttt{switch} + \texttt{SphereGeometry} + contract test \\
-G8 & Integrity & \texttt{stage.ts} ignores \texttt{manifest.bytes}; deploy skew & No check reaches & Assert \texttt{byteLength === manifest.bytes} / hashed URLs (\texttt{C2}) \\
+G8 & Integrity & \texttt{stage.ts} ignores \texttt{manifest.bytes}; deploy skew & No check reaches & Content-addressed URLs / SHA-256 + length check (\texttt{C2}) \\
 \midrule
 G9 & Toolchain & Mutable Action tags and unpinned \texttt{pip install} & CI config boundary & Pin action commit SHAs + lock Python test versions \\
 G10 & Coverage & Brand sibling byte-equality test skips in CI & CI isolation & Retain SHA-256 pin; run sibling check in release script \\
@@ -163,8 +161,7 @@ Three remediation items are queued ahead of unified post-integration re-export:
 \begin{itemize}
   \item \emph{Guard~\textup{\texttt{C1}} (dirty-tree rejection):} Extend \texttt{read\_commit\_sha()} in \tkpath{scripts/tkmodel.py} and \texttt{resolveCommit()} in \tkpath{scripts/kinebench.mjs} to reject non-empty \mbox{\texttt{git status --porcelain}} trees.
   This turns clean-checkout export from a guideline into a code invariant.
-  \item \emph{Guard~\textup{\texttt{C2}} (atomic length, content addressing, and committed-asset CI contract):} Add \texttt{bytes} to the \texttt{Manifest} interface in \texttt{stage.ts} and verify that \texttt{geometry.byteLength} matches \texttt{manifest.bytes} (or adopt hashed \texttt{model.<sha8>.bin.gz} URLs).
-  Pair this with a CI validator checking all committed manifests and \texttt{.bin.gz} headers (\texttt{OS=0x03}) against clauses~M1, M2, and~M4.
-  \item \emph{Client \textup{\texttt{'sphere'}} exhaustive union fix:} Update \texttt{run.ts} (lines~\mbox{12--13}, 186, and~\mbox{291--298}) to render \texttt{'sphere'} props with \texttt{THREE.SphereGeometry}, align radius versus diameter with \texttt{export\_scene.py}, and replace the open \texttt{else} with a \texttt{never}-checked \texttt{switch}.
-  After upstream branches merge, update \texttt{site.ts} and \tkpath{public/og.png} while keeping \texttt{glove1} out of printable release under its \tkqty{479}{\mega\pascal} hold.
+  \item \emph{Guard~\textup{\texttt{C2}} (content addressing and CI asset checks):} Adopt hashed URLs (\texttt{model.<sha8>.bin.gz}) or SHA-256 payload digests, which strictly dominate comparing \texttt{geometry.byteLength} to \texttt{manifest.bytes} in \texttt{stage.ts} (length checks miss topology-preserving edits and neither \texttt{motion.json} nor \texttt{scene.json} carries \texttt{bytes}), alongside a CI validator checking committed manifests and \texttt{.bin.gz} headers (\texttt{OS=0x03}) against clauses~M1, M2, and~M4.
+  \item \emph{Client \textup{\texttt{'sphere'}} exhaustive union fix:} Update \texttt{run.ts} (lines~\mbox{12--13}, 186, and~\mbox{291--298}) to render \texttt{'sphere'} props with \texttt{THREE.SphereGeometry}, align radius versus diameter with \texttt{export\_scene.py}, and replace the open \texttt{else} with an exhaustive \texttt{never}-checked \texttt{switch}.
+  Once upstream branches merge, update \texttt{site.ts} and \tkpath{public/og.png} while keeping \texttt{glove1} held under its \tkqty{479}{\mega\pascal} stress limit.
 \end{itemize}

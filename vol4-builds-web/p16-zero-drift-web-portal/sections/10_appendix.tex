@@ -4,16 +4,16 @@
 
 \section{\texttt{tkmodel} byte layout, decoder algebra, and Python tests}\label{app:tkmodel_layout}
 
-Each binary archive written by \tkpath{scripts/tkmodel.py} (460~lines) follows a 4-byte-aligned little-endian layout inverted in seven stages by \tkpath{src/scripts/stage.ts}, locked by six pinned brand SVG digests and 28~Python test cases in \tkpath{scripts/test_tkmodel.py} (407~lines).
+Every binary archive from \tkpath{scripts/tkmodel.py} (460~lines) uses a \mbox{4-byte}-aligned little-endian layout that \tkpath{src/scripts/stage.ts} inverts in seven stages, locked by six pinned brand SVG digests and 28~Python test cases in \tkpath{scripts/test_tkmodel.py} (407~lines).
 
-\subsection{Manifest schema and 4-byte-aligned chunk layout}\label{app:tkmodel_schema}
+\subsection{Manifest schema and \mbox{4-byte}-aligned chunk layout}\label{app:tkmodel_schema}
 
 Each robot folder \tkpath{public/<robot>/} holds four paired files:
 \begin{itemize}
   \item \emph{\textup{\texttt{model.json}} manifest:} Declares \texttt{source} (\texttt{repository} and 40-char lowercase hex \texttt{commit}), coordinate frame (\texttt{Z-up}, meters), and aggregate triangle, segment, and uncompressed \texttt{bytes} totals.
   It also lists \texttt{meshes} (\texttt{low}, \texttt{span}, \texttt{position}, \texttt{index}, boolean \texttt{wide}, and \texttt{lines} as \texttt{[byteOffset, count]}) and sorted \texttt{links} positioned via \numproduct{4 x 4} column-major affine matrices rounded to seven decimals.
-  \item \emph{\textup{\texttt{model.bin.gz}} archive:} An RFC~1952 gzip stream (\texttt{compresslevel=9}, \texttt{mtime=0}, \texttt{OS=0x03}) wrapping a little-endian, 4-byte-aligned buffer~\citep{deutsch1996gzip}.
-  Each chunk appended by \texttt{Blob.add()} pads to 4~bytes; if \mbox{\texttt{self.size == 0}} and the first chunk starts with \mbox{\texttt{0x1f 0x8b}}, \texttt{Blob.add()} prepends four zero bytes so uncompressed payloads never trigger double decompression.
+  \item \emph{\textup{\texttt{model.bin.gz}} archive:} An RFC~1952 gzip stream (\texttt{compresslevel=9}, \texttt{mtime=0}, \texttt{OS=0x03}) wrapping a little-endian, \mbox{4-byte} aligned buffer~\citep{deutsch1996gzip}.
+  Each chunk from \texttt{Blob.add()} pads to 4~bytes; when \texttt{self.size} is zero and the first chunk opens with \texttt{0x1f} \texttt{0x8b}, \texttt{Blob.add()} prepends four zero bytes to prevent double decompression.
   \item \emph{\textup{\texttt{motion.json}} and \textup{\texttt{motion.bin.gz}}:} Records \texttt{source}, generation method (\texttt{how}), \texttt{fps}, \texttt{frames}, floor scroll \texttt{speed} along $-X$ in \tkunit{\meter\per\second}, ordered \texttt{links}, and auxiliary \texttt{Float32} arrays (\texttt{jointData}, \texttt{servoDeg}, \texttt{handDeg}, \texttt{stand}).
   The \texttt{Float32} pose tensor \texttt{motion} has shape $[\text{frames}][\text{links}][7]$, storing $(p_x, p_y, p_z, q_x, q_y, q_z, q_w)$.
 \end{itemize}
@@ -48,9 +48,9 @@ Brand SVG file & Pinned SHA-256 (8+8 hex) \\
 \texttt{tk-mark-reverse.svg} & \texttt{e0cdd039\ldots 91451be7} \\
 \texttt{tk-mark.svg} & \texttt{76c50cf3\ldots 4b970ec7} \\
 \texttt{tk1.svg} (\mbox{\texttt{viewBox="0 0 344.5 185.5"}}) & \texttt{355eefb1\ldots cfc46d28} \\
-\texttt{total-kinematics-horizontal-reverse.svg} & \texttt{9662db75\ldots 528ffe86} \\
-\texttt{total-kinematics-horizontal.svg} & \texttt{af88209b\ldots 138a5436} \\
-\texttt{total-kinematics-stacked.svg} & \texttt{0f2e521e\ldots ced476d7} \\
+\texttt{total-kinematics-\allowbreak horizontal-reverse.svg} & \texttt{9662db75\ldots 528ffe86} \\
+\texttt{total-kinematics-\allowbreak horizontal.svg} & \texttt{af88209b\ldots 138a5436} \\
+\texttt{total-kinematics-\allowbreak stacked.svg} & \texttt{0f2e521e\ldots ced476d7} \\
 \bottomrule
 \multicolumn{2}{@{}l}{\small Full upstream SHA: \texttt{167fc7ea797dfa9ff0da4bd24c9c9eb73943a87b}.}
 \end{tabularx}
@@ -67,26 +67,42 @@ Tests~\mbox{9--14} lock quaternion continuity, loop-seam closure, RFC~1952 heade
 \label{tab:python_tests}
 \small
 \tkwide{%
-\begin{tabularx}{\tkwidewidth}{@{}r >{\raggedright\arraybackslash}p{2.25in} S[table-format=2.0] L@{}}
+\begin{tabularx}{\tkwidewidth}{@{}r >{\raggedright\arraybackslash}p{2.52in} S[table-format=2.0] L@{}}
 \toprule
 \# & Test function & {Cases} & Invariant verified \\
 \midrule
 1 & \texttt{test\_a\_turn\_is\_measured\_\allowbreak the\_short\_way\_round} & 4 & \texttt{turn()} shortest-arc wrap across $\pm\tkqty{180}{\degree}$ \\
+\addlinespace[2pt]
 2 & \texttt{test\_a\_blob\_never\_starts\_\allowbreak the\_way\_gzip\_does} & 1 & \texttt{Blob.add()} prepends 4~zero bytes on offset-0 \mbox{\texttt{0x1f 0x8b}} \\
+\addlinespace[2pt]
 3 & \texttt{test\_a\_blob\_that\_starts\_\allowbreak otherwise\_is\_unchanged} & 1 & Normal offset-0 payloads stay at byte offset~0 \\
+\addlinespace[2pt]
 4 & \texttt{test\_mesh\_index\_switches\_\allowbreak to\_uint32\_before\_webgl2\_\allowbreak primitive\_restart} & 1 & \num{65535}~verts $\to$ \texttt{Uint16}; \num{65536} $\to$ \texttt{Uint32} round-trip \\
+\addlinespace[2pt]
 5 & \texttt{test\_read\_commit\_sha\_\allowbreak requires\_full\_40\_hex\_sha} & 1 & Accepts 40-char lowercase hex; rejects \texttt{"167fc7e"} \\
+\addlinespace[2pt]
 6 & \texttt{test\_model\_and\_write\_motion\_\allowbreak reject\_invalid\_commit\_shas} & 5 & Rejects 7-char, uppercase, non-hex, empty, \texttt{None} \\
+\addlinespace[2pt]
 7 & \texttt{test\_write\_motion\_accepts\_\allowbreak full\_40\_hex\_commit\_sha} & 1 & Persists valid 40-char SHA in \texttt{motion.json} \texttt{source} \\
+\addlinespace[2pt]
 8 & \texttt{test\_exporters\_use\_read\_\allowbreak commit\_sha\_instead\_of\_raw\_git} & 5 & AST check on all 5~exporters: calls \texttt{read\_commit\_sha} \\
-9 & \texttt{test\_continuous\_quaternions\_\allowbreak removes\_antipodal\_sign\_flips} & 1 & Strips $\symbfit{q}\to -\symbfit{q}$ flips so consecutive dots \mbox{$>$\,0} \\
+\addlinespace[2pt]
+9 & \texttt{test\_continuous\_quaternions\_\allowbreak removes\_antipodal\_\allowbreak sign\_flips} & 1 & Strips $\symbfit{q}\to -\symbfit{q}$ flips so consecutive dots \mbox{$>$\,0} \\
+\addlinespace[2pt]
 10 & \texttt{test\_check\_loop\_seam\_enforces\_\allowbreak position\_and\_quaternion\_closure} & 1 & Passes \tkqty{2}{\milli\meter} seam; rejects \tkqty{50}{\milli\meter} gap, flips, \tkqty{90}{\degree}, \texttt{NaN} \\
+\addlinespace[2pt]
 11 & \texttt{test\_blob\_write\_gzip\_normalizes\_\allowbreak mtime\_and\_os\_header} & 1 & Verifies magic, \texttt{FLG=0x00}, \texttt{mtime=0}, \texttt{OS=0x03} \\
-12 & \texttt{test\_model\_mesh\_and\_place\_\allowbreak validate\_bounds\_and\_finiteness} & 1 & Rejects \texttt{NaN}/\texttt{Inf}, odd lines, bad indices, bad matrices \\
+\addlinespace[2pt]
+12 & \texttt{test\_model\_mesh\_and\_place\_\allowbreak validate\_bounds\_and\_\allowbreak finiteness} & 1 & Rejects \texttt{NaN}/\texttt{Inf}, odd lines, bad indices, bad matrices \\
+\addlinespace[2pt]
 13 & \texttt{test\_write\_motion\_validates\_\allowbreak frames\_fps\_finiteness\_and\_keys} & 1 & Rejects 0~frames, bad \texttt{fps}, \texttt{NaN}, zero-norm quat \\
+\addlinespace[2pt]
 14 & \texttt{test\_exporter\_hardening\_\allowbreak invariants} & 1 & AST guard on \texttt{allow\_nan=False}, \texttt{log\_path}, barrels, seam \\
-15 & \texttt{test\_brand\_svgs\_match\_pinned\_\allowbreak hashes\_and\_tk1\_is\_lowercase} & 1 & Exact SHA-256 on all 6~SVGs + \texttt{tk1.svg} \texttt{viewBox} \\
-16 & \texttt{test\_brand\_svgs\_match\_\allowbreak sibling\_robot\_repo} & {1\textsuperscript{\dag}} & Byte equality vs.\ sibling \tkpath{../tk1} or \tkpath{../robot} \\
+\addlinespace[2pt]
+15 & \texttt{test\_brand\_svgs\_match\_pinned\_\allowbreak hashes\_and\_tk1\_is\_\allowbreak lowercase} & 1 & Exact SHA-256 on all 6~SVGs + \texttt{tk1.svg} \texttt{viewBox} \\
+\addlinespace[2pt]
+16 & \texttt{test\_brand\_svgs\_match\_\allowbreak sibling\_robot\_repo} & 1\rlap{\textsuperscript{\dag}} & Byte equality vs.\ sibling \tkpath{../tk1} or \tkpath{../robot} \\
+\addlinespace[2pt]
 17 & \texttt{test\_lowercase\_tk\_naming\_and\_\allowbreak no\_legacy\_names} & 1 & Scans \texttt{README.md}, \tkpath{src/}, \tkpath{scripts/} for retired names \\
 \bottomrule
 \multicolumn{4}{@{}l}{\small \textsuperscript{\dag}Conditional \texttt{pytest.skip} in isolated CI checkouts lacking a sibling robot clone.}
@@ -108,7 +124,7 @@ The 23~checks partition into five functional groups covering the full static-edg
   \item \emph{WebGL recovery and network faults (Checks~\mbox{5--10}, \mbox{15--16}):} GPU context loss, fetch retry, drag release, DPR~2 canvas scaling, abort cleanup, reverse-scroll draw-in, parallel fetch, and material caps.
   \item \emph{Responsive breakpoints (Checks~11, \mbox{17--18}):} \tkqty{900}{\px} narrow transition, short-desktop clearance, and mobile mission spacing.
   \item \emph{Motion controls and fallbacks (Checks~12, 14, \mbox{19--20}, \mbox{22--23}):} reduced-motion idling, live media-query flips, console scroll reach, no-JS accessibility, pause toggling, and fail-open print/script fallback.
-  \item \emph{Pixel contrast and carousel checks (Checks~13, 21):} rendered reduced-motion cue contrast and full WAI-ARIA APG keyboard and touch verification.
+  \item \emph{Pixel contrast and carousel checks (Checks~13, 21):} rendered cue contrast and full WAI-ARIA APG keyboard and touch checks.
 \end{itemize}
 In GitHub Actions (\tkpath{.github/workflows/ci.yml}), the suite runs under a 10-minute step timeout after a 60-second \texttt{wrangler dev} readiness poll, with an exit trap dumping server logs on failure.
 Companion runners \texttt{shots.mjs} (15~desktop and 12~mobile views) and \texttt{og.mjs} (\numproduct{1200 x 630} social card) share the same SwiftShader Chromium runtime for visual regression review.
@@ -124,27 +140,49 @@ Companion runners \texttt{shots.mjs} (15~desktop and 12~mobile views) and \textt
 \# & Check name & {Line} & Mode or fault & Primary verified invariant \\
 \midrule
 1 & \texttt{headers} & 230 & HTTP (4~paths, preview) & 200/404, 7~headers, immutable \tkpath{/_astro/*}, \texttt{noindex} \\
+\addlinespace[1.5pt]
 2 & \texttt{csp} & 286 & \numproduct{1440 x 900}, CSP, 404 & 4~models + \texttt{run} clean; \texttt{.js} swap; 404 metadata \\
+\addlinespace[1.5pt]
 3 & \texttt{no-silent-404} & 331 & \numproduct{1440 x 900}, 404 URL & Self-test: missing fetch logs 404 in \texttt{page.problems} \\
+\addlinespace[1.5pt]
 4 & \texttt{cloudflare-beacon} & 342 & \numproduct{1440 x 900}, beacon & \texttt{beacon.min.js} $\to$ \tkpath{/cdn-cgi/rum}, 0~CSP errors \\
+\addlinespace[1.5pt]
 5 & \texttt{context-restored} & 378 & \numproduct{1440 x 900}, lost GPU & Clear $\pm 2$~RGB; \texttt{sharp} bright recovery \mbox{$\ge$\,\tkqty{50}{\percent}} \\
+\addlinespace[1.5pt]
 6 & \texttt{load-retried} & 398 & \numproduct{1440 x 900}, abort & Exponential backoff retries and loads \texttt{hand1} \\
+\addlinespace[1.5pt]
 7 & \texttt{drag-released} & 417 & \numproduct{1440 x 900}, ptr/focus & Free \texttt{.loader}; \texttt{blur}/\texttt{pointercancel}/right-click \\
+\addlinespace[1.5pt]
 8 & \texttt{pixel-ratio} & 490 & CDP DPR~2 + resize & \texttt{getPixelRatio() === 2}; \tkqty{2880}{\px} canvas width \\
+\addlinespace[1.5pt]
 9 & \texttt{dispose-aborts} & 504 & 404 JSON + 503 bin & \texttt{.no-webgl} active; 0~post-dispose retries (\tkqty{3.5}{\second}) \\
+\addlinespace[1.5pt]
 10 & \texttt{reverse-scroll-plot} & 529 & \numproduct{920 x 480}, rev.\ scroll & \texttt{tk1.plot === 1}, \num{105440}~drawn vertices (\mbox{$\ge$\,\num{100000}}) \\
+\addlinespace[1.5pt]
 11 & \texttt{breakpoint} & 582 & 899, 900, \tkqty{901}{\px} & \texttt{stage.narrow} matches \mbox{\texttt{max-width: 900px}} \\
+\addlinespace[1.5pt]
 12 & \texttt{reduced-motion-idle} & 598 & \texttt{reducedMotion: reduce} & Hero drag inert; 0~WebGL frames over \tkqty{1.5}{\second} \\
+\addlinespace[1.5pt]
 13 & \texttt{hero-scroll-cue} & 636 & \texttt{reduce}, CSS + \texttt{sharp} & Visible cue, no anim, in \tkqty{22}{\px}, contrast \mbox{$\ge$\,\tkratio{3.0}{1}} \\
+\addlinespace[1.5pt]
 14 & \texttt{reduced-motion-live} & 719 & Live MQL flip & Deck/console/WebGL halt/resume; pause sticks \\
+\addlinespace[1.5pt]
 15 & \texttt{fetch-parallel} & 906 & \tkqty{800}{\milli\second} \texttt{.json} delay & \texttt{hand1} and \texttt{scene} \texttt{.bin.gz} start before \texttt{.json} \\
+\addlinespace[1.5pt]
 16 & \texttt{shared-materials} & 925 & \numproduct{1440 x 900}, 4~models & \mbox{$\le$\,\num{3}}~distinct Three.js materials per robot \\
+\addlinespace[1.5pt]
 17 & \texttt{short-viewport} & 953 & \numproduct{1440 x 600} & \texttt{\#intelligence h2} clears nav; console fits \texttt{.wrap} \\
+\addlinespace[1.5pt]
 18 & \texttt{mobile-mission} & 970 & \numproduct{390 x 844}, \numproduct{320 x 568} & \texttt{\#mission ol li} vertical gap \mbox{$\ge$\,\tkqty{16}{\px}} \\
+\addlinespace[1.5pt]
 19 & \texttt{console-reachable} & 983 & \mbox{2~sizes\,$\times$\,3~modes} & \mbox{\texttt{<div role="region"><ol>}}; scroll to \mbox{\texttt{t+42.5\,s}} (\tkqty{42.45}{\second}) \\
+\addlinespace[1.5pt]
 20 & \texttt{no-js-reduced} & 1085 & No JS (+ \texttt{reduce}) & All tasks shown; 0~orphan \texttt{tabpanel}s; frozen SVG \\
+\addlinespace[1.5pt]
 21 & \texttt{kinebench-a11y} & 1177 & Desktop + \numproduct{390 x 844} & APG carousel, \mbox{$\ge$\,\tkqty{24}{\px}}/\tkqty{44}{\px} targets, tick \mbox{$\ge$\,\tkratio{3.2}{1}} \\
+\addlinespace[1.5pt]
 22 & \texttt{motion-pause} & 1561 & Click motion toggle & \texttt{.motion-paused} + \texttt{aria-pressed}; 0~frames (\tkqty{1}{\second}) \\
+\addlinespace[1.5pt]
 23 & \texttt{reveal-fallback} & 1594 & Abort JS, \numproduct{320 x 568}, print & All \texttt{[data-reveal]} \texttt{opacity: 1}; \mbox{$\le$\,\tkqty{1}{\px}} overflow \\
 \bottomrule
 \end{tabularx}}
@@ -152,7 +190,7 @@ Companion runners \texttt{shots.mjs} (15~desktop and 12~mobile views) and \textt
 
 \section{Twelve-branch deterministic UI-smell rule reference}\label{app:uismell_ref}
 
-\Cref{tab:ui_smell_reference} catalogs all twelve detector branches in \texttt{lint-ui-smells.mjs} (559~lines) with synthetic positive and negative pairs free of portal copy (\cref{fig:fig_ui_smell_taxonomy,fig:fig_two_tier_lint_architecture}); all twelve pairs pass \texttt{scanContent()} (12/12).
+\Cref{tab:ui_smell_reference} lists all twelve \texttt{lint-ui-smells.mjs} (559-line) detector branches with synthetic positive and negative pairs free of portal copy (\cref{fig:fig_ui_smell_taxonomy,fig:fig_two_tier_lint_architecture}); all twelve pairs pass \texttt{scanContent()} (12/12).
 
 \begin{table*}[tbp]
 \centering
@@ -165,16 +203,27 @@ Companion runners \texttt{shots.mjs} (15~desktop and 12~mobile views) and \textt
 \# & Rule and branch & Scope (sev.) & Synthetic positive trigger & Synthetic clean negative \\
 \midrule
 1a & \texttt{monospace-eyebrow} (style) & Markup (\texttt{warn}) & \texttt{<span class="font-mono uppercase tracking-widest text-xs">} & \texttt{<td class="font-mono tabular-nums text-sm">12.4</td>} \\
+\addlinespace[2pt]
 1b & \texttt{monospace-eyebrow} (copy) & Copy (\texttt{error}) & \texttt{<span>// 01 - ARCHITECTURE</span>} & \texttt{<h2>Architecture</h2>} \\
+\addlinespace[2pt]
 2 & \texttt{context-leakage} & Copy (\texttt{error}) & \texttt{<p>Built with Astro, 100\% client-side WASM</p>} & \texttt{<p>Exported from parametric CAD at pinned commit</p>} \\
+\addlinespace[2pt]
 3a & \texttt{fake-telemetry-pulse} (dot) & Markup (\texttt{error}) & \texttt{<i class="animate-pulse rounded-full w-2 h-2"/> Active} & \texttt{<i class="animate-pulse rounded-full w-2 h-2"/> Syncing} \\
+\addlinespace[2pt]
 3b & \texttt{fake-telemetry-pulse} (copy) & Copy (\texttt{error}) & \texttt{<span>ALL SYSTEMS OPERATIONAL</span>} & \texttt{<span>Live status</span>} inside \texttt{status.tsx} \\
+\addlinespace[2pt]
 4a & \texttt{aurora-purple-slop} (orb) & Markup (\texttt{error}) & \texttt{<div class="absolute blur-3xl rounded-full bg-purple-500"/>} & \texttt{<div class="bg-neutral-900 border"/>} \\
+\addlinespace[2pt]
 4b & \texttt{aurora-purple-slop} (grad.) & Markup/CSS (\texttt{warn}) & \texttt{bg-gradient-to-r from-indigo-500 to-purple-500} & \texttt{background: \#111113;} \\
+\addlinespace[2pt]
 5a & \texttt{fat-accent-stripe} (markup) & Markup (\texttt{error}) & \texttt{<div class="border-l-4 rounded-lg p-4">} & \texttt{<div class="border-l border-neutral-800 p-4">} \\
+\addlinespace[2pt]
 5b & \texttt{fat-accent-stripe} (CSS) & CSS (\texttt{error}) & \texttt{border-left: 4px solid \#fff;} within $\pm 6$~lines of \texttt{border-radius:} & \texttt{border-left: 1px solid \#333;} (no radius or \tkqty{1}{\px}) \\
+\addlinespace[2pt]
 6 & \texttt{emoji-ui-chrome} & Chrome (\texttt{error}) & \texttt{<button>[U+1F680 rocket] Deploy</button>} & \texttt{<button>Deploy</button>} (plain text chrome) \\
+\addlinespace[2pt]
 7 & \texttt{marketing-slop-copy} & Copy (\texttt{error}) & \texttt{<p>Revolutionize your workflow: not just a tool - it's a platform</p>} & \texttt{<p>Validates 23 browser checks over local edge</p>} \\
+\addlinespace[2pt]
 8 & \texttt{tasteful-ai-trap} & Whole file (\texttt{warn}) & File with a hex cream token (\texttt{oatmeal-bg}, warm oatmeal ground), \texttt{Fraunces} (\texttt{editorial-serif}), and \texttt{JetBrains Mono} (3 of 4~signals, incl.\ anchor) & File with \texttt{\#0b0b0c}, \texttt{Instrument Serif} (\texttt{editorial-serif}), and \texttt{IBM Plex Mono} (1 of 4~signals: anchor only) \\
 \bottomrule
 \end{tabularx}}
@@ -183,7 +232,7 @@ Companion runners \texttt{shots.mjs} (15~desktop and 12~mobile views) and \textt
 Before rule matching, the scanner strips block comments while preserving line indices and extracts visible UI text segments across tag interiors and 16~copy props.
 Every branch accepts inline \mbox{\texttt{ui-smell-ok: <reason>}} on the same or preceding line, or file-level \mbox{\texttt{ui-smell-ok-file: <reason>}} within the first 10~lines; bare markers are rejected.
 Rules~1--7 inspect line- or window-scoped syntactic patterns.
-Rule~8 instead evaluates four whole-file signals (\texttt{oatmeal-bg}, \texttt{editorial-serif}, \texttt{jetbrains-mono}, and \texttt{terracotta-sage}) and warns whenever at least two appear together with an \texttt{oatmeal-bg} or \texttt{editorial-serif} anchor.
+Rule~8 evaluates four whole-file signals (\texttt{oatmeal-bg}, \texttt{editorial-serif}, \texttt{jetbrains-mono}, \texttt{terracotta-sage}) and warns whenever at least two appear together with an \texttt{oatmeal-bg} or \texttt{editorial-serif} anchor.
 
 \section{Hardening record, reproduction protocol, and colophon}\label{app:review_repro}
 
@@ -205,10 +254,15 @@ Earlier intermediate commits (\texttt{c1ad63d}, \texttt{d8993cd}, and \texttt{21
 Phase & Commit span & Audit scope & Key defects caught and resolved \\
 \midrule
 Initial audit + R1 fixes & \texttt{44df4e4} $\to$ \texttt{c1ad63d} (+10) & Full repo audit & WebGL2 \texttt{0xFFFF} \texttt{wide} index bug, 40-char SHA guard, brand SHA-256 pinning, KineBench derivation (\mbox{\texttt{checks}~$10\to 14$}, \mbox{\texttt{pytest}~$6\to 12$~cases}). \\
+\addlinespace[2.5pt]
 Blind pass~1 + R2 fixes & \texttt{c1ad63d} $\to$ \texttt{d8993cd} (+8) & Branch \texttt{site-full-r2} & Reverse scroll froze \texttt{tk1} at 0/\num{105440} verts; \texttt{Stage.dispose()} retry leak; ARIA focus order; \tkqty{900}{\px} breakpoint (\mbox{\texttt{checks}~$\to 17$}, \mbox{\texttt{pytest}~$\to 13$}). \\
+\addlinespace[2.5pt]
 Blind pass~2 + R3 fixes & \texttt{d8993cd} $\to$ \texttt{2169275} (+4) & Branch \texttt{site-full-r3} & Live reduced-motion desync; \texttt{Shift+Tab} pause leak; failed oracle ingest; deck timing race (\mbox{\texttt{checks}~$\to 18$}, 5/5 at $6\times$ throttle). \\
+\addlinespace[2.5pt]
 Blind pass~3 + R4 fixes & \texttt{2169275} $\to$ \texttt{f5e4138} (+9) & Branch \texttt{site-full-r4} & Global 404 swallowing; \texttt{.loader} drag block; \texttt{.no-js} orphan \texttt{tabpanel}s; tick and cue contrast; CI \texttt{checks.mjs} (\mbox{\texttt{checks}~$\to 21$}, \mbox{\texttt{pytest}~$\to 24$}). \\
-Seven-domain audit & \texttt{f5e4138}\textsuperscript{a} (+0) & 7~domain audits & Trailing \texttt{<script>}; \texttt{<ol role="region">}; WCAG~2.1 SC~2.2.2 pause; \mbox{$17\to 6$} \texttt{.woff2}; HTML5 CSP state machine; \texttt{OS=0x03}; \texttt{.lights} removed. \\
+\addlinespace[2.5pt]
+Seven-domain audit & \texttt{f5e4138}\textsuperscript{a} (+0) & 7~domain audits & Trailing \texttt{<script>}; \mbox{\texttt{<ol role="region">}}; WCAG~2.1 SC~2.2.2 pause; \mbox{$17\to 6$} \texttt{.woff2}; HTML5 CSP state machine; \texttt{OS=0x03}; \texttt{.lights} removed. \\
+\addlinespace[2.5pt]
 Pre-export red-team & \texttt{f5e4138} $\to$ \texttt{65bfe3f} (+4) & Cross-repo audit & 7th task \texttt{walk-and-pick}; \texttt{export\_scene.py} \texttt{log\_path} and \texttt{STANDOFF}; \texttt{glove1} barrels; \texttt{export\_dog1.py} seam (\mbox{\texttt{checks}~$\to 23$}, \mbox{\texttt{pytest}~$\to 28$}). \\
 \bottomrule
 \multicolumn{4}{@{}l}{\small \textsuperscript{a}Read-only audit of \texttt{f5e4138}; its fixes landed in the four commits \texttt{e4da95b}--\texttt{65bfe3f}.}
@@ -232,33 +286,23 @@ To reproduce all static checks and browser tests of \cref{fig:fig_verification_l
 
 \subsection{Figure regeneration and build colophon}\label{app:colophon}
 
-All twelve rendered figures in this monograph reproduce deterministically from source:
-\begin{itemize}
-  \item \emph{Geometry plates (2):} Both \cref{fig:hero} and \cref{fig:hand1_tkmodel_iso} render from committed archives under \tkpath{figures/} via \texttt{gen\_\allowbreak plate\_\allowbreak portal\_\allowbreak hero.py} and \texttt{gen\_\allowbreak plate\_\allowbreak hand1\_\allowbreak tkmodel.py}. Set \texttt{TOTALKINEMATICS\_\allowbreak PORTAL\_\allowbreak REPO} to override the sibling checkout path.
-  \item \emph{Architecture diagrams (5):} Compiled inline from native TikZ sources under \tkpath{figures/tikz/}.
-  \item \emph{Data graphics and matrices (5):} Built via \tkpath{figures/gen_figures.py}, refreshing \tkpath{figures/figure_manifest.json} and running layout QA.
-\end{itemize}
-Single-threaded, bytecode-free commands regenerate all figures and plates:
+All twelve figures reproduce deterministically from source: two geometry plates (\cref{fig:hero,fig:hand1_tkmodel_iso}) built by the plate scripts in \tkpath{figures/}, five native TikZ diagrams in \tkpath{figures/tikz/}, and five data graphics built by \tkpath{figures/gen_figures.py} (updating \texttt{figure\_\allowbreak manifest.json} and running layout QA).
+The commands below regenerate all twelve figures single-threaded with bytecode disabled; set \texttt{TOTALKINEMATICS\_\allowbreak PORTAL\_\allowbreak REPO} to override the sibling portal path:
+{\small
 \begin{verbatim}
-cd figures && PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 \
+export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 \
   OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
-  NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg python -B gen_figures.py
-
-DEFAULT_PORTAL=../../../totalkinematics.tech
-PORTAL="${TOTALKINEMATICS_PORTAL_REPO:-$DEFAULT_PORTAL}"
-PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 \
-  OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
-  NUMEXPR_NUM_THREADS=1 \
-  python -B figures/gen_plate_portal_hero.py \
+  NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg
+(cd figures && python -B gen_figures.py)
+P=../../../totalkinematics.tech
+PORTAL="${TOTALKINEMATICS_PORTAL_REPO:-$P}"
+python -B figures/gen_plate_portal_hero.py \
   --public-dir "$PORTAL/public"
-PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 \
-  OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
-  NUMEXPR_NUM_THREADS=1 \
-  python -B figures/gen_plate_hand1_tkmodel.py \
+python -B figures/gen_plate_hand1_tkmodel.py \
   --asset-dir "$PORTAL/public/hand1"
 \end{verbatim}
-This manuscript was typeset with Tectonic using the Total Kinematics series package (\texttt{tk\_series.sty}).
-The resolved font faces embedded in this build are listed below:
+}
+Typeset with Tectonic and \texttt{tk\_series.sty}; embedded font faces:
 
 \begin{center}
 \small

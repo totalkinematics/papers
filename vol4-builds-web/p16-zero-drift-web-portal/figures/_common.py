@@ -61,6 +61,26 @@ def _font_dirs():
     ]
 
 
+def _tectonic_font_dirs():
+    home = os.path.expanduser("~")
+    xdg = os.environ.get("XDG_CACHE_HOME")
+    bases = [
+        os.path.join(home, "Library", "Caches", "TectonicProject.Tectonic", "bundles", "data"),
+        os.path.join(home, ".cache", "Tectonic", "bundles", "data"),
+    ]
+    if xdg:
+        bases.append(os.path.join(xdg, "Tectonic", "bundles", "data"))
+    out = []
+    for base in bases:
+        if not os.path.isdir(base):
+            continue
+        for entry in sorted(os.listdir(base)):
+            sub = os.path.join(base, entry)
+            if os.path.isdir(sub):
+                out.append(sub)
+    return out
+
+
 def _register_inter():
     if any(f.name == "Inter" for f in font_manager.fontManager.ttflist):
         return
@@ -75,10 +95,35 @@ def _register_inter():
             return
 
 
+def _register_inconsolata():
+    for fam in ("Inconsolatazi4", "Inconsolata"):
+        if any(f.name == fam for f in font_manager.fontManager.ttflist):
+            return fam
+    for d in _font_dirs() + _tectonic_font_dirs():
+        if not d or not os.path.isdir(d):
+            continue
+        zi4 = sorted(n for n in os.listdir(d)
+                     if n.startswith("Inconsolatazi4-") and n.lower().endswith((".otf", ".ttf")))
+        if zi4:
+            for n in zi4:
+                font_manager.fontManager.addfont(os.path.join(d, n))
+            return "Inconsolatazi4"
+        inc = sorted(n for n in os.listdir(d)
+                     if n in ("Inconsolata-Regular.ttf", "Inconsolata-Bold.ttf"))
+        if inc:
+            for n in inc:
+                font_manager.fontManager.addfont(os.path.join(d, n))
+            return "Inconsolata"
+    return None
+
+
 _register_inter()
+_MONO = _register_inconsolata()
 FAMILY = tk.apply_tk_style(strict=True)
 if FAMILY != "Inter":
     raise RuntimeError("Inter is required for the P16 figures, got %r" % FAMILY)
+if _MONO is None:
+    raise RuntimeError("Inconsolatazi4/Inconsolata is required for the P16 figures")
 # Unhinted glyph metrics at every resolution. The PDF backend never hints, so
 # measuring and rasterising without hinting keeps run spacing, the layout QA
 # (done at 150 dpi) and the 300 dpi PNG previews identical to the vector PDF.
@@ -110,7 +155,7 @@ XH = 0.546      # Inter x-height (em)
 DESC = 0.24     # Inter descender (em)
 LEAD = 1.28     # baseline-to-baseline distance (em)
 
-MONO_FAMILY = FAMILY  # House sans (Inter) keeps all matplotlib figures strictly on house faces
+MONO_FAMILY = _MONO  # House mono face (Inconsolatazi4), matching tk_series.sty and TikZ \tktt
 
 # name: (size pt, weight, style, colour[, family])
 STYLE = {
@@ -127,11 +172,11 @@ STYLE = {
     "italic": (7.0, "normal", "italic", SLATEDEEP),
     "noteit": (7.0, "normal", "italic", SLATE),
     "titlec": (8.0, "bold", "normal", COBALT),
-    "code": (7.0, "normal", "normal", SLATEDEEP, MONO_FAMILY),
-    "codeink": (7.0, "normal", "normal", INK, MONO_FAMILY),
-    "codenote": (7.0, "normal", "normal", SLATE, MONO_FAMILY),
-    "codebold": (7.0, "bold", "normal", INK, MONO_FAMILY),
-    "codehonest": (7.0, "normal", "normal", AMBERDEEP, MONO_FAMILY),
+    "code": (7.2, "normal", "normal", SLATEDEEP, MONO_FAMILY),
+    "codeink": (7.2, "normal", "normal", INK, MONO_FAMILY),
+    "codenote": (7.2, "normal", "normal", SLATE, MONO_FAMILY),
+    "codebold": (7.2, "bold", "normal", INK, MONO_FAMILY),
+    "codehonest": (7.2, "normal", "normal", AMBERDEEP, MONO_FAMILY),
 }
 
 
@@ -589,8 +634,8 @@ def check_layout(fig, margin_pt=2.0):
             problems.append("translucent text: %r" % _text_desc(t))
         path = font_manager.findfont(t.get_fontproperties(), fallback_to_default=False)
         bn = os.path.basename(path)
-        if "Inter" not in bn:
-            problems.append("text not set in Inter (%s): %r" % (bn, _text_desc(t)))
+        if "Inter" not in bn and "Inconsolata" not in bn:
+            problems.append("text not set in house face Inter/Inconsolata (%s): %r" % (bn, _text_desc(t)))
         cmap = _charmap(path)
         missing = sorted({ch for ch in s if ch not in "\n\t " and ord(ch) not in cmap})
         if missing:

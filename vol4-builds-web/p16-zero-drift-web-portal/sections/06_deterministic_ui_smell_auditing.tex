@@ -18,25 +18,15 @@ Our empirical claims for the lexical tier cover deterministic regression detecti
 \subsection{Eight-rule, twelve-branch taxonomy and lexical scope}\label{sec:uismell_taxonomy}
 
 The deterministic tier lives in a zero-dependency 559-line Node module (\tkpath{bin/lint-ui-smells.mjs}) exposing a CLI and programmatic scanner.
-A shared workspace policy (\texttt{policy.json}) covers 7~markup extensions (\texttt{.tsx}, \texttt{.jsx}, \texttt{.html}, \texttt{.htm}, \texttt{.vue}, \texttt{.svelte}, \texttt{.astro}) and 2~stylesheet extensions (\texttt{.css}, \texttt{.scss}).
+A shared workspace policy (\texttt{policy.json}) scans 7~markup extensions (\texttt{.tsx}, \texttt{.jsx}, \texttt{.html}, \texttt{.htm}, \texttt{.vue}, \texttt{.svelte}, \texttt{.astro}) and 2~stylesheet extensions (\texttt{.css}, \texttt{.scss}).
 It skips 15~vendor or build directories (\texttt{node\_modules}, \texttt{.git}, \texttt{.next}, \texttt{dist}, \texttt{build}, \texttt{out}, \texttt{coverage}, \texttt{\_\_tests\_\_}, \texttt{\_\_mocks\_\_}, \texttt{.turbo}, \texttt{.vercel}, \texttt{.nuxt}, \texttt{.svelte-kit}, \texttt{.astro}, \texttt{vendor}).
 Test files (\texttt{*.test.*}, \texttt{*.spec.*}) are also skipped unless targeted explicitly.
 
 To keep scan complexity linear ($O(N)$) and free of regex backtracking~\citep{davis2018redos}, \texttt{stripBlockComments()} first replaces block comments (\texttt{\{/* */\}}, \texttt{<!-- -->}, and \texttt{/* */}) with space-padded newlines while preserving line numbers.
-The scanner skips plain JavaScript comment lines unless they mimic tactical \texttt{// 01 -} eyebrows.
-It extracts visible copy via five patterns in \texttt{extractUiTextSegments()}: text between tags (\texttt{>text<}), trailing open-tag text, leading close-tag text, bare multiline text nodes, and 16~UI copy props.
+The scanner ignores plain JavaScript comment lines unless they mimic tactical \texttt{// 01 -} eyebrows.
+Visible copy is extracted via five patterns in \texttt{extractUiTextSegments()}: text between tags (\texttt{>text<}), trailing open-tag text, leading close-tag text, bare multiline text nodes, and 16~UI copy props.
 Those props are \texttt{title}, \texttt{subtitle}, \texttt{label}, \texttt{heading}, \texttt{tagline}, \texttt{description}, \texttt{placeholder}, \texttt{eyebrow}, \texttt{badge}, \texttt{cta}, \texttt{buttonText}, \texttt{emptyText}, \texttt{helperText}, \texttt{caption}, \texttt{statusText}, and \texttt{aria-label}.
-All eight rules span twelve detector branches---nine \texttt{error} and three \texttt{warn} branches across four lexical scopes.
-
-\subsection{Reason-required suppressions, line scoping, and exit semantics}\label{sec:uismell_suppression}
-
-Static linters fail in practice when developers silence exceptions with opaque pragmas or when editing one line emits unrelated legacy noise~\citep{bacchelli2013expectations,cihan2025automated}.
-The linter \texttt{lint-ui-smells.mjs} avoids both pitfalls via three contracts:
-\begin{enumerate}
-  \item \emph{Reason-required suppressions:} Inline exemptions require a written rationale after the marker \mbox{\texttt{ui-smell-ok: <reason>}} on the finding line or above.
-  File-level exemptions within the first 10~lines require a rationale after \mbox{\texttt{ui-smell-ok-file: <reason>}}; bare markers fail validation.
-  \item \emph{Line-scoped incremental analysis:} Six CLI flags govern scope and output: \texttt{--diff}, \texttt{--staged}, \texttt{--stdin-file}, \texttt{--lines}, \texttt{--json}, and \texttt{--warn-only}.
-  Under \texttt{--lines}, the whole-file rule (\texttt{tasteful-ai-trap}; see \cref{tab:ui_smells} for every rule's trigger, safeguard, and Tier~2 complement) still inspects file-wide signals so an edit adding the second signal fires when its line lies in range.
+All eight rules span twelve detector branches---nine \texttt{error} and three \texttt{warn} branches across four lexical scopes (\cref{tab:ui_smells}).
 
 \begin{table*}[tbp]
 \centering
@@ -60,6 +50,15 @@ The linter \texttt{lint-ui-smells.mjs} avoids both pitfalls via three contracts:
 \end{tabularx}}
 \end{table*}
 
+\subsection{Reason-required suppressions, line scoping, and exit semantics}\label{sec:uismell_suppression}
+
+Static linters lose value when developers silence exceptions with opaque pragmas or when single-line edits emit legacy noise~\citep{bacchelli2013expectations,cihan2025automated}.
+The linter \texttt{lint-ui-smells.mjs} avoids both pitfalls via three contracts:
+\begin{enumerate}
+  \item \emph{Reason-required suppressions:} Inline exemptions require a written rationale after the marker \mbox{\texttt{ui-smell-ok: <reason>}} on the finding line or above.
+  File-level exemptions within the first 10~lines require a rationale after \mbox{\texttt{ui-smell-ok-file: <reason>}}; bare markers fail validation.
+  \item \emph{Line-scoped incremental analysis:} Six CLI flags govern scope and output: \texttt{--diff}, \texttt{--staged}, \texttt{--stdin-file}, \texttt{--lines}, \texttt{--json}, and \texttt{--warn-only}.
+  Under \texttt{--lines}, the whole-file rule (\texttt{tasteful-ai-trap}; \cref{tab:ui_smells}) still inspects file-wide signals so an edit adding the second signal fires in range, whereas windowed Rules~3a and~5b anchor on their primary line (Tier~1a \texttt{--diff} catches companion-line edits).
   \item \emph{Three-way gate exit semantics:} The CLI returns \texttt{0} when clean, advisory-only, or run with \texttt{--warn-only}.
   It returns \texttt{1} when any unsuppressed \texttt{error} holds, and \texttt{2} when the git query behind \texttt{--diff} or \texttt{--staged} fails.
   Separating exit~\texttt{1} (smell found) from exit~\texttt{2} (VCS error) lets CI fail closed without hiding toolchain faults.
@@ -69,12 +68,6 @@ Five automated harness tests cover the linter and hook (automated test evidence)
 \subsection{Two-tier architecture: gate, advisory hook, and semantic review}\label{sec:uismell_twotier}
 
 \Cref{fig:fig_two_tier_lint_architecture} shows how the lexical linter pairs with interactive editing and semantic review.
-In Tier~1a, developers or CI jobs run \texttt{lint-ui-smells.mjs} as a blocking CLI gate on diffs.
-In Tier~1b, a 256-line post-edit hook (\tkpath{hooks/ui-smell-guard.py}) runs on \texttt{Edit}, \texttt{Write}, and \texttt{MultiEdit}.
-It extracts edited line ranges via \texttt{find\_snippet\_line\_ranges()} and invokes \texttt{lint-ui-smells.mjs} with \texttt{--json}, \texttt{--warn-only}, and \mbox{\texttt{--lines <ranges>}} under a \tkqty{5}{\second} subprocess timeout inside the \tkqty{10}{\second} policy limit.
-The hook hardens Node lookup under stripped \texttt{PATH}, stays silent on non-UI or clean edits, and caps feedback at \mbox{\texttt{MAX\_FINDINGS = 6}}.
-It logs internal failures quietly and always exits \texttt{0} so advisory notes never block editing.
-Avoiding AST parsing and cross-file CSS resolution keeps Tier~1b under \tkqty{50}{\milli\second} on typical edits.
 
 \begin{figure}[tbp]
   \centering
@@ -82,6 +75,13 @@ Avoiding AST parsing and cross-file CSS resolution keeps Tier~1b under \tkqty{50
   \caption{Pairing a sub-50-ms lexical linter (Tier~1) with independent semantic review (Tier~2) closes stylesheet blind spots that syntactic markup rules cannot see. Tier~1 combines a blocking CLI gate (exit codes 0, 1, 2) and an advisory post-edit hook (at most 6 findings, \tkqty{5}{\second} subprocess timeout inside \tkqty{10}{\second}), while Tier~2 inspects custom CSS classes like \texttt{.mono} and hardware-honesty phrasing; neither tier currently runs inside portal CI.}
   \label{fig:fig_two_tier_lint_architecture}
 \end{figure}
+
+Tier~1a invokes \texttt{lint-ui-smells.mjs} as a blocking CLI gate for developers and CI pipelines.
+In Tier~1b, a 256-line post-edit hook (\texttt{hooks/\allowbreak ui-smell-\allowbreak guard.py}) fires on \texttt{Edit}, \texttt{Write}, and \texttt{MultiEdit}.
+It extracts edited line ranges via \texttt{find\_snippet\_line\_ranges()} and invokes \texttt{lint-ui-smells.mjs} with \texttt{--json}, \texttt{--warn-only}, and \mbox{\texttt{--lines <ranges>}} under a \tkqty{5}{\second} subprocess timeout inside the \tkqty{10}{\second} policy limit.
+The hook hardens Node lookup under stripped \texttt{PATH}, stays silent on non-UI or clean edits, and caps feedback at \mbox{\texttt{MAX\_FINDINGS = 6}}.
+It logs internal failures quietly and always exits \texttt{0} so advisory notes never block editing.
+Avoiding AST parsing and cross-file CSS resolution keeps Tier~1b under \tkqty{50}{\milli\second} on typical edits.
 
 Tier~2 pairs lexical checks with independent semantic review guided by an 86-line UI-craft audit checklist and blind cross-family panels~\citep{tk2026p01}.
 This division reflects soundness versus completeness.

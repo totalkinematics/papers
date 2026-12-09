@@ -16,7 +16,8 @@
   tkarr/.style={draw=tkslatedeep, line width=0.75pt, -{Triangle[length=4.0pt,width=3.0pt]}},
 ]
 \def\tktt{\fontsize{7.8}{9.2}\selectfont\ttfamily}
-\sisetup{mode=text}
+\def\tksup#1{\raisebox{0.40ex}{\fontsize{6.0}{6.5}\selectfont#1}}
+\sisetup{mode=text, reset-text-family=false, reset-text-series=false, reset-text-shape=false}
 \useasboundingbox (0,0) rectangle (6.5,4.44);
 
 % Encoder header + gap key
@@ -62,7 +63,7 @@
   {\textcolor{tkcobalt}{\bfseries 4}\hspace{0.35em}\textcolor{tkink}{\bfseries Stride-3 delta}\\[1pt]
    each value minus the\\[-0.5pt]
    value 3 slots earlier,\\[-0.5pt]
-   mod 2\textsuperscript{16} or 2\textsuperscript{32};\\[-0.5pt]
+   mod 2\tksup{16} or 2\tksup{32};\\[-0.5pt]
    first row minus 0;\\[-0.5pt]
    positions, line ends,\\[-0.5pt]
    and index triples};
@@ -124,10 +125,10 @@
   \end{tabular}%
 };
 
-\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (0.125,1.815)
+\node[anchor=north west, inner sep=0pt, text width=4.96in, align=left, text=tkslatedeep] at (0.125,1.815)
   {Encoder step~4 wraps \textit{x}: 15\,558 − 55\,220 = −39\,662 is stored as −39\,662 + 65\,536 = 25\,874.\\[-0.5pt]
    Decoder step~4 adds it back: (55\,220 + 25\,874) mod 65\,536 = 15\,558, bit-exact.\\[-0.5pt]
-   Decoder step~5 restores \textit{p}; its largest error here is 2.78\,μm, under the bound \textit{s}\,/\,131\,070 ≈ 3.815\,μm (≤\,3.82\,μm).};
+   Decoder step~5 restores \textit{p}; max axis error is 2.78\,μm, within \textit{s}\,/\,131\,070 ≈ 3.815\,μm (≤\,3.82\,μm).};
 
 % Artifact box at the turn of the U (x=5.27..6.46, y=1.38..2.62)
 \draw[tkbox] (5.27,1.38) rectangle (6.46,2.62);
@@ -176,7 +177,7 @@
 \node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (2.750,0.945)
   {\textcolor{tkcobalt}{\bfseries 4}\hspace{0.35em}\textcolor{tkink}{\bfseries Prefix sums}\\[1pt]
    {\tktt sums()}: running sums\\[-0.5pt]
-   mod 2\textsuperscript{16} or 2\textsuperscript{32} in\\[-0.5pt]
+   mod 2\tksup{16} or 2\tksup{32} in\\[-0.5pt]
    {\tktt Uint16}/{\tktt Uint32Array},\\[-0.5pt]
    bit-exact};
 
@@ -205,4 +206,4 @@
 \draw[tkarr] (2.69,0.53) -- (2.59,0.53);
 \draw[tkarr] (1.40,0.53) -- (1.30,0.53);
 
-\end{tikzpicture}
+\end{tikzpicture}%

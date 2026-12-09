@@ -45,8 +45,8 @@ Likewise, \tkpath{scripts/og.mjs} (31~lines) renders the \numproduct{1200 x 630}
 
 The suite divides into five functional groups:
 \begin{itemize}
-  \item \emph{Security and edge delivery (Checks~\mbox{1--4}):} Check~1 (\texttt{headers}) verifies HTTP status, seven security headers, immutable \tkpath{/_astro/*} caching, and preview \texttt{noindex} across four paths.
-  Check~2 (\texttt{csp}) verifies full loading of all four robots and \texttt{scene} under live CSP plus 404 metadata.
+  \item \emph{Security and edge delivery (Checks~\mbox{1--4}):} Check~1 (\texttt{headers}) verifies HTTP status, seven security headers, immutable \tkpath{/_astro/*} caching, and preview \texttt{noindex} across four routes.
+  Check~2 (\texttt{csp}) confirms clean loading of all four robots and \texttt{scene} under live CSP and checks 404 metadata.
   Check~3 (\texttt{no-silent-404}) is the harness self-test, and Check~4 (\texttt{cloudflare-beacon}) verifies local Cloudflare Web Analytics injection (\texttt{beacon.min.js} $\to$ \tkpath{/cdn-cgi/rum}) with zero CSP errors.
   \item \emph{WebGL and faults (Checks~\mbox{5--10}, \mbox{15--16}):} Applying chaos testing~\citep{basiri2016chaos}, Check~5 (\texttt{context-restored}) triggers \texttt{WEBGL\_lose\_context} resets, asserting clear color ($\pm 2$~RGB) and \texttt{sharp} bright-pixel recovery of \mbox{$\ge$\,\tkqty{50}{\percent}}.
   Check~6 (\texttt{load-retried}) aborts the initial \tkpath{/hand1/model.bin.gz} fetch to verify retry.
@@ -56,36 +56,34 @@ The suite divides into five functional groups:
   Check~15 (\texttt{fetch-parallel}) delays \texttt{.json} by \tkqty{800}{\milli\second} to confirm parallel \texttt{.bin.gz} fetches, and Check~16 (\texttt{shared-materials}) caps robot meshes at \mbox{$\le$\,\num{3}}~materials.
   \item \emph{Responsive layout geometry (Checks~11, \mbox{17--18}):} Check~11 (\texttt{breakpoint}) checks widths of 899, 900, and \tkqty{901}{\px} to match \texttt{stage.narrow} and \texttt{view.offsetX} to the \tkqty{900}{\px} breakpoint.
   Check~17 (\texttt{short-viewport}) checks short-desktop \numproduct{1440 x 600} header and console clearance, and Check~18 (\texttt{mobile-mission}) enforces mobile gaps \mbox{$\ge$\,\tkqty{16}{\px}} at \numproduct{390 x 844} and \numproduct{320 x 568}.
-  \item \emph{Motion and fallbacks (Checks~12, 14, \mbox{19--20}, \mbox{22--23}):} Under reduced motion, Check~12 (\texttt{reduced-\allowbreak motion-idle}) verifies zero idle WebGL frames over \tkqty{1.5}{\second}.
-  Live toggles in Check~14 (\texttt{reduced-\allowbreak motion-live}) switch between \texttt{no-preference} and \texttt{reduce}, keeping explicit pause intact and canceling mid-drag.
-  Check~19 (\texttt{console-\allowbreak reachable}) tests six viewport and mode cells on \texttt{\#intelligence}, verifying the \texttt{<div role="region"><ol>} layout and full \tkqty{42.45}{\second} scroll reach (formatted as \mbox{\texttt{t+42.5\,s}} via \texttt{toFixed(1)}).
-  Check~20 (\texttt{no-js-reduced}) queries Chrome DevTools Protocol (CDP) \texttt{getFullAXTree} for zero orphan \texttt{tabpanel} roles and verifies frozen Bloch-sphere pixels.
-  Check~22 (\texttt{motion-pause}) checks WCAG~2.1 SC~2.2.2 pause idling over \tkqty{1}{\second}.
-  Finally, Check~23 (\texttt{reveal-\allowbreak fallback}) aborts \tkpath{**/_astro/*.js} and tests print styles, confirming fail-open \texttt{opacity: 1} on \texttt{[data-reveal]} elements and \mbox{$\le$\,\tkqty{1}{\px}} horizontal overflow at \numproduct{320 x 568}.
-  \item \emph{Rendered contrast and APG carousel checks (Checks~13, 21):} Check~13 (\texttt{hero-\allowbreak scroll-cue}) checks CSS and \texttt{sharp}-rendered contrast \mbox{$\ge$\,\tkratio{3.0}{1}} on the reduced-motion cue.
-  Check~21 (\texttt{kinebench-\allowbreak a11y}) verifies WAI-ARIA Authoring Practices Guide (APG) carousel roles (\texttt{tablist/\allowbreak tab/\allowbreak tabpanel}), modifier-key ignoring, ARIA update before \texttt{focus()}, \mbox{$\ge$\,\tkqty{24}{\px}} tab targets, and a first-focusable \mbox{$\ge$\,\tkqty{44}{\px}} pause button.
-  It also checks sticky pause retention, word-count dwell scaling (\texttt{sort-two} \mbox{$\ge$\,\tkqty{8000}{\milli\second}}), \numproduct{390 x 844} touch dwell, and \mbox{$\ge$\,\tkratio{3.2}{1}} selected-tick contrast at $t=0$.
+  \item \emph{Motion and fallbacks (Checks~12, 14, \mbox{19--20}, \mbox{22--23}):} Under reduced motion, Check~12 (\texttt{reduced-motion-\allowbreak idle}) asserts zero idle WebGL frames over \tkqty{1.5}{\second}.
+  Live toggles in Check~14 (\texttt{reduced-motion-\allowbreak live}) switch between \texttt{no-preference} and \texttt{reduce}, keeping explicit pause intact and canceling any active drag.
+  Check~19 (\texttt{console-reachable}) tests six viewport and mode cells on \texttt{\#intelligence}, asserting the \texttt{<div role="region">} \texttt{<ol>} structure and full \tkqty{42.45}{\second} scroll reach (formatted as \mbox{\texttt{t+42.5\,s}} via \texttt{toFixed(1)}).
+  Check~20 (\texttt{no-js-reduced}) queries Chrome DevTools Protocol (CDP) \texttt{getFullAXTree} for zero orphan \texttt{tabpanel} roles and checks frozen Bloch-sphere pixels.
+  Check~22 (\texttt{motion-pause}) asserts WCAG~2.1 SC~2.2.2 pause idling over \tkqty{1}{\second}, while Check~23 (\texttt{reveal-fallback}) aborts \tkpath{**/_astro/*.js} and tests print styles to confirm fail-open \texttt{opacity: 1} on \texttt{[data-reveal]} nodes and \mbox{$\le$\,\tkqty{1}{\px}} horizontal overflow at \numproduct{320 x 568}.
+  \item \emph{Rendered contrast and APG carousel checks (Checks~13, 21):} Check~13 (\texttt{hero-scroll-cue}) confirms CSS and \texttt{sharp}-rendered contrast \mbox{$\ge$\,\tkratio{3.0}{1}} on the reduced-motion cue.
+  Check~21 (\texttt{kinebench-a11y}) audits WAI-ARIA Authoring Practices Guide (APG) carousel roles (\texttt{tablist/\allowbreak tab/\allowbreak tabpanel}), modifier-key ignoring, ARIA updates ahead of \texttt{focus()}, \mbox{$\ge$\,\tkqty{24}{\px}} tab targets, and a first-focusable \mbox{$\ge$\,\tkqty{44}{\px}} pause button.
+  It also confirms sticky pause retention, word-count dwell scaling (\texttt{sort-two} \mbox{$\ge$\,\tkqty{8000}{\milli\second}}), \numproduct{390 x 844} touch dwell, and \mbox{$\ge$\,\tkratio{3.2}{1}} selected-tick contrast at $t=0$.
 \end{itemize}
 
 \subsection{Typography, motion, and alpha-composited contrast}\label{sec:contrast_motion}
 
-Commit \texttt{ce3a042} slimmed self-hosted font transfers, fixed HTML5 landmark nesting, and established exact WCAG~2.1 contrast proofs across opaque dark surfaces and translucent WebGL scrims.
+Commit \texttt{ce3a042} slimmed self-hosted font transfers, fixed HTML5 landmark nesting, and proved exact WCAG~2.1 contrast across opaque dark surfaces and translucent WebGL scrims.
 
 \paragraph{Self-hosted font slimming and valid HTML5 landmarks}
-To prevent external CDN leaks and cut transfer size, commit \texttt{ce3a042} replaced the two-axis Hubot Sans package (\texttt{standard.css}, Latin \texttt{.woff2} \tkqty{93100}{\byte}) with single-axis \texttt{wght.css} (\tkqty{48284}{\byte}; saving \tkqty{44816}{\byte} or \tkqty{48.1}{\percent}) and dropped unused IBM Plex Mono~500 subsets.
-It paired that face with Latin regular and italic subsets for Instrument Serif (\texttt{latin-400.css} and \texttt{latin-400-\allowbreak italic.css}) and Latin regular for IBM Plex Mono.
-Emitted \texttt{.woff2} files under \tkpath{dist/_astro/} dropped from 17 to~6: three Hubot Sans subsets (\texttt{latin}, \texttt{latin-ext}, \texttt{vietnamese}) plus Latin Instrument Serif (regular and italic) and IBM Plex Mono, with only two Latin faces preloaded.
-Placing the main module script inside \texttt{<Fragment slot="head">} keeps \tkpath{dist/index.html} ending cleanly with \texttt{</footer>}\allowbreak\texttt{</body>}\allowbreak\texttt{</html>}, and moving \texttt{[data-close]} inside \texttt{<main id="main">} leaves zero orphan top-level landmarks.
+To block external CDN leaks and cut transfer size, commit \texttt{ce3a042} replaced the two-axis Hubot Sans package (\texttt{standard.css}, Latin \texttt{.woff2} \tkqty{93100}{\byte}) with single-axis \texttt{wght.css} (\tkqty{48284}{\byte}; saving \tkqty{44816}{\byte} or \tkqty{48.1}{\percent}) and dropped unused IBM Plex Mono~500 subsets.
+It paired that face with Latin Instrument Serif regular and italic (\texttt{latin-400.css} and \texttt{latin-400-italic.css}) plus Latin IBM Plex Mono regular.
+Emitted \texttt{.woff2} files inside \mbox{\texttt{dist/\_astro/}} fell from 17 to~6: three Hubot Sans subsets (\texttt{latin}, \texttt{latin-ext}, \texttt{vietnamese}), two Latin Instrument Serif weights (regular and italic), and Latin IBM Plex Mono, with two Latin faces preloaded.
+Moving the main module script into \texttt{<Fragment} \texttt{slot="head">} keeps \mbox{\texttt{dist/index.html}} closing cleanly with \texttt{</footer>}, \texttt{</body>}, and \texttt{</html>}, while placing \texttt{[data-close]} inside \mbox{\texttt{<main id="main">}} leaves zero orphan landmarks.
 
 \paragraph{Fail-open fallbacks and breakpoints}
-CSS hides staged reveal, console, and deck blocks \emph{only} after scripts set \texttt{.reveal-ready}, \texttt{.console-ready}, and \texttt{.deck-ready}.
-This ensures fail-open display under blocked scripts, \texttt{no-js}, or print.
-Live \texttt{matchMedia} listeners for reduced motion and the WCAG~2.1 SC~2.2.2 pause toggle (\texttt{[data-motion-toggle]}) share one controller in \texttt{main.ts}.
+CSS hides staged reveal, console, and deck blocks \emph{only} after scripts set \texttt{.reveal-ready}, \texttt{.console-ready}, and \texttt{.deck-ready}, ensuring fail-open display under blocked scripts, \texttt{no-js}, or print.
+Live \texttt{matchMedia} listeners for reduced motion and the WCAG~2.1 SC~2.2.2 toggle (\texttt{[data-motion-toggle]}) share one controller in \texttt{main.ts}.
 That controller halts WebGL at zero idle frames, destroys Lenis smooth scrolling, pauses SMIL SVGs, freezes KineBench auto-advance, and disables hero drag.
 
-In \texttt{global.css} (lines~\mbox{252--265}), responsive rules clear sticky positioning and \texttt{min-height} locks on \texttt{.screen} and its inner \texttt{.wrap} for short landscape phones (height \mbox{$\le$\,\tkqty{440}{\px}}).
-For short desktop screens, line~219 of \texttt{Intelligence.astro} targets widths \mbox{$\ge$\,\tkqty{901}{\px}} and heights \mbox{$\le$\,\tkqty{760}{\px}}, whereas \texttt{Design.astro} defines no height query.
-One fallback trade-off remains: \texttt{html.no-webgl} and \texttt{html.no-js} keep \texttt{160svh} (\texttt{global.css}, line~196) and \texttt{240svh} (\texttt{Intelligence.astro}, line~54) scroll spacers when WebGL is absent, leaving extra vertical whitespace for future cleanup.
+Responsive rules in \texttt{global.css} (lines~\mbox{252--265}) clear sticky layout and \texttt{min-height} locks on \texttt{.screen} and its inner \texttt{.wrap} for short landscape phones (\mbox{$\le$\,\tkqty{440}{\px}} tall).
+On short desktop viewports, \texttt{Design.astro} defines no height query, whereas \texttt{Intelligence.astro} (line~219) targets widths \mbox{$\ge$\,\tkqty{901}{\px}} and heights \mbox{$\le$\,\tkqty{760}{\px}}.
+When WebGL is absent, \texttt{html.no-webgl} and \texttt{html.no-js} still retain the \texttt{160svh} (\texttt{global.css}, line~196) and \texttt{240svh} (\texttt{Intelligence.astro}, line~54) scroll spacers.
 
 \paragraph{WCAG~2.1 contrast proof: opaque tokens and worst-case translucent scrims}
 Evaluating WCAG~2.1 relative luminance~\citep{w3c2018wcag21} with the exact \texttt{0.04045} sRGB linearization cutoff proves that every opaque dark-surface token clears SC~1.4.3 (\mbox{$\ge$\,\tkratio{4.5}{1}} for text) and SC~1.4.11 (\mbox{$\ge$\,\tkratio{3.0}{1}} for non-text UI; analytical evidence, \cref{tab:contrast_tokens}).

@@ -28,8 +28,10 @@
 \pretocmd{\bibitem}{\clubpenalty=10000\@clubpenalty=10000\widowpenalty=10000}{}{}
 \makeatother
 
-\AtBeginDocument{\microtypesetup{protrusion=false}\sbox0{{\bfseries x}{\small\bfseries x}}}
+\AtBeginDocument{\sbox0{{\bfseries x}{\small\bfseries x}}\medmuskip=4mu plus 1.5mu minus 1mu\thickmuskip=5mu plus 2mu minus 1mu}
 \AtBeginEnvironment{table}{\microtypesetup{protrusion=false}}
+\doublehyphendemerits=20000
+\finalhyphendemerits=10000
 \sisetup{product-mode=phrase, product-phrase={\nobreak\,\ensuremath{\times}\,\nobreak}, product-units=single}
 
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
@@ -55,7 +57,7 @@
   {https://github.com/totalkinematics/papers}
   {Volume~IV, Paper~16 of~16}
 
-\tkteaser[fig:hero]{figures/plates/tk1-portal-hero.png}{\tkwidewidth}{All four design-stage robots decoded at a common scale (\texttt{tk1}, \texttt{dog1}, \texttt{hand1} with its \texttt{wide: true} forearm-and-palm mesh highlighted in blue, and \texttt{glove1} with ghost hand). Digital render from \texttt{public/*/model.bin.gz} (\texttt{65bfe3f}; vendor RobStride/\mbox{SO-101} geometry). Not a photograph; no hardware has been ordered, printed, or assembled.}
+\tkteaser[fig:hero]{figures/plates/tk1-portal-hero.png}{\tkwidewidth}{All four design-stage robots decoded at a common scale (\texttt{tk1}, \texttt{dog1}, \texttt{hand1} with its \texttt{wide: true} forearm-and-palm mesh highlighted in blue, and \texttt{glove1} on a ghost human-hand reference mesh). Digital render from \texttt{public/*/model.bin.gz} (\texttt{65bfe3f}; vendor RobStride/\mbox{SO-101} geometry). Not a photograph; no hardware has been ordered, printed, or assembled.}
 
 \begingroup
 \renewcommand\title[1]{}

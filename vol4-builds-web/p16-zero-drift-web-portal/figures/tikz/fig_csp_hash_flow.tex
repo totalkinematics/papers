@@ -16,29 +16,31 @@
   tkarrerr/.style={draw=tkvermilion, line width=0.75pt, -{Triangle[length=4.0pt,width=3.0pt]}},
 ]
 \def\tktt{\fontsize{7.8}{9.2}\selectfont\ttfamily}
-\useasboundingbox (0,0) rectangle (6.5,4.28);
+\sisetup{mode=text, reset-text-family=false, reset-text-series=false, reset-text-shape=false}
+\useasboundingbox (0,0) rectangle (6.5,4.18);
 
 % --- Build header ---
-\node[anchor=base west, inner sep=0pt, font=\tkfigfont, text=tkink] at (0.04,4.13)
+\node[anchor=base west, inner sep=0pt, font=\tkfigfont, text=tkink] at (0.04,4.03)
   {\textcolor{tkcobalt}{\bfseries Build}\hspace{0.55em}{\ttfamily npm run build}; on {\ttfamily astro:build:done}, {\ttfamily astro.config.mjs} runs {\ttfamily inlineScriptHashes()} from {\ttfamily scripts/csp.mjs} (231 lines)};
 
-% --- Input stub + 3 top-row boxes (y=3.14..4.02, h=0.88) ---
-\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (0.04,3.72)
+% --- Input stub + 3 top-row boxes (y=3.14..3.92, h=0.78) ---
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (0.04,3.67)
   {\textcolor{tkink}{\bfseries Astro build}\\[-0.5pt]{\tktt dist/*.html}};
-\draw[tkarr] (0.04,3.58) -- (0.94,3.58);
+\draw[tkarr] (0.04,3.53) -- (0.94,3.53);
 
 % Scan box (x=0.94..2.66)
-\draw[tkbox] (0.94,3.14) rectangle (2.66,4.02);
-\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (1.00,3.945)
+\draw[tkbox] (0.94,3.14) rectangle (2.66,3.92);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (1.00,3.850)
   {\textcolor{tkink}{\bfseries HTML5 state-machine scan}\\[1pt]
    {\tktt inlineScriptSources()}, 1~pass\\[-0.5pt]
+   linear \textit{O}(\textit{N}), zero backtracking\\[-0.5pt]
    skips comments and CDATA\\[-0.5pt]
    isolates raw-text {\tktt script}, {\tktt style}\\[-0.5pt]
    parses quoted attributes};
 
 % Hash box (x=2.84..4.56)
-\draw[tkbox] (2.84,3.14) rectangle (4.56,4.02);
-\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (2.90,3.940)
+\draw[tkbox] (2.84,3.14) rectangle (4.56,3.92);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (2.90,3.850)
   {\textcolor{tkink}{\bfseries Select and hash}\\[1pt]
    inline: no {\tktt src}, {\tktt href}, {\tktt xlink:href}\\[-0.5pt]
    {\tktt type} empty, {\tktt module}, {\tktt importmap},\\[-0.5pt]
@@ -47,8 +49,8 @@
    SHA-256, sorted, deduplicated};
 
 % Fill box (x=4.74..6.46)
-\draw[tkbox] (4.74,3.14) rectangle (6.46,4.02);
-\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (4.80,3.945)
+\draw[tkbox] (4.74,3.14) rectangle (6.46,3.92);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (4.80,3.850)
   {\textcolor{tkink}{\bfseries Fill the placeholder}\\[1pt]
    {\tktt writeInlineScriptHashes()}\\[-0.5pt]
    {\tktt \{inline-scripts\}} must occur\\[-0.5pt]
@@ -56,8 +58,8 @@
    a 2000-char line throws\\[-0.5pt]
    zero scripts: spaces collapse};
 
-\draw[tkarr] (2.66,3.58) -- (2.84,3.58);
-\draw[tkarr] (4.56,3.58) -- (4.74,3.58);
+\draw[tkarr] (2.66,3.53) -- (2.84,3.53);
+\draw[tkarr] (4.56,3.53) -- (4.74,3.53);
 
 % --- Middle strip (y=2.08..2.96, h=0.88) ---
 % Build fails box (vermilion outline, x=0.04..2.66)
@@ -138,4 +140,4 @@
   {{\tktt public/\_headers} (767\,B) holds the {\tktt \{inline-scripts\}} placeholder; the build copies it to {\tktt dist/\_headers}. Model and scene paths\\[-0.5pt]
    ({\tktt /tk1/*}, {\tktt /hand1/*}, {\tktt /glove1/*}, {\tktt /dog1/*}, {\tktt /scene/*}) omit {\tktt immutable} and revalidate by strong ETag; 404s under {\tktt /\_astro/*} also get {\tktt immutable}.};
 
-\end{tikzpicture}
+\end{tikzpicture}%

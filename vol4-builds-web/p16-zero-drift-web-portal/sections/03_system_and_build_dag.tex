@@ -56,8 +56,8 @@ The KineBench deck compares an oracle agent against a null baseline across six c
 A second route, \tkpath{src/pages/404.astro}, renders a dedicated \texttt{noindex} error page omitting canonical and social-card tags.
 
 The \tkpath{scripts/} directory holds 15~files across Python and JavaScript.
-Its Python files include the 460-line library \texttt{tkmodel.py}, 407-line tests (\texttt{test\_tkmodel.py}), and an 86-line previewer (\texttt{preview\_model.py}), plus five offline exporters (252 to 754~lines): \texttt{export\_robot.py}, \texttt{export\_hand1.py}, \texttt{export\_glove1.py}, \texttt{export\_dog1.py}, and \texttt{export\_scene.py}.
-Its JavaScript files comprise the 231-line CSP build hook \texttt{csp.mjs} (158~test lines in \texttt{csp.test.mjs}) and the 200-line KineBench CLI \texttt{kinebench.mjs} (549~test lines in \texttt{kinebench.test.mjs}).
+Its Python modules comprise the 460-line \texttt{tkmodel.py} library, 407-line tests in \texttt{test\_tkmodel.py}, an 86-line previewer (\texttt{preview\_model.py}), and five offline exporters (252 to 754~lines): \texttt{export\_robot.py}, \texttt{export\_hand1.py}, \texttt{export\_glove1.py}, \texttt{export\_dog1.py}, and \texttt{export\_scene.py}.
+Its JavaScript modules hold the 231-line CSP build hook \texttt{csp.mjs} (158~test lines in \texttt{csp.test.mjs}) and the 200-line KineBench CLI \texttt{kinebench.mjs} (549~test lines in \texttt{kinebench.test.mjs}).
 It further holds the \num{1645}-line Playwright harness (\texttt{checks.mjs}), a 73-line screenshot runner (\texttt{shots.mjs}), and a 31-line Open Graph card generator (\texttt{og.mjs}).
 All committed static assets under \tkpath{public/} total 28~files and \tkqty{4075063}{\byte}.
 \Cref{tab:hardening_trajectory} tracks verification expansion across 35~hardening commits from production \texttt{main} (\texttt{44df4e4}) through pre-export base \texttt{f5e4138} to \texttt{65bfe3f}.
@@ -69,18 +69,25 @@ Over that span, Playwright checks grew from 10 to~23, Node unit tests grew from 
 \label{tab:hardening_trajectory}
 \small
 \tkwide{%
-\begin{tabularx}{\tkwidewidth}{@{}L l l L@{}}
+\begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.98in} l >{\raggedright\arraybackslash}p{1.34in} L@{}}
 \toprule
 Verification gate or metric & \texttt{main} (\texttt{44df4e4}) & Pre-export base (\texttt{f5e4138}) & Final hardened (\texttt{65bfe3f}) \\
 \midrule
 Playwright checks (\texttt{checks.mjs}) & 10 & $14 \to 17 \to 18 \to 21$ & 23~checks (lines~\mbox{230--1594}) \\
-Node unit tests (\texttt{npm test}) & 7 (7+0) & $12 \to 15 \to 16 \to 18$ & 22~tests (13~CSP + 9~KineBench) \\
-Python cases / funcs (\texttt{test\_tkmodel.py}) & 6 / 3 & $12\to 13\to 13\to 24$ / $9\to 10\to 10\to 13$ & 28 / 17 (27~standalone + 1~skip) \\
-Astro check (\texttt{npm run check}) & 0~errors & 0~errors & 0~errors, 0~warnings, 0~hints (30~files) \\
-Emitted \texttt{.woff2} files & 17 & 17 & 6 (\texttt{Hubot Sans} \tkqty{-44816}{\byte} / \tkqty{-48.1}{\percent}) \\
+\addlinespace[2pt]
+Node unit tests (\mbox{\texttt{npm test}}) & 7 (7+0) & $12 \to 15 \to 16 \to 18$ & 22~tests (13~CSP + 9~KineBench) \\
+\addlinespace[2pt]
+Python cases / funcs (\texttt{test\_tkmodel.py}) & 6 / 3 & $12\to 13\to 13\to 24$ / \newline $9\to 10\to 10\to 13$ & 28 / 17 (27~standalone + 1~skip) \\
+\addlinespace[2pt]
+Astro check (\mbox{\texttt{npm run check}}) & 0~errors & 0~errors & 0~errors, 0~warnings, 0~hints (30~files) \\
+\addlinespace[2pt]
+Emitted \texttt{.woff2} files & 17 & 17 & 6 (Hubot Sans \tkqty{-44816}{\byte} / \tkqty{-48.1}{\percent}) \\
+\addlinespace[2pt]
 Inline \texttt{<script>} CSP hashes & 1 & 1 & 1 (\texttt{sha256-oRW4\ldots 3k0c=}) \\
+\addlinespace[2pt]
 UI-smell linter (\tkpath{src/}, 14~files) & Not run & Not run & 0~findings reported (outside portal CI) \\
-CI \texttt{wrangler dev} + \texttt{checks.mjs} & No & Yes (21~checks) & Yes (23~checks, \tkqty{60}{\second} poll, log dump) \\
+\addlinespace[2pt]
+CI \mbox{\texttt{wrangler dev}} + \texttt{checks.mjs} & No & Yes (21~checks) & Yes (23~checks, \tkqty{60}{\second} poll, log dump) \\
 \bottomrule
 \end{tabularx}}
 \end{table*}
@@ -97,9 +104,9 @@ Edge styles encode governance semantics directly: solid edges mark automated gat
   \label{fig:fig_hero_four_repo_build_dag}
 \end{figure*}
 
-In Columns~1 and~2, each offline exporter runs inside its robot repository's Python environment (CadQuery, OpenCASCADE, and MuJoCo) and imports \texttt{tkmodel.py}.
+In Columns~1 and~2, each offline exporter executes inside its robot repository's Python environment (CadQuery, OpenCASCADE, MuJoCo) and imports \texttt{tkmodel.py}.
 Each script reads CAD solids and simulation clips at a pinned commit, checks fidelity and payload caps, and writes four files per robot (\texttt{model.json}, \texttt{model.bin.gz}, \texttt{motion.json}, and \texttt{motion.bin.gz}) into \tkpath{public/<robot>/}.
-In parallel, \texttt{export\_\allowbreak scene.py} replays a \texttt{pick-named} episode via \texttt{tk1}'s MCP interface in MuJoCo, writing \texttt{scene.json} and \texttt{scene.bin.gz} under \tkpath{public/scene/} locked to \texttt{tk1}'s model manifest.
+In parallel, \texttt{export\_scene.py} replays a \texttt{pick-named} episode via \texttt{tk1}'s MCP interface inside MuJoCo, writing \texttt{scene.json} and \texttt{scene.bin.gz} under \tkpath{public/scene/} locked to \texttt{tk1}'s model manifest.
 
 Three non-CAD inputs feed Column~3.
 The Node CLI \texttt{kinebench.mjs} converts upstream \texttt{oracle} and \texttt{null} JSONL logs into \texttt{kinebench.json}, from which Astro re-derives task cards in \texttt{kinebench.ts} (both under \tkpath{src/data/}).
@@ -110,7 +117,7 @@ Static generation triggers the \texttt{astro:build:done} CSP hook to write \tkpa
 The pipeline then executes 28~Python test cases (\mbox{\texttt{pytest scripts -q}}) and all 23~Playwright checks against a local \texttt{wrangler dev} static-asset server.
 Edge deployment via \texttt{wrangler.jsonc} remains a manual step; the host serves pure static assets with \texttt{not\_found\_handling} set to \texttt{"404-page"} and zero custom Worker JavaScript.
 
-In Column~5, the WebGL2 runtime spans 858~lines in \tkpath{src/scripts/stage.ts}, 298~lines in \tkpath{src/scripts/run.ts}, and \tkpath{src/scripts/main.ts}, balancing initial load speed with smooth scrolling.
+In Column~5, the WebGL2 runtime spans 858~lines in \tkpath{src/scripts/stage.ts}, 298~lines in \tkpath{src/scripts/run.ts}, and \tkpath{src/scripts/main.ts} to balance initial load speed with smooth scrolling.
 The hero \texttt{tk1} loads eagerly with \texttt{fetchpriority="low"} on \tkpath{/tk1/*} so fonts and stylesheets claim early bandwidth.
 The remaining robots and recorded \texttt{scene} load lazily through an \texttt{IntersectionObserver} with a \tkqty{200}{\percent} root margin (two viewport heights ahead).
 Each manifest-and-binary pair fetches in parallel via \texttt{Promise.all} with up to four attempts under exponential backoff (\tkqty{1}{\second}, \tkqty{2}{\second}, and \tkqty{4}{\second}) for network \texttt{TypeError} and HTTP~\texttt{5xx} errors.
