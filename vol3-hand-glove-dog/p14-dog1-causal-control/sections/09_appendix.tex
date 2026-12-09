@@ -12,56 +12,55 @@
 \paragraph{WebSocket JSON schemas}
 On \tkpath{ws://<host>:8765/control}, the browser and bridge exchange JSON objects~\cite{bray2017rfc8259} validated by \tkpath{firmware/pi/dog1_pi/protocol.py}:4\nobreakdash--9, 34, 70, \tkpath{server.py}:973, and \tkpath{app/src/protocol.js}:251:
 
-\noindent\begin{minipage}{\linewidth}
-\begin{verbatim}
+\begin{Verbatim}[samepage=true]
 {"type": "command", "seq": int, "enable": bool,
  "clear_fault": bool, "resume": bool, "gait": str,
  "vx": float, "vy": float, "wz": float, "joints": [12]}
 {"type": "sync", "seq": int}
 {"type": "hello", "robot": "dog1", "source": str,
  "driver": bool, "has_driver": bool, "video": bool}
-\end{verbatim}
-\end{minipage}
-The bridge also emits \tkqty{50}{\hertz} telemetry objects translating UART bytes into structured JSON fields (mapping \num{-32768} joint sentinels to \texttt{null} and translating 8-bit \texttt{cmd\_ack}/\texttt{sync\_ack} bytes back into client sequence numbers \texttt{ack}/\texttt{sync\_ack}, or \texttt{null} before synchronization). On \texttt{/video}, the bridge streams raw binary JPEG frames ($\le\tkqty{30}{\fps}$, $1280 \times 720$).
+\end{Verbatim}
+
+On \texttt{"command"} frames, \texttt{"seq"} is an optional positive safe integer (${\le}\,2^{53}-1$, \tkpath{protocol.py}:23\nobreakdash--36; intentionally omitted on viewer plain-stop takeovers at \tkpath{app/src/main.js}:197 and \tkpath{app/src/protocol.js}:261), whereas \texttt{"sync"} requires a positive \texttt{"seq"} (\tkpath{protocol.py}:39\nobreakdash--46). JSON floats carry $(v_x, v_y)$ in \tkunit{\milli\meter\per\second}, $\omega_z$ in \tkunit{\radian\per\second}, and \texttt{joints} in \tkunit{\radian}, which \tkpath{protocol.py}:88\nobreakdash--91 scales by $10^3$ and rounds to signed 16\nobreakdash-bit milliradians for UART packing. The bridge also emits \tkqty{50}{\hertz} telemetry objects translating UART bytes into structured JSON fields (mapping \num{-32768} joint sentinels to \texttt{null} and translating 8\nobreakdash-bit \texttt{cmd\_ack}/\texttt{sync\_ack} bytes back into client sequence numbers \texttt{ack}/\texttt{sync\_ack}, or \texttt{null} before synchronization). On \texttt{/video}, the bridge streams raw binary JPEG frames (${\le}\,\tkqty{30}{\fps}$, $1280 \times 720$).
 
 \section{Parameters, code anchors, and evidence ledger}
 \label{app:parameters_anchors}
 
-\Cref{tab:T2_parameters_anchors} indexes every timing, buffer, threshold, and kinematic parameter from \cref{sec:system_architecture,sec:causal_safety,sec:mujoco_locomotion} against its source anchor at commit~\texttt{3b88c5e}, citing \tkpath{cad/parameters.py} directly instead of the generated header.
+\Cref{tab:T2_parameters_anchors} indexes every timing, buffer, threshold, and kinematic parameter from \cref{sec:system_architecture,sec:causal_safety,sec:mujoco_locomotion} against its source anchor at commit~\texttt{3b88c5e} in \tkpath{cad/parameters.py} rather than the generated header.
 
 \begin{table}[tbp]
   \centering
-  \caption{Committed control, safety, gait, and transport parameters with exact repository-relative anchors at commit~\texttt{3b88c5e} (\texttt{C} provenance).}
+  \caption{All sixteen timing, threshold, gait, transport, and browser safety constants trace directly to single-source code definitions at commit~\texttt{3b88c5e} (\texttt{C} provenance).}
   \label{tab:T2_parameters_anchors}
   \begin{tkwidebox}%
   \small
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{0.92in} >{\raggedright\arraybackslash}p{1.45in} >{\raggedright\arraybackslash}p{1.75in} c >{\raggedright\arraybackslash}X @{}}
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{0.96in} >{\raggedright\arraybackslash}p{1.62in} >{\raggedright\arraybackslash}p{1.72in} >{\raggedright\arraybackslash}X @{}}
     \toprule
-    Subsystem & Parameter or constant & Committed value & Prov. & Repository anchor \\
+    Subsystem & Parameter or constant & Committed value & Repository anchor \\
     \midrule
-    Teensy / CAN & Main control loop rate & \tkqty{1000}{\hertz} (\tkqty{1}{\milli\second}) & \texttt{C} & \tkpath{cad/parameters.py}:50 \\
-    & CAN bus baud rate & \tkqty{1}{\mega\bit\per\second} & \texttt{C} & \tkpath{cad/parameters.py}:51 \\
-    & Setpoint / enc. / $I_q$ / $V_{\mathrm{bus}}$ & \num{200} / \num{100} / \num{25} / \tkqty{2}{\hertz} & \texttt{C} & \tkpath{cad/parameters.py}:52\nobreakdash--54, 74 \\
-    & Cmd / drv / TurnLost / WD & \num{300} / \num{200} / \num{1000} / \tkqty{100}{\milli\second} & \texttt{C} & \tkpath{cad/parameters.py}:55\nobreakdash--58 \\
-    & Drive heartbeat period & \tkqty{100}{\milli\second} (\tkqty{10}{\hertz}) & \texttt{C} & \tkpath{cad/parameters.py}:59 \\
+    Teensy / CAN & Main control loop rate & \tkqty{1000}{\hertz} (\tkqty{1}{\milli\second}) & \tkpath{cad/parameters.py}:50 \\
+    & CAN bus baud rate & \tkqty{1}{\mega\bit\per\second} & \tkpath{cad/parameters.py}:51 \\
+    & Setpoint / enc. / $I_q$ / $V_{\mathrm{bus}}$ & \num{200} / \num{100} / \num{25} / \tkqty{2}{\hertz} & \tkpath{cad/parameters.py}:52\nobreakdash--54, 74 \\
+    & Cmd / drv / TurnLost / WD & \num{300} / \num{200} / \num{1000} / \tkqty{100}{\milli\second} & \tkpath{cad/parameters.py}:55\nobreakdash--58 \\
+    & Drive heartbeat period & \tkqty{100}{\milli\second} (\tkqty{10}{\hertz}) & \tkpath{cad/parameters.py}:59 \\
     \addlinespace[3pt]
-    Teensy / Safety & Tilt limit; follow error & \tkqty{45}{\degree} (\tkqty{200}{\milli\second}); \tkqty{0.15}{\radian} (\tkqty{100}{\milli\second}/\tkqty{1}{\second}) & \texttt{C} & \tkpath{cad/parameters.py}:64\nobreakdash--71 \\
-    & Fault clear-drain grace & \tkqty{15}{\milli\second} & \texttt{C} & \tkpath{firmware/include/safety.h}:137 \\
+    Teensy / Safety & Tilt limit; follow error & \tkqty{45}{\degree} (\tkqty{200}{\milli\second}); \tkqty{0.15}{\radian} (\tkqty{100}{\milli\second}/\tkqty{1}{\second}) & \tkpath{cad/parameters.py}:64\nobreakdash--71 \\
+    & Fault clear-drain grace & \tkqty{15}{\milli\second} & \tkpath{firmware/include/safety.h}:137 \\
     \addlinespace[3pt]
-    Teensy / Gait & Half-step; $T$; $\beta$; lift; $v_{\max}$ & \tkqty{100}{\milli\meter}; \tkqty{0.5}{\second}; \num{0.5}; \tkqty{40}{\milli\meter}; \tkqty{600}{\milli\meter\per\second} & \texttt{C} & \tkpath{cad/parameters.py}:47, 77\nobreakdash--80 \\
+    Teensy / Gait & Half-step; $T$; $\beta$; lift; $v_{\max}$ & \tkqty{100}{\milli\meter}; \tkqty{0.5}{\second}; \num{0.5}; \tkqty{40}{\milli\meter}; \tkqty{600}{\milli\meter\per\second} & \tkpath{cad/parameters.py}:47, 77\nobreakdash--80 \\
     \addlinespace[3pt]
-    Teensy / Link & UART3 baud; tel. rate; WS port & \tkqty{460800}{\baud}; \tkqty{50}{\hertz}; port~8765 & \texttt{C} & \tkpath{cad/parameters.py}:83\nobreakdash--85 \\
+    Teensy / Link & UART3 baud; tel. rate; WS port & \tkqty{460800}{\baud}; \tkqty{50}{\hertz}; port~8765 & \tkpath{cad/parameters.py}:83\nobreakdash--85 \\
     \addlinespace[3pt]
-    Teensy / Sensors & IMU; balance; ToF period/budget & \tkqty{400}{\hertz}/\tkqty{50}{\milli\second}; $\pm\tkqty{30}{\milli\meter}$; \num{40}/\tkqty{33}{\milli\second} & \texttt{C} & \tkpath{cad/parameters.py}:102, 104\nobreakdash--108 \\
-    & FSR ON/OFF; torque ON/OFF & \num{400}/\num{200} counts; \num{2.0}/\tkqty{1.0}{\newton\meter} & \texttt{C} & \tkpath{cad/parameters.py}:123\nobreakdash--126 \\
+    Teensy / Sensors & IMU; balance; ToF period/budget & \tkqty{400}{\hertz}/\tkqty{50}{\milli\second}; $\pm\tkqty{30}{\milli\meter}$; \num{40}/\tkqty{33}{\milli\second} & \tkpath{cad/parameters.py}:102, 104\nobreakdash--108 \\
+    & FSR ON/OFF; torque ON/OFF & \num{400}/\num{200} counts; \num{2.0}/\tkqty{1.0}{\newton\meter} & \tkpath{cad/parameters.py}:123\nobreakdash--126 \\
     \addlinespace[3pt]
-    Actuation / Sim & $\tau_{\max}$; $K_{\mathrm{p}}$; $K_{\mathrm{v}}$; arm.; $\mu$ & \tkqty{9.4176}{\newton\meter}; \num{80}; \num{1}; \num{0.003}; \num{1.0} & \texttt{C} & \tkpath{cad/parameters.py}:543, 545\nobreakdash--549 \\
+    Actuation / Sim & $\tau_{\max}$; $K_{\mathrm{p}}$; $K_{\mathrm{v}}$; arm.; $\mu$ & \tkqty{9.4176}{\newton\meter}; \num{80}; \num{1}; \num{0.003}; \num{1.0} & \tkpath{cad/parameters.py}:543, 545\nobreakdash--549 \\
     \addlinespace[3pt]
-    Pi~4 bridge & \texttt{TX\_MAX}; window; sticky TTL & \num{32}; \num{254}; \tkqty{2.0}{\second} (obs.-gated) & \texttt{C} & \tkpath{firmware/pi/dog1_pi/server.py}:46\nobreakdash--62 \\
-    & Write cap; demote; WS ping & \tkqty{16}{\kibibyte}; \tkqty{0.5}{\second}; \num{5}/\num{5}/\tkqty{2}{\second} & \texttt{C} & \tkpath{firmware/pi/dog1_pi/server.py}:46\nobreakdash--62 \\
+    Pi~4 bridge & \texttt{TX\_MAX}; window; sticky TTL & \num{32}; \num{254}; \tkqty{2.0}{\second} (obs.-gated) & \tkpath{firmware/pi/dog1_pi/server.py}:46\nobreakdash--62 \\
+    & Write cap; demote; WS ping & \tkqty{16}{\kibibyte}; \tkqty{0.5}{\second}; \num{5}/\num{5}/\tkqty{2}{\second} & \tkpath{firmware/pi/dog1_pi/server.py}:46\nobreakdash--62 \\
     \addlinespace[3pt]
-    Browser app & Clear hold; stale; \texttt{Sync} retry & \num{5} cycles; \tkqty{500}{\milli\second}; \tkqty{250}{\milli\second} & \texttt{C} & \tkpath{app/src/main.js}:11\nobreakdash--13 \\
-    & Cmd period; confirm; deadzone & \tkqty{50}{\milli\second}; \tkqty{500}{\milli\second}; \num{0.12}; \num{2} low ticks & \texttt{C} & \tkpath{app/src/limits.json}:25, 29; \tkpath{protocol.js}:350\nobreakdash--365 \\
+    Browser app & Clear hold; stale; \texttt{Sync} retry & \num{5}~cycles; \tkqty{500}{\milli\second}; \tkqty{250}{\milli\second} & \tkpath{app/src/main.js}:11\nobreakdash--13 \\
+    & Cmd period; confirm; deadzone & \tkqty{50}{\milli\second}; \tkqty{500}{\milli\second}; \num{0.12}; \num{2}~low ticks & \tkpath{app/src/limits.json}:25, 29; \tkpath{protocol.js}:350\nobreakdash--365 \\
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
@@ -71,39 +70,39 @@ The bridge also emits \tkqty{50}{\hertz} telemetry objects translating UART byte
 
 \begin{table}[tbp]
   \centering
-  \caption{Consolidated quantitative evidence ledger mapping headline figures across the manuscript to their provenance codes (\texttt{C} code, \texttt{T} test, \texttt{P} design log, \texttt{G} gate, \texttt{R} reviewer probe, \texttt{A} analytical) and repository-relative anchors at commit~\texttt{3b88c5e}.}
+  \caption{Thirteen headline verification metrics---from \tkqty{85624}{\byte} flash code and \tkqty{0.0003}{\milli\meter} FK parity to \num{3.76}\,M fuzz frames and \num{120}/\num{120} passing co-sim cells---trace to pinned artifacts at commit~\texttt{3b88c5e}. Provenance codes distinguish code (\texttt{C}), tests (\texttt{T}), design log (\texttt{P}), gates (\texttt{G}), reviewer probes (\texttt{R}), and analysis (\texttt{A}).}
   \label{tab:T6_evidence_ledger}
   \begin{tkwidebox}%
   \small
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.35in} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}p{1.75in} @{}}
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.48in} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}p{1.98in} @{}}
     \toprule
     Quantitative claim & Verified value & Prov. & Repository or artifact anchor \\
     \midrule
-    Teensy~4.1 flash and RAM & \tkqty{85624}{\byte} code, \tkqty{10760}{\byte} data, \tkqty{25632}{\byte} RAM1, \tkqty{12416}{\byte} RAM2 & \texttt{G} & \tkpath{firmware/platformio.ini} \\
+    Teensy~4.1 flash/RAM & \tkqty{85624}{\byte} code, \tkqty{10760}{\byte} data, \tkqty{25632}{\byte} RAM1, \tkqty{12416}{\byte} RAM2 & \texttt{G} & \tkpath{firmware/platformio.ini} \\
     \addlinespace[2pt]
-    Steady-state CAN traffic & \num{3902} TX $+$ \num{1622} RX $=$ \tkqty{5524}{\frame\per\second} ($\approx\tkqty{600}{\kilo\bit\per\second}$ est.) & \texttt{A}/\texttt{P} & \tkpath{cad/parameters.py}:52\nobreakdash--59; \tkpath{docs/decisions.md}:1916 \\
+    Steady-state CAN load & \num{3902}~TX $+$ \num{1622}~RX $=$ \tkqty{5524}{\frame\per\second} (${\approx}\,\tkqty{600}{\kilo\bit\per\second}$ est.) & \texttt{A}/\texttt{P} & \tkpath{cad/parameters.py}:52\nobreakdash--59; \tkpath{docs/decisions.md}:1916 \\
     \addlinespace[2pt]
-    \texttt{LPI2C1} timeout and clear & \tkqty{501.3}{\micro\second} \texttt{PINLOW}; $\le\tkqty{99}{\micro\second}$ explicit waits ($\le\tkqty{100}{\micro\second}$ total) & \texttt{C}/\texttt{A} & \tkpath{firmware/lib/sensors_hw/src/tof_hw.cpp} \\
+    \texttt{LPI2C1} timeout/clear & \tkqty{501.3}{\micro\second} \texttt{PINLOW}; ${\le}\,\tkqty{99}{\micro\second}$ explicit waits (${\le}\,\tkqty{100}{\micro\second}$ total) & \texttt{C}/\texttt{A} & \tkpath{firmware/lib/sensors_hw/src/tof_hw.cpp} \\
     \addlinespace[2pt]
-    MuJoCo model dimensions & \num{21} bodies, \num{21} joints (\texttt{nq}~$=27$, \texttt{nv}~$=26$, \texttt{nu}~$=12$), \num{18} mobilities & \texttt{C} & \tkpath{sim/model.py}:170\nobreakdash--289 \\
+    MuJoCo model dims & \num{21}~bodies, \num{21}~joints ($\textup{\texttt{nq}} = 27$, $\textup{\texttt{nv}} = 26$, $\textup{\texttt{nu}} = 12$), \num{18}~mobilities & \texttt{C} & \tkpath{sim/model.py}:170\nobreakdash--289 \\
     \addlinespace[2pt]
-    Model vs firmware FK parity & $\le\tkqty{0.0003}{\milli\meter}$ foot error, $\le\tkqty{0.0002}{\milli\meter}$ knee gap (\num{1200} poses) & \texttt{T} & \tkpath{sim/model.py}; \tkpath{tests/test_sim.py} \\
+    Model vs firmware FK & ${\le}\,\tkqty{0.0003}{\milli\meter}$ foot error, ${\le}\,\tkqty{0.0002}{\milli\meter}$ knee gap (\num{1200}~poses) & \texttt{T} & \tkpath{sim/model.py}; \tkpath{tests/test_sim.py} \\
     \addlinespace[2pt]
-    Host C ABI entry points & \num{66} \texttt{ctypes} symbols compiled with \texttt{-Werror} & \texttt{C} & \tkpath{sim/firmware_lib.py}:37, 141 \\
+    Host C ABI symbols & \num{66}~\texttt{ctypes} symbols compiled with \texttt{-Werror} & \texttt{C} & \tkpath{sim/firmware_lib.py}:37, 141 \\
     \addlinespace[2pt]
-    Stride-reach strict \texttt{xfail} & $\approx\tkqty{10.6}{\milli\meter}$ safe half-stride at \tkqty{30}{\milli\meter} shift; \num{28}/\num{48} outside workspace & \texttt{T} & \tkpath{tests/test_firmware.py}:1429 \\
+    Stride-reach \texttt{xfail} & ${\approx}\,\tkqty{10.6}{\milli\meter}$ safe half-stride at \tkqty{30}{\milli\meter} shift; \num{28}/\num{48} outside & \texttt{T} & \tkpath{tests/test_firmware.py}:1429 \\
     \addlinespace[2pt]
-    Committed causal-ack fuzzer & \num{160} runs $\times$ \num{220} steps $=$ \num{35200} steps, \num{0} violations & \texttt{T} & \tkpath{tests/test_pi.py}:2620 \\
+    Causal-ack fuzzer & \num{160}~runs $\times$ \num{220}~steps $=$ \num{35200}~steps, \num{0}~violations & \texttt{T} & \tkpath{tests/test_pi.py}:2620 \\
     \addlinespace[2pt]
-    Committed co-sim guard matrix & \num{120}/\num{120} cells pass (\num{0} uncommanded limp drops; prior \num{104}/\num{120}) & \texttt{T}/\texttt{R} & \tkpath{app/test/main_guards.test.mjs}:3071\nobreakdash--3099 \\
+    Co-sim guard matrix & \num{120}/\num{120} cells pass (\num{0}~limp drops; prior \num{104}/\num{120}) & \texttt{T}/\texttt{R} & \tkpath{app/test/main_guards.test.mjs}:3071\nobreakdash--3099 \\
     \addlinespace[2pt]
-    Python and Node.js test gates & \num{136} pass, \num{1} strict \texttt{xfail}; \num{62} pass, \num{2} skip (\num{64}/\num{64} live sim) & \texttt{G} & \tkpath{tests/}; \tkpath{app/test/} \\
+    Python/Node.js gates & \num{136}~pass, \num{1}~strict \texttt{xfail}; \num{62}~pass, \num{2}~skip (\num{64}/\num{64} live) & \texttt{G} & \tkpath{tests/}; \tkpath{app/test/} \\
     \addlinespace[2pt]
-    Largest bridge fuzz probe (R31) & \num{3763795} wire frames across \num{3000} seeds, \num{0} violations & \texttt{R} & Independent R31 reviewer probe \\
+    Bridge fuzz (R31) & \num{3763795}~wire frames across \num{3000}~seeds, \num{0}~violations & \texttt{R} & Independent R31 reviewer probe \\
     \addlinespace[2pt]
-    Partial-write annulment (R32) & \num{152} byte splits $+$ \num{17} all-split frames, \num{0} leaked commands & \texttt{R} & Independent R32 reviewer probes \\
+    Annulment (R32) & \num{152}~byte splits $+$ \num{17}~all-split frames, \num{0}~leaked cmds & \texttt{R} & Independent R32 reviewer probes \\
     \addlinespace[2pt]
-    Float32 guard and 3D tilt parity & \num{0}/\num{4.41}\,M mismatches; $\le\tkqty{1.331e-6}{\radian}$ (\num{10006} quats) & \texttt{R} & Earlier-round reviewer parity probes \\
+    Float32 \& 3D tilt & \num{0}/\num{4.41}\,M mismatches; ${\le}\,\tkqty{1.331e-6}{\radian}$ (\num{10006}~quats) & \texttt{R} & Earlier-round reviewer parity probes \\
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
@@ -114,15 +113,15 @@ The bridge also emits \tkqty{50}{\hertz} telemetry objects translating UART byte
 
 \Cref{fig:fig_review_round_trajectory_r1_r32} plots all \num{32} completed blind review rounds in fixed Reviewer~A, B, and~C order, with follow-up round~R33 marked unscored and in progress at commit~\texttt{3b88c5e}. Five blind-review findings structurally reshaped the architecture:
 (1)~replacing timeout confirmation with end-to-end three-tier causal acknowledgements and the side-effect-free \texttt{Sync} (\texttt{0x02}) barrier (R27);
-(2)~promoting the \num{120}-cell asymmetric-latency co-simulation matrix into a committed regression gate after a probe exposed \num{104}/\num{120} uncommanded limp drops (R27$\to$R28);
-(3)~switching stale-byte quarantine expiry from wall-clock elapsed time to observation-gated expiry (\cref{eq:obs_ttl}) after a \tkqty{2}{\second} downlink stall fabricated acknowledgements (R30);
+(2)~promoting the \num{120}\nobreakdash-cell asymmetric-latency co-simulation matrix into a committed regression gate after a blind reviewer probe revealed \num{104}/\num{120} uncommanded limp drops (R27$\to$R28);
+(3)~switching stale-byte quarantine expiry from wall-clock elapsed time to observation-gated expiry (\cref{eq:obs_ttl}) after a \tkqty{2}{\second} downlink stall fabricated false confirmations (R30);
 (4)~introducing byte-exact \texttt{ESC~0x00~END} partial-write annulment in \texttt{tx\_buf} upon discovering that backpressured serial writes leaked energizing commands after driver disconnect (R31$\to$R32); and
-(5)~replacing stale-dictionary victim eviction under \texttt{free\_count~==~0} saturation with contiguous FIFO tail reuse (\texttt{tail\_u~=~queue[-1][0]}) after a probe demonstrated causal inversion across driver epochs (R31$\to$R32).
+(5)~replacing stale-dictionary victim eviction under \texttt{free\_count~==~0} saturation with direct FIFO tail reuse (\texttt{tail\_u~=~queue[-1][0]}) after a probe showed causal inversion across driver epochs (R31$\to$R32).
 
 \begin{figure}[tbp]
   \centering
   \tkwidegraphic{figures/fig13_review_rounds.pdf}
-  \caption{Blind three-reviewer evaluations across \num{32} completed control-stack rounds track repeated defect discovery and closure from initial bring-up (R1) through causal acknowledgement hardening (R27--R32). In round~1 all three seats were dispatched, but only Reviewer~C recorded a numeric score before closure; Round~27 marks the initial round reviewing end-to-end causal acknowledgements, and R33 is shown as an unscored pending strip labelled \emph{in progress}. Scores are reviewer judgements out of \num{10}, not physical measurements.}
+  \caption{Across \num{32} completed control-stack rounds, blind three-reviewer scores dip from \num{8}--\num{10} to \num{7}/\num{6}/\num{7} when causal acknowledgements enter at Round~27 and recover to \num{9}/\num{10}/\num{8} at pinned commit~\texttt{3b88c5e} (R32). In round~1 all three seats were dispatched, but only Reviewer~C recorded a numeric score (\num{5}) before closure; Round~27 marks the initial round reviewing end-to-end causal acknowledgements, and R33 is shown as an unscored pending strip labelled \emph{in progress}. Scores are reviewer judgements out of \num{10}, not physical data.}
   \label{fig:fig_review_round_trajectory_r1_r32}
 \end{figure}
 
@@ -130,29 +129,29 @@ The bridge also emits \tkqty{50}{\hertz} telemetry objects translating UART byte
 
 \begin{table}[tbp]
   \centering
-  \caption{Blind three-reviewer score ledger for Rounds R1--R32 in fixed seat order (A, B, and C; engineering judgements out of \num{10}, not physical measurements). Round~R33, which targets open R32 browser findings, remained in progress at commit~\texttt{3b88c5e}.}
+  \caption{Thirty-two blind three-reviewer rounds close firmware, errata, bus-recovery, and causal-ack defects, advancing from a single \num{5}/\num{10} baseline in R1 to \num{9}/\num{10}/\num{8} at pinned commit~\texttt{3b88c5e} (R32). Scores follow fixed seat order (A, B, and C; engineering judgements out of \num{10}, not physical measurements), with Round~R33 in progress for open R32 browser findings.}
   \label{tab:T8_review_record}
   \begin{tkwidebox}%
   \small
-  \begin{tabularx}{\tkwidewidth}{@{}l c >{\raggedright\arraybackslash}X @{\hspace{1.4em}} l c >{\raggedright\arraybackslash}X@{}}
+  \begin{tabularx}{\tkwidewidth}{@{}l c >{\raggedright\arraybackslash}X @{\hspace{1.2em}} l c >{\raggedright\arraybackslash}X@{}}
     \toprule
     Rnd & A/B/C & Milestone summary & Rnd & A/B/C & Milestone summary \\
     \midrule
     R1 & --/--/5 & Initial control-stack audit & R18 & 9/8/8 & Vendor ISR \texttt{IMASK1} isolation; WS abort \\
     R2 & 9/9/8 & Pi token and systemd sandboxing & R19 & 9/10/9 & BNO086 post-confirm hang watchdog \\
-    R3 & 9/10/10 & Baseline supervisor and joint fixes & R20 & 9/10/10 & IMU GRV-only retry reset; mutation pass \\
+    R3 & 9/10/10 & Baseline supervisor and joint fixes & R20 & 9/10/10 & IMU GRV-only reset; mutation pass \\
     R4 & 7/10/10 & Non-blocking USB diagnostic report & R21 & 8/10/10 & Gamepad focus/blur/dropout latches \\
-    R5 & 9/8/8 & \texttt{LPI2C1} \tkqty{501}{\micro\second} timeout; \texttt{Holding} resume & R22 & 8/8/8 & Disarm send gating and link hardening \\
+    R5 & 9/8/8 & \texttt{LPI2C1} \tkqty{501}{\micro\second} timeout; \texttt{Holding} & R22 & 8/8/8 & Disarm send gating; link hardening \\
     R6 & 9/8/8 & \texttt{LPI2C1} \texttt{MCR\_RST} deadlock fix & R23 & 8/7/7 & Asymmetric telemetry lag stress tests \\
-    R7 & 9/10/10 & $\le\tkqty{99}{\micro\second}$ 9-clock open-drain bus clear & R24 & 9/7/6 & Local disarm pending; arm confirm RTT \\
+    R7 & 9/10/10 & ${\le}\,\tkqty{99}{\micro\second}$ 9\nobreakdash-clock open-drain clear & R24 & 9/7/6 & Local disarm latch; arm confirm RTT \\
     R8 & 9/10/10 & \num{-32768} missing-reading sentinel & R25 & 9/8/8 & Simulation server input hardening \\
-    R9 & 9/9/9 & \texttt{LPI2C1} \texttt{SDF=1} post-read gate & R26 & 8/8/9 & Supervisor ack holdback on arm pending \\
+    R9 & 9/9/9 & \texttt{LPI2C1} \texttt{SDF=1} post-read gate & R26 & 8/8/9 & Supervisor ack holdback on arming \\
     R10 & 9/8/8 & Open-drain IMU \texttt{RST} protection & R27 & 7/6/7 & End-to-end causal acks; \num{104}/\num{120} limp \\
-    R11 & 9/9/9 & \texttt{GPIO\_DR\_CLEAR} Thumb-2 check & R28 & 9/7/8 & \num{120}-cell co-sim gate; wire-pop alloc \\
-    R12 & 9/9/9 & JS/Python/C++ float32 mrad parity & R29 & 8/8/7 & 255-byte saturation convergence fix \\
+    R11 & 9/9/9 & \texttt{GPIO\_DR\_CLEAR} Thumb-2 check & R28 & 9/7/8 & \num{120}\nobreakdash-cell co-sim gate; wire-pop alloc \\
+    R12 & 9/9/9 & JS/Python/C++ float32 mrad parity & R29 & 8/8/7 & 255\nobreakdash-byte saturation convergence fix \\
     R13 & 9/9/10 & Boundary quantization guard sweep & R30 & 9/8/8 & Overflow drain barrier; \tkqty{2.0}{\second} TTL \\
-    R14 & 9/8/9 & \texttt{armPoseBand} 8-corner classifier & R31 & 8/7/8 & Obs.-gated TTL; power-risk latch \\
-    R15 & 8/8/9 & \num{4.41}\,M-point parity grid; audits & \textbf{R32} & \textbf{9/10/8} & \textbf{Pinned (\texttt{3b88c5e}):} annulment, tail FIFO \\
+    R14 & 9/8/9 & \texttt{armPoseBand} 8\nobreakdash-corner classifier & R31 & 8/7/8 & Obs.-gated TTL; power-risk latch \\
+    R15 & 8/8/9 & \num{4.41}\,M-point parity grid; audits & R32 & 9/10/8 & \emph{Pinned (\textup{\texttt{3b88c5e}}):} annulment, FIFO \\
     R16 & 9/6/9 & Single-MB \texttt{MB9} + \texttt{ERR005829}/\texttt{9527} & R33 & \emph{in prog.} & Follow-up on open R32 browser edges \\
     R17 & 9/10/8 & Thumb-2 errata; 3D \texttt{bodyTiltRad} & & & \\
     \bottomrule
@@ -161,7 +160,7 @@ The bridge also emits \tkqty{50}{\hertz} telemetry objects translating UART byte
 \end{table}
 
 \paragraph{Behavioral summary of the six surviving R31 bridge mutants}
-\Cref{tab:T3_mutation_analysis} lists six semantic mutants injected into \tkpath{server.py} during R31 that survived the R31 committed test suite:\nopagebreak[4]
+\Cref{tab:T3_mutation_analysis} lists six semantic mutants injected into \tkpath{server.py} during R31 that survived the R31 committed test suite:
 \begin{enumerate}
   \item \tkpath{ttl_tiny}: shortened \texttt{STALE\_ACK\_TTL\_S} drastically, revealing that committed tests did not isolate the minimum quarantine duration.
   \item \tkpath{no_unmatched_latch}: omitted latching unmatched Teensy echoes during allocation avoidance.
@@ -176,8 +175,7 @@ The bridge also emits \tkqty{50}{\hertz} telemetry objects translating UART byte
 
 All verification evidence in this paper corresponds to pinned \texttt{dog1} commit~\texttt{3b88c5e} (full SHA \texttt{3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a}). In a clean checkout at commit~\texttt{3b88c5e}, every committed gate in \cref{tab:T1_build_test_gates} reproduces from the repository root via the commands below (generating \tkpath{firmware/include/dog1_params.h} during the PlatformIO pre-build hook before calling \texttt{gen\_params.py --check}):
 
-\noindent\begin{minipage}{\linewidth}
-\begin{verbatim}
+\begin{Verbatim}[samepage=true]
 pio run -d firmware
 python3 firmware/gen_params.py --check
 python3 app/gen_limits.py --check
@@ -186,36 +184,34 @@ pytest tests/test_firmware.py tests/test_pi.py \
   tests/test_audit_20261207_sw.py tests/test_tk1_name.py
 node --test app/test/*.test.mjs
 python3 sim/dog1_sim.py --headless
-\end{verbatim}
-\end{minipage}
+\end{Verbatim}
 
 \paragraph{Figure regeneration and replay discipline}
-Every figure reproduces deterministically from committed source records, fresh headless simulations, or RNG-verified replays at commit~\texttt{3b88c5e} with \texttt{PYTHONDONTWRITEBYTECODE=1} and single-threaded BLAS. From the paper directory, given a clean \texttt{dog1} checkout at \tkpath{build/dog1} and its archive export at \tkpath{build/dog1-3b88c5e}, the P1 hero plate, data recorders, figures, and manifest reproduce via:
+Each figure reproduces deterministically at commit~\texttt{3b88c5e} from pinned source records, fresh headless runs, or RNG-verified replays using the headless single-threaded settings below (\texttt{MPLBACKEND=Agg} and \texttt{PYTHONDONTWRITEBYTECODE=1}). From the paper directory, given a clean \texttt{dog1} checkout at \tkpath{build/dog1} and its export at \tkpath{build/dog1-3b88c5e}, the hero renderer and data recorders (\tkpath{figures/src/}), plotting scripts (\tkpath{figures/fig*.py}), and manifest run via:
 
-\noindent\begin{minipage}{\linewidth}
-\begin{verbatim}
-git -C build/dog1 archive 3b88c5e \
-  | tar -x -C build/dog1-3b88c5e
-python3 -B figures/src/render_dog1_hero.py \
-  build/dog1-3b88c5e
-python3 -B figures/src/fig01_stack.py --repo build/dog1
-python3 -B figures/src/fig03_supervisor.py --repo build/dog1
-python3 -B figures/src/fig04_sequence.py --repo build/dog1
-python3 -B figures/src/fig05_latches.py --repo build/dog1
-python3 -B figures/src/fig06_replay.py build/dog1-3b88c5e
-python3 -B figures/src/fig08_cells.py build/dog1-3b88c5e \
-  --node node
-python3 -B figures/src/fig09_params.py --repo build/dog1
-python3 -B figures/src/fig10_run.py build/dog1-3b88c5e
-python3 -B figures/src/fig10_run.py build/dog1-3b88c5e \
+\begin{Verbatim}[samepage=true]
+export MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+  VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+SRC=build/dog1 EXP=build/dog1-3b88c5e
+git -C "$SRC" archive 3b88c5e | tar -x -C "$EXP"
+python3 -B figures/src/render_dog1_hero.py "$EXP"
+python3 -B figures/src/fig01_stack.py --repo "$SRC"
+python3 -B figures/src/fig03_supervisor.py --repo "$SRC"
+python3 -B figures/src/fig04_sequence.py --repo "$SRC"
+python3 -B figures/src/fig05_latches.py --repo "$SRC"
+python3 -B figures/src/fig06_replay.py "$EXP"
+python3 -B figures/src/fig08_cells.py "$EXP" --node node
+python3 -B figures/src/fig09_params.py --repo "$SRC"
+python3 -B figures/src/fig10_run.py "$EXP"
+python3 -B figures/src/fig10_run.py "$EXP" \
   --mass-total-kg 8.94
-python3 -B figures/src/fig11_layouts.py build/dog1-3b88c5e
+python3 -B figures/src/fig11_layouts.py "$EXP"
 for f in figures/fig*.py; do
   python3 -B -W error::UserWarning "$f"
 done
 python3 -B -W error::UserWarning figures/_manifest.py \
-  --repo build/dog1
-\end{verbatim}
-\end{minipage}
+  --repo "$SRC"
+\end{Verbatim}
 
-In particular, \cref{fig:fig_causal_ack_fuzz_trace} replays the committed fuzzer at \tkpath{tests/test_pi.py}:2620 on pre-selected seeds~0 (\texttt{default}) and~10000 (\texttt{saturate}) with logging enabled (gated by exact final RNG-state SHA-256 equality across all \num{160} seeds), while \cref{fig:fig_mujoco_locomotion_check_trace} records fresh executions of \tkpath{sim/dog1_sim.py} at both the committed \tkqty{7.53}{\kilo\gram} model mass and the uncommitted \tkqty{8.94}{\kilo\gram} CAD mass override (keeping historical design-log entries strictly inside \cref{tab:T7_historical_locomotion}).
+The replay harness drives the committed \num{160}\nobreakdash-seed fuzzer in \tkpath{tests/test_pi.py}:2620 on fixed seeds~0 (\texttt{default}) and~10000 (\texttt{saturate}) with trace logs for \cref{fig:fig_causal_ack_fuzz_trace}, gated by exact final RNG-state SHA-256 parity across all \num{160}~seeds. Likewise, fresh executions of \tkpath{sim/dog1_sim.py} at the committed \tkqty{7.53}{\kilo\gram} model mass and the uncommitted \tkqty{8.94}{\kilo\gram} CAD mass override supply \cref{fig:fig_mujoco_locomotion_check_trace}, keeping historical design-log entries quarantined in \cref{tab:T7_historical_locomotion}.

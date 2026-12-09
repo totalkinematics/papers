@@ -155,7 +155,8 @@ FIGURES = [
     dict(n=11, stem="fig11_campaign_scale", title="Log-scale coverage comparison of suites and probes",
          crops=["panels a-c", "R30 pre/post split"], roles=PASS_DEFECT),
     dict(n=12, stem="fig12_cosim_guard_matrix", title="App co-simulation guard matrix",
-         crops=["500 ms x-tick", "panel b direct bar labels"], roles=PASS_DEFECT),
+         crops=["500 ms x-tick", "panel b direct bar labels"],
+         roles=("panel a: cobalt solid (U = 10 ms) and slate-deep dashed (U = 300 ms); panel b: " + PASS_DEFECT)),
     dict(n=13, stem="fig13_review_rounds", title="Review-round score trajectory, R1-R32 (+ R33)",
          crops=["white-ground milestone annotations", "R33 pending strip"],
          roles="ink small multiples per reviewer seat; mauve dashed vertical strip for R33 (in progress)"),
@@ -171,7 +172,7 @@ CVD_EXPECTED = {
     9: ({"cobalt", "vermilion"}, (92.0, 76.1, 91.5, 90.9)),
     10: ({"cobalt", "amber", "green", "sky"}, (35.0, 31.8, 31.5, 16.9)),
     11: ({"green", "mauve"}, (74.5, 29.1, 13.4, 69.5)),
-    12: ({"green", "mauve"}, (74.5, 29.1, 13.4, 69.5)),
+    12: ({"cobalt", "green", "mauve"}, (43.8, 23.6, 13.4, 19.4)),
 }
 SINGLE_HUE = {6, 13}
 

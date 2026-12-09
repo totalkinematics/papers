@@ -6,6 +6,7 @@
 % Suppress benign load-order warnings emitted when tk_series loads mathtools before unicode-math.
 \PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
 \usepackage{tk_series}
+\usepackage{fancyvrb}
 
 \AtBeginDocument{\def\blacksquare{\mdlgblksquare}\def\square{\mdlgwhtsquare}}
 % Comma grouping (matching figures) and tight non-stretchable inter-unit product.
@@ -13,7 +14,7 @@
   group-separator={,},
   group-minimum-digits=4,
   group-digits=integer,
-  inter-unit-product=\ensuremath{\cdot},
+  inter-unit-product=\ensuremath{\mathord{\cdot}},
 }
 \DeclareSIUnit\byte{B}
 \DeclareSIUnit\bit{bit}
@@ -22,7 +23,7 @@
 \DeclareSIUnit\turn{turn}
 \DeclareSIUnit\baud{baud}
 \DeclareSIUnit\fps{fps}
-\hyphenation{Teensy FlexCAN MuJoCo WebSocket ODrive SLIP Section Table Figure Equation Proposition Appendix}
+\hyphenation{Teensy FlexCAN MuJoCo WebSocket ODrive SLIP Section Table Figure Equation Proposition Appendix time-stamps every resum-ing un-coalesced}
 
 % Keep \tkpath upright in italic contexts, prevent U+2236 math-ratio colons
 % in URLs/paths, and break only at slashes or hyphens (never at dots or underscores).
@@ -30,7 +31,8 @@
 \renewcommand\UrlFont{\normalfont\ttfamily}
 \makeatletter
 \g@addto@macro\UrlOrds{\do\:}
-\g@addto@macro\UrlBreaks{\do\-}
+\def\UrlBreaks{\do\/\do\-}
+\def\UrlBigBreaks{\do\/}
 \makeatother
 
 \tkpdfmeta{dog1 Causal Embedded/Pi Control, WebSocket Safety Latches, and MuJoCo Locomotion}{Total Kinematics Technical Series Contributors}
@@ -46,7 +48,7 @@
   {https://github.com/totalkinematics/papers}
   {Volume~III, Paper~14 of~16; evidence pin \texttt{3b88c5e}}
 
-\tkteaser[fig:fig_hero_dog1_stance]{figures/plates/dog1-stance-hero.png}{\tkwidewidth}{Four-tier causal control enclosure (blue) mounted atop the twelve-joint capstan-drive \texttt{dog1} chassis at neutral stance. Digital render of all \num{28} committed STEP assemblies (\texttt{dog1/stl/step/}, commit \texttt{3b88c5e}, \num{53} placed instances, perspective three-quarter view; motors, bearings, rope, fasteners, boards, and battery pack omitted). Not a photograph; no hardware has been ordered, printed, or assembled.}
+\tkteaser[fig:fig_hero_dog1_stance]{figures/plates/dog1-stance-hero.png}{\tkwidewidth}{Four-tier causal control enclosure (blue) mounted atop the twelve-joint capstan-drive \texttt{dog1} chassis at neutral stance. Digital render of all \num{28} committed STEP assemblies (\texttt{dog1/stl/step/}, commit \texttt{3b88c5e}, \num{53} placed instances, perspective three-quarter view; motors, bearings, shafts, foot balls, rope, fasteners, boards, and battery pack omitted). Not a photograph; no hardware has been ordered, printed, or assembled.}
 
 \begingroup
 \renewcommand\title[1]{}
@@ -77,6 +79,7 @@
 \subsection{Resolved typefaces}
 The build resolves the five series typefaces listed below directly from the Tectonic font bundle without fallback.
 
-\medskip
-\noindent\tkfontreport
+\begin{flushleft}
+\tkfontreport
+\end{flushleft}
 \end{document}

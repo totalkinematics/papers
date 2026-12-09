@@ -107,9 +107,9 @@ def gate_label(ax, x, y, text, ha="left", va="bottom", dy_pt=1.5):
 
 
 def main():
-    pc.require_in_tex("\\num{15000} physics steps", "$\\ge\\tkqty{5.0}{\\meter}$",
-                      "$\\ge\\tkqty{0.4}{\\meter\\per\\second}$", "$\\pm\\tkqty{10}{\\degree}$",
-                      "$>\\tkqty{150}{\\milli\\meter}$", "\\tkqty{9.4176}{\\newton\\meter} limit",
+    pc.require_in_tex("\\num{15000} physics steps", "${\\ge}\\,\\tkqty{5.0}{\\meter}$",
+                      "${\\ge}\\,\\tkqty{0.4}{\\meter\\per\\second}$", "$\\pm\\tkqty{10}{\\degree}$",
+                      "${>}\\,\\tkqty{150}{\\milli\\meter}$", "\\tkqty{9.4176}{\\newton\\meter} limit",
                       "\\tkqty{7.53}{\\kilo\\gram}", "\\tkqty{8.94}{\\kilo\\gram}")
     runs = {tag: load(tag) for tag, _ in RUNS}
     crit = runs["committed"]["meta"]["criteria"]
@@ -124,7 +124,7 @@ def main():
     W = tk.TEXT_WIDTH_IN
     left, right = 0.68, 0.10
     head = 0.17
-    panels = (("dist", 0.72), ("tilt", 0.50), ("clear", 0.72), ("tau", 0.84), ("touch", 0.54))
+    panels = (("dist", 0.68), ("tilt", 0.50), ("clear", 0.68), ("tau", 1.28), ("touch", 0.54))
     top_pad, bottom = 0.14, 0.42
     H = round(top_pad + sum(h + head for _, h in panels) + 0.04 * (len(panels) - 1) + bottom, 2)
     fig, ax0 = tk.tk_figure("text", height=H)
@@ -205,15 +205,15 @@ def main():
         d = runs[tag]
         steps(ax, d["edges"], d["tau_cyc"], zorder=3, **STYLE[tag])
     ax.axhline(lim, **GATE)
-    ax.set_ylim(0.0, 11.4)
-    ax.set_yticks([0, 3, 6, 9])
+    ax.set_ylim(0.0, 11.0)
+    ax.set_yticks([0, 4, 8])
     ax.set_ylabel("Peak |\u03c4| (N\u00b7m)")
     ax.yaxis.set_label_coords(YLAB_X, 0.5)
-    gate_label(ax, 0.15, lim, "9.4176 N\u00b7m limit", va="bottom")
-    pc.label(ax, 14.85, 8.65, "8.94 kg override (peak %.2f N\u00b7m)" % runs["mass8.94kg"]["tau_peak"],
+    gate_label(ax, 0.15, lim, "9.4176 N\u00b7m limit", va="bottom", dy_pt=2.4)
+    pc.label(ax, 14.85, 8.76, "8.94 kg override (peak %.2f N\u00b7m)" % runs["mass8.94kg"]["tau_peak"],
              size=7, color=SLATEDEEP, ha="right", va="center")
-    pc.label(ax, 14.85, 5.4, "7.53 kg committed (peak %.2f N\u00b7m)" % runs["committed"]["tau_peak"],
-             size=7, color=C["cobalt"], ha="right", va="top")
+    pc.label(ax, 14.85, 5.45, "7.53 kg committed (peak %.2f N\u00b7m)" % runs["committed"]["tau_peak"],
+             size=7, color=C["cobalt"], ha="right", va="center")
     tk.tk_panel_label(ax, "d", dx_pt=PLAB_DX, dy_pt=PLAB_DY)
 
     # e: foot-contact raster with explicit top/bottom bar label.

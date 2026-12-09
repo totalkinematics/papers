@@ -7,18 +7,18 @@
 \section{Adversarial verification}
 \label{sec:verification}
 
-To move beyond nominal scenario checks~\cite{afzal2020challenges,timperley2018crashing}, \texttt{dog1} verifies its causal safety protocol through four complementary layers: a committed property-based causal-acknowledgement fuzzer~\cite{claessen2000quickcheck}, \num{32} rounds of strictly blind three-reviewer adversarial probing and mutation analysis~\cite{jia2011mutation,tk2026p01}, a \num{120}-cell closed-loop co-simulation latency matrix~\cite{basiri2016chaos}, and deterministic build, generator, and parity gates. Every result below is software-, host-, or simulation-based; no physical target silicon or hardware was tested.
+To move beyond nominal scenario checks~\cite{afzal2020challenges,timperley2018crashing}, \texttt{dog1} verifies its causal safety protocol across four layers: a committed property-based causal-acknowledgement fuzzer~\cite{claessen2000quickcheck}, \num{32}~rounds of strictly blind three-reviewer probing and mutation testing~\cite{jia2011mutation,tk2026p01}, a \num{120}\nobreakdash-cell closed-loop co-simulation latency matrix~\cite{basiri2016chaos}, and deterministic build, generator, and parity gates. Every result below is software-, host-, or simulation-based; no physical target silicon or hardware was tested.
 
 \subsection{Property-based causal-ack fuzzing}
 \label{sec:causal_fuzzing}
 
-A committed property-based fuzzer (\tkpath{tests/test_pi.py}:2620) exercises the production Python \texttt{Bridge} class against a stateful model of the Teensy~4.1 protocol layer across two profiles (\texttt{default} and \texttt{saturate}), \num{80} fixed seeds per profile, and \num{220} steps per seed (\num{160} runs, \num{35200} total steps). At each step, the fault injector introduces \tkqty{2.3}{\second} and \tkqty{6.5}{\second} stalls, an \tkqty{8}{\percent} uplink drop rate, an \tkqty{8}{\percent} arm-pending holdback probability up to \tkqty{0.25}{\second}, random jitter up to \tkqty{0.12}{\second}, downlink outages spanning \tkqty{0.5}{\second}\nobreakdash--\tkqty{7.0}{\second}, operator driver takeovers, serial link reopens, and Teensy reboots.
+A committed property-based fuzzer (\tkpath{tests/test_pi.py}:2620) exercises the production Python \texttt{Bridge} class against a stateful model of the Teensy~4.1 protocol layer across two profiles (\texttt{default} and \texttt{saturate}), \num{80}~fixed seeds per profile, and \num{220}~steps per seed (\num{160}~runs, \num{35200}~total steps). At each step, the fault injector introduces \tkqty{2.3}{\second} and \tkqty{6.5}{\second} stalls, an \tkqty{8}{\percent} uplink drop rate, an \tkqty{8}{\percent} arm-pending holdback probability up to \tkqty{0.25}{\second}, random jitter up to \tkqty{0.12}{\second}, downlink outages spanning \tkqty{0.5}{\second}\nobreakdash--\tkqty{7.0}{\second}, operator driver takeovers, serial link reopens, and Teensy reboots.
 
-Three formal invariants are asserted continuously:\nopagebreak[4]
+Three formal invariants are asserted continuously:
 \begin{itemize}
   \item \emph{S0 (valid wire sequence domain):} Every wire frame emitted by the bridge carries \mbox{$u \in \{1,\dots,255\}$}; zero is never transmitted.
   \item \emph{S1 (causal soundness):} Neither channel ever publishes a fabricated acknowledgement exceeding the microcontroller's applied sequence or a cross-epoch acknowledgement originating from a prior driver, pre-reset buffer, or pre-reboot session.
-  \item \emph{L1 (post-drain liveness):} Following link drainage and saturation recovery, both the command and \texttt{Sync} channels resolve cleanly within at most \num{3} probes.
+  \item \emph{L1 (post-drain liveness):} Following link drainage and saturation recovery, both the command and \texttt{Sync} channels resolve cleanly within at most \num{3}~probes.
 \end{itemize}
 All \num{160} seeded runs pass with zero violations (\texttt{T} provenance). Dedicated malformed-input tests confirm that pathological WebSocket frames (JSON exponent overflows $10^{400}$, \num{1001}-deep nested payloads, binary frames on \texttt{/control}, non-boolean flags, and invalid \texttt{Sync} frames) are counted and rejected without tearing down the active driver's connection. Because the committed fuzzer asserts invariants without logging per-step telemetry, \cref{fig:fig_causal_ack_fuzz_trace} plots an RNG-state-verified logging replay on two pre-selected seeds (default seed~0 and saturate seed~10000).
 
@@ -37,17 +37,17 @@ Across \num{32} completed development rounds, three independent blind reviewers 
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig11_campaign_scale.pdf}
-  \caption{One-shot independent reviewer probes (\texttt{R}) outscale committed regression suites (\texttt{T}) by one to two orders of magnitude across (a)~execution steps, (b)~randomized seeds (splitting the R30 pre-sync TTL probe into \num{2}/\num{400} pre-fix and \num{0}/\num{800} post-fix), and (c)~wire frames, highlighting the assurance gap between one-shot probes and committed gates while isolating two R32 browser boundaries. Solid green bars mark zero defects; hatched mauve bars with hollow triangles mark defect-finding probes.}
+  \caption{One-shot independent reviewer probes (\texttt{R}) outscale committed regression suites (\texttt{T}) by one to two orders of magnitude across all three log-scale campaign classes, isolating two R32 browser boundaries while splitting the R30 pre-sync TTL probe into \num{2}/\num{400} pre-fix and \num{0}/\num{800} post-fix. Solid green bars mark zero defects, hatched mauve bars with hollow triangles mark defect-finding probes, and the tinted row marks the committed suite.}
   \label{fig:fig_adversarial_campaign_ledger}
 \end{figure}
 
-In the round preceding commit~\texttt{3b88c5e} (R31), an independent bridge fuzzer replayed \num{3763795} wire frames across \num{3000} seeds (incorporating \num{69780} link resets, \num{44115} driver takeovers, and \num{8335} Teensy reboots) with zero causal violations, while byte-level SLIP probes recovered \num{20000} of \num{20000} resynchronized frames and rejected all \num{288} single-bit CRC flips. Targeted non-fuzz probes in R31 nonetheless exposed two critical bridge defects---unscrubbed partial writes in \texttt{tx\_buf} and the \texttt{free\_count~==~0} stale-eviction FIFO inversion---alongside browser latch gaps, all of which were closed in commit~\texttt{3b88c5e} (R32).
+In the round preceding commit~\texttt{3b88c5e} (R31), an independent bridge fuzzer replayed \num{3763795}~wire frames across \num{3000}~seeds (incorporating \num{69780}~link resets, \num{44115}~driver takeovers, and \num{8335}~Teensy reboots) with zero causal violations, while byte-level SLIP probes recovered \num{20000}~of \num{20000}~resynchronized frames and rejected all \num{288}~single-bit CRC flips. Targeted non-fuzz probes in R31 nonetheless exposed two critical bridge defects---unscrubbed partial writes in \texttt{tx\_buf} and the \texttt{free\_count~==~0} stale-eviction FIFO inversion---alongside browser latch gaps, all of which were closed in commit~\texttt{3b88c5e} (R32).
 
-At commit~\texttt{3b88c5e} (R32), reviewer probes confirmed zero defects across the Teensy C++ firmware, motor and sensor drivers, MuJoCo library, and Pi bridge: \num{1600} seeded causal runs, a \num{152}-split partial-write probe, a \num{17}-frame all-split abort probe, and a \num{360000}-step UART byte-stream fuzzer (\num{120} seeds $\times$ \num{3000} steps) all reported zero leaks and zero violations. In parallel, a \num{15000}-step closed-loop app-plus-supervisor fuzzer (\num{50} trials $\times$ \num{300} steps) surfaced two residual browser reconnect and viewer-disarm boundaries, while code-level causal auditing identified a third \texttt{isRebootIdleFromArmed} boundary and a bridge queue-eviction bound (\cref{sec:open_findings}). \Cref{fig:fig_adversarial_campaign_ledger} compares log-scale test coverage across steps, seeds, and wire frames, and \cref{tab:T4_campaign_ledger} lists all fourteen committed and reviewer campaigns by round, provenance, scale, and outcome. Earlier ARM Cortex-M7 Thumb-2 disassembly audits verified the compiled instructions for \texttt{ERR005829} double-stores to \texttt{MB8}, \texttt{ERR009527} \texttt{MCR[AEN]} clearing, \texttt{GPIO6/7\_DR\_CLEAR} open-drain pre-clearing prior to \texttt{pinMode}, and the absence of FMA instructions in joint guards.
+At pinned commit~\texttt{3b88c5e} (R32), blind reviewer probes confirmed zero defects across the Teensy C++ firmware, motor and sensor drivers, MuJoCo library, and Pi bridge: \num{1600}~seeded causal runs, a \num{152}\nobreakdash-split partial-write probe, a \num{17}\nobreakdash-frame all-split abort probe, and a \num{360000}\nobreakdash-step UART byte-stream fuzzer (\num{120}~seeds, \num{3000}~steps each) all reported zero leaks and zero violations. In parallel, a \num{15000}\nobreakdash-step closed-loop app-plus-supervisor fuzzer (\num{50}~trials, \num{300}~steps each) surfaced two residual browser reconnect and viewer-disarm boundaries, while code-level causal auditing identified a third \texttt{isRebootIdleFromArmed} boundary and a bridge queue-eviction bound (\cref{sec:open_findings}). Earlier ARM Cortex\nobreakdash-M7 Thumb-2 disassembly audits verified the compiled instructions for \texttt{ERR005829} double-stores to \texttt{MB8}, \texttt{ERR009527} \texttt{MCR[AEN]} clearing, \texttt{GPIO6/7\_DR\_CLEAR} open-drain pre-clearing prior to \texttt{pinMode}, and the absence of FMA instructions in joint guards. \Cref{fig:fig_adversarial_campaign_ledger} compares log-scale test coverage across steps, seeds, and wire frames, and \cref{tab:T4_campaign_ledger} lists all fourteen committed and reviewer campaigns by round, provenance, scale, and outcome.
 
 \begin{table}[tbp]
   \centering
-  \caption{Adversarial verification campaign ledger across committed repository tests (\texttt{T}) and one-shot independent reviewer probes (\texttt{R}). The dagger ($\dagger$) marks findings still open at commit~\texttt{3b88c5e}.}
+  \caption{Fourteen verification campaigns scale from \num{4}~deterministic codec checks up to \num{3.76}\,M replayed wire frames, finding zero firmware or bridge violations at commit~\texttt{3b88c5e} while isolating two open R32 browser boundaries ($\dagger$). Entries separate committed repository tests (\texttt{T}) from one-shot independent reviewer probes (\texttt{R}).}
   \label{tab:T4_campaign_ledger}
   \begin{tkwidebox}%
   \small
@@ -55,33 +55,33 @@ At commit~\texttt{3b88c5e} (R32), reviewer probes confirmed zero defects across 
     \toprule
     Round & Campaign & Prov. & Scale & Outcome \\
     \midrule
-    Pinned & Causal-ack property fuzzer & \texttt{T} & \num{35200} steps (\num{160} runs) & Pass (\num{0} violations) \\
-    Pinned & Co-simulation guard matrix & \texttt{T} & \num{120} cells & \num{0} uncommanded limp drops \\
+    Pinned & Causal-ack property fuzzer & \texttt{T} & \num{35200} steps (\num{160} runs) & Pass (\num{0}~violations) \\
+    Pinned & Co-simulation guard matrix & \texttt{T} & \num{120} cells & \num{0}~uncommanded limp drops \\
     Pinned & C++/Python codec differential & \texttt{T} & \num{4} packets $+$ \num{1} bit flip & Pass (deterministic) \\
-    \midrule
-    R32 & Seeded causal fuzz (\num{1000}$+$\num{600}) & \texttt{R} & \num{1600} seeds & \num{0} violations \\
-    R32 & Partial-write annulment probe & \texttt{R} & \num{152} byte splits & \num{0} leaked frames \\
-    R32 & All-split abort probe & \texttt{R} & \num{17} frames (all splits) & \num{0} leaked frames \\
-    R32 & UART byte-stream fuzzer & \texttt{R} & \num{360000} steps (\num{120}$\times$\num{3000}) & \num{0} violations \\
-    R32 & Closed-loop app$+$supervisor fuzz & \texttt{R} & \num{15000} steps (\num{50}$\times$\num{300}) & \num{2} open boundaries$^\dagger$ \\
-    \midrule
-    R31 & Bridge wire-frame fuzz & \texttt{R} & \num{3763795} frames (\num{3000} seeds) & \num{0} violations \\
+    \addlinespace[4pt]
+    R32 & Seeded causal fuzz (\num{1000}$+$\num{600}) & \texttt{R} & \num{1600} seeds & \num{0}~violations \\
+    R32 & Partial-write annulment probe & \texttt{R} & \num{152} byte splits & \num{0}~leaked frames \\
+    R32 & All-split abort probe & \texttt{R} & \num{17} frames (all splits) & \num{0}~leaked frames \\
+    R32 & UART byte-stream fuzzer & \texttt{R} & \num{360000} steps (\num{120}$\times$\num{3000}) & \num{0}~violations \\
+    R32 & Closed-loop app$+$supervisor fuzz & \texttt{R} & \num{15000} steps (\num{50}$\times$\num{300}) & \num{2}~open boundaries$^\dagger$ \\
+    \addlinespace[4pt]
+    R31 & Bridge wire-frame fuzz & \texttt{R} & \num{3763795} frames (\num{3000} seeds) & \num{0}~violations \\
     R31 & SLIP resynchronization & \texttt{R} & \num{20000} frames & \num{20000}/\num{20000} recovered \\
-    R31 & CRC-16 single-bit flips & \texttt{R} & \num{288} flips & \num{0} accepted \\
-    R30 & Long causal bridge campaign & \texttt{R} & \num{300000} steps & \num{0} defects \\
+    R31 & CRC-16 single-bit flips & \texttt{R} & \num{288} flips & \num{0}~accepted \\
+    R30 & Long causal bridge campaign & \texttt{R} & \num{300000} steps & \num{0}~defects \\
     R30 & Pre-sync TTL seed probe & \texttt{R} & \num{400} $\to$ \num{800} seeds & \num{2}/\num{400} $\to$ \num{0}/\num{800} \\
-    R15 & App-vs-firmware float32 grid & \texttt{R} & \num{4.41}\,M points & \num{0} mismatches \\
+    R15 & App-vs-firmware float32 grid & \texttt{R} & \num{4.41}\,M points & \num{0}~mismatches \\
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
 \end{table}
 
 \paragraph{Mutation analysis}
-To audit test-suite adequacy~\cite{jia2011mutation,petrovic2022practical}, blind reviewers built targeted revert and semantic mutants against \tkpath{server.py} and \tkpath{main.js}. Because no automated mutation engine is committed in the repository, mutation counts reflect reviewer-generated campaigns (\texttt{R} provenance). In R31, committed tests killed \num{10} of \num{16} \tkpath{server.py} mutants (leaving six named survivors documented behaviorally in \cref{app:review_record}) and \num{7} of \num{10} \tkpath{main.js} revert mutants. At commit~\texttt{3b88c5e} (R32), Reviewer~B's \num{11} targeted revert mutants were all killed (\num{11}/\num{11}), while Reviewer~A killed \num{6} of \num{7} (\cref{tab:T3_mutation_analysis}), exposing one survivor (mutant~G) that passed because a browser guard test asserted pre-takeover \texttt{Idle} using \texttt{\{ack:~null\}} rather than a non-null prior acknowledgement.
+To audit test-suite adequacy~\cite{jia2011mutation,petrovic2022practical}, blind reviewers built targeted revert and semantic mutants against \tkpath{server.py} and \tkpath{main.js}. Because no automated mutation engine is committed in the repository, mutation counts reflect reviewer-generated campaigns (\texttt{R} provenance). In R31, committed tests killed \num{10}~of \num{16} \tkpath{server.py} mutants (leaving six named survivors documented behaviorally in \cref{app:review_record}) and \num{7}~of \num{10} \tkpath{main.js} revert mutants. At commit~\texttt{3b88c5e} (R32), Reviewer~B's \num{11}~targeted revert mutants were all killed (\num{11}/\num{11}), while Reviewer~A killed \num{6}~of \num{7} (\cref{tab:T3_mutation_analysis}), exposing one survivor (mutant~G) that passed because a browser guard test asserted pre-takeover \texttt{Idle} using \texttt{\{ack:~null\}} rather than a non-null prior acknowledgement.
 
 \begin{table}[tbp]
   \centering
-  \caption{Reviewer-generated mutation analysis across rounds R31 and R32 (\texttt{R} provenance; no automated mutation runner is committed). Re-confirming whether R31 survivors remain killed at commit~\texttt{3b88c5e} requires execution outside the committed gate.}
+  \caption{Committed tests kill \num{17}/\num{18} R32 revert mutants (\num{11}/\num{11} Reviewer~B, \num{6}/\num{7} Reviewer~A) while leaving one R32 browser test gap (mutant~G) and six R31 \texttt{server.py} semantic survivors (\texttt{R} provenance; no automated mutation runner is committed). Re-confirming whether R31 survivors remain killed at commit~\texttt{3b88c5e} requires execution outside the committed gate.}
   \label{tab:T3_mutation_analysis}
   \begin{tkwidebox}%
   \small
@@ -104,40 +104,40 @@ To audit test-suite adequacy~\cite{jia2011mutation,petrovic2022practical}, blind
 \subsection{Closed-loop co-simulation of app and supervisor}
 \label{sec:cosim}
 
-To guard browser safety latches under asymmetric network delay, the committed Node.js suite runs the unmodified \tkpath{app/src/main.js} module against a JavaScript model of the Teensy supervisor (\texttt{class~SimSupervisor}, \tkpath{app/test/main_guards.test.mjs}:2586\nobreakdash--2733) stepped every \tkqty{1}{\milli\second} across FIFO uplink and downlink queues. Beyond single-scenario outage and batching tests, the suite runs a \num{120}-cell warm-start \texttt{Arm}$\to$\texttt{Disarm}$\to$\texttt{re-Arm} sweep spanning uplink delays $U \in \{10, 300\}\,\tkunit{\milli\second}$ and downlink delays $D \in \{300, 500, 700, 1{,}000, 3{,}000\}\,\tkunit{\milli\second}$, with disarm times $\{350, 400, 600\}\,\tkunit{\milli\second}$ and re-arm offsets $+\{50, 100, 200, 400\}\,\tkunit{\milli\second}$ (\cref{fig:fig_app_cosim_guard_matrix}).
+To guard browser safety latches under asymmetric network delay, the committed Node.js suite runs the unmodified \tkpath{app/src/main.js} module against a JavaScript model of the Teensy supervisor (\texttt{class~SimSupervisor}, \tkpath{app/test/main_guards.test.mjs}:2586\nobreakdash--2733) stepped every \tkqty{1}{\milli\second} across FIFO uplink and downlink queues. Beyond single-scenario outage and batching tests, the suite runs a \num{120}\nobreakdash-cell warm-start \texttt{Arm}$\to$\texttt{Disarm}$\to$\texttt{re-Arm} sweep over uplink delays $U \in \{10, 300\}\,\tkunit{\milli\second}$, downlink delays $D \in \{300,\allowbreak 500,\allowbreak 700,\allowbreak 1{,}000,\allowbreak 3{,}000\}\,\tkunit{\milli\second}$, disarm times $\{350,\allowbreak 400,\allowbreak 600\}\,\tkunit{\milli\second}$, and re-arm offsets $+\{50,\allowbreak 100,\allowbreak 200,\allowbreak 400\}\,\tkunit{\milli\second}$ (\cref{fig:fig_app_cosim_guard_matrix}).
 
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig12_cosim_guard_matrix.pdf}
-  \caption{Browser causal latches hold re-arming locked until causal \texttt{Idle} telemetry arrives (\num{661}--\tkqty{3901}{\milli\second}), cutting uncommanded limp drops from \num{104}/\num{120} at an earlier commit to \num{0}/\num{120} at commit~\texttt{3b88c5e}. Panel~(a) plots unlock times across $U \in \{10, 300\}\,\tkunit{\milli\second}$, $D \in \{300, 500, 700, 1{,}000, 3{,}000\}\,\tkunit{\milli\second}$, disarm times $\{350, 400, 600\}\,\tkunit{\milli\second}$, and re-arm offsets $+\{50, 100, 200, 400\}\,\tkunit{\milli\second}$ (\num{12} finish \texttt{Active}, \num{108} finish \texttt{Holding}; all \num{120} cells pass all four assertions). Panel~(b) contrasts historical versus pinned pass rates. Uses the 3-mode JavaScript model (\texttt{SimSupervisor}), not compiled C++ firmware.}
+  \caption{Browser causal latches hold re-arming locked until causal \texttt{Idle} telemetry arrives (\num{661}--\tkqty{3901}{\milli\second}), cutting uncommanded limp drops from \num{104}/\num{120} at an earlier commit to \num{0}/\num{120} at commit~\texttt{3b88c5e}. Panel~(a) plots nominal unlock times (markers, \tkqty{400}{\milli\second} disarm, $+\tkqty{50}{\milli\second}$ re-arm) and min--max whiskers across all \num{12}~schedules per $(U, D)$ pair for $U \in \{10, 300\}\,\tkunit{\milli\second}$ (blue solid vs.\ grey dashed), $D \in \{300, 500, 700, 1{,}000, 3{,}000\}\,\tkunit{\milli\second}$, disarm times $\{350, 400, 600\}\,\tkunit{\milli\second}$, and re-arm offsets $+\{50, 100, 200, 400\}\,\tkunit{\milli\second}$ (\num{12} finish \texttt{Active}, \num{108} finish \texttt{Holding}; all \num{120} cells pass all four assertions). Panel~(b) contrasts historical versus pinned outcomes out of \num{120}~matrix cells. Uses the 3-mode JavaScript model (\texttt{SimSupervisor}), not compiled C++ firmware.}
   \label{fig:fig_app_cosim_guard_matrix}
 \end{figure}
 
-Each cell asserts four properties: (i)~zero uncommanded limp drops, (ii)~zero uncommanded \texttt{enable:false} frames sent into an armed robot, (iii)~the \texttt{\#arm} control unlocks cleanly once a causal \texttt{Idle} arrives, and (iv)~the robot finishes standing (paired with a control run at $U = \tkqty{10}{\milli\second}$, $D = \tkqty{700}{\milli\second}$, disarm at \tkqty{400}{\milli\second} verifying exactly one operator-commanded drop). All \num{120} of \num{120} cells pass at commit~\texttt{3b88c5e} (\texttt{T} provenance), locking re-arming until causal \texttt{Idle} returns (\num{661}\nobreakdash--\tkqty{3901}{\milli\second} across the latency grid). Historically, an independent reviewer probe at an earlier commit uncovered \num{104} of \num{120} cells dropping the robot limp; the subsequent commit added end-to-end causal acknowledgements and promoted the matrix into a regression gate. Notably, \texttt{SimSupervisor} implements only \num{3} modes (\texttt{idle}, \texttt{active}, \texttt{holding}), omitting \texttt{Mode::Fault}, post-clear \texttt{!heardSinceClear()} \texttt{armPending()} holdback, and the 8-bit \texttt{Bridge} sequence translator (including \texttt{ack:~null}, \texttt{sync\_ack~!==~null}, and \texttt{DEMOTED\_GRACE\_S} mechanics)---which is why the \num{120}-cell gate did not catch the three open browser boundaries in \cref{sec:open_findings}, and why cross-language timing parity still depends on the companion Python/C++ host suites.
+Each cell asserts four properties: (i)~zero uncommanded limp drops, (ii)~zero uncommanded \texttt{enable:false} frames sent into an armed robot, (iii)~the \texttt{\#arm} control unlocks cleanly once a causal \texttt{Idle} arrives, and (iv)~the robot finishes standing (paired with a control run at $U = \tkqty{10}{\milli\second}$, $D = \tkqty{700}{\milli\second}$, disarm at \tkqty{400}{\milli\second} verifying exactly one operator-commanded drop). All \num{120} of \num{120} cells pass at commit~\texttt{3b88c5e} (\texttt{T} provenance), locking re-arming until causal \texttt{Idle} returns (\num{661}\nobreakdash--\tkqty{3901}{\milli\second} across the latency grid). Historically, an independent reviewer probe at an earlier commit uncovered \num{104} of \num{120} cells dropping the robot limp; the subsequent commit added end-to-end causal acknowledgements and promoted the matrix into a regression gate. Notably, \texttt{SimSupervisor} implements only \num{3}~modes (\texttt{idle}, \texttt{active}, \texttt{holding}), omitting \texttt{Mode::Fault}, post-clear \texttt{!heardSinceClear()} \texttt{armPending()} holdback, and the 8\nobreakdash-bit \texttt{Bridge} sequence translator (including \texttt{ack:~null}, \texttt{sync\_ack~!==~null}, and \texttt{DEMOTED\_GRACE\_S} mechanics)---which is why the \num{120}\nobreakdash-cell gate did not catch the three open browser boundaries in \cref{sec:open_findings}, and why cross-language timing parity still depends on the companion Python/C++ host suites.
 
 \subsection{Build and test gates at the pinned commit}
 
-All three blind reviewers independently executed the deterministic build, generator, test, and lint gates at commit~\texttt{3b88c5e} (\texttt{G} provenance; exact reproduction commands appear in \cref{app:reproducibility}). The Teensy~4.1 target compiles cleanly with zero warnings under strict flags (\texttt{-Wall} \texttt{-Wextra} \texttt{-Wdouble-promotion} \texttt{-Werror}), occupying \tkqty{85624}{\byte} of flash code (\tkqty{10760}{\byte} flash data; $\approx\tkqty{1.3}{\percent}$ of \tkqty{8}{\mega\byte} flash), \tkqty{25632}{\byte} of RAM1, and \tkqty{12416}{\byte} of RAM2. Both parameter and limit generators pass \texttt{--check} following header generation, as consolidated in \cref{tab:T1_build_test_gates}. The software \texttt{pytest} suite collects \num{137} tests (\num{50} firmware, \num{25} bridge, \num{15} app, \num{14} simulation, \num{32} software audit, and \num{1} naming check), yielding \num{136} passes and the single documented strict expected failure covering full-balance stride reachability (\cref{sec:locomotion_check}). The standalone Node.js suite yields \num{62} passes and \num{2} environment-gated skips (both live-server tests execute and pass, \num{64}/\num{64}, when invoked against the live MuJoCo WebSocket server via \tkpath{tests/test_app.py}:86), and deterministic UI-smell linting~\cite{tk2026p16} reports \num{0} violations.
+All three blind reviewers independently executed the deterministic build, generator, test, and lint gates at commit~\texttt{3b88c5e} (\texttt{G} provenance; exact reproduction commands appear in \cref{app:reproducibility}). The Teensy~4.1 target compiles cleanly with zero warnings under strict flags (\texttt{-Wall} \texttt{-Wextra} \texttt{-Wdouble-promotion} \texttt{-Werror}), occupying \tkqty{85624}{\byte} of flash code (\tkqty{10760}{\byte} flash data; ${\approx}\,\tkqty{1.3}{\percent}$ of \tkqty{8}{\mega\byte} flash), \tkqty{25632}{\byte} of RAM1, and \tkqty{12416}{\byte} of RAM2. Both parameter and limit generators pass \texttt{--check} following header generation, as consolidated in \cref{tab:T1_build_test_gates}. The software \texttt{pytest} suite collects \num{137}~tests (\num{50}~firmware, \num{25}~bridge, \num{15}~app, \num{14}~simulation, \num{32}~software audit, and \num{1}~naming check), yielding \num{136}~passes and the single documented strict expected failure covering full-balance stride reachability (\cref{sec:locomotion_check}). The standalone Node.js suite yields \num{62}~passes and \num{2}~environment-gated skips (both live-server tests execute and pass, \num{64}/\num{64}, when invoked against the live MuJoCo WebSocket server via \tkpath{tests/test_app.py}:86), and deterministic UI-smell linting~\cite{tk2026p16} reports \num{0}~violations.
 
 \begin{table}[tbp]
   \centering
-  \caption{Deterministic build, generator, test, and lint gates at commit~\texttt{3b88c5e} (\texttt{G} provenance, independently verified across all three blind review clones).}
+  \caption{All five deterministic build, generator, test, and lint gates pass at commit~\texttt{3b88c5e} with \num{0}~compiler warnings, \num{136}/\num{137} Python passes (\num{1}~strict \texttt{xfail}), and \num{64}/\num{64} live-server Node.js passes (\texttt{G} provenance, verified across all three blind review clones).}
   \label{tab:T1_build_test_gates}
   \begin{tkwidebox}%
   \small
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.38in} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}p{1.90in} @{}}
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.28in} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}p{2.18in} @{}}
     \toprule
     Gate & Verified output at pinned commit & Prov. & Notes \\
     \midrule
-    Teensy~4.1 C++20 build & \num{0} warnings (\texttt{-Werror}); FLASH \tkqty{85624}{\byte} code $+$ \tkqty{10760}{\byte} data & \texttt{G} & RAM1 \tkqty{25632}{\byte}; RAM2 \tkqty{12416}{\byte} \\
+    Teensy~4.1 build & \num{0}~warnings (\texttt{-Werror}); \tkqty{85624}{\byte} code, \tkqty{10760}{\byte} data & \texttt{G} & RAM1 \tkqty{25632}{\byte}; RAM2 \tkqty{12416}{\byte} \\
     \addlinespace[3pt]
-    Parameter/limit checks & \tkpath{gen_params.py} and \tkpath{gen_limits.py} \texttt{--check} pass & \texttt{G} & After pre-build header generation \\
+    Param/limit checks & \tkpath{gen_params.py} \& \tkpath{gen_limits.py} \texttt{--check} pass & \texttt{G} & After pre-build header generation \\
     \addlinespace[3pt]
-    Python software suite & \num{136} passed, \num{1} strict \texttt{xfail} (\num{137} collected) & \texttt{G} & 50 fw, 25 Pi, 15 app, 14 sim, 32 audit, 1 name \\
+    Python suite & \num{136}~passed, \num{1}~strict \texttt{xfail} (\num{137} total) & \texttt{G} & 50 fw, 25 Pi, 15 app, 14 sim, 32 audit, 1 name \\
     \addlinespace[3pt]
-    Node.js app suite & \num{62} passed, \num{2} skipped standalone (\num{64}/\num{64} live sim) & \texttt{G} & Live-URL skips run in \tkpath{test_app.py}:86 \\
+    Node.js app suite & \num{62}~passed, \num{2}~skipped (\num{64}/\num{64} live sim) & \texttt{G} & Live skips run in \tkpath{test_app.py}:86 \\
     \addlinespace[3pt]
-    UI-smell lint & \num{0} findings across \num{2} UI source files & \texttt{G} & Deterministic static checker~\cite{tk2026p16} \\
+    UI-smell lint & \num{0}~findings across \num{2}~UI source files & \texttt{G} & Deterministic static checker~\cite{tk2026p16} \\
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}

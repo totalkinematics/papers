@@ -123,7 +123,7 @@ def check_manuscript(K, D):
         "framed with SLIP",
         "%s motor drives" % WORDS[D["drive_count"]].lower(),
         "%s-mode, nine-fault Teensy~4.1 supervisor" % WORDS[D["mode_count"]],
-        "8-bit non-zero wire sequence space",
+        "8\\nobreakdash-bit non-zero wire sequence space",
         "every \\tkqty{%d}{\\milli\\second} (\\tkqty{%d}{\\hertz}" % (K["APP_COMMAND_PERIOD_MS"], D["app_command_rate_hz"]),
         "port~%d" % K["STREAM_PORT"],
         "\\tkqty{%d}{\\baud}" % K["LINK_BAUD"],

@@ -50,7 +50,7 @@ def parse_t8():
 
 
 def main():
-    pc.require_in_tex("across \\num{32} completed control-stack rounds",
+    pc.require_in_tex("Across \\num{32} completed control-stack rounds",
                       "all three seats were dispatched, but only Reviewer~C recorded a numeric score",
                       "Round~27 marks the initial round reviewing end-to-end causal acknowledgements",
                       "labelled \\emph{in progress}")
@@ -122,7 +122,7 @@ def main():
         pc.label(top_ax, tx, y_lab, txt, size=7, color=SLATEDEEP, ha=ha, va="bottom", clip_on=False)
 
     axes[-1].set_xlabel("Review round")
-    fig.text(0.12 / W, (H - top - row - 1.5 * strip - gap) / H, "Reviewer score (out of 10)", rotation=90,
+    fig.text(0.12 / W, (H - top - row - 1.5 * strip - gap) / H, "Reviewer score", rotation=90,
              fontsize=8, color=INK, ha="center", va="center")
 
     pc.save(fig, STEM, sidecar={

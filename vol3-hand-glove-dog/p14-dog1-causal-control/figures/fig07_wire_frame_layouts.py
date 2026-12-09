@@ -74,7 +74,7 @@ def check_manuscript(frames, js):
     for name in FRAMES:
         m = re.search(
             r"\\texttt\{%s\} \(\\texttt\{(0x[0-9A-F]{2})\}, \\tkqty\{(\d+)\}\{\\byte\}~\$\+\$~\\tkqty\{(\d+)\}\{\\byte\} CRC, "
-            r"\$\\le\\tkqty\{(\d+)\}\{\\byte\}\$" % name, cap)
+            r"\$(?:\{\\le\}\\,|\\le)\\tkqty\{(\d+)\}\{\\byte\}\$" % name, cap)
         if not m:
             raise SystemExit("fig07 caption entry for %s not found" % name)
         got = (m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4)))
@@ -90,7 +90,7 @@ def check_manuscript(frames, js):
                "\\num{%d}-byte unframed cap" % js["max_packet_B"],
                "3-byte partial-write annulment trailer (\\texttt{ESC~0x00~END})",
                "ack bytes~%d--%d framed in sky blue" % (acks[0]["first_byte"], acks[-1]["last_byte"]),
-               "wire sequence byte framed in amber"]
+               "wire sequence byte $u$ framed in amber"]
     missing = [n for n in needles if n not in cap]
     if missing:
         raise SystemExit("fig07 caption lacks: %s" % "; ".join(missing))

@@ -125,9 +125,9 @@ def check_manuscript(d):
         "\\texttt{backgroundDisarmBlocked})",
         "\\texttt{viewerIdleSafe} (\\texttt{app/src/main.js}, lines~%d--%d)" % tuple(vis),
         "Hollow mauve triangles mark three open boundaries",
-        "\\textbf{(1)}~reconnect after unconfirmed \\texttt{Arm} from \\texttt{Idle}",
-        "\\textbf{(2)}~viewer \\texttt{Disarm} during lagging \\texttt{Idle}",
-        "\\textbf{(3)}~\\texttt{isRebootIdleFromArmed} omitting \\texttt{syncAck~===~null}",
+        "(1)~reconnect after unconfirmed \\texttt{Arm} from \\texttt{Idle}",
+        "(2)~viewer \\texttt{Disarm} during lagging \\texttt{Idle}",
+        "(3)~\\texttt{isRebootIdleFromArmed} omitting \\texttt{syncAck~===~null}",
     ]
     miss = [n for n in need_cap if n not in cap]
     if miss:
@@ -145,7 +145,7 @@ def check_manuscript(d):
         "%s ticks with \\texttt{\\{enable:true,~resume:false\\}} followed by %s ticks with "
         "\\texttt{\\{enable:true,~resume:true\\}}" % (WORDS[n_lo], WORDS[n_hi]),
         "\\texttt{arm\\_confirm\\_ms}~$= \\tkqty{%d}{\\milli\\second}$" % K["arm_confirm_ms"],
-        "fresh telemetry ($<\\tkqty{%d}{\\milli\\second}$ old)" % K["TELEMETRY_STALE_MS"],
+        "fresh telemetry (${<}\\,\\tkqty{%d}{\\milli\\second}$ old)" % K["TELEMETRY_STALE_MS"],
         "\\tkqty{%d}{\\milli\\second} command timeout and \\tkqty{%d}{\\milli\\second} feedback timeout"
         % (K["command_timeout_ms"], K["arm_confirm_ms"] - K["command_timeout_ms"]),
         "every \\tkqty{%d}{\\milli\\second} until either" % K["SYNC_RETRY_MS"],
@@ -154,12 +154,12 @@ def check_manuscript(d):
         % (span("decl_local_disarm_pending"), span("disarm_now")),
         "streaming \\tkqty{%d}{\\hertz} \\texttt{enable:false}" % (1000 // period),
         "\\texttt{backgroundDisarmBlocked()} (\\tkpath{main.js}:%s)" % span("background_disarm_blocked"),
-        "held across \\num{%d} consecutive command" % K["CLEAR_FAULT_CYCLES"],
+        "held across \\num{%d}~consecutive command" % K["CLEAR_FAULT_CYCLES"],
         "\\texttt{viewerIdleSafe} (\\tkpath{main.js}:%s)" % span("viewer_idle_safe"),
         "\\tkqty{100}{\\milli\\second} wall-clock debounce",
-        "Reconnect immediately after an unconfirmed \\textup{\\texttt{Arm}} from \\textup{\\texttt{Idle}}~\\textup{\\textbf{(1)}}",
-        "Viewer \\textup{\\texttt{Disarm}} during a lagging \\textup{\\texttt{Idle}}~\\textup{\\textbf{(2)}}",
-        "False brownout disarm in \\textup{\\texttt{isRebootIdleFromArmed}}~\\textup{\\textbf{(3)}}",
+        "Reconnect immediately after an unconfirmed \\textup{\\texttt{Arm}} from \\textup{\\texttt{Idle}}:",
+        "Viewer \\textup{\\texttt{Disarm}} during a lagging \\textup{\\texttt{Idle}}:",
+        "False brownout disarm in \\textup{\\texttt{isRebootIdleFromArmed}}:",
     )
 
 
@@ -343,18 +343,19 @@ def main():
             vline(x0 + CW * i, sep_top, sep_bot, color=SLATE, lw=0.5, dashes=(0.8, 1.6), z=2.5,
                   what="%s tick separator" % what)
 
-    MARK_IND = 18.5
+    MARK_GAP = 2.4
 
     def marker(x, off, n):
-        """Hollow reddish-purple triangle + bold parenthesized marker (1), (2), (3)."""
+        """Hollow reddish-purple triangle + bold parenthesized marker (1), (2), (3) with uniform gap."""
         tri_size = 5.8
         r_tri = tri_size / 1.6
         ty = Y(off) - 0.5
         pc.hollow_triangle(ax, x + 3.2, ty, size=tri_size, lw=0.9)
         obstacle(x + 3.2 - r_tri * 0.866, HP - (ty + r_tri), x + 3.2 + r_tri * 0.866, HP - (ty - r_tri / 2.0),
                  "open-finding triangle", 0.5)
-        run(x + 8.0, off, [("(%d)" % n, INK, 7.0, "bold")])
-        return x + MARK_IND
+        tag = "(%d)" % n
+        run(x + 8.0, off, [(tag, INK, 7.0, "bold")])
+        return x + 8.0 + adv(tag, 7.0, "bold") + MARK_GAP
 
     # ================================================================ panel a
     run(6.0, 12.0, [("a", INK, 8.0, "bold")])
@@ -455,14 +456,20 @@ def main():
     hline(cols[0], RIGHT, HEAD_RULE, color=SLATE, lw=0.5, what="table header rule")
 
     def cell(ci, top, lines_, name=False):
+        cont_x = cols[ci]
         for i, ln in enumerate(lines_):
             off = top + 6.4 + LH * i
             x = cols[ci]
             if isinstance(ln, tuple):
                 n, s = ln
-                x = marker(x, off, n) if n is not None else x + MARK_IND
+                if n is not None:
+                    x = marker(x, off, n)
+                    cont_x = x
+                else:
+                    x = cont_x
             else:
                 s = ln
+                cont_x = cols[ci]
             fit(line(x, off, s, color=INK if name else SLATEDEEP), slot_end[ci], s)
 
     top = HEAD_RULE

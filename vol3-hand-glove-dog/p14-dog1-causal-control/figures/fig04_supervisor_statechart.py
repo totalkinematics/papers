@@ -108,12 +108,12 @@ def check_manuscript(d):
         "> \\tkqty{%g}{\\radian}$ across %s \\tkqty{%d}{\\milli\\second} elapsed-time slots (a \\tkqty{%g}{\\second} rolling window)"
         % (K["FOLLOW_ERROR_MAX_RAD"], WORDS[K["FOLLOW_ERROR_WINDOW_MS"] // K["FOLLOW_ERROR_MS"]],
            K["FOLLOW_ERROR_MS"], K["FOLLOW_ERROR_WINDOW_MS"] / 1000.0),
-        "faulting at $\\ge\\tkqty{%d}{\\milli\\second}$ cumulative violation" % K["FOLLOW_ERROR_MS"],
+        "faulting at ${\\ge}\\,\\tkqty{%d}{\\milli\\second}$ cumulative violation" % K["FOLLOW_ERROR_MS"],
         "\\tkqty{%s}{\\milli\\second} \\texttt{awaiting\\_clear\\_} CAN drain" % CC["kClearDrainMs"],
         "\\texttt{jointPoseAllowed(leg, %g\\,q)}" % K["ARM_POSE_SCALE"],
-        "within \\tkqty{%d}{\\milli\\second} and indicates body inclination $\\le\\tkqty{%g}{\\degree}$"
+        "within \\tkqty{%d}{\\milli\\second} and indicates body inclination ${\\le}\\,\\tkqty{%g}{\\degree}$"
         % (K["IMU_STALE_MS"], K["TILT_FAULT_DEG"]),
-        "returning after a gap $\\ge\\tkqty{%d}{\\milli\\second}$" % K["DRIVER_RESTART_GAP_MS"],
+        "returning after a gap ${\\ge}\\,\\tkqty{%d}{\\milli\\second}$" % K["DRIVER_RESTART_GAP_MS"],
         "watchdog bit (\\texttt{%s})" % CC["kWatchdogExpired"],
         "\\texttt{axis\\_state~==~%s}" % CC["kAxisClosedLoop"],
         "All %s drives report zero error" % WORDS[nodes],

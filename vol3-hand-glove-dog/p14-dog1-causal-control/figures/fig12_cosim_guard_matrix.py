@@ -27,7 +27,7 @@ import _p14common as pc
 tk = pc.setup()
 C, INK, SLATEDEEP, SLATE = pc.C, pc.INK, pc.SLATEDEEP, pc.SLATE
 PAPER, HAIR, TINT = pc.PAPER, pc.HAIR, pc.TINT
-GREEN, MAUVE = C["green"], C["mauve"]
+GREEN, MAUVE, COBALT = C["green"], C["mauve"], C["cobalt"]
 STEM = "fig12_cosim_guard_matrix"
 HATCH = {"hatch": "////////////", "hatchcolor": MAUVE, "hatch_linewidth": 0.5}
 
@@ -120,18 +120,18 @@ def main():
     lo10, mid10, hi10 = series(10)
     lo300, mid300, hi300 = series(300)
 
-    ax_a.plot(ds_arr, mid10, color=GREEN, lw=1.2, linestyle="-", zorder=4)
+    ax_a.plot(ds_arr, mid10, color=COBALT, lw=1.2, linestyle="-", zorder=4)
     ax_a.plot(ds_arr + 42.0, mid300, color=SLATEDEEP, lw=1.2, linestyle=(0, (4.0, 2.0)), zorder=3)
     for D, l1, m1, h1, l3, m3, h3 in zip(Ds, lo10, mid10, hi10, lo300, mid300, hi300):
-        ax_a.plot([D, D], [l1, h1], color=GREEN, lw=0.7, zorder=3)
-        ax_a.plot([D - 28, D + 28], [l1, l1], color=GREEN, lw=0.6, zorder=3)
-        ax_a.plot([D - 28, D + 28], [h1, h1], color=GREEN, lw=0.6, zorder=3)
+        ax_a.plot([D, D], [l1, h1], color=COBALT, lw=0.7, zorder=3)
+        ax_a.plot([D - 28, D + 28], [l1, l1], color=COBALT, lw=0.6, zorder=3)
+        ax_a.plot([D - 28, D + 28], [h1, h1], color=COBALT, lw=0.6, zorder=3)
         ax_a.plot([D + 42, D + 42], [l3, h3], color=SLATEDEEP, lw=0.7, zorder=3)
         ax_a.plot([D + 14, D + 70], [l3, l3], color=SLATEDEEP, lw=0.6, zorder=3)
         ax_a.plot([D + 14, D + 70], [h3, h3], color=SLATEDEEP, lw=0.6, zorder=3)
         act = cells[(10, D, 400, 50)]["final_mode"] == "active"
-        ax_a.plot([D], [m1], marker="o", ms=4.2, mfc=GREEN if act else PAPER,
-                  mec=GREEN, mew=1.0, zorder=5)
+        ax_a.plot([D], [m1], marker="o", ms=4.2, mfc=COBALT if act else PAPER,
+                  mec=COBALT, mew=1.0, zorder=5)
         ax_a.plot([D + 42], [m3], marker="s", ms=3.8, mfc=PAPER,
                   mec=SLATEDEEP, mew=0.9, zorder=5)
 
@@ -157,7 +157,7 @@ def main():
     ax_b.tick_params(axis="y", length=0)
     ax_b.set_xticks([0, 30, 60, 90, 120])
     ax_b.spines["bottom"].set_bounds(0, 120)
-    ax_b.set_xlabel("Co-simulation matrix cells (out of 120)")
+    ax_b.set_xlabel("Co-simulation matrix cells")
     ax_b.xaxis.set_label_coords(0.36, -0.45)
     ax_b.grid(axis="x", which="major")
     ax_b.grid(axis="y", visible=False)
@@ -192,7 +192,7 @@ def main():
             "panel_b": "R vs T: historical aggregate (104/120 limp drops at earlier commit) vs pinned commit (120/120 pass)",
         },
         "encoding": {
-            "panel_a": "green solid + vertical bars = U=10 ms across disarm 350-600 ms; slate-deep dashed = U=300 ms; "
+            "panel_a": "cobalt solid + vertical min-max whiskers = U=10 ms across disarm 350-600 ms; slate-deep dashed = U=300 ms; "
                        "filled marker = Active (12), open marker = Holding (108)",
             "panel_b": "mauve hatched + hollow triangle = 104/120 earlier-commit limp drops; green solid = 120/120 pass",
         },

@@ -268,17 +268,17 @@ def main():
         return y_top - (sec_head + rows_height(rlist) + axis_h)
 
     y = H_pt - top
-    y = draw_panel("a", "Execution steps (log)", p_steps, 3, 6, y)
+    y = draw_panel("a", "Execution steps", p_steps, 3, 6, y)
     y -= sec_gap
     fig.add_artist(Rectangle((2.0 / 72.0, (y + sec_gap / 2.0) / 72.0), (W - 4.0) / 72.0, 0.0,
                              transform=fig.dpi_scale_trans, facecolor="none", edgecolor=HAIR,
                              linewidth=0.5, zorder=1))
-    y = draw_panel("b", "Randomized seeds (log)", p_seeds, 2, 4, y)
+    y = draw_panel("b", "Randomized seeds", p_seeds, 2, 4, y)
     y -= sec_gap
     fig.add_artist(Rectangle((2.0 / 72.0, (y + sec_gap / 2.0) / 72.0), (W - 4.0) / 72.0, 0.0,
                              transform=fig.dpi_scale_trans, facecolor="none", edgecolor=HAIR,
                              linewidth=0.5, zorder=1))
-    draw_panel("c", "Wire frames (log)", p_frames, 3, 7, y)
+    draw_panel("c", "Wire frames", p_frames, 3, 7, y)
 
     pc.save(fig, STEM, sidecar={
         "kind": "data graphic (log-scale coverage comparison)",

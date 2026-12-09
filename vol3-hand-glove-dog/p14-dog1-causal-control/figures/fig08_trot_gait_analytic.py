@@ -109,7 +109,7 @@ def main():
     aw = W - left - right
     xb, zb = (-120.0, 120.0), (-30.0, 52.0)
     bh = aw * (zb[1] - zb[0]) / (xb[1] - xb[0])
-    top, head_a, ah, gap_ab, head_b, below_b, note_h = 0.06, 0.14, 0.80, 0.36, 0.14, 0.38, 0.04
+    top, head_a, ah, gap_ab, head_b, below_b, note_h = 0.06, 0.14, 0.80, 0.44, 0.14, 0.38, 0.04
     H = round(top + head_a + ah + gap_ab + head_b + bh + below_b + note_h, 3)
     fig, ax0 = tk.tk_figure("text", height=H)
     fig.set_layout_engine("none")
@@ -135,7 +135,7 @@ def main():
     ax.axvline(T, color=SLATE, lw=0.5, linestyle=(0, (1.2, 1.2)), zorder=0.5)
     ax.set_xlim(0.0, 1.2)
     ax.set_xticks([0.0, 0.25, 0.5, 0.75, 1.0])
-    ax.set_xticklabels(["0", "0.25", "0.5", "0.75", "1.0"])
+    ax.set_xticklabels(["0.00", "0.25", "0.50", "0.75", "1.00"])
     ax.spines["bottom"].set_bounds(0.0, t_end)
     ax.set_ylim(len(LEGS) - 0.5, -0.5)
     ax.set_yticks(range(len(LEGS)))
@@ -177,11 +177,11 @@ def main():
                  half_width=1.9 * mm_per_pt, z=7)
 
     pc.label(ax, 0.0, lift + 1.8, "swing: cycloid, %g mm peak lift" % lift, size=7,
-             ha="center", va="bottom", bbox=KNOCKOUT)
+             color=SLATEDEEP, ha="center", va="bottom", bbox=KNOCKOUT)
     pc.label(ax, 6.0, 2.3, "stance: linear sweep", size=7, color=SLATEDEEP, ha="center",
              va="bottom", bbox=KNOCKOUT)
     pc.label(ax, 0.0, 19.0, "%g mm/s\n%.1f mm half-step" % (500, s500), size=7,
-             color=C["cobalt"], ha="center", va="center", linespacing=1.15, bbox=KNOCKOUT)
+             color=INK, ha="center", va="center", linespacing=1.15, bbox=KNOCKOUT)
 
     zt = 27.0
     ut = math.acos(1.0 - zt / (0.5 * lift)) / (2 * math.pi)

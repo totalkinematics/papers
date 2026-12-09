@@ -84,7 +84,7 @@ def check_manuscript(d, K, tb):
         "(\\tkpath{server.py}:%d\\nobreakdash--%d)" % (A["bound_stale"]["lines"][0], A["prune_stale"]["lines"][1]),
         "(\\tkpath{server.py}:%d\\nobreakdash--" % A["reset_acks"]["lines"][0],
         "\\texttt{arm\\_confirm\\_ms}~$= \\tkqty{%d}{\\milli\\second}$" % K["arm_confirm_ms"],
-        "fresh telemetry ($<\\tkqty{%d}{\\milli\\second}$ old)" % K["TELEMETRY_STALE_MS"],
+        "fresh telemetry (${<}\\,\\tkqty{%d}{\\milli\\second}$ old)" % K["TELEMETRY_STALE_MS"],
         "every \\tkqty{%d}{\\milli\\second} until either" % K["SYNC_RETRY_MS"],
         "\\tkqty{%d}{\\baud}" % K["LINK_BAUD"],
         "\\tkqty{%g}{\\mega\\bit\\per\\second} CAN bus" % (K["CAN_BAUD"] / 1e6),
