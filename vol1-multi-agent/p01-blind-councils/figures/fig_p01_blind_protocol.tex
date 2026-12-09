@@ -4,12 +4,11 @@
 \begin{tikzpicture}[x=1in, y=1in]
 % Pin exact 4.60 in width (all ink strictly inside x = 0.02..4.58)
 \useasboundingbox (0,0) rectangle (4.60, 3.50);
-% Scoped Inter (Regular/Italic/Bold) at exact 8 bp / 7 bp matching tk_plot_style.py
-% (paper-local override for m013/m108 without editing _design_system/tk_series.sty).
+% Scoped Inter (Regular/Italic/Bold) at exact 8 bp / 7 bp matching tk_plot_style.py.
 \renewcommand\tkfigfont{\tkfiginter\fontsize{8bp}{9.5bp}\selectfont}%
 \renewcommand\tkfigticks{\tkfiginter\fontsize{7bp}{8.5bp}\selectfont}%
-\newcommand\tkInv[1]{{\tkfiginter\fontsize{8bp}{9.5bp}\selectfont\itshape I}\raisebox{-0.20ex}{\tkfiginter\fontsize{7bp}{8.5bp}\selectfont #1}}%
-\newcommand\tkInvB[1]{{\tkfiginter\fontsize{8bp}{9.5bp}\selectfont\bfseries\itshape I}\raisebox{-0.20ex}{\tkfiginter\fontsize{7bp}{8.5bp}\selectfont\bfseries #1}}%
+\newcommand\tkInv[1]{{\tkfiginter\fontsize{8bp}{9.5bp}\selectfont\itshape I}\raisebox{-1.55bp}{\tkfiginter\fontsize{7bp}{8.5bp}\selectfont #1}}%
+\newcommand\tkInvB[1]{{\tkfiginter\fontsize{8bp}{9.5bp}\selectfont\bfseries\itshape I}\raisebox{-1.55bp}{\tkfiginter\fontsize{7bp}{8.5bp}\selectfont\bfseries #1}}%
 
 % ---- Top flow diagram (y = 1.80 .. 3.48) ----
 % Fixer box: x = 0.02..0.76 (w=0.74, center x=0.39, y=2.68)
@@ -82,7 +81,7 @@
   (4.14, 2.40) -- (4.14, 1.80) -- (0.39, 1.80) -- (0.39, 2.40);
 \node[tk label, font=\tkfigticks, anchor=west] at (4.20, 2.12) {no};
 \node[tk label, font=\tkfigticks, anchor=north] at (2.27, 1.76)
-  {union of seat-scoped findings returns to fixer for round {\itshape t}+1};
+  {union of seat-scoped findings returns to fixer for round {\itshape t} + 1};
 
 % ---- Invariant summary grid (2x2, y = 0.86 .. 1.56; explicit line breaks, zero hyphenation) ----
 \draw[tk hairline] (0.02, 1.56) -- (4.58, 1.56);

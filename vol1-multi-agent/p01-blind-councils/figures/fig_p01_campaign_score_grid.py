@@ -18,13 +18,13 @@ tab:p01_corpus, the cohort boundary rounds against Section 3, and each
 statement of the caption is asserted before anything is drawn.
 
 Colour: the caption asks for a neutral ramp for scores 3-9. The ramp is
-p01_common.neutral_ramp(), seven monotonic neutral tokens drawn strictly from
-the house palette (tk_plot_style.TK_PALETTE and TK_PLATE_TONES: grid, hair,
-neutral[3], metal[3], slate, slatedeep, ink; L* 91.2 down to 7.7). The cobalt
-TK_SEQUENTIAL_STOPS ramp is not used because it would collide with Neon's
-score-10 hue. Ink digits sit on the light steps and white digits on the dark
-steps (each pair checked at >= 4.8:1). Score-10 cells carry the seat hue with
-no digit: in greyscale they match the score-4/5 steps in lightness, so the
+p01_common.neutral_ramp(), seven perceptually uniform neutral levels built via
+tk_plot_style.lab_ramp() solely from TK_PALETTE anchors (grid -> slate -> ink;
+L* 91.2 down to 7.7, delta-L* 13.3-14.5 per step, zero TK_PLATE_TONES). The
+cobalt TK_SEQUENTIAL_STOPS ramp is not used because it would collide with
+Neon's score-10 hue. Ink digits sit on scores 7-9 and white digits on scores
+3-6 (each pair checked at >= 4.84:1). Score-10 cells carry the seat hue with
+no digit: in greyscale they match the score-5/6 steps in lightness, so the
 missing digit is what keeps them distinct.
 """
 from __future__ import annotations
@@ -62,19 +62,19 @@ MAX_ROUND = 32
 # Layout (inches, origin at the lower-left corner of the page)
 # ---------------------------------------------------------------------------
 X_L, X_R = 0.06, 6.44                 # content box
-PITCH_Y, CELL_H = 0.112, 0.100        # seat-row pitch and cell height
+PITCH_Y, CELL_H = 0.110, 0.098        # seat-row pitch and cell height
 CELL_GAP = 0.012                      # white gap between neighbouring cells
-GAP_SLICE, GAP_REPO = 0.068, 0.128    # gaps between slice blocks
-TOP_BAND = 0.195                      # header numbers and the first bracket
+GAP_SLICE, GAP_REPO = 0.042, 0.100    # gaps between slice blocks
+TOP_BAND = 0.186                      # header numbers and the first bracket
 HEADER_BASE = 0.112                   # header baseline below the page top
-FOOTER_DROP = 0.098                   # footer baseline below the last block
-BRACKET_LO, BRACKET_HI = 0.013, 0.031 # bracket ticks and bar above a block top
+FOOTER_DROP = 0.106                   # footer baseline below the last block
+BRACKET_LO, BRACKET_HI = 0.011, 0.025 # bracket ticks and bar above a block top
 BRACKET_INSET = 0.008
 SEAT_GAP_L, SEAT_GAP_R = 0.105, 0.075 # label end -> seat letter -> first cell
 N_SLICES, N_REPOS = 13, 6
 BLOCK_H = CELL_H + 2 * PITCH_Y
 HEIGHT = round(TOP_BAND + N_SLICES * BLOCK_H + (N_SLICES - N_REPOS) * GAP_SLICE
-               + (N_REPOS - 1) * GAP_REPO + 0.145, 2)
+               + (N_REPOS - 1) * GAP_REPO + 0.162, 2)
 
 
 # ---------------------------------------------------------------------------
@@ -307,10 +307,10 @@ def draw_key(cv, geo, data, ramp, white):
     kx_text = kx_cell + geo.cell_w + 0.06
     runs = []
     # Neutral ramp colorbar for scores 3-9 (framed with ticks, limits and units).
-    y = geo.row_centre(tk1[0], "N")
-    runs.append(pc.text_mid(cv, kx_cell, y, "score (0\u201310; observed 3\u20139)"))
+    y = geo.row_centre(tk1[0], "N") - 0.004
+    runs.append(pc.text_mid(cv, kx_cell, y, "score (rubric points)"))
     ramp_w = 0.158
-    bar_h = 0.108
+    bar_h = 0.098
     y -= 0.068 + bar_h / 2
     bar_w = 7 * ramp_w
     for i, v in enumerate(range(3, 10)):
@@ -318,16 +318,16 @@ def draw_key(cv, geo, data, ramp, white):
         cv.add_patch(Rectangle((x, y - bar_h / 2), ramp_w, bar_h, facecolor=ramp[v],
                                edgecolor="none", zorder=3))
         tx = x + ramp_w / 2
-        cv.plot([tx, tx], [y - bar_h / 2, y - bar_h / 2 - 0.032], color=tk.SLATEDEEP,
+        cv.plot([tx, tx], [y - bar_h / 2, y - bar_h / 2 - 0.028], color=tk.SLATEDEEP,
                 lw=pc.LW_AXIS, solid_capstyle="butt", zorder=5)
-        runs.append(pc.text(cv, tx, y - bar_h / 2 - 0.118, str(v), ha="center",
+        runs.append(pc.text(cv, tx, y - bar_h / 2 - 0.112, str(v), ha="center",
                             color=tk.SLATEDEEP, zorder=6))
     cv.add_patch(Rectangle((kx_cell, y - bar_h / 2), bar_w, bar_h, fill=False,
                            edgecolor=tk.SLATEDEEP, linewidth=pc.LW_AXIS, zorder=5))
     # Score 10 in the seat hue: a three-row seat block that also decodes N, C, O.
-    y -= bar_h / 2 + 0.235
+    y -= bar_h / 2 + 0.195
     runs.append(pc.text_mid(cv, kx_cell, y, "score 10 (seat hue, no digit)"))
-    y -= 0.072 + CELL_H / 2
+    y -= 0.068 + CELL_H / 2
     for m in pc.SEATS:
         cv.add_patch(Rectangle((kx_cell, y - CELL_H / 2), geo.cell_w, CELL_H,
                                facecolor=pc.SEAT_COLOUR[m], edgecolor="none", zorder=3))
@@ -336,8 +336,8 @@ def draw_key(cv, geo, data, ramp, white):
         y -= PITCH_Y
     # Uniform visual air between key entries below the 3-row score-10 block.
     y_cursor = (y + PITCH_Y) - CELL_H / 2.0
-    key_gap = 0.080
-    h_two, h_one = 0.195, 0.095
+    key_gap = 0.048
+    h_two, h_one = 0.190, 0.092
     # Missing seat (2-line label).
     y = y_cursor - key_gap - h_two / 2.0
     inset = pc.LW_AXIS / 72.0 / 2.0
@@ -368,8 +368,8 @@ def draw_key(cv, geo, data, ramp, white):
 
 def two_line_label(cv, x, yc, first, second):
     """Two 7 pt lines centred on yc (second line in slatedeep)."""
-    return [pc.text_mid(cv, x, yc + 0.062, first),
-            pc.text_mid(cv, x, yc - 0.062, second, color=tk.SLATEDEEP)]
+    return [pc.text_mid(cv, x, yc + 0.058, first),
+            pc.text_mid(cv, x, yc - 0.058, second, color=tk.SLATEDEEP)]
 
 
 def draw(data):
@@ -390,7 +390,7 @@ def draw(data):
     white_ids = {id(t) for t in white}
     for t in cv.texts:
         if t.get_color() == "#FFFFFF":
-            assert id(t) in white_ids and t.get_text() in {"3", "4", "5"}, t.get_text()
+            assert id(t) in white_ids and t.get_text() in {"3", "4", "5", "6"}, t.get_text()
     return fig, geo
 
 
@@ -403,7 +403,7 @@ def main():
     # (not its ink) reaches the digit box of the cell below; the ink clears the
     # digit by about 0.03 in.
     pc.audit_text(fig, allow=(("\u2020", str(FALSE_POSITIVE_SCORES[0])),),
-                  white_ok=("3", "4", "5"), verbose=True)
+                  white_ok=("3", "4", "5", "6"), verbose=True)
     paths = tk.save_tk_fig(fig, pc.out_stem(NAME))
     plt.close(fig)
     print("height %.2f in, grid x %.3f..%.3f in, pitch %.4f in, %d scored + %d missing cells,"

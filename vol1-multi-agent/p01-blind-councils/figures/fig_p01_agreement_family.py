@@ -373,7 +373,7 @@ def draw(data):
     y_xl = tick_bottom - 3.5 / 72.0 - pc.CAP_EM * pc.FS / 72.0
     pa, pb, pc_p, pd = panels
     pc.rich(cv, pa.x0 + pa.w / 2.0, y_xl,
-            [("MAE (score points)", {"fontsize": pc.FS})],
+            [("MAE (rubric points)", {"fontsize": pc.FS})],
             ha="center")
     pc.rich(cv, pb.x0 + pb.w / 2.0, y_xl,
             [("concordance (", {"fontsize": pc.FS}),

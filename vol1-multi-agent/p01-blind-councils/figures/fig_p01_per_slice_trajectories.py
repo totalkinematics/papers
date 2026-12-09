@@ -198,16 +198,16 @@ def compute(corpus):
 X_L, X_R = 0.40, 6.44            # outer plot edges of the 3 x 4 grid
 GAP_X = 0.20                     # between panel columns
 PW = (X_R - X_L - 2 * GAP_X) / 3.0
-PH = 0.90                        # plot height
-ROW_GAP = 0.44                   # plot bottom of one row to plot top of the next
+PH = 0.70                        # plot height
+ROW_GAP = 0.36                   # plot bottom of one row to plot top of the next
 PITCH = PH + ROW_GAP
 BOTTOM = 0.37                    # plot bottom of the last row
-TOP_BAND = 0.56                  # key block above the first plot top
+TOP_BAND = 0.45                  # key block above the first plot top
 HEIGHT = round(BOTTOM + 3 * PITCH + PH + TOP_BAND, 2)
 TOP0 = HEIGHT - TOP_BAND
-TITLE_DY = 0.065                 # panel title baseline above the plot top
+TITLE_DY = 0.060                 # panel title baseline above the plot top
 PAD_X = 0.075                    # first and last round inset from the panel edges
-KEY_C = (HEIGHT - 0.080, HEIGHT - 0.240)   # cap centres of the two key lines
+KEY_C = (HEIGHT - 0.075, HEIGHT - 0.210)   # cap centres of the two key lines
 YLIM = (2.4, 10.6)
 YTICKS = (4, 6, 8, 10)
 
@@ -295,8 +295,27 @@ def panel(fig, cv, p, x0, y_top, show_y):
         ax.plot(xs, ys, color=pc.SEAT_COLOUR[m], ls=pc.SEAT_LS[m], lw=lw, transform=trans,
                 zorder=2, clip_on=False)
         for filled in (False, True):
-            pts = [(r, p["scores"][m][i]) for i, r in enumerate(rounds)
-                   if p["blind"][m][i] == filled]
+            pts = []
+            for i, r in enumerate(rounds):
+                if p["blind"][m][i] != filled:
+                    continue
+                sc = p["scores"][m][i]
+                # In dense 30-round firmware panels, draw every pre-blind/hybrid
+                # open marker plus endpoints, gap neighbours, extremes (10 or <=4),
+                # and every 3rd blind round so markers do not merge into a band.
+                if dense and filled:
+                    keep_pt = (
+                        r in (r0, r1)
+                        or (r - 1) in p["gaps"]
+                        or (r + 1) in p["gaps"]
+                        or sc == 10
+                        or sc <= 4
+                        or (r % 3 == 0)
+                        or (p["slice"] == pc.HYBRID_ROUND[:2] and r == pc.HYBRID_ROUND[2])
+                    )
+                    if not keep_pt:
+                        continue
+                pts.append((r, sc))
             if pts:
                 seat_marker(ax, [q[0] for q in pts], [q[1] for q in pts], m, filled,
                             3 + 0.1 * k, dense=dense, transform=trans)
@@ -437,7 +456,7 @@ def draw(data):
     grid_bottom, grid_top = BOTTOM, TOP0
     xl = pc.text(cv, 0.5 * (X_L + X_R), min(tick_bottom) - 3.0 / 72 - pc.CAP_EM * pc.FS / 72,
                  "slice round (R)", size=pc.FS, ha="center")
-    yl = cv.text(min(tick_left) - 3.0 / 72, 0.5 * (grid_bottom + grid_top), "score (0\u201310 rubric)",
+    yl = cv.text(min(tick_left) - 3.0 / 72, 0.5 * (grid_bottom + grid_top), "score (rubric points)",
                  fontsize=pc.FS, color=tk.INK, rotation=90, ha="right", va="center")
     key_runs, key_r = draw_key(cv)
     notes = annotate(cv, axes, dodges)

@@ -20,8 +20,8 @@ Across all 590 logged reviews, seat means remain 8.27, 8.25, and 8.24.
 \begin{table}[tbp]
   \centering
   \small
-  \caption{Seat mean scores span only 0.07 points in $\mathcal{T}_{B}$ ($n = 176$), whereas \texttt{PASS\_10} rates, Critical/Major flag incidence, and Major counts diverge sharply ($p_{\mathrm{Holm}} \le 9.29 \times 10^{-6}$).
-  Sub-rows give raw counts and Wilson 95\% intervals for 10/10 rates; full omnibus statistics appear in Section~4.1 and Appendix~B.}
+  \caption[Seat calibration profiles across cohorts]{Seat mean scores span only 0.07 points in $\mathcal{T}_{B}$ ($n = 176$), whereas \texttt{PASS\_10} rates, Critical/Major flag incidence, and Major counts diverge sharply ($p_{\mathrm{Holm}} \le 9.29 \times 10^{-6}$).
+  Sub-rows give raw counts and Wilson 95\% intervals for 10/10 rates; full omnibus statistics appear in \cref{sec:calibration-means} and \cref{app:stats}.}
   \label{tab:p01_seat_profiles}
   \tkwide{%
   \setlength{\tabcolsep}{4pt}%
@@ -71,14 +71,14 @@ In contrast, Neon and Carbon award 10/10 in 23/176 (13.1\%, $[8.9\%,\allowbreak 
 Cochran's $Q$ confirms large gate-rate divergence ($Q = 25.37$, $\mathrm{df} = 2$, $p = 3.10 \times 10^{-6}$, $p_{\mathrm{Holm}} = 9.29 \times 10^{-6}$, slice-cluster permutation $p = 0.0049$).
 Exact pairwise McNemar tests isolate this ceiling divide across model families: Neon vs.\ Carbon shows no reliable difference (13 vs.\ 11 discordant passes, $p = 0.839$, $p_{\mathrm{Holm}} = 0.839$).
 Both Gemini seats pass far more often than Opus: Neon vs.\ Opus is 23 vs.\ 1 ($p_{\mathrm{Holm}} = 1.49 \times 10^{-5}$), and Carbon vs.\ Opus is 21 vs.\ 1 ($p_{\mathrm{Holm}} = 3.29 \times 10^{-5}$; exact raw $p$-values in \cref{app:stats}).
-Exact $2^{13}$ slice-cluster sign-flip tests yield $p = 0.0625$ across all five non-zero Neon--Opus slices and $p = 0.0078$ across all eight non-zero Carbon--Opus slices.
+Exact $2^{13}$ slice-cluster sign-flip tests yield $p = 0.0625$ across all five non-zero Neon\tknd Opus slices and $p = 0.0078$ across all eight non-zero Carbon\tknd Opus slices.
 
 Severity allocation diverges along an orthogonal axis.
 Across $\mathcal{T}_{B}$, the share of rounds with a Critical or Major flag differs across every seat pair (Cochran's $Q = 55.66$, $p_{\mathrm{Holm}} = 3.27 \times 10^{-12}$, \cref{app:stats}).
 Carbon flags 118/176 blind rounds (67.0\%), Neon flags 92/176 (52.3\%), and Opus flags 57/176 (32.4\%).
 All three pairwise McNemar tests survive Holm correction: Carbon exceeds Neon (41 vs.\ 15 discordant rounds, $p_{\mathrm{Holm}} = 0.0014$), Neon exceeds Opus (47 vs.\ 12, $p_{\mathrm{Holm}} = 2.05 \times 10^{-5}$), and Carbon exceeds Opus widest of all (74 vs.\ 13, $p_{\mathrm{Holm}} = 9.56 \times 10^{-11}$).
 Count-level Major totals confirm this ordering across seats (206 Carbon, 178 Neon, 69 Opus; Friedman $\chi^{2}_{F} = 71.95$, $p_{\mathrm{Holm}} = 1.19 \times 10^{-15}$).
-Exact mid-rank DP Wilcoxon tests confirm higher Major rates for Neon over Opus ($+0.619$/rev, $p = 1.83 \times 10^{-12}$) and Carbon over Opus ($+0.778$/rev, $p = 4.43 \times 10^{-16}$).
+Exact mid-rank DP Wilcoxon tests confirm higher Major rates for Neon over Opus ($+0.619$/rev, \mbox{$p = 1.83 \times 10^{-12}$}) and for Carbon over Opus ($+0.778$/rev, \mbox{$p = 4.43 \times 10^{-16}$}).
 Strict defect counts ($\mathrm{Crit}+\mathrm{Maj}+\mathrm{Min}$) also differ reliably (2.99 Neon, 2.80 Carbon, 2.43 Opus; Friedman $\chi^{2}_{F} = 19.28$, $p_{\mathrm{Holm}} = 1.30 \times 10^{-4}$).
 Simultaneously, across archived report files $\ge$~\tkqty{2.5}{\kilo\byte} (198 Neon, 197 Carbon, 198 Opus), Opus writes the longest audit reports (median 3,304 words vs.\ 2,085 for Neon and 2,242 for Carbon).
 Opus also logs \mbox{$4.8\times$--$5.2\times$} more Improvement items (178 vs.\ 34 and 37 in $\mathcal{T}_{B}$; 209 vs.\ 38 and 41 across all 590 reviews).
@@ -86,10 +86,6 @@ Taken together, average rubric scores hide the exact tail behaviors that govern 
 
 \subsection{Intra-family vs.\ cross-family disagreement and tail structure}
 \label{sec:calibration-family}
-
-Within each blind triplet, the three seats achieve exact three-way score unanimity in only 28/176 rounds (15.9\%).
-Mean within-round score spread is $\bar{\Delta} = 1.31$ (SD 1.08, median 1.0, IQR 1.0, range \mbox{0--6}), with counts of 28 zeros, 95 ones, 37 twos, 10 threes, 2 fours, and 4 sixes.
-\Cref{fig:p01_agreement_family} compares pairwise agreement across the intra-family Gemini~4 pair ($\mathrm{N}\text{--}\mathrm{C}$) and both cross-family pairs ($\mathrm{N}\text{--}\mathrm{O}$, $\mathrm{C}\text{--}\mathrm{O}$).
 
 \begin{figure}[tbp]
   \centering
@@ -102,29 +98,25 @@ Mean within-round score spread is $\bar{\Delta} = 1.31$ (SD 1.08, median 1.0, IQ
   \label{fig:p01_agreement_family}
 \end{figure}
 
-On scalar MAE over $\mathcal{T}_{B}$, both cross-family pairs disagree more than intra-family Neon--Carbon (0.761, BCa 95\% $[0.648, 0.886]$).
-Neon--Opus rises to 0.898 ($+17.9\%$, $[0.761, 1.080]$) and Carbon--Opus rises to 0.966 ($+26.9\%$, $[0.830, 1.131]$), giving a pooled cross-family MAE of 0.932 ($+0.170$ or $+22.4\%$ above intra-family).
+Within each blind triplet, the three seats achieve exact three-way score unanimity in only 28/176 rounds (15.9\%).
+Mean within-round score spread is $\bar{\Delta} = 1.31$ (SD 1.08, median 1.0, IQR 1.0, range \mbox{0--6}), with counts of 28 zeros, 95 ones, 37 twos, 10 threes, 2 fours, and 4 sixes.
+\Cref{fig:p01_agreement_family} compares pairwise agreement across the intra-family Gemini~4 pair ($\mathrm{N}\text{--}\mathrm{C}$) and both cross-family pairs ($\mathrm{N}\text{--}\mathrm{O}$, $\mathrm{C}\text{--}\mathrm{O}$).
+
+On scalar MAE over $\mathcal{T}_{B}$, both cross-family pairs disagree more than intra-family Neon\tknd Carbon (0.761, BCa 95\% $[0.648, 0.886]$).
+Neon\tknd Opus rises to 0.898 ($+17.9\%$, $[0.761, 1.080]$) and Carbon\tknd Opus rises to 0.966 ($+26.9\%$, $[0.830, 1.131]$), giving a pooled cross-family MAE of 0.932 ($+0.170$ or $+22.4\%$ above intra-family).
 Exact inferential testing adds three qualifications (complete raw, Holm, and cluster tables appear in \cref{app:stats}).
-Under exact round-level $2^{176}$ sign-flip tests, Carbon--Opus exceeds Neon--Carbon by $+0.205$ (BCa 95\% CI $+0.040$ to $+0.392$, raw $p = 0.0255$, exact Wilcoxon $p = 0.0345$, $p_{\mathrm{Holm}} = 0.0765$).
-Pooled cross minus intra ($+0.170$, BCa $+0.011$ to $+0.349$) sits near the significance boundary ($p = 0.0516$, $p_{\mathrm{Holm}} = 0.103$; on $\mathcal{T}_{\mathrm{all}}$, $p = 0.0490$), while Neon--Opus minus Neon--Carbon ($+0.136$, BCa $-0.040$ to $+0.341$, $p = 0.177$) is non-significant.
+Under exact round-level $2^{176}$ sign-flip tests, Carbon\tknd Opus exceeds Neon\tknd Carbon by $+0.205$ (BCa 95\% CI $+0.040$ to $+0.392$, raw $p = 0.0255$, exact Wilcoxon $p = 0.0345$, $p_{\mathrm{Holm}} = 0.0765$).
+Pooled cross minus intra ($+0.170$, BCa $+0.011$ to $+0.349$) sits near the significance boundary ($p = 0.0516$, $p_{\mathrm{Holm}} = 0.103$; on $\mathcal{T}_{\mathrm{all}}$, $p = 0.0490$), while Neon\tknd Opus minus Neon\tknd Carbon ($+0.136$, BCa $-0.040$ to $+0.341$, $p = 0.177$) is non-significant.
 
 Under the dependence-robust $2^{13}$ slice-cluster bar ($K = 13$ slices), none of the three scalar MAE contrasts reaches $\alpha = 0.05$.
-Carbon--Opus yields $p = 0.112$ (cluster CI $0.000$ to $+0.399$), pooled cross minus intra yields $p = 0.147$ ($-0.029$ to $+0.386$), and Neon--Opus yields $p = 0.328$ ($-0.095$ to $+0.411$).
-Excess cross-family MAE concentrates in complex slices rather than mature repositories: the largest gaps reach $+1.06$ on \texttt{tk1/control-}\allowbreak\texttt{skills}, $+0.90$ on \tkpath{tk1/cad-spec}, $+0.38$ on \texttt{dog1/firmware-pi-}\allowbreak\texttt{sim-app}, and $+0.37$ on \texttt{hand1/firmware-}\allowbreak\texttt{app} (\cref{app:stats}).
-
-By contrast, quadratic-weighted $\kappa_{\mathrm{QW}}$ separates cross-family from intra-family pairs cleanly.
-Intra-family Neon--Carbon (0.508) exceeds Carbon--Opus (0.306) by $+0.203$ (BCa $+0.066$ to $+0.369$, $p_{\mathrm{Holm}} = 0.0168$).
-It also exceeds pooled cross-family concordance (0.340) by $+0.168$ (BCa $+0.039$ to $+0.320$, $p_{\mathrm{Holm}} = 0.0304$).
-Both differences stay positive under $K = 13$ slice-cluster resampling: Carbon--Opus yields 95\% CI $+0.043$ to $+0.343$ (cluster $p = 0.0140$, Holm $p = 0.0420$), while pooled cross-family yields $+0.017$ to $+0.296$ (cluster $p = 0.0320$, Holm $p = 0.0640$).
-Intra minus Neon--Opus ($+0.133$, BCa $-0.021$ to $+0.303$, $p = 0.123$, cluster $p = 0.127$) remains non-significant.
-
-\Cref{tab:p01_pairwise_irr} reports the complete pairwise agreement metrics and bootstrap intervals across $\mathcal{T}_{B}$, $\mathcal{T}_{S}$, and $\mathcal{T}_{\mathrm{all}}$.
+Carbon\tknd Opus yields $p = 0.112$ (cluster CI $0.000$ to $+0.399$), pooled cross minus intra yields $p = 0.147$ ($-0.029$ to $+0.386$), and Neon\tknd Opus yields $p = 0.328$ ($-0.095$ to $+0.411$).
+Excess cross-family MAE concentrates in complex slices rather than mature repositories: the largest gaps reach $+1.06$ on \texttt{tk1/control\allowbreak -skills}, $+0.90$ on \texttt{tk1/cad\allowbreak -spec}, $+0.38$ on \texttt{dog1/firmware\allowbreak -pi\allowbreak -sim\allowbreak -app}, and $+0.37$ on \texttt{hand1/firmware\allowbreak -app} (\cref{app:stats}).
 
 \begin{table}[tbp]
   \centering
   \small
-  \caption{Intra-family Neon--Carbon achieves the lowest MAE, lowest RMSE, and highest quadratic-weighted $\kappa_{\mathrm{QW}}$ across all three cohorts, whereas rank correlation $\rho$ is nearly equal for Neon--Carbon and Neon--Opus.
-  Sub-rows report BCa 95\% bootstrap intervals ($B = 10{,}000$, seed \texttt{20261208}); for MAE, parentheses report slice-cluster 95\% intervals ($K = 13$ slices).}
+  \caption{Intra-family Neon\tknd Carbon achieves the lowest MAE, lowest RMSE, and highest quadratic-weighted $\kappa_{\mathrm{QW}}$ across all three cohorts, whereas rank correlation $\rho$ is nearly equal for Neon\tknd Carbon and Neon\tknd Opus.
+  Sub-rows report paired BCa 95\% bootstrap intervals ($B = 10{,}000$, seed \texttt{20261208}) and cohort-level slice-cluster 95\% MAE intervals ($K = 13$ slices).}
   \label{tab:p01_pairwise_irr}
   \tkwide{%
   \setlength{\tabcolsep}{4pt}%
@@ -138,76 +130,72 @@ Intra minus Neon--Opus ($+0.133$, BCa $-0.021$ to $+0.303$, $p = 0.123$, cluster
       & {Kendall $\tau_{b}$} & {$\kappa_{\mathrm{QW}}$} \\
     \midrule
     \multicolumn{8}{@{}l}{\emph{Canonical blind cohort $\mathcal{T}_{B}$ ($n = 176$)}} \\
-    N--C (intra) & 0.761 & 1.103 & 43.8 & 83.0 & 0.493 & 0.428 & 0.508 \\
+    N\tknd C (intra) & 0.761 & 1.103 & 43.8 & 83.0 & 0.493 & 0.428 & 0.508 \\
     \quad BCa 95\% & {[0.648, 0.886]} & & & & {[0.362, 0.606]} & & {[0.383, 0.625]} \\
-    \quad cluster 95\% & {(0.659, 0.879)} & & & & & & \\
-    N--O (cross) & 0.898 & 1.410 & 38.6 & 85.2 & 0.497 & 0.429 & 0.375 \\
+    N\tknd O (cross) & 0.898 & 1.410 & 38.6 & 85.2 & 0.497 & 0.429 & 0.375 \\
     \quad BCa 95\% & {[0.761, 1.080]} & & & & {[0.367, 0.605]} & & {[0.217, 0.517]} \\
-    \quad cluster 95\% & {(0.662, 1.207)} & & & & & & \\
-    C--O (cross) & 0.966 & 1.398 & 31.8 & 83.5 & 0.333 & 0.291 & 0.306 \\
+    C\tknd O (cross) & 0.966 & 1.398 & 31.8 & 83.5 & 0.333 & 0.291 & 0.306 \\
     \quad BCa 95\% & {[0.830, 1.131]} & & & & {[0.187, 0.464]} & & {[0.159, 0.458]} \\
-    \quad cluster 95\% & {(0.805, 1.135)} & & & & & & \\
+    \quad MAE clust.\ 95\% & \multicolumn{7}{l@{}}{N\tknd C (0.659, 0.879);\quad N\tknd O (0.662, 1.207);\quad C\tknd O (0.805, 1.135)} \\
     \midrule
     \multicolumn{8}{@{}l}{\emph{Strict all-three-blind cohort $\mathcal{T}_{S}$ ($n = 174$)}} \\
-    N--C (intra) & 0.764 & 1.106 & 43.7 & 82.8 & 0.485 & 0.421 & 0.502 \\
+    N\tknd C (intra) & 0.764 & 1.106 & 43.7 & 82.8 & 0.485 & 0.421 & 0.502 \\
     \quad BCa 95\% & {[0.649, 0.891]} & & & & {[0.355, 0.599]} & & {[0.375, 0.619]} \\
-    \quad cluster 95\% & {(0.668, 0.880)} & & & & & & \\
-    N--O (cross) & 0.891 & 1.400 & 38.5 & 85.6 & 0.512 & 0.443 & 0.383 \\
+    N\tknd O (cross) & 0.891 & 1.400 & 38.5 & 85.6 & 0.512 & 0.443 & 0.383 \\
     \quad BCa 95\% & {[0.753, 1.075]} & & & & {[0.388, 0.614]} & & {[0.224, 0.525]} \\
-    \quad cluster 95\% & {(0.657, 1.208)} & & & & & & \\
-    C--O (cross) & 0.954 & 1.386 & 32.2 & 83.9 & 0.351 & 0.307 & 0.318 \\
+    C\tknd O (cross) & 0.954 & 1.386 & 32.2 & 83.9 & 0.351 & 0.307 & 0.318 \\
     \quad BCa 95\% & {[0.822, 1.121]} & & & & {[0.211, 0.481]} & & {[0.164, 0.463]} \\
-    \quad cluster 95\% & {(0.792, 1.129)} & & & & & & \\
+    \quad MAE clust.\ 95\% & \multicolumn{7}{l@{}}{N\tknd C (0.668, 0.880);\quad N\tknd O (0.657, 1.208);\quad C\tknd O (0.792, 1.129)} \\
     \midrule
     \multicolumn{8}{@{}l}{\emph{All complete triplets $\mathcal{T}_{\mathrm{all}}$ ($n = 193$)}} \\
-    N--C (intra) & 0.756 & 1.096 & 44.0 & 82.9 & 0.529 & 0.458 & 0.542 \\
+    N\tknd C (intra) & 0.756 & 1.096 & 44.0 & 82.9 & 0.529 & 0.458 & 0.542 \\
     \quad BCa 95\% & {[0.648, 0.871]} & & & & {[0.407, 0.630]} & & {[0.429, 0.645]} \\
-    \quad cluster 95\% & {(0.669, 0.858)} & & & & & & \\
-    N--O (cross) & 0.886 & 1.371 & 37.3 & 86.5 & 0.535 & 0.463 & 0.419 \\
+    N\tknd O (cross) & 0.886 & 1.371 & 37.3 & 86.5 & 0.535 & 0.463 & 0.419 \\
     \quad BCa 95\% & {[0.756, 1.052]} & & & & {[0.418, 0.630]} & & {[0.266, 0.553]} \\
-    \quad cluster 95\% & {(0.672, 1.159)} & & & & & & \\
-    C--O (cross) & 0.948 & 1.371 & 32.6 & 83.4 & 0.368 & 0.322 & 0.336 \\
+    C\tknd O (cross) & 0.948 & 1.371 & 32.6 & 83.4 & 0.368 & 0.322 & 0.336 \\
     \quad BCa 95\% & {[0.824, 1.109]} & & & & {[0.226, 0.487]} & & {[0.193, 0.469]} \\
-    \quad cluster 95\% & {(0.799, 1.116)} & & & & & & \\
+    \quad MAE clust.\ 95\% & \multicolumn{7}{l@{}}{N\tknd C (0.669, 0.858);\quad N\tknd O (0.672, 1.159);\quad C\tknd O (0.799, 1.116)} \\
     \bottomrule
   \end{tabularx}}
 \end{table}
 
-\paragraph{Tail-trimmed sensitivity reveals where family divergence lives}
-Rank correlations reveal a telling asymmetry: Spearman $\rho$ is nearly identical for Neon--Carbon (0.493) and Neon--Opus (0.497), dropping only for Carbon--Opus (0.333).
-The gap between equal rank correlation and divergent RMSE (1.410 vs.\ 1.103) and $\kappa_{\mathrm{QW}}$ (0.375 vs.\ 0.508) traces directly to the lower tail.
-Excluding the 8 blind rounds where Opus issued a hard veto $\le 4$ (R7 and R26 on \mbox{\tkpath{hand1/firmware-app}}; R2, R6, and R7 on \mbox{\tkpath{tk1/cad-spec}}; R2, R7, and R9 on \mbox{\tkpath{tk1/control-skills}}; $n = 168$) makes this separation clear.
-MAE shifts from 0.761, 0.898, and 0.966 to 0.762, 0.732, and 0.815 (for N--C, N--O, and C--O), while $\kappa_{\mathrm{QW}}$ shifts from 0.508, 0.375, and 0.306 to 0.490, 0.472, and 0.299.
-The trimmed strict cohort $\mathcal{T}_{S}$ ($n = 166$) behaves identically, with MAE 0.765, 0.723, and 0.801 and $\kappa_{\mathrm{QW}}$ 0.483, 0.487, and 0.322.
-Neon--Opus ordinal divergence thus lives mostly in Opus's lower-tail hard vetoes and upper-tail ceiling refusal.
-Carbon--Opus divergence, by contrast, persists throughout the middle of the rubric ($\kappa_{\mathrm{QW}} = 0.299$ even after trimming all eight Opus vetoes).
+By contrast, quadratic-weighted ordinal $\kappa_{\mathrm{QW}}$ separates cross-family from intra-family pairs cleanly.
+Intra-family Neon\tknd Carbon (0.508) exceeds Carbon\tknd Opus (0.306) by $+0.203$ (BCa $+0.066$ to $+0.369$, $p_{\mathrm{Holm}} = 0.0168$).
+It also exceeds pooled cross-family concordance (0.340) by $+0.168$ (BCa $+0.039$ to $+0.320$, $p_{\mathrm{Holm}} = 0.0304$).
+Both differences stay positive under $K = 13$ slice-cluster resampling: Carbon\tknd Opus yields 95\% CI $+0.043$ to $+0.343$ (cluster $p = 0.0140$, Holm $p = 0.0420$), while pooled cross-family yields $+0.017$ to $+0.296$ (cluster $p = 0.0320$, Holm $p = 0.0640$).
+Intra minus Neon\tknd Opus ($+0.133$, BCa $-0.021$ to $+0.303$, $p = 0.123$, cluster $p = 0.127$) is not reliably above zero.
 
-\paragraph{Confounding and author--reviewer overlap}
+\Cref{tab:p01_pairwise_irr} reports the complete pairwise agreement metrics and bootstrap intervals across $\mathcal{T}_{B}$, $\mathcal{T}_{S}$, and $\mathcal{T}_{\mathrm{all}}$.
+
+\paragraph{Tail-trimmed sensitivity reveals where family divergence lives}
+Spearman rank correlation $\rho$ reveals a telling asymmetry: it is nearly equal for Neon\tknd Carbon (0.493) and Neon\tknd Opus (0.497), dropping sharply only for Carbon\tknd Opus (0.333).
+The gap between equal rank correlation and divergent RMSE (1.410 vs.\ 1.103) and $\kappa_{\mathrm{QW}}$ (0.375 vs.\ 0.508) traces directly to the lower tail.
+Excluding the 8 blind rounds where Opus issued a hard veto $\le 4$ (R7 and R26 on \texttt{hand1/firmware\allowbreak -app}; R2, R6, and R7 on \texttt{tk1/cad\allowbreak -spec}; and R2, R7, and R9 on \texttt{tk1/control\allowbreak -skills}, leaving $n = 168$) makes this separation clear.
+MAE shifts from 0.761, 0.898, and 0.966 to 0.762, 0.732, and 0.815 (for N\tknd C, N\tknd O, and C\tknd O), while $\kappa_{\mathrm{QW}}$ shifts from 0.508, 0.375, and 0.306 to 0.490, 0.472, and 0.299.
+The trimmed strict cohort $\mathcal{T}_{S}$ ($n = 166$) behaves identically, with MAE 0.765, 0.723, and 0.801 and $\kappa_{\mathrm{QW}}$ 0.483, 0.487, and 0.322.
+Neon\tknd Opus ordinal divergence thus lives mostly in Opus's lower-tail hard vetoes and upper-tail ceiling refusal.
+Carbon\tknd Opus divergence, by contrast, persists throughout the middle of the rubric ($\kappa_{\mathrm{QW}} = 0.299$ even after trimming all eight Opus vetoes).
+
+\paragraph{Confounding and author\tknd reviewer overlap}
 Two structural confounds limit attributing these contrasts solely to pretraining lineage.
 First, the council uses a 2:1 vendor ratio (two Gemini~4 seats vs.\ one Claude seat) and couples model identity with recorded reasoning budgets (\texttt{xhigh}, \texttt{high}, \texttt{max}) and report length.
 Observational contrasts therefore measure \emph{deployed seat configurations} rather than isolated model families.
 Within Gemini~4 alone, however, Neon (\texttt{xhigh}) and Carbon (\texttt{high}) exhibit indistinguishable pass rates ($p = 0.839$) yet sharply different Critical\slash Major flag rates (52.3\% vs.\ 67.0\%, McNemar $p = 6.86 \times 10^{-4}$), indicating strong intra-family specialization.
 Second, fixers in the core loop were predominantly Gemini~4 Neon.
-Under the self-recognition and self-preference mechanism of \citet{panickssery2024self}, author--reviewer lineage overlap helps explain why both Gemini seats awarded 10/10 roughly $20\times$ more often than Opus on Neon-authored commits.
+Under the self-recognition and self-preference mechanism of \citet{panickssery2024self}, author\tknd reviewer lineage overlap helps explain why both Gemini seats awarded 10/10 roughly $20\times$ more often than Opus on Neon-authored commits.
 This reinforces our architectural rule: autonomous fixers should never be gated solely by same-family reviewers, even under strict prompt blindness.
 
 \subsection{Byrt's prevalence paradox and \texorpdfstring{$\kappa_{\max}$}{kappa-max} bounds}
 \label{sec:calibration-byrt}
 
-Across all three seats in $\mathcal{T}_{B}$, overall chance-corrected agreement stays low.
-For \texttt{PASS\_10}, Fleiss' $\kappa_{F} = 0.150$ (BCa 95\% $[0.057, 0.247]$, $z = 3.44$, $p = 5.79 \times 10^{-4}$; Krippendorff's $\alpha_{K} = 0.151$).
-For Critical\slash Major flags, $\kappa_{F} = 0.235$ (BCa $[0.143, 0.340]$, $z = 5.39$, $p = 6.89 \times 10^{-8}$; $\alpha_{K} = 0.236$).
-Interval Krippendorff's $\alpha_{K}$ on \mbox{0--10} scores is 0.392 (BCa $[0.286, 0.514]$).
-
-Reading pairwise \texttt{PASS\_10} Cohen's $\kappa$ without marginal bounds invites a flawed conclusion.
-Neon--Carbon yields $\kappa = +0.3768$, whereas both cross-family pairs yield $\kappa = -0.0110$ (and two-rater Fleiss' $\kappa$, equivalent to Scott's $\pi$, drops to $-0.0732$ for Neon--Opus and $-0.0667$ for Carbon--Opus).
-Interpreting $-0.0110$ or $-0.0732$ as below-chance anti-agreement violates the prevalence theorem of \citet{feinstein1990paradox} and \citet{byrt1993bias}.
-\Cref{tab:p01_byrt_kappa} exposes the exact arithmetic on $\mathcal{T}_{B}$ ($n = 176$).
+Across all three seats in $\mathcal{T}_{B}$, overall chance-corrected agreement remains low.
+On \texttt{PASS\_10}, Fleiss' $\kappa_{F}$ is 0.150 (BCa 95\% $[0.057,\allowbreak 0.247]$, $z = 3.44$, \mbox{$p = 5.79 \times 10^{-4}$}) and Krippendorff's $\alpha_{K}$ is 0.151.
+On Critical\slash Major flags, $\kappa_{F}$ is 0.235 (BCa $[0.143,\allowbreak 0.340]$, $z = 5.39$, \mbox{$p = 6.89 \times 10^{-8}$}; $\alpha_{K} = 0.236$), and interval $\alpha_{K}$ on \mbox{0--10} scores reaches 0.392 (BCa $[0.286,\allowbreak 0.514]$).
 
 \begin{table}[tbp]
   \centering
   \small
-  \caption{Cross-family \texttt{PASS\_10} $\kappa = -0.0110$ is trapped inside Byrt's narrow marginal ceiling ($\kappa_{\max} \le 0.0809$, Fisher $p = 1.000$), whereas non-degenerate binary Critical/Major flags show low Carbon--Opus overlap ($\kappa/\kappa_{\max} = 30.8\%$, Fisher $p = 0.0594$) on the canonical blind cohort ($n = 176$).
+  \caption{Cross-family \texttt{PASS\_10} $\kappa = -0.0110$ is trapped inside Byrt's narrow marginal ceiling ($\kappa_{\max} \le 0.0809$, Fisher $p = 1.000$), whereas non-degenerate binary Critical/Major flags show low Carbon\tknd Opus overlap ($\kappa/\kappa_{\max} = 30.8\%$, Fisher $p = 0.0594$) on the canonical blind cohort ($n = 176$).
   Sub-rows list each pair's $2 \times 2$ cell tuple $(n_{11}, n_{10}, n_{01}, n_{00})$ and exact bounds $[\kappa_{\min}, \kappa_{\max}]$; dashes (---) in $\kappa/\kappa_{\max}$ omit the positive-ceiling ratio where observed $\kappa < 0$, and $p$-values use scientific notation below $10^{-3}$, four decimals on $[0.001, 0.1)$, and three decimals for $p \ge 0.1$.}
   \label{tab:p01_byrt_kappa}
   \tkwide{%
@@ -224,34 +212,42 @@ Interpreting $-0.0110$ or $-0.0732$ as below-chance anti-agreement violates the 
       & {Fisher $p$} \\
     \midrule
     \multicolumn{8}{@{}l}{\emph{Panel A: binary \textup{\texttt{PASS\_10}} gate (prevalences: N 13.1\%, C 11.9\%, O 0.6\%---severely skewed for Opus)}} \\
-    Neon--Carbon & 2.74 & 0.864 & +0.3768 & 39.7 & +0.727 & 0.294 & $2.90 \times 10^{-5}$ \\
+    Neon\tknd Carbon & 2.74 & 0.864 & +0.3768 & 39.7 & +0.727 & 0.294 & $2.90 \times 10^{-5}$ \\
     \quad $(10, 13, 11, 142)$ & & & {$[-0.1425, +0.9481]$} & & & & \\
-    Neon--Opus & 0.13 & 0.864 & -0.0110 & {---} & +0.727 & 0.000 & 1.000 \\
+    Neon\tknd Opus & 0.13 & 0.864 & -0.0110 & {---} & +0.727 & 0.000 & 1.000 \\
     \quad $(0, 23, 1, 152)$ & & & {$[-0.0110, +0.0732]$} & & & & \\
-    Carbon--Opus & 0.12 & 0.875 & -0.0110 & {---} & +0.750 & 0.000 & 1.000 \\
+    Carbon\tknd Opus & 0.12 & 0.875 & -0.0110 & {---} & +0.750 & 0.000 & 1.000 \\
     \quad $(0, 21, 1, 154)$ & & & {$[-0.0110, +0.0809]$} & & & & \\
     \midrule
     \multicolumn{8}{@{}l}{\emph{Panel B: binary Critical/Major flag (prevalences: N 52.3\%, C 67.0\%, O 32.4\%---non-degenerate)}} \\
-    Neon--Carbon & 61.68 & 0.682 & +0.3536 & 50.5 & +0.364 & 0.579 & $1.03 \times 10^{-6}$ \\
+    Neon\tknd Carbon & 61.68 & 0.682 & +0.3536 & 50.5 & +0.364 & 0.579 & $1.03 \times 10^{-6}$ \\
     \quad $(77, 15, 41, 43)$ & & & {$[-0.6390, +0.6999]$} & & & & \\
-    Neon--Opus & 29.80 & 0.665 & +0.3401 & 55.9 & +0.330 & 0.433 & $9.01 \times 10^{-7}$ \\
+    Neon\tknd Opus & 29.80 & 0.665 & +0.3401 & 55.9 & +0.330 & 0.433 & $9.01 \times 10^{-7}$ \\
     \quad $(45, 47, 12, 72)$ & & & {$[-0.6665, +0.6085]$} & & & & \\
-    Carbon--Opus & 38.22 & 0.506 & +0.1174 & 30.8 & +0.011 & 0.336 & 0.0594 \\
+    Carbon\tknd Opus & 38.22 & 0.506 & +0.1174 & 30.8 & +0.011 & 0.336 & 0.0594 \\
     \quad $(44, 74, 13, 45)$ & & & {$[-0.7754, +0.3811]$} & & & & \\
     \bottomrule
   \end{tabularx}}
 \end{table}
 
-In Panel~A of \cref{tab:p01_byrt_kappa}, Opus passes only 1/176 blind rounds, so expected joint passes under independence are merely $E[n_{11}] = 0.1307$ (23/176, Neon--Opus) and $0.1193$ (21/176, Carbon--Opus).
-Accordingly, $n_{11} = 0$ carries exact null probability $153/176 = 86.9\%$ and $155/176 = 88.1\%$ (Fisher $p = 1.000$).
-Under fixed marginals, \cref{eq:byrt-bounds} bounds Cohen's $\kappa$ between $-0.0110$ and $+0.0732$ for Neon--Opus and between $-0.0110$ and $+0.0809$ for Carbon--Opus.
-Pairwise Fleiss' $\kappa$ similarly equals $-\bar{p}/(1-\bar{p})$ whenever $n_{11} = 0$, penalizing marginal skew rather than conditional anti-agreement.
+Reading pairwise \texttt{PASS\_10} Cohen's $\kappa$ without marginal bounds invites a flawed conclusion.
+Neon\tknd Carbon yields $\kappa = +0.3768$, whereas both cross-family pairs yield $\kappa = -0.0110$ (and two-rater Fleiss' $\kappa$, equivalent to Scott's $\pi$, drops to $-0.0732$ for Neon\tknd Opus and $-0.0667$ for Carbon\tknd Opus).
+Interpreting $-0.0110$ or $-0.0732$ as below-chance anti-agreement violates the prevalence theorem of \citet{feinstein1990paradox} and \citet{byrt1993bias}.
+\Cref{tab:p01_byrt_kappa} exposes the exact arithmetic on $\mathcal{T}_{B}$ ($n = 176$).
+
+In Panel~A of \cref{tab:p01_byrt_kappa}, Opus passes only 1/176 blind rounds, so independence expects merely $E[n_{11}] = 0.1307$ joint passes for Neon\tknd Opus (23/176) and $0.1193$ for Carbon\tknd Opus (21/176).
+Accordingly, $n_{11} = 0$ carries exact null probabilities of $153/176 = 86.9\%$ and $155/176 = 88.1\%$ (Fisher $p = 1.000$).
+Under fixed marginals, \cref{eq:byrt-bounds} bounds Cohen's $\kappa$ between $-0.0110$ and $+0.0732$ for Neon\tknd Opus and between $-0.0110$ and $+0.0809$ for Carbon\tknd Opus.
+Pairwise Fleiss' $\kappa$ likewise equals $-\bar{p}/(1-\bar{p})$ whenever $n_{11} = 0$, penalizing marginal skew rather than conditional anti-agreement.
+
 Panel~A thus shows two clear signals.
 First, Gemini and Claude diverge sharply on \emph{marginal pass thresholds} (McNemar $p \le 1.10 \times 10^{-5}$).
-Second, Neon and Carbon show strong \emph{intra-family clustering of contested passes} ($n_{11} = 10$ vs.\ $E[n_{11}] = 2.74$, $\kappa = +0.3768$ of $\kappa_{\max} = +0.9481$, Fisher $p = 2.90 \times 10^{-5}$).
+Second, Neon and Carbon show strong \emph{intra-family clustering of contested passes} ($n_{11} = 10$ vs.\ $E[n_{11}] = 2.74$, $\kappa = +0.3768$ of $\kappa_{\max} = +0.9481$, Fisher \mbox{$p = 2.90 \times 10^{-5}$}).
 
-Panel~B of \cref{tab:p01_byrt_kappa} resolves that prevalence limit via binary Critical\slash Major flags, where all three base rates are balanced (52.3\% Neon, 67.0\% Carbon, 32.4\% Opus) and $\kappa_{\max}$ spans $[0.381, 0.700]$.
-Here Neon--Carbon ($\kappa = +0.3536$, $\kappa/\kappa_{\max} = 50.5\%$, $J = 0.579$, Fisher $p = 1.03 \times 10^{-6}$) and Neon--Opus ($\kappa = +0.3401$, $\kappa/\kappa_{\max} = 55.9\%$, $J = 0.433$, Fisher $p = 9.01 \times 10^{-7}$) show moderate positive coupling.
-In stark contrast, \emph{Carbon--Opus exhibits minimal overlap even after normalizing by its marginal ceiling}: $\kappa = +0.1174$, $\kappa/\kappa_{\max} = 30.8\%$, $\mathrm{PABAK} = +0.011$, and $J = 0.336$ (Fisher $p = 0.0594$, not distinguishable from independence at $\alpha = 0.05$).
-Strict-cohort $\mathcal{T}_{S}$ ($n = 174$) reproduces this same separation: Carbon--Opus stays near independence ($\kappa = +0.1228$, 33.4\% of $\kappa_{\max}$, $J = 0.333$), while Neon--Carbon remains coupled ($\kappa = +0.3460$, 49.7\%, $J = 0.576$).
+Panel~B of \cref{tab:p01_byrt_kappa} resolves that prevalence limit via binary Critical\slash Major flags, where all three base rates are balanced (52.3\% Neon, 67.0\% Carbon, 32.4\% Opus) and $\kappa_{\max}$ spans $[0.381,\allowbreak 0.700]$.
+Here Neon\tknd Carbon ($\kappa = +0.3536$, $\kappa/\kappa_{\max} = 50.5\%$, $J = 0.579$, Fisher $p = 1.03 \times 10^{-6}$) and Neon\tknd Opus ($\kappa = +0.3401$, $\kappa/\kappa_{\max} = 55.9\%$, $J = 0.433$, Fisher $p = 9.01 \times 10^{-7}$) show moderate positive coupling.
+
+By contrast, \emph{Carbon\tknd Opus shows minimal overlap even after normalizing by its marginal ceiling}.
+Its Critical\slash Major agreement falls to $\kappa = +0.1174$ (30.8\% of $\kappa_{\max}$), with $J = 0.336$ and $\mathrm{PABAK} = +0.011$ (Fisher $p = 0.0594$, indistinguishable from independence at $\alpha = 0.05$).
+The strict cohort $\mathcal{T}_{S}$ ($n = 174$) confirms this pattern: Carbon\tknd Opus stays near independence ($\kappa = +0.1228$, 33.4\% of $\kappa_{\max}$, $J = 0.333$), while Neon\tknd Carbon stays coupled ($\kappa = +0.3460$, 49.7\%, $J = 0.576$).
 This non-degenerate cross-family orthogonality between Carbon and Opus directly governs the subset coverage and Shapley attributions derived next.

@@ -6,17 +6,11 @@
 \label{sec:shapley}
 
 To translate pairwise disagreement into operational council design, we evaluate every non-empty subset $S \subseteq \{\mathrm{N}, \mathrm{C}, \mathrm{O}\}$ on the canonical blind cohort $\mathcal{T}_{B}$ ($n = 176$).
-We measure coverage across four progressively stricter council-relative targets and attribute seat value via exact three-player Shapley values \citep{shapley1953value}.
+We measure coverage across four progressively stricter council-relative targets and attribute seat value via exact three-player Shapley values~\citep{shapley1953value}.
 Because zero blind rounds achieved unanimous 10/10/10 ($U(t) = 0$ for all $t \in \mathcal{T}_{B}$), every single-seat or two-seat 10/10 verdict in $\mathcal{T}_{B}$ is a \emph{contested pass} rejected by at least one excluded blind peer.
 
 \subsection{Subset coverage across four council-relative targets}
 \label{sec:shapley-subsets}
-
-\Cref{tab:p01_subset_coverage} tabulates subset performance across all seven non-empty council configurations $S \subseteq \mathcal{M}$.
-All targets are council-relative ($\gamma(\mathcal{M}) \equiv 100.0\%$ by construction).
-Target~(A) is the Non-pass gate ($|\mathcal{T}_{A}| = 176$), equal to $100\%$ minus the contested-pass rate, while the strict-defect gate restricts $x_{m} < 10$ to the 174 strict-defect rounds $\mathcal{T}_{B}'$.
-Target~(B) is Strict-defect explicit ($\mathrm{Crit}+\mathrm{Maj}+\mathrm{Min} > 0$, 174 rounds), Target~(C) is Critical/Major flag (139 rounds), and Target~(D) is Critical-only flag (25 rounds).
-Three operational trade-offs emerge immediately.
 
 \begin{table}[tbp]
   \centering
@@ -60,6 +54,12 @@ Three operational trade-offs emerge immediately.
   \end{tabularx}}
 \end{table}
 
+\Cref{tab:p01_subset_coverage} tabulates subset performance across all seven non-empty council configurations $S \subseteq \mathcal{M}$.
+All targets are council-relative ($\gamma(\mathcal{M}) \equiv 100.0\%$ by construction).
+Target~(A) is the Non-pass gate ($|\mathcal{T}_{A}| = 176$), equal to $100\%$ minus the contested-pass rate, while the strict-defect gate restricts \mbox{$x_{m} < 10$} to the 174 strict-defect rounds $\mathcal{T}_{B}'$.
+Target~(B) is Strict-defect explicit (\mbox{$\mathrm{Crit}+\mathrm{Maj}+\mathrm{Min} > 0$}, 174 rounds), Target~(C) is Critical/Major flag (139 rounds), and Target~(D) is Critical-only flag (25 rounds).
+Three operational trade-offs emerge immediately.
+
 First, \emph{no single seat combines both breadth and gate stringency}.
 A Neon-only gate would accept 23/176 commits (13.1\%) rejected by a sibling---8 over a sibling's Critical or Major finding ($\mathrm{CP}^{\mathrm{cm}}_{\mathrm{N}} = 8$).
 Neon left 47/139 council-flagged Critical\slash Major rounds unflagged at that tier (8 passed at 10/10, 39 logged as Minor or Improvement).
@@ -67,11 +67,20 @@ A Carbon-only gate reached the highest single-seat Critical\slash Major breadth 
 Conversely, an Opus-only gate held contested passes to 1/176 (0.6\%, \tkpath{glove1/firmware-app} R15, where both Gemini reviewers logged Majors) and blocked 173/174 strict-defect commits (99.4\%).
 Yet Opus flagged only 57/139 rounds (41.0\%) at the Critical\slash Major tier---downgrading 81 C/M rounds to Minor or Improvement notes, catching only 8/25 (32.0\%) Critical-only rounds.
 
+\begin{figure}[tbp]
+  \centering
+  \includegraphics{figures/fig_p01_breadth_gate_shapley.pdf}
+  \caption{Adding Opus to the Gemini pair closes all 10 contested gate openings while adding 6 of 139 Critical/Major catches, and each seat leads at least one Shapley target (canonical blind cohort, $n = 176$).
+  \textbf{a},~Council-relative Critical/Major coverage $\gamma_{C}(S)$ with Wilson 95\% whiskers (upper strip) aligned above unanimous \texttt{PASS\_10} gate openings (lower strip); subsets are ordered by increasing C/M coverage within each cardinality.
+  \textbf{b},~Exact three-player Shapley shares $\phi_{m}(v)$ across all four council-relative targets.}
+  \label{fig:p01_breadth_gate_shapley}
+\end{figure}
+
 Second, \emph{same-family redundancy leaves a persistent contested-pass leak that cross-family pairing closes} (\cref{fig:p01_breadth_gate_shapley}a).
 Pairing both Gemini~4 reviewers ($\{\mathrm{N}, \mathrm{C}\}$) raises Critical/Major coverage to 133/139 (95.7\%, $[90.9\%,\allowbreak 98.0\%]$), showing that C/M breadth grows sharply within one family.
 Yet $\{\mathrm{N}, \mathrm{C}\}$ still leaves 10/176 (5.7\%, Wilson $[3.1\%,\allowbreak 10.1\%]$) shared contested passes (15/192, 7.8\% across the 192 complete multi-round triplets, including one round with an Opus C/M flag).
 By contrast, both cross-family pairs---$\{\mathrm{N}, \mathrm{O}\}$ and $\{\mathrm{C}, \mathrm{O}\}$---achieve \emph{0/176 contested passes} (0.0\%, Wilson $[0.0\%,\allowbreak 2.1\%]$; 0/192 across those 192 multi-round triplets) and 174/174 (100.0\%) strict-defect gate blocking.
-Among two-seat options, $\{\mathrm{C}, \mathrm{O}\}$ gives the strongest two-axis balance: 0/176 contested passes alongside 131/139 (94.2\%, $[89.1\%,\allowbreak 97.1\%]$) Critical\slash Major coverage, consistent with Carbon--Opus's low C/M overlap in \cref{sec:calibration-byrt} ($\kappa/\kappa_{\max} = 30.8\%$).
+Among two-seat options, $\{\mathrm{C}, \mathrm{O}\}$ gives the strongest two-axis balance: 0/176 contested passes alongside 131/139 (94.2\%, $[89.1\%,\allowbreak 97.1\%]$) Critical\slash Major coverage, consistent with Carbon\tknd Opus's low C/M overlap in \cref{sec:calibration-byrt} ($\kappa/\kappa_{\max} = 30.8\%$).
 Even $\{\mathrm{C}, \mathrm{O}\}$, however, misses 9/25 (36.0\%) Critical-only rounds flagged uniquely by Neon (\cref{tab:p01_venn_decompositions}).
 
 \begin{table}[tbp]
@@ -101,15 +110,6 @@ Even $\{\mathrm{C}, \mathrm{O}\}$, however, misses 9/25 (36.0\%) Critical-only r
   \end{tabularx}
 \end{table}
 
-\begin{figure}[tbp]
-  \centering
-  \includegraphics{figures/fig_p01_breadth_gate_shapley.pdf}
-  \caption{Adding Opus to the Gemini pair closes all 10 contested gate openings while adding 6 of 139 Critical/Major catches, and each seat leads at least one Shapley target (canonical blind cohort, $n = 176$).
-  \textbf{a},~Council-relative Critical/Major coverage $\gamma_{C}(S)$ with Wilson 95\% whiskers (upper strip) aligned above unanimous \texttt{PASS\_10} gate openings (lower strip); subsets are ordered by increasing C/M coverage within each cardinality.
-  \textbf{b},~Exact three-player Shapley shares $\phi_{m}(v)$ across all four council-relative targets.}
-  \label{fig:p01_breadth_gate_shapley}
-\end{figure}
-
 \subsection{Complete three-seat Venn decompositions}
 \label{sec:shapley-venn}
 
@@ -123,10 +123,6 @@ The fragmentation of high-severity flags across seats is striking:
 
 \subsection{Exact cooperative Shapley attribution}
 \label{sec:shapley-values}
-
-Marginal coverage gains depend heavily on entry order: adding Carbon to Opus lifts C/M coverage by $+53.2$ percentage points (pp), while adding Carbon to $\{\mathrm{N}, \mathrm{O}\}$ still adds $+25.2$ pp.
-\Cref{eq:shapley} removes this ordering bias by averaging marginal gains uniformly across all $3! = 6$ seat permutations.
-\Cref{tab:p01_shapley} and \cref{fig:p01_breadth_gate_shapley}b report the exact Shapley attributions alongside mean first-, second-, and third-seat marginal gains.
 
 \begin{table}[tbp]
   \centering
@@ -159,6 +155,10 @@ Marginal coverage gains depend heavily on entry order: adding Carbon to Opus lif
     \bottomrule
   \end{tabularx}}
 \end{table}
+
+Marginal coverage gains depend heavily on entry order: adding Carbon to Opus lifts C/M coverage by $+53.2$ percentage points (pp), while adding Carbon to $\{\mathrm{N}, \mathrm{O}\}$ still adds $+25.2$ pp.
+\Cref{eq:shapley} removes this ordering bias by averaging marginal gains uniformly across all $3! = 6$ seat permutations.
+\Cref{tab:p01_shapley} and \cref{fig:p01_breadth_gate_shapley}b report the exact Shapley attributions alongside mean first-, second-, and third-seat marginal gains.
 
 The Shapley decomposition exposes a clean \emph{three-way functional specialization} across seats.
 Strict-cohort sensitivity $\mathcal{T}_{S}$ ($n = 174$) preserves every ranking identically: Non-pass gate $\phi = 30.3\% / 30.8\% / 38.9\%$, Strict-defect explicit $31.4\% / 31.7\% / 36.9\%$, Critical/Major flag $31.6\% / 51.0\% / 17.4\%$, and Critical-only flag $47.3\% / 25.3\% / 27.3\%$.

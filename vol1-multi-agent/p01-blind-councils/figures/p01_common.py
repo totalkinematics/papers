@@ -641,21 +641,18 @@ def finish_axes(ax, grid="y"):
 
 
 def neutral_ramp(n_levels=7):
-    """Seven monotonic sequential neutral levels drawn strictly from the house
-    palette (tk_plot_style.TK_PALETTE and TK_PLATE_TONES, light to dark:
-    grid, hair, neutral[3], metal[3], slate, slatedeep, ink). Every step is an
-    official design-system token with WCAG >= 4.8:1 contrast against ink or
-    white text and zero collision with Neon's cobalt score-10 hue."""
-    stops = (
+    """Seven perceptually uniform sequential neutral levels interpolated in
+    CIELAB via ``tk_plot_style.lab_ramp()`` exclusively from official
+    ``TK_PALETTE`` neutral anchors (grid -> slate -> ink; L* 91.2 down to 7.7,
+    delta-L* 13.3-14.5 per step, WCAG >= 4.84:1 against ink or white, zero
+    TK_PLATE_TONES and zero collision with Neon's cobalt score-10 hue)."""
+    anchors = (
         tk.TK_PALETTE["grid"],                   # L* 91.2 (score 9)
-        tk.TK_PALETTE["hair"],                   # L* 82.9 (score 8)
-        "#" + tk.TK_PLATE_TONES["neutral"][3],   # L* 72.1 (score 7)
-        "#" + tk.TK_PLATE_TONES["metal"][3],     # L* 64.0 (score 6)
-        tk.TK_PALETTE["slate"],                  # L* 47.9 (score 5)
-        tk.TK_PALETTE["slatedeep"],              # L* 27.5 (score 4)
+        tk.TK_PALETTE["slate"],                  # L* 47.9 (score 6)
         tk.TK_PALETTE["ink"],                    # L*  7.7 (score 3)
     )
-    return list(stops[:n_levels])
+    rgbs = tk.lab_ramp(anchors, n_levels)
+    return ["#" + "".join("%02X" % round(c * 255) for c in rgb) for rgb in rgbs]
 
 
 def text_ink_on(fill):

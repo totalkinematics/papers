@@ -6,26 +6,42 @@
 \PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
 \usepackage{tk_series}
 \usepackage{makecell}
-% Paper-local typography overrides (shared _design_system items m101-m103, m108
-% are tracked separately in reviews/revision_r5_response.md):
-%   - keep printed URL colons ASCII U+003A and tie \citet author-bracket space;
-%   - disallow page-turn hyphens and hyphenation of cross-ref labels / proper names;
-%   - restore default math-glue stretch and inline relation/operator breakability;
-%   - supply Inter Bold at exact 8 bp / 7 bp for native TikZ Figure 2.
+% Paper-local typography configuration:
+%   - keep printed URL colons ASCII U+003A and tie \citet author/range tokens;
+%   - break \tkpath only at '/' separators (never after '.', '_', or '-');
+%   - disallow page-turn hyphens, hyphen ladders, and split cross-ref / proper names;
+%   - bound inline math glue and discourage inline relation/operator splits;
+%   - enforce comma thousands grouping on integers only (never inside decimals);
+%   - supply Inter Regular/Italic/Bold at exact 8 bp / 7 bp for native TikZ Figure 2.
 \makeatletter
 \g@addto@macro\UrlOrds{\do\:}
 \def\NAT@spacechar{~}
+\def\NAT@nmfmt#1{\mbox{\NAT@up #1}}
+\patchcmd{\NAT@citexnum}{--\NAT@penalty}{\noexpand\mbox{--}\penalty\@M}{}{}
+\patchcmd{\NAT@citexnum}{\NAT@test{\@ne}}{\patchcmd{\NAT@nm}{ et~al.}{~et~al.}{}{}\patchcmd{\NAT@name}{ et~al.}{~et~al.}{}{}\NAT@test{\@ne}}{}{}
 \makeatother
 \urlstyle{same}
+\DeclareUrlCommand\tkpath{\urlstyle{tt}\def\UrlBreaks{\do\/}\def\UrlBigBreaks{}}
+\newcommand{\tknd}{\nobreakdash--}
+\sisetup{group-separator={,},group-minimum-digits=4,group-digits=integer,%
+  range-phrase=\nobreakdash--,range-units=single}
+\DeclareSIUnit\point{pt}
+\thickmuskip=5mu plus 0.35mu minus 0.4mu
+\medmuskip=4mu plus 0.35mu minus 0.4mu
+\relpenalty=4000
+\binoppenalty=4000
 \brokenpenalty=10000
+\doublehyphendemerits=80000
+\finalhyphendemerits=15000
+\hyphenpenalty=50
 \hyphenation{%
   Figure Figures Table Tables Section Sections Appendix Appendices
-  Equation Equations
+  Equation Equations Local
   OpenCASCADE Gemini Krippendorff Friedman Leveson Carbon Critical
   Fleiss Landis Wilcoxon Second Wilson Sharma Panickssery Echterhoff
   Feinstein Cicchetti Byrt Cochran McNemar Holm Bonferroni Hyndman
   Shapley Jaccard Sutherland Hodgman MuJoCo CadQuery PyTorch NumPy
-  Swift Playwright
+  Swift Playwright Neon Opus
 }
 \newfontfamily\tkfiginter{Inter}[
   Extension=.otf,

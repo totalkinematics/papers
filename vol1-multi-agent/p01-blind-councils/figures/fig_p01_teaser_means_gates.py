@@ -33,7 +33,7 @@ import tk_plot_style as tk  # noqa: E402
 
 NAME = "fig_p01_teaser_means_gates"
 WIDTH = "wide"
-HEIGHT = 2.48
+HEIGHT = 2.74
 
 FS = frozenset
 ALL_SIGNATURES = (FS(), FS("N"), FS("C"), FS("O"), FS("NC"), FS("NO"), FS("CO"), FS("NCO"))
@@ -97,13 +97,13 @@ def compute(corpus):
 # ---------------------------------------------------------------------------
 # Drawing
 # ---------------------------------------------------------------------------
-Y_LETTER = 2.34
-Y_TOP = 2.18
+Y_LETTER = 2.60
+Y_TOP = 2.44
 
 # Panel a: three stacked histograms.
 A_LEFT, A_WIDTH = 0.42, 1.83
-A_BOTTOM, A_GAP = 0.42, 0.12
-A_YMAX = 130.0
+A_BOTTOM, A_GAP = 0.42, 0.14
+A_YMAX = 195.0
 
 # Panels b and c: UpSet bars over a three-row membership matrix.
 U_PITCH, U_GROUP_GAP, U_BAR_W = 0.155, 0.05, 0.105
@@ -128,15 +128,16 @@ def panel_a(fig, cv, data):
         if m != "O":
             ax.tick_params(labelbottom=False)
         else:
-            ax.set_xlabel("score (0\u201310 rubric)")
+            ax.set_xlabel("score (rubric points)")
         ax.text(0.04, 0.97, pc.SEAT_NAME[m], transform=ax.transAxes, ha="left", va="top",
                 fontsize=pc.FS, color=tk.INK)
-        # Mean marker on the score axis, labelled to its left.
+        # Mean marker on the score axis, labelled to its left with >= 8 pt
+        # clearance from Opus's "102" bar count at x = 9.
         mu = data["means"][m]
-        y_mark = A_YMAX - 6.0
+        y_mark = A_YMAX - 4.0
         ax.plot([mu], [y_mark], linestyle="none", marker="v", markersize=4.6,
                 markeredgewidth=0.0, color=tk.INK, clip_on=False, zorder=4)
-        ax.text(mu - 0.24, y_mark, "mean %.2f" % mu, ha="right", va="center",
+        ax.text(mu - 0.30, y_mark, "mean %.2f" % mu, ha="right", va="center",
                 fontsize=pc.FS_SMALL, color=tk.INK)
         # Counts that the caption quotes: every 10/10 bar, Opus's 9/10 bar.
         labelled = [10] + ([9] if m == "O" else [])
@@ -145,12 +146,12 @@ def panel_a(fig, cv, data):
             ax.text(s, c + 3.0, str(c), ha="center", va="bottom", fontsize=pc.FS_SMALL,
                     color=tk.INK, clip_on=False)
         if m == "O":
-            # All eight scores <= 4 belong to Opus.
-            yb = 12.0
-            ax.plot([2.64, 2.64, 4.36, 4.36], [yb - 3.5, yb, yb, yb - 3.5], color=tk.SLATEDEEP,
+            # All eight scores <= 4 belong to Opus (>= 2.5 pt clear above bracket).
+            yb = 14.0
+            ax.plot([2.64, 2.64, 4.36, 4.36], [yb - 4.0, yb, yb, yb - 4.0], color=tk.SLATEDEEP,
                     linestyle="-", lw=pc.LW_AXIS, solid_joinstyle="miter", zorder=3)
             n_low = data["hist"]["O"].get(3, 0) + data["hist"]["O"].get(4, 0)
-            ax.text(2.55, yb + 7.0, "%d scores \u2264 4" % n_low, ha="left", va="baseline",
+            ax.text(2.55, yb + 22.0, "%d scores \u2264 4" % n_low, ha="left", va="baseline",
                     fontsize=pc.FS_SMALL, color=tk.INK)
     cv.text(0.10, (A_BOTTOM + Y_TOP) / 2.0, "blind rounds (count)", rotation=90,
             ha="center", va="center", fontsize=pc.FS, color=tk.INK)

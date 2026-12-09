@@ -222,7 +222,7 @@ MEAN_HALF = 0.10                     # half-height of the mean tick (in)
 MEAN_LABEL_DY = 0.18
 
 A3 = (4.18, 6.26)                    # same-commit 55b916e findings strip
-A3_LIM, A3_TICKS = (0.0, 20.0), (0, 5, 10, 15, 20)
+A3_LIM, A3_TICKS = (0.0, 25.0), (0, 5, 10, 15, 20, 25)
 BAR_H = 0.125
 
 # Panels b and c share a letter line and an x-axis baseline.
@@ -382,7 +382,7 @@ def panel_a(fig, cv, data):
     x0, x1 = X3(v_cur), X3(v_cur + ab["imp"])
     cv.add_patch(Rectangle((x0, y_bl - BAR_H / 2.0), x1 - x0, BAR_H, facecolor=tk.HAIR,
                            edgecolor="none", linewidth=0.0, zorder=5))
-    imp = pc.text_mid(cv, x1 + 0.04, y_bl, "+%d imp." % ab["imp"], zorder=8)
+    imp = pc.text_mid(cv, x1 + 0.04, y_bl, "+%d Improvement" % ab["imp"], zorder=8)
     halos.append((imp.get_text(), halo_if_crossed(imp, grid3, (A_AXIS, A_TOP))))
     t_bl = pc.text_mid(cv, X3(0), y_bl + 0.135, "R1 (%s): 17 findings" % "/".join(map(str, ab["control"])),
                        zorder=8)
@@ -404,7 +404,7 @@ def panel_b(fig, cv, data):
     ax.xaxis.set_major_formatter(mticker.FormatStrFormatter("%.1f"))
     ax.yaxis.set_major_formatter(mticker.FormatStrFormatter("%.1f"))
     ax.set_xlabel("normalized slice progress $\\tau$ (0\u20131)")
-    ax.set_ylabel("mean triplet score (0\u201310 rubric)")
+    ax.set_ylabel("mean triplet score (rubric points)")
     pc.finish_axes(ax, grid="y")
     (l_trip,) = ax.plot(TAUS, data["trip"], color=tk.INK, dashes=tk.TK_DASHES["ink"],
                         marker="o", markersize=3.8, markeredgewidth=0.0, zorder=4,
