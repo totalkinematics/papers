@@ -1,0 +1,283 @@
+{
+  "schema": "tk-figure/1",
+  "paper": "tk2026p11",
+  "stem": "fig_admissible_domain_abduction_taper_and_boundary_witnesses",
+  "kind": "data graphic",
+  "outputs": [
+    "figures/fig_admissible_domain_abduction_taper_and_boundary_witnesses.pdf",
+    "figures/fig_admissible_domain_abduction_taper_and_boundary_witnesses.png"
+  ],
+  "output": {
+    "width_in": 4.6,
+    "height_in": 4.0,
+    "png_dpi": 300
+  },
+  "script": "figures/scripts/fig03_admissible_domain.py",
+  "script_sha256": "e7f11c60535a7d04d65f9c79188d82b6e2f0a6b2de133480175a87d704aaa125",
+  "common_sha256": "bcb764dbfe03108034923ce9031d12372c5c38f331153e79d6ac8eeac341da93",
+  "command": "python3 -B figures/scripts/fig03_admissible_domain.py",
+  "env": {
+    "P11_REV_ROOT": "<folder made by figures/scripts/extract_revisions.sh>",
+    "TK_FONT_DIR": "<folder holding Inter-Regular/Bold/Italic/BoldItalic .ttf>",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "data": [
+    {
+      "path": "figures/data/witnesses.json",
+      "sha256": "3cc40985bc399e6ff2425e582e061bc5e83af05d72f1ab589e8aece76724e2dc"
+    },
+    {
+      "path": "figures/data/gate_log.json",
+      "sha256": "d159c3fdcc4454ab26b2abf09dcae9603f254d42389842ed83ebbaf226c5efcc"
+    }
+  ],
+  "sources": [
+    {
+      "repo": "glove1",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "path": "cad/parameters.py",
+      "lines": "143-146",
+      "sha256": "148ab430a4227b33cb6c80b21d4dac575ad5a4c4584c85514d79f09a7189aab2"
+    },
+    {
+      "repo": "glove1",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "path": "cad/parameters.py",
+      "lines": "143-146",
+      "sha256": "82420b7698fdf29f33de5ffa7f1ae90c71ce5ef2825eda8d37b725ecb8be1f7d"
+    },
+    {
+      "repo": "glove1",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "path": "cad/parameters.py",
+      "lines": "143-146",
+      "sha256": "1dd0a007ab67398406fc26a0704ad951bd09a397f1d0518813ed7417b511b99b"
+    },
+    {
+      "repo": "glove1",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "path": "cad/kinematics.py",
+      "lines": "142-146",
+      "sha256": "eddb2646e0e547dbbc96af4a768e0d51c07e080690a77c40a61d2378af24c97c"
+    },
+    {
+      "repo": "glove1",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "path": "tests/test_clash.py",
+      "lines": "437, 471",
+      "sha256": "9e4c7c0a37f565c28563a37f1a642d9c6b640eaeb30967ff6cf53ca7a2239903"
+    },
+    {
+      "repo": "glove1",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "path": "tests/test_clash.py",
+      "lines": "387-406, 471-473",
+      "sha256": "3f330d02266de2022a7f8889aa0c34d15f55e2178f28d48b728449d334a32986"
+    }
+  ],
+  "numbers": {
+    "taper": {
+      "FINGER_ABD_index_ring_deg": [
+        -15.0,
+        15.0
+      ],
+      "FINGER_ABD_middle_deg": [
+        -10.0,
+        10.0
+      ],
+      "FINGER_MCP_deg": [
+        -10.0,
+        90.0
+      ],
+      "ABD_FREE_MCP_deg": 20.0,
+      "ABD_ZERO_MCP_deg": 70.0,
+      "k": "clip((ABD_ZERO_MCP - mcp)/(ABD_ZERO_MCP - ABD_FREE_MCP), 0, 1)"
+    },
+    "r11_axis_seeds_mcp_deg": [
+      0.0,
+      45.0,
+      90.0
+    ],
+    "r11_es_sigma0_deg": 2.5,
+    "r12_seed_points_mcp_abd_deg": [
+      [
+        -10.0,
+        0.0
+      ],
+      [
+        -10.0,
+        15.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        15.0
+      ],
+      [
+        20.0,
+        0.0
+      ],
+      [
+        20.0,
+        15.0
+      ],
+      [
+        35.0,
+        0.0
+      ],
+      [
+        35.0,
+        10.5
+      ],
+      [
+        45.0,
+        0.0
+      ],
+      [
+        45.0,
+        7.5
+      ],
+      [
+        50.0,
+        0.0
+      ],
+      [
+        50.0,
+        6.0
+      ],
+      [
+        65.0,
+        0.0
+      ],
+      [
+        65.0,
+        1.5
+      ],
+      [
+        90.0,
+        0.0
+      ]
+    ],
+    "witnesses": {
+      "r10_M_F4_es": {
+        "family": "F4",
+        "size": "M",
+        "mcp": 90.0,
+        "abd_inward": 0.0,
+        "revision": "r10",
+        "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+        "value_key": "d_links_fcl",
+        "value_mm": 1.5669,
+        "printed_mm": "1.567",
+        "on_taper_face": true,
+        "source": "tests/test_clash.py l.387-391 (R12 9564dd1); sections/04 l.44, sections/09 l.11 and l.24"
+      },
+      "r10_M_F1_es": {
+        "family": "F1",
+        "size": "M",
+        "mcp": 90.0,
+        "abd_inward": 0.0,
+        "revision": "r10",
+        "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+        "value_key": "d_links_fcl",
+        "value_mm": 1.8009,
+        "printed_mm": "1.801",
+        "on_taper_face": true,
+        "source": "tests/test_clash.py l.394-398 (R12 9564dd1); sections/09 l.11 and l.25"
+      },
+      "r11_M_F4_simple": {
+        "family": "F4",
+        "size": "M",
+        "mcp": 50.0,
+        "abd_inward": 6.0,
+        "revision": "r11",
+        "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+        "value_key": "d_links_fcl",
+        "value_mm": 1.2368,
+        "printed_mm": "1.24",
+        "on_taper_face": true,
+        "source": "tests/test_clash.py l.401 (R12 9564dd1); sections/04 l.77 caption"
+      },
+      "r11_M_F4_min": {
+        "family": "F4",
+        "size": "M",
+        "mcp": 45.5,
+        "abd_inward": 7.35,
+        "revision": "r11",
+        "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+        "value_key": "d_links_fcl",
+        "value_mm": 0.5618,
+        "printed_mm": "0.5618",
+        "on_taper_face": true,
+        "source": "tests/test_clash.py l.402 (R12 9564dd1); sections/06 l.24"
+      },
+      "r11_M_F1_min": {
+        "family": "F1",
+        "size": "M",
+        "mcp": 46.5,
+        "abd_inward": 7.05,
+        "revision": "r11",
+        "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+        "value_key": "d_links_fcl",
+        "value_mm": 0.6453,
+        "printed_mm": "0.6452",
+        "on_taper_face": true,
+        "source": "tests/test_clash.py l.403 (R12 9564dd1); sections/06 l.24"
+      },
+      "r11_L_F1_min": {
+        "family": "F1",
+        "size": "L",
+        "mcp": 43.0,
+        "abd_inward": 8.1,
+        "revision": "r11",
+        "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+        "value_key": "d_links_fcl",
+        "value_mm": 1.9938,
+        "printed_mm": "1.9938",
+        "on_taper_face": true,
+        "source": "tests/test_clash.py l.404 (R12 9564dd1); sections/06 l.24"
+      },
+      "r12_M_F4_barrel": {
+        "family": "F4",
+        "size": "M",
+        "mcp": 20.0,
+        "abd_inward": 15.0,
+        "revision": "r12",
+        "commit": "9564dd1256281814a8017023471710ed089365e1",
+        "value_key": "untilted_barrel_fcl",
+        "value_mm": 1.8077,
+        "printed_mm": "1.81",
+        "on_taper_face": true,
+        "source": "tests/test_clash.py l.406 (R12 9564dd1); sections/05 l.55, sections/09 l.30"
+      }
+    },
+    "label_problems": []
+  },
+  "notes": [
+    "Witness values are the FCL check distance d_links at the revision named in each label (R10 corners at f1538f1, R11 witnesses at 3239eae, the ring-barrel witness with the untilted R10/R11 barrel, i.e. before the R12 +8 deg tip tilt).",
+    "M_F1_min prints the recorded 0.6452 mm; this pipeline recomputes 0.6453 mm at the recorded q (FCL; exact solver 0.6570 mm).",
+    "The R10 ring corner (r10_M_F4_es) and the R10 index corner (r10_M_F1_es) sit at the same point (MCP 90, abduction 0); a half-filled star marks both.",
+    "Coordinates are the flexing finger's (MCP, |inward abduction|); every witness was checked to lie on the taper face |abd| = 15 k(mcp) to 1e-6 deg."
+  ],
+  "honesty": "digital render or computation from repository geometry; not a photograph; no glove1 hardware has been ordered, printed or assembled",
+  "tools": {
+    "python": "3.12.13",
+    "tk_plot_style": "1.0",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2",
+    "scipy": "1.18.1",
+    "trimesh": "5.2.1",
+    "fcl": "0.7.0.11",
+    "PIL": "13.0.0"
+  },
+  "gate": {
+    "witness": true
+  }
+}

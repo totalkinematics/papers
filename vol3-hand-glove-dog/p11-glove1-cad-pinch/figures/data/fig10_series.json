@@ -1,0 +1,806 @@
+{
+  "figure": "fig_review_round_convergence_cad_r1_r11",
+  "paper": "tk2026p11",
+  "what": "per-reviewer blind-review scores (0-10) and summed critical and major findings, glove1 cad-docs rounds R1-R11; reviewers anonymised as A, B and C",
+  "sources": {
+    "scores": {
+      "path": "figures/data/council_scores_r1_r11_clean.csv",
+      "sha256": "5326685ec1ba138dc068519ae60e7b06952e1b4ab4cd499d8f0f7bdbb03d9c26",
+      "nul_bytes": 0
+    },
+    "audit_extract": {
+      "path": "figures/data/council_scores_glove1_cad_docs.tsv",
+      "sha256": "ca715150e5b6ab465680d3f481aae70b913041f95aa87aef4d5fa868542ae07e",
+      "nul_bytes": 0,
+      "columns_read": [
+        "round",
+        "repo",
+        "slice",
+        "sha",
+        "score",
+        "verdict",
+        "critical",
+        "major",
+        "minor",
+        "improvement"
+      ]
+    },
+    "freeze": {
+      "path": "figures/data/council_scores_freeze.json",
+      "sha256": "c02d68c2eca5b2e71df63c71b8407ff86c4bb5e7f2aa2fb1df2fa3d595bf1a20",
+      "source": "audit folder 2026-12-07-tk-full-audit, file council_scores.tsv",
+      "source_sha256_at_freeze": "84dceb347b7e7290abc27ff4efeef8cc295b03f5c8fa670f4e40f99867c5411a",
+      "source_bytes": 351691,
+      "source_nul_bytes": 0
+    },
+    "table": "sections/09_appendix.tex:80-90",
+    "caption": "sections/09_appendix.tex:64"
+  },
+  "checks": {
+    "csv_rows": 31,
+    "rows_matched_to_audit_extract": 31,
+    "rounds_matched_to_table": 11,
+    "nul_bytes": {
+      "scores_csv": 0,
+      "audit_extract_tsv": 0,
+      "audit_source_at_freeze": 0
+    }
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "label": "R1",
+      "commit": "748056e",
+      "commit_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:2",
+        "sections/09_appendix.tex:80"
+      ],
+      "reviews": {
+        "C": {
+          "score": 6,
+          "verdict": "NEEDS_WORK",
+          "critical": 2,
+          "major": 2,
+          "minor": 2,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:2",
+            "figures/data/council_scores_glove1_cad_docs.tsv:2",
+            "council_scores.tsv:9 (audit snapshot)"
+          ]
+        }
+      },
+      "critical_sum": 2,
+      "major_sum": 2,
+      "sum_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:2",
+        "sections/09_appendix.tex:80"
+      ],
+      "highlight": null
+    },
+    {
+      "round": 2,
+      "label": "R2",
+      "commit": "adea6d8",
+      "commit_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:3",
+        "sections/09_appendix.tex:81"
+      ],
+      "reviews": {
+        "A": {
+          "score": 7,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 1,
+          "minor": 3,
+          "improvement": 1,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:3",
+            "figures/data/council_scores_glove1_cad_docs.tsv:4",
+            "council_scores.tsv:33 (audit snapshot)"
+          ]
+        },
+        "B": {
+          "score": 8,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 1,
+          "minor": 2,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:4",
+            "figures/data/council_scores_glove1_cad_docs.tsv:5",
+            "council_scores.tsv:52 (audit snapshot)"
+          ]
+        },
+        "C": {
+          "score": 8,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 2,
+          "minor": 1,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:5",
+            "figures/data/council_scores_glove1_cad_docs.tsv:3",
+            "council_scores.tsv:22 (audit snapshot)"
+          ]
+        }
+      },
+      "critical_sum": 0,
+      "major_sum": 4,
+      "sum_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:3",
+        "figures/data/council_scores_r1_r11_clean.csv:4",
+        "figures/data/council_scores_r1_r11_clean.csv:5",
+        "sections/09_appendix.tex:81"
+      ],
+      "highlight": null
+    },
+    {
+      "round": 3,
+      "label": "R3",
+      "commit": "5e96a71",
+      "commit_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:6",
+        "sections/09_appendix.tex:82"
+      ],
+      "reviews": {
+        "A": {
+          "score": 8,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 0,
+          "minor": 3,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:6",
+            "figures/data/council_scores_glove1_cad_docs.tsv:8",
+            "council_scores.tsv:68 (audit snapshot)"
+          ]
+        },
+        "B": {
+          "score": 7,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 3,
+          "minor": 2,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:7",
+            "figures/data/council_scores_glove1_cad_docs.tsv:6",
+            "council_scores.tsv:65 (audit snapshot)"
+          ]
+        },
+        "C": {
+          "score": 7,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 2,
+          "minor": 3,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:8",
+            "figures/data/council_scores_glove1_cad_docs.tsv:7",
+            "council_scores.tsv:66 (audit snapshot)"
+          ]
+        }
+      },
+      "critical_sum": 0,
+      "major_sum": 5,
+      "sum_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:6",
+        "figures/data/council_scores_r1_r11_clean.csv:7",
+        "figures/data/council_scores_r1_r11_clean.csv:8",
+        "sections/09_appendix.tex:82"
+      ],
+      "highlight": null
+    },
+    {
+      "round": 4,
+      "label": "R4",
+      "commit": "e7bdd25",
+      "commit_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:9",
+        "sections/09_appendix.tex:83"
+      ],
+      "reviews": {
+        "A": {
+          "score": 8,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 0,
+          "minor": 5,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:9",
+            "figures/data/council_scores_glove1_cad_docs.tsv:11",
+            "council_scores.tsv:122 (audit snapshot)"
+          ]
+        },
+        "B": {
+          "score": 8,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 1,
+          "minor": 2,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:10",
+            "figures/data/council_scores_glove1_cad_docs.tsv:10",
+            "council_scores.tsv:114 (audit snapshot)"
+          ]
+        },
+        "C": {
+          "score": 6,
+          "verdict": "NEEDS_WORK",
+          "critical": 1,
+          "major": 1,
+          "minor": 2,
+          "improvement": 1,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:11",
+            "figures/data/council_scores_glove1_cad_docs.tsv:9",
+            "council_scores.tsv:107 (audit snapshot)"
+          ]
+        }
+      },
+      "critical_sum": 1,
+      "major_sum": 2,
+      "sum_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:9",
+        "figures/data/council_scores_r1_r11_clean.csv:10",
+        "figures/data/council_scores_r1_r11_clean.csv:11",
+        "sections/09_appendix.tex:83"
+      ],
+      "highlight": null
+    },
+    {
+      "round": 5,
+      "label": "R5",
+      "commit": "407f981",
+      "commit_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:12",
+        "sections/09_appendix.tex:84"
+      ],
+      "reviews": {
+        "A": {
+          "score": 7,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 1,
+          "minor": 2,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:12",
+            "figures/data/council_scores_glove1_cad_docs.tsv:14",
+            "council_scores.tsv:156 (audit snapshot)"
+          ]
+        },
+        "B": {
+          "score": 6,
+          "verdict": "NEEDS_WORK",
+          "critical": 1,
+          "major": 2,
+          "minor": 2,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:13",
+            "figures/data/council_scores_glove1_cad_docs.tsv:13",
+            "council_scores.tsv:148 (audit snapshot)"
+          ]
+        },
+        "C": {
+          "score": 6,
+          "verdict": "NEEDS_WORK",
+          "critical": 2,
+          "major": 2,
+          "minor": 1,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:14",
+            "figures/data/council_scores_glove1_cad_docs.tsv:12",
+            "council_scores.tsv:143 (audit snapshot)"
+          ]
+        }
+      },
+      "critical_sum": 3,
+      "major_sum": 5,
+      "sum_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:12",
+        "figures/data/council_scores_r1_r11_clean.csv:13",
+        "figures/data/council_scores_r1_r11_clean.csv:14",
+        "sections/09_appendix.tex:84"
+      ],
+      "highlight": null
+    },
+    {
+      "round": 6,
+      "label": "R6",
+      "commit": "71a3976",
+      "commit_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:15",
+        "sections/09_appendix.tex:85"
+      ],
+      "reviews": {
+        "A": {
+          "score": 9,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 0,
+          "minor": 2,
+          "improvement": 2,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:15",
+            "figures/data/council_scores_glove1_cad_docs.tsv:17",
+            "council_scores.tsv:193 (audit snapshot)"
+          ]
+        },
+        "B": {
+          "score": 9,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 0,
+          "minor": 2,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:16",
+            "figures/data/council_scores_glove1_cad_docs.tsv:16",
+            "council_scores.tsv:192 (audit snapshot)"
+          ]
+        },
+        "C": {
+          "score": 6,
+          "verdict": "NEEDS_WORK",
+          "critical": 1,
+          "major": 2,
+          "minor": 2,
+          "improvement": 1,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:17",
+            "figures/data/council_scores_glove1_cad_docs.tsv:15",
+            "council_scores.tsv:188 (audit snapshot)"
+          ]
+        }
+      },
+      "critical_sum": 1,
+      "major_sum": 2,
+      "sum_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:15",
+        "figures/data/council_scores_r1_r11_clean.csv:16",
+        "figures/data/council_scores_r1_r11_clean.csv:17",
+        "sections/09_appendix.tex:85"
+      ],
+      "highlight": null
+    },
+    {
+      "round": 7,
+      "label": "R7",
+      "commit": "a8170ef",
+      "commit_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:18",
+        "sections/09_appendix.tex:86"
+      ],
+      "reviews": {
+        "A": {
+          "score": 7,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 1,
+          "minor": 2,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:18",
+            "figures/data/council_scores_glove1_cad_docs.tsv:18",
+            "council_scores.tsv:242 (audit snapshot)"
+          ]
+        },
+        "B": {
+          "score": 7,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 2,
+          "minor": 2,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:19",
+            "figures/data/council_scores_glove1_cad_docs.tsv:19",
+            "council_scores.tsv:244 (audit snapshot)"
+          ]
+        },
+        "C": {
+          "score": 6,
+          "verdict": "NEEDS_WORK",
+          "critical": 1,
+          "major": 3,
+          "minor": 1,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:20",
+            "figures/data/council_scores_glove1_cad_docs.tsv:20",
+            "council_scores.tsv:249 (audit snapshot)"
+          ]
+        }
+      },
+      "critical_sum": 1,
+      "major_sum": 6,
+      "sum_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:18",
+        "figures/data/council_scores_r1_r11_clean.csv:19",
+        "figures/data/council_scores_r1_r11_clean.csv:20",
+        "sections/09_appendix.tex:86"
+      ],
+      "highlight": null
+    },
+    {
+      "round": 8,
+      "label": "R8",
+      "commit": "16584f9",
+      "commit_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:21",
+        "sections/09_appendix.tex:87"
+      ],
+      "reviews": {
+        "A": {
+          "score": 8,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 0,
+          "minor": 4,
+          "improvement": 1,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:21",
+            "figures/data/council_scores_glove1_cad_docs.tsv:23",
+            "council_scores.tsv:322 (audit snapshot)"
+          ]
+        },
+        "B": {
+          "score": 8,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 1,
+          "minor": 2,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:22",
+            "figures/data/council_scores_glove1_cad_docs.tsv:22",
+            "council_scores.tsv:318 (audit snapshot)"
+          ]
+        },
+        "C": {
+          "score": 7,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 2,
+          "minor": 2,
+          "improvement": 1,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:23",
+            "figures/data/council_scores_glove1_cad_docs.tsv:21",
+            "council_scores.tsv:313 (audit snapshot)"
+          ]
+        }
+      },
+      "critical_sum": 0,
+      "major_sum": 3,
+      "sum_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:21",
+        "figures/data/council_scores_r1_r11_clean.csv:22",
+        "figures/data/council_scores_r1_r11_clean.csv:23",
+        "sections/09_appendix.tex:87"
+      ],
+      "highlight": null
+    },
+    {
+      "round": 9,
+      "label": "R9",
+      "commit": "3079421",
+      "commit_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:24",
+        "sections/09_appendix.tex:88"
+      ],
+      "reviews": {
+        "A": {
+          "score": 9,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 0,
+          "minor": 2,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:24",
+            "figures/data/council_scores_glove1_cad_docs.tsv:25",
+            "council_scores.tsv:406 (audit snapshot)"
+          ]
+        },
+        "B": {
+          "score": 9,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 0,
+          "minor": 2,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:25",
+            "figures/data/council_scores_glove1_cad_docs.tsv:26",
+            "council_scores.tsv:415 (audit snapshot)"
+          ]
+        },
+        "C": {
+          "score": 8,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 1,
+          "minor": 2,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:26",
+            "figures/data/council_scores_glove1_cad_docs.tsv:24",
+            "council_scores.tsv:402 (audit snapshot)"
+          ]
+        }
+      },
+      "critical_sum": 0,
+      "major_sum": 1,
+      "sum_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:24",
+        "figures/data/council_scores_r1_r11_clean.csv:25",
+        "figures/data/council_scores_r1_r11_clean.csv:26",
+        "sections/09_appendix.tex:88"
+      ],
+      "highlight": null
+    },
+    {
+      "round": 10,
+      "label": "R10",
+      "commit": "f1538f1",
+      "commit_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:27",
+        "sections/09_appendix.tex:89"
+      ],
+      "reviews": {
+        "A": {
+          "score": 8,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 1,
+          "minor": 1,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:27",
+            "figures/data/council_scores_glove1_cad_docs.tsv:27",
+            "council_scores.tsv:487 (audit snapshot)"
+          ]
+        },
+        "B": {
+          "score": 9,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 0,
+          "minor": 2,
+          "improvement": 1,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:28",
+            "figures/data/council_scores_glove1_cad_docs.tsv:29",
+            "council_scores.tsv:498 (audit snapshot)"
+          ]
+        },
+        "C": {
+          "score": 9,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 0,
+          "minor": 3,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:29",
+            "figures/data/council_scores_glove1_cad_docs.tsv:28",
+            "council_scores.tsv:489 (audit snapshot)"
+          ]
+        }
+      },
+      "critical_sum": 0,
+      "major_sum": 1,
+      "sum_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:27",
+        "figures/data/council_scores_r1_r11_clean.csv:28",
+        "figures/data/council_scores_r1_r11_clean.csv:29",
+        "sections/09_appendix.tex:89"
+      ],
+      "highlight": {
+        "text": "unstepped corner witness",
+        "provenance": "sections/09_appendix.tex:64"
+      }
+    },
+    {
+      "round": 11,
+      "label": "R11",
+      "commit": "3239eae",
+      "commit_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:30",
+        "sections/09_appendix.tex:90"
+      ],
+      "reviews": {
+        "A": {
+          "score": 8,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 0,
+          "minor": 3,
+          "improvement": 2,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:30",
+            "figures/data/council_scores_glove1_cad_docs.tsv:30",
+            "council_scores.tsv:551 (audit snapshot)"
+          ]
+        },
+        "B": {
+          "score": 7,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 1,
+          "minor": 1,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:31",
+            "figures/data/council_scores_glove1_cad_docs.tsv:32",
+            "council_scores.tsv:579 (audit snapshot)"
+          ]
+        },
+        "C": {
+          "score": 9,
+          "verdict": "NEEDS_WORK",
+          "critical": 0,
+          "major": 0,
+          "minor": 2,
+          "improvement": 0,
+          "provenance": [
+            "figures/data/council_scores_r1_r11_clean.csv:32",
+            "figures/data/council_scores_glove1_cad_docs.tsv:31",
+            "council_scores.tsv:555 (audit snapshot)"
+          ]
+        }
+      },
+      "critical_sum": 0,
+      "major_sum": 1,
+      "sum_provenance": [
+        "figures/data/council_scores_r1_r11_clean.csv:30",
+        "figures/data/council_scores_r1_r11_clean.csv:31",
+        "figures/data/council_scores_r1_r11_clean.csv:32",
+        "sections/09_appendix.tex:90"
+      ],
+      "highlight": {
+        "text": "boundary witnesses",
+        "provenance": "sections/09_appendix.tex:64"
+      },
+      "also_stated": [
+        "sections/05_case_study_elbow_revisions.tex:84"
+      ]
+    }
+  ],
+  "series": {
+    "round": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "label": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9",
+      "R10",
+      "R11"
+    ],
+    "commit": [
+      "748056e",
+      "adea6d8",
+      "5e96a71",
+      "e7bdd25",
+      "407f981",
+      "71a3976",
+      "a8170ef",
+      "16584f9",
+      "3079421",
+      "f1538f1",
+      "3239eae"
+    ],
+    "score_A": [
+      null,
+      7,
+      8,
+      8,
+      7,
+      9,
+      7,
+      8,
+      9,
+      8,
+      8
+    ],
+    "score_B": [
+      null,
+      8,
+      7,
+      8,
+      6,
+      9,
+      7,
+      8,
+      9,
+      9,
+      7
+    ],
+    "score_C": [
+      6,
+      8,
+      7,
+      6,
+      6,
+      6,
+      6,
+      7,
+      8,
+      9,
+      9
+    ],
+    "critical_sum": [
+      2,
+      0,
+      0,
+      1,
+      3,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "major_sum": [
+      2,
+      4,
+      5,
+      2,
+      5,
+      2,
+      6,
+      3,
+      1,
+      1,
+      1
+    ]
+  },
+  "display": {
+    "score_offset_round_units": {
+      "A": -0.16,
+      "B": 0.0,
+      "C": 0.16
+    },
+    "band_rounds": [
+      10,
+      11
+    ],
+    "score_axis": [
+      4.5,
+      10.0
+    ],
+    "count_axis": [
+      0,
+      9
+    ]
+  }
+}

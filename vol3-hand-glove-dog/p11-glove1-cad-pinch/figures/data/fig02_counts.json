@@ -1,0 +1,2615 @@
+{
+  "figure": "fig_cad_verification_pipeline_and_oracles",
+  "paper": "tk2026p11",
+  "revisions": {
+    "r10": {
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "short": "f1538f1",
+      "status": "pinned"
+    },
+    "r11": {
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "short": "3239eae",
+      "status": "pinned"
+    },
+    "r12": {
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "short": "9564dd1",
+      "status": "provisional"
+    }
+  },
+  "baseline": "r11",
+  "latest_verified": {
+    "branch": "audit20261207/glove1-cad-docs-r16",
+    "commit": "5b4fff270f4871f2f76a1255ffdde3b30e154794",
+    "note": "R12 (9564dd1) is provisional; re-render at the converged commit"
+  },
+  "counts": {
+    "stl_files": {
+      "r10": {
+        "value": 26,
+        "provenance": [
+          "stl/*.stl@f1538f1"
+        ],
+        "method": "count of stl/*.stl files in the tree",
+        "verified": true
+      },
+      "r11": {
+        "value": 26,
+        "provenance": [
+          "stl/*.stl@3239eae"
+        ],
+        "method": "count of stl/*.stl files in the tree",
+        "verified": true
+      },
+      "r12": {
+        "value": 30,
+        "provenance": [
+          "stl/*.stl@9564dd1"
+        ],
+        "method": "count of stl/*.stl files in the tree",
+        "verified": true
+      }
+    },
+    "manifest_rows": {
+      "r10": {
+        "value": 26,
+        "provenance": [
+          "stl/manifest.csv:2-27@f1538f1"
+        ],
+        "method": "csv rows of stl/manifest.csv",
+        "verified": true,
+        "rows_match_stl_files": true
+      },
+      "r11": {
+        "value": 26,
+        "provenance": [
+          "stl/manifest.csv:2-27@3239eae"
+        ],
+        "method": "csv rows of stl/manifest.csv",
+        "verified": true,
+        "rows_match_stl_files": true
+      },
+      "r12": {
+        "value": 30,
+        "provenance": [
+          "stl/manifest.csv:2-31@9564dd1"
+        ],
+        "method": "csv rows of stl/manifest.csv",
+        "verified": true,
+        "rows_match_stl_files": true
+      }
+    },
+    "prints": {
+      "r10": {
+        "value": 44,
+        "provenance": [
+          "stl/manifest.csv:2-27@f1538f1"
+        ],
+        "method": "sum of the qty column",
+        "verified": true
+      },
+      "r11": {
+        "value": 44,
+        "provenance": [
+          "stl/manifest.csv:2-27@3239eae"
+        ],
+        "method": "sum of the qty column",
+        "verified": true
+      },
+      "r12": {
+        "value": 44,
+        "provenance": [
+          "stl/manifest.csv:2-31@9564dd1"
+        ],
+        "method": "sum of the qty column",
+        "verified": true
+      }
+    },
+    "hand_joint_sweeps": {
+      "r11": {
+        "value": 13,
+        "provenance": [
+          "tests/test_clash.py:107@3239eae",
+          "cad/kinematics.py:31@3239eae"
+        ],
+        "method": "probe: len(K.HAND_NAMES); the sweep test is parametrized over K.HAND_NAMES",
+        "verified": true,
+        "per_size": true
+      },
+      "r12": {
+        "value": 13,
+        "provenance": [
+          "tests/test_clash.py:107@9564dd1",
+          "cad/kinematics.py:31@9564dd1"
+        ],
+        "method": "probe: len(K.HAND_NAMES); the sweep test is parametrized over K.HAND_NAMES",
+        "verified": true,
+        "per_size": true
+      }
+    },
+    "samples_per_joint": {
+      "r11": {
+        "value": 9,
+        "provenance": [
+          "tests/test_clash.py:27@3239eae",
+          "tests/test_clash.py:111@3239eae"
+        ],
+        "method": "ast: SAMPLES literal",
+        "verified": true
+      },
+      "r12": {
+        "value": 9,
+        "provenance": [
+          "tests/test_clash.py:27@9564dd1",
+          "tests/test_clash.py:111@9564dd1"
+        ],
+        "method": "ast: SAMPLES literal",
+        "verified": true
+      }
+    },
+    "named_grasps": {
+      "r11": {
+        "value": 16,
+        "provenance": [
+          "tests/test_clash.py:29-41@3239eae",
+          "tests/test_clash.py:121@3239eae"
+        ],
+        "method": "ast: string keys of the GRASPS dict",
+        "verified": true,
+        "keys": [
+          "fist",
+          "half_fist",
+          "hook",
+          "flat_90",
+          "hyperextended",
+          "spread",
+          "all_radial",
+          "all_ulnar",
+          "index_alone",
+          "middle_alone",
+          "ring_alone",
+          "thumb_out",
+          "thumb_in",
+          "thumb_opposed_open",
+          "thumb_opposed_flexed",
+          "fist_thumb_out"
+        ]
+      },
+      "r12": {
+        "value": 16,
+        "provenance": [
+          "tests/test_clash.py:29-41@9564dd1",
+          "tests/test_clash.py:121@9564dd1"
+        ],
+        "method": "ast: string keys of the GRASPS dict",
+        "verified": true,
+        "keys": [
+          "fist",
+          "half_fist",
+          "hook",
+          "flat_90",
+          "hyperextended",
+          "spread",
+          "all_radial",
+          "all_ulnar",
+          "index_alone",
+          "middle_alone",
+          "ring_alone",
+          "thumb_out",
+          "thumb_in",
+          "thumb_opposed_open",
+          "thumb_opposed_flexed",
+          "fist_thumb_out"
+        ]
+      }
+    },
+    "random_poses": {
+      "r11": {
+        "value": 220,
+        "provenance": [
+          "tests/test_clash.py:129@3239eae"
+        ],
+        "method": "ast: range() bound in test_random_poses_are_clear",
+        "verified": true
+      },
+      "r12": {
+        "value": 220,
+        "provenance": [
+          "tests/test_clash.py:129@9564dd1"
+        ],
+        "method": "ast: range() bound in test_random_poses_are_clear",
+        "verified": true
+      }
+    },
+    "random_seed": {
+      "r11": {
+        "value": 11,
+        "provenance": [
+          "tests/test_clash.py:128@3239eae"
+        ],
+        "method": "ast: random.Random() argument",
+        "verified": true
+      },
+      "r12": {
+        "value": 11,
+        "provenance": [
+          "tests/test_clash.py:128@9564dd1"
+        ],
+        "method": "ast: random.Random() argument",
+        "verified": true
+      }
+    },
+    "random_min_feasible_kept": {
+      "r11": {
+        "value": 50,
+        "provenance": [
+          "tests/test_clash.py:127-136@3239eae"
+        ],
+        "method": "regex: kept >= N in the test body",
+        "verified": true
+      },
+      "r12": {
+        "value": 50,
+        "provenance": [
+          "tests/test_clash.py:127-136@9564dd1"
+        ],
+        "method": "regex: kept >= N in the test body",
+        "verified": true
+      }
+    },
+    "thumb_swivel_phi_points": {
+      "r11": {
+        "value": 61,
+        "provenance": [
+          "cad/check.py:1439@3239eae",
+          "cad/check.py:1435@3239eae"
+        ],
+        "method": "ast: keyword default of Scene.thumb_swivel_band; probe inspect.signature agrees: True",
+        "verified": true,
+        "n_phi_overrides_in_tests": [
+          {
+            "at": "tests/test_audit_20261207_cad.py:2391@3239eae",
+            "n_phi": "61"
+          },
+          {
+            "at": "tests/test_audit_20261207_cad.py:1703@3239eae",
+            "n_phi": "9"
+          },
+          {
+            "at": "tests/test_audit_20261207_cad.py:2345@3239eae",
+            "n_phi": "3"
+          }
+        ]
+      },
+      "r12": {
+        "value": 61,
+        "provenance": [
+          "cad/check.py:1449@9564dd1",
+          "cad/check.py:1445@9564dd1"
+        ],
+        "method": "ast: keyword default of Scene.thumb_swivel_band; probe inspect.signature agrees: True",
+        "verified": true,
+        "n_phi_overrides_in_tests": [
+          {
+            "at": "tests/test_audit_20261207_cad.py:2498@9564dd1",
+            "n_phi": "61"
+          },
+          {
+            "at": "tests/test_audit_20261207_cad.py:1710@9564dd1",
+            "n_phi": "9"
+          },
+          {
+            "at": "tests/test_audit_20261207_cad.py:2452@9564dd1",
+            "n_phi": "3"
+          }
+        ]
+      }
+    },
+    "scene_sizes": {
+      "r11": {
+        "value": [
+          "M",
+          "L"
+        ],
+        "provenance": [
+          "tests/test_clash.py:44@3239eae",
+          "cad/parameters.py:139@3239eae"
+        ],
+        "method": "probe: P.SIZES; module fixture params=P.SIZES",
+        "verified": true
+      },
+      "r12": {
+        "value": [
+          "M",
+          "L"
+        ],
+        "provenance": [
+          "tests/test_clash.py:44@9564dd1",
+          "cad/parameters.py:139@9564dd1"
+        ],
+        "method": "probe: P.SIZES; module fixture params=P.SIZES",
+        "verified": true
+      }
+    },
+    "neighbour_families": {
+      "r11": {
+        "value": 4,
+        "provenance": [
+          "tests/test_clash.py:425-430@3239eae"
+        ],
+        "method": "ast: len(families)",
+        "verified": true
+      },
+      "r12": {
+        "value": 4,
+        "provenance": [
+          "tests/test_clash.py:454-459@9564dd1"
+        ],
+        "method": "ast: len(families)",
+        "verified": true
+      }
+    },
+    "neighbour_bisection_steps": {
+      "r11": {
+        "value": 9,
+        "provenance": [
+          "tests/test_clash.py:424@3239eae"
+        ],
+        "method": "ast: range() bound after the bisection comment",
+        "verified": true
+      },
+      "r12": {
+        "value": 8,
+        "provenance": [
+          "tests/test_clash.py:453@9564dd1"
+        ],
+        "method": "ast: range() bound after the bisection comment",
+        "verified": true
+      }
+    },
+    "neighbour_min_kept": {
+      "r11": {
+        "value": {
+          "per_family": 30,
+          "total": 200
+        },
+        "provenance": [
+          "tests/test_clash.py:491@3239eae"
+        ],
+        "method": "regex: fam_kept >= N and total_kept >= N",
+        "verified": true
+      },
+      "r12": {
+        "value": {
+          "per_family": 80,
+          "total": 500
+        },
+        "provenance": [
+          "tests/test_clash.py:551@9564dd1"
+        ],
+        "method": "regex: fam_kept >= N and total_kept >= N",
+        "verified": true
+      }
+    },
+    "es_starts_per_family": {
+      "r11": {
+        "value": 1,
+        "provenance": [
+          "tests/test_clash.py:468@3239eae"
+        ],
+        "method": "ast: tuple of seeds iterated after the (1+1)-ES comment (1 if none)",
+        "verified": true,
+        "multi_start_wording": false
+      },
+      "r12": {
+        "value": 3,
+        "provenance": [
+          "tests/test_clash.py:520@9564dd1",
+          "tests/test_clash.py:521-550@9564dd1"
+        ],
+        "method": "ast: tuple of seeds iterated after the (1+1)-ES comment (1 if none)",
+        "verified": true,
+        "multi_start_wording": true
+      }
+    },
+    "es_iterations": {
+      "r11": {
+        "value": 120,
+        "provenance": [
+          "tests/test_clash.py:468@3239eae"
+        ],
+        "method": "ast: range() bound after the (1+1)-ES comment",
+        "verified": true
+      },
+      "r12": {
+        "value": 90,
+        "provenance": [
+          "tests/test_clash.py:520@9564dd1"
+        ],
+        "method": "ast: range() bound after the (1+1)-ES comment",
+        "verified": true
+      }
+    },
+    "strict_xfail_tests": {
+      "r11": {
+        "value": 8,
+        "provenance": [
+          "tests/test_audit_20261207_cad.py:887@3239eae",
+          "tests/test_audit_20261207_cad.py:933@3239eae",
+          "tests/test_audit_20261207_cad.py:1069@3239eae",
+          "tests/test_audit_20261207_cad.py:1093@3239eae",
+          "tests/test_cad.py:402@3239eae",
+          "tests/test_cad.py:409@3239eae",
+          "tests/test_clash.py:337@3239eae",
+          "tests/test_clash.py:348@3239eae"
+        ],
+        "method": "ast: @pytest.mark.xfail(strict=True, raises=AssertionError) decorators in tests/*.py",
+        "verified": true,
+        "sites": [
+          {
+            "at": "tests/test_audit_20261207_cad.py:887@3239eae",
+            "test": "test_carriage_neck_and_link1_stay_below_petg_strength_at_worn_cap",
+            "strict": true,
+            "raises": "AssertionError",
+            "expected_items": 1
+          },
+          {
+            "at": "tests/test_audit_20261207_cad.py:933@3239eae",
+            "test": "test_inter_finger_ball_links_and_servos_keep_rod_clearance",
+            "strict": true,
+            "raises": "AssertionError",
+            "expected_items": 2
+          },
+          {
+            "at": "tests/test_audit_20261207_cad.py:1069@3239eae",
+            "test": "test_all_servo_pockets_have_rear_cable_exit_clearance",
+            "strict": true,
+            "raises": "AssertionError",
+            "expected_items": 1
+          },
+          {
+            "at": "tests/test_audit_20261207_cad.py:1093@3239eae",
+            "test": "test_standin_hand_m_is_within_firmware_limits_and_fits_circular_caps",
+            "strict": true,
+            "raises": "AssertionError",
+            "expected_items": 1
+          },
+          {
+            "at": "tests/test_cad.py:402@3239eae",
+            "test": "test_cover_post_inserts_leave_printable_walls",
+            "strict": true,
+            "raises": "AssertionError",
+            "expected_items": 1
+          },
+          {
+            "at": "tests/test_cad.py:409@3239eae",
+            "test": "test_stud_holes_leave_printable_walls",
+            "strict": true,
+            "raises": "AssertionError",
+            "expected_items": 1
+          },
+          {
+            "at": "tests/test_clash.py:337@3239eae",
+            "test": "test_the_camera_on_its_tab_clears_the_pushrods",
+            "strict": true,
+            "raises": "AssertionError",
+            "expected_items": 2
+          },
+          {
+            "at": "tests/test_clash.py:348@3239eae",
+            "test": "test_the_tracker_on_its_boss_clears_the_camera_tab_and_the_camera",
+            "strict": true,
+            "raises": "AssertionError",
+            "expected_items": 1
+          }
+        ],
+        "expected_items_from_ast": 10
+      },
+      "r12": {
+        "value": 8,
+        "provenance": [
+          "tests/test_audit_20261207_cad.py:891@9564dd1",
+          "tests/test_audit_20261207_cad.py:937@9564dd1",
+          "tests/test_audit_20261207_cad.py:1073@9564dd1",
+          "tests/test_audit_20261207_cad.py:1097@9564dd1",
+          "tests/test_cad.py:409@9564dd1",
+          "tests/test_cad.py:416@9564dd1",
+          "tests/test_clash.py:337@9564dd1",
+          "tests/test_clash.py:348@9564dd1"
+        ],
+        "method": "ast: @pytest.mark.xfail(strict=True, raises=AssertionError) decorators in tests/*.py",
+        "verified": true,
+        "sites": [
+          {
+            "at": "tests/test_audit_20261207_cad.py:891@9564dd1",
+            "test": "test_carriage_neck_and_link1_stay_below_petg_strength_at_worn_cap",
+            "strict": true,
+            "raises": "AssertionError",
+            "expected_items": 1
+          },
+          {
+            "at": "tests/test_audit_20261207_cad.py:937@9564dd1",
+            "test": "test_inter_finger_ball_links_and_servos_keep_rod_clearance",
+            "strict": true,
+            "raises": "AssertionError",
+            "expected_items": 2
+          },
+          {
+            "at": "tests/test_audit_20261207_cad.py:1073@9564dd1",
+            "test": "test_all_servo_pockets_have_rear_cable_exit_clearance",
+            "strict": true,
+            "raises": "AssertionError",
+            "expected_items": 1
+          },
+          {
+            "at": "tests/test_audit_20261207_cad.py:1097@9564dd1",
+            "test": "test_standin_hand_m_is_within_firmware_limits_and_fits_circular_caps",
+            "strict": true,
+            "raises": "AssertionError",
+            "expected_items": 1
+          },
+          {
+            "at": "tests/test_cad.py:409@9564dd1",
+            "test": "test_cover_post_inserts_leave_printable_walls",
+            "strict": true,
+            "raises": "AssertionError",
+            "expected_items": 1
+          },
+          {
+            "at": "tests/test_cad.py:416@9564dd1",
+            "test": "test_stud_holes_leave_printable_walls",
+            "strict": true,
+            "raises": "AssertionError",
+            "expected_items": 1
+          },
+          {
+            "at": "tests/test_clash.py:337@9564dd1",
+            "test": "test_the_camera_on_its_tab_clears_the_pushrods",
+            "strict": true,
+            "raises": "AssertionError",
+            "expected_items": 2
+          },
+          {
+            "at": "tests/test_clash.py:348@9564dd1",
+            "test": "test_the_tracker_on_its_boss_clears_the_camera_tab_and_the_camera",
+            "strict": true,
+            "raises": "AssertionError",
+            "expected_items": 1
+          }
+        ],
+        "expected_items_from_ast": 10
+      }
+    },
+    "strict_xfail_items_collected": {
+      "r11": {
+        "value": 10,
+        "provenance": [
+          "tests/@3239eae"
+        ],
+        "method": "pytest --collect-only -q -p no:cacheprovider on a temporary copy of the tree; then the same with -m xfail; every xfail site is strict: True",
+        "verified": true,
+        "node_ids": [
+          "tests/test_audit_20261207_cad.py::test_carriage_neck_and_link1_stay_below_petg_strength_at_worn_cap",
+          "tests/test_audit_20261207_cad.py::test_inter_finger_ball_links_and_servos_keep_rod_clearance[M]",
+          "tests/test_audit_20261207_cad.py::test_inter_finger_ball_links_and_servos_keep_rod_clearance[L]",
+          "tests/test_audit_20261207_cad.py::test_all_servo_pockets_have_rear_cable_exit_clearance",
+          "tests/test_audit_20261207_cad.py::test_standin_hand_m_is_within_firmware_limits_and_fits_circular_caps",
+          "tests/test_cad.py::test_cover_post_inserts_leave_printable_walls",
+          "tests/test_cad.py::test_stud_holes_leave_printable_walls",
+          "tests/test_clash.py::test_the_camera_on_its_tab_clears_the_pushrods[M]",
+          "tests/test_clash.py::test_the_camera_on_its_tab_clears_the_pushrods[L]",
+          "tests/test_clash.py::test_the_tracker_on_its_boss_clears_the_camera_tab_and_the_camera"
+        ]
+      },
+      "r12": {
+        "value": 10,
+        "provenance": [
+          "tests/@9564dd1"
+        ],
+        "method": "pytest --collect-only -q -p no:cacheprovider on a temporary copy of the tree; then the same with -m xfail; every xfail site is strict: True",
+        "verified": true,
+        "node_ids": [
+          "tests/test_audit_20261207_cad.py::test_carriage_neck_and_link1_stay_below_petg_strength_at_worn_cap",
+          "tests/test_audit_20261207_cad.py::test_inter_finger_ball_links_and_servos_keep_rod_clearance[M]",
+          "tests/test_audit_20261207_cad.py::test_inter_finger_ball_links_and_servos_keep_rod_clearance[L]",
+          "tests/test_audit_20261207_cad.py::test_all_servo_pockets_have_rear_cable_exit_clearance",
+          "tests/test_audit_20261207_cad.py::test_standin_hand_m_is_within_firmware_limits_and_fits_circular_caps",
+          "tests/test_cad.py::test_cover_post_inserts_leave_printable_walls",
+          "tests/test_cad.py::test_stud_holes_leave_printable_walls",
+          "tests/test_clash.py::test_the_camera_on_its_tab_clears_the_pushrods[M]",
+          "tests/test_clash.py::test_the_camera_on_its_tab_clears_the_pushrods[L]",
+          "tests/test_clash.py::test_the_tracker_on_its_boss_clears_the_camera_tab_and_the_camera"
+        ]
+      }
+    },
+    "tests_collected": {
+      "r10": {
+        "value": 300,
+        "provenance": [
+          "tests/@f1538f1"
+        ],
+        "method": "pytest --collect-only -q -p no:cacheprovider on a temporary copy of the tree; then the same with -m xfail",
+        "verified": true,
+        "errors": 0,
+        "per_file": {
+          "tests/test_app.py": 26,
+          "tests/test_audit_20261207_cad.py": 59,
+          "tests/test_bom.py": 8,
+          "tests/test_cad.py": 57,
+          "tests/test_clash.py": 114,
+          "tests/test_docs.py": 19,
+          "tests/test_firmware.py": 7,
+          "tests/test_mapping.py": 10
+        }
+      },
+      "r11": {
+        "value": 302,
+        "provenance": [
+          "tests/@3239eae"
+        ],
+        "method": "pytest --collect-only -q -p no:cacheprovider on a temporary copy of the tree; then the same with -m xfail",
+        "verified": true,
+        "errors": 0,
+        "per_file": {
+          "tests/test_app.py": 26,
+          "tests/test_audit_20261207_cad.py": 59,
+          "tests/test_bom.py": 8,
+          "tests/test_cad.py": 57,
+          "tests/test_clash.py": 116,
+          "tests/test_docs.py": 19,
+          "tests/test_firmware.py": 7,
+          "tests/test_mapping.py": 10
+        }
+      },
+      "r12": {
+        "value": 307,
+        "provenance": [
+          "tests/@9564dd1"
+        ],
+        "method": "pytest --collect-only -q -p no:cacheprovider on a temporary copy of the tree; then the same with -m xfail",
+        "verified": true,
+        "errors": 0,
+        "per_file": {
+          "tests/test_app.py": 26,
+          "tests/test_audit_20261207_cad.py": 60,
+          "tests/test_bom.py": 8,
+          "tests/test_cad.py": 61,
+          "tests/test_clash.py": 116,
+          "tests/test_docs.py": 19,
+          "tests/test_firmware.py": 7,
+          "tests/test_mapping.py": 10
+        }
+      }
+    },
+    "xfail_marked_items_collected": {
+      "r10": {
+        "value": 10,
+        "provenance": [
+          "tests/@f1538f1"
+        ],
+        "method": "pytest --collect-only -q -p no:cacheprovider on a temporary copy of the tree; then the same with -m xfail (marker selection, strictness not read)",
+        "verified": true
+      },
+      "r11": {
+        "value": 10,
+        "provenance": [
+          "tests/@3239eae"
+        ],
+        "method": "pytest --collect-only -q -p no:cacheprovider on a temporary copy of the tree; then the same with -m xfail (marker selection, strictness not read)",
+        "verified": true
+      },
+      "r12": {
+        "value": 10,
+        "provenance": [
+          "tests/@9564dd1"
+        ],
+        "method": "pytest --collect-only -q -p no:cacheprovider on a temporary copy of the tree; then the same with -m xfail (marker selection, strictness not read)",
+        "verified": true
+      }
+    },
+    "passed_249_at_r11": {
+      "value": 249,
+      "provenance": [
+        "sections/03_system_and_parametric_cad.tex:147",
+        "sections/05_case_study_elbow_revisions.tex:84",
+        "sections/07_limitations_and_honesty.tex:32",
+        "sections/07_limitations_and_honesty.tex:36",
+        "sections/09_appendix.tex:90",
+        "sections/09_appendix.tex:102"
+      ],
+      "method": "quoted from the paper; the suite was not run",
+      "verified": false,
+      "note": "not drawn; R11 collects 302 tests, so 10 strict-xfail plus 249 passed leaves 43 unaccounted; pytest.skip() calls in tests/*.py can skip at most 4 collected tests (test_torque_cap_link_loss_release_and_protocol_on_the_host 1, test_firmware_compiles_for_the_openrb_150 1, test_hand1_as_built_gives_no_force_feedback_and_the_documents_say_so 1, test_hand1_table_matches_the_hand1_checkout 1); collected per revision: R10 300 (10 xfail), R11 302 (10 xfail), R12 307 (10 xfail); exactly one subset of the test files collects 249 + 10 = 259 at R11 and holds every xfail item: test_audit_20261207_cad.py, test_bom.py, test_cad.py, test_clash.py, test_docs.py (the same files collect 257 at R10, 259 at R11, 264 at R12); the other files collect 43 (test_app.py 26, test_firmware.py 7, test_mapping.py 10), so 249 passed is consistent with a run of that subset, not of the whole suite",
+      "unaccounted": 43,
+      "max_runtime_skips": 4,
+      "runtime_skip_sites": [
+        {
+          "file": "tests/test_firmware.py",
+          "test": "test_torque_cap_link_loss_release_and_protocol_on_the_host",
+          "via": [
+            "build"
+          ],
+          "skip_at": [
+            "tests/test_firmware.py:29@3239eae"
+          ],
+          "collected": 1
+        },
+        {
+          "file": "tests/test_firmware.py",
+          "test": "test_firmware_compiles_for_the_openrb_150",
+          "via": [
+            "test_firmware_compiles_for_the_openrb_150"
+          ],
+          "skip_at": [
+            "tests/test_firmware.py:126@3239eae",
+            "tests/test_firmware.py:129@3239eae",
+            "tests/test_firmware.py:132@3239eae"
+          ],
+          "collected": 1
+        },
+        {
+          "file": "tests/test_mapping.py",
+          "test": "test_hand1_as_built_gives_no_force_feedback_and_the_documents_say_so",
+          "via": [
+            "hand1_parameters"
+          ],
+          "skip_at": [
+            "tests/test_mapping.py:103@3239eae"
+          ],
+          "collected": 1
+        },
+        {
+          "file": "tests/test_mapping.py",
+          "test": "test_hand1_table_matches_the_hand1_checkout",
+          "via": [
+            "hand1_parameters"
+          ],
+          "skip_at": [
+            "tests/test_mapping.py:103@3239eae"
+          ],
+          "collected": 1
+        }
+      ],
+      "file_subsets_matching_249_plus_holds": [
+        {
+          "files": [
+            "tests/test_audit_20261207_cad.py",
+            "tests/test_bom.py",
+            "tests/test_cad.py",
+            "tests/test_clash.py",
+            "tests/test_docs.py"
+          ],
+          "other_files": {
+            "tests/test_app.py": 26,
+            "tests/test_firmware.py": 7,
+            "tests/test_mapping.py": 10
+          },
+          "collected_per_revision": {
+            "r10": 257,
+            "r11": 259,
+            "r12": 264
+          }
+        }
+      ]
+    }
+  },
+  "same_at_r11_and_r12": {
+    "samples": true,
+    "hand_joints": true,
+    "grasps": true,
+    "random": true,
+    "n_phi": true,
+    "families": true,
+    "sizes": true
+  },
+  "manifest": {
+    "r10": {
+      "rows": 26,
+      "stl_files": 26,
+      "rows_match_files": true,
+      "prints": 44,
+      "header": "stl/manifest.csv:1@f1538f1",
+      "rows_at": "stl/manifest.csv:2-27@f1538f1",
+      "sha256": "b66bfe3f8d46fa7d40f45d26784ccaedf41a772a7e181d4359a3c93a20fc508a"
+    },
+    "r11": {
+      "rows": 26,
+      "stl_files": 26,
+      "rows_match_files": true,
+      "prints": 44,
+      "header": "stl/manifest.csv:1@3239eae",
+      "rows_at": "stl/manifest.csv:2-27@3239eae",
+      "sha256": "168117da865cbcfc5232747e9eedc5feeded2db376988bfe55b4d406b5906e9a"
+    },
+    "r12": {
+      "rows": 30,
+      "stl_files": 30,
+      "rows_match_files": true,
+      "prints": 44,
+      "header": "stl/manifest.csv:1@9564dd1",
+      "rows_at": "stl/manifest.csv:2-31@9564dd1",
+      "sha256": "8b47a0c3d4c3ec0610ea291efc67641ca30e783746f97fbd569856603d93cf26"
+    }
+  },
+  "facts": {
+    "r11": {
+      "tests": [
+        "tests/__init__.py",
+        "tests/test_app.py",
+        "tests/test_audit_20261207_cad.py",
+        "tests/test_bom.py",
+        "tests/test_cad.py",
+        "tests/test_clash.py",
+        "tests/test_docs.py",
+        "tests/test_firmware.py",
+        "tests/test_mapping.py"
+      ],
+      "parameter_imports": [
+        "cad/parts.py:15@3239eae",
+        "cad/kinematics.py:25@3239eae",
+        "cad/assembly.py:16@3239eae",
+        "cad/check.py:29@3239eae",
+        "cad/build_all.py:24@3239eae",
+        "firmware/gen_config.py:16@3239eae"
+      ],
+      "cadquery": [
+        "cad/parts.py:12@3239eae",
+        "cad/build_all.py:48@3239eae"
+      ],
+      "stl_gate": {
+        "test": "tests/test_cad.py:321-324@3239eae",
+        "row_comparison": "tests/test_cad.py:324@3239eae",
+        "row_formats": {
+          "bbox to 0.01 mm": "cad/build_all.py:51@3239eae",
+          "volume to 1 mm3": "cad/build_all.py:52@3239eae",
+          "mass to 0.1 g": "cad/build_all.py:52@3239eae"
+        },
+        "committed_mesh_check": "tests/test_cad.py:318@3239eae",
+        "byte_comparisons": []
+      },
+      "kinematics": {
+        "servo_angles": "cad/kinematics.py:282@3239eae",
+        "hand_angles": "cad/kinematics.py:334@3239eae",
+        "_two_link": "cad/kinematics.py:68@3239eae",
+        "_inverse_two_link": "cad/kinematics.py:321@3239eae",
+        "_on_circle": "cad/kinematics.py:78@3239eae"
+      },
+      "hand_names_def": "cad/kinematics.py:31@3239eae",
+      "firmware": {
+        "docstring": "firmware/gen_config.py:1@3239eae",
+        "output": "firmware/gen_config.py:18@3239eae",
+        "check_test": "tests/test_firmware.py:41@3239eae"
+      },
+      "scene": {
+        "class": "cad/check.py:863@3239eae",
+        "stl_load": "cad/check.py:867@3239eae",
+        "fixture": "tests/test_clash.py:44@3239eae",
+        "fixture_returns": "tests/test_clash.py:46@3239eae",
+        "sizes": [
+          "M",
+          "L"
+        ],
+        "sizes_def": "cad/parameters.py:139@3239eae"
+      },
+      "engine1": {
+        "python_fcl_dependency": "pyproject.toml:11@3239eae",
+        "collision_manager_first": "cad/check.py:870@3239eae",
+        "collision_manager_scopes": [
+          "Scene.__init__",
+          "Scene.clashes",
+          "Scene.intra_link_overlaps",
+          "Scene.pinch",
+          "Scene.rod_gaps",
+          "Scene.thumb_swivel_band"
+        ],
+        "proxies": [
+          "cad/check.py:101@3239eae",
+          "cad/check.py:116@3239eae",
+          "cad/check.py:792@3239eae"
+        ],
+        "proxy_rationale": "docs/decisions.md:38@3239eae",
+        "pinch": "cad/check.py:1319@3239eae",
+        "clashes": "cad/check.py:1003@3239eae",
+        "closed_form_gap_scopes": [
+          "Scene.clashes",
+          "Scene.inter_finger_rod_gaps",
+          "Scene.rod_gaps",
+          "hand_gap"
+        ]
+      },
+      "engine2": {
+        "solvers": {
+          "_segment_box_gap": "cad/check.py:168@3239eae",
+          "_cylinder_box_gap": "cad/check.py:266@3239eae",
+          "_segment_z_cyl_gap": "cad/check.py:421@3239eae",
+          "_cylinder_z_cyl_gap": "cad/check.py:498@3239eae"
+        },
+        "methods": {
+          "certified primal-dual": "cad/check.py:269@3239eae",
+          "L-BFGS-B": "cad/check.py:323@3239eae",
+          "FISTA": "cad/check.py:269@3239eae",
+          "separating axis": "cad/check.py:371@3239eae"
+        },
+        "call_sites": [
+          "cad/check.py:1256@3239eae in Scene.inter_finger_rod_gaps",
+          "cad/check.py:1257@3239eae in Scene.inter_finger_rod_gaps",
+          "cad/check.py:1262@3239eae in Scene.inter_finger_rod_gaps",
+          "cad/check.py:1263@3239eae in Scene.inter_finger_rod_gaps"
+        ],
+        "call_scopes": [
+          "Scene.inter_finger_rod_gaps"
+        ],
+        "exclusive_to_inter_finger_rod_gaps": true,
+        "rod_gaps_called_inside_check_py": [],
+        "primitives_called_by": {
+          "Scene.pinch": [
+            "CollisionManager"
+          ],
+          "Scene.clashes": [
+            "CollisionManager",
+            "point_gap",
+            "segment_gap"
+          ],
+          "Scene.inter_finger_rod_gaps": [
+            "_cylinder_box_gap",
+            "_cylinder_z_cyl_gap",
+            "_segment_box_gap",
+            "_segment_z_cyl_gap",
+            "point_gap",
+            "segment_gap"
+          ]
+        },
+        "direct_test_calls": {
+          "count": 19,
+          "first": [
+            "tests/test_clash.py:1343@3239eae",
+            "tests/test_clash.py:1344@3239eae",
+            "tests/test_clash.py:1347@3239eae",
+            "tests/test_clash.py:1348@3239eae",
+            "tests/test_clash.py:1349@3239eae",
+            "tests/test_clash.py:1350@3239eae"
+          ]
+        }
+      },
+      "oracles": {
+        "samples": {
+          "value": 9,
+          "at": "tests/test_clash.py:27@3239eae"
+        },
+        "joint_sweep": {
+          "test": "test_each_hand_joint_sweeps_its_range_without_clash_or_pinch",
+          "parametrize": "tests/test_clash.py:107@3239eae",
+          "uses_samples": "tests/test_clash.py:111@3239eae",
+          "hand_joints": 13,
+          "hand_names": [
+            "index_abd",
+            "index_mcp",
+            "index_pip",
+            "middle_abd",
+            "middle_mcp",
+            "middle_pip",
+            "ring_abd",
+            "ring_mcp",
+            "ring_pip",
+            "thumb_opp",
+            "thumb_abd",
+            "thumb_mcp",
+            "thumb_ip"
+          ]
+        },
+        "grasps": {
+          "value": 16,
+          "keys": [
+            "fist",
+            "half_fist",
+            "hook",
+            "flat_90",
+            "hyperextended",
+            "spread",
+            "all_radial",
+            "all_ulnar",
+            "index_alone",
+            "middle_alone",
+            "ring_alone",
+            "thumb_out",
+            "thumb_in",
+            "thumb_opposed_open",
+            "thumb_opposed_flexed",
+            "fist_thumb_out"
+          ],
+          "at": "tests/test_clash.py:29-41@3239eae",
+          "test": "test_grasps_are_clear",
+          "parametrize": "tests/test_clash.py:121@3239eae"
+        },
+        "random": {
+          "test": "test_random_poses_are_clear",
+          "at": "tests/test_clash.py:127-136@3239eae",
+          "seed": 11,
+          "seed_at": "tests/test_clash.py:128@3239eae",
+          "poses": 220,
+          "poses_at": "tests/test_clash.py:129@3239eae",
+          "min_feasible_kept": 50,
+          "feasible_filter": "tests/test_clash.py:131@3239eae"
+        },
+        "thumb_swivel": {
+          "n_phi": 61,
+          "at": "cad/check.py:1439@3239eae",
+          "def": "cad/check.py:1435@3239eae",
+          "probe_default": 61,
+          "test_calls": {
+            "count": 7,
+            "first": [
+              "tests/test_audit_20261207_cad.py:1639@3239eae",
+              "tests/test_audit_20261207_cad.py:1703@3239eae",
+              "tests/test_audit_20261207_cad.py:1992@3239eae",
+              "tests/test_audit_20261207_cad.py:2168@3239eae",
+              "tests/test_audit_20261207_cad.py:2179@3239eae",
+              "tests/test_audit_20261207_cad.py:2345@3239eae"
+            ]
+          },
+          "n_phi_overrides_in_tests": [
+            {
+              "at": "tests/test_audit_20261207_cad.py:2391@3239eae",
+              "n_phi": "61"
+            },
+            {
+              "at": "tests/test_audit_20261207_cad.py:1703@3239eae",
+              "n_phi": "9"
+            },
+            {
+              "at": "tests/test_audit_20261207_cad.py:2345@3239eae",
+              "n_phi": "3"
+            }
+          ]
+        }
+      },
+      "neighbour": {
+        "test": "test_neighbor_finger_abduction_toward_flexed_finger_clears_pinch_clearance",
+        "at": "tests/test_clash.py:372-512@3239eae",
+        "families": 4,
+        "families_at": "tests/test_clash.py:425-430@3239eae",
+        "boundary_comment": "tests/test_clash.py:424@3239eae",
+        "bisection_steps": 9,
+        "flexed_abd_at_zero_and_inward_limit": [],
+        "min_kept_per_family": 30,
+        "min_kept_total": 200,
+        "min_kept_total_at": "tests/test_clash.py:491@3239eae",
+        "es_comment": "tests/test_clash.py:468@3239eae",
+        "es_multi_start_wording": false,
+        "es_starts_per_family": 1,
+        "es_starts_at": null,
+        "es_iterations": 120,
+        "rng_seed": 20261208
+      },
+      "checks": {
+        "witness": [
+          {
+            "token": "exact R10 witness test",
+            "regex": "Exact [A-Z]+-R10-1",
+            "case_insensitive": false,
+            "count": 1,
+            "first": [
+              "tests/test_clash.py:379@3239eae"
+            ]
+          },
+          {
+            "token": "exact smooth B-Rep overlap",
+            "regex": "exact smooth B-Rep overlap",
+            "case_insensitive": false,
+            "count": 1,
+            "first": [
+              "tests/test_clash.py:740@3239eae"
+            ]
+          },
+          {
+            "token": "exact gap-helper test",
+            "regex": "^def test_exact_\\w+",
+            "case_insensitive": false,
+            "count": 1,
+            "first": [
+              "tests/test_clash.py:1330@3239eae"
+            ]
+          }
+        ],
+        "pinned": [
+          {
+            "token": "regression pin",
+            "regex": "regression pin",
+            "case_insensitive": false,
+            "count": 1,
+            "first": [
+              "tests/test_clash.py:316@3239eae"
+            ]
+          },
+          {
+            "token": "pins documented",
+            "regex": "pins documented",
+            "case_insensitive": false,
+            "count": 1,
+            "first": [
+              "tests/test_clash.py:827@3239eae"
+            ]
+          },
+          {
+            "token": "regex-pinned",
+            "regex": "regex-pinned",
+            "case_insensitive": false,
+            "count": 2,
+            "first": [
+              "tests/test_clash.py:1095@3239eae",
+              "tests/test_clash.py:1239@3239eae"
+            ]
+          }
+        ],
+        "revert": [
+          {
+            "token": "revert-killer",
+            "regex": "revert-killer",
+            "case_insensitive": true,
+            "count": 10,
+            "first": [
+              "tests/test_audit_20261207_cad.py:1677@3239eae",
+              "tests/test_audit_20261207_cad.py:2037@3239eae",
+              "tests/test_clash.py:493@3239eae",
+              "tests/test_clash.py:588@3239eae",
+              "tests/test_clash.py:789@3239eae",
+              "tests/test_clash.py:809@3239eae"
+            ]
+          }
+        ]
+      },
+      "gate": {
+        "pytest_options": "pyproject.toml:24@3239eae",
+        "testpaths": "pyproject.toml:25@3239eae",
+        "readme_holds": "README.md:91@3239eae"
+      }
+    },
+    "r12": {
+      "tests": [
+        "tests/__init__.py",
+        "tests/test_app.py",
+        "tests/test_audit_20261207_cad.py",
+        "tests/test_bom.py",
+        "tests/test_cad.py",
+        "tests/test_clash.py",
+        "tests/test_docs.py",
+        "tests/test_firmware.py",
+        "tests/test_mapping.py"
+      ],
+      "parameter_imports": [
+        "cad/parts.py:15@9564dd1",
+        "cad/kinematics.py:25@9564dd1",
+        "cad/assembly.py:16@9564dd1",
+        "cad/check.py:29@9564dd1",
+        "cad/build_all.py:24@9564dd1",
+        "firmware/gen_config.py:16@9564dd1"
+      ],
+      "cadquery": [
+        "cad/parts.py:12@9564dd1",
+        "cad/build_all.py:48@9564dd1"
+      ],
+      "stl_gate": {
+        "test": "tests/test_cad.py:328-331@9564dd1",
+        "row_comparison": "tests/test_cad.py:331@9564dd1",
+        "row_formats": {
+          "bbox to 0.01 mm": "cad/build_all.py:51@9564dd1",
+          "volume to 1 mm3": "cad/build_all.py:52@9564dd1",
+          "mass to 0.1 g": "cad/build_all.py:52@9564dd1"
+        },
+        "committed_mesh_check": "tests/test_cad.py:325@9564dd1",
+        "byte_comparisons": []
+      },
+      "kinematics": {
+        "servo_angles": "cad/kinematics.py:282@9564dd1",
+        "hand_angles": "cad/kinematics.py:334@9564dd1",
+        "_two_link": "cad/kinematics.py:68@9564dd1",
+        "_inverse_two_link": "cad/kinematics.py:321@9564dd1",
+        "_on_circle": "cad/kinematics.py:78@9564dd1"
+      },
+      "hand_names_def": "cad/kinematics.py:31@9564dd1",
+      "firmware": {
+        "docstring": "firmware/gen_config.py:1@9564dd1",
+        "output": "firmware/gen_config.py:18@9564dd1",
+        "check_test": "tests/test_firmware.py:41@9564dd1"
+      },
+      "scene": {
+        "class": "cad/check.py:872@9564dd1",
+        "stl_load": "cad/check.py:876@9564dd1",
+        "fixture": "tests/test_clash.py:44@9564dd1",
+        "fixture_returns": "tests/test_clash.py:46@9564dd1",
+        "sizes": [
+          "M",
+          "L"
+        ],
+        "sizes_def": "cad/parameters.py:139@9564dd1"
+      },
+      "engine1": {
+        "python_fcl_dependency": "pyproject.toml:11@9564dd1",
+        "collision_manager_first": "cad/check.py:879@9564dd1",
+        "collision_manager_scopes": [
+          "Scene.__init__",
+          "Scene.clashes",
+          "Scene.intra_link_overlaps",
+          "Scene.pinch",
+          "Scene.rod_gaps",
+          "Scene.thumb_swivel_band"
+        ],
+        "proxies": [
+          "cad/check.py:101@9564dd1",
+          "cad/check.py:116@9564dd1",
+          "cad/check.py:801@9564dd1"
+        ],
+        "proxy_rationale": "docs/decisions.md:38@9564dd1",
+        "pinch": "cad/check.py:1328@9564dd1",
+        "clashes": "cad/check.py:1012@9564dd1",
+        "closed_form_gap_scopes": [
+          "Scene.clashes",
+          "Scene.inter_finger_rod_gaps",
+          "Scene.rod_gaps",
+          "hand_gap"
+        ]
+      },
+      "engine2": {
+        "solvers": {
+          "_segment_box_gap": "cad/check.py:177@9564dd1",
+          "_cylinder_box_gap": "cad/check.py:275@9564dd1",
+          "_segment_z_cyl_gap": "cad/check.py:430@9564dd1",
+          "_cylinder_z_cyl_gap": "cad/check.py:507@9564dd1"
+        },
+        "methods": {
+          "certified primal-dual": "cad/check.py:278@9564dd1",
+          "L-BFGS-B": "cad/check.py:332@9564dd1",
+          "FISTA": "cad/check.py:278@9564dd1",
+          "separating axis": "cad/check.py:380@9564dd1"
+        },
+        "call_sites": [
+          "cad/check.py:1265@9564dd1 in Scene.inter_finger_rod_gaps",
+          "cad/check.py:1266@9564dd1 in Scene.inter_finger_rod_gaps",
+          "cad/check.py:1271@9564dd1 in Scene.inter_finger_rod_gaps",
+          "cad/check.py:1272@9564dd1 in Scene.inter_finger_rod_gaps"
+        ],
+        "call_scopes": [
+          "Scene.inter_finger_rod_gaps"
+        ],
+        "exclusive_to_inter_finger_rod_gaps": true,
+        "rod_gaps_called_inside_check_py": [],
+        "primitives_called_by": {
+          "Scene.pinch": [
+            "CollisionManager"
+          ],
+          "Scene.clashes": [
+            "CollisionManager",
+            "point_gap",
+            "segment_gap"
+          ],
+          "Scene.inter_finger_rod_gaps": [
+            "_cylinder_box_gap",
+            "_cylinder_z_cyl_gap",
+            "_segment_box_gap",
+            "_segment_z_cyl_gap",
+            "point_gap",
+            "segment_gap"
+          ]
+        },
+        "direct_test_calls": {
+          "count": 19,
+          "first": [
+            "tests/test_clash.py:1520@9564dd1",
+            "tests/test_clash.py:1521@9564dd1",
+            "tests/test_clash.py:1524@9564dd1",
+            "tests/test_clash.py:1525@9564dd1",
+            "tests/test_clash.py:1526@9564dd1",
+            "tests/test_clash.py:1527@9564dd1"
+          ]
+        }
+      },
+      "oracles": {
+        "samples": {
+          "value": 9,
+          "at": "tests/test_clash.py:27@9564dd1"
+        },
+        "joint_sweep": {
+          "test": "test_each_hand_joint_sweeps_its_range_without_clash_or_pinch",
+          "parametrize": "tests/test_clash.py:107@9564dd1",
+          "uses_samples": "tests/test_clash.py:111@9564dd1",
+          "hand_joints": 13,
+          "hand_names": [
+            "index_abd",
+            "index_mcp",
+            "index_pip",
+            "middle_abd",
+            "middle_mcp",
+            "middle_pip",
+            "ring_abd",
+            "ring_mcp",
+            "ring_pip",
+            "thumb_opp",
+            "thumb_abd",
+            "thumb_mcp",
+            "thumb_ip"
+          ]
+        },
+        "grasps": {
+          "value": 16,
+          "keys": [
+            "fist",
+            "half_fist",
+            "hook",
+            "flat_90",
+            "hyperextended",
+            "spread",
+            "all_radial",
+            "all_ulnar",
+            "index_alone",
+            "middle_alone",
+            "ring_alone",
+            "thumb_out",
+            "thumb_in",
+            "thumb_opposed_open",
+            "thumb_opposed_flexed",
+            "fist_thumb_out"
+          ],
+          "at": "tests/test_clash.py:29-41@9564dd1",
+          "test": "test_grasps_are_clear",
+          "parametrize": "tests/test_clash.py:121@9564dd1"
+        },
+        "random": {
+          "test": "test_random_poses_are_clear",
+          "at": "tests/test_clash.py:127-136@9564dd1",
+          "seed": 11,
+          "seed_at": "tests/test_clash.py:128@9564dd1",
+          "poses": 220,
+          "poses_at": "tests/test_clash.py:129@9564dd1",
+          "min_feasible_kept": 50,
+          "feasible_filter": "tests/test_clash.py:131@9564dd1"
+        },
+        "thumb_swivel": {
+          "n_phi": 61,
+          "at": "cad/check.py:1449@9564dd1",
+          "def": "cad/check.py:1445@9564dd1",
+          "probe_default": 61,
+          "test_calls": {
+            "count": 7,
+            "first": [
+              "tests/test_audit_20261207_cad.py:1646@9564dd1",
+              "tests/test_audit_20261207_cad.py:1710@9564dd1",
+              "tests/test_audit_20261207_cad.py:2099@9564dd1",
+              "tests/test_audit_20261207_cad.py:2275@9564dd1",
+              "tests/test_audit_20261207_cad.py:2286@9564dd1",
+              "tests/test_audit_20261207_cad.py:2452@9564dd1"
+            ]
+          },
+          "n_phi_overrides_in_tests": [
+            {
+              "at": "tests/test_audit_20261207_cad.py:2498@9564dd1",
+              "n_phi": "61"
+            },
+            {
+              "at": "tests/test_audit_20261207_cad.py:1710@9564dd1",
+              "n_phi": "9"
+            },
+            {
+              "at": "tests/test_audit_20261207_cad.py:2452@9564dd1",
+              "n_phi": "3"
+            }
+          ]
+        }
+      },
+      "neighbour": {
+        "test": "test_neighbor_finger_abduction_toward_flexed_finger_clears_pinch_clearance",
+        "at": "tests/test_clash.py:372-610@9564dd1",
+        "families": 4,
+        "families_at": "tests/test_clash.py:454-459@9564dd1",
+        "boundary_comment": "tests/test_clash.py:453@9564dd1",
+        "bisection_steps": 8,
+        "flexed_abd_at_zero_and_inward_limit": [
+          "tests/test_clash.py:452@9564dd1"
+        ],
+        "min_kept_per_family": 80,
+        "min_kept_total": 500,
+        "min_kept_total_at": "tests/test_clash.py:551@9564dd1",
+        "es_comment": "tests/test_clash.py:520@9564dd1",
+        "es_multi_start_wording": true,
+        "es_starts_per_family": 3,
+        "es_starts_at": "tests/test_clash.py:521-550@9564dd1",
+        "es_iterations": 90,
+        "rng_seed": 20261208
+      },
+      "checks": {
+        "witness": [
+          {
+            "token": "exact R10 witness test",
+            "regex": "Exact [A-Z]+-R10-1",
+            "case_insensitive": false,
+            "count": 1,
+            "first": [
+              "tests/test_clash.py:384@9564dd1"
+            ]
+          },
+          {
+            "token": "exact smooth B-Rep overlap",
+            "regex": "exact smooth B-Rep overlap",
+            "case_insensitive": false,
+            "count": 1,
+            "first": [
+              "tests/test_clash.py:838@9564dd1"
+            ]
+          },
+          {
+            "token": "exact gap-helper test",
+            "regex": "^def test_exact_\\w+",
+            "case_insensitive": false,
+            "count": 1,
+            "first": [
+              "tests/test_clash.py:1507@9564dd1"
+            ]
+          }
+        ],
+        "pinned": [
+          {
+            "token": "regression pin",
+            "regex": "regression pin",
+            "case_insensitive": false,
+            "count": 1,
+            "first": [
+              "tests/test_clash.py:316@9564dd1"
+            ]
+          },
+          {
+            "token": "pins documented",
+            "regex": "pins documented",
+            "case_insensitive": false,
+            "count": 1,
+            "first": [
+              "tests/test_clash.py:926@9564dd1"
+            ]
+          },
+          {
+            "token": "regex-pinned",
+            "regex": "regex-pinned",
+            "case_insensitive": false,
+            "count": 2,
+            "first": [
+              "tests/test_clash.py:1194@9564dd1",
+              "tests/test_clash.py:1418@9564dd1"
+            ]
+          }
+        ],
+        "revert": [
+          {
+            "token": "revert-killer",
+            "regex": "revert-killer",
+            "case_insensitive": true,
+            "count": 13,
+            "first": [
+              "tests/test_audit_20261207_cad.py:1684@9564dd1",
+              "tests/test_audit_20261207_cad.py:1865@9564dd1",
+              "tests/test_audit_20261207_cad.py:2144@9564dd1",
+              "tests/test_clash.py:553@9564dd1",
+              "tests/test_clash.py:581@9564dd1",
+              "tests/test_clash.py:603@9564dd1"
+            ]
+          }
+        ]
+      },
+      "gate": {
+        "pytest_options": "pyproject.toml:24@9564dd1",
+        "testpaths": "pyproject.toml:25@9564dd1",
+        "readme_holds": "README.md:91@9564dd1"
+      }
+    }
+  },
+  "probes": {
+    "r11": {
+      "rev": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "hand_names": [
+        "index_abd",
+        "index_mcp",
+        "index_pip",
+        "middle_abd",
+        "middle_mcp",
+        "middle_pip",
+        "ring_abd",
+        "ring_mcp",
+        "ring_pip",
+        "thumb_opp",
+        "thumb_abd",
+        "thumb_mcp",
+        "thumb_ip"
+      ],
+      "sizes": [
+        "M",
+        "L"
+      ],
+      "fingers": [
+        "index",
+        "middle",
+        "ring"
+      ],
+      "n_phi_default": 61,
+      "pinch_clearance_mm": 2.0,
+      "scene_methods": [
+        "admissible",
+        "clashes",
+        "feasible",
+        "inter_finger_rod_gaps",
+        "pinch",
+        "thumb_swivel_band"
+      ]
+    },
+    "r12": {
+      "rev": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "hand_names": [
+        "index_abd",
+        "index_mcp",
+        "index_pip",
+        "middle_abd",
+        "middle_mcp",
+        "middle_pip",
+        "ring_abd",
+        "ring_mcp",
+        "ring_pip",
+        "thumb_opp",
+        "thumb_abd",
+        "thumb_mcp",
+        "thumb_ip"
+      ],
+      "sizes": [
+        "M",
+        "L"
+      ],
+      "fingers": [
+        "index",
+        "middle",
+        "ring"
+      ],
+      "n_phi_default": 61,
+      "pinch_clearance_mm": 2.0,
+      "scene_methods": [
+        "admissible",
+        "clashes",
+        "feasible",
+        "inter_finger_rod_gaps",
+        "pinch",
+        "thumb_swivel_band"
+      ]
+    }
+  },
+  "collection": {
+    "r10": {
+      "method": "pytest --collect-only -q -p no:cacheprovider on a temporary copy of the tree; then the same with -m xfail",
+      "all": {
+        "returncode": 0,
+        "selected": 300,
+        "total": 300,
+        "errors": 0,
+        "seconds": 10.4,
+        "node_ids_listed": 300,
+        "per_file": {
+          "tests/test_app.py": 26,
+          "tests/test_audit_20261207_cad.py": 59,
+          "tests/test_bom.py": 8,
+          "tests/test_cad.py": 57,
+          "tests/test_clash.py": 114,
+          "tests/test_docs.py": 19,
+          "tests/test_firmware.py": 7,
+          "tests/test_mapping.py": 10
+        }
+      },
+      "xfail": {
+        "returncode": 0,
+        "selected": 10,
+        "total": 300,
+        "errors": 0,
+        "seconds": 9.9,
+        "node_ids_listed": 10,
+        "node_ids": [
+          "tests/test_audit_20261207_cad.py::test_carriage_neck_and_link1_stay_below_petg_strength_at_worn_cap",
+          "tests/test_audit_20261207_cad.py::test_inter_finger_ball_links_and_servos_keep_rod_clearance[M]",
+          "tests/test_audit_20261207_cad.py::test_inter_finger_ball_links_and_servos_keep_rod_clearance[L]",
+          "tests/test_audit_20261207_cad.py::test_all_servo_pockets_have_rear_cable_exit_clearance",
+          "tests/test_audit_20261207_cad.py::test_standin_hand_m_is_within_firmware_limits_and_fits_circular_caps",
+          "tests/test_cad.py::test_cover_post_inserts_leave_printable_walls",
+          "tests/test_cad.py::test_stud_holes_leave_printable_walls",
+          "tests/test_clash.py::test_the_camera_on_its_tab_clears_the_pushrods[M]",
+          "tests/test_clash.py::test_the_camera_on_its_tab_clears_the_pushrods[L]",
+          "tests/test_clash.py::test_the_tracker_on_its_boss_clears_the_camera_tab_and_the_camera"
+        ]
+      },
+      "ok": true
+    },
+    "r11": {
+      "method": "pytest --collect-only -q -p no:cacheprovider on a temporary copy of the tree; then the same with -m xfail",
+      "all": {
+        "returncode": 0,
+        "selected": 302,
+        "total": 302,
+        "errors": 0,
+        "seconds": 8.8,
+        "node_ids_listed": 302,
+        "per_file": {
+          "tests/test_app.py": 26,
+          "tests/test_audit_20261207_cad.py": 59,
+          "tests/test_bom.py": 8,
+          "tests/test_cad.py": 57,
+          "tests/test_clash.py": 116,
+          "tests/test_docs.py": 19,
+          "tests/test_firmware.py": 7,
+          "tests/test_mapping.py": 10
+        }
+      },
+      "xfail": {
+        "returncode": 0,
+        "selected": 10,
+        "total": 302,
+        "errors": 0,
+        "seconds": 8.3,
+        "node_ids_listed": 10,
+        "node_ids": [
+          "tests/test_audit_20261207_cad.py::test_carriage_neck_and_link1_stay_below_petg_strength_at_worn_cap",
+          "tests/test_audit_20261207_cad.py::test_inter_finger_ball_links_and_servos_keep_rod_clearance[M]",
+          "tests/test_audit_20261207_cad.py::test_inter_finger_ball_links_and_servos_keep_rod_clearance[L]",
+          "tests/test_audit_20261207_cad.py::test_all_servo_pockets_have_rear_cable_exit_clearance",
+          "tests/test_audit_20261207_cad.py::test_standin_hand_m_is_within_firmware_limits_and_fits_circular_caps",
+          "tests/test_cad.py::test_cover_post_inserts_leave_printable_walls",
+          "tests/test_cad.py::test_stud_holes_leave_printable_walls",
+          "tests/test_clash.py::test_the_camera_on_its_tab_clears_the_pushrods[M]",
+          "tests/test_clash.py::test_the_camera_on_its_tab_clears_the_pushrods[L]",
+          "tests/test_clash.py::test_the_tracker_on_its_boss_clears_the_camera_tab_and_the_camera"
+        ]
+      },
+      "ok": true
+    },
+    "r12": {
+      "method": "pytest --collect-only -q -p no:cacheprovider on a temporary copy of the tree; then the same with -m xfail",
+      "all": {
+        "returncode": 0,
+        "selected": 307,
+        "total": 307,
+        "errors": 0,
+        "seconds": 9.2,
+        "node_ids_listed": 307,
+        "per_file": {
+          "tests/test_app.py": 26,
+          "tests/test_audit_20261207_cad.py": 60,
+          "tests/test_bom.py": 8,
+          "tests/test_cad.py": 61,
+          "tests/test_clash.py": 116,
+          "tests/test_docs.py": 19,
+          "tests/test_firmware.py": 7,
+          "tests/test_mapping.py": 10
+        }
+      },
+      "xfail": {
+        "returncode": 0,
+        "selected": 10,
+        "total": 307,
+        "errors": 0,
+        "seconds": 9.9,
+        "node_ids_listed": 10,
+        "node_ids": [
+          "tests/test_audit_20261207_cad.py::test_carriage_neck_and_link1_stay_below_petg_strength_at_worn_cap",
+          "tests/test_audit_20261207_cad.py::test_inter_finger_ball_links_and_servos_keep_rod_clearance[M]",
+          "tests/test_audit_20261207_cad.py::test_inter_finger_ball_links_and_servos_keep_rod_clearance[L]",
+          "tests/test_audit_20261207_cad.py::test_all_servo_pockets_have_rear_cable_exit_clearance",
+          "tests/test_audit_20261207_cad.py::test_standin_hand_m_is_within_firmware_limits_and_fits_circular_caps",
+          "tests/test_cad.py::test_cover_post_inserts_leave_printable_walls",
+          "tests/test_cad.py::test_stud_holes_leave_printable_walls",
+          "tests/test_clash.py::test_the_camera_on_its_tab_clears_the_pushrods[M]",
+          "tests/test_clash.py::test_the_camera_on_its_tab_clears_the_pushrods[L]",
+          "tests/test_clash.py::test_the_tracker_on_its_boss_clears_the_camera_tab_and_the_camera"
+        ]
+      },
+      "ok": true
+    }
+  },
+  "pytest": "9.2.0",
+  "claims": [
+    {
+      "key": "byte_for_byte_gate",
+      "found_at": [
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:143",
+          "snippet": "y B-Rep solid generation (\\texttt{cad/parts.py}), byte-for-byte STL manifest gating (26 STLs at R11, 30 at provis"
+        },
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:147",
+          "snippet": "nel) exports watertight single-body STLs verified byte-for-byte against \\texttt{stl/manifest.csv} (26 STLs at R11"
+        }
+      ],
+      "status": "contradicted",
+      "evidence": [
+        "tests/test_cad.py:324@3239eae",
+        "cad/build_all.py:51@3239eae",
+        "cad/build_all.py:52@3239eae",
+        "cad/build_all.py:52@3239eae"
+      ],
+      "note": "the gate compares manifest rows (bbox 0.01 mm, volume 1 mm3, mass 0.1 g) with a fresh export; no test or build step compares bytes (0 byte or hash comparisons found)"
+    },
+    {
+      "key": "zero_byte_mismatches",
+      "found_at": [
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:147",
+          "snippet": "20 \\times 220 \\times 250\\,\\si{\\milli\\meter}$ bed; zero byte mismatches). Simultaneously, \\texttt{firmware/gen\\_config.py"
+        }
+      ],
+      "status": "contradicted",
+      "evidence": [
+        "tests/test_cad.py:324@3239eae"
+      ],
+      "note": "no byte comparison exists to have zero mismatches"
+    },
+    {
+      "key": "bit_for_bit_identical",
+      "found_at": [
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:147",
+          "snippet": "ngulated meshes evaluated for pinch clearance are bit-for-bit identical to the fabrication meshes, eliminating the CAD-to"
+        }
+      ],
+      "status": "verified with qualification",
+      "evidence": [
+        "cad/check.py:867@3239eae",
+        "stl/manifest.csv:2-27@3239eae"
+      ],
+      "note": "the scene loads the committed stl/<shape>.stl files, the same files the manifest lists for printing; that a fresh export matches them is checked only to the row precision"
+    },
+    {
+      "key": "stl_counts",
+      "found_at": [
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:143",
+          "snippet": "ad/parts.py}), byte-for-byte STL manifest gating (26 STLs at R11, 30 at provisional R12; 44 total prints), closed-"
+        },
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:147",
+          "snippet": "byte-for-byte against \\texttt{stl/manifest.csv} (26 STLs at R11 \\texttt{3239eae}, 30 STLs at provisional R12 \\tex"
+        }
+      ],
+      "status": "verified",
+      "evidence": [
+        "stl/manifest.csv:2-27@3239eae",
+        "stl/manifest.csv:2-31@9564dd1"
+      ],
+      "note": "26 and 30 STL files; manifest rows match the files: True, True"
+    },
+    {
+      "key": "total_prints",
+      "found_at": [
+        {
+          "at": "sections/01_introduction.tex:22",
+          "snippet": "{4.014}{\\milli\\meter} (Size~L) across 30 STLs and 44 prints (\\SI{557.3}{\\gram} solid) with zero change to kin"
+        },
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:47",
+          "snippet": "STL inventory & R11 (\\texttt{3239eae}): 26 STLs, 44 prints, \\SI{557.2}{\\gram} solid (\\SI{305.6}{\\gram} PETG"
+        },
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:143",
+          "snippet": "st gating (26 STLs at R11, 30 at provisional R12; 44 total prints), closed-form kinematics (\\texttt{cad/kinematics."
+        },
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:147",
+          "snippet": "ae}, 30 STLs at provisional R12 \\texttt{9564dd1}; 44 prints fitting a $220 \\times 220 \\times 250\\,\\si{\\milli\\"
+        },
+        {
+          "at": "sections/05_case_study_elbow_revisions.tex:66",
+          "snippet": "nventory grows from 26 to 30 STLs at an identical 44 total prints; total solid mass increases by exactly \\SI{+0.1}{"
+        },
+        {
+          "at": "sections/08_conclusion.tex:13",
+          "snippet": "{4.014}{\\milli\\meter} (Size~L) across 30 STLs and 44 prints (\\SI{557.3}{\\gram} solid), shifting the tightest"
+        }
+      ],
+      "status": "verified",
+      "evidence": [
+        "stl/manifest.csv:2-27@3239eae",
+        "stl/manifest.csv:2-31@9564dd1"
+      ],
+      "note": "qty sums 44 (R10), 44 (R11), 44 (R12)"
+    },
+    {
+      "key": "passed_249",
+      "found_at": [
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:147",
+          "snippet": "all six automated repository gates pass with \\num{249}~passed tests, \\num{10}~strict expected failures"
+        },
+        {
+          "at": "sections/05_case_study_elbow_revisions.tex:84",
+          "snippet": "} step on shared links & 26 / \\SI{557.2}{\\gram} & 249 pass, 10 \\texttt{xfail} & 8 / 7 / 9 (0C / 1M: bou"
+        },
+        {
+          "at": "sections/07_limitations_and_honesty.tex:32",
+          "snippet": "cases across 7 hold families in the R11 suite of 249 passed, 10 xfailed, 0 failed), ensuring that any"
+        },
+        {
+          "at": "sections/07_limitations_and_honesty.tex:36",
+          "snippet": "on independently reviewed R11 (\\texttt{3239eae}, 249 passed, 10 xfailed, 0 failed). These holds explic"
+        },
+        {
+          "at": "sections/09_appendix.tex:90",
+          "snippet": "/ 1 & Common \\SI{-1.5}{\\milli\\meter} step passes 249 tests (+10 \\texttt{xfail}); boundary basin (\\num{"
+        },
+        {
+          "at": "sections/09_appendix.tex:102",
+          "snippet": "tt{168117da...6e9a}, 6/6 automated gates passing, 249 passed / 10 strict \\texttt{xfail}); provisional R"
+        }
+      ],
+      "status": "not verified",
+      "evidence": [],
+      "note": "not drawn; R11 collects 302 tests, so 10 strict-xfail plus 249 passed leaves 43 unaccounted; pytest.skip() calls in tests/*.py can skip at most 4 collected tests (test_torque_cap_link_loss_release_and_protocol_on_the_host 1, test_firmware_compiles_for_the_openrb_150 1, test_hand1_as_built_gives_no_force_feedback_and_the_documents_say_so 1, test_hand1_table_matches_the_hand1_checkout 1); collected per revision: R10 300 (10 xfail), R11 302 (10 xfail), R12 307 (10 xfail); exactly one subset of the test files collects 249 + 10 = 259 at R11 and holds every xfail item: test_audit_20261207_cad.py, test_bom.py, test_cad.py, test_clash.py, test_docs.py (the same files collect 257 at R10, 259 at R11, 264 at R12); the other files collect 43 (test_app.py 26, test_firmware.py 7, test_mapping.py 10), so 249 passed is consistent with a run of that subset, not of the whole suite"
+    },
+    {
+      "key": "ten_strict_xfail",
+      "found_at": [
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:143",
+          "snippet": "ssertions, and mutant-killing revert tests, while ten open holds sit beside the gate as strict expected failures ("
+        },
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:147",
+          "snippet": "epository gates pass with \\num{249}~passed tests, \\num{10}~strict expected failures documenting open design holds, and \\num{0}~failur"
+        }
+      ],
+      "status": "verified",
+      "evidence": [
+        "tests/test_audit_20261207_cad.py:887@3239eae",
+        "tests/test_audit_20261207_cad.py:933@3239eae",
+        "tests/test_audit_20261207_cad.py:1069@3239eae",
+        "tests/test_audit_20261207_cad.py:1093@3239eae",
+        "tests/test_cad.py:402@3239eae",
+        "tests/test_cad.py:409@3239eae",
+        "tests/test_clash.py:337@3239eae",
+        "tests/test_clash.py:348@3239eae"
+      ],
+      "note": "10 collected strict-xfail items at R11 from 8 decorated tests"
+    },
+    {
+      "key": "six_gates",
+      "found_at": [
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:147",
+          "snippet": "tly reviewed R11 baseline (\\texttt{3239eae}), all six automated repository gates pass with \\num{249}~passed tests, \\num{10}~strict"
+        }
+      ],
+      "status": "not verified",
+      "evidence": [
+        "pyproject.toml:24@3239eae"
+      ],
+      "note": "no list of six gates exists in the tree (no CI workflow; README and docs name none)"
+    },
+    {
+      "key": "zero_failures",
+      "found_at": [
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:147",
+          "snippet": "ected failures documenting open design holds, and \\num{0}~failures."
+        }
+      ],
+      "status": "not verified",
+      "evidence": [],
+      "note": "the suite was not run"
+    },
+    {
+      "key": "exclusively_inside_rod_gaps",
+      "found_at": [
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:143",
+          "snippet": "t primal-dual/L-BFGS-B/FISTA/SAT cylinder solvers exclusively inside \\texttt{inter\\_finger\\_rod\\_gaps()}. Parallel sea"
+        },
+        {
+          "at": "sections/04_verification_method.tex:42",
+          "snippet": "exttt{\\_cylinder\\_z\\_cyl\\_gap}) are invoked \\emph{exclusively inside \\texttt{Scene.inter\\_finger\\_rod\\_gaps()}} (\\text"
+        }
+      ],
+      "status": "verified",
+      "evidence": [
+        "cad/check.py:1256@3239eae in Scene.inter_finger_rod_gaps",
+        "cad/check.py:1257@3239eae in Scene.inter_finger_rod_gaps",
+        "cad/check.py:1262@3239eae in Scene.inter_finger_rod_gaps",
+        "cad/check.py:1263@3239eae in Scene.inter_finger_rod_gaps"
+      ],
+      "note": "call sites in cad/check.py: Scene.inter_finger_rod_gaps; tests also call the solvers directly (19 lines)"
+    },
+    {
+      "key": "python_fcl",
+      "found_at": [
+        {
+          "at": "sections/01_introduction.tex:20",
+          "snippet": "text{in}}$---so polyhedral BVH queries in \\texttt{python-fcl}~\\cite{pan2012fcl} strictly lower-bound true B-Re"
+        },
+        {
+          "at": "sections/02_related_work.tex:25",
+          "snippet": "pheres scaled by $1/\\text{inradius}$) for \\texttt{python-fcl} pinch queries, and dedicated primal-dual exact s"
+        },
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:143",
+          "snippet": "outward-circumscribed polyhedral BVHs in \\texttt{python-fcl} for \\texttt{pinch(q)} and \\texttt{clashes(q)}, a"
+        },
+        {
+          "at": "sections/04_verification_method.tex:41",
+          "snippet": "and circumscribed proxies are loaded into \\texttt{python-fcl}~\\cite{pan2012fcl} (\\texttt{trimesh.collision.Col"
+        },
+        {
+          "at": "sections/04_verification_method.tex:44",
+          "snippet": "example, on the R10 ring-corner witness, \\texttt{python-fcl} reports \\SI{1.5669}{\\milli\\meter} versus \\SI{1.5"
+        },
+        {
+          "at": "sections/05_case_study_elbow_revisions.tex:21",
+          "snippet": "\\_proximal} to \\SI{1.5669}{\\milli\\meter} (\\texttt{python-fcl}) / \\SI{1.5944}{\\milli\\meter} (independent exact"
+        },
+        {
+          "at": "sections/06_results.tex:21",
+          "snippet": "ed uniformly across both revisions by one \\texttt{python-fcl}~\\cite{pan2012fcl} implementation covering \\textt"
+        },
+        {
+          "at": "sections/06_results.tex:49",
+          "snippet": "ubsystems. All distances are conservative \\texttt{python-fcl} minima unless marked exact. Provisional R12 (\\te"
+        },
+        {
+          "at": "sections/08_conclusion.tex:9",
+          "snippet": "linked directly to outward-circumscribed \\texttt{python-fcl} proximity queries and disjoint certified primal-"
+        },
+        {
+          "at": "sections/09_appendix.tex:11",
+          "snippet": "s, the conservative outward-circumscribed \\texttt{python-fcl} distances undercut independent exact capsule-to-"
+        },
+        {
+          "at": "sections/09_appendix.tex:107",
+          "snippet": "rsions (\\texttt{numpy}, \\texttt{trimesh}, \\texttt{python-fcl}, \\texttt{matplotlib}, renderer), camera matrices"
+        }
+      ],
+      "status": "verified",
+      "evidence": [
+        "pyproject.toml:11@3239eae",
+        "cad/check.py:870@3239eae"
+      ],
+      "note": "trimesh.collision.CollisionManager, which runs on python-fcl"
+    },
+    {
+      "key": "outward_circumscribed",
+      "found_at": [
+        {
+          "at": "sections/00_meta_and_abstract.tex:13",
+          "snippet": "ve 3D proximity scene---composed of posed meshes, outward-circumscribed cylinders scaled by $\\sec(\\pi/64)$, circumscribed"
+        },
+        {
+          "at": "sections/01_introduction.tex:20",
+          "snippet": "ines (Section~\\ref{sec:method}).} We formulate an outward-circumscribed collision scene---scaling 64-gon cylinders by $\\s"
+        },
+        {
+          "at": "sections/02_related_work.tex:25",
+          "snippet": "arameter module drives printable watertight STLs, outward-circumscribed polyhedral proxies (cylinders scaled by $\\sec(\\pi"
+        },
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:143",
+          "snippet": "wo disjoint proximity engines evaluate the scene: outward-circumscribed polyhedral BVHs in \\texttt{python-fcl} for \\textt"
+        },
+        {
+          "at": "sections/07_limitations_and_honesty.tex:24",
+          "snippet": "pinch floor is a geometric modelling margin over outward-circumscribed rigid proxies, not a crush-avoidance gap. All for"
+        },
+        {
+          "at": "sections/08_conclusion.tex:9",
+          "snippet": "byte-verified watertight STLs) linked directly to outward-circumscribed \\texttt{python-fcl} proximity queries and disjoin"
+        },
+        {
+          "at": "sections/09_appendix.tex:11",
+          "snippet": "$). On the R10 corner witnesses, the conservative outward-circumscribed \\texttt{python-fcl} distances undercut independen"
+        },
+        {
+          "at": "sections/09_appendix.tex:68",
+          "snippet": "\\_swivel} and stainless bearing sleeves (R4--R5), outward-circumscribed collision proxies and exact primal-dual cylinder"
+        }
+      ],
+      "status": "verified with qualification",
+      "evidence": [
+        "cad/check.py:101@3239eae",
+        "cad/check.py:116@3239eae",
+        "cad/check.py:792@3239eae",
+        "docs/decisions.md:38@3239eae"
+      ],
+      "note": "servos, pushrods and hand capsules are circumscribed proxies; printed parts are the committed STL meshes themselves"
+    },
+    {
+      "key": "two_disjoint_engines",
+      "found_at": [
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:143",
+          "snippet": "rmware/config.h}), and the conservative 3D scene. Two disjoint proximity engines evaluate the scene: outward-circumscribed polyhed"
+        },
+        {
+          "at": "sections/04_verification_method.tex:39",
+          "snippet": "s a strict architectural separation between \\emph{two disjoint proximity engines}:"
+        }
+      ],
+      "status": "verified with qualification",
+      "evidence": [
+        "cad/check.py:1256@3239eae in Scene.inter_finger_rod_gaps",
+        "cad/check.py:1257@3239eae in Scene.inter_finger_rod_gaps",
+        "cad/check.py:1262@3239eae in Scene.inter_finger_rod_gaps",
+        "cad/check.py:1263@3239eae in Scene.inter_finger_rod_gaps"
+      ],
+      "note": "no CollisionManager inside inter_finger_rod_gaps and no exact solver in pinch or clashes; both clashes and inter_finger_rod_gaps also use closed-form segment and point gaps (Scene.clashes, Scene.inter_finger_rod_gaps, Scene.rod_gaps, hand_gap)"
+    },
+    {
+      "key": "uncovered_r11_minima",
+      "found_at": [
+        {
+          "at": "sections/03_system_and_parametric_cad.tex:143",
+          "snippet": "weeps and multi-start constrained $(1+1)$-ES that uncovered the R11 minima---feed independent exact witness re-certification"
+        }
+      ],
+      "status": "not verified",
+      "evidence": [
+        "tests/test_clash.py:520@9564dd1"
+      ],
+      "note": "needs the review history; the multi-start (1+1)-ES exists only in the R12 test suite"
+    }
+  ],
+  "paper_sections_scanned": {
+    "sections/00_meta_and_abstract.tex": "ba6298941ea9c690a49eb862bfdbf14023eb5b3aa751b3f4b955f71b636bfa7a",
+    "sections/01_introduction.tex": "ffd211c3c48f79b7c1e98e51f70a1b83dbcaca51ff3dc721264cfa7d02b73ee8",
+    "sections/02_related_work.tex": "db638e695957969e4b1aabcb6db37e601c5251809f149f7057fec275e731942e",
+    "sections/03_system_and_parametric_cad.tex": "2106dfa9a38c5159c86522617fdbf5fdb40b957b40176f6fc0b06942a101a125",
+    "sections/04_verification_method.tex": "d36dfd2e4e2b96b004fc41e06fb714dcb4ed1aba7da22a9a7e0eac5d56c021a6",
+    "sections/05_case_study_elbow_revisions.tex": "259c93659932e347b4dab450bc8213ef218c93d8bdf3f96ac2cd1be75afaf99d",
+    "sections/06_results.tex": "489dc0ec2f71949a1457b1aa1c0b8ce5c8c8a91a7b76f4a2b8023bba00b42265",
+    "sections/07_limitations_and_honesty.tex": "d7f7bdefdd0fb3c5aea8d5bfa7cc872dcf54f53b8fa2bc071b5671e0518424e2",
+    "sections/08_conclusion.tex": "d3a9083e66d4c6b39af47d9356935a9517e7e592989b35add646b80239bf8ef8",
+    "sections/09_appendix.tex": "8b3f065098b452c54a7bc2c3bafc3165d547f27097c83ea1727cdc3f8a79ca78"
+  },
+  "boxes": [
+    {
+      "id": "params",
+      "column": "Single-source build",
+      "style": "plain",
+      "lines": [
+        "One parameter module",
+        "cad/parameters.py"
+      ],
+      "provenance": [
+        "cad/parts.py:15@3239eae",
+        "cad/kinematics.py:25@3239eae",
+        "cad/assembly.py:16@3239eae",
+        "cad/check.py:29@3239eae",
+        "cad/build_all.py:24@3239eae",
+        "firmware/gen_config.py:16@3239eae"
+      ]
+    },
+    {
+      "id": "parts",
+      "column": "Single-source build",
+      "style": "plain",
+      "lines": [
+        "CadQuery B-Rep solids",
+        "cad/parts.py"
+      ],
+      "provenance": [
+        "cad/parts.py:12@3239eae",
+        "cad/build_all.py:48@3239eae"
+      ]
+    },
+    {
+      "id": "stl_gate",
+      "column": "Single-source build",
+      "style": "plain",
+      "lines": [
+        "STL manifest gate",
+        "bbox, volume and mass rows",
+        "26 STLs at R11, 30 at R12",
+        "44 prints at R11 and R12"
+      ],
+      "provenance": [
+        "tests/test_cad.py:324@3239eae",
+        "cad/build_all.py:51@3239eae",
+        "cad/build_all.py:52@3239eae",
+        "cad/build_all.py:52@3239eae",
+        "stl/manifest.csv:2-27@3239eae",
+        "stl/manifest.csv:2-31@9564dd1"
+      ]
+    },
+    {
+      "id": "kin",
+      "column": "Single-source build",
+      "style": "plain",
+      "lines": [
+        "Closed-form kinematics",
+        "cad/kinematics.py"
+      ],
+      "provenance": [
+        "cad/kinematics.py:282@3239eae",
+        "cad/kinematics.py:334@3239eae",
+        "cad/kinematics.py:68@3239eae",
+        "cad/kinematics.py:321@3239eae",
+        "cad/kinematics.py:78@3239eae"
+      ]
+    },
+    {
+      "id": "fw",
+      "column": "Single-source build",
+      "style": "plain",
+      "lines": [
+        "Firmware joint table",
+        "firmware/gen_config.py",
+        "writes firmware/config.h"
+      ],
+      "provenance": [
+        "firmware/gen_config.py:1@3239eae",
+        "firmware/gen_config.py:18@3239eae",
+        "tests/test_firmware.py:41@3239eae"
+      ]
+    },
+    {
+      "id": "scene",
+      "column": "Scene and two engines",
+      "style": "plain",
+      "lines": [
+        "Conservative 3D scene",
+        "cad/check.py Scene",
+        "STLs posed by kinematics",
+        "one per size: M and L"
+      ],
+      "provenance": [
+        "cad/check.py:863@3239eae",
+        "cad/check.py:867@3239eae",
+        "tests/test_clash.py:44@3239eae",
+        "cad/parameters.py:139@3239eae"
+      ]
+    },
+    {
+      "id": "engine1",
+      "column": "Scene and two engines",
+      "style": "plain",
+      "lines": [
+        "Engine 1: polyhedral BVHs",
+        "python-fcl via trimesh",
+        "circumscribed proxies",
+        "pinch(q), clashes(q)"
+      ],
+      "provenance": [
+        "pyproject.toml:11@3239eae",
+        "cad/check.py:870@3239eae",
+        "cad/check.py:101@3239eae",
+        "cad/check.py:116@3239eae",
+        "cad/check.py:792@3239eae",
+        "docs/decisions.md:38@3239eae",
+        "cad/check.py:1319@3239eae",
+        "cad/check.py:1003@3239eae"
+      ]
+    },
+    {
+      "id": "engine2",
+      "column": "Scene and two engines",
+      "style": "plain",
+      "lines": [
+        "Engine 2: exact solvers",
+        "primal-dual, L-BFGS-B,",
+        "FISTA, separating axis",
+        "inter_finger_rod_gaps() only"
+      ],
+      "provenance": [
+        "cad/check.py:269@3239eae",
+        "cad/check.py:323@3239eae",
+        "cad/check.py:269@3239eae",
+        "cad/check.py:371@3239eae",
+        "cad/check.py:1256@3239eae in Scene.inter_finger_rod_gaps",
+        "cad/check.py:1257@3239eae in Scene.inter_finger_rod_gaps",
+        "cad/check.py:1262@3239eae in Scene.inter_finger_rod_gaps",
+        "cad/check.py:1263@3239eae in Scene.inter_finger_rod_gaps"
+      ]
+    },
+    {
+      "id": "sweeps",
+      "column": "Search oracles",
+      "style": "plain",
+      "lines": [
+        "13 joint sweeps",
+        "9 samples per joint"
+      ],
+      "provenance": [
+        "tests/test_clash.py:107@3239eae",
+        "cad/kinematics.py:31@3239eae",
+        "tests/test_clash.py:27@3239eae",
+        "tests/test_clash.py:111@3239eae"
+      ]
+    },
+    {
+      "id": "grasps",
+      "column": "Search oracles",
+      "style": "plain",
+      "lines": [
+        "16 named grasps",
+        "fist, hook, spread, …"
+      ],
+      "provenance": [
+        "tests/test_clash.py:29-41@3239eae",
+        "tests/test_clash.py:121@3239eae"
+      ]
+    },
+    {
+      "id": "random",
+      "column": "Search oracles",
+      "style": "plain",
+      "lines": [
+        "220 random poses",
+        "seed 11, ≥ 50 feasible"
+      ],
+      "provenance": [
+        "tests/test_clash.py:128@3239eae",
+        "tests/test_clash.py:129@3239eae",
+        "tests/test_clash.py:131@3239eae"
+      ]
+    },
+    {
+      "id": "swivel",
+      "column": "Search oracles",
+      "style": "plain",
+      "lines": [
+        "61-point φ band",
+        "thumb swivel free axis"
+      ],
+      "provenance": [
+        "cad/check.py:1439@3239eae",
+        "cad/check.py:1435@3239eae"
+      ]
+    },
+    {
+      "id": "boundary",
+      "column": "Search oracles",
+      "style": "accent",
+      "lines": [
+        "Boundary-seeded",
+        "neighbour sweeps",
+        "4 finger-pair families",
+        "bisect to hand gap 0"
+      ],
+      "provenance": [
+        "tests/test_clash.py:425-430@3239eae",
+        "tests/test_clash.py:424@3239eae",
+        "tests/test_clash.py:454-459@9564dd1",
+        "tests/test_clash.py:453@9564dd1"
+      ]
+    },
+    {
+      "id": "es",
+      "column": "Search oracles",
+      "style": "accent",
+      "lines": [
+        "Multi-start",
+        "constrained (1+1)-ES",
+        "R12: 3 starts per family",
+        "R11: 1 start per family"
+      ],
+      "provenance": [
+        "tests/test_clash.py:520@9564dd1",
+        "tests/test_clash.py:521-550@9564dd1",
+        "tests/test_clash.py:468@3239eae"
+      ]
+    },
+    {
+      "id": "witness",
+      "column": "Checks and gate",
+      "style": "plain",
+      "lines": [
+        "Exact witness",
+        "re-certification"
+      ],
+      "provenance": [
+        "tests/test_clash.py:379@3239eae",
+        "tests/test_clash.py:740@3239eae",
+        "tests/test_clash.py:1330@3239eae"
+      ]
+    },
+    {
+      "id": "pinned",
+      "column": "Checks and gate",
+      "style": "plain",
+      "lines": [
+        "Pinned regression",
+        "assertions"
+      ],
+      "provenance": [
+        "tests/test_clash.py:316@3239eae",
+        "tests/test_clash.py:827@3239eae",
+        "tests/test_clash.py:1095@3239eae",
+        "tests/test_clash.py:1239@3239eae"
+      ]
+    },
+    {
+      "id": "revert",
+      "column": "Checks and gate",
+      "style": "plain",
+      "lines": [
+        "Revert-killer tests",
+        "a revert must fail"
+      ],
+      "provenance": [
+        "tests/test_audit_20261207_cad.py:1677@3239eae",
+        "tests/test_audit_20261207_cad.py:2037@3239eae",
+        "tests/test_clash.py:493@3239eae",
+        "tests/test_clash.py:588@3239eae",
+        "tests/test_clash.py:789@3239eae",
+        "tests/test_clash.py:809@3239eae"
+      ]
+    },
+    {
+      "id": "gate",
+      "column": "Checks and gate",
+      "style": "plain",
+      "lines": [
+        "Test-suite gate",
+        "302 tests collected at R11"
+      ],
+      "provenance": [
+        "pyproject.toml:24@3239eae",
+        "pyproject.toml:25@3239eae",
+        "pytest --collect-only on tests/@3239eae"
+      ]
+    },
+    {
+      "id": "holds",
+      "column": "Checks and gate",
+      "style": "hold",
+      "lines": [
+        "10 open holds",
+        "strict xfail at R11"
+      ],
+      "provenance": [
+        "tests/test_audit_20261207_cad.py:887@3239eae",
+        "tests/test_audit_20261207_cad.py:933@3239eae",
+        "tests/test_audit_20261207_cad.py:1069@3239eae",
+        "tests/test_audit_20261207_cad.py:1093@3239eae",
+        "tests/test_cad.py:402@3239eae",
+        "tests/test_cad.py:409@3239eae",
+        "tests/test_clash.py:337@3239eae",
+        "tests/test_clash.py:348@3239eae",
+        "README.md:91@3239eae"
+      ]
+    }
+  ],
+  "drawing": {
+    "width_pt": 468.0,
+    "height_pt": 234.72,
+    "column_x_pt": [
+      1.5,
+      135.74,
+      266.29,
+      366.74
+    ],
+    "column_width_pt": [
+      116.39,
+      112.69,
+      82.59,
+      91.76
+    ],
+    "column_gap_pt": 17.86,
+    "boxes": {
+      "params": {
+        "x0": 1.5,
+        "y0": 194.46,
+        "x1": 117.89,
+        "y1": 217.66
+      },
+      "parts": {
+        "x0": 13.5,
+        "y0": 155.81,
+        "x1": 117.89,
+        "y1": 179.01
+      },
+      "stl_gate": {
+        "x0": 13.5,
+        "y0": 99.96,
+        "x1": 117.89,
+        "y1": 140.36
+      },
+      "kin": {
+        "x0": 13.5,
+        "y0": 61.31,
+        "x1": 117.89,
+        "y1": 84.51
+      },
+      "fw": {
+        "x0": 13.5,
+        "y0": 14.06,
+        "x1": 117.89,
+        "y1": 45.86
+      },
+      "scene": {
+        "x0": 135.74,
+        "y0": 154.06,
+        "x1": 248.44,
+        "y1": 194.46
+      },
+      "engine1": {
+        "x0": 147.74,
+        "y0": 95.66,
+        "x1": 248.44,
+        "y1": 136.06
+      },
+      "engine2": {
+        "x0": 147.74,
+        "y0": 37.26,
+        "x1": 248.44,
+        "y1": 77.66
+      },
+      "sweeps": {
+        "x0": 266.29,
+        "y0": 194.46,
+        "x1": 348.88,
+        "y1": 217.66
+      },
+      "grasps": {
+        "x0": 266.29,
+        "y0": 165.26,
+        "x1": 348.88,
+        "y1": 188.46
+      },
+      "random": {
+        "x0": 266.29,
+        "y0": 136.06,
+        "x1": 348.88,
+        "y1": 159.26
+      },
+      "swivel": {
+        "x0": 266.29,
+        "y0": 106.86,
+        "x1": 348.88,
+        "y1": 130.06
+      },
+      "boundary": {
+        "x0": 266.29,
+        "y0": 60.46,
+        "x1": 348.88,
+        "y1": 100.86
+      },
+      "es": {
+        "x0": 266.29,
+        "y0": 14.06,
+        "x1": 348.88,
+        "y1": 54.46
+      },
+      "witness": {
+        "x0": 366.74,
+        "y0": 180.66,
+        "x1": 458.5,
+        "y1": 203.86
+      },
+      "pinned": {
+        "x0": 366.74,
+        "y0": 139.46,
+        "x1": 458.5,
+        "y1": 162.66
+      },
+      "revert": {
+        "x0": 366.74,
+        "y0": 98.26,
+        "x1": 458.5,
+        "y1": 121.46
+      },
+      "gate": {
+        "x0": 366.74,
+        "y0": 57.06,
+        "x1": 458.5,
+        "y1": 80.26
+      },
+      "holds": {
+        "x0": 366.74,
+        "y0": 27.86,
+        "x1": 458.5,
+        "y1": 51.06
+      }
+    },
+    "connectors": [
+      {
+        "kind": "trunk",
+        "from": [
+          "params"
+        ],
+        "to": [
+          "parts",
+          "kin",
+          "fw"
+        ]
+      },
+      {
+        "kind": "arrow",
+        "from": [
+          "parts"
+        ],
+        "to": [
+          "stl_gate"
+        ]
+      },
+      {
+        "kind": "bus",
+        "from": [
+          "stl_gate",
+          "kin"
+        ],
+        "to": [
+          "scene"
+        ],
+        "x_pt": 126.82
+      },
+      {
+        "kind": "trunk",
+        "from": [
+          "scene"
+        ],
+        "to": [
+          "engine1",
+          "engine2"
+        ]
+      },
+      {
+        "kind": "bus",
+        "from": [
+          "engine1",
+          "engine2"
+        ],
+        "to": [
+          "sweeps",
+          "grasps",
+          "random",
+          "swivel",
+          "boundary",
+          "es"
+        ],
+        "x_pt": 257.36
+      },
+      {
+        "kind": "bus",
+        "from": [
+          "sweeps",
+          "grasps",
+          "random",
+          "swivel",
+          "boundary",
+          "es"
+        ],
+        "to": [
+          "witness",
+          "pinned",
+          "revert"
+        ],
+        "x_pt": 357.81
+      },
+      {
+        "kind": "bus",
+        "from": [
+          "witness",
+          "pinned",
+          "revert"
+        ],
+        "to": [
+          "gate"
+        ],
+        "x_pt": 465.5
+      }
+    ],
+    "text_items": 56,
+    "connector_segments": 36,
+    "footer": "R11 = 3239eae, R12 = 9564dd1 (provisional)",
+    "accent": "#2C5896",
+    "accent_fill": "#DDE1ED",
+    "accent_boxes": [
+      "boundary",
+      "es"
+    ],
+    "box_fill": "#F7F8FA",
+    "box_outline": "#6A7282",
+    "connector": "#3A4150",
+    "arrow": "->,head_length=3.0,head_width=1.5",
+    "font": "Inter",
+    "sizes_pt": {
+      "box": 7.0,
+      "header": 8.0
+    }
+  }
+}

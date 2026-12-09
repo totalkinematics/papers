@@ -1,0 +1,4361 @@
+{
+  "figure": "fig_elbow_stack_lane_cross_sections_r10_r11_r12",
+  "paper": "tk2026p11",
+  "revisions": {
+    "r10": {
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "short": "f1538f1",
+      "status": "pinned"
+    },
+    "r11": {
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "short": "3239eae",
+      "status": "pinned"
+    },
+    "r12": {
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "short": "9564dd1",
+      "status": "provisional"
+    }
+  },
+  "latest_verified": {
+    "branch": "audit20261207/glove1-cad-docs-r16",
+    "commit": "5b4fff270f4871f2f76a1255ffdde3b30e154794",
+    "note": "R12 (9564dd1) is provisional; re-render at the converged commit"
+  },
+  "size": "M",
+  "tolerance_mm": 0.0001,
+  "frame": {
+    "statement": "STL X equals arm-local (carriage) X for link1, link2 and coupler",
+    "evidence": [
+      "cad/kinematics.py arm_frames: link frames are carriage @ trans(0, y, z) @ rot_x",
+      "cad/assembly.py link_frames: coupler takes link1's rotation at an idler point with x = 0",
+      "cad/assembly.py instances: arm parts sit at the identity pose in their link frame"
+    ],
+    "probe": {
+      "r10": {
+        "size": "M",
+        "poses": {
+          "HAND_HOME": {
+            "status": "ok",
+            "q": null,
+            "max_deviation": 3.552713678800501e-15
+          },
+          "mcp_pip_upper_limits": {
+            "status": "ok",
+            "q": {
+              "index_mcp": 90.0,
+              "index_pip": 100.0,
+              "middle_mcp": 90.0,
+              "middle_pip": 100.0,
+              "ring_mcp": 90.0,
+              "ring_pip": 100.0
+            },
+            "max_deviation": 3.552713678800501e-15
+          },
+          "abd_lower_limits_half_flex": {
+            "status": "ok",
+            "q": {
+              "index_mcp": 45.0,
+              "index_pip": 50.0,
+              "middle_mcp": 45.0,
+              "middle_pip": 50.0,
+              "ring_mcp": 45.0,
+              "ring_pip": 50.0,
+              "index_abd": -15.0,
+              "middle_abd": -10.0,
+              "ring_abd": -15.0
+            },
+            "max_deviation": 3.552713678800501e-15
+          },
+          "abd_upper_limits_half_flex": {
+            "status": "ok",
+            "q": {
+              "index_mcp": 45.0,
+              "index_pip": 50.0,
+              "middle_mcp": 45.0,
+              "middle_pip": 50.0,
+              "ring_mcp": 45.0,
+              "ring_pip": 50.0,
+              "index_abd": 15.0,
+              "middle_abd": 10.0,
+              "ring_abd": 15.0
+            },
+            "max_deviation": 7.105427357601002e-15
+          }
+        },
+        "max_deviation": 7.105427357601002e-15,
+        "test": "inv(carriage) @ link @ local has unit X row and column and zero X shift"
+      },
+      "r11": {
+        "size": "M",
+        "poses": {
+          "HAND_HOME": {
+            "status": "ok",
+            "q": null,
+            "max_deviation": 3.552713678800501e-15
+          },
+          "mcp_pip_upper_limits": {
+            "status": "ok",
+            "q": {
+              "index_mcp": 90.0,
+              "index_pip": 100.0,
+              "middle_mcp": 90.0,
+              "middle_pip": 100.0,
+              "ring_mcp": 90.0,
+              "ring_pip": 100.0
+            },
+            "max_deviation": 3.552713678800501e-15
+          },
+          "abd_lower_limits_half_flex": {
+            "status": "ok",
+            "q": {
+              "index_mcp": 45.0,
+              "index_pip": 50.0,
+              "middle_mcp": 45.0,
+              "middle_pip": 50.0,
+              "ring_mcp": 45.0,
+              "ring_pip": 50.0,
+              "index_abd": -15.0,
+              "middle_abd": -10.0,
+              "ring_abd": -15.0
+            },
+            "max_deviation": 3.552713678800501e-15
+          },
+          "abd_upper_limits_half_flex": {
+            "status": "ok",
+            "q": {
+              "index_mcp": 45.0,
+              "index_pip": 50.0,
+              "middle_mcp": 45.0,
+              "middle_pip": 50.0,
+              "ring_mcp": 45.0,
+              "ring_pip": 50.0,
+              "index_abd": 15.0,
+              "middle_abd": 10.0,
+              "ring_abd": 15.0
+            },
+            "max_deviation": 7.105427357601002e-15
+          }
+        },
+        "max_deviation": 7.105427357601002e-15,
+        "test": "inv(carriage) @ link @ local has unit X row and column and zero X shift"
+      },
+      "r12": {
+        "size": "M",
+        "poses": {
+          "HAND_HOME": {
+            "status": "ok",
+            "q": null,
+            "max_deviation": 3.552713678800501e-15
+          },
+          "mcp_pip_upper_limits": {
+            "status": "ok",
+            "q": {
+              "index_mcp": 90.0,
+              "index_pip": 100.0,
+              "middle_mcp": 90.0,
+              "middle_pip": 100.0,
+              "ring_mcp": 90.0,
+              "ring_pip": 100.0
+            },
+            "max_deviation": 3.552713678800501e-15
+          },
+          "abd_lower_limits_half_flex": {
+            "status": "ok",
+            "q": {
+              "index_mcp": 45.0,
+              "index_pip": 50.0,
+              "middle_mcp": 45.0,
+              "middle_pip": 50.0,
+              "ring_mcp": 45.0,
+              "ring_pip": 50.0,
+              "index_abd": -15.0,
+              "middle_abd": -10.0,
+              "ring_abd": -15.0
+            },
+            "max_deviation": 3.552713678800501e-15
+          },
+          "abd_upper_limits_half_flex": {
+            "status": "ok",
+            "q": {
+              "index_mcp": 45.0,
+              "index_pip": 50.0,
+              "middle_mcp": 45.0,
+              "middle_pip": 50.0,
+              "ring_mcp": 45.0,
+              "ring_pip": 50.0,
+              "index_abd": 15.0,
+              "middle_abd": 10.0,
+              "ring_abd": 15.0
+            },
+            "max_deviation": 7.105427357601002e-15
+          }
+        },
+        "max_deviation": 7.105427357601002e-15,
+        "test": "inv(carriage) @ link @ local has unit X row and column and zero X shift"
+      }
+    }
+  },
+  "shared_shapes": {
+    "r10": {
+      "link1": [
+        "link1"
+      ],
+      "link2": [
+        "link2"
+      ],
+      "coupler": [
+        "coupler"
+      ]
+    },
+    "r11": {
+      "link1": [
+        "link1"
+      ],
+      "link2": [
+        "link2"
+      ],
+      "coupler": [
+        "coupler"
+      ]
+    },
+    "r12": {
+      "link1": [
+        "link1",
+        "link1_index",
+        "link1_ring"
+      ],
+      "link2": [
+        "link2",
+        "link2_index",
+        "link2_ring"
+      ],
+      "coupler": [
+        "coupler"
+      ]
+    }
+  },
+  "parameters": {
+    "r10": {
+      "PIN_D": {
+        "value": 3.0,
+        "provenance": "cad/parameters.py:21@f1538f1"
+      },
+      "LINK1": {
+        "value": 72.0,
+        "provenance": "cad/parameters.py:179@f1538f1"
+      },
+      "LINK2": {
+        "value": 66.0,
+        "provenance": "cad/parameters.py:179@f1538f1"
+      },
+      "LINK_W": {
+        "value": 7.0,
+        "provenance": "cad/parameters.py:180@f1538f1"
+      },
+      "HUB_R": {
+        "value": 4.5,
+        "provenance": "cad/parameters.py:181@f1538f1"
+      },
+      "PLATE_LINK_T": {
+        "value": 2.5,
+        "provenance": "cad/parameters.py:182@f1538f1"
+      },
+      "LINK1_X": {
+        "value": 3.0,
+        "provenance": "cad/parameters.py:183@f1538f1"
+      },
+      "IDLER_X": {
+        "value": -3.0,
+        "provenance": "cad/parameters.py:183@f1538f1"
+      },
+      "COUPLER_X": {
+        "value": 0.0,
+        "provenance": "cad/parameters.py:183@f1538f1"
+      },
+      "LINK2_X": {
+        "value": 0.0,
+        "provenance": "cad/parameters.py:183@f1538f1"
+      },
+      "ELBOW_X_STEP": {
+        "value": null,
+        "provenance": null
+      },
+      "LINK1_STEP_Z": {
+        "value": null,
+        "provenance": null
+      },
+      "LINK2_STEP_Z": {
+        "value": null,
+        "provenance": null
+      },
+      "LINK2_ARM_T": {
+        "value": null,
+        "provenance": null
+      },
+      "LINK2_ARM_TIP_R": {
+        "value": null,
+        "provenance": null
+      },
+      "INDEX_ELBOW_X_STEP": {
+        "value": null,
+        "provenance": null
+      },
+      "INDEX_LINK2_STEP_Z": {
+        "value": null,
+        "provenance": null
+      },
+      "RING_ELBOW_X_STEP": {
+        "value": null,
+        "provenance": null
+      },
+      "RING_LINK2_TIP_TILT_DEG": {
+        "value": null,
+        "provenance": null
+      },
+      "COUPLER_ARM": {
+        "value": 14.0,
+        "provenance": "cad/parameters.py:201@f1538f1"
+      },
+      "COUPLER_PHASE_DEG": {
+        "value": 194.5,
+        "provenance": "cad/parameters.py:202@f1538f1"
+      },
+      "BALL_LINK_STEM_LEN": {
+        "value": 12.5,
+        "provenance": "cad/parameters.py:204@f1538f1"
+      }
+    },
+    "r11": {
+      "PIN_D": {
+        "value": 3.0,
+        "provenance": "cad/parameters.py:21@3239eae"
+      },
+      "LINK1": {
+        "value": 72.0,
+        "provenance": "cad/parameters.py:179@3239eae"
+      },
+      "LINK2": {
+        "value": 66.0,
+        "provenance": "cad/parameters.py:179@3239eae"
+      },
+      "LINK_W": {
+        "value": 7.0,
+        "provenance": "cad/parameters.py:180@3239eae"
+      },
+      "HUB_R": {
+        "value": 4.5,
+        "provenance": "cad/parameters.py:181@3239eae"
+      },
+      "PLATE_LINK_T": {
+        "value": 2.5,
+        "provenance": "cad/parameters.py:182@3239eae"
+      },
+      "LINK1_X": {
+        "value": 3.0,
+        "provenance": "cad/parameters.py:183@3239eae"
+      },
+      "IDLER_X": {
+        "value": -3.0,
+        "provenance": "cad/parameters.py:183@3239eae"
+      },
+      "COUPLER_X": {
+        "value": 0.0,
+        "provenance": "cad/parameters.py:183@3239eae"
+      },
+      "LINK2_X": {
+        "value": 0.0,
+        "provenance": "cad/parameters.py:183@3239eae"
+      },
+      "ELBOW_X_STEP": {
+        "value": 1.5,
+        "provenance": "cad/parameters.py:184@3239eae"
+      },
+      "LINK1_STEP_Z": {
+        "value": 46.0,
+        "provenance": "cad/parameters.py:185@3239eae"
+      },
+      "LINK2_STEP_Z": {
+        "value": 34.0,
+        "provenance": "cad/parameters.py:186@3239eae"
+      },
+      "LINK2_ARM_T": {
+        "value": 2.0,
+        "provenance": "cad/parameters.py:187@3239eae"
+      },
+      "LINK2_ARM_TIP_R": {
+        "value": 3.0,
+        "provenance": "cad/parameters.py:188@3239eae"
+      },
+      "INDEX_ELBOW_X_STEP": {
+        "value": null,
+        "provenance": null
+      },
+      "INDEX_LINK2_STEP_Z": {
+        "value": null,
+        "provenance": null
+      },
+      "RING_ELBOW_X_STEP": {
+        "value": null,
+        "provenance": null
+      },
+      "RING_LINK2_TIP_TILT_DEG": {
+        "value": null,
+        "provenance": null
+      },
+      "COUPLER_ARM": {
+        "value": 14.0,
+        "provenance": "cad/parameters.py:206@3239eae"
+      },
+      "COUPLER_PHASE_DEG": {
+        "value": 194.5,
+        "provenance": "cad/parameters.py:207@3239eae"
+      },
+      "BALL_LINK_STEM_LEN": {
+        "value": 12.5,
+        "provenance": "cad/parameters.py:209@3239eae"
+      }
+    },
+    "r12": {
+      "PIN_D": {
+        "value": 3.0,
+        "provenance": "cad/parameters.py:21@9564dd1"
+      },
+      "LINK1": {
+        "value": 72.0,
+        "provenance": "cad/parameters.py:179@9564dd1"
+      },
+      "LINK2": {
+        "value": 66.0,
+        "provenance": "cad/parameters.py:179@9564dd1"
+      },
+      "LINK_W": {
+        "value": 7.0,
+        "provenance": "cad/parameters.py:180@9564dd1"
+      },
+      "HUB_R": {
+        "value": 4.5,
+        "provenance": "cad/parameters.py:181@9564dd1"
+      },
+      "PLATE_LINK_T": {
+        "value": 2.5,
+        "provenance": "cad/parameters.py:182@9564dd1"
+      },
+      "LINK1_X": {
+        "value": 3.0,
+        "provenance": "cad/parameters.py:183@9564dd1"
+      },
+      "IDLER_X": {
+        "value": -3.0,
+        "provenance": "cad/parameters.py:183@9564dd1"
+      },
+      "COUPLER_X": {
+        "value": 0.0,
+        "provenance": "cad/parameters.py:183@9564dd1"
+      },
+      "LINK2_X": {
+        "value": 0.0,
+        "provenance": "cad/parameters.py:183@9564dd1"
+      },
+      "ELBOW_X_STEP": {
+        "value": 1.5,
+        "provenance": "cad/parameters.py:184@9564dd1"
+      },
+      "LINK1_STEP_Z": {
+        "value": 46.0,
+        "provenance": "cad/parameters.py:185@9564dd1"
+      },
+      "LINK2_STEP_Z": {
+        "value": 34.0,
+        "provenance": "cad/parameters.py:186@9564dd1"
+      },
+      "LINK2_ARM_T": {
+        "value": 2.0,
+        "provenance": "cad/parameters.py:187@9564dd1"
+      },
+      "LINK2_ARM_TIP_R": {
+        "value": 3.0,
+        "provenance": "cad/parameters.py:188@9564dd1"
+      },
+      "INDEX_ELBOW_X_STEP": {
+        "value": 3.0,
+        "provenance": "cad/parameters.py:189@9564dd1"
+      },
+      "INDEX_LINK2_STEP_Z": {
+        "value": 18.0,
+        "provenance": "cad/parameters.py:190@9564dd1"
+      },
+      "RING_ELBOW_X_STEP": {
+        "value": -4.5,
+        "provenance": "cad/parameters.py:191@9564dd1"
+      },
+      "RING_LINK2_TIP_TILT_DEG": {
+        "value": 8.0,
+        "provenance": "cad/parameters.py:192@9564dd1"
+      },
+      "COUPLER_ARM": {
+        "value": 14.0,
+        "provenance": "cad/parameters.py:212@9564dd1"
+      },
+      "COUPLER_PHASE_DEG": {
+        "value": 194.5,
+        "provenance": "cad/parameters.py:213@9564dd1"
+      },
+      "BALL_LINK_STEM_LEN": {
+        "value": 12.5,
+        "provenance": "cad/parameters.py:215@9564dd1"
+      }
+    }
+  },
+  "bars": [
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "index",
+      "lane": "link1_distal",
+      "part": "link1",
+      "instance": "index_link1",
+      "stl": "stl/link1.stl",
+      "stl_sha256": "bcf66bd5af157b67f78884fa94129c52edb6c6ac6d1b310b13fc26d7dfffca29",
+      "x0": 1.75,
+      "x1": 4.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        69.0
+      ],
+      "station_cuts": [
+        [
+          1.75,
+          4.25
+        ],
+        [
+          1.75,
+          4.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": 1.75,
+      "param_x1": 4.25,
+      "param_formula": "LINK1_X - T/2 + [0, T]",
+      "param_values": {
+        "LINK1_X": 3.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:210@f1538f1",
+        "cad/parts.py:211@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "index",
+      "lane": "link2_blade",
+      "part": "link2",
+      "instance": "index_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "6550a2b001e35cdc0f374dcbc401c9981d070c4c41846a95da38401d766cff9c",
+      "x0": -1.25,
+      "x1": 1.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        10.0,
+        12.0
+      ],
+      "station_cuts": [
+        [
+          -1.25,
+          1.25
+        ],
+        [
+          -1.25,
+          1.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -1.25,
+      "param_x1": 1.25,
+      "param_formula": "LINK2_X - T/2 + [0, T]",
+      "param_values": {
+        "LINK2_X": 0.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:242@f1538f1",
+        "cad/parts.py:244@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "index",
+      "lane": "link2_hub",
+      "part": "link2",
+      "instance": "index_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "6550a2b001e35cdc0f374dcbc401c9981d070c4c41846a95da38401d766cff9c",
+      "x0": -4.25,
+      "x1": 1.25,
+      "width": 5.5,
+      "z_stations_mm": [
+        -1.0,
+        1.0
+      ],
+      "station_cuts": [
+        [
+          -4.25,
+          1.25
+        ],
+        [
+          -4.25,
+          1.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -4.25,
+      "param_x1": 1.25,
+      "param_formula": "[IDLER_X - T/2, LINK2_X + T/2]",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "LINK2_X": 0.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:247@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "index",
+      "lane": "link2_arm",
+      "part": "link2",
+      "instance": "index_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "6550a2b001e35cdc0f374dcbc401c9981d070c4c41846a95da38401d766cff9c",
+      "x0": -4.25,
+      "x1": -1.75,
+      "width": 2.5,
+      "z_stations_mm": [
+        -8.0,
+        -9.0
+      ],
+      "station_cuts": [
+        [
+          -4.25,
+          -1.75
+        ],
+        [
+          -4.25,
+          -1.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -4.25,
+      "param_x1": -1.75,
+      "param_formula": "IDLER_X - T/2 + [0, T]",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:246@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "index",
+      "lane": "link2_at_coupler_pin",
+      "part": "link2",
+      "instance": "index_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "6550a2b001e35cdc0f374dcbc401c9981d070c4c41846a95da38401d766cff9c",
+      "x0": -4.25,
+      "x1": -1.75,
+      "width": 2.5,
+      "z_stations_mm": [
+        -12.554067,
+        -14.554067
+      ],
+      "station_cuts": [
+        [
+          -4.25,
+          -1.75
+        ],
+        [
+          -4.25,
+          -1.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -4.25,
+      "param_x1": -1.75,
+      "param_formula": "IDLER_X - T/2 + [0, T] (arm tip)",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:246@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "index",
+      "lane": "coupler",
+      "part": "coupler",
+      "instance": "index_coupler",
+      "stl": "stl/coupler.stl",
+      "stl_sha256": "8cf376c1a994f95df2a72143943e7c2928454b701c7ad4218f7c90d8d6e4e48f",
+      "x0": -1.25,
+      "x1": 1.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        36.0
+      ],
+      "station_cuts": [
+        [
+          -1.25,
+          1.25
+        ],
+        [
+          -1.25,
+          1.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -1.25,
+      "param_x1": 1.25,
+      "param_formula": "COUPLER_X - T/2 + [0, T]",
+      "param_values": {
+        "COUPLER_X": 0.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:234@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "middle",
+      "lane": "link1_distal",
+      "part": "link1",
+      "instance": "middle_link1",
+      "stl": "stl/link1.stl",
+      "stl_sha256": "bcf66bd5af157b67f78884fa94129c52edb6c6ac6d1b310b13fc26d7dfffca29",
+      "x0": 1.75,
+      "x1": 4.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        69.0
+      ],
+      "station_cuts": [
+        [
+          1.75,
+          4.25
+        ],
+        [
+          1.75,
+          4.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": 1.75,
+      "param_x1": 4.25,
+      "param_formula": "LINK1_X - T/2 + [0, T]",
+      "param_values": {
+        "LINK1_X": 3.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:210@f1538f1",
+        "cad/parts.py:211@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "middle",
+      "lane": "link2_blade",
+      "part": "link2",
+      "instance": "middle_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "6550a2b001e35cdc0f374dcbc401c9981d070c4c41846a95da38401d766cff9c",
+      "x0": -1.25,
+      "x1": 1.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        10.0,
+        12.0
+      ],
+      "station_cuts": [
+        [
+          -1.25,
+          1.25
+        ],
+        [
+          -1.25,
+          1.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -1.25,
+      "param_x1": 1.25,
+      "param_formula": "LINK2_X - T/2 + [0, T]",
+      "param_values": {
+        "LINK2_X": 0.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:242@f1538f1",
+        "cad/parts.py:244@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "middle",
+      "lane": "link2_hub",
+      "part": "link2",
+      "instance": "middle_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "6550a2b001e35cdc0f374dcbc401c9981d070c4c41846a95da38401d766cff9c",
+      "x0": -4.25,
+      "x1": 1.25,
+      "width": 5.5,
+      "z_stations_mm": [
+        -1.0,
+        1.0
+      ],
+      "station_cuts": [
+        [
+          -4.25,
+          1.25
+        ],
+        [
+          -4.25,
+          1.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -4.25,
+      "param_x1": 1.25,
+      "param_formula": "[IDLER_X - T/2, LINK2_X + T/2]",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "LINK2_X": 0.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:247@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "middle",
+      "lane": "link2_arm",
+      "part": "link2",
+      "instance": "middle_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "6550a2b001e35cdc0f374dcbc401c9981d070c4c41846a95da38401d766cff9c",
+      "x0": -4.25,
+      "x1": -1.75,
+      "width": 2.5,
+      "z_stations_mm": [
+        -8.0,
+        -9.0
+      ],
+      "station_cuts": [
+        [
+          -4.25,
+          -1.75
+        ],
+        [
+          -4.25,
+          -1.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -4.25,
+      "param_x1": -1.75,
+      "param_formula": "IDLER_X - T/2 + [0, T]",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:246@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "middle",
+      "lane": "link2_at_coupler_pin",
+      "part": "link2",
+      "instance": "middle_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "6550a2b001e35cdc0f374dcbc401c9981d070c4c41846a95da38401d766cff9c",
+      "x0": -4.25,
+      "x1": -1.75,
+      "width": 2.5,
+      "z_stations_mm": [
+        -12.554067,
+        -14.554067
+      ],
+      "station_cuts": [
+        [
+          -4.25,
+          -1.75
+        ],
+        [
+          -4.25,
+          -1.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -4.25,
+      "param_x1": -1.75,
+      "param_formula": "IDLER_X - T/2 + [0, T] (arm tip)",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:246@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "middle",
+      "lane": "coupler",
+      "part": "coupler",
+      "instance": "middle_coupler",
+      "stl": "stl/coupler.stl",
+      "stl_sha256": "8cf376c1a994f95df2a72143943e7c2928454b701c7ad4218f7c90d8d6e4e48f",
+      "x0": -1.25,
+      "x1": 1.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        36.0
+      ],
+      "station_cuts": [
+        [
+          -1.25,
+          1.25
+        ],
+        [
+          -1.25,
+          1.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -1.25,
+      "param_x1": 1.25,
+      "param_formula": "COUPLER_X - T/2 + [0, T]",
+      "param_values": {
+        "COUPLER_X": 0.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:234@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "ring",
+      "lane": "link1_distal",
+      "part": "link1",
+      "instance": "ring_link1",
+      "stl": "stl/link1.stl",
+      "stl_sha256": "bcf66bd5af157b67f78884fa94129c52edb6c6ac6d1b310b13fc26d7dfffca29",
+      "x0": 1.75,
+      "x1": 4.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        69.0
+      ],
+      "station_cuts": [
+        [
+          1.75,
+          4.25
+        ],
+        [
+          1.75,
+          4.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": 1.75,
+      "param_x1": 4.25,
+      "param_formula": "LINK1_X - T/2 + [0, T]",
+      "param_values": {
+        "LINK1_X": 3.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:210@f1538f1",
+        "cad/parts.py:211@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "ring",
+      "lane": "link2_blade",
+      "part": "link2",
+      "instance": "ring_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "6550a2b001e35cdc0f374dcbc401c9981d070c4c41846a95da38401d766cff9c",
+      "x0": -1.25,
+      "x1": 1.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        10.0,
+        12.0
+      ],
+      "station_cuts": [
+        [
+          -1.25,
+          1.25
+        ],
+        [
+          -1.25,
+          1.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -1.25,
+      "param_x1": 1.25,
+      "param_formula": "LINK2_X - T/2 + [0, T]",
+      "param_values": {
+        "LINK2_X": 0.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:242@f1538f1",
+        "cad/parts.py:244@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "ring",
+      "lane": "link2_hub",
+      "part": "link2",
+      "instance": "ring_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "6550a2b001e35cdc0f374dcbc401c9981d070c4c41846a95da38401d766cff9c",
+      "x0": -4.25,
+      "x1": 1.25,
+      "width": 5.5,
+      "z_stations_mm": [
+        -1.0,
+        1.0
+      ],
+      "station_cuts": [
+        [
+          -4.25,
+          1.25
+        ],
+        [
+          -4.25,
+          1.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -4.25,
+      "param_x1": 1.25,
+      "param_formula": "[IDLER_X - T/2, LINK2_X + T/2]",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "LINK2_X": 0.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:247@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "ring",
+      "lane": "link2_arm",
+      "part": "link2",
+      "instance": "ring_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "6550a2b001e35cdc0f374dcbc401c9981d070c4c41846a95da38401d766cff9c",
+      "x0": -4.25,
+      "x1": -1.75,
+      "width": 2.5,
+      "z_stations_mm": [
+        -8.0,
+        -9.0
+      ],
+      "station_cuts": [
+        [
+          -4.25,
+          -1.75
+        ],
+        [
+          -4.25,
+          -1.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -4.25,
+      "param_x1": -1.75,
+      "param_formula": "IDLER_X - T/2 + [0, T]",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:246@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "ring",
+      "lane": "link2_at_coupler_pin",
+      "part": "link2",
+      "instance": "ring_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "6550a2b001e35cdc0f374dcbc401c9981d070c4c41846a95da38401d766cff9c",
+      "x0": -4.25,
+      "x1": -1.75,
+      "width": 2.5,
+      "z_stations_mm": [
+        -12.554067,
+        -14.554067
+      ],
+      "station_cuts": [
+        [
+          -4.25,
+          -1.75
+        ],
+        [
+          -4.25,
+          -1.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -4.25,
+      "param_x1": -1.75,
+      "param_formula": "IDLER_X - T/2 + [0, T] (arm tip)",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:246@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r10",
+      "commit": "f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa",
+      "finger": "ring",
+      "lane": "coupler",
+      "part": "coupler",
+      "instance": "ring_coupler",
+      "stl": "stl/coupler.stl",
+      "stl_sha256": "8cf376c1a994f95df2a72143943e7c2928454b701c7ad4218f7c90d8d6e4e48f",
+      "x0": -1.25,
+      "x1": 1.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        36.0
+      ],
+      "station_cuts": [
+        [
+          -1.25,
+          1.25
+        ],
+        [
+          -1.25,
+          1.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -1.25,
+      "param_x1": 1.25,
+      "param_formula": "COUPLER_X - T/2 + [0, T]",
+      "param_values": {
+        "COUPLER_X": 0.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@f1538f1",
+        "cad/parameters.py:183@f1538f1",
+        "cad/parameters.py:182@f1538f1",
+        "cad/parts.py:234@f1538f1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "index",
+      "lane": "link1_distal",
+      "part": "link1",
+      "instance": "index_link1",
+      "stl": "stl/link1.stl",
+      "stl_sha256": "01617661550fd9b6a2424c44140c0b55d66b57bbd18baf558bc285eb4de44ea1",
+      "x0": 0.25,
+      "x1": 2.75,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        69.0
+      ],
+      "station_cuts": [
+        [
+          0.25,
+          2.75
+        ],
+        [
+          0.25,
+          2.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": 0.25,
+      "param_x1": 2.75,
+      "param_formula": "LINK1_X - T/2 - ELBOW_X_STEP + [0, T]",
+      "param_values": {
+        "LINK1_X": 3.0,
+        "ELBOW_X_STEP": 1.5,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:184@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:215@3239eae",
+        "cad/parts.py:219@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "index",
+      "lane": "link2_blade",
+      "part": "link2",
+      "instance": "index_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "806637d01424202e0e69cac957542d8fce9cccb00f0738df0cef4b37a0ddbe81",
+      "x0": -2.75,
+      "x1": -0.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        10.0,
+        12.0
+      ],
+      "station_cuts": [
+        [
+          -2.75,
+          -0.25
+        ],
+        [
+          -2.75,
+          -0.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -2.75,
+      "param_x1": -0.25,
+      "param_formula": "LINK2_X - T/2 - ELBOW_X_STEP + [0, T]",
+      "param_values": {
+        "LINK2_X": 0.0,
+        "ELBOW_X_STEP": 1.5,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:184@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:256@3239eae",
+        "cad/parts.py:261@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "index",
+      "lane": "link2_hub",
+      "part": "link2",
+      "instance": "index_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "806637d01424202e0e69cac957542d8fce9cccb00f0738df0cef4b37a0ddbe81",
+      "x0": -3.75,
+      "x1": -0.25,
+      "width": 3.5,
+      "z_stations_mm": [
+        -1.0,
+        1.0
+      ],
+      "station_cuts": [
+        [
+          -3.75,
+          -0.25
+        ],
+        [
+          -3.75,
+          -0.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -3.75,
+      "param_x1": -0.25,
+      "param_formula": "[IDLER_X + T/2 - LINK2_ARM_T, LINK2_X + T/2 - ELBOW_X_STEP]",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "LINK2_ARM_T": 2.0,
+        "LINK2_X": 0.0,
+        "ELBOW_X_STEP": 1.5,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:187@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:184@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:266@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "index",
+      "lane": "link2_arm",
+      "part": "link2",
+      "instance": "index_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "806637d01424202e0e69cac957542d8fce9cccb00f0738df0cef4b37a0ddbe81",
+      "x0": -3.75,
+      "x1": -1.75,
+      "width": 2.0,
+      "z_stations_mm": [
+        -8.0,
+        -9.0
+      ],
+      "station_cuts": [
+        [
+          -3.75,
+          -1.75
+        ],
+        [
+          -3.75,
+          -1.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -3.75,
+      "param_x1": -1.75,
+      "param_formula": "IDLER_X + T/2 - [LINK2_ARM_T, 0]",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "LINK2_ARM_T": 2.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:187@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:257@3239eae",
+        "cad/parts.py:258@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "index",
+      "lane": "link2_at_coupler_pin",
+      "part": "link2",
+      "instance": "index_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "806637d01424202e0e69cac957542d8fce9cccb00f0738df0cef4b37a0ddbe81",
+      "x0": -3.75,
+      "x1": -1.75,
+      "width": 2.0,
+      "z_stations_mm": [
+        -12.554067,
+        -14.554067
+      ],
+      "station_cuts": [
+        [
+          -3.75,
+          -1.75
+        ],
+        [
+          -3.75,
+          -1.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -3.75,
+      "param_x1": -1.75,
+      "param_formula": "IDLER_X + T/2 - [LINK2_ARM_T, 0] (arm tip)",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "LINK2_ARM_T": 2.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:187@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:258@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "index",
+      "lane": "coupler",
+      "part": "coupler",
+      "instance": "index_coupler",
+      "stl": "stl/coupler.stl",
+      "stl_sha256": "8cf376c1a994f95df2a72143943e7c2928454b701c7ad4218f7c90d8d6e4e48f",
+      "x0": -1.25,
+      "x1": 1.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        36.0
+      ],
+      "station_cuts": [
+        [
+          -1.25,
+          1.25
+        ],
+        [
+          -1.25,
+          1.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -1.25,
+      "param_x1": 1.25,
+      "param_formula": "COUPLER_X - T/2 + [0, T]",
+      "param_values": {
+        "COUPLER_X": 0.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:242@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "middle",
+      "lane": "link1_distal",
+      "part": "link1",
+      "instance": "middle_link1",
+      "stl": "stl/link1.stl",
+      "stl_sha256": "01617661550fd9b6a2424c44140c0b55d66b57bbd18baf558bc285eb4de44ea1",
+      "x0": 0.25,
+      "x1": 2.75,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        69.0
+      ],
+      "station_cuts": [
+        [
+          0.25,
+          2.75
+        ],
+        [
+          0.25,
+          2.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": 0.25,
+      "param_x1": 2.75,
+      "param_formula": "LINK1_X - T/2 - ELBOW_X_STEP + [0, T]",
+      "param_values": {
+        "LINK1_X": 3.0,
+        "ELBOW_X_STEP": 1.5,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:184@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:215@3239eae",
+        "cad/parts.py:219@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "middle",
+      "lane": "link2_blade",
+      "part": "link2",
+      "instance": "middle_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "806637d01424202e0e69cac957542d8fce9cccb00f0738df0cef4b37a0ddbe81",
+      "x0": -2.75,
+      "x1": -0.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        10.0,
+        12.0
+      ],
+      "station_cuts": [
+        [
+          -2.75,
+          -0.25
+        ],
+        [
+          -2.75,
+          -0.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -2.75,
+      "param_x1": -0.25,
+      "param_formula": "LINK2_X - T/2 - ELBOW_X_STEP + [0, T]",
+      "param_values": {
+        "LINK2_X": 0.0,
+        "ELBOW_X_STEP": 1.5,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:184@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:256@3239eae",
+        "cad/parts.py:261@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "middle",
+      "lane": "link2_hub",
+      "part": "link2",
+      "instance": "middle_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "806637d01424202e0e69cac957542d8fce9cccb00f0738df0cef4b37a0ddbe81",
+      "x0": -3.75,
+      "x1": -0.25,
+      "width": 3.5,
+      "z_stations_mm": [
+        -1.0,
+        1.0
+      ],
+      "station_cuts": [
+        [
+          -3.75,
+          -0.25
+        ],
+        [
+          -3.75,
+          -0.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -3.75,
+      "param_x1": -0.25,
+      "param_formula": "[IDLER_X + T/2 - LINK2_ARM_T, LINK2_X + T/2 - ELBOW_X_STEP]",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "LINK2_ARM_T": 2.0,
+        "LINK2_X": 0.0,
+        "ELBOW_X_STEP": 1.5,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:187@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:184@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:266@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "middle",
+      "lane": "link2_arm",
+      "part": "link2",
+      "instance": "middle_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "806637d01424202e0e69cac957542d8fce9cccb00f0738df0cef4b37a0ddbe81",
+      "x0": -3.75,
+      "x1": -1.75,
+      "width": 2.0,
+      "z_stations_mm": [
+        -8.0,
+        -9.0
+      ],
+      "station_cuts": [
+        [
+          -3.75,
+          -1.75
+        ],
+        [
+          -3.75,
+          -1.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -3.75,
+      "param_x1": -1.75,
+      "param_formula": "IDLER_X + T/2 - [LINK2_ARM_T, 0]",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "LINK2_ARM_T": 2.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:187@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:257@3239eae",
+        "cad/parts.py:258@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "middle",
+      "lane": "link2_at_coupler_pin",
+      "part": "link2",
+      "instance": "middle_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "806637d01424202e0e69cac957542d8fce9cccb00f0738df0cef4b37a0ddbe81",
+      "x0": -3.75,
+      "x1": -1.75,
+      "width": 2.0,
+      "z_stations_mm": [
+        -12.554067,
+        -14.554067
+      ],
+      "station_cuts": [
+        [
+          -3.75,
+          -1.75
+        ],
+        [
+          -3.75,
+          -1.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -3.75,
+      "param_x1": -1.75,
+      "param_formula": "IDLER_X + T/2 - [LINK2_ARM_T, 0] (arm tip)",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "LINK2_ARM_T": 2.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:187@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:258@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "middle",
+      "lane": "coupler",
+      "part": "coupler",
+      "instance": "middle_coupler",
+      "stl": "stl/coupler.stl",
+      "stl_sha256": "8cf376c1a994f95df2a72143943e7c2928454b701c7ad4218f7c90d8d6e4e48f",
+      "x0": -1.25,
+      "x1": 1.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        36.0
+      ],
+      "station_cuts": [
+        [
+          -1.25,
+          1.25
+        ],
+        [
+          -1.25,
+          1.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -1.25,
+      "param_x1": 1.25,
+      "param_formula": "COUPLER_X - T/2 + [0, T]",
+      "param_values": {
+        "COUPLER_X": 0.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:242@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "ring",
+      "lane": "link1_distal",
+      "part": "link1",
+      "instance": "ring_link1",
+      "stl": "stl/link1.stl",
+      "stl_sha256": "01617661550fd9b6a2424c44140c0b55d66b57bbd18baf558bc285eb4de44ea1",
+      "x0": 0.25,
+      "x1": 2.75,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        69.0
+      ],
+      "station_cuts": [
+        [
+          0.25,
+          2.75
+        ],
+        [
+          0.25,
+          2.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": 0.25,
+      "param_x1": 2.75,
+      "param_formula": "LINK1_X - T/2 - ELBOW_X_STEP + [0, T]",
+      "param_values": {
+        "LINK1_X": 3.0,
+        "ELBOW_X_STEP": 1.5,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:184@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:215@3239eae",
+        "cad/parts.py:219@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "ring",
+      "lane": "link2_blade",
+      "part": "link2",
+      "instance": "ring_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "806637d01424202e0e69cac957542d8fce9cccb00f0738df0cef4b37a0ddbe81",
+      "x0": -2.75,
+      "x1": -0.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        10.0,
+        12.0
+      ],
+      "station_cuts": [
+        [
+          -2.75,
+          -0.25
+        ],
+        [
+          -2.75,
+          -0.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -2.75,
+      "param_x1": -0.25,
+      "param_formula": "LINK2_X - T/2 - ELBOW_X_STEP + [0, T]",
+      "param_values": {
+        "LINK2_X": 0.0,
+        "ELBOW_X_STEP": 1.5,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:184@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:256@3239eae",
+        "cad/parts.py:261@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "ring",
+      "lane": "link2_hub",
+      "part": "link2",
+      "instance": "ring_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "806637d01424202e0e69cac957542d8fce9cccb00f0738df0cef4b37a0ddbe81",
+      "x0": -3.75,
+      "x1": -0.25,
+      "width": 3.5,
+      "z_stations_mm": [
+        -1.0,
+        1.0
+      ],
+      "station_cuts": [
+        [
+          -3.75,
+          -0.25
+        ],
+        [
+          -3.75,
+          -0.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -3.75,
+      "param_x1": -0.25,
+      "param_formula": "[IDLER_X + T/2 - LINK2_ARM_T, LINK2_X + T/2 - ELBOW_X_STEP]",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "LINK2_ARM_T": 2.0,
+        "LINK2_X": 0.0,
+        "ELBOW_X_STEP": 1.5,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:187@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:184@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:266@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "ring",
+      "lane": "link2_arm",
+      "part": "link2",
+      "instance": "ring_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "806637d01424202e0e69cac957542d8fce9cccb00f0738df0cef4b37a0ddbe81",
+      "x0": -3.75,
+      "x1": -1.75,
+      "width": 2.0,
+      "z_stations_mm": [
+        -8.0,
+        -9.0
+      ],
+      "station_cuts": [
+        [
+          -3.75,
+          -1.75
+        ],
+        [
+          -3.75,
+          -1.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -3.75,
+      "param_x1": -1.75,
+      "param_formula": "IDLER_X + T/2 - [LINK2_ARM_T, 0]",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "LINK2_ARM_T": 2.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:187@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:257@3239eae",
+        "cad/parts.py:258@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "ring",
+      "lane": "link2_at_coupler_pin",
+      "part": "link2",
+      "instance": "ring_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "806637d01424202e0e69cac957542d8fce9cccb00f0738df0cef4b37a0ddbe81",
+      "x0": -3.75,
+      "x1": -1.75,
+      "width": 2.0,
+      "z_stations_mm": [
+        -12.554067,
+        -14.554067
+      ],
+      "station_cuts": [
+        [
+          -3.75,
+          -1.75
+        ],
+        [
+          -3.75,
+          -1.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -3.75,
+      "param_x1": -1.75,
+      "param_formula": "IDLER_X + T/2 - [LINK2_ARM_T, 0] (arm tip)",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "LINK2_ARM_T": 2.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:187@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:258@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r11",
+      "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+      "finger": "ring",
+      "lane": "coupler",
+      "part": "coupler",
+      "instance": "ring_coupler",
+      "stl": "stl/coupler.stl",
+      "stl_sha256": "8cf376c1a994f95df2a72143943e7c2928454b701c7ad4218f7c90d8d6e4e48f",
+      "x0": -1.25,
+      "x1": 1.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        36.0
+      ],
+      "station_cuts": [
+        [
+          -1.25,
+          1.25
+        ],
+        [
+          -1.25,
+          1.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -1.25,
+      "param_x1": 1.25,
+      "param_formula": "COUPLER_X - T/2 + [0, T]",
+      "param_values": {
+        "COUPLER_X": 0.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@3239eae",
+        "cad/parameters.py:183@3239eae",
+        "cad/parameters.py:182@3239eae",
+        "cad/parts.py:242@3239eae"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "index",
+      "lane": "link1_distal",
+      "part": "link1_index",
+      "instance": "index_link1",
+      "stl": "stl/link1_index.stl",
+      "stl_sha256": "b3f8656e589f113c00b99d4fe44ee08c833815e632236a3e6f9985b1e146a67d",
+      "x0": 4.75,
+      "x1": 7.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        69.0
+      ],
+      "station_cuts": [
+        [
+          4.75,
+          7.25
+        ],
+        [
+          4.75,
+          7.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": 4.75,
+      "param_x1": 7.25,
+      "param_formula": "LINK1_X - T/2 + INDEX_ELBOW_X_STEP + [0, T]",
+      "param_values": {
+        "LINK1_X": 3.0,
+        "INDEX_ELBOW_X_STEP": 3.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:189@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parts.py:235@9564dd1",
+        "cad/parts.py:239@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "index",
+      "lane": "link2_blade",
+      "part": "link2_index",
+      "instance": "index_link2",
+      "stl": "stl/link2_index.stl",
+      "stl_sha256": "28b7552c92c6bb85142e07e3ceb7708ebf793d488690427745e8a10798003c5e",
+      "x0": 1.75,
+      "x1": 4.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        10.0,
+        12.0
+      ],
+      "station_cuts": [
+        [
+          1.75,
+          4.25
+        ],
+        [
+          1.75,
+          4.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": 1.75,
+      "param_x1": 4.25,
+      "param_formula": "LINK1_X - T/2 + [0, T]",
+      "param_values": {
+        "LINK1_X": 3.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parts.py:323@9564dd1",
+        "cad/parts.py:326@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "index",
+      "lane": "link2_hub",
+      "part": "link2_index",
+      "instance": "index_link2",
+      "stl": "stl/link2_index.stl",
+      "stl_sha256": "28b7552c92c6bb85142e07e3ceb7708ebf793d488690427745e8a10798003c5e",
+      "x0": 1.75,
+      "x1": 4.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        -1.0,
+        1.0
+      ],
+      "station_cuts": [
+        [
+          1.75,
+          4.25
+        ],
+        [
+          1.75,
+          4.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": 1.75,
+      "param_x1": 4.25,
+      "param_formula": "LINK1_X - T/2 + [0, T]",
+      "param_values": {
+        "LINK1_X": 3.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parts.py:323@9564dd1",
+        "cad/parts.py:326@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "index",
+      "lane": "link2_arm",
+      "part": "link2_index",
+      "instance": "index_link2",
+      "stl": "stl/link2_index.stl",
+      "stl_sha256": "28b7552c92c6bb85142e07e3ceb7708ebf793d488690427745e8a10798003c5e",
+      "x0": 1.75,
+      "x1": 4.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        -8.0,
+        -9.0
+      ],
+      "station_cuts": [
+        [
+          1.75,
+          4.25
+        ],
+        [
+          1.75,
+          4.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": 1.75,
+      "param_x1": 4.25,
+      "param_formula": "LINK1_X - T/2 + [0, T]",
+      "param_values": {
+        "LINK1_X": 3.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parts.py:323@9564dd1",
+        "cad/parts.py:330@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "index",
+      "lane": "link2_at_coupler_pin",
+      "part": "link2_index",
+      "instance": "index_link2",
+      "stl": "stl/link2_index.stl",
+      "stl_sha256": "28b7552c92c6bb85142e07e3ceb7708ebf793d488690427745e8a10798003c5e",
+      "x0": 1.75,
+      "x1": 4.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        -12.554067,
+        -14.554067
+      ],
+      "station_cuts": [
+        [
+          1.75,
+          4.25
+        ],
+        [
+          1.75,
+          4.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": 1.75,
+      "param_x1": 4.25,
+      "param_formula": "LINK1_X - T/2 + [0, T]",
+      "param_values": {
+        "LINK1_X": 3.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parts.py:323@9564dd1",
+        "cad/parts.py:330@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "index",
+      "lane": "coupler",
+      "part": "coupler",
+      "instance": "index_coupler",
+      "stl": "stl/coupler.stl",
+      "stl_sha256": "8cf376c1a994f95df2a72143943e7c2928454b701c7ad4218f7c90d8d6e4e48f",
+      "x0": -1.25,
+      "x1": 1.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        36.0
+      ],
+      "station_cuts": [
+        [
+          -1.25,
+          1.25
+        ],
+        [
+          -1.25,
+          1.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -1.25,
+      "param_x1": 1.25,
+      "param_formula": "COUPLER_X - T/2 + [0, T]",
+      "param_values": {
+        "COUPLER_X": 0.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parts.py:282@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "middle",
+      "lane": "link1_distal",
+      "part": "link1",
+      "instance": "middle_link1",
+      "stl": "stl/link1.stl",
+      "stl_sha256": "01617661550fd9b6a2424c44140c0b55d66b57bbd18baf558bc285eb4de44ea1",
+      "x0": 0.25,
+      "x1": 2.75,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        69.0
+      ],
+      "station_cuts": [
+        [
+          0.25,
+          2.75
+        ],
+        [
+          0.25,
+          2.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": 0.25,
+      "param_x1": 2.75,
+      "param_formula": "LINK1_X - T/2 - ELBOW_X_STEP + [0, T]",
+      "param_values": {
+        "LINK1_X": 3.0,
+        "ELBOW_X_STEP": 1.5,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:184@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parts.py:214@9564dd1",
+        "cad/parts.py:218@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "middle",
+      "lane": "link2_blade",
+      "part": "link2",
+      "instance": "middle_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "806637d01424202e0e69cac957542d8fce9cccb00f0738df0cef4b37a0ddbe81",
+      "x0": -2.75,
+      "x1": -0.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        10.0,
+        12.0
+      ],
+      "station_cuts": [
+        [
+          -2.75,
+          -0.25
+        ],
+        [
+          -2.75,
+          -0.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -2.75,
+      "param_x1": -0.25,
+      "param_formula": "LINK2_X - T/2 - ELBOW_X_STEP + [0, T]",
+      "param_values": {
+        "LINK2_X": 0.0,
+        "ELBOW_X_STEP": 1.5,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:184@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parts.py:298@9564dd1",
+        "cad/parts.py:303@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "middle",
+      "lane": "link2_hub",
+      "part": "link2",
+      "instance": "middle_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "806637d01424202e0e69cac957542d8fce9cccb00f0738df0cef4b37a0ddbe81",
+      "x0": -3.75,
+      "x1": -0.25,
+      "width": 3.5,
+      "z_stations_mm": [
+        -1.0,
+        1.0
+      ],
+      "station_cuts": [
+        [
+          -3.75,
+          -0.25
+        ],
+        [
+          -3.75,
+          -0.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -3.75,
+      "param_x1": -0.25,
+      "param_formula": "[IDLER_X + T/2 - LINK2_ARM_T, LINK2_X + T/2 - ELBOW_X_STEP]",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "LINK2_ARM_T": 2.0,
+        "LINK2_X": 0.0,
+        "ELBOW_X_STEP": 1.5,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:187@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:184@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parts.py:308@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "middle",
+      "lane": "link2_arm",
+      "part": "link2",
+      "instance": "middle_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "806637d01424202e0e69cac957542d8fce9cccb00f0738df0cef4b37a0ddbe81",
+      "x0": -3.75,
+      "x1": -1.75,
+      "width": 2.0,
+      "z_stations_mm": [
+        -8.0,
+        -9.0
+      ],
+      "station_cuts": [
+        [
+          -3.75,
+          -1.75
+        ],
+        [
+          -3.75,
+          -1.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -3.75,
+      "param_x1": -1.75,
+      "param_formula": "IDLER_X + T/2 - [LINK2_ARM_T, 0]",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "LINK2_ARM_T": 2.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:187@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parts.py:299@9564dd1",
+        "cad/parts.py:300@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "middle",
+      "lane": "link2_at_coupler_pin",
+      "part": "link2",
+      "instance": "middle_link2",
+      "stl": "stl/link2.stl",
+      "stl_sha256": "806637d01424202e0e69cac957542d8fce9cccb00f0738df0cef4b37a0ddbe81",
+      "x0": -3.75,
+      "x1": -1.75,
+      "width": 2.0,
+      "z_stations_mm": [
+        -12.554067,
+        -14.554067
+      ],
+      "station_cuts": [
+        [
+          -3.75,
+          -1.75
+        ],
+        [
+          -3.75,
+          -1.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -3.75,
+      "param_x1": -1.75,
+      "param_formula": "IDLER_X + T/2 - [LINK2_ARM_T, 0] (arm tip)",
+      "param_values": {
+        "IDLER_X": -3.0,
+        "LINK2_ARM_T": 2.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:187@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parts.py:300@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "middle",
+      "lane": "coupler",
+      "part": "coupler",
+      "instance": "middle_coupler",
+      "stl": "stl/coupler.stl",
+      "stl_sha256": "8cf376c1a994f95df2a72143943e7c2928454b701c7ad4218f7c90d8d6e4e48f",
+      "x0": -1.25,
+      "x1": 1.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        36.0
+      ],
+      "station_cuts": [
+        [
+          -1.25,
+          1.25
+        ],
+        [
+          -1.25,
+          1.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -1.25,
+      "param_x1": 1.25,
+      "param_formula": "COUPLER_X - T/2 + [0, T]",
+      "param_values": {
+        "COUPLER_X": 0.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parts.py:282@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "ring",
+      "lane": "link1_distal",
+      "part": "link1_ring",
+      "instance": "ring_link1",
+      "stl": "stl/link1_ring.stl",
+      "stl_sha256": "670f1a1c682a31b11ba5cabf0c6bb78dcb84b14e48929b94ab7f0ac427052aae",
+      "x0": -2.75,
+      "x1": -0.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        69.0
+      ],
+      "station_cuts": [
+        [
+          -2.75,
+          -0.25
+        ],
+        [
+          -2.75,
+          -0.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -2.75,
+      "param_x1": -0.25,
+      "param_formula": "LINK1_X - T/2 + RING_ELBOW_X_STEP + [0, T]",
+      "param_values": {
+        "LINK1_X": 3.0,
+        "RING_ELBOW_X_STEP": -4.5,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:191@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parts.py:255@9564dd1",
+        "cad/parts.py:259@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "ring",
+      "lane": "link2_blade",
+      "part": "link2_ring",
+      "instance": "ring_link2",
+      "stl": "stl/link2_ring.stl",
+      "stl_sha256": "b7b782fcf7648fad57c2fa4dfbb10c6122151a6bcd533d41a560a8d7bdf80690",
+      "x0": -5.75,
+      "x1": -3.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        10.0,
+        12.0
+      ],
+      "station_cuts": [
+        [
+          -5.75,
+          -3.25
+        ],
+        [
+          -5.75,
+          -3.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -5.75,
+      "param_x1": -3.25,
+      "param_formula": "LINK1_X - T/2 + RING_ELBOW_X_STEP - 0.5 - T + [0, T]",
+      "param_values": {
+        "LINK1_X": 3.0,
+        "RING_ELBOW_X_STEP": -4.5,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:191@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parts.py:346@9564dd1",
+        "cad/parts.py:360@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "ring",
+      "lane": "link2_hub",
+      "part": "link2_ring",
+      "instance": "ring_link2",
+      "stl": "stl/link2_ring.stl",
+      "stl_sha256": "b7b782fcf7648fad57c2fa4dfbb10c6122151a6bcd533d41a560a8d7bdf80690",
+      "x0": -5.75,
+      "x1": -3.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        -1.0,
+        1.0
+      ],
+      "station_cuts": [
+        [
+          -5.75,
+          -3.25
+        ],
+        [
+          -5.75,
+          -3.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -5.75,
+      "param_x1": -3.25,
+      "param_formula": "LINK1_X - T/2 + RING_ELBOW_X_STEP - 0.5 - T + [0, T]",
+      "param_values": {
+        "LINK1_X": 3.0,
+        "RING_ELBOW_X_STEP": -4.5,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:191@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parts.py:346@9564dd1",
+        "cad/parts.py:367@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "ring",
+      "lane": "link2_arm",
+      "part": "link2_ring",
+      "instance": "ring_link2",
+      "stl": "stl/link2_ring.stl",
+      "stl_sha256": "b7b782fcf7648fad57c2fa4dfbb10c6122151a6bcd533d41a560a8d7bdf80690",
+      "x0": -5.75,
+      "x1": -3.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        -8.0,
+        -9.0
+      ],
+      "station_cuts": [
+        [
+          -5.75,
+          -3.25
+        ],
+        [
+          -5.75,
+          -3.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -5.75,
+      "param_x1": -3.25,
+      "param_formula": "LINK1_X - T/2 + RING_ELBOW_X_STEP - 0.5 - T + [0, T]",
+      "param_values": {
+        "LINK1_X": 3.0,
+        "RING_ELBOW_X_STEP": -4.5,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:191@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parts.py:346@9564dd1",
+        "cad/parts.py:369@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "ring",
+      "lane": "link2_at_coupler_pin",
+      "part": "link2_ring",
+      "instance": "ring_link2",
+      "stl": "stl/link2_ring.stl",
+      "stl_sha256": "b7b782fcf7648fad57c2fa4dfbb10c6122151a6bcd533d41a560a8d7bdf80690",
+      "x0": -5.75,
+      "x1": -1.75,
+      "width": 4.0,
+      "z_stations_mm": [
+        -12.554067,
+        -14.554067
+      ],
+      "station_cuts": [
+        [
+          -5.75,
+          -1.75
+        ],
+        [
+          -5.75,
+          -1.75
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -5.75,
+      "param_x1": -1.75,
+      "param_formula": "[x0_p, COUPLER_X - T/2 - 0.5] (arm and +X pin boss)",
+      "param_values": {
+        "LINK1_X": 3.0,
+        "RING_ELBOW_X_STEP": -4.5,
+        "PLATE_LINK_T": 2.5,
+        "COUPLER_X": 0.0
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:191@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parts.py:346@9564dd1",
+        "cad/parts.py:370@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    },
+    {
+      "revision": "r12",
+      "commit": "9564dd1256281814a8017023471710ed089365e1",
+      "finger": "ring",
+      "lane": "coupler",
+      "part": "coupler",
+      "instance": "ring_coupler",
+      "stl": "stl/coupler.stl",
+      "stl_sha256": "8cf376c1a994f95df2a72143943e7c2928454b701c7ad4218f7c90d8d6e4e48f",
+      "x0": -1.25,
+      "x1": 1.25,
+      "width": 2.5,
+      "z_stations_mm": [
+        71.0,
+        36.0
+      ],
+      "station_cuts": [
+        [
+          -1.25,
+          1.25
+        ],
+        [
+          -1.25,
+          1.25
+        ]
+      ],
+      "station_spread_mm": 0.0,
+      "method": "planar section of the STL mesh at each z station (part frame, trimesh mesh_plane), mapped through the assembly instance pose; X range of the cut",
+      "param_x0": -1.25,
+      "param_x1": 1.25,
+      "param_formula": "COUPLER_X - T/2 + [0, T]",
+      "param_values": {
+        "COUPLER_X": 0.0,
+        "PLATE_LINK_T": 2.5
+      },
+      "param_provenance": [
+        "cad/parts.py:18@9564dd1",
+        "cad/parameters.py:183@9564dd1",
+        "cad/parameters.py:182@9564dd1",
+        "cad/parts.py:282@9564dd1"
+      ],
+      "param_deviation_mm": 0.0,
+      "param_match": true
+    }
+  ],
+  "stacks": [
+    {
+      "revision": "r10",
+      "finger": "index",
+      "joint": "elbow",
+      "members": [
+        "link1:link1_distal",
+        "link2:link2_hub"
+      ],
+      "x0": -4.25,
+      "x1": 4.25,
+      "width": 8.5,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    },
+    {
+      "revision": "r10",
+      "finger": "index",
+      "joint": "coupler",
+      "members": [
+        "link2:link2_at_coupler_pin",
+        "coupler:coupler"
+      ],
+      "x0": -4.25,
+      "x1": 1.25,
+      "width": 5.5,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    },
+    {
+      "revision": "r10",
+      "finger": "middle",
+      "joint": "elbow",
+      "members": [
+        "link1:link1_distal",
+        "link2:link2_hub"
+      ],
+      "x0": -4.25,
+      "x1": 4.25,
+      "width": 8.5,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    },
+    {
+      "revision": "r10",
+      "finger": "middle",
+      "joint": "coupler",
+      "members": [
+        "link2:link2_at_coupler_pin",
+        "coupler:coupler"
+      ],
+      "x0": -4.25,
+      "x1": 1.25,
+      "width": 5.5,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    },
+    {
+      "revision": "r10",
+      "finger": "ring",
+      "joint": "elbow",
+      "members": [
+        "link1:link1_distal",
+        "link2:link2_hub"
+      ],
+      "x0": -4.25,
+      "x1": 4.25,
+      "width": 8.5,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    },
+    {
+      "revision": "r10",
+      "finger": "ring",
+      "joint": "coupler",
+      "members": [
+        "link2:link2_at_coupler_pin",
+        "coupler:coupler"
+      ],
+      "x0": -4.25,
+      "x1": 1.25,
+      "width": 5.5,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    },
+    {
+      "revision": "r11",
+      "finger": "index",
+      "joint": "elbow",
+      "members": [
+        "link1:link1_distal",
+        "link2:link2_hub"
+      ],
+      "x0": -3.75,
+      "x1": 2.75,
+      "width": 6.5,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    },
+    {
+      "revision": "r11",
+      "finger": "index",
+      "joint": "coupler",
+      "members": [
+        "link2:link2_at_coupler_pin",
+        "coupler:coupler"
+      ],
+      "x0": -3.75,
+      "x1": 1.25,
+      "width": 5.0,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    },
+    {
+      "revision": "r11",
+      "finger": "middle",
+      "joint": "elbow",
+      "members": [
+        "link1:link1_distal",
+        "link2:link2_hub"
+      ],
+      "x0": -3.75,
+      "x1": 2.75,
+      "width": 6.5,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    },
+    {
+      "revision": "r11",
+      "finger": "middle",
+      "joint": "coupler",
+      "members": [
+        "link2:link2_at_coupler_pin",
+        "coupler:coupler"
+      ],
+      "x0": -3.75,
+      "x1": 1.25,
+      "width": 5.0,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    },
+    {
+      "revision": "r11",
+      "finger": "ring",
+      "joint": "elbow",
+      "members": [
+        "link1:link1_distal",
+        "link2:link2_hub"
+      ],
+      "x0": -3.75,
+      "x1": 2.75,
+      "width": 6.5,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    },
+    {
+      "revision": "r11",
+      "finger": "ring",
+      "joint": "coupler",
+      "members": [
+        "link2:link2_at_coupler_pin",
+        "coupler:coupler"
+      ],
+      "x0": -3.75,
+      "x1": 1.25,
+      "width": 5.0,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    },
+    {
+      "revision": "r12",
+      "finger": "index",
+      "joint": "elbow",
+      "members": [
+        "link1_index:link1_distal",
+        "link2_index:link2_hub"
+      ],
+      "x0": 1.75,
+      "x1": 7.25,
+      "width": 5.5,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    },
+    {
+      "revision": "r12",
+      "finger": "index",
+      "joint": "coupler",
+      "members": [
+        "link2_index:link2_at_coupler_pin",
+        "coupler:coupler"
+      ],
+      "x0": -1.25,
+      "x1": 4.25,
+      "width": 5.5,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    },
+    {
+      "revision": "r12",
+      "finger": "middle",
+      "joint": "elbow",
+      "members": [
+        "link1:link1_distal",
+        "link2:link2_hub"
+      ],
+      "x0": -3.75,
+      "x1": 2.75,
+      "width": 6.5,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    },
+    {
+      "revision": "r12",
+      "finger": "middle",
+      "joint": "coupler",
+      "members": [
+        "link2:link2_at_coupler_pin",
+        "coupler:coupler"
+      ],
+      "x0": -3.75,
+      "x1": 1.25,
+      "width": 5.0,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    },
+    {
+      "revision": "r12",
+      "finger": "ring",
+      "joint": "elbow",
+      "members": [
+        "link1_ring:link1_distal",
+        "link2_ring:link2_hub"
+      ],
+      "x0": -5.75,
+      "x1": -0.25,
+      "width": 5.5,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    },
+    {
+      "revision": "r12",
+      "finger": "ring",
+      "joint": "coupler",
+      "members": [
+        "link2_ring:link2_at_coupler_pin",
+        "coupler:coupler"
+      ],
+      "x0": -5.75,
+      "x1": 1.25,
+      "width": 7.0,
+      "running_gap_mm": 0.5,
+      "method": "hull of the measured member intervals"
+    }
+  ],
+  "dowels": [
+    {
+      "length_mm": 9,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:60@f1538f1",
+        "docs/assembly.md:60@f1538f1"
+      ],
+      "revision": "r10",
+      "finger": "index",
+      "joint": "elbow",
+      "stack_width_mm": 8.5,
+      "dowel_minus_stack_mm": 0.5,
+      "drawn_x0": -4.5,
+      "drawn_x1": 4.5,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link1:link1_distal": 2.5,
+        "link2:link2_hub": 5.5
+      }
+    },
+    {
+      "length_mm": 5,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:60@f1538f1",
+        "docs/assembly.md:60@f1538f1"
+      ],
+      "revision": "r10",
+      "finger": "index",
+      "joint": "coupler",
+      "stack_width_mm": 5.5,
+      "dowel_minus_stack_mm": -0.5,
+      "drawn_x0": -4.0,
+      "drawn_x1": 1.0,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link2:link2_at_coupler_pin": 2.25,
+        "coupler:coupler": 2.25
+      }
+    },
+    {
+      "length_mm": 9,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:60@f1538f1",
+        "docs/assembly.md:60@f1538f1"
+      ],
+      "revision": "r10",
+      "finger": "middle",
+      "joint": "elbow",
+      "stack_width_mm": 8.5,
+      "dowel_minus_stack_mm": 0.5,
+      "drawn_x0": -4.5,
+      "drawn_x1": 4.5,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link1:link1_distal": 2.5,
+        "link2:link2_hub": 5.5
+      }
+    },
+    {
+      "length_mm": 5,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:60@f1538f1",
+        "docs/assembly.md:60@f1538f1"
+      ],
+      "revision": "r10",
+      "finger": "middle",
+      "joint": "coupler",
+      "stack_width_mm": 5.5,
+      "dowel_minus_stack_mm": -0.5,
+      "drawn_x0": -4.0,
+      "drawn_x1": 1.0,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link2:link2_at_coupler_pin": 2.25,
+        "coupler:coupler": 2.25
+      }
+    },
+    {
+      "length_mm": 9,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:60@f1538f1",
+        "docs/assembly.md:60@f1538f1"
+      ],
+      "revision": "r10",
+      "finger": "ring",
+      "joint": "elbow",
+      "stack_width_mm": 8.5,
+      "dowel_minus_stack_mm": 0.5,
+      "drawn_x0": -4.5,
+      "drawn_x1": 4.5,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link1:link1_distal": 2.5,
+        "link2:link2_hub": 5.5
+      }
+    },
+    {
+      "length_mm": 5,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:60@f1538f1",
+        "docs/assembly.md:60@f1538f1"
+      ],
+      "revision": "r10",
+      "finger": "ring",
+      "joint": "coupler",
+      "stack_width_mm": 5.5,
+      "dowel_minus_stack_mm": -0.5,
+      "drawn_x0": -4.0,
+      "drawn_x1": 1.0,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link2:link2_at_coupler_pin": 2.25,
+        "coupler:coupler": 2.25
+      }
+    },
+    {
+      "length_mm": 6,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:61@3239eae",
+        "docs/assembly.md:61@3239eae"
+      ],
+      "revision": "r11",
+      "finger": "index",
+      "joint": "elbow",
+      "stack_width_mm": 6.5,
+      "dowel_minus_stack_mm": -0.5,
+      "drawn_x0": -3.5,
+      "drawn_x1": 2.5,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link1:link1_distal": 2.25,
+        "link2:link2_hub": 3.25
+      }
+    },
+    {
+      "length_mm": 5,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:61@3239eae",
+        "docs/assembly.md:61@3239eae"
+      ],
+      "revision": "r11",
+      "finger": "index",
+      "joint": "coupler",
+      "stack_width_mm": 5.0,
+      "dowel_minus_stack_mm": 0.0,
+      "drawn_x0": -3.75,
+      "drawn_x1": 1.25,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link2:link2_at_coupler_pin": 2.0,
+        "coupler:coupler": 2.5
+      }
+    },
+    {
+      "length_mm": 6,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:61@3239eae",
+        "docs/assembly.md:61@3239eae"
+      ],
+      "revision": "r11",
+      "finger": "middle",
+      "joint": "elbow",
+      "stack_width_mm": 6.5,
+      "dowel_minus_stack_mm": -0.5,
+      "drawn_x0": -3.5,
+      "drawn_x1": 2.5,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link1:link1_distal": 2.25,
+        "link2:link2_hub": 3.25
+      }
+    },
+    {
+      "length_mm": 5,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:61@3239eae",
+        "docs/assembly.md:61@3239eae"
+      ],
+      "revision": "r11",
+      "finger": "middle",
+      "joint": "coupler",
+      "stack_width_mm": 5.0,
+      "dowel_minus_stack_mm": 0.0,
+      "drawn_x0": -3.75,
+      "drawn_x1": 1.25,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link2:link2_at_coupler_pin": 2.0,
+        "coupler:coupler": 2.5
+      }
+    },
+    {
+      "length_mm": 6,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:61@3239eae",
+        "docs/assembly.md:61@3239eae"
+      ],
+      "revision": "r11",
+      "finger": "ring",
+      "joint": "elbow",
+      "stack_width_mm": 6.5,
+      "dowel_minus_stack_mm": -0.5,
+      "drawn_x0": -3.5,
+      "drawn_x1": 2.5,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link1:link1_distal": 2.25,
+        "link2:link2_hub": 3.25
+      }
+    },
+    {
+      "length_mm": 5,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:61@3239eae",
+        "docs/assembly.md:61@3239eae"
+      ],
+      "revision": "r11",
+      "finger": "ring",
+      "joint": "coupler",
+      "stack_width_mm": 5.0,
+      "dowel_minus_stack_mm": 0.0,
+      "drawn_x0": -3.75,
+      "drawn_x1": 1.25,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link2:link2_at_coupler_pin": 2.0,
+        "coupler:coupler": 2.5
+      }
+    },
+    {
+      "length_mm": 5,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:65@9564dd1",
+        "docs/assembly.md:65@9564dd1"
+      ],
+      "revision": "r12",
+      "finger": "index",
+      "joint": "elbow",
+      "stack_width_mm": 5.5,
+      "dowel_minus_stack_mm": -0.5,
+      "drawn_x0": 2.0,
+      "drawn_x1": 7.0,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link1_index:link1_distal": 2.25,
+        "link2_index:link2_hub": 2.25
+      }
+    },
+    {
+      "length_mm": 5,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:65@9564dd1",
+        "docs/assembly.md:65@9564dd1"
+      ],
+      "revision": "r12",
+      "finger": "index",
+      "joint": "coupler",
+      "stack_width_mm": 5.5,
+      "dowel_minus_stack_mm": -0.5,
+      "drawn_x0": -1.0,
+      "drawn_x1": 4.0,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link2_index:link2_at_coupler_pin": 2.25,
+        "coupler:coupler": 2.25
+      }
+    },
+    {
+      "length_mm": 6,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:65@9564dd1",
+        "docs/assembly.md:65@9564dd1"
+      ],
+      "revision": "r12",
+      "finger": "middle",
+      "joint": "elbow",
+      "stack_width_mm": 6.5,
+      "dowel_minus_stack_mm": -0.5,
+      "drawn_x0": -3.5,
+      "drawn_x1": 2.5,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link1:link1_distal": 2.25,
+        "link2:link2_hub": 3.25
+      }
+    },
+    {
+      "length_mm": 5,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:65@9564dd1",
+        "docs/assembly.md:65@9564dd1"
+      ],
+      "revision": "r12",
+      "finger": "middle",
+      "joint": "coupler",
+      "stack_width_mm": 5.0,
+      "dowel_minus_stack_mm": 0.0,
+      "drawn_x0": -3.75,
+      "drawn_x1": 1.25,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link2:link2_at_coupler_pin": 2.0,
+        "coupler:coupler": 2.5
+      }
+    },
+    {
+      "length_mm": 5,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:65@9564dd1",
+        "docs/assembly.md:65@9564dd1"
+      ],
+      "revision": "r12",
+      "finger": "ring",
+      "joint": "elbow",
+      "stack_width_mm": 5.5,
+      "dowel_minus_stack_mm": -0.5,
+      "drawn_x0": -5.5,
+      "drawn_x1": -0.5,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link1_ring:link1_distal": 2.25,
+        "link2_ring:link2_hub": 2.25
+      }
+    },
+    {
+      "length_mm": 7,
+      "diameter_mm": 3,
+      "provenance": [
+        "docs/assembly.md:65@9564dd1",
+        "docs/assembly.md:65@9564dd1"
+      ],
+      "revision": "r12",
+      "finger": "ring",
+      "joint": "coupler",
+      "stack_width_mm": 7.0,
+      "dowel_minus_stack_mm": 0.0,
+      "drawn_x0": -5.75,
+      "drawn_x1": 1.25,
+      "placement_drawn": "centred in the measured stack (assumption; docs allow flush or centred)",
+      "engagement_if_centred_mm": {
+        "link2_ring:link2_at_coupler_pin": 4.0,
+        "coupler:coupler": 2.5
+      }
+    }
+  ],
+  "doc_stack_claims": [
+    {
+      "revision": "r10",
+      "finger": "index",
+      "joint": "coupler",
+      "doc_stack_mm": 5.5,
+      "measured_stack_mm": 5.5,
+      "match": true,
+      "provenance": "docs/assembly.md:76@f1538f1"
+    },
+    {
+      "revision": "r10",
+      "finger": "middle",
+      "joint": "coupler",
+      "doc_stack_mm": 5.5,
+      "measured_stack_mm": 5.5,
+      "match": true,
+      "provenance": "docs/assembly.md:76@f1538f1"
+    },
+    {
+      "revision": "r10",
+      "finger": "ring",
+      "joint": "coupler",
+      "doc_stack_mm": 5.5,
+      "measured_stack_mm": 5.5,
+      "match": true,
+      "provenance": "docs/assembly.md:76@f1538f1"
+    },
+    {
+      "revision": "r11",
+      "finger": "index",
+      "joint": "elbow",
+      "doc_stack_mm": 6.5,
+      "measured_stack_mm": 6.5,
+      "match": true,
+      "provenance": "docs/assembly.md:61@3239eae"
+    },
+    {
+      "revision": "r11",
+      "finger": "middle",
+      "joint": "elbow",
+      "doc_stack_mm": 6.5,
+      "measured_stack_mm": 6.5,
+      "match": true,
+      "provenance": "docs/assembly.md:61@3239eae"
+    },
+    {
+      "revision": "r11",
+      "finger": "ring",
+      "joint": "elbow",
+      "doc_stack_mm": 6.5,
+      "measured_stack_mm": 6.5,
+      "match": true,
+      "provenance": "docs/assembly.md:61@3239eae"
+    },
+    {
+      "revision": "r11",
+      "finger": "index",
+      "joint": "coupler",
+      "doc_stack_mm": 5.0,
+      "measured_stack_mm": 5.0,
+      "match": true,
+      "provenance": "docs/assembly.md:61@3239eae"
+    },
+    {
+      "revision": "r11",
+      "finger": "middle",
+      "joint": "coupler",
+      "doc_stack_mm": 5.0,
+      "measured_stack_mm": 5.0,
+      "match": true,
+      "provenance": "docs/assembly.md:61@3239eae"
+    },
+    {
+      "revision": "r11",
+      "finger": "ring",
+      "joint": "coupler",
+      "doc_stack_mm": 5.0,
+      "measured_stack_mm": 5.0,
+      "match": true,
+      "provenance": "docs/assembly.md:61@3239eae"
+    },
+    {
+      "revision": "r12",
+      "finger": "middle",
+      "joint": "elbow",
+      "doc_stack_mm": 6.5,
+      "measured_stack_mm": 6.5,
+      "match": true,
+      "provenance": "docs/assembly.md:65@9564dd1"
+    },
+    {
+      "revision": "r12",
+      "finger": "index",
+      "joint": "elbow",
+      "doc_stack_mm": 5.5,
+      "measured_stack_mm": 5.5,
+      "match": true,
+      "provenance": "docs/assembly.md:65@9564dd1"
+    },
+    {
+      "revision": "r12",
+      "finger": "ring",
+      "joint": "elbow",
+      "doc_stack_mm": 5.5,
+      "measured_stack_mm": 5.5,
+      "match": true,
+      "provenance": "docs/assembly.md:65@9564dd1"
+    },
+    {
+      "revision": "r12",
+      "finger": "middle",
+      "joint": "coupler",
+      "doc_stack_mm": 5.0,
+      "measured_stack_mm": 5.0,
+      "match": true,
+      "provenance": "docs/assembly.md:65@9564dd1"
+    },
+    {
+      "revision": "r12",
+      "finger": "index",
+      "joint": "coupler",
+      "doc_stack_mm": 5.5,
+      "measured_stack_mm": 5.5,
+      "match": true,
+      "provenance": "docs/assembly.md:65@9564dd1"
+    },
+    {
+      "revision": "r12",
+      "finger": "ring",
+      "joint": "coupler",
+      "doc_stack_mm": 7.0,
+      "measured_stack_mm": 7.0,
+      "match": true,
+      "provenance": "docs/assembly.md:65@9564dd1"
+    }
+  ],
+  "r12_ring_tip_tilt": {
+    "measured_deg": 8.000001,
+    "parameter_deg": 8.0,
+    "parameter_provenance": "cad/parameters.py:192@9564dd1",
+    "method": "slope of the cut mid-plane between planar sections at z = 38 and 44 mm"
+  },
+  "caption_check": [
+    {
+      "revision": "r10",
+      "finger": "index",
+      "quantity": "link1_distal",
+      "caption": [
+        1.75,
+        4.25
+      ],
+      "measured": [
+        1.75,
+        4.25
+      ],
+      "match": true,
+      "caption_fragment": "distal $[+1.75, +4.25]",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r10",
+      "finger": "middle",
+      "quantity": "link1_distal",
+      "caption": [
+        1.75,
+        4.25
+      ],
+      "measured": [
+        1.75,
+        4.25
+      ],
+      "match": true,
+      "caption_fragment": "distal $[+1.75, +4.25]",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r10",
+      "finger": "ring",
+      "quantity": "link1_distal",
+      "caption": [
+        1.75,
+        4.25
+      ],
+      "measured": [
+        1.75,
+        4.25
+      ],
+      "match": true,
+      "caption_fragment": "distal $[+1.75, +4.25]",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r10",
+      "finger": "index",
+      "quantity": "elbow_stack_width",
+      "caption": null,
+      "measured": 8.5,
+      "match": null,
+      "caption_fragment": "total R10 stack width to be measured",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14",
+      "note": "caption leaves this to be measured"
+    },
+    {
+      "revision": "r10",
+      "finger": "middle",
+      "quantity": "elbow_stack_width",
+      "caption": null,
+      "measured": 8.5,
+      "match": null,
+      "caption_fragment": "total R10 stack width to be measured",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14",
+      "note": "caption leaves this to be measured"
+    },
+    {
+      "revision": "r10",
+      "finger": "ring",
+      "quantity": "elbow_stack_width",
+      "caption": null,
+      "measured": 8.5,
+      "match": null,
+      "caption_fragment": "total R10 stack width to be measured",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14",
+      "note": "caption leaves this to be measured"
+    },
+    {
+      "revision": "r11",
+      "finger": "index",
+      "quantity": "link1_distal",
+      "caption": [
+        0.25,
+        2.75
+      ],
+      "measured": [
+        0.25,
+        2.75
+      ],
+      "match": true,
+      "caption_fragment": "\\texttt{link1} $[+0.25, +2.75]$",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "middle",
+      "quantity": "link1_distal",
+      "caption": [
+        0.25,
+        2.75
+      ],
+      "measured": [
+        0.25,
+        2.75
+      ],
+      "match": true,
+      "caption_fragment": "\\texttt{link1} $[+0.25, +2.75]$",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "ring",
+      "quantity": "link1_distal",
+      "caption": [
+        0.25,
+        2.75
+      ],
+      "measured": [
+        0.25,
+        2.75
+      ],
+      "match": true,
+      "caption_fragment": "\\texttt{link1} $[+0.25, +2.75]$",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "index",
+      "quantity": "link2_blade",
+      "caption": [
+        -2.75,
+        -0.25
+      ],
+      "measured": [
+        -2.75,
+        -0.25
+      ],
+      "match": true,
+      "caption_fragment": "\\texttt{link2} blade $[-2.75, -0.25]$",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "middle",
+      "quantity": "link2_blade",
+      "caption": [
+        -2.75,
+        -0.25
+      ],
+      "measured": [
+        -2.75,
+        -0.25
+      ],
+      "match": true,
+      "caption_fragment": "\\texttt{link2} blade $[-2.75, -0.25]$",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "ring",
+      "quantity": "link2_blade",
+      "caption": [
+        -2.75,
+        -0.25
+      ],
+      "measured": [
+        -2.75,
+        -0.25
+      ],
+      "match": true,
+      "caption_fragment": "\\texttt{link2} blade $[-2.75, -0.25]$",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "index",
+      "quantity": "link2_arm",
+      "caption": [
+        -3.75,
+        -1.75
+      ],
+      "measured": [
+        -3.75,
+        -1.75
+      ],
+      "match": true,
+      "caption_fragment": "coupler arm $[-3.75, -1.75]$",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "middle",
+      "quantity": "link2_arm",
+      "caption": [
+        -3.75,
+        -1.75
+      ],
+      "measured": [
+        -3.75,
+        -1.75
+      ],
+      "match": true,
+      "caption_fragment": "coupler arm $[-3.75, -1.75]$",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "ring",
+      "quantity": "link2_arm",
+      "caption": [
+        -3.75,
+        -1.75
+      ],
+      "measured": [
+        -3.75,
+        -1.75
+      ],
+      "match": true,
+      "caption_fragment": "coupler arm $[-3.75, -1.75]$",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "index",
+      "quantity": "link2_arm_thickness",
+      "caption": 2.0,
+      "measured": 2.0,
+      "match": true,
+      "caption_fragment": "\\SI{2.0}{\\milli\\meter} coupler arm",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "middle",
+      "quantity": "link2_arm_thickness",
+      "caption": 2.0,
+      "measured": 2.0,
+      "match": true,
+      "caption_fragment": "\\SI{2.0}{\\milli\\meter} coupler arm",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "ring",
+      "quantity": "link2_arm_thickness",
+      "caption": 2.0,
+      "measured": 2.0,
+      "match": true,
+      "caption_fragment": "\\SI{2.0}{\\milli\\meter} coupler arm",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "index",
+      "quantity": "elbow_stack_width",
+      "caption": 6.5,
+      "measured": 6.5,
+      "match": true,
+      "caption_fragment": "\\SI{6.5}{\\milli\\meter} stack",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "middle",
+      "quantity": "elbow_stack_width",
+      "caption": 6.5,
+      "measured": 6.5,
+      "match": true,
+      "caption_fragment": "\\SI{6.5}{\\milli\\meter} stack",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "ring",
+      "quantity": "elbow_stack_width",
+      "caption": 6.5,
+      "measured": 6.5,
+      "match": true,
+      "caption_fragment": "\\SI{6.5}{\\milli\\meter} stack",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "index",
+      "quantity": "elbow_dowel",
+      "caption": 6,
+      "measured": 6,
+      "match": true,
+      "caption_fragment": "\\SI{6}{\\milli\\meter}",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "middle",
+      "quantity": "elbow_dowel",
+      "caption": 6,
+      "measured": 6,
+      "match": true,
+      "caption_fragment": "\\SI{6}{\\milli\\meter}",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "ring",
+      "quantity": "elbow_dowel",
+      "caption": 6,
+      "measured": 6,
+      "match": true,
+      "caption_fragment": "\\SI{6}{\\milli\\meter}",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "index",
+      "quantity": "step_from_r10",
+      "caption": -1.5,
+      "measured": {
+        "link1_distal": -1.5,
+        "link2_blade": -1.5
+      },
+      "match": true,
+      "caption_fragment": "\\SI{-1.5}{\\milli\\meter} step",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "middle",
+      "quantity": "step_from_r10",
+      "caption": -1.5,
+      "measured": {
+        "link1_distal": -1.5,
+        "link2_blade": -1.5
+      },
+      "match": true,
+      "caption_fragment": "\\SI{-1.5}{\\milli\\meter} step",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r11",
+      "finger": "ring",
+      "quantity": "step_from_r10",
+      "caption": -1.5,
+      "measured": {
+        "link1_distal": -1.5,
+        "link2_blade": -1.5
+      },
+      "match": true,
+      "caption_fragment": "\\SI{-1.5}{\\milli\\meter} step",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r12",
+      "finger": "index",
+      "quantity": "link1_distal",
+      "caption": [
+        4.75,
+        7.25
+      ],
+      "measured": [
+        4.75,
+        7.25
+      ],
+      "match": true,
+      "caption_fragment": "index \\texttt{link1} $[+4.75, +7.25]$",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r12",
+      "finger": "index",
+      "quantity": "link2_blade",
+      "caption": [
+        1.75,
+        4.25
+      ],
+      "measured": [
+        1.75,
+        4.25
+      ],
+      "match": true,
+      "caption_fragment": "\\texttt{link2} $[+1.75, +4.25]$",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r12",
+      "finger": "index",
+      "quantity": "link2_arm",
+      "caption": [
+        1.75,
+        4.25
+      ],
+      "measured": [
+        1.75,
+        4.25
+      ],
+      "match": true,
+      "caption_fragment": "\\texttt{link2} $[+1.75, +4.25]$",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r12",
+      "finger": "index",
+      "quantity": "elbow_stack_width",
+      "caption": 5.5,
+      "measured": 5.5,
+      "match": true,
+      "caption_fragment": "\\SI{5.5}{\\milli\\meter} stacks",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r12",
+      "finger": "index",
+      "quantity": "coupler_stack_width",
+      "caption": 5.5,
+      "measured": 5.5,
+      "match": true,
+      "caption_fragment": "\\SI{5.5}{\\milli\\meter} stacks",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r12",
+      "finger": "index",
+      "quantity": "elbow_dowel",
+      "caption": 5,
+      "measured": 5,
+      "match": true,
+      "caption_fragment": "\\SI{5}{\\milli\\meter} dowels",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r12",
+      "finger": "index",
+      "quantity": "coupler_dowel",
+      "caption": 5,
+      "measured": 5,
+      "match": true,
+      "caption_fragment": "\\SI{5}{\\milli\\meter} dowels",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r12",
+      "finger": "middle",
+      "quantity": "same_as_r11",
+      "caption": null,
+      "measured": 0.0,
+      "match": true,
+      "caption_fragment": "middle unchanged from R11",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r12",
+      "finger": "ring",
+      "quantity": "link1_distal",
+      "caption": [
+        -2.75,
+        -0.25
+      ],
+      "measured": [
+        -2.75,
+        -0.25
+      ],
+      "match": true,
+      "caption_fragment": "ring \\texttt{link1} $[-2.75,",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r12",
+      "finger": "ring",
+      "quantity": "link2_blade",
+      "caption": [
+        -5.75,
+        -3.25
+      ],
+      "measured": [
+        -5.75,
+        -3.25
+      ],
+      "match": true,
+      "caption_fragment": "\\texttt{link2} $[-5.75, -3.25]$",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r12",
+      "finger": "ring",
+      "quantity": "link2_arm",
+      "caption": [
+        -5.75,
+        -3.25
+      ],
+      "measured": [
+        -5.75,
+        -3.25
+      ],
+      "match": true,
+      "caption_fragment": "\\texttt{link2} $[-5.75, -3.25]$",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r12",
+      "finger": "ring",
+      "quantity": "tip_tilt_deg",
+      "caption": 8.0,
+      "measured": {
+        "measured": 8.000001,
+        "parameter": 8.0
+      },
+      "match": true,
+      "caption_fragment": "\\ang{+8.0} distal tip tilt",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r12",
+      "finger": "ring",
+      "quantity": "elbow_stack_width",
+      "caption": 5.5,
+      "measured": 5.5,
+      "match": true,
+      "caption_fragment": "\\SI{5.5}{\\milli\\meter} elbow stack",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r12",
+      "finger": "ring",
+      "quantity": "elbow_dowel",
+      "caption": 5,
+      "measured": 5,
+      "match": true,
+      "caption_fragment": "\\SI{5}{\\milli\\meter} dowel;",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r12",
+      "finger": "ring",
+      "quantity": "coupler_stack_width",
+      "caption": 7.0,
+      "measured": 7.0,
+      "match": true,
+      "caption_fragment": "\\SI{7.0}{\\milli\\meter} coupler stack",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    },
+    {
+      "revision": "r12",
+      "finger": "ring",
+      "quantity": "coupler_dowel",
+      "caption": 7,
+      "measured": 7,
+      "match": true,
+      "caption_fragment": "\\SI{7}{\\milli\\meter}",
+      "provenance": "sections/05_case_study_elbow_revisions.tex:14"
+    }
+  ],
+  "mismatches": [
+    {
+      "kind": "dowel longer than stack",
+      "revision": "r10",
+      "finger": "index",
+      "joint": "elbow",
+      "dowel_mm": 9,
+      "stack_mm": 8.5,
+      "excess_mm": 0.5,
+      "provenance": [
+        "docs/assembly.md:60@f1538f1",
+        "docs/assembly.md:60@f1538f1"
+      ]
+    },
+    {
+      "kind": "dowel longer than stack",
+      "revision": "r10",
+      "finger": "middle",
+      "joint": "elbow",
+      "dowel_mm": 9,
+      "stack_mm": 8.5,
+      "excess_mm": 0.5,
+      "provenance": [
+        "docs/assembly.md:60@f1538f1",
+        "docs/assembly.md:60@f1538f1"
+      ]
+    },
+    {
+      "kind": "dowel longer than stack",
+      "revision": "r10",
+      "finger": "ring",
+      "joint": "elbow",
+      "dowel_mm": 9,
+      "stack_mm": 8.5,
+      "excess_mm": 0.5,
+      "provenance": [
+        "docs/assembly.md:60@f1538f1",
+        "docs/assembly.md:60@f1538f1"
+      ]
+    }
+  ],
+  "drawing": {
+    "lanes": "schematic: vertical position separates parts and is not Y",
+    "pt_per_mm": 8.022222222222222,
+    "x_range_mm": [
+      -7.0,
+      8.0
+    ],
+    "panel_width_pt": 120.33333333333333,
+    "gutter_pt": 10.0,
+    "plate_fill": "#E3E5EB",
+    "dowel_fill": "#B4BAC0",
+    "r12_specific_outline": "#1F8A6C"
+  }
+}

@@ -1,0 +1,109 @@
+% =============================================================================
+% Paper 11 (Volume III): glove1 Ergonomic Exoskeleton CAD and 3D Pinch-Clearance Verification
+% File: sections/04_verification_method.tex
+% =============================================================================
+
+\section{Pinch-clearance verification method}
+\label{sec:method}
+
+Certifying that a wearable linkage clears every human digit across a coupled 13-DoF workspace requires three tightly coupled components: a conservative geometric representation whose queries never overestimate proxy clearance, a crisp admissibility and pinch predicate, and a search procedure capable of escaping coupled constraint traps to locate worst-case approaches.
+
+\subsection{Conservative geometric scene and disjoint verification engines}
+\label{sec:conservative_scene}
+
+Standard polygonal meshes of curved primitives inscribe vertices on the true circular or spherical boundary, shrinking effective cross-sectional radii by $1 - \cos(\pi/n)$ and leaking spurious clearance. In \tkpath{cad/check.py}, printable parts enter the collision scene directly as their committed watertight STL meshes, while every analytical curved proxy---servos, pushrods, ball-link heads and barrels, and capsule hand segments---is scaled outward to circumscribe its exact analytical solid, guaranteeing that polyhedral queries strictly lower-bound analytical solid clearance for those proxies:
+\begin{itemize}
+    \item \textbf{Circumscribed cylinders:} Each regular 64-gon prism is scaled radially by $\sec(\pi/64) = 1/\cos(\pi/64)$ via \texttt{\_circumscribed\_cylinder}, guaranteeing full containment of the true cylinder with at most \tkqty{0.121}{\percent} radial overshoot ($\le \tkqty{0.003}{\milli\meter}$ on a $\varnothing\tkqty{5.0}{\milli\meter}$ ball-link barrel).
+    \item \textbf{Circumscribed capsules:} Each $(32, 48)$ latitude--longitude tessellation is scaled outward by $1/r_{\text{in,cap}}$ across both cylindrical barrels and hemispherical end caps (\texttt{\_circumscribed\_capsule\_local}), bounding overshoot to $\le \tkqty{0.335}{\percent}$ ($\le \tkqty{0.040}{\milli\meter}$ on the largest Size~L thumb metacarpal capsule of radius \tkqty{12.0}{\milli\meter}).
+    \item \textbf{Circumscribed spheres:} Subdivision-2 icospheres are scaled outward by $r/r_{\text{in}}$ for all $\varnothing\tkqty{7.0}{\milli\meter}$ ball-link heads (\texttt{\_circumscribed\_ball}).
+    \item \textbf{Exact chordal bore-intrusion checks:} Because vertex-only cylinder-bore checks can miss a triangle edge cutting a chord inside a cylindrical hole, \texttt{bore\_intrusions()} evaluates the exact 2D segment-to-origin distance across every mesh triangle overlapping the bore's $Z$-span (\texttt{\_min\_xy\_distance\_to\_origin})~\cite{shewchuk1997adaptive}.
+\end{itemize}
+
+\Cref{tab:body_classes} partitions every rigid body in the scene into unstrapped pinch-checked bodies ($\mathcal{B}_{\text{unstr}}$), strapped riders ($\mathcal{B}_{\text{strap}}$), and hand obstacles ($\mathcal{H}$). Crucially, \tkpath{cad/check.py} enforces a strict architectural separation between \emph{two disjoint proximity engines} (both paths also call closed-form segment and point gap helpers \texttt{segment\_gap}, \texttt{point\_gap}, and \texttt{hand\_gap}):
+\begin{enumerate}
+    \item \textbf{Engine~1 --- Circumscribed polyhedral BVH:} Inside \texttt{Scene.pinch()} and \texttt{Scene.clashes()} (\tkpath{cad/check.py}, lines~1003--1107 and~1319--1376), posed watertight STLs (for printable parts) and outward-circumscribed proxies (for servos, pushrods, ball links, and hand capsules) load into \texttt{python-fcl}~\cite{pan2012fcl} (\texttt{CollisionManager}), executing GJK/BVH minimum-distance queries~\cite{gilbert1988gjk,klosowski1998kdop} between $\mathcal{B}_{\text{unstr}}$ and $\mathcal{H}$ without single-part masking, supplemented by exact analytical \texttt{segment\_gap} and \texttt{point\_gap} checks (lines~57--88) between distinct pushrod centrelines.
+    \item \textbf{Engine~2 --- Certified exact primal-dual cylinder solvers:} Within \tkpath{cad/check.py} (lines~153--667), five continuous primitive solvers compute exact clearances for finite-radius pushrod barrels against rack servo oriented bounding boxes (OBBs) and $Z$-aligned horn cylinders:
+    \begin{itemize}
+        \item signed point-to-box distance (\texttt{\_point\_box\_signed\_dist}),
+        \item piecewise-quadratic segment-to-box gap over $\le 8$ slab breakpoints (\texttt{\_segment\_box\_gap}),
+        \item finite cylinder-to-box gap (\texttt{\_cylinder\_box\_gap}),
+        \item segment-to-$Z$-cylinder gap (\texttt{\_segment\_z\_cyl\_gap}), and
+        \item cylinder-to-$Z$-cylinder gap (\texttt{\_cylinder\_z\_cyl\_gap}).
+    \end{itemize}
+    Within \tkpath{cad/check.py}, these five solvers are invoked \emph{exclusively} by \texttt{Scene.inter\_finger\_rod\_gaps()} (lines~1196--1265; unit tests also call them directly). Each cylinder solver chains four stages: (i)~primal-dual alternating projections certified to duality gap $\text{ub} - \text{lb} \le 10^{-9}$, (ii)~multi-start L-BFGS-B~\cite{byrd1995lbfgsb} bound-constrained optimization with dual checks, (iii)~FISTA~\cite{beck2009fista} with adaptive restart~\cite{odonoghue2015restart} minimizing $\frac{1}{2}\|x - \operatorname{proj}_C(x)\|^2$, and (iv)~dual separating-axis maximization over $S^2$ seeded from a 32-point Fibonacci hemisphere plus analytical feature axes and refined by the Nelder--Mead simplex method.
+\end{enumerate}
+
+\begin{table}[tbp]
+\centering
+\caption{Geometric body classes in the \texttt{glove1} collision scene (\texttt{cad/check.py}). All unstrapped bodies are checked simultaneously against all hand obstacles without single-part masking.}
+\label{tab:body_classes}
+\small\setlength{\tabcolsep}{5pt}%
+\begin{tkwidebox}
+\begin{tabularx}{\tkwidewidth}{@{}l>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\tklabel{Scene class} & \tklabel{Role in predicates} & \tklabel{Exact included bodies (per hand size)} \\
+\midrule
+Unstrapped bodies ($\mathcal{B}_{\text{unstr}}$) & Checked by \texttt{Scene.pinch(q)} against $\mathcal{H}$ ($\ge \tkqty{2.0}{\milli\meter}$) & All finger-arm links (\texttt{carriage}, \texttt{idler}, \texttt{link1}, \texttt{coupler}, \texttt{link2}), thumb arm (\texttt{thumb\_carriage}, \texttt{thumb\_link1}, \texttt{thumb\_link2}, \texttt{thumb\_swivel}), \texttt{servo\_thumb\_ip}, \texttt{crank\_ip}, \texttt{thumb\_ip\_coupler}, 13 servos' M2$\times$6 pan-head horn screws + DIN~125 washers, 4 $\varnothing\tkqty{7}{\milli\meter}$ saddle balls, 4 $\varnothing\tkqty{5}{\milli\meter}$ link2 stem barrels, 6 pushrods with 12 $\varnothing\tkqty{7}{\milli\meter}$ balls and 12 $\varnothing\tkqty{5}{\milli\meter}$ barrels \\
+Strapped riders ($\mathcal{B}_{\text{strap}}$) & Treated as part of parent digit; contact with other digits marks \texttt{feasible(q) = False} & \texttt{deck} (strapped to metacarpal dorsum), 3 middle-phalanx caps (\texttt{saddle\_\{M,L\}}), \texttt{thumb\_saddle\_\{M,L\}}, \texttt{thumb\_ip\_link\_\{M,L\}} \\
+Hand obstacles ($\mathcal{H}$) & Protected skin envelope & 15 circumscribed phalanx/metacarpal capsules (index, middle, ring, pinky, thumb) + metacarpal palm box \\
+\bottomrule
+\end{tabularx}
+\end{tkwidebox}
+\end{table}
+Keeping these two engines distinct avoids conflating exact cylinder certification with polyhedral mesh queries. For headline pinch witnesses located by Engine~1, we additionally perform differential cross-checking~\cite{mckeeman1998differential} against independent exact capsule-to-mesh distance solvers to quantify the polyhedral conservatism margin---for example, on the R10 ring-corner witness, \texttt{python-fcl} reports \tkqty{1.5669}{\milli\meter} versus \tkqty{1.5944}{\milli\meter} exact (a conservative underestimation of \tkqty{0.0275}{\milli\meter} attributable to capsule and proxy circumscription).
+
+\subsection{Admissible pose set and pinch predicate}
+\label{sec:admissible_pinch}
+
+Let $q \in \mathbb{R}^{13}$ denote the human anatomical joint vector (nine finger angles plus four thumb angles). A pose $q$ belongs to the admissible set $\mathcal{Q}_{\text{adm}}(\text{size})$ if and only if \texttt{Scene.admissible(q)} holds (\tkpath{cad/check.py}, lines~1309--1317):
+\begin{equation}
+\label{eq:admissible_predicate}
+\begin{aligned}
+q \in \mathcal{Q}_{\text{adm}}(\text{size})
+&\iff
+\texttt{in\_hand\_range}(q) \\
+&\qquad \land\; \texttt{in\_firmware\_limits}(\text{size}, q) \;\land\; \texttt{feasible}(q)\,,
+\end{aligned}
+\end{equation}
+where \texttt{in\_hand\_range(q)} enforces the joint intervals of \cref{tab:hand_models_ranges} together with the coupled abduction taper~\eqref{eq:abduction_taper}; \texttt{in\_firmware\_limits} verifies that the closed-form servo angles $s = \texttt{servo\_angles}(\text{size}, q)$ fall inside \texttt{P.JOINTS} (an optional flag \texttt{include\_thumb\_ip\_fw=True} extends \texttt{thumb\_ip} from $[\ang{0},\ang{80}]$ to the full firmware span $[\ang{-3},\ang{83}]$); and \texttt{feasible(q)} requires both non-penetrating, properly ordered human digits ($\texttt{hand\_gap}(q) \ge 0$, preserving radial-to-ulnar finger sequence) and zero contact between strapped riders $\mathcal{B}_{\text{strap}}$ and non-parent digits. Poses violating~\eqref{eq:admissible_predicate} are explicitly skipped and tallied by every sweep---never silently counted as passing.
+
+Over $\mathcal{Q}_{\text{adm}}$, we define the instantaneous pinch clearance as
+\begin{equation}
+\label{eq:pinch_clearance}
+c(q) \;=\; \min_{b \in \mathcal{B}_{\text{unstr}},\; h \in \mathcal{H}} \operatorname{dist}\bigl(b(q),\, h(q)\bigr)\,,
+\qquad
+\texttt{pinch}(q) \;\iff\; c(q) < \tkqty{2.0}{\milli\meter}\,.
+\end{equation}
+In provisional R12 (\texttt{9564dd1}), two stricter per-family regression floors augment the global \tkqty{2.0}{\milli\meter} threshold across all four ordered neighbour-finger abduction families:
+\begin{itemize}
+    \item \textbf{Links-and-barrels floor:} Printable arm links (\texttt{carriage}, \texttt{idler}, \texttt{link1}, \texttt{coupler}, \texttt{link2}), \texttt{link2} stem barrels, and pushrod arm balls and barrels must maintain $\ge \tkqty{2.50}{\milli\meter}$ on Size~M and $\ge \tkqty{3.50}{\milli\meter}$ on Size~L (constant \texttt{NEIGHBOR\_LINK\_MIN\_CLEARANCE\_MM}).
+    \item \textbf{All-arm floor:} When the fixed kinematic $\varnothing\tkqty{7.0}{\milli\meter}$ \texttt{saddle\_ball} is also included, the whole arm must maintain $\ge \tkqty{2.10}{\milli\meter}$ on Size~M and $\ge \tkqty{2.50}{\milli\meter}$ on Size~L (constant \texttt{NEIGHBOR\_ARM\_MIN\_CLEARANCE\_MM}).
+\end{itemize}
+
+\paragraph{Margin semantics}
+The \tkqty{2.0}{\milli\meter} threshold is strictly a \emph{geometric modelling margin} over conservative rigid proxies to absorb minor tessellation, fabrication, and kinematic approximation errors---it is \emph{not} a biomechanical crush-avoidance gap (machinery safety standards such as ISO~13854 specify finger-crushing minimum gaps an order of magnitude wider than an exoskeleton's inter-finger spacing). Crush protection in \texttt{glove1} instead relies on the hardware supply-current caps and computed force envelope of \cref{sec:mechanism_modes} (\tkqty{11.1}{\newton} worn, \tkqty{8}{\percent} of ISO/TS~15066's \tkqty{140}{\newton} limit~\cite{isots15066_2016}).
+
+\subsection{Boundary-aware worst-case search and witness pinning}
+\label{sec:boundary_search}
+
+The clash suite \tkpath{tests/test_clash.py} evaluates seven complementary oracle families~\cite{claessen2000quickcheck,luckcuck2019formal}: (1)~13 single-joint sweeps (9 samples each), (2)~16 named canonical grasps (\texttt{fist}, \texttt{half\_fist}, \texttt{hook}, \texttt{flat\_90}, \texttt{hyperextended}, \texttt{spread}, \texttt{all\_radial}, \texttt{all\_ulnar}, single-finger curls, and opposed-thumb poses), (3)~220 seeded random admissible poses (fixed seed~11), (4)~finger-to-neighbour touch bisections and boundary-seeded sweeps across all four ordered neighbour-finger families---F1 (index flexed, middle approaching), F2 (middle flexed, index approaching), F3 (middle flexed, ring approaching), and F4 (ring flexed, middle approaching), (5)~deterministic multi-start constrained $(1+1)$ evolution strategies (ES), (6)~continuous thumb-pinch ridge ES, and (7)~the 61-sample \texttt{thumb\_swivel} $\phi$-band sweep.
+
+\paragraph{Why axis-seeded search failed: the zero-gradient plateau trap}
+\Cref{fig:fig_admissible_domain_abduction_taper_and_boundary_witnesses} explains geometrically why R11's own continuous optimizer missed sub-millimetre pinches. In R11 (\texttt{3239eae}; \tkpath{tests/test_clash.py}, lines~372--492), the initial grid held the flexing finger's abduction at $\theta_{\text{abd}} = \ang{0}$ across $(\theta_{\text{mcp}}, \theta_{\text{pip}}) \in \{(\ang{90},\ang{100}), \allowbreak (\ang{90},\ang{0}), \allowbreak (\ang{0},\ang{100}), \allowbreak (\ang{45},\ang{50})\}$ and launched a single-start $(1+1)$-ES ($\sigma_0 = \ang{2.5}$, 120 iterations) from the best grid posture at $\theta_{\text{mcp}} = \ang{90}$. Because~\eqref{eq:abduction_taper} clamps $k(\theta_{\text{mcp}}) \equiv 0$ identically across the entire \ang{20}-wide interval $\theta_{\text{mcp}} \in [\ang{70}, \ang{90}]$, any local mutation remaining in $[\ang{70}, \ang{90}]$ projects back to $\theta_{\text{abd}} = \ang{0}$:
+
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_admissible_domain_abduction_taper_and_boundary_witnesses.pdf}
+    \caption{Every recorded pinch witness lies directly on the coupled abduction-taper boundary or the fully flexed corner, outside the axis-only seeds that trapped single-start search. (a)~Admissible slice for an outer finger (index or ring) in the $(\theta_{\text{mcp}},\, |\theta_{\text{abd,inward}}|)$ plane bounded by the collateral-ligament taper $|\theta_{\text{abd}}| \le \ang{15}\,k(\theta_{\text{mcp}})$ with $k = \operatorname{clip}((\ang{70} - \theta_{\text{mcp}})/\ang{50},\, 0,\, 1)$ (shaded admissible; hatched excluded). Grey ticks along the horizontal axis mark R11-era axis-only grid seeds ($\theta_{\text{abd}} = \ang{0}$); the shaded vertical band at $\theta_{\text{mcp}} \in [\ang{70}, \ang{90}]$ marks the zero-abduction plateau that trapped single-start $(1+1)$-ES initialized at \ang{90} ($\sigma_0 = \ang{2.5}$); open circles mark R12 boundary-seeded family-sweep points along both $\theta_{\text{abd}} = \ang{0}$ and the inward taper face. (b)~Boxed region of~(a) showing witness clearances at R11. Stars mark recorded witnesses (filled: index family; open: ring family; \texttt{python-fcl} check distances): R10 corners at $(\ang{90},\ang{0})$ (\tkqty{1.567}{\milli\meter} ring and \tkqty{1.801}{\milli\meter} index, single half-filled star); \texttt{M\_F4\_simple} $(\ang{50},\ang{6.0})$ at \tkqty{1.24}{\milli\meter}; \texttt{M\_F4\_min} $(\ang{45.5},\ang{7.35})$ at \tkqty{0.5618}{\milli\meter}; \texttt{M\_F1\_min} $(\ang{46.5},\ang{7.05})$ printed as recorded \tkqty{0.6452}{\milli\meter} (recomputation at recorded $q$ gives \tkqty{0.6453}{\milli\meter} \texttt{python-fcl}, \tkqty{0.6570}{\milli\meter} exact); \texttt{L\_F1\_min} $(\ang{43},\ang{8.1})$ at \tkqty{1.9938}{\milli\meter}; and the R12-development untilted ring-barrel witness $(\ang{20},\ang{15})$ at \tkqty{1.81}{\milli\meter} (evaluated at middle MCP \ang{0}, PIP \ang{20}, prior to the R12 \ang{+8.0} tip tilt). Boundary location is an empirical observation, not a theorem.}
+    \label{fig:fig_admissible_domain_abduction_taper_and_boundary_witnesses}
+\end{figure}
+\begin{itemize}
+    \item Escaping from $\theta_{\text{mcp}} = \ang{90}$ into the active-abduction region $\theta_{\text{mcp}} < \ang{70}$ in a single isotropic Gaussian step requires $|\Delta\theta_{\text{mcp}}| > \ang{20} = 8\sigma_0$, an event of probability $P(Z > 8) \approx \num{6.2e-16}$.
+    \item Drifting progressively downward across $[\ang{70}, \ang{90}]$ via multi-step random walk is blocked by elitist $(1+1)$ selection: while $\theta_{\text{abd}}$ remains clamped at \ang{0}, decreasing $\theta_{\text{mcp}}$ lifts the flexed arm \emph{away} from the adjacent finger, strictly increasing clearance $c(q)$ so every intermediate step is deterministically rejected.
+\end{itemize}
+This yields a general methodological principle for verification under state-dependent joint limits: \emph{piecewise-clamped biomechanical bounds turn box corners into absorbing zero-gradient traps for local and evolutionary optimizers; falsification suites must explicitly seed interior constraint knees and active boundary faces.}
+
+\paragraph{Boundary-seeded sweeps and multi-start ES}
+To defeat the plateau trap, the R12 neighbour oracle (\tkpath{tests/test_clash.py}, lines~453--551) seeds every family sweep across flexing MCP $\theta_{\text{mcp}} \in \{-10, \allowbreak 0, \allowbreak 20, \allowbreak 35, \allowbreak 45, \allowbreak 50, \allowbreak 65, \allowbreak 90\}^\circ$ at \emph{both} $\theta_{\text{abd}} = \ang{0}$ and the exact inward taper limit $|\theta_{\text{abd}}| = A_f\,k(\theta_{\text{mcp}})$, paired with neighbour MCP $\in \{-10, 0, 20\}^\circ$ and bisection of the neighbour's abduction from its splayed-away limit toward the flexing finger until $\texttt{hand\_gap}(q) \to 0^+$ (up to 30 halvings, tolerance \tkqty{1e-4}{\degree}). From the best seeds in \emph{both} flexion regimes ($\theta_{\text{mcp}} < \ang{70}$ and $\theta_{\text{mcp}} \ge \ang{70}$), a deterministic multi-start constrained $(1+1)$-ES (3 starts per family) runs \num{90}~iterations per start with adaptive step-size schedule $\sigma_0 = \ang{2.5}$, multiplying $\sigma$ by \num{1.15} on strict improvement (capped at \ang{4.0}), \num{0.985} on feasible non-improvement, and \num{0.97} on inadmissible proposals (floored at \ang{0.05}), projecting abduction onto~\eqref{eq:abduction_taper} after every mutation while requiring $\texttt{fam\_kept} \ge 80$ per family and $\texttt{total\_kept} \ge 500$.
+
+Empirically, every pinch witness recorded across R10, R11, and R12 lies directly on the boundary of $\mathcal{Q}_{\text{adm}}$ (either on the taper face $|\theta_{\text{abd}}| = 15^\circ k(\theta_{\text{mcp}})$ or at the $\theta_{\text{mcp}} = \ang{90}$ corner). We report this strictly as an empirical observation rather than a theorem: physically, inward abduction yaws the dorsal linkage toward the neighbouring digit, so distance minima tend to concentrate along the maximal-inward constraint face. Finally, following mutation-testing principles~\cite{jia2011mutation,petrovic2022practical}, every discovered witness is locked in two ways: (i)~as an exact pinned regression test asserting clearance above the floor, and (ii)~as a \emph{revert-killer test} (\tkpath{tests/test_clash.py}, lines~556--610) that substitutes superseded meshes (e.g., R11 symmetric links at outer-finger transforms, or an untilted ring barrel) and asserts that the oracle fails---proving that the gate actively rejects regressions rather than passing vacuously.

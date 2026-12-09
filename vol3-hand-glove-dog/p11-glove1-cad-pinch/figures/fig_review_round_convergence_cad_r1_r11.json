@@ -1,0 +1,196 @@
+{
+  "schema": "tk-figure/1",
+  "paper": "tk2026p11",
+  "stem": "fig_review_round_convergence_cad_r1_r11",
+  "kind": "data graphic",
+  "outputs": [
+    "figures/fig_review_round_convergence_cad_r1_r11.pdf",
+    "figures/fig_review_round_convergence_cad_r1_r11.png"
+  ],
+  "output": {
+    "width_in": 6.5,
+    "height_in": 3.3,
+    "png_dpi": 300
+  },
+  "script": "figures/scripts/fig10_review_convergence.py",
+  "script_sha256": "864fd14532c401c7b7c79f1250ad4c052c9f2ef2350e52c0f62083ba9df85965",
+  "common_sha256": "bcb764dbfe03108034923ce9031d12372c5c38f331153e79d6ac8eeac341da93",
+  "command": "python3 -B figures/scripts/fig10_review_convergence.py",
+  "env": {
+    "P11_REV_ROOT": "<folder made by figures/scripts/extract_revisions.sh>",
+    "TK_FONT_DIR": "<folder holding Inter-Regular/Bold/Italic/BoldItalic .ttf>",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "data": [
+    {
+      "path": "figures/data/fig10_series.json",
+      "sha256": "0b778fefdef2b5aebd72ae98eca939dafbc7ab23b28abf9507ce0257d646aad4"
+    },
+    {
+      "path": "figures/data/council_scores_r1_r11_clean.csv",
+      "sha256": "5326685ec1ba138dc068519ae60e7b06952e1b4ab4cd499d8f0f7bdbb03d9c26"
+    },
+    {
+      "path": "figures/data/council_scores_glove1_cad_docs.tsv",
+      "sha256": "ca715150e5b6ab465680d3f481aae70b913041f95aa87aef4d5fa868542ae07e"
+    },
+    {
+      "path": "figures/data/council_scores_freeze.json",
+      "sha256": "c02d68c2eca5b2e71df63c71b8407ff86c4bb5e7f2aa2fb1df2fa3d595bf1a20"
+    }
+  ],
+  "sources": [
+    "sections/09_appendix.tex:80-90",
+    "sections/09_appendix.tex:64"
+  ],
+  "numbers": {
+    "scores_A_B_C": {
+      "R1": [
+        null,
+        null,
+        6
+      ],
+      "R2": [
+        7,
+        8,
+        8
+      ],
+      "R3": [
+        8,
+        7,
+        7
+      ],
+      "R4": [
+        8,
+        8,
+        6
+      ],
+      "R5": [
+        7,
+        6,
+        6
+      ],
+      "R6": [
+        9,
+        9,
+        6
+      ],
+      "R7": [
+        7,
+        7,
+        6
+      ],
+      "R8": [
+        8,
+        8,
+        7
+      ],
+      "R9": [
+        9,
+        9,
+        8
+      ],
+      "R10": [
+        8,
+        9,
+        9
+      ],
+      "R11": [
+        8,
+        7,
+        9
+      ]
+    },
+    "critical_major_sums": {
+      "R1": [
+        2,
+        2
+      ],
+      "R2": [
+        0,
+        4
+      ],
+      "R3": [
+        0,
+        5
+      ],
+      "R4": [
+        1,
+        2
+      ],
+      "R5": [
+        3,
+        5
+      ],
+      "R6": [
+        1,
+        2
+      ],
+      "R7": [
+        1,
+        6
+      ],
+      "R8": [
+        0,
+        3
+      ],
+      "R9": [
+        0,
+        1
+      ],
+      "R10": [
+        0,
+        1
+      ],
+      "R11": [
+        0,
+        1
+      ]
+    },
+    "commits": {
+      "R1": "748056e",
+      "R2": "adea6d8",
+      "R3": "5e96a71",
+      "R4": "e7bdd25",
+      "R5": "407f981",
+      "R6": "71a3976",
+      "R7": "a8170ef",
+      "R8": "16584f9",
+      "R9": "3079421",
+      "R10": "f1538f1",
+      "R11": "3239eae"
+    },
+    "rows": 31,
+    "nul_bytes": {
+      "scores_csv": 0,
+      "audit_extract_tsv": 0,
+      "audit_source_at_freeze": 0
+    }
+  },
+  "notes": [
+    "Scores and finding counts are the 31 R1-R11 rows of figures/data/council_scores_r1_r11_clean.csv. Before plotting, every row is matched to the frozen audit extract figures/data/council_scores_glove1_cad_docs.tsv through its recorded source line, and every round is matched to sections/09_appendix.tex:80-90.",
+    "The caption (sections/09_appendix.tex:64) says the values are recomputed after stripping NUL bytes. The frozen audit snapshot had 0 NUL bytes (council_scores_freeze.json, source_nul_bytes) and both frozen extracts have 0, so stripping changes nothing.",
+    "Reviewers are anonymised as A, B and C. No reviewer identity and no letter key is written to the figure, this sidecar or the data file. R1 had one reviewer (C); A and B start at R2.",
+    "Panel a: markers are offset by -0.16 (A), 0 (B) and +0.16 (C) round units so that equal scores stay visible; the offset is display only. Straight connectors join one reviewer's rounds to guide the eye; they are not a trend or a model.",
+    "Panel a shows 4.5-10 of the 0-10 score scale; no R1-R11 score is below 6. Every verdict is NEEDS_WORK.",
+    "The grey band marks R10 (f1538f1, unstepped corner witness) and R11 (3239eae, boundary witnesses), wording from sections/09_appendix.tex:64.",
+    "Panel b stacks, per round, the summed major findings (light, bottom) and critical findings (dark, top) over that round's reviewers. Minor findings and improvements are in the data file but not plotted.",
+    "The second tick-label row is the short glove1 commit reviewed in that round (scores CSV, appendix table)."
+  ],
+  "honesty": "digital render or computation from repository geometry; not a photograph; no glove1 hardware has been ordered, printed or assembled",
+  "tools": {
+    "python": "3.12.13",
+    "tk_plot_style": "1.0",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2",
+    "scipy": "1.18.1",
+    "trimesh": "5.2.1",
+    "fcl": "0.7.0.11",
+    "PIL": "13.0.0"
+  },
+  "data_file": "figures/data/fig10_series.json"
+}

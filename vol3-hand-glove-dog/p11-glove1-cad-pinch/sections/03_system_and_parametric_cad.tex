@@ -1,0 +1,178 @@
+% =============================================================================
+% Paper 11 (Volume III): glove1 Ergonomic Exoskeleton CAD and 3D Pinch-Clearance Verification
+% File: sections/03_system_and_parametric_cad.tex
+% =============================================================================
+
+\section{\texorpdfstring{\texttt{glove1}}{glove1} system and parametric CAD}
+\label{sec:system_cad}
+
+\texttt{glove1} is an open-source, 13-degree-of-freedom (13-DoF) actuated dorsal hand exoskeleton engineered for three roles on a single mechanism: direct human demonstration recording, joint-level teleoperation of our companion 18-DoF (23-joint) anthropomorphic robot hand \texttt{hand1}~\cite{tk2026p09} with a force-feedback path, and robot-arm policy execution when mounted via an ISO~9409-1-50-4-M6 flange (\texttt{arm\_adapter}) over a flexible TPU stand-in hand (\texttt{standin\_hand\_M}). While conceptually inspired by the tri-modal workflow of TriMI~\cite{zhu2025trimi} (a CoRL UMI Arena finalist project report whose CAD files are unreleased), every parametric solid, kinematic solver, firmware generator, and verification oracle in \texttt{glove1} is authored from scratch.
+
+\subsection{Mechanism, actuation, and operating modes}
+\label{sec:mechanism_modes}
+
+\Cref{fig:fig_hero_glove1_size_m_l_exoskeleton_cad_plate} illustrates the complete dorsal architecture across both modelled hand sizes.
+
+\begin{tkplate}[tbp]
+    \tkwidegraphic{figures/fig_hero_glove1_size_m_l_exoskeleton_cad_plate.pdf}
+    \caption{Asymmetric outboard-stepped outer arms clear the middle finger at the Size~L witness while preserving a shared dorsal servo deck across hand sizes. Digital render of committed \texttt{glove1} CAD (\texttt{glove1/stl/*.stl}, provisional R12 \texttt{9564dd1}) from posed watertight STLs, checker \texttt{XL330-M077-T} servo envelopes with horn discs, and capsule hands; cuff omitted throughout, rack cover phantom in~(c). (a)~Size~M at \texttt{HAND\_HOME}, orthographic three-quarter dorsal--radial view. (b)~Size~L at boundary witness \texttt{L\_F1\_min} (index abd \ang{-8.1}, MCP \ang{43.0}, PIP \ang{100.0}), orthographic three-quarter view calling out deck top (\tkqty{6.0}{\milli\meter}) and rack-cover top (\tkqty{60.5}{\milli\meter}) above dorsum; $3.5\times$ distal inset shows the R12 \texttt{python-fcl} closest approach between \texttt{index\_link2} and \texttt{middle\_middle} (\tkqty{6.5928}{\milli\meter}, exact \tkqty{6.6123}{\milli\meter}, labelled \tkqty{6.6}{\milli\meter}; \tkqty{1.9938}{\milli\meter} at R11). (c)~Orthographic dorsal view of Size~M (Size~L dashed), capsule palm width (\tkqty{78}{\milli\meter} M / \tkqty{86}{\milli\meter} L; nominal breadth \tkqty{84}{\milli\meter} / \tkqty{93}{\milli\meter}), and right-hand triad ($+X$ radial in vermilion, $+Y$ dorsal, $+Z$ distal; origin at Size~M middle MCP). (d)~Exploded side view of the middle arm at \texttt{HAND\_HOME} (\texttt{link1} \tkqty{72.0}{\milli\meter} pin-to-pin, \texttt{link2} \tkqty{66.0}{\milli\meter} pin-to-ball, true lengths on oblique view; \tkqty{1.1}{\gram} cap, pushrods, M2 ball links). Tones: pale blue (subject) for R12 stepped index/ring \texttt{link1}/\texttt{link2}; metal grey for servos; neutral grey for other printable parts and pushrods; \tkqty{0.5}{pt} slate ghost for capsule hand. Not a photograph; no \texttt{glove1} hardware has been ordered, printed, or assembled.}
+    \label{fig:fig_hero_glove1_size_m_l_exoskeleton_cad_plate}
+\end{tkplate}
+
+\paragraph{Actuator selection and dorsal finger linkages}
+\texttt{glove1} is actuated by 13 \texttt{DYNAMIXEL} \texttt{XL330-M077-T} smart servos ($20.0 \times 34.0 \times 26.0\,\tkunit{\milli\meter}$, \tkqty{18.0}{\gram}, $77.5{:}1$ gear ratio, \tkqty{383.0}{rpm} [\tkqty{2298}{\degree\per\second}] no-load speed, \tkqty{0.215}{\newton\meter} stall torque at \tkqty{5.0}{\volt} and \tkqty{1.47}{\ampere}, \num{4096}~counts/rev, \tkqty{17}{\milli\ampere} standby; nominal datasheet horn dimensions---shaft-to-end \tkqty{9.5}{\milli\meter}, horn diameter \tkqty{16.0}{\milli\meter}, thickness \tkqty{3.0}{\milli\meter}, bolt circle \tkqty{11.0}{\milli\meter}---are flagged for caliper verification in Assembly Step~0). Selecting the \texttt{M077-T} gearbox over the identically priced (\$\num{27.49}) \texttt{XL330-M288-T} ($288.4{:}1$) avoids $3.7\times$ higher reflected gearbox friction, $13.8\times$ higher reflected rotor inertia, a slower \tkqty{618}{\degree\per\second} ceiling, and an \tkqty{84}{\newton} worst-case firmware-bypassed stall force on a finger---holding the bypassed hardware ceiling to \tkqty{34.2}{\newton} (\tkqty{24}{\percent} of ISO/TS~15066's \tkqty{140}{\newton} quasi-static hand limit~\cite{isots15066_2016}).
+
+Nine servos reside on a rigid dorsal deck ($138.50 \times 94.25\,\tkunit{\milli\meter}$ plate footprint, \tkqty{3.0}{\milli\meter} thick over a \tkqty{3.0}{\milli\meter} removable EVA foam pad, placing the deck plate top \tkqty{6.0}{\milli\meter} and the rack-cover top \tkqty{60.5}{\milli\meter} above the dorsum). Three abduction servos (\texttt{G01}, \texttt{G04}, \texttt{G07}) sit over the index, middle, and ring knuckles at $\texttt{LANE\_X} = \{+22.0,\, 0.0,\, -22.0\}\,\tkunit{\milli\meter}$ and $\texttt{LANE\_Z} = \{-11.0,\, -8.0,\, -13.0\}\,\tkunit{\milli\meter}$, rotating overhead two-link finger arms (\texttt{LINK1} = \tkqty{72.0}{\milli\meter}, \texttt{LINK2} = \tkqty{66.0}{\milli\meter}) through printable \texttt{carriage} hubs. Six rack servos (\texttt{G02}--\texttt{G03}, \texttt{G05}--\texttt{G06}, \texttt{G08}--\texttt{G09}) stand shaft-up in two dorsal rows ($\texttt{ROW\_Z["B"]} = \tkqty{-50.0}{\milli\meter}$ for MCP cranks of \tkqty{14.5}{\milli\meter} and $\texttt{ROW\_Z["C"]} = \tkqty{-76.0}{\milli\meter}$ for PIP cranks of \tkqty{22.0}{\milli\meter}), driving \texttt{link1} and an \texttt{idler}--\texttt{coupler} parallelogram (\texttt{COUPLER\_ARM} = \tkqty{14.0}{\milli\meter}) through six rigid M2 threaded pushrods (\num{63.8}--\tkqty{94.4}{\milli\meter} ball-centre length) fitted with RC M2 ball links ($\varnothing\tkqty{7.0}{\milli\meter}$ ball heads, $\varnothing\tkqty{5.0}{\milli\meter}$ stem barrels, \tkqty{12.5}{\milli\meter} stem length). Placing all nine finger actuators on the deck keeps distal inertia minimal: each moving finger arm has a computed solid mass of \tkqty{5.7}{\gram} (\texttt{link1} + \texttt{idler} + \texttt{coupler} + \texttt{link2}; \tkqty{7.2}{\gram} with the \tkqty{1.5}{\gram} \texttt{carriage}) at R11---and \tkqty{5.7}{\gram} (index, middle) / \tkqty{5.8}{\gram} (ring, \tkqty{7.3}{\gram} with carriage) at provisional R12---versus \tkqty{36}{\gram} for two servo bodies mounted directly on a phalanx. Each finger touches the mechanism exclusively through a \tkqty{1.1}{\gram} PETG cap (\texttt{saddle\_M} or \texttt{saddle\_L}) strapped to its middle phalanx, leaving fingertips and distal interphalangeal (DIP) joints bare for unencumbered tactile contact.
+
+\paragraph{Four-servo thumb arm and recessed IP guard}
+The thumb carries four direct-drive \texttt{XL330-M077-T} servos: thumb yaw (\texttt{G10}) mounts along the radial deck edge at $(72.0,\, 28.0,\, -13.5)\,\tkunit{\milli\meter}$ (\texttt{THUMB\_HORN}), thumb shoulder (\texttt{G11}) rides on \texttt{thumb\_carriage}, and thumb elbow (\texttt{G12}) rides on \texttt{thumb\_link1} (\tkqty{66.0}{\milli\meter}). The distal link (\texttt{thumb\_link2}, \tkqty{64.0}{\milli\meter}) drives \texttt{thumb\_saddle} through a concurrent spherical wrist (\texttt{thumb\_swivel}) riding on smooth $\varnothing\num{3.0} \times \varnothing\tkqty{2.2}{\milli\meter}$ 304 stainless bearing sleeves (\tkqty{8.7}{\milli\meter} Axis~1 sleeve pressed into the thumb saddle and \tkqty{5.7}{\milli\meter} Axis~3 axial collar with \tkqty{0.20}{\milli\meter} locked play), keeping ball-link misalignment inside its $\pm\ang{22}$ cone across both hand sizes~\cite{cempini2013selfalignment}. The fourth actuator (\texttt{G13}, \texttt{servo\_thumb\_ip}) mounts on the outer ($+Y$) saddle bed with its short end distal ($+Z$) and its body recessed by \tkqty{-4.5}{\milli\meter} (\texttt{THUMB\_IP\_SERVO\_X\_SHIFT}) behind flush anti-pinch guard lips (\tkqty{2.0}{\milli\meter} in $X$, \tkqty{10.0}{\milli\meter} in $Z$), driving \texttt{thumb\_ip\_link} 1:1 through a dorsal parallelogram (\texttt{crank\_ip} and \texttt{thumb\_ip\_coupler}). \Cref{tab:mechanism_inventory} summarizes the complete mechanical architecture, printable inventory, and BOM.
+
+\begin{table}[tbp]
+\centering
+\caption{Mechanism architecture, printable inventory, and BOM summary for \texttt{glove1} (independently reviewed R11 baseline \texttt{3239eae} and provisional R12 \texttt{9564dd1}). All masses are computed solid volumes (\tkqty{1.27e-3}{\gram\per\cubic\milli\meter} PETG, \tkqty{1.21e-3}{\gram\per\cubic\milli\meter} TPU); no parts have been fabricated or weighed.}
+\label{tab:mechanism_inventory}
+\small\setlength{\tabcolsep}{5pt}%
+\begin{tkwidebox}
+\begin{tabularx}{\tkwidewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\tklabel{Subsystem / metric} & \tklabel{Verified specification (source commit)} \\
+\midrule
+Actuators & 13 $\times$ \texttt{XL330-M077-T} (\tkqty{18.0}{\gram}, $77.5{:}1$, \tkqty{0.215}{\newton\meter} stall at \tkqty{5.0}{\volt} / \tkqty{1.47}{\ampere}); 9 on dorsal deck (3 abduction + 6 rack) + 4 thumb (3-axis arm + IP servo) \\
+Controller \& power & Forearm-mounted OpenRB-150 (\texttt{ATSAMD21G18A}) + U2D2 Power Hub + \tkqty{5}{\volt} \tkqty{10}{\ampere} PSU (\tkqty{3}{\ampere} inline ATC fuse); firmware covered in companion paper~\cite{tk2026p12} \\
+Finger arm geometry & \texttt{LINK1} = \tkqty{72.0}{\milli\meter}, \texttt{LINK2} = \tkqty{66.0}{\milli\meter}, \texttt{COUPLER\_ARM} = \tkqty{14.0}{\milli\meter}; pushrod lengths \num{63.8}--\tkqty{94.4}{\milli\meter}; \tkqty{1.1}{\gram} middle-phalanx cap \\
+Moving arm mass & R11 (\texttt{3239eae}): \tkqty{5.7}{\gram} computed solid (\tkqty{7.2}{\gram} with carriage) on all 3 fingers; R12 (\texttt{9564dd1}): \tkqty{5.7}{\gram} index/middle, \tkqty{5.8}{\gram} ring (\tkqty{7.3}{\gram} with carriage) \\
+Thumb arm geometry & \texttt{THUMB\_LINK1} = \tkqty{66.0}{\milli\meter}, \texttt{THUMB\_LINK2} = \tkqty{64.0}{\milli\meter}; 3-DoF spherical \texttt{thumb\_swivel} (\tkqty{0.6}{\gram}); \texttt{servo\_thumb\_ip} recessed \tkqty{-4.5}{\milli\meter} behind guard lips \\
+Dorsal envelope & Deck $138.50 \times 94.25\,\tkunit{\milli\meter}$, deck top \tkqty{6.0}{\milli\meter} and rack-cover top \tkqty{60.5}{\milli\meter} above dorsum; estimated worn mass $\approx \tkqty{500}{\gram}$ (\tkqty{234}{\gram} servos + \tkqty{185}{\gram} worn parts + $\approx \tkqty{80}{\gram}$ hardware), $\approx \tkqty{75}{\gram}$ forearm cuff \\
+Printable STL inventory & R11 (\texttt{3239eae}): 26 STLs, 44 prints, \tkqty{557.2}{\gram} solid (\tkqty{305.6}{\gram} PETG + \tkqty{251.6}{\gram} TPU); R12 (\texttt{9564dd1}): 30 STLs, 44 prints, \tkqty{557.3}{\gram} solid (\tkqty{305.7}{\gram} PETG + \tkqty{251.6}{\gram} TPU) \\
+Hardware fasteners & 14 $\times$ $\varnothing\tkqty{3}{\milli\meter}$ stainless dowels (R11: $3\times 10$, $3\times 6$, $6\times 5$, $2\times 7\,\tkunit{\milli\meter}$; R12: $3\times 10$, $1\times 6$, $7\times 5$, $3\times 7\,\tkunit{\milli\meter}$), 2 bearing sleeves ($\varnothing\num{3.0}\times\varnothing\tkqty{2.2}{\milli\meter}$), 76 DIN~125 M2 washers \\
+Core BOM (\texttt{3239eae}) & \$\num{676.77}~USD across 28 lines (\$\num{123.23} under \$\num{800} ceiling; 22/28 unread estimates; 5/6 dated electronics lines out of stock on 2026-11-21); excluded tracking/camera accessories \$\num{872.00}~USD \\
+\bottomrule
+\end{tabularx}
+\end{tkwidebox}
+\end{table}
+
+\paragraph{Operating modes and computed force safety envelope}
+At boot, a hardware jumper on the OpenRB-150 controller selects between two actuator current ceilings~\cite{tk2026p12}: \emph{worn mode} (\tkqty{155}{\milli\ampere}, \tkqty{0.07}{\newton\meter}) whenever a human hand occupies the exoskeleton, and \emph{execution mode} (\tkqty{318}{\milli\ampere}, \tkqty{0.10}{\newton\meter}) only when unworn on a robot arm. Because the \texttt{XL330} senses current on its \tkqty{5.0}{\volt} DC supply bus rather than inside the motor winding, stalled PWM operation at duty cycle $D \in [0,1]$ yields output torque $\tau = D\,\tau_{\text{stall}}$ while drawing supply current $I = D^2\,I_{\text{stall}}$. Eliminating $D$ gives the conservative square-root supply-current torque upper bound:
+\begin{equation}
+\label{eq:sqrt_torque_law}
+\tau(I) \;=\; \tau_{\text{stall}}\sqrt{\frac{|I|}{I_{\text{stall}}}} \;=\; \tkqty{0.215}{\newton\meter}\sqrt{\frac{|I|}{\tkqty{1.47}{\ampere}}}\,,
+\end{equation}
+which strictly dominates the naive linear stall approximation (\tkqty{0.146}{\newton\meter\per\ampere}) everywhere below stall. Propagating~\eqref{eq:sqrt_torque_law} through the exact linkage Jacobians across the entire Size~M and Size~L workspaces yields the computed worst-case force, torque, and contact-pressure envelope in \cref{tab:computed_force_envelope}, benchmarked against ISO/TS~15066:2016 quasi-static hand/finger limits~\cite{isots15066_2016}. Every figure in \cref{tab:computed_force_envelope} is computed analytically from current caps and nominal gearbox parameters, never evaluated on physical hardware; notably, a superseded first-generation linear current cap (\tkqty{478}{\milli\ampere}) would have delivered \tkqty{19.1}{\newton} under~\eqref{eq:sqrt_torque_law}, exceeding the \tkqty{14.0}{\newton} design target and motivating the \tkqty{155}{\milli\ampere} worn cap.
+
+\begin{table}[tbp]
+\centering
+\caption{Computed worst-case finger-cap force, joint torque, and contact-pressure envelope across Size~M and Size~L against ISO/TS~15066:2016 quasi-static hand and finger limits (\tkqty{140}{\newton}, \tkqty{190}{\newton\per\centi\meter\squared}). Every row is analytically computed from the square-root torque bound and linkage Jacobians, not bench-tested.}
+\label{tab:computed_force_envelope}
+\small\setlength{\tabcolsep}{3.5pt}%
+\begin{tkwidebox}
+\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}Xrrrrrr@{}}
+\toprule
+\tklabel{Operating regime (status)} & \tklabel{Torque cap} & \tklabel{Current cap} & \tklabel{Worst force} & \tklabel{\% of 140\,N} & \tklabel{Cap pressure} & \tklabel{\% of 190} \\
+ & (\tkunit{\newton\meter}) & (\tkunit{\milli\ampere}) & (\tkunit{\newton}) & \tklabel{ISO limit} & (\tkunit{\newton\per\centi\meter\squared}) & \tklabel{ISO limit} \\
+\midrule
+Worn mode (computed) & 0.070 & 155 & \textbf{11.1} & \textbf{8\%} & 5.6 & \textbf{3\%} \\
+Execution mode, unworn (computed) & 0.100 & 318 & 15.9 & 11\% & --- & --- \\
+Firmware bypassed, stalled (computed) & 0.215 & 1470 & 34.2 & 24\% & --- & --- \\
+\midrule
+\textit{Superseded v1 linear cap (computed)} & \textit{$\approx 0.123$} & \textit{478} & \textit{19.1} & \textit{14\%} & --- & --- \\
+\bottomrule
+\end{tabularx}
+\end{tkwidebox}
+\begin{tkwidebox}
+\parbox{\tkwidewidth}{\small\raggedright\smallskip Note: Worst computed single-joint operator torques at the \tkqty{155}{\milli\ampere} worn cap are $\le \tkqty{0.17}{\newton\meter}$ (abduction), $\le \tkqty{0.13}{\newton\meter}$ (MCP and PIP), and $\le \tkqty{0.14}{\newton\meter}$ (thumb); cap pressure assumes a \tkqty{2}{\centi\meter\squared} saddle contact area. Future bench pull-scale gates on \texttt{crank\_c} = \tkqty{22.0}{\milli\meter} require $\le \tkqty{324}{\gram}$ at \tkqty{155}{\milli\ampere} and $\le \tkqty{463}{\gram}$ at \tkqty{318}{\milli\ampere}.}
+\end{tkwidebox}
+\end{table}
+
+\subsection{Size-parameterized hand models and operator ranges}
+\label{sec:hand_models}
+
+Verification across multiple hand sizes requires an explicit coordinate convention, parameterized anatomical capsule geometry, and a coupled biomechanical joint domain.
+
+\paragraph{Coordinate frame convention}
+\texttt{glove1} uses a right-hand dorsal deck frame sharing the anatomical axis directions of companion \texttt{hand1}~\cite{tk2026p09}---$+X$ radial (toward the thumb), $+Y$ dorsal (out of the back of the hand), $+Z$ distal (toward the fingertips), with finger flexion rotating $+Z$ toward $-Y$---but \emph{not} the same coordinate origin: \texttt{glove1} places $(0,0,0)$ on the Size~M middle-finger MCP flexion axis (\texttt{cad/parameters.py:5--8}), whereas \texttt{hand1} places $(0,0,0)$ at its Cardan wrist gimbal centre (putting \texttt{hand1}'s middle MCP axis at $(X,Z) = (+10.50,\,+122.00)\,\tkunit{\milli\meter}$). A left-hand mirror is defined conceptually by reflection in $X$, but left-hand STLs have not been generated.
+
+\paragraph{Capsule hand models (Size~M and Size~L)}
+Each finger and the thumb are modelled as chains of rigid capsules attached to a metacarpal palm box, parameterized for two discrete hand sizes (\cref{tab:hand_models_ranges}): Size~M (nominal knuckle breadth \tkqty{84.0}{\milli\meter}, capsule palm width \tkqty{78.0}{\milli\meter}, palm thickness \tkqty{28.0}{\milli\meter}) and Size~L (nominal knuckle breadth \tkqty{93.0}{\milli\meter}, capsule palm width \tkqty{86.0}{\milli\meter}, palm thickness \tkqty{31.0}{\milli\meter}). Crucially, \emph{these capsule dimensions are designer-chosen parametric envelopes with no anthropometric survey dataset cited in the repository}; unlike published cadaveric and ergonomic hand datasets~\cite{buchholz1992anthropometric}, they have not been fitted to scanned human populations (\cref{sec:limitations}). DIP flexion follows the standard tendon-coupling ratio $\theta_{\text{dip}} = \frac{2}{3}\theta_{\text{pip}}$ while remaining mechanically unencumbered, and the unactuated little finger (pinky) tracks the ring finger via a deterministic follower model ($\theta_{\text{pinky,abd}} = c\,\theta_{\text{ring,abd}} - \ang{2.0}$ with $c = 1.3$ for $\theta_{\text{ring,abd}} < 0$ and $c = 0.8$ otherwise; $\theta_{\text{pinky,mcp}} = \theta_{\text{ring,mcp}}$, $\theta_{\text{pinky,pip}} = \theta_{\text{ring,pip}}$).
+
+To minimize fabrication overhead across users, only \emph{four} skin-contact part families vary by hand size: \texttt{saddle\_\{M,L\}} ($\times 3$), \texttt{thumb\_saddle\_\{M,L\}} ($\times 1$), \texttt{thumb\_ip\_link\_\{M,L\}} ($\times 1$), and \texttt{thumb\_ip\_coupler\_\{M,L\}} ($\times 1$). The deck, rack, servos, pushrods, and all finger and thumb linkage arms are shared identically between Size~M and Size~L.
+
+\begin{table}[tbp]
+\centering
+\caption{Size-parameterized capsule hand models (\texttt{HANDS["M"]}, \texttt{HANDS["L"]}) and anatomical operator ranges (\texttt{HAND\_RANGE}). Dimensions are designer-chosen parametric envelopes with no anthropometric source in the repository.}
+\label{tab:hand_models_ranges}
+\small\setlength{\tabcolsep}{3.5pt}%
+\begin{tkwidebox}
+\begin{tabularx}{\tkwidewidth}{@{}lrr>{\raggedright\arraybackslash}X@{}}
+\toprule
+\tklabel{Parameter / digit} & \tklabel{Size M} & \tklabel{Size L} & \tklabel{Units / convention} \\
+\midrule
+Knuckle breadth / palm width / thick. & 84.0 / 78.0 / 28.0 & 93.0 / 86.0 / 31.0 & \tkunit{\milli\meter} (nominal breadth / capsule palm) \\
+Wrist crease $z$ / thumb CMC & $-96.0$ / $(30,-12,-74)$ & $-105.0$ / $(33,-13,-81)$ & \tkunit{\milli\meter} in deck frame \\
+Index MCP $(x,y,z)$ & $(21.0,\, 0.0,\, -3.0)$ & $(23.0,\, -1.5,\, -3.5)$ & \tkunit{\milli\meter} \\
+Middle MCP $(x,y,z)$ & $(0.0,\, 0.0,\, 0.0)$ & $(0.0,\, -1.5,\, 0.0)$ & \tkunit{\milli\meter} (Size~M origin) \\
+Ring MCP $(x,y,z)$ & $(-21.0,\, 0.0,\, -5.0)$ & $(-23.0,\, -1.5,\, -5.5)$ & \tkunit{\milli\meter} \\
+Pinky MCP $(x,y,z)$ & $(-40.0,\, -1.0,\, -14.0)$ & $(-44.0,\, -2.5,\, -15.0)$ & \tkunit{\milli\meter} \\
+\midrule
+Index len. / rad. (prox, mid, dist) & $(43,24,23)$ / $(9.0,8.0,7.0)$ & $(47,27,25)$ / $(10.0,9.0,8.0)$ & \tkunit{\milli\meter} (sum 90 / 99) \\
+Middle len. / rad. (prox, mid, dist) & $(47,28,24)$ / $(9.0,8.0,7.0)$ & $(52,31,26)$ / $(10.0,9.0,8.0)$ & \tkunit{\milli\meter} (sum 99 / 109) \\
+Ring len. / rad. (prox, mid, dist) & $(43,26,23)$ / $(8.5,7.5,6.5)$ & $(48,29,25)$ / $(9.5,8.5,7.5)$ & \tkunit{\milli\meter} (sum 92 / 102; \tkqty{1.5}{\milli\meter} foam) \\
+Pinky len. / rad. (prox, mid, dist) & $(33,19,21)$ / $(8.0,7.0,6.0)$ & $(36,21,23)$ / $(9.0,8.0,7.0)$ & \tkunit{\milli\meter} (sum 73 / 80) \\
+Thumb len. / rad. (meta, prox, dist) & $(45,32,28)$ / $(11.0,10.0,9.0)$ & $(50,35,31)$ / $(12.0,11.0,10.0)$ & \tkunit{\milli\meter} (sum 105 / 116) \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textbf{Operator joint ranges (\texttt{HAND\_RANGE}) and coupled abduction taper}} \\
+Finger MCP / PIP flexion & \multicolumn{2}{c}{$[\ang{-10},\, \ang{90}]$ / $[\ang{0},\, \ang{100}]$} & $\theta_{\text{dip}} = \frac{2}{3}\theta_{\text{pip}}$ (DIP bare) \\
+Finger abduction $\theta_{\text{abd}}$ & \multicolumn{2}{c}{$[-A_f\,k(\theta_{\text{mcp}}),\, +A_f\,k(\theta_{\text{mcp}})]$} & $A_{\text{index}}=A_{\text{ring}}=\ang{15}$, $A_{\text{middle}}=\ang{10}$; $+X$ radial \\
+Thumb (opp, abd, mcp, ip) & \multicolumn{2}{c}{$[15,80]^\circ,\; [0,50]^\circ,\; [0,60]^\circ,\; [0,80]^\circ$} & Home: $(30,20,10,10)^\circ$; fingers $(0,0,0)^\circ$ \\
+Firmware box (\texttt{P.JOINTS}) & \multicolumn{2}{c}{Per-servo image of \texttt{HAND\_RANGE} $\pm \ang{3.0}$} & Admits coupled poses outside \texttt{HAND\_RANGE} (\cref{sec:limitations}) \\
+\bottomrule
+\end{tabularx}
+\end{tkwidebox}
+\end{table}
+
+\paragraph{Collateral-ligament abduction taper and firmware box}
+In human hand anatomy, the metacarpophalangeal collateral ligaments lie eccentrically dorsal to the flexion axis, slackening in extension and tightening tautly as the knuckle flexes~\cite{xu2016biomimetic}. \texttt{glove1} encodes this biomechanical coupling explicitly via the piecewise-linear taper factor (\texttt{cad/kinematics.py:142--146}):
+\begin{equation}
+\label{eq:abduction_taper}
+\begin{aligned}
+k(\theta_{\text{mcp}}) &= \operatorname{clip}\!\left(\frac{\ang{70} - \theta_{\text{mcp}}}{\ang{70} - \ang{20}},\, 0,\, 1\right), \\
+\theta_{\text{abd}} &\in \bigl[-A_f\,k(\theta_{\text{mcp}}),\; +A_f\,k(\theta_{\text{mcp}})\bigr]\,,
+\end{aligned}
+\end{equation}
+where $A_{\text{index}} = A_{\text{ring}} = \ang{15.0}$ and $A_{\text{middle}} = \ang{10.0}$. Thus abduction is unconstrained ($k=1$) for $\theta_{\text{mcp}} \le \ang{20}$, tapers linearly across $(\ang{20}, \ang{70})$, and collapses identically to zero ($k=0$) throughout the flexed plateau $\theta_{\text{mcp}} \in [\ang{70}, \ang{90}]$. Because $+X$ points radially toward the thumb, \emph{inward} abduction toward the middle finger is \emph{negative} for the index finger ($\theta_{\text{index,abd}} < 0$) and \emph{positive} for the ring finger ($\theta_{\text{ring,abd}} > 0$).
+
+All 13 servo zero angles (\ang{0}, \num{2048}~counts) are calibrated to Size~M at \texttt{HAND\_HOME} (fingers $(0,0,0)^\circ$, thumb $(30,20,10,10)^\circ$; verified to $< \tkqty{1e-9}{\degree}$). The firmware joint box \texttt{P.JOINTS} is synthesized per servo by taking the extrema of \texttt{HAND\_RANGE} across both Size~M and Size~L and padding outward by $\texttt{LIMIT\_MARGIN\_DEG} = \ang{3.0}$ (e.g., placing uncoupled \texttt{G13} \texttt{thumb\_ip} at $[-13.0^\circ, +73.0^\circ]$ relative to its \ang{10.0} home, spanning $[\ang{-3.0}, \ang{+83.0}]$ anatomically). Because firmware enforces independent axis-aligned servo limits rather than the coupled manifold~\eqref{eq:abduction_taper}, multi-servo corners inside \texttt{P.JOINTS} admit coupled finger poses outside \texttt{HAND\_RANGE}---reaching PIP $[\ang{-60}, \ang{+120}]$ and MCP $[\ang{-49.2}, \ang{+123.9}]$ (M) / $[\ang{-48.5}, \ang{+120.7}]$ (L)---an explicit safety boundary analyzed in \cref{sec:limitations}.
+
+\subsection{Single-source parametric pipeline and closed-form kinematics}
+\label{sec:pipeline_kinematics}
+
+\begin{figure}[tbp]
+    \tkwidegraphic{figures/fig_cad_verification_pipeline_and_oracles.pdf}
+    \caption{A single parameter module drives printable STLs, firmware limits, and two disjoint proximity engines, isolating every verification oracle and open hold. Single-source parametric CAD pipeline and pinch-verification architecture of \texttt{glove1}: \texttt{cad/parameters.py} drives CadQuery B-Rep solid generation (\texttt{cad/parts.py}), geometric-tolerance STL manifest gating against \texttt{stl/manifest.csv} (matching fresh exports to \tkqty{0.01}{\milli\meter} bounding box, \tkqty{1}{\cubic\milli\meter} volume, and \tkqty{0.1}{\gram} mass; 26 STLs at R11, 30 at provisional R12; 44 prints), closed-form kinematics (\texttt{cad/kinematics.py}), firmware joint-box synthesis (\texttt{firmware/gen\_config.py} $\to$ \texttt{firmware/config.h}), and the conservative 3D scene. Two disjoint proximity engines evaluate the scene (both also using closed-form segment and point gaps): \texttt{python-fcl} BVHs over committed printed-part STLs plus outward-circumscribed proxies for servos, pushrods, ball links, and hand capsules in \texttt{pinch(q)} and \texttt{clashes(q)}, and certified exact primal-dual, L-BFGS-B, adaptive-restart FISTA, and separating-axis (SAT) cylinder solvers called within \texttt{cad/check.py} exclusively inside \texttt{inter\_finger\_rod\_gaps()} (unit tests also invoke them directly). Parallel search oracles---including the boundary-seeded neighbour sweeps and 3-start-per-family constrained $(1+1)$-ES codified in the provisional R12 test suite (\texttt{9564dd1}; R11 used 1 start per family) after independent adversarial review uncovered the R11 boundary minima---feed exact witness re-certification, pinned regression assertions, and mutant-killing revert tests, while ten open holds (10 strict-\texttt{xfail} items from 8 decorated tests) sit beside the gate.}
+    \label{fig:fig_cad_verification_pipeline_and_oracles}
+\end{figure}
+
+\Cref{fig:fig_cad_verification_pipeline_and_oracles} maps the single-source build and verification pipeline~\cite{mehta2014cogeneration,tola2024urdf}. All geometric dimensions, hand models, joint ranges, and fabrication tolerances (chord tolerance \tkqty{0.02}{\milli\meter}, minimum wall \tkqty{1.2}{\milli\meter}, \tkqty{3.0}{\milli\meter} dowel pins, \tkqty{3.15}{\milli\meter} running bores, and \tkqty{2.95}{\milli\meter} press bores) are defined once in \tkpath{cad/parameters.py}. Building the CadQuery (OpenCASCADE) solids through \tkpath{cad/parts.py} exports watertight single-body STLs whose bounding boxes (to \tkqty{0.01}{\milli\meter}), volumes (to \tkqty{1}{\cubic\milli\meter}), and computed solid masses (to \tkqty{0.1}{\gram}) are checked against \tkpath{stl/manifest.csv} in \tkpath{tests/test_cad.py} (26~STLs at R11 \texttt{3239eae}, 30~STLs at provisional R12 \texttt{9564dd1}; 44~prints fitting a $220 \times 220 \times 250\,\tkunit{\milli\meter}$ bed; geometric-row tolerance gating rather than raw STL byte hashes).
+
+Simultaneously, \tkpath{firmware/gen_config.py} compiles servo limits from the same parameter module into \tkpath{firmware/config.h}. Because the checker loads the exact committed STL files listed in \tkpath{stl/manifest.csv} for fabrication, single-sourcing eliminates the CAD-to-URDF drift common in robotics repositories~\cite{tola2024urdf,ore2017dimensional}. Across the full repository, pytest collects \num{300}~tests at R10, \num{302} at R11, and \num{307} at provisional R12. On the reviewed R11 baseline (\texttt{3239eae}), five CAD, BOM, clash, docs, and audit files under \tkpath{tests/} collect \num{259}~items (the other \num{43} belong to host-app, firmware, and mapping modules): \texttt{test\_cad.py}, \texttt{test\_clash.py}, \texttt{test\_bom.py}, \texttt{test\_docs.py}, and \texttt{test\_audit\_20261207\_cad.py}. The R11 review record logs \num{249}~passed items plus \num{10}~strict expected failures (from 8~decorated tests) documenting open design holds alongside passing \texttt{cad.check} execution.
+
+\paragraph{Closed-form bidirectional kinematics and assembly-mode guard}
+Both the forward map \texttt{servo\_angles} and the inverse map \texttt{hand\_angles} in \tkpath{cad/kinematics.py} solve in exact closed form via planar two-link circle intersections (\texttt{\_two\_link} and \texttt{\_inverse\_two\_link}) and sphere--circle pushrod closure (\texttt{\_on\_circle}), requiring zero runtime iteration and achieving $< \tkqty{1e-6}{\degree}$ round-trip error across \num{300} random poses per hand size. Across the entire operator workspace, elbow fold angles $180^\circ - |\alpha - \beta|$ stay within $[\ang{18.98}, \ang{130}]$ (clearing the $\ang{15}$--$\ang{165}$ scissor guard), coupler lead angles stay within $[\ang{33.48}, \ang{144.19}]$ across \num{1155} poses per finger on M and L, rack cranks stay within $\pm\ang{65}$ of upright, and the thumb IP parallelogram remains in $[\ang{50}, \ang{130}]$.
+
+Three subtle kinematic properties govern verification and teleoperation accuracy:
+\begin{enumerate}
+    \item \textbf{Assembly-mode bifurcation guard.} Inside the independent firmware box \texttt{P.JOINTS}, sphere--circle pushrod closure admits valid roots on the inverted-elbow branch ($\text{fold} < 0$, e.g., middle abduction \ang{-13}, MCP \ang{-6}, PIP \ang{-15}) where the Jacobian determinant flips sign ($\det J < 0$). Under virtual-work force feedback, a sign-inverted Jacobian turns passive resistive rendering into destabilizing snap-through~\cite{lawrence1993stability,colgate1997passivity}. Helper \texttt{\_arm\_from\_servos()} (\tkpath{cad/kinematics.py}, lines~314--317) enforces $0^\circ < (\alpha - \beta) \bmod 360^\circ < 180^\circ$ (\texttt{elbow = +1}) and positive forward ball projection, rejecting inverted branches fail-closed.
+    \item \textbf{Deep-fist PIP conditioning amplification.} Because each finger arm tracks a single middle-phalanx cap ball ($\rho = \texttt{SADDLE\_RHO} = \tkqty{24.0}{\milli\meter}$, $\eta = \texttt{SADDLE\_ETA\_DEG} = \ang{120.0}$) without a separate PIP encoder, recovering $(\theta_{\text{mcp}}, \theta_{\text{pip}})$ from cap ball coordinates $(y,z)$ with radial distance $r = \sqrt{y^2+z^2}$ via the law of cosines on $(l_1, \rho)$ yields
+    \begin{equation}
+    \label{eq:pip_conditioning}
+    \cos(\eta - \theta_{\text{pip}}) \;=\; \frac{r^2 - l_1^2 - \rho^2}{2\,l_1\,\rho}
+    \;\implies\;
+    \left|\frac{\partial \theta_{\text{pip}}}{\partial r}\right| \;=\; \frac{r}{l_1\,\rho\,\sin(\eta - \theta_{\text{pip}})}\,.
+    \end{equation}
+    When the finger is straight ($\theta_{\text{pip}} = \ang{0}$), $\eta - \theta_{\text{pip}} = \ang{120}$ ($\sin\ang{120} = 0.866$), yielding mild sensitivity of $\approx \ang{2.4}\tkunit{\per\milli\meter}$. At full curl ($\theta_{\text{pip}} = \ang{100}$), the lead shrinks to $\ang{20}$ ($\sin\ang{20} = 0.342$, a $2.53\times$ geometric conditioning blow-up compounded by phalanx-length mismatch $\Delta l_1$~\cite{lynch2017modernrobotics,higham2002accuracy}), amplifying sensitivity to $\approx \ang{10}\tkunit{\per\milli\meter}$---translating into $\approx \ang{20}$ fist-pose error for a hand midway between Size~M and Size~L and $\approx \ang{30}$ if an M hand is tracked under the L model.
+    \item \textbf{Unactuated internal roll mode of \texttt{thumb\_swivel}.} Concurrency of the three \texttt{thumb\_swivel} axes at the ball centre guarantees a true spherical wrist with $\ge \ang{39.7}$ gimbal-lock margin across M and L (\ang{73.0} M / \ang{70.1} L at home), while leaving Axis-1 roll $\phi$ kinematically free inside the $\pm\ang{22}$ ball-link cone:
+    \begin{equation}
+    \label{eq:thumb_swivel_band}
+    |\phi| \;\le\; \phi_{\max}(a) \;=\; \arcsin\!\left(\min\!\left(1,\; \frac{\sin\ang{22}}{\sin a}\right)\right)\,,
+    \end{equation}
+    spanning up to $\pm\ang{36.0}$ (M) and $\pm\ang{34.6}$ (L). Consequently, single-pose checks at $\phi = \ang{0}$ are unsound; \texttt{Scene.thumb\_swivel\_band()} sweeps \num{61}~samples plus bounded scalar minimization across the full $\phi$-band at every test pose.
+\end{enumerate}

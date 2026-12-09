@@ -1,0 +1,861 @@
+{
+  "figure": "fig_thumb_ip_servo_clearance_vs_thumb_mcp_onset",
+  "paper": "tk2026p11",
+  "what": "minimum signed distance (mm) between servo_thumb_ip and the index_distal capsule against thumb_mcp (deg) past the operator ceiling, sizes M and L: R11 continuation points and R12 onset bounds",
+  "quantity": {
+    "text": "signed clearance, mm; negative = penetration depth",
+    "provenance": "sections/09_appendix.tex:52"
+  },
+  "x_range_deg": {
+    "value": [
+      55.0,
+      67.0
+    ],
+    "provenance": "sections/09_appendix.tex:52"
+  },
+  "thumb_ip_levels": {
+    "value_deg": [
+      80.0,
+      83.0
+    ],
+    "provenance": "sections/09_appendix.tex:52"
+  },
+  "r11_continuation": {
+    "commit": "3239eae",
+    "thumb_ip_deg": 80.0,
+    "thumb_ip_basis": "not stated in the paper (09:52, 09:56); from the R11 review record",
+    "thumb_ip_source_hand_checked": "R11 independent blind review of glove1 3239eae, audit snapshot 2026-12-07, report lines 50 and 93; checked by hand, file name withheld because it names the reviewer seat",
+    "record_says": "continuation in thumb_mcp with the ES search re-run at each step and an independent (not python-fcl) distance, with thumb_ip at 80 deg and every other joint inside HAND_RANGE; negative values are penetration depths",
+    "points": {
+      "M": [
+        {
+          "thumb_mcp_deg": 64.0,
+          "clearance_mm": 1.57
+        },
+        {
+          "thumb_mcp_deg": 65.0,
+          "clearance_mm": 0.08
+        },
+        {
+          "thumb_mcp_deg": 66.0,
+          "clearance_mm": -1.17
+        }
+      ],
+      "L": [
+        {
+          "thumb_mcp_deg": 63.0,
+          "clearance_mm": 1.74
+        },
+        {
+          "thumb_mcp_deg": 64.0,
+          "clearance_mm": 0.4
+        },
+        {
+          "thumb_mcp_deg": 65.0,
+          "clearance_mm": -0.78
+        }
+      ]
+    },
+    "provenance": [
+      "sections/09_appendix.tex:56"
+    ],
+    "also_stated": [
+      "sections/09_appendix.tex:52"
+    ],
+    "connectors": "straight segments between consecutive points of one size; display only, not a model"
+  },
+  "r12_onset_bounds": [
+    {
+      "id": "M_hr80_pinch",
+      "size": "M",
+      "commit": "9564dd1",
+      "thumb_ip_deg": 80.0,
+      "level": "pinch",
+      "level_mm": 2.0,
+      "thumb_mcp_deg": 63.5,
+      "kind": "upper bound on the onset angle",
+      "meaning": "clearance below 2.0 mm (PINCH_CLEARANCE) at this thumb_mcp; the onset is at or before this thumb_mcp",
+      "witness_joints_deg": {
+        "thumb_opp": 73.046,
+        "thumb_abd": 32.436,
+        "thumb_mcp": 63.5,
+        "thumb_ip": 80.0,
+        "index_abd": 2.06,
+        "index_mcp": 58.95,
+        "index_pip": 54.238,
+        "middle_abd": -10.0,
+        "middle_mcp": -10.0,
+        "ring_abd": -15.0,
+        "ring_mcp": -10.0
+      },
+      "provenance": [
+        "glove1@9564dd1:docs/safety.md:56",
+        "glove1@9564dd1:tests/test_clash.py:1268-1269"
+      ],
+      "test_asserts": [
+        "glove1@9564dd1:tests/test_clash.py:1290",
+        "glove1@9564dd1:tests/test_clash.py:1291",
+        "glove1@9564dd1:tests/test_clash.py:1292",
+        "glove1@9564dd1:tests/test_clash.py:1295"
+      ],
+      "test_distance": {
+        "text": "minimum distance between the servo_thumb_ip mesh and the index_distal capsule from the scene collision manager; hit = in collision",
+        "provenance": [
+          "glove1@9564dd1:tests/test_clash.py:1234",
+          "glove1@9564dd1:tests/test_clash.py:1239",
+          "glove1@9564dd1:tests/test_clash.py:1293"
+        ]
+      },
+      "also_stated": [
+        "sections/09_appendix.tex:56",
+        "sections/09_appendix.tex:52",
+        "sections/06_results.tex:112"
+      ]
+    },
+    {
+      "id": "M_hr80_contact",
+      "size": "M",
+      "commit": "9564dd1",
+      "thumb_ip_deg": 80.0,
+      "level": "contact",
+      "level_mm": 0.0,
+      "thumb_mcp_deg": 65.0,
+      "kind": "upper bound on the onset angle",
+      "meaning": "clearance at most 0 mm (contact) at this thumb_mcp; the onset is at or before this thumb_mcp",
+      "witness_joints_deg": {
+        "thumb_opp": 73.262,
+        "thumb_abd": 32.372,
+        "thumb_mcp": 65.0,
+        "thumb_ip": 80.0,
+        "index_abd": 2.231,
+        "index_mcp": 59.082,
+        "index_pip": 55.536,
+        "middle_abd": -10.0,
+        "middle_mcp": -10.0,
+        "ring_abd": -15.0,
+        "ring_mcp": -10.0
+      },
+      "provenance": [
+        "glove1@9564dd1:docs/safety.md:56",
+        "glove1@9564dd1:tests/test_clash.py:1270-1271"
+      ],
+      "test_asserts": [
+        "glove1@9564dd1:tests/test_clash.py:1290",
+        "glove1@9564dd1:tests/test_clash.py:1291",
+        "glove1@9564dd1:tests/test_clash.py:1292",
+        "glove1@9564dd1:tests/test_clash.py:1297",
+        "glove1@9564dd1:tests/test_clash.py:1298"
+      ],
+      "test_distance": {
+        "text": "minimum distance between the servo_thumb_ip mesh and the index_distal capsule from the scene collision manager; hit = in collision",
+        "provenance": [
+          "glove1@9564dd1:tests/test_clash.py:1234",
+          "glove1@9564dd1:tests/test_clash.py:1239",
+          "glove1@9564dd1:tests/test_clash.py:1293"
+        ]
+      },
+      "also_stated": [
+        "sections/09_appendix.tex:56",
+        "sections/09_appendix.tex:52",
+        "sections/06_results.tex:112"
+      ]
+    },
+    {
+      "id": "M_fw83_pinch",
+      "size": "M",
+      "commit": "9564dd1",
+      "thumb_ip_deg": 83.0,
+      "level": "pinch",
+      "level_mm": 2.0,
+      "thumb_mcp_deg": 61.5,
+      "kind": "upper bound on the onset angle",
+      "meaning": "clearance below 2.0 mm (PINCH_CLEARANCE) at this thumb_mcp; the onset is at or before this thumb_mcp",
+      "witness_joints_deg": {
+        "thumb_opp": 72.494,
+        "thumb_abd": 31.775,
+        "thumb_mcp": 61.5,
+        "thumb_ip": 83.0,
+        "index_abd": -2.319,
+        "index_mcp": 59.71,
+        "index_pip": 52.691,
+        "middle_abd": -10.0,
+        "middle_mcp": -10.0,
+        "ring_abd": -15.0,
+        "ring_mcp": -10.0
+      },
+      "provenance": [
+        "glove1@9564dd1:docs/safety.md:56",
+        "glove1@9564dd1:tests/test_clash.py:1272-1273"
+      ],
+      "test_asserts": [
+        "glove1@9564dd1:tests/test_clash.py:1290",
+        "glove1@9564dd1:tests/test_clash.py:1291",
+        "glove1@9564dd1:tests/test_clash.py:1292",
+        "glove1@9564dd1:tests/test_clash.py:1295"
+      ],
+      "test_distance": {
+        "text": "minimum distance between the servo_thumb_ip mesh and the index_distal capsule from the scene collision manager; hit = in collision",
+        "provenance": [
+          "glove1@9564dd1:tests/test_clash.py:1234",
+          "glove1@9564dd1:tests/test_clash.py:1239",
+          "glove1@9564dd1:tests/test_clash.py:1293"
+        ]
+      },
+      "also_stated": [
+        "sections/09_appendix.tex:56",
+        "sections/09_appendix.tex:52",
+        "sections/06_results.tex:112"
+      ]
+    },
+    {
+      "id": "M_fw83_contact",
+      "size": "M",
+      "commit": "9564dd1",
+      "thumb_ip_deg": 83.0,
+      "level": "contact",
+      "level_mm": 0.0,
+      "thumb_mcp_deg": 63.0,
+      "kind": "upper bound on the onset angle",
+      "meaning": "clearance at most 0 mm (contact) at this thumb_mcp; the onset is at or before this thumb_mcp",
+      "witness_joints_deg": {
+        "thumb_opp": 71.742,
+        "thumb_abd": 31.835,
+        "thumb_mcp": 63.0,
+        "thumb_ip": 83.0,
+        "index_abd": 2.53,
+        "index_mcp": 60.615,
+        "index_pip": 52.951,
+        "middle_abd": -10.0,
+        "middle_mcp": -10.0,
+        "ring_abd": -15.0,
+        "ring_mcp": -10.0
+      },
+      "provenance": [
+        "glove1@9564dd1:docs/safety.md:56",
+        "glove1@9564dd1:tests/test_clash.py:1274-1275"
+      ],
+      "test_asserts": [
+        "glove1@9564dd1:tests/test_clash.py:1290",
+        "glove1@9564dd1:tests/test_clash.py:1291",
+        "glove1@9564dd1:tests/test_clash.py:1292",
+        "glove1@9564dd1:tests/test_clash.py:1297",
+        "glove1@9564dd1:tests/test_clash.py:1298"
+      ],
+      "test_distance": {
+        "text": "minimum distance between the servo_thumb_ip mesh and the index_distal capsule from the scene collision manager; hit = in collision",
+        "provenance": [
+          "glove1@9564dd1:tests/test_clash.py:1234",
+          "glove1@9564dd1:tests/test_clash.py:1239",
+          "glove1@9564dd1:tests/test_clash.py:1293"
+        ]
+      },
+      "also_stated": [
+        "sections/09_appendix.tex:56",
+        "sections/09_appendix.tex:52",
+        "sections/06_results.tex:112"
+      ]
+    },
+    {
+      "id": "L_hr80_pinch",
+      "size": "L",
+      "commit": "9564dd1",
+      "thumb_ip_deg": 80.0,
+      "level": "pinch",
+      "level_mm": 2.0,
+      "thumb_mcp_deg": 62.5,
+      "kind": "upper bound on the onset angle",
+      "meaning": "clearance below 2.0 mm (PINCH_CLEARANCE) at this thumb_mcp; the onset is at or before this thumb_mcp",
+      "witness_joints_deg": {
+        "thumb_opp": 73.072,
+        "thumb_abd": 34.241,
+        "thumb_mcp": 62.5,
+        "thumb_ip": 80.0,
+        "index_abd": -2.013,
+        "index_mcp": 63.287,
+        "index_pip": 52.041,
+        "middle_abd": -10.0,
+        "middle_mcp": -10.0,
+        "ring_abd": -15.0,
+        "ring_mcp": -10.0
+      },
+      "provenance": [
+        "glove1@9564dd1:docs/safety.md:56",
+        "glove1@9564dd1:tests/test_clash.py:1278-1279"
+      ],
+      "test_asserts": [
+        "glove1@9564dd1:tests/test_clash.py:1290",
+        "glove1@9564dd1:tests/test_clash.py:1291",
+        "glove1@9564dd1:tests/test_clash.py:1292",
+        "glove1@9564dd1:tests/test_clash.py:1295"
+      ],
+      "test_distance": {
+        "text": "minimum distance between the servo_thumb_ip mesh and the index_distal capsule from the scene collision manager; hit = in collision",
+        "provenance": [
+          "glove1@9564dd1:tests/test_clash.py:1234",
+          "glove1@9564dd1:tests/test_clash.py:1239",
+          "glove1@9564dd1:tests/test_clash.py:1293"
+        ]
+      },
+      "also_stated": [
+        "sections/09_appendix.tex:56",
+        "sections/09_appendix.tex:52",
+        "sections/06_results.tex:112"
+      ]
+    },
+    {
+      "id": "L_hr80_contact",
+      "size": "L",
+      "commit": "9564dd1",
+      "thumb_ip_deg": 80.0,
+      "level": "contact",
+      "level_mm": 0.0,
+      "thumb_mcp_deg": 64.5,
+      "kind": "upper bound on the onset angle",
+      "meaning": "clearance at most 0 mm (contact) at this thumb_mcp; the onset is at or before this thumb_mcp",
+      "witness_joints_deg": {
+        "thumb_opp": 74.258,
+        "thumb_abd": 35.214,
+        "thumb_mcp": 64.5,
+        "thumb_ip": 80.0,
+        "index_abd": 1.312,
+        "index_mcp": 65.625,
+        "index_pip": 50.72,
+        "middle_abd": -10.0,
+        "middle_mcp": -10.0,
+        "ring_abd": -15.0,
+        "ring_mcp": -10.0
+      },
+      "provenance": [
+        "glove1@9564dd1:docs/safety.md:56",
+        "glove1@9564dd1:tests/test_clash.py:1280-1281"
+      ],
+      "test_asserts": [
+        "glove1@9564dd1:tests/test_clash.py:1290",
+        "glove1@9564dd1:tests/test_clash.py:1291",
+        "glove1@9564dd1:tests/test_clash.py:1292",
+        "glove1@9564dd1:tests/test_clash.py:1297",
+        "glove1@9564dd1:tests/test_clash.py:1298"
+      ],
+      "test_distance": {
+        "text": "minimum distance between the servo_thumb_ip mesh and the index_distal capsule from the scene collision manager; hit = in collision",
+        "provenance": [
+          "glove1@9564dd1:tests/test_clash.py:1234",
+          "glove1@9564dd1:tests/test_clash.py:1239",
+          "glove1@9564dd1:tests/test_clash.py:1293"
+        ]
+      },
+      "also_stated": [
+        "sections/09_appendix.tex:56",
+        "sections/09_appendix.tex:52",
+        "sections/06_results.tex:112"
+      ]
+    },
+    {
+      "id": "L_fw83_pinch",
+      "size": "L",
+      "commit": "9564dd1",
+      "thumb_ip_deg": 83.0,
+      "level": "pinch",
+      "level_mm": 2.0,
+      "thumb_mcp_deg": 61.0,
+      "kind": "upper bound on the onset angle",
+      "meaning": "clearance below 2.0 mm (PINCH_CLEARANCE) at this thumb_mcp; the onset is at or before this thumb_mcp",
+      "witness_joints_deg": {
+        "thumb_opp": 72.414,
+        "thumb_abd": 33.396,
+        "thumb_mcp": 61.0,
+        "thumb_ip": 83.0,
+        "index_abd": -0.971,
+        "index_mcp": 63.462,
+        "index_pip": 51.481,
+        "middle_abd": -10.0,
+        "middle_mcp": -10.0,
+        "ring_abd": -15.0,
+        "ring_mcp": -10.0
+      },
+      "provenance": [
+        "glove1@9564dd1:docs/safety.md:56",
+        "glove1@9564dd1:tests/test_clash.py:1282-1283"
+      ],
+      "test_asserts": [
+        "glove1@9564dd1:tests/test_clash.py:1290",
+        "glove1@9564dd1:tests/test_clash.py:1291",
+        "glove1@9564dd1:tests/test_clash.py:1292",
+        "glove1@9564dd1:tests/test_clash.py:1295"
+      ],
+      "test_distance": {
+        "text": "minimum distance between the servo_thumb_ip mesh and the index_distal capsule from the scene collision manager; hit = in collision",
+        "provenance": [
+          "glove1@9564dd1:tests/test_clash.py:1234",
+          "glove1@9564dd1:tests/test_clash.py:1239",
+          "glove1@9564dd1:tests/test_clash.py:1293"
+        ]
+      },
+      "also_stated": [
+        "sections/09_appendix.tex:56",
+        "sections/09_appendix.tex:52",
+        "sections/06_results.tex:112"
+      ]
+    },
+    {
+      "id": "L_fw83_contact",
+      "size": "L",
+      "commit": "9564dd1",
+      "thumb_ip_deg": 83.0,
+      "level": "contact",
+      "level_mm": 0.0,
+      "thumb_mcp_deg": 63.0,
+      "kind": "upper bound on the onset angle",
+      "meaning": "clearance at most 0 mm (contact) at this thumb_mcp; the onset is at or before this thumb_mcp",
+      "witness_joints_deg": {
+        "thumb_opp": 72.239,
+        "thumb_abd": 33.335,
+        "thumb_mcp": 63.0,
+        "thumb_ip": 83.0,
+        "index_abd": 0.047,
+        "index_mcp": 63.897,
+        "index_pip": 52.511,
+        "middle_abd": -10.0,
+        "middle_mcp": -10.0,
+        "ring_abd": -15.0,
+        "ring_mcp": -10.0
+      },
+      "provenance": [
+        "glove1@9564dd1:docs/safety.md:56",
+        "glove1@9564dd1:tests/test_clash.py:1284-1285"
+      ],
+      "test_asserts": [
+        "glove1@9564dd1:tests/test_clash.py:1290",
+        "glove1@9564dd1:tests/test_clash.py:1291",
+        "glove1@9564dd1:tests/test_clash.py:1292",
+        "glove1@9564dd1:tests/test_clash.py:1297",
+        "glove1@9564dd1:tests/test_clash.py:1298"
+      ],
+      "test_distance": {
+        "text": "minimum distance between the servo_thumb_ip mesh and the index_distal capsule from the scene collision manager; hit = in collision",
+        "provenance": [
+          "glove1@9564dd1:tests/test_clash.py:1234",
+          "glove1@9564dd1:tests/test_clash.py:1239",
+          "glove1@9564dd1:tests/test_clash.py:1293"
+        ]
+      },
+      "also_stated": [
+        "sections/09_appendix.tex:56",
+        "sections/09_appendix.tex:52",
+        "sections/06_results.tex:112"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "ridge_min",
+      "label": "ridge min",
+      "style": "solid",
+      "values_mm": {
+        "M": 2.4188,
+        "L": 2.6223
+      },
+      "drawn_over_deg": [
+        55.0,
+        60.0
+      ],
+      "provenance": [
+        "sections/09_appendix.tex:56",
+        "sections/06_results.tex:69"
+      ],
+      "also_stated": [
+        "sections/09_appendix.tex:52",
+        "sections/06_results.tex:45"
+      ],
+      "range_stated_mm": {
+        "M": [
+          2.4188,
+          2.42
+        ],
+        "L": [
+          2.6223,
+          2.6228
+        ]
+      }
+    },
+    {
+      "id": "floor",
+      "label": "floor",
+      "style": "dashed",
+      "values_mm": {
+        "M": 2.4,
+        "L": 2.6
+      },
+      "drawn_over_deg": [
+        60.0,
+        67.0
+      ],
+      "provenance": [
+        "glove1@9564dd1:cad/parameters.py:260",
+        "sections/06_results.tex:69"
+      ],
+      "also_stated": [
+        "sections/09_appendix.tex:52",
+        "sections/09_appendix.tex:56",
+        "sections/06_results.tex:45"
+      ],
+      "role": {
+        "text": "test floor: the servo_thumb_ip clearance at every admissible witness pose must be at least this value; it is not a limit inside the firmware margin",
+        "provenance": [
+          "glove1@9564dd1:tests/test_clash.py:1053",
+          "glove1@9564dd1:tests/test_clash.py:1059",
+          "glove1@9564dd1:tests/test_clash.py:1070"
+        ]
+      }
+    },
+    {
+      "id": "margin",
+      "label": "2.0 mm margin",
+      "style": "dotted",
+      "values_mm": {
+        "M": 2.0,
+        "L": 2.0
+      },
+      "drawn_over_deg": [
+        55.0,
+        67.0
+      ],
+      "provenance": [
+        "glove1@9564dd1:cad/parameters.py:84",
+        "glove1@9564dd1:docs/safety.md:56"
+      ],
+      "also_stated": [
+        "sections/09_appendix.tex:56"
+      ]
+    },
+    {
+      "id": "contact",
+      "label": "0 mm (contact)",
+      "style": "solid thin",
+      "values_mm": {
+        "M": 0.0,
+        "L": 0.0
+      },
+      "drawn_over_deg": [
+        55.0,
+        67.0
+      ],
+      "provenance": [
+        "glove1@9564dd1:docs/safety.md:56"
+      ],
+      "also_stated": [
+        "sections/09_appendix.tex:52"
+      ]
+    }
+  ],
+  "ridge_pin_comment": {
+    "stated_mm": {
+      "M": 2.4189,
+      "L": 2.6222
+    },
+    "provenance": "glove1@9564dd1:cad/parameters.py:260",
+    "note": "the comment on the floor pin quotes the ridge minima as 2.4189 / 2.6222 mm; the paper gives 2.4188 / 2.6223 mm"
+  },
+  "bands": [
+    {
+      "id": "operator",
+      "label": "operator range",
+      "span_deg": [
+        55.0,
+        60.0
+      ],
+      "tone": "tint",
+      "meaning": "thumb_mcp inside HAND_RANGE (0 to 60 deg)",
+      "provenance": [
+        "glove1@3239eae:cad/parameters.py:149",
+        "glove1@3239eae:cad/kinematics.py:36",
+        "sections/09_appendix.tex:52"
+      ],
+      "also_stated": [
+        "glove1@9564dd1:docs/safety.md:56",
+        "sections/09_appendix.tex:56"
+      ]
+    },
+    {
+      "id": "firmware_margin",
+      "label": "firmware margin",
+      "span_deg": [
+        60.0,
+        67.0
+      ],
+      "tone": "grid",
+      "meaning": "thumb_mcp past HAND_RANGE with every servo angle inside P.JOINTS; the band continues past the plotted 67 deg (see firmware_box)",
+      "provenance": [
+        "glove1@3239eae:cad/check.py:716",
+        "glove1@3239eae:cad/check.py:717",
+        "glove1@3239eae:cad/check.py:719",
+        "glove1@3239eae:cad/parameters.py:301",
+        "glove1@3239eae:cad/parameters.py:302",
+        "glove1@3239eae:cad/parameters.py:303",
+        "glove1@3239eae:cad/parameters.py:304",
+        "glove1@3239eae:cad/kinematics.py:282",
+        "glove1@3239eae:cad/kinematics.py:297",
+        "glove1@3239eae:cad/kinematics.py:29"
+      ],
+      "also_stated": [
+        "sections/09_appendix.tex:52",
+        "sections/06_results.tex:45"
+      ]
+    }
+  ],
+  "firmware_box": {
+    "question": "does the firmware box end the thumb_mcp range inside the plotted 55-67 deg?",
+    "answer": "no: with the other joints at HAND_HOME or at any of the eight R12 witnesses, every thumb_mcp from 55 deg to past 131 deg maps to servo angles inside P.JOINTS",
+    "method": "glove1 r11 cad/kinematics.py servo_angles and the P.JOINTS box test of cad/check.py:716-719, thumb_mcp stepped by 0.05 deg from 55 deg with every other joint fixed; the scan stops at the first pose outside the box (or unreachable)",
+    "thumb_mcp_servo": "none: P.JOINTS has no thumb_mcp servo; thumb_mcp moves the thumb arm, whose servos are thumb_yaw, thumb_shoulder and thumb_elbow (G10-G12); thumb_ip has G13",
+    "g12_thumb_elbow_limits_deg": [
+      -21.0,
+      67.0
+    ],
+    "g12_note": "67 is the upper limit of the thumb_elbow servo angle (degrees from home), not a thumb_mcp limit",
+    "thumb_ip_firmware_span_deg": [
+      -3.0,
+      83.0
+    ],
+    "kinematics_r11_equals_r12": true,
+    "kinematics_sha256": "eddb2646e0e547dbbc96af4a768e0d51c07e080690a77c40a61d2378af24c97c",
+    "binding_servos": [
+      "thumb_yaw"
+    ],
+    "summary": {
+      "M": {
+        "hand_home_last_in_box_deg": 131.45,
+        "r12_witnesses_last_in_box_deg": [
+          139.05,
+          140.8
+        ]
+      },
+      "L": {
+        "hand_home_last_in_box_deg": 141.7,
+        "r12_witnesses_last_in_box_deg": [
+          155.7,
+          162.6
+        ]
+      }
+    },
+    "hand_home": {
+      "M": {
+        "in_box_from_deg": 55.0,
+        "last_in_box_deg": 131.45,
+        "first_out_deg": 131.5,
+        "first_out_servos": [
+          {
+            "servo": "thumb_yaw",
+            "angle_deg": -29.008,
+            "limits_deg": [
+              -29.0,
+              17.0
+            ]
+          }
+        ]
+      },
+      "L": {
+        "in_box_from_deg": 55.0,
+        "last_in_box_deg": 141.7,
+        "first_out_deg": 141.75,
+        "first_out_servos": [
+          {
+            "servo": "thumb_yaw",
+            "angle_deg": -29.003,
+            "limits_deg": [
+              -29.0,
+              17.0
+            ]
+          }
+        ]
+      }
+    },
+    "r12_witnesses": {
+      "M hr80_pinch": {
+        "in_box_from_deg": 55.0,
+        "last_in_box_deg": 140.8,
+        "first_out_deg": 140.85,
+        "first_out_servos": [
+          {
+            "servo": "thumb_yaw",
+            "angle_deg": -29.004,
+            "limits_deg": [
+              -29.0,
+              17.0
+            ]
+          }
+        ],
+        "thumb_servo_angles_at_witness_deg": {
+          "thumb_yaw": -14.836,
+          "thumb_shoulder": -18.919,
+          "thumb_elbow": 40.367,
+          "thumb_ip": 70.0
+        }
+      },
+      "M hr80_contact": {
+        "in_box_from_deg": 55.0,
+        "last_in_box_deg": 140.55,
+        "first_out_deg": 140.6,
+        "first_out_servos": [
+          {
+            "servo": "thumb_yaw",
+            "angle_deg": -29.003,
+            "limits_deg": [
+              -29.0,
+              17.0
+            ]
+          }
+        ],
+        "thumb_servo_angles_at_witness_deg": {
+          "thumb_yaw": -15.152,
+          "thumb_shoulder": -19.142,
+          "thumb_elbow": 40.693,
+          "thumb_ip": 70.0
+        }
+      },
+      "M fw83_pinch": {
+        "in_box_from_deg": 55.0,
+        "last_in_box_deg": 139.05,
+        "first_out_deg": 139.1,
+        "first_out_servos": [
+          {
+            "servo": "thumb_yaw",
+            "angle_deg": -29.002,
+            "limits_deg": [
+              -29.0,
+              17.0
+            ]
+          }
+        ],
+        "thumb_servo_angles_at_witness_deg": {
+          "thumb_yaw": -14.663,
+          "thumb_shoulder": -18.302,
+          "thumb_elbow": 39.243,
+          "thumb_ip": 73.0
+        }
+      },
+      "M fw83_contact": {
+        "in_box_from_deg": 55.0,
+        "last_in_box_deg": 139.45,
+        "first_out_deg": 139.5,
+        "first_out_servos": [
+          {
+            "servo": "thumb_yaw",
+            "angle_deg": -29.004,
+            "limits_deg": [
+              -29.0,
+              17.0
+            ]
+          }
+        ],
+        "thumb_servo_angles_at_witness_deg": {
+          "thumb_yaw": -14.854,
+          "thumb_shoulder": -17.779,
+          "thumb_elbow": 38.935,
+          "thumb_ip": 73.0
+        }
+      },
+      "L hr80_pinch": {
+        "in_box_from_deg": 55.0,
+        "last_in_box_deg": 158.95,
+        "first_out_deg": 159.0,
+        "first_out_servos": [
+          {
+            "servo": "thumb_yaw",
+            "angle_deg": -29.0,
+            "limits_deg": [
+              -29.0,
+              17.0
+            ]
+          }
+        ],
+        "thumb_servo_angles_at_witness_deg": {
+          "thumb_yaw": -13.427,
+          "thumb_shoulder": -18.046,
+          "thumb_elbow": 46.867,
+          "thumb_ip": 70.0
+        }
+      },
+      "L hr80_contact": {
+        "in_box_from_deg": 55.0,
+        "last_in_box_deg": 162.6,
+        "first_out_deg": 162.65,
+        "first_out_servos": [
+          {
+            "servo": "thumb_yaw",
+            "angle_deg": -29.0,
+            "limits_deg": [
+              -29.0,
+              17.0
+            ]
+          }
+        ],
+        "thumb_servo_angles_at_witness_deg": {
+          "thumb_yaw": -13.505,
+          "thumb_shoulder": -19.413,
+          "thumb_elbow": 48.887,
+          "thumb_ip": 70.0
+        }
+      },
+      "L fw83_pinch": {
+        "in_box_from_deg": 55.0,
+        "last_in_box_deg": 155.85,
+        "first_out_deg": 155.9,
+        "first_out_servos": [
+          {
+            "servo": "thumb_yaw",
+            "angle_deg": -29.0,
+            "limits_deg": [
+              -29.0,
+              17.0
+            ]
+          }
+        ],
+        "thumb_servo_angles_at_witness_deg": {
+          "thumb_yaw": -13.42,
+          "thumb_shoulder": -17.207,
+          "thumb_elbow": 45.453,
+          "thumb_ip": 73.0
+        }
+      },
+      "L fw83_contact": {
+        "in_box_from_deg": 55.0,
+        "last_in_box_deg": 155.7,
+        "first_out_deg": 155.75,
+        "first_out_servos": [
+          {
+            "servo": "thumb_yaw",
+            "angle_deg": -29.002,
+            "limits_deg": [
+              -29.0,
+              17.0
+            ]
+          }
+        ],
+        "thumb_servo_angles_at_witness_deg": {
+          "thumb_yaw": -13.769,
+          "thumb_shoulder": -17.152,
+          "thumb_elbow": 45.586,
+          "thumb_ip": 73.0
+        }
+      }
+    },
+    "r12_thumb_joints_unchanged": [
+      "glove1@9564dd1:cad/parameters.py:307",
+      "glove1@9564dd1:cad/parameters.py:308",
+      "glove1@9564dd1:cad/parameters.py:309",
+      "glove1@9564dd1:cad/parameters.py:310"
+    ]
+  },
+  "display": {
+    "y_limits_mm": [
+      -1.5,
+      3.3
+    ],
+    "x_limits_deg": [
+      55.0,
+      67.0
+    ],
+    "bound_glyph": "triangle hanging below the level it bounds; open = thumb_ip 80, filled = thumb_ip 83"
+  }
+}

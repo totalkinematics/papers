@@ -1,0 +1,183 @@
+% =============================================================================
+% Paper 11 (Volume III): glove1 Ergonomic Exoskeleton CAD and 3D Pinch-Clearance Verification
+% File: sections/09_appendix.tex
+% =============================================================================
+
+\section{Witness poses, exact re-certification, and slice sensitivity}
+\label{app:witnesses}
+
+\Cref{tab:appendix_witness_vectors} provides the complete joint coordinates, admissibility gaps, FCL-versus-exact distances~\cite{gilbert1988gjk,pan2012fcl}, closest body pairs, and link-frame contact coordinates for every pinch witness recorded across R10 (\texttt{f1538f1}), R11 (\texttt{3239eae}), and provisional R12 (\texttt{9564dd1}). All joints omitted from a row rest at the \texttt{Scene} default (\texttt{HAND\_HOME}: fingers $(0,0,0)^\circ$, thumb $(30,20,10,10)^\circ$). On the R10 corner witnesses, conservative \texttt{python-fcl} queries (committed printed-part STLs against outward-circumscribed hand capsules and proxies) undercut independent exact capsule-to-mesh distances by \tkqty{0.0275}{\milli\meter} (\tkqty{1.5669}{\milli\meter} vs.\ \tkqty{1.5944}{\milli\meter}) and \tkqty{0.0267}{\milli\meter} (\tkqty{1.8009}{\milli\meter} vs.\ \tkqty{1.8276}{\milli\meter}); accordingly, the heatmap validation gate in \cref{sec:results_landscapes} enforces agreement within \tkqty{0.03}{\milli\meter}.
+
+\paragraph{Reading the witness ledger}
+Across all nine rows of \cref{tab:appendix_witness_vectors}, three distinct boundary mechanisms are represented: the R10 fully flexed corner witnesses at $(\theta_{\text{mcp}}, \theta_{\text{abd}}) = (\ang{90}, \ang{0})$ (\texttt{R10\_F4\_corner}, \texttt{R10\_F1\_corner}); the R11 mid-flexion abduction-taper witnesses along $|\theta_{\text{abd}}| = \ang{15}\,k(\theta_{\text{mcp}})$ (\texttt{M\_F4\_simple}, \texttt{M\_F4\_min}, \texttt{M\_F1\_min}, and \texttt{L\_F1\_min}), where the conservative \texttt{python-fcl} value undercuts the exact capsule-to-mesh distance by \num{0.0065}--\tkqty{0.0300}{\milli\meter}; and the R12-development distal barrel witnesses at the $(\ang{20}, \ang{15})$ taper knee (\texttt{R12\_F4\_barrel} and \texttt{R12\_F4\_pip30}), illustrating both the untilted R11 failure (\tkqty{1.8077}{\milli\meter}) and the provisional R12 recovery (\tkqty{3.2489}{\milli\meter} and \tkqty{2.9874}{\milli\meter}) after adding the \ang{+8.0} tip tilt.
+
+Every listed witness satisfies strict anatomical admissibility ($\texttt{hand\_gap} > 0$, with the tightest bisected neighbour approaches sitting between \tkqty{2e-6}{\milli\meter} and \tkqty{1.5e-5}{\milli\meter} while the interior-friendly \texttt{M\_F4\_simple} retains \tkqty{0.206931}{\milli\meter} of inter-digit air gap). Link-frame contact coordinates confirm that the intruding feature on the ring arm is the $+X$ elbow hub of \texttt{ring\_link1} ($[2.75,-4.49,72.28]\,\tkunit{\milli\meter}$), whereas on the index arm it is the $-X$ elbow/coupler hub of \texttt{index\_link2} ($[-3.75,-1.41,4.27]\,\tkunit{\milli\meter}$), explaining directly why a symmetric \tkqty{-1.5}{\milli\meter} shift in R11 reduced index clearance while helping the ring arm only at the folded corner.
+
+\begin{table}[tbp]
+\centering
+\caption{Complete joint vectors, \texttt{python-fcl} check distances, independent exact re-certification distances, and link-frame contact coordinates for all recorded boundary witnesses. Unlisted joints remain at \texttt{HAND\_HOME}.}
+\label{tab:appendix_witness_vectors}
+\small\setlength{\tabcolsep}{3.5pt}%
+\begin{tkwidebox}
+\begin{tabularx}{\tkwidewidth}{@{}ll>{\raggedright\arraybackslash}Xrr>{\raggedright\arraybackslash}p{3.9cm}@{}}
+\toprule
+\tklabel{Witness ID} & \tklabel{Size (rev)} & \tklabel{Non-home joint angles (deg)} & \texttt{hand\_gap} & \tklabel{FCL / exact} & \tklabel{Contact pair \& local point} \\
+ & & & (\tkunit{\milli\meter}) & (\tkunit{\milli\meter}) & \\
+\midrule
+\texttt{R10\_F4\_corner} & M (R10) & \texttt{ring=(0, 90, 100)}, \texttt{mid} adducted to contact & $\ge 0$ & 1.5669 / 1.5944 & \texttt{ring\_link1} $\leftrightarrow$ \texttt{mid\_prox} \\
+\texttt{R10\_F1\_corner} & M (R10) & \texttt{index=(0, 90, 100)}, \texttt{mid} adducted to contact & $\ge 0$ & 1.8009 / 1.8276 & \texttt{index\_link2} $\leftrightarrow$ \texttt{mid\_mid} \\
+\texttt{M\_F4\_simple} & M (R11) & \texttt{ring=(+6.0, 50.0, 100.0)}, \texttt{mid=(-0.5, -10.0, 0.0)} & 0.206931 & 1.2368 / 1.2508 & \texttt{ring\_link1} $+X$ hub $\leftrightarrow$ \texttt{mid\_mid} \\
+\texttt{M\_F4\_min} & M (R11) & \texttt{ring=(+7.35, 45.5, 100.0)}, \texttt{mid=(+0.44033, -10.0, 0.0)}, \texttt{index\_abd=+15.0} & 0.000015 & 0.5618 / 0.5683 & \texttt{ring\_link1} $[2.75,-4.49,72.28]$ $\leftrightarrow$ \texttt{mid\_mid} \\
+\texttt{M\_F1\_min} & M (R11) & \texttt{index=(-7.05, 46.5, 100.0)}, \texttt{mid=(-0.78344, -10.0, 0.0)}, \texttt{ring\_abd=-15.0} & 0.000002 & 0.6452\textsuperscript{$\ddagger$} / 0.6570 & \texttt{index\_link2} $[-3.75,-1.41,4.27]$ $\leftrightarrow$ \texttt{mid\_mid} \\
+\texttt{L\_F1\_min} & L (R11) & \texttt{index=(-8.10, 43.0, 100.0)}, \texttt{mid=(-2.0628, -10.0, 0.0)}, \texttt{ring\_abd=-15.0} & 0.000009 & 1.9938 / 2.0238 & \texttt{index\_link2} $[-3.75,-1.41,4.27]$ $\leftrightarrow$ \texttt{mid\_mid} \\
+\texttt{R12\_F4\_barrel} & M (R11) & \texttt{ring=(+15.0, 20.0, 100.0)}, \texttt{mid=(+8.515625, 0.0, 20.0)}, \texttt{index\_abd=+15.0} & 0.00167 & 1.8077\textsuperscript{*} / 1.8374\textsuperscript{*} & \texttt{ring\_link2\_brl} $\leftrightarrow$ \texttt{mid\_mid} \\
+\texttt{R12\_F4\_barrel} & M (R12) & Same as above (with \ang{+8.0} ring tip tilt) & 0.00167 & 3.2489\textsuperscript{$\dagger$} / 3.2781\textsuperscript{$\dagger$} & \texttt{ring\_link2\_brl} $\leftrightarrow$ \texttt{mid\_mid} \\
+\texttt{R12\_F4\_pip30} & M (R12) & Same as \texttt{R12\_F4\_barrel} with \texttt{mid\_pip=+30.0} & 0.00243 & 2.9874\textsuperscript{$\dagger$} / 3.0123\textsuperscript{$\dagger$} & \texttt{ring\_link2\_brl} $\leftrightarrow$ \texttt{mid\_mid} \\
+\bottomrule
+\end{tabularx}
+\end{tkwidebox}
+\begin{tkwidebox}
+\parbox{\tkwidewidth}{\small\raggedright\smallskip \textsuperscript{$\ddagger$}Recorded R11 \texttt{python-fcl} value; recomputation at the recorded $q$ gives \tkqty{0.6453}{\milli\meter} (\texttt{0.645304}~\tkunit{\milli\meter}) \texttt{python-fcl} and \tkqty{0.6570}{\milli\meter} exact. \textsuperscript{*}Untilted (\ang{0}) ring barrel at R11. \textsuperscript{$\dagger$}With \ang{+8.0} ring tip tilt at provisional R12 commit \texttt{9564dd1} (both witnesses and their refined slice minima of \tkqty{3.042}{\milli\meter} and \tkqty{2.944}{\milli\meter} clear the \tkqty{2.50}{\milli\meter} links floor).}
+\end{tkwidebox}
+\end{table}
+
+\paragraph{Sensitivity across difference maps, PIP slices, pinky clearance, and neighbour postures}
+Extending the main flexed-and-abducted heatmap along four sensitivity axes confirms that the outboard step introduces no hidden regressions. First, cell-by-cell after-minus-before difference maps across all four panels of \cref{fig:fig_outer_finger_flexed_abducted_pinch_clearance_heatmap_before_after_outboard_elbow_step} show that stepping the outer elbow stacks outboard reduces $d_{\text{links}}$ nowhere on the admissible domain (worst cell difference $\num{-3e-15}\,\tkunit{\milli\meter}$, attributable solely to floating-point roundoff). Second, Size~M flexing PIP slices at \ang{60}, \ang{80}, and \ang{100} show that whereas $\theta_{\text{pip}} = \ang{100}$ binds for both families at R11, under provisional R12 the index family F1 binds at $\theta_{\text{pip}} = \ang{80}$ by \tkqty{0.008}{\milli\meter} (\tkqty{2.913}{\milli\meter} versus \tkqty{2.921}{\milli\meter} at \ang{100}), while ring family F4 attains its refined minimum at the $(\ang{90},\ang{0})$ plateau corner across all three PIP angles (\tkqty{3.688}{\milli\meter}, \tkqty{3.242}{\milli\meter}, and \tkqty{2.676}{\milli\meter}).
+
+Third, stepping the ring arm a further \tkqty{-3.0}{\milli\meter} relative to R11 (\tkqty{-4.5}{\milli\meter} relative to unstepped R10) toward the unactuated pinky follower moves the recomputed admissible-grid minimum from \tkqty{19.04}{\milli\meter} (Size~M) and \tkqty{19.87}{\milli\meter} (Size~L) at R11 to \tkqty{18.26}{\milli\meter} (Size~M) and \tkqty{19.46}{\milli\meter} (Size~L) at provisional R12 (\texttt{python-fcl}; exact \num{19.06}/\num{19.88} $\to$ \num{18.28}/\tkqty{19.48}{\milli\meter}; all-arm minima remain \tkqty{17.50}{\milli\meter} on Size~M and \tkqty{18.02}{\milli\meter} on Size~L at both revisions). Fourth, mapping the non-extended neighbour postures (middle MCP \ang{0} and \ang{20} at PIP \ang{20}, plus middle MCP \ang{0}, PIP \ang{30}) on which the \texttt{R12\_F4\_barrel} witness (\tkqty{3.2489}{\milli\meter} FCL / \tkqty{3.2781}{\milli\meter} exact) and Reviewer~A's \tkqty{2.9874}{\milli\meter} FCL (\tkqty{3.0123}{\milli\meter} exact) posture reside confirms refined posture-slice minima of \tkqty{3.042}{\milli\meter} (\tkqty{0.206}{\milli\meter} below witness), \tkqty{3.647}{\milli\meter}, and \tkqty{2.944}{\milli\meter} (\tkqty{0.043}{\milli\meter} below witness), all clearing the \tkqty{2.50}{\milli\meter} Size~M links floor (\cref{fig:fig_clearance_delta_maps_and_pip_slices}).
+
+\begin{figure}[tbp]
+    \tkwidegraphic{figures/fig_clearance_delta_maps_and_pip_slices.pdf}
+    \caption{Provisional R12 lowers $d_{\text{links}}$ nowhere on the four flexed-and-abducted slices, keeps ring-to-pinky clearance above \tkqty{18}{\milli\meter}, and stays above the \tkqty{2.50}{\milli\meter} links floor on non-extended middle-finger postures (\texttt{9564dd1} vs.\ R11 \texttt{3239eae}). (a)~After-minus-before difference maps on the four flexed-and-abducted slices (smallest cell difference $\num{-3e-15}\,\tkunit{\milli\meter}$, floating-point noise). (b)~Size~M PIP slices ($\ang{60}, \ang{80}, \ang{100}$); corner numbers give refined panel minima (\texttt{python-fcl}): R11 binds at \ang{100}, whereas R12 F1 binds at \ang{80} by \tkqty{0.008}{\milli\meter} (\tkqty{2.913}{\milli\meter} vs.\ \tkqty{2.921}{\milli\meter}), and R12 F4 sits at the $(\ang{90},\ang{0})$ corner across all three slices. (c)~Ring-arm to pinky grid minima after stepping the ring arm a further \tkqty{-3.0}{\milli\meter} from R11 (\tkqty{-4.5}{\milli\meter} from R10): \tkqty{19.04}{\milli\meter} M / \tkqty{19.87}{\milli\meter} L at R11 $\to$ \tkqty{18.26}{\milli\meter} / \tkqty{19.46}{\milli\meter} at R12. (d)~Size~M R12 neighbour-posture sensitivity (middle MCP $\ang{0}, \ang{20}$ at PIP \ang{20}, plus MCP \ang{0}, PIP \ang{30}): refined posture minima are \tkqty{3.042}{\milli\meter}, \tkqty{3.647}{\milli\meter}, and \tkqty{2.944}{\milli\meter} alongside the \tkqty{3.2489}{\milli\meter} barrel witness (star) and Reviewer~A's \tkqty{2.9874}{\milli\meter} posture. Geometry-only simulation; R12 provisional; no hardware ordered, printed, or assembled.}
+    \label{fig:fig_clearance_delta_maps_and_pip_slices}
+\end{figure}
+
+\section{Thumb IP servo onset and coupled feasibility masking}
+\label{app:thumb_onset}
+
+\paragraph{Operator ceiling versus firmware excursion}
+Inside the modelled operator domain ($\theta_{\text{thumb,mcp}} \le \ang{60.0}$, even with $\theta_{\text{thumb,ip}}$ extended across its full $[\ang{-3.0}, \ang{83.0}]$ firmware box span), the \tkqty{-4.5}{\milli\meter} recess of \texttt{servo\_thumb\_ip} behind the flush \texttt{thumb\_saddle} guard lips maintains verified ridge clearances of \num{2.4188}--\tkqty{2.4200}{\milli\meter} on Size~M and \num{2.6223}--\tkqty{2.6228}{\milli\meter} on Size~L, clearing the pinned \tkqty{2.40}{\milli\meter} and \tkqty{2.60}{\milli\meter} floors. Pinch onset occurs only when the wearer hyper-flexes $\theta_{\text{thumb,mcp}}$ beyond the \ang{60.0} operator ceiling into the uncoupled per-servo firmware margin, which remains kinematically reachable well past \ang{67} (up to \ang{131.5} on Size~M and \ang{141.7} on Size~L when the remaining joints rest at \texttt{HAND\_HOME}). On the R11 1-D frozen-ray continuation (holding the other 12 joints fixed at \texttt{q\_fw83}, with \texttt{index\_mcp} = \ang{68.098} and \texttt{index\_pip} = \ang{55.9999}), \texttt{index\_distal} grazed the strapped \texttt{thumb\_saddle} guard lip across $\theta_{\text{thumb,mcp}} \in [\ang{60.5}, \ang{74.49}]$, causing \texttt{Scene.feasible(q)} to short-circuit \texttt{Scene.pinch(q)} and creating the spurious illusion that extending \texttt{thumb\_ip} to \ang{83} delayed pinch onset past \ang{74.5} compared with \ang{70.6} at \ang{80}.
+
+\paragraph{Removing frozen-ray masking}
+On the beyond-range onset boundary of \cref{sec:results_coverage}, R11 exact-solver continuation at $\theta_{\text{thumb,ip}} = \ang{80}$ recorded signed clearances of \tkqty{+1.57}{\milli\meter} (\ang{64}), \tkqty{+0.08}{\milli\meter} (\ang{65}), and \tkqty{-1.17}{\milli\meter} (\ang{66}) on Size~M, and \tkqty{+1.74}{\milli\meter} (\ang{63}), \tkqty{+0.40}{\milli\meter} (\ang{64}), and \tkqty{-0.78}{\milli\meter} (\ang{65}) on Size~L (negative values denoting exact-solver penetration depth). Allowing multi-joint relaxation of the remaining 12 joints inside \texttt{HAND\_RANGE} removes the R11 frozen-ray feasibility-masking artifact and yields the monotone R12 disclosure bounds (\tkpath{docs/safety.md}, line~56; \tkpath{tests/test_clash.py}, lines~1268--1285 at \texttt{9564dd1}): crossing $< \tkqty{2.0}{\milli\meter}$ by $\theta_{\text{thumb,mcp}} \le \ang{63.5}$ (M) / \ang{62.5} (L) and contact by $\le \ang{65.0}$ / \ang{64.5} at $\theta_{\text{thumb,ip}} = \ang{80}$, and crossing $< \tkqty{2.0}{\milli\meter}$ by $\le \ang{61.5}$ (M) / \ang{61.0} (L) and hard contact by $\le \ang{63.0}$ / \ang{63.0} at $\theta_{\text{thumb,ip}} = \ang{83}$ (\cref{fig:fig_thumb_ip_servo_clearance_vs_thumb_mcp_onset}).
+
+\begin{figure}[tbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_thumb_ip_servo_clearance_vs_thumb_mcp_onset.pdf}
+    \caption{Multi-joint relaxation removes frozen-ray feasibility masking and exposes monotone thumb-MCP pinch onset beyond the \ang{60} operator ceiling. Minimum signed clearance (\tkunit{\milli\meter}, negative = exact-solver penetration depth) between \texttt{servo\_thumb\_ip} and the \texttt{index\_distal} capsule plotted across $\theta_{\text{thumb,mcp}} \in [\ang{55}, \ang{67}]$ for $\theta_{\text{thumb,ip}} = \ang{80}$ (operator ceiling) and $\theta_{\text{thumb,ip}} = \ang{83}$ (firmware box limit), across Size~M and Size~L; the firmware margin continues beyond \ang{67} (arrow, reaching \ang{131.5} M and \ang{141.7} L with other joints at \texttt{HAND\_HOME}). Points show R11 continuation evaluations at $\theta_{\text{thumb,ip}} = \ang{80}$ (M: \ang{64} \num{+1.57}, \ang{65} \num{+0.08}, \ang{66} \tkqty{-1.17}{\milli\meter}; L: \ang{63} \num{+1.74}, \ang{64} \num{+0.40}, \ang{65} \tkqty{-0.78}{\milli\meter}); triangles hanging below each threshold mark R12 multi-joint onset bounds (open: IP \ang{80}, $< \tkqty{2.0}{\milli\meter}$ by \ang{63.5}/\ang{62.5} and contact by \ang{65.0}/\ang{64.5}; filled: IP \ang{83}, $< \tkqty{2.0}{\milli\meter}$ by \ang{61.5}/\ang{61.0} and hard contact by \ang{63.0}/\ang{63.0}). Shaded bands denote the operator $\theta_{\text{thumb,mcp}} \le \ang{60}$ ceiling and the out-of-range firmware margin. Horizontal lines mark verified thumb-ridge minima (\tkqty{2.4188}{\milli\meter} M / \tkqty{2.6223}{\milli\meter} L) and pinned floors (\tkqty{2.40}{\milli\meter} / \tkqty{2.60}{\milli\meter}, drawn across the firmware margin as reference levels). Geometry-only simulation on capsule hand models; no \texttt{glove1} hardware has been ordered, printed, or assembled.}
+    \label{fig:fig_thumb_ip_servo_clearance_vs_thumb_mcp_onset}
+\end{figure}
+
+\section{Independent three-reviewer blind audit record}
+\label{app:review_record}
+
+\paragraph{Blind audit protocol and convergence}
+Across rounds R1--R11, development of the \texttt{glove1} \texttt{cad-docs} slice underwent strictly blind technical audits~\cite{tk2026p01}: one reviewer evaluated R1, and three independent reviewers evaluated R2--R11 (anonymized as A, B, and C, with the seat mapping withheld and recorded only by its SHA-256 digest in the freeze record). \Cref{fig:fig_review_round_convergence_cad_r1_r11} plots the per-round scores and stacked critical and major finding counts across all eleven rounds, showing critical findings dropping to zero by R8 while adversarial review continued to surface deep geometric pinch witnesses at R10 and R11.
+
+\begin{figure}[tbp]
+    \tkwidegraphic{figures/fig_review_round_convergence_cad_r1_r11.pdf}
+    \caption{Independent adversarial review drove critical findings to zero by R8 while still surfacing deep geometric pinch witnesses at R10 and R11. Longitudinal strictly blind three-reviewer audit record for the \texttt{glove1} \texttt{cad-docs} slice across rounds R1--R11 (reviewers anonymized as A, B, and C; R1 had one reviewer). (a)~Per-reviewer scores on the 0--10 scale (vertical axis starting at 4.5; no R1--R11 score falls below 6), highlighting R10 (unstepped corner witness discovered) and R11 (flexed-and-abducted boundary witnesses discovered after the symmetric step). (b)~Stacked critical and major finding counts across reviewers per round (minor findings and improvements are recorded in the data file but not plotted). All plotted values are recomputed directly from the frozen score table.}
+    \label{fig:fig_review_round_convergence_cad_r1_r11}
+\end{figure}
+
+\paragraph{Round-by-round engineering milestones}
+Independent adversarial probes drove the progression from initial bore-intrusion and strap-slot fixes (R1) through the 3-DoF spherical \texttt{thumb\_swivel} and stainless bearing sleeves (R4--R5), outward-circumscribed collision proxies for servos, pushrods, ball links, and hand capsules alongside exact primal-dual cylinder solvers (R6--R8), the \tkqty{-4.5}{\milli\meter} \texttt{servo\_thumb\_ip} recess (R9), and the R10--R11 elbow-stack pinch witnesses. Every round's pinned commit, anonymized scores, finding counts, and decisive mechanical milestone are catalogued in \cref{tab:appendix_review_scores}.
+
+\begin{table}[tbp]
+\centering
+\caption{Anonymized blind audit trajectory for \texttt{glove1} \texttt{cad-docs} (rounds R1--R11). Reviewers are anonymized as A, B, and C; all entries match the recomputed score log.}
+\label{tab:appendix_review_scores}
+\small\setlength{\tabcolsep}{4pt}%
+\begin{tkwidebox}
+\begin{tabularx}{\tkwidewidth}{@{}rlcc>{\raggedright\arraybackslash}X@{}}
+\toprule
+\tklabel{Round} & \tklabel{Commit} & \tklabel{Scores (A / B / C)} & \tklabel{Crit / Maj} & \tklabel{Key engineering milestone / finding} \\
+\midrule
+R1 & \texttt{748056e} & --- / --- / 6 & 2 / 2 & Strap slots blocked, chordal bore-intrusion probe, initial design holds \\
+R2 & \texttt{adea6d8} & 7 / 8 / 8 & 0 / 4 & \texttt{thumb\_saddle} proximal radius \& \texttt{thumb\_ip} \ang{-3} firmware range \\
+R3 & \texttt{5e96a71} & 8 / 7 / 7 & 0 / 5 & Rack and driven-ball clearances, horn-screw seat ligaments \\
+R4 & \texttt{e7bdd25} & 8 / 8 / 6 & 1 / 2 & 3-DoF spherical \texttt{thumb\_swivel} introduced; \texttt{ARM\_B}/\texttt{CRANK\_B} retuned \\
+R5 & \texttt{407f981} & 7 / 6 / 6 & 3 / 5 & Stainless bearing sleeves ($\varnothing\num{3.0}\times\varnothing\tkqty{2.2}{\milli\meter}$), $\phi$-band sweep, \tkqty{12.5}{\milli\meter} stem \\
+R6 & \texttt{71a3976} & 9 / 9 / 6 & 1 / 2 & Circumscribed capsules/cylinders, $\varnothing\tkqty{5}{\milli\meter}$ stem barrels \& horn screws \\
+R7 & \texttt{a8170ef} & 7 / 7 / 6 & 1 / 6 & \texttt{servo\_thumb\_ip} flipped short-end distal, saddle-end barrels, fin step \\
+R8 & \texttt{16584f9} & 8 / 8 / 7 & 0 / 3 & Certified primal-dual exact cylinder solvers, strict ASCII/Decimal BOM \\
+R9 & \texttt{3079421} & 9 / 9 / 8 & 0 / 1 & \tkqty{-4.5}{\milli\meter} \texttt{servo\_thumb\_ip} recess + flush guard lips, unified \texttt{admissible()} \\
+R10 & \texttt{f1538f1} & 8 / 9 / 9 & 0 / 1 & \texttt{ARM\_PHASE\_B} = \ang{88.5}; folded-corner neighbour pinch (\num{1.567} / \tkqty{1.801}{\milli\meter}) \\
+R11 & \texttt{3239eae} & 8 / 7 / 9 & 0 / 1 & Common \tkqty{-1.5}{\milli\meter} step (249 pass + 10 \texttt{xfail} on 5 CAD/docs files; 302 repo total); boundary basin (\num{0.56}--\tkqty{1.99}{\milli\meter}) found \\
+\bottomrule
+\end{tabularx}
+\end{tkwidebox}
+\end{table}
+
+\section{Reproducibility, Git provenance, and firmware joint box}
+\label{app:reproducibility}
+
+This appendix records the exact Git DAG provenance, synthesized 13-servo firmware joint limits, and deterministic regeneration environment backing all claims in the main text.
+
+\paragraph{Exact Git DAG provenance}
+All verification claims in this paper anchor to pinned commit hashes on the \texttt{glove1} repository:
+\begin{itemize}
+    \item \textbf{True common fork base:} Commit \texttt{eeb437d} (2026-12-02 baseline) is the true Git merge base shared by the \texttt{cad-docs} branch and the companion \texttt{firmware-app} branch (\texttt{be72db4}, reviewed at 10/10/8~\cite{tk2026p12}). From \texttt{eeb437d}, independently reviewed R11 (\texttt{3239eae}) spans 50 commits across 45 files (\num{+6625} / \num{-376} lines). From the Round-2 CAD merge parent \texttt{adea6d8}, R11 spans 40 commits across 41 files (\num{+5521} / \num{-426} lines); commit \texttt{598f7df} is a divergent sibling Round-2 integration merge rather than an ancestor of either \texttt{3239eae} or \texttt{be72db4}.
+    \item \textbf{Pinned CAD revisions:} R10 (\texttt{f1538f1}) collects 300 tests; independently reviewed R11 (\texttt{3239eae}) ships 26 watertight single-body STLs (combined manifest/STL SHA-256 prefix \texttt{168117da...6e9a}) and collects 302 repository tests, of which the five CAD/docs/BOM/clash modules collect 259 items logged in the R11 review record as 249 passed and 10 strict \texttt{xfail} (from 8 decorated tests) alongside passing \texttt{cad.check}; provisional R12 (\texttt{9564dd1}) layers directly atop \texttt{3239eae}, modifying 13 tracked files (\num{+670} / \num{-230}), adding 4 outer-finger STLs for 30 STLs total, and collecting 307 repository tests. All R12 figures in this paper are rendered at provisional \texttt{9564dd1} and will be regenerated once review converges.
+    \item \textbf{Cross-branch firmware note:} Do not source runtime firmware/CLI parameters from stale docs inside \texttt{cad-docs-r11}; the authoritative companion firmware branch \texttt{be72db4}~\cite{tk2026p12} enforces \texttt{ENABLE\_TIMEOUT\_S = 3.5 s}, requires \texttt{--home FILE} on all hardware subcommands, and maps 4 thumb currents (\texttt{slice(9, 13)}). Conversely, \texttt{cad-docs-r11} carries the up-to-date thumb home ball offset of \tkqty{63.30}{\milli\meter} behind the deck front edge ($\texttt{PLATE\_Z[1]} - \texttt{DECK\_Z0} = 3.75 - (-59.55)$). Full 40-character SHA-1 hashes for all five anchor commits appear in \cref{tab:appendix_git_commits}.
+\end{itemize}
+
+\begin{table}[tbp]
+\centering
+\caption{Full 40-character Git commit SHA provenance for the \texttt{glove1} repository revisions referenced in this monograph.}
+\label{tab:appendix_git_commits}
+\small\setlength{\tabcolsep}{5pt}%
+\begin{tkwidebox}
+\begin{tabularx}{\tkwidewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
+\toprule
+\tklabel{Role} & \tklabel{Full commit SHA} & \tklabel{Branch / status} \\
+\midrule
+Common fork base & \texttt{eeb437d18d9f3ab603b723b0b7dac7c641d93020} & Shared \texttt{cad-docs} / \texttt{firmware-app} base \\
+CAD R10 & \texttt{f1538f1e50cb9153cdbec9f66ffd6dfbfe0cb1fa} & Unstepped baseline (pinned) \\
+CAD R11 & \texttt{3239eae86a50729f56b10dacf679a745a91454bd} & Independently reviewed baseline (pinned) \\
+CAD R12 & \texttt{9564dd1256281814a8017023471710ed089365e1} & Asymmetric outboard step (provisional) \\
+Firmware R33 & \texttt{be72db4cc21017556b0714bbaae9595c34f93506} & Companion firmware/app baseline \\
+\bottomrule
+\end{tabularx}
+\end{tkwidebox}
+\end{table}
+
+\paragraph{Firmware joint box (\texttt{P.JOINTS})}
+The synthesized 13-servo firmware box (\cref{tab:appendix_firmware_joints}) is generated directly from \tkpath{cad/parameters.py} (lines~296--305) into \tkpath{firmware/config.h} at R11 (\texttt{3239eae}) and remains unchanged in provisional R12 (\texttt{9564dd1}), alongside the base limits retained on the parallel firmware branch prior to slice folding.
+
+\begin{table}[tbp]
+\centering
+\caption{Synthesized 13-servo firmware joint box (\texttt{P.JOINTS}) at R11 (\texttt{3239eae}) and provisional R12 (\texttt{9564dd1}), computed as the union of \texttt{HAND\_RANGE} across Size~M and Size~L padded by $\texttt{LIMIT\_MARGIN\_DEG} = \ang{3.0}$.}
+\label{tab:appendix_firmware_joints}
+\small\setlength{\tabcolsep}{5pt}%
+\begin{tkwidebox}
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+\tklabel{Code} & \tklabel{Joint name} & \tklabel{ID} & \tklabel{Sign} & \tklabel{R11/R12 box (deg)} & \tklabel{Sibling} \texttt{fw-app} \tklabel{base box} \\
+\midrule
+\texttt{G01} & \texttt{index\_abd} & 1 & $+1$ & $[-16.0,\, +19.0]$ & Identical \\
+\texttt{G02} & \texttt{index\_mcp} & 2 & $+1$ & $[-38.0,\, +35.0]$ & $[-50.0,\, +40.0]$ \\
+\texttt{G03} & \texttt{index\_pip} & 3 & $+1$ & $[-16.0,\, +60.0]$ & $[-13.0,\, +46.0]$ \\
+\texttt{G04} & \texttt{middle\_abd} & 4 & $+1$ & $[-13.0,\, +13.0]$ & Identical \\
+\texttt{G05} & \texttt{middle\_mcp} & 5 & $-1$ & $[-44.0,\, +32.0]$ & $[-58.0,\, +37.0]$ \\
+\texttt{G06} & \texttt{middle\_pip} & 6 & $+1$ & $[-15.0,\, +58.0]$ & $[-13.0,\, +45.0]$ \\
+\texttt{G07} & \texttt{ring\_abd} & 7 & $+1$ & $[-19.0,\, +16.0]$ & Identical \\
+\texttt{G08} & \texttt{ring\_mcp} & 8 & $-1$ & $[-41.0,\, +32.0]$ & $[-54.0,\, +37.0]$ \\
+\texttt{G09} & \texttt{ring\_pip} & 9 & $-1$ & $[-15.0,\, +64.0]$ & $[-12.0,\, +49.0]$ \\
+\texttt{G10} & \texttt{thumb\_yaw} & 10 & $+1$ & $[-29.0,\, +17.0]$ & Identical \\
+\texttt{G11} & \texttt{thumb\_shoulder} & 11 & $+1$ & $[-31.0,\, +30.0]$ & Identical \\
+\texttt{G12} & \texttt{thumb\_elbow} & 12 & $+1$ & $[-21.0,\, +67.0]$ & $[-20.0,\, +67.0]$ \\
+\texttt{G13} & \texttt{thumb\_ip} & 13 & $-1$ & $[-13.0,\, +73.0]$ & Identical \\
+\bottomrule
+\end{tabular}
+\end{tkwidebox}
+\end{table}
+
+\paragraph{Deterministic regeneration}
+Every computational figure and table regenerates inside an isolated Git clone checked out to its pinned SHA using fixed seeds (\texttt{seed = 11} for the 220 random poses, deterministic multi-start ES seeds, 9 samples per single-joint sweep, and 61 samples across the \texttt{thumb\_swivel} $\phi$-band) under single-threaded BLAS with bytecode writing disabled:
+\begin{quote}\small\raggedright\ttfamily
+OMP\_NUM\_THREADS=1 OPENBLAS\_NUM\_THREADS=1\\
+VECLIB\_MAXIMUM\_THREADS=1 NUMEXPR\_NUM\_THREADS=1\\
+PYTHONDONTWRITEBYTECODE=1
+\end{quote}
+Each figure script writes a companion JSON sidecar recording the exact commit SHA, script SHA-256, library versions (\texttt{numpy}, \texttt{trimesh}, \texttt{python-fcl}, \texttt{matplotlib}, renderer), camera matrices, and every reported scalar value.
