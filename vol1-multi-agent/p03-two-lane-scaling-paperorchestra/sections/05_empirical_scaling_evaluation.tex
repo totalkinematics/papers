@@ -1,0 +1,268 @@
+% =============================================================================
+% Volume I, Paper 03: Two-Lane Workstation Scaling and Multi-Family PaperOrchestra
+% File: 05_empirical_scaling_evaluation.tex
+% =============================================================================
+
+\section{Empirical scaling evaluation and natural experiment}\label{sec:empirical_eval}
+
+This section evaluates the two-lane workstation model using three complementary datasets from the 15-core, \tkqty{24.0}{GiB} Apple Silicon host.
+First, workstation telemetry captures a five-point live concurrency sweep \tkrange{($P_1$--$P_5$)} and two daytime contention snapshots ($S_1$ at 11:50:59~EST, $S_2$ at 18:44:10~EST).
+Second, an audit of locked campaign logs covers 625 council seat dispatches and 584 single-attempt durations over \tkqty{31.10}{\hour}, locked at 18:58:26~EST on 8~December 2026.
+Third, a separated operational delta tracks the \mbox{38-minute} post-snapshot window (\tkrange{18:58--19:36}~EST).
+
+\subsection{Five-point concurrency sweep and Verification Lane saturation}\label{sec:sweep_results}
+
+Table~\ref{tab:host_sweep} reports the five-point live sweep in IEC binary units (\tkunit{GiB} and \tkunit{MiB}), where $N_{\mathrm{procs}} \times m_R / 1024$ reconciles against total agent RSS to within 0.16\,\% in every row.
+Figure~\ref{fig:host_sweep_envelope} plots these sweep points and daytime contention snapshots ($S_1, S_2$) alongside the top-five Verification Lane single processes.
+
+\begin{figure}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig_host_sweep_envelope.pdf}
+  \caption{Verification Lane compute work, not Reasoning Lane agent count, saturates the 15-core, \tkqty{24.0}{GiB} host.
+  Panels compare individual Verification Lane processes against snapshot Reasoning Lane means (a; $P_3, S_2$ offset horizontally; $S_1, S_2$ as vermilion squares), host load with \mbox{15-minute} whiskers against the 15-core knee (b; sole HTTP~429 point at $P_4$), and sweep page compression from $P_1 \to P_5$ while free RAM holds at \tkrange{33\,\%--41\,\%} (c; $P_1$ free RAM unrecorded).
+  Workstation telemetry, IEC binary units.}
+  \label{fig:host_sweep_envelope}
+\end{figure}
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Host load stays below the 15-core knee through 90 Reasoning Lane agents and trips HTTP~429 only at the 130-agent burst ($P_4$) while 34\,\% of RAM remains free. Five live operational snapshots on 8~December 2026 (workstation telemetry, IEC binary).}
+  \label{tab:host_sweep}
+  \begin{threeparttable}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l S[table-format=3.0] S[table-format=1.2] S[table-format=3.1] S[table-format=2.2] S[table-format=2.2] S[table-format=2.0] @{}}
+    \toprule
+    Point & {Agents} & {RSS} & {Per agent} & {Load} & {Swap} & {Free} \\
+          &          & {(\tkunit{GiB})} & {(\tkunit{MiB})} & {(1~min)} & {(\tkunit{GiB})} & {(\%)} \\
+    \midrule
+    $P_1$\tnote{a} & 18 & 2.02 & 115.0 & 7.89 & 11.06 & {---} \\
+    $P_2$\tnote{b} & 48 & 6.12 & 130.6 & 10.85 & 10.70 & 41 \\
+    $P_3$\tnote{c} & 90 & 8.74 & 99.4 & 5.74 & 13.72 & 39 \\
+    $P_4$\tnote{d} & 130 & 9.57 & 75.4 & 20.43 & 18.85 & 34 \\
+    $P_5$\tnote{e} & 95 & 5.67 & 61.1 & 10.44 & 18.19 & 33 \\
+    \bottomrule
+  \end{tabular*}
+  \begin{tablenotes}\footnotesize\raggedright
+    \item[a] Baseline mixed load; zero HTTP errors; heavy compute \tkqty{5.40}{GiB} (process count and free RAM not recorded). Reconciles $18 \times 115.0 / 1024 = \tkqty{2.021}{GiB}$ (\cref{app:unit_reconciliation}).
+    \item[b] After deleting ${\sim}\tkqty{4}{GiB}$ temporary scratch; five heavy-compute processes at \tkqty{1.45}{GiB}; zero HTTP errors.
+    \item[c] After pruning 86~completed worktrees (104 to 18); one heavy-compute process at \tkqty{0.39}{GiB}; zero HTTP errors (${>}60\,\%$ CPU idle).
+    \item[d] Peak burst; upstream returned HTTP~429 \texttt{RESOURCE\_EXHAUSTED} on the shared per-user RPM metric across all three routed models.
+    \item[e] After cancelling 32~Priority-1 threads while three background tasks drained (130 to 95); load dropped 48.9\,\% from $P_4$ and per-agent RSS fell 53.2\,\% from $P_2$, incurring zero Priority-0 failures.
+  \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+Three empirical findings follow directly from the sweep and snapshots:
+\begin{enumerate}
+  \item \emph{Local load tracks Verification Lane compute, not Reasoning Lane count:} $P_2$ ran 48~agents beside 5~heavy Python workers at load 10.85. Moving to $P_3$ (90~pure-LLM agents plus 1~small Python worker at \tkqty{0.39}{GiB} after pruning 86~worktrees) cut host load nearly in half to 5.74 (${>}60\,\%$ CPU idle) with 39\,\% free RAM and zero HTTP errors.
+  Conversely, during daytime contention snapshots $S_1$ (11:50:59~EST) and $S_2$ (18:44:10~EST), just \tkrange{18--21}~agents held \tkrange{1.75--1.76}\,\tkunit{GiB} total RSS while unthrottled Verification Lane workers pushed \mbox{15-minute} load to 29.41 and 74.60 ($4.97\times$ core count).
+  \item \emph{Shared per-user RPM, not RAM or TPM, bounds Reasoning Lane concurrency:} Expanding to 130~agents in $P_4$ crossed the 15-core load knee (20.43) and triggered simultaneous HTTP~429 \texttt{RESOURCE\_EXHAUSTED} errors across Gemini~4 Neon, Gemini~4 Carbon, and Claude Opus~5.5.
+  At that cliff, 34\,\% of RAM remained free, APFS swap (\tkqty{18.85}{GiB}) stayed well below the \tkrange{86--88}\,\tkunit{GiB} SSD headroom, and zero \tkunit{TPM} or daily token-cap rejections occurred.
+  \item \emph{Priority-1 load shedding recovers without critical-path loss:} Enforcing \cref{inv:shedding} by cancelling 32~Priority-1 threads (while 3~background tasks drained, 130 to 95 in $P_5$) lowered load by 48.9\,\% (20.43 to 10.44), reduced per-agent RSS by 53.2\,\% from $P_2$ to \tkqty{61.1}{MiB}, cleared the rolling 1-minute quota window, and incurred zero Priority-0 failures.
+  We therefore set our Reasoning Lane envelope at \tkrange{55--75} agents (policy band \tkrange{45--80}), leaving wide headroom below the \mbox{${\sim}130$-process} cliff.
+\end{enumerate}
+
+Table~\ref{tab:host_snapshots} details both daytime contention snapshots ($S_1, S_2$), recording their 5- and \mbox{15-minute} load averages, APFS swap usage, and zero upstream HTTP~429 responses.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Unthrottled daytime CAD and \texttt{pytest} workers drove \mbox{15-minute} host load to 74.60 ($4.97\times$ core count) with only \tkrange{18--21} Reasoning Lane agents running. Post-sweep daytime contention snapshots on 8~December 2026 (workstation telemetry, IEC binary units).}
+  \label{tab:host_snapshots}
+  \begin{threeparttable}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l S[table-format=2.0] S[table-format=1.2] S[table-format=3.1] *{3}{S[table-format=2.2]} *{2}{S[table-format=2.2]} S[table-format=1.0] @{}}
+    \toprule
+    Snap. & {$N$} & {RSS} & {$m_R$} & \multicolumn{3}{c}{Load average} & \multicolumn{2}{c}{Swap (\tkunit{GiB})} & {HTTP~429} \\
+    \cmidrule(lr){5-7}\cmidrule(lr){8-9}
+          &       & {(\tkunit{GiB})} & {(\tkunit{MiB})} & {1m} & {5m} & {15m} & {Used} & {Tot.} & {(count)} \\
+    \midrule
+    $S_1$\tnote{a} & 21 & 1.75 & 85.2 & 15.01 & 17.91 & 29.41 & 7.99 & 9.22 & 0 \\
+    $S_2$\tnote{b} & 18 & 1.76 & 100.1 & 35.27 & 50.82 & 74.60 & 9.95 & 11.26 & 0 \\
+    \bottomrule
+  \end{tabular*}
+  \begin{tablenotes}\footnotesize\raggedright
+    \item[a] Captured 11:50:59~EST (during Phase~4); ten concurrent Python workers pegged at \tkrange{97\,\%--111\,\%} CPU each (\tkpath{glove1} and \tkpath{tk1} \texttt{pytest}, \tkpath{dog1} at \tkqty{1.33}{GiB}, \tkpath{hand1} CAD/guide, three fuzzers). $N$: live agent processes; $m_R$: per-agent RSS; HTTP~429 (count): upstream HTTP~429 responses.
+    \item[b] Captured 18:44:10~EST (105~s after the final Phase~4 council launch at 18:42:25~EST, while Phase~4 workers remained active); concurrent \tkpath{dog1} CAD builds, \tkpath{probe_h} at \tkqty{1.76}{GiB}, and \tkpath{tk1} \texttt{pytest} fixtures prior to PaperOrchestra launch.
+  \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+\subsection{Campaign dispatch cadence and per-slice workload}\label{sec:dispatch_cadence}
+
+Between 11:36:18~EST on 7~December and 18:42:25~EST on 8~December 2026 (\tkqty{31.10}{\hour} across 32 active clock-hours, locked at 18:58:26~EST), the orchestrator dispatched 625 council review seats across 6~repositories and 13~logged slice keys (Table~\ref{tab:slice_latency_profile}; recomputed from campaign logs).
+Those 625 dispatches comprised 209~Carbon, 209~Opus, and 207~Neon seats across 609 unique \texttt{(repo,\allowbreak slice,\allowbreak round,\allowbreak seat)} keys plus 16~explicit retries (2.56\,\%) with zero raw dispatch errors.
+These 13~slice keys span 12~multi-round engineering slices plus one single-round blind re-audit control key, \texttt{tk1/\allowbreak power-bom-docs-blind}~\citep{tk2026p01}.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Compute-heavy CAD and control slices took $1.4\times$--$1.7\times$ longer per seat than firmware and application slices across 584 completed single-attempt reports. Recomputed from locked campaign logs (13 logged slice keys across 6 repositories).}
+  \label{tab:slice_latency_profile}
+  \begin{threeparttable}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l S[table-format=3.0] l S[table-format=3.0] *{3}{S[table-format=2.2]} @{}}
+    \toprule
+    Slice & {Disp.\tnote{a}} & Rounds & {$n$} & \multicolumn{3}{c}{Turnaround (\tkunit{\minute})} \\
+    \cmidrule(lr){5-7}
+          &                  &        &       & {Med.} & {Mean} & {p90} \\
+    \midrule
+    \multicolumn{7}{@{}l}{\emph{Compute-heavy CAD, FEA, and control slices}} \\
+    \tkpath{tk1/control-skills} & 27 & R1--R9 & 27 & 43.15 & 48.83 & 83.11 \\
+    \tkpath{dog1/cad-docs} & 30 & R1--R10 & 28 & 41.16 & 49.44 & 86.48 \\
+    \tkpath{tk1/cad-spec} & 36 & R1--R12 & 34 & 38.26 & 45.31 & 65.13 \\
+    \tkpath{glove1/cad-docs} & 33 & R1--R11 & 33 & 37.04 & 44.34 & 69.83 \\
+    \tkpath{hand1/cad-guide} & 42 & R1--R14 & 41 & 34.65 & 36.63 & 51.80 \\
+    \midrule
+    \multicolumn{7}{@{}l}{\emph{Mixed simulation, web, electrical, and build slices}} \\
+    \tkpath{site/site-full} & 9 & R1--R3 & 9 & 38.66 & 38.88 & 51.46 \\
+    \tkpath{tk1/sim-kinebench-ios}\tnote{b} & 60 & R1--R20 & 60 & 33.23 & 36.30 & 51.18 \\
+    \tkpath{tk1/power-bom-docs} & 63 & R1--R21 & 63 & 29.21 & 32.64 & 44.86 \\
+    \tkpath{robotics-builds/full} & 24 & R4--R11 & 24 & 28.35 & 30.07 & 40.42 \\
+    \midrule
+    \multicolumn{7}{@{}l}{\emph{Firmware and application slices}} \\
+    \tkpath{dog1/firmware-pi-sim-app} & 97 & R1--R31 & 88 & 25.55 & 27.42 & 38.71 \\
+    \tkpath{glove1/firmware-app} & 100 & R1--R32 & 90 & 25.44 & 27.39 & 42.83 \\
+    \tkpath{hand1/firmware-app} & 98 & R1--R31 & 87 & 24.93 & 28.04 & 42.65 \\
+    \midrule
+    \multicolumn{7}{@{}l}{\emph{Blind A/B re-audit control (commit \textup{\texttt{55b916e}})}} \\
+    \tkpath{tk1/power-bom-docs-blind}\tnote{c} & 6 & R1 & 0 & {---} & {---} & {---} \\
+    \midrule
+    Overall (uncensored) & 625 & R1--R32 & 584 & 30.36 & 33.96 & 52.85 \\
+    Sensitivity (${<}\tkqty{2.0}{\hour}$) & {---} & {---} & 577 & 30.19 & 32.78 & 50.99 \\
+    \bottomrule
+  \end{tabular*}
+  \begin{tablenotes}\footnotesize\raggedright
+    \item[a] Exactly 16 of the 625 dispatches were retries: 4 on \tkpath{dog1/firmware-pi-sim-app}, 4 on \tkpath{glove1/firmware-app}, 5 on \tkpath{hand1/firmware-app}, 3 on \tkpath{tk1/power-bom-docs-blind}, and zero on all other slices.
+    \item[b] MuJoCo, PyTorch, and Swift strict-concurrency companion verification.
+    \item[c] All three seats were relaunched during the 15:37:13~EST blind-protocol transition and belong to the 16 retried paths excluded from the 584 single-attempt subset.
+  \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+Dispatches grouped into 212 sub-batches (206 standard three-seat councils, 1 two-seat relaunch, and 5 single-seat retries; 6.82 sub-batches/h, 20.10 seats/h) and 178 burst waves (${\le}\tkqty{60}{\second}$ gap; median 3.0, mean 3.51).
+The largest burst launched 16~seats in \tkqty{3.52}{\second} at 15:37:13~EST on 7~December during the global switch to the blind protocol, with a rolling 60-minute peak of 39~seats.
+Active council concurrency averaged 10.80~seats per minute (median 11, IQR \tkrange{8--14}, p90 17, peak 26 at 13:51~EST on 7~December).
+At the 18:58:26~EST lock, 811 markdown reports sat on disk: 606 \texttt{council-*.md} files, 13 Phase-1 \texttt{audit-*.md} files, 101 \texttt{fix-*.md} reports, 89 overnight Priority\nobreakdash-1 and \texttt{rb-*.md} reports, and 2 standalone briefs (\texttt{integ-tk1.md}, \texttt{scaling-guide-\allowbreak draft.md}).
+The 89-file group includes the 3 \texttt{rb-full-review-\allowbreak r4-*.md} council files for \tkpath{robotics-builds/full}~R4, yielding $606 + 13 + 101 + 89 + 2 = 811$ reports alongside 40 initial PaperOrchestra tasks.
+
+\paragraph{Turnaround-duration proxy}
+Because logs record only \texttt{launchedAt} without completion times, and reviewers write a brief skeleton before flushing the final verdict~\citep{tk2026p01}, we compute turnaround $\tau$ as $\texttt{report\_mtime} \mkern4mu{-}\mkern4mu \texttt{launchedAt}$ on single-attempt reports reaching ${\ge}\tkqty{2500}{B}$.
+At the 18:58:26~EST lock, the 609 unique dispatched council paths combine the 606 \texttt{council-*.md} files in Table~\ref{tab:invariants_adoption} with the 3 \texttt{rb-full-review-\allowbreak r4-*.md} files.
+Of those 609 paths, 584 finished on one attempt (577 under \tkqty{2.0}{\hour} and 7 tail runs ${\ge}\tkqty{2.0}{\hour}$) and zero went missing.
+The other 25 paths comprised 9 skeletons (${<}\tkqty{2500}{B}$: 5~earlier and 4~from 18:00~EST) plus 16 retried paths omitted because retries overwrite earlier files.
+
+Table~\ref{tab:slice_latency_profile} shows a clear workload-class latency gradient across repositories.
+Heavy CAD, OpenCASCADE, FEA, and MuJoCo control slices took \tkrange{34.65--43.15}\,\tkunit{min} median turnaround per seat, \tkrange{$1.4\times$--$1.7\times$} slower than the \tkrange{24.93--25.55}\,\tkunit{min} firmware and application slices.
+That per-round factor governed total adversarial depth over the \tkqty{31.10}{\hour} campaign: firmware and application slices completed \tkrange{31--32}~rounds, whereas heavy CAD and control slices completed \tkrange{9--14}~rounds.
+
+\subsection{Natural experiment: overnight versus afternoon load}\label{sec:natural_experiment}
+
+Partitioning all 584 single-attempt completed reports into four mutually exclusive, collectively exhaustive chronological regimes creates an observational natural experiment contrasting heavy Reasoning Lane concurrency against afternoon Verification Lane saturation (Figure~\ref{fig:campaign_latency_regimes}a--b).
+
+\begin{figure}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig_campaign_latency_regimes.pdf}
+  \caption{Overnight Reasoning Lane saturation held median turnaround to \tkqty{26.66}{\minute} with zero tails, whereas afternoon Verification Lane contention raised p90 latency 74.3\,\% and caused 6/7 tails.
+  Shown: 32-hour timeline with the 15:37:13~EST blind switch and $S_1, S_2$ (a), four chronological phases highlighting Phase~2 vs.\ Phase~4 in bold (b), and per-seat quantile CDFs with the \tkqty{18.83}{\minute} barrier spread across \mbox{$N = 188$} triplets (c).
+  Campaign log audit.}
+  \label{fig:campaign_latency_regimes}
+\end{figure}
+
+In Phase~2 (\tkrange{01:00--04:00}~EST on 8~December), the host ran concurrent pure-LLM agents rising from 90 to 130 and settling at 95, with 89~overnight Priority\nobreakdash-1 speculative audits beside pruned worktrees and ${\le}1$ heavy compute worker.
+Yet Priority\nobreakdash-0 council turnaround held at \tkqty{26.66}{\minute} median, \tkqty{28.13}{\minute} mean, \tkqty{40.29}{\minute} p90, \tkqty{48.50}{\minute} maximum, and zero tail outliers (\mbox{$n = 47$}).
+
+During Phase~4 (\tkrange{11:00--18:42}~EST on 8~December), overnight Priority\nobreakdash-1 waves had drained and daytime contention snapshots $S_1$ (11:50:59~EST) and $S_2$ (18:44:10~EST) recorded \tkrange{18--21} active agent processes.
+However, 10~unthrottled Verification Lane Python workers drove \mbox{15-minute} load to \tkrange{29.41--74.60}.
+Council turnaround degraded to \tkqty{35.51}{\minute} median ($+33.2\,\%$ versus Phase~2), \tkqty{43.28}{\minute} mean ($+53.9\,\%$), and \tkqty{70.23}{\minute} p90 (\mbox{$+74.3\,\%$}, \mbox{$n = 131$}).
+Phase~4 accounted for 6 of the 7 (85.7\,\%) ${\ge}\tkqty{2.0}{\hour}$ tail outliers across the campaign, peaking at a \tkqty{58.01}{\minute} hourly median at 15:00~EST and a \tkqty{148.20}{\minute} single-seat maximum at 16:00~EST.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Overnight pure-LLM saturation (Phase~2) achieved lower median and p90 turnaround with zero ${\ge}\tkqty{2.0}{\hour}$ tails than afternoon Verification Lane contention (Phase~4), despite afternoon slice shifts. Partition of 584 reports.}
+  \label{tab:four_phase_natural_experiment}
+  \begin{threeparttable}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l S[table-format=3.0] S[table-format=2.2] S[table-format=2.2] S[table-format=2.2] S[table-format=3.2] S[table-format=1.0] @{}}
+    \toprule
+    Phase & {$n$} & \multicolumn{4}{c}{Turnaround (\tkunit{\minute})} & {${\ge}\tkqty{2.0}{\hour}$} \\
+    \cmidrule(lr){3-6}
+          &       & {Med.} & {Mean} & {p90} & {Max} & {Tails} \\
+    \midrule
+    Phase~1\tnote{a} & 256 & 29.57 & 31.85 & 51.75 & 120.92 & 1 \\
+    Phase~2\tnote{b} & 47 & 26.66 & 28.13 & 40.29 & 48.50 & 0 \\
+    Phase~3\tnote{c} & 150 & 28.40 & 31.24 & 48.23 & 86.91 & 0 \\
+    Phase~4\tnote{d} & 131 & 35.51 & 43.28 & 70.23 & 148.20 & 6 \\
+    \bottomrule
+  \end{tabular*}
+  \begin{tablenotes}\footnotesize\raggedright
+    \item[a] Day-1 baseline (7~Dec 11:36--8~Dec 01:00~EST): \tkrange{18--26} peak active seats.
+    \item[b] Overnight $\mathcal{L}_R$ saturation (8~Dec \tkrange{01:00--04:00}~EST; 48~launched seats, 47~single-attempt completed): 89~Priority-1 reports, agents rising from 90 to 130 and settling at 95, ${\le}1$ heavy worker.
+    \item[c] Morning steady state (8~Dec \tkrange{04:00--11:00}~EST): \tkpath{robotics-builds} joins 09:16~EST.
+    \item[d] Afternoon $\mathcal{L}_V$ contention (8~Dec \tkrange{11:00--18:42}~EST): \tkrange{18--21} agents ($S_1, S_2$; $S_2$ captured at 18:44:10~EST, 105~s after the final 18:42:25~EST launch, during active Phase~4 execution) beside 10~pegged workers (\mbox{15-min} load 74.60). Relative to Phase~2: med.\ $+33.2\,\%$, mean $+53.9\,\%$, p90 $+74.3\,\%$, and 6/7 (85.7\,\%) campaign tails.
+  \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+\paragraph{Slice-mix confounding, matched-slice test, and censoring bounds}
+Because the four-phase comparison in Table~\ref{tab:four_phase_natural_experiment} is observational rather than randomized, we inspect workload shifts, matched-slice contrasts, and right-censoring bounds between Phases~2 and~4.
+In Phase~2, the 48~launched seats split across 21 in \tkpath{tk1} (43.8\,\%), 15 in \tkpath{hand1} (31.2\,\%), 6 in \tkpath{glove1} (12.5\,\%), 6 in \tkpath{dog1} (12.5\,\%), and zero in \tkpath{robotics-builds}.
+Phase~4's 135~launched seats shifted across 42~\tkpath{tk1} (31.1\,\%), 27~\tkpath{hand1} (20.0\,\%), 24~\tkpath{glove1} (17.8\,\%), 24~\tkpath{dog1} (17.8\,\%), and 18 in \tkpath{robotics-builds} (13.3\,\%), with more slow CAD and control rounds.
+Five of the six Phase-4 tails occurred on CAD and control slices: \texttt{dog1/\allowbreak cad-docs} R9 (Carbon \tkqty{130.10}{\minute}, Opus \tkqty{131.93}{\minute}), \texttt{glove1/\allowbreak cad-docs} R11 (Carbon \tkqty{138.95}{\minute}), \texttt{tk1/\allowbreak cad-spec} R10 (Opus \tkqty{124.14}{\minute}), and \texttt{tk1/\allowbreak control-skills} R9 (Carbon \tkqty{121.46}{\minute}).
+The sixth tail, on \texttt{tk1/\allowbreak power-bom-docs} R21 Carbon (\tkqty{148.20}{\minute}), ran 3100 chaos-simulation seeds plus 20~mutation-testing runs (\cref{app:timeline}).
+
+To test whether slice mix alone explains the slowdown, we compare unmodified pre-18:00 Phase~4 runs (\mbox{$n = 126$}, median \tkqty{36.30}{\minute}) against Phase~2 (\mbox{$n = 47$}, median \tkqty{26.66}{\minute}).
+The median shift is \tkqty{+9.64}{\minute}, with a 10\,000-resample bootstrap 95\,\% CI of \tkrange{4.78--14.77}\,\tkunit{min} (shared seed stream \texttt{20261208}; \mbox{Mann--Whitney} \mbox{$U = 4350$}, \mbox{$p = 2.15 \times 10^{-6}$}).
+Restricting to the 8~slices active in both phases, all 8/8 ran slower in Phase~4 (exact two-sided sign test \mbox{$p = 0.0078$}).
+Across those 8~shared slices, the pooled median rose from \tkqty{26.66}{\minute} (\mbox{$n = 47$}) to \tkqty{36.48}{\minute} (\mbox{$n = 99$}), a \tkqty{+9.82}{\minute} shift (95\,\% CI \tkrange{4.82--15.41}\,\tkunit{min} from the next 10\,000 draws on stream \texttt{20261208}; \mbox{$U = 3471$}, \mbox{$p = 1.65 \times 10^{-6}$}).
+
+Right-censoring at the lock is conservative rather than upward-biasing.
+Zero of the 16~retries launched in Phase~2 or Phase~4 (13 launched in Phase~1 and 3 in Phase~3).
+Treating Phase~2's single skeleton as $+\infty$ moves its median only from \tkqty{26.66}{\minute} to \tkqty{26.76}{\minute} (p90 \tkqty{40.29}{\minute} to \tkqty{41.21}{\minute}).
+Conversely, all 9~boundary-hour Phase~4 runs completed post-lock in \tkrange{46.10--102.11}\,\tkunit{min}, lifting Phase~4's uncensored median to \tkqty{39.31}{\minute} (\mbox{$n = 135$}, p90 \tkqty{72.16}{\minute}).
+Across all 609~unique paths, including the 16~retries from first launch and treating all 5~earlier skeletons as $+\infty$ bounds the overall campaign median at \tkqty{30.97}{\minute} against \tkqty{30.36}{\minute} (p90 \tkqty{58.03}{\minute} against \tkqty{52.85}{\minute}).
+Phase~4's 74.3\,\% p90 jump in Table~\ref{tab:four_phase_natural_experiment} therefore reflects a \emph{compounding interaction} between heavier afternoon slices and Verification Lane CPU load, consistent with two-lane isolation under residual calendar confounding.
+
+\subsection{Cross-family latency stratification and asynchronous fold pipelining}
+
+Table~\ref{tab:seat_straggler_barrier} and Figure~\ref{fig:campaign_latency_regimes}c break down turnaround across the three council seats ($N = 584$ reports and $N = 188$ complete single-attempt three-seat triplets), stratifying monotonically by model family and reasoning effort.
+Those 188 complete triplets come from 203 dispatched 3-seat rounds after excluding 8~rounds with a retried seat and 7~with an incomplete or boundary-hour skeleton (versus 193 complete scored triplets including retries in Paper~01~\citep{tk2026p01}):
+\begin{itemize}
+  \item \emph{Gemini~4 Neon} (\texttt{xhigh}): \tkqty{21.60}{\minute} median (\tkqty{24.75}{\minute} mean, \tkqty{39.54}{\minute} p90); finished first in 154/188 (81.9\,\%) complete rounds and last in only 10/188 (5.3\,\%).
+  \item \emph{Gemini~4 Carbon} (\texttt{high}): median \tkqty{32.00}{\minute} ($1.48\times$ Neon; mean \tkqty{36.95}{\minute}, p90 \tkqty{54.71}{\minute}); slowest seat in 66/188 (35.1\,\%) rounds.
+  \item \emph{Claude Opus~5.5} (\texttt{max}): median \tkqty{36.47}{\minute} ($1.69\times$ Neon; mean \tkqty{40.28}{\minute}, p90 \tkqty{58.86}{\minute}); slowest straggler in 112/188 (59.6\,\%) rounds, matching its $1.5\times$ longer reports (median 3304~words versus 2085 for Neon and 2242 for Carbon~\citep{tk2026p01}).
+\end{itemize}
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Cross-family reasoning budgets create an \tkqty{18.83}{\minute} median synchronous barrier spread across 188 complete three-seat rounds, with Claude Opus~5.5 arriving last in 59.6\,\% of rounds. Recomputed from 584 single-attempt campaign reports.}
+  \label{tab:seat_straggler_barrier}
+  \begin{threeparttable}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l S[table-format=3.0] *{4}{S[table-format=2.2]} S[table-format=3.2] @{}}
+    \toprule
+    Seat or barrier & {$n$} & \multicolumn{5}{c}{Duration (\tkunit{\minute})} \\
+    \cmidrule(lr){3-7}
+                    &       & {p25} & {Med.} & {Mean} & {p90} & {Max} \\
+    \midrule
+    Neon (\texttt{xhigh})\tnote{a} & 196 & 16.61 & 21.60 & 24.75 & 39.54 & 84.29 \\
+    Carbon (\texttt{high})\tnote{a} & 194 & 25.63 & 32.00 & 36.95 & 54.71 & 148.20 \\
+    Opus (\texttt{max})\tnote{a} & 194 & 28.95 & 36.47 & 40.28 & 58.86 & 131.93 \\
+    \midrule
+    First seat (fastest) & 188 & 16.50 & 21.26 & 23.11 & 34.40 & 58.26 \\
+    3-seat barrier (slowest) & 188 & 32.91 & 40.95 & 46.73 & 70.70 & 148.20 \\
+    Spread (last $-$ first) & 188 & 10.99 & 18.83 & 23.62 & 43.07 & 115.82 \\
+    \bottomrule
+  \end{tabular*}
+  \begin{tablenotes}\footnotesize\raggedright
+    \item[a] Fastest / slowest counts across $N = 188$ complete single-attempt triplets: Neon 154 (81.9\,\%) / 10 (5.3\,\%); Carbon 18 (9.6\,\%) / 66 (35.1\,\%); Opus 16 (8.5\,\%) / 112 (59.6\,\%).
+  \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+Across the 188 complete triplets, synchronous waiting for all three seats yielded a median barrier latency of \tkqty{40.95}{\minute} (p90 \tkqty{70.70}{\minute}) against \tkqty{21.26}{\minute} for first-seat arrival---an \emph{intra-round straggler spread} ($\max - \min$) of \tkqty{18.83}{\minute} median (\tkqty{23.62}{\minute} mean, \tkqty{43.07}{\minute} p90).
+Dropping Claude Opus~5.5 is unacceptable because in all ten blind snapshot rounds in which both Gemini seats scored 10/10, Opus was the sole blocker~\citep{tk2026p01}.
+The orchestrator therefore uses \emph{asynchronous speculative fold pipelining}: once 2/3~seats land with Critical or Major findings, a fixer branch starts patching immediately while late straggler findings enter an incremental fold ledger before the next commit triggers a fresh 3-seat blind council.
+This recovers roughly \tkrange{15--19}\,\tkunit{min} per round of barrier slack while keeping the unanimous 3-seat acceptance gate intact.
+
+\subsection{Post-snapshot operational delta (18:58--19:36 EST)}\label{sec:post_snapshot}
+
+Tables~\ref{tab:slice_latency_profile}--\ref{tab:seat_straggler_barrier} remain locked at 18:58:26~EST on 8~December 2026 to keep Volume~I statistical tables atomic~\citep{tk2026p01,tk2026p02}.
+Through 19:35:52~EST (the post-snapshot \tkrange{18:58--19:36}~EST window), live logs showed zero-error operation.
+Seat dispatches rose from 625 (609~unique) to 643 (627~unique keys, 16~retries or 2.49\,\%, zero raw errors).
+Logged seat reviews grew from 590 to 601 (11~new blind seats), reaching unanimous 9/9/9 (zero Critical or Major) on \tkpath{hand1/cad-guide}~R14 (\texttt{764b939})~\citep{tk2026p09}.
+The same window committed the \tkpath{hand1/firmware-app}~R32 architectural reset (\texttt{336cc74}, removing 1753 net lines)~\citep{tk2026p02,tk2026p10} and logged \tkpath{glove1/firmware-app}~R33 (\texttt{be72db4}, 10/10/8: the 11th straight blind round where Opus alone blocked two Gemini 10/10 votes)~\citep{tk2026p01,tk2026p12}.
+Concurrently, PaperOrchestra Reasoning Lane tasks rose from 40 to 48 via an 8-agent Gemini~4 Carbon forensic audit wave launched at 19:28:32~EST with zero dispatch errors.

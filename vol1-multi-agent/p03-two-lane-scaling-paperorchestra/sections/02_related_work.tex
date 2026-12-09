@@ -1,0 +1,64 @@
+% =============================================================================
+% Volume I, Paper 03: Two-Lane Workstation Scaling and Multi-Family PaperOrchestra
+% File: 02_related_work.tex
+% =============================================================================
+
+\section{Related work}
+
+Scaling verification-heavy multi-agent engineering and automated publishing on one desktop sits at the intersection of four research areas.
+This section situates Paper~03 relative to multi-agent orchestration, LLM serving and fairness, multi-core co-scheduling, and automated scientific writing under cross-family oversight.
+
+\subsection{Multi-agent orchestration and agent operating systems}
+
+Application-level frameworks organize coding tasks through roles, turn loops, and agent--computer interfaces.
+Benchmarks like SWE-bench~\citep{jimenez2024swebench} spurred repair agents such as SWE-agent~\citep{yang2024sweagent} and RepairAgent~\citep{bouzenia2025repairagent}, plus non-agentic localization via Agentless~\citep{xia2025agentless}.
+Multi-role pipelines including AutoDev~\citep{tufano2024autodev}, MetaGPT~\citep{hong2024metagpt}, ChatDev~\citep{qian2024chatdev}, and AutoGen~\citep{wu2024autogen} coordinate coding and review personas over shared transcripts.
+At the runtime layer, AIOS~\citep{mei2025aios} places an operating-system kernel between agent applications and hardware or LLM resources, adding centralized scheduling, context snapshotting, storage isolation, and access control for up to $2.1\times$ concurrent speedup.
+
+These systems either share conversational state~\citep{wu2024autogen,qian2024chatdev} or route tool calls through a custom agent kernel~\citep{mei2025aios}.
+Our host orchestrator drives unmodified engineering tools (OpenCASCADE, MuJoCo, C++17 compilers, and headless browsers) behind an opaque enterprise inference gateway.
+Rather than adding a custom DSL or OS kernel, Paper~03 supplies client-side two-lane admission control, ephemeral read-only clone isolation, and priority-based load shedding that complement both conversational frameworks and kernelized schedulers.
+
+\subsection{LLM serving, prefix reuse, fairness, and program scheduling}
+
+Server-side serving engines have greatly increased cluster concurrency for multi-turn agent workloads.
+Orca~\citep{yu2022orca} introduced iteration-level continuous batching and selective batching, reaching up to $36.9\times$ higher throughput than static request batching.
+vLLM~\citep{kwon2023vllm} curbed key-value (KV) cache fragmentation through PagedAttention virtual memory and copy-on-write sharing.
+SGLang~\citep{zheng2024sglang} added RadixAttention prefix trees and constrained finite-state decoding for multi-call LLM programs.
+Since stateless request APIs hide workflow structure, Parrot~\citep{lin2024parrot} exposed cross-request dataflow through semantic variables.
+Agentix (formerly Autellix)~\citep{luo2026autellix} modeled tool-interleaved agents as general programs inside the serving engine, using PLAS and ATLAS schedulers for \tkrange{$4\times$--$15\times$} higher program throughput than request-level baselines.
+
+Directly relevant to our setting, \citet{sheng2024fairness} showed why production endpoints rely on static per-client \tkunit{RPM} and \tkunit{TPM} caps to prevent queue monopolization.
+They demonstrated that rigid rate limits cause simultaneous under-utilization and burst throttling, and proposed the Virtual Token Counter (VTC) fair scheduler as a server-side remedy.
+Paper~03 addresses the \emph{client-side dual} of this literature.
+When a team invokes an opaque enterprise gateway enforcing a shared per-user \tkunit{RPM} cap across model families, Little's Law~\citep{little1961proof} dictates that client-side turn duration, parallel tool batching, reasoning depth, and bounded worker pools---not live process count---govern throughput and latency.
+
+\subsection{Multi-core thread oversubscription and runtime co-scheduling}
+
+Running concurrent scientific and verification jobs on shared multi-core hosts exposes classic runtime composition pathologies.
+Lithe~\citep{pan2010lithe} showed that composing independent parallel libraries (OpenMP, TBB, and BLAS) triggers oversubscription whenever each runtime assumes sole ownership of all hardware threads, proposing hierarchical user-space hart sharing.
+Callisto~\citep{harris2014callisto} extended this diagnosis to multiprogrammed parallel jobs, identifying lock-holder preemption (LHP), spin-wait waste, and core contention across concurrent OpenMP instances and curbing them via user-mode co-scheduling.
+More recently, \citet{roca2026oversubscription} showed that concurrent Python, PyTorch, OpenMP, and BLAS stacks suffer LHP and lock-waiter preemption collapse under preemptive scheduling.
+Their user-space framework (\texttt{USF}/\texttt{SCHED\_COOP}), integrated into Linux \texttt{glibc} via \texttt{nOS-V}, achieved up to $2.4\times$ speedup without application source changes.
+
+Our macOS Apple Silicon telemetry corroborates these Linux findings in autonomous robotics verification.
+Unpinned OpenBLAS, OpenMP, Accelerate vecLib, and NumExpr pools inside parallel CadQuery, MuJoCo, and \texttt{pytest} workers inflate resident arenas to \tkrange{598.6--2426.5}\,\tkunit{MiB} and peg \tkrange{1.00--2.87}~cores each.
+Because macOS lacks \texttt{glibc} and mixed CAD or simulation binaries cannot be relinked against one cooperative runtime, Paper~03 pairs zero-relink inner-thread pinning (\mbox{$t_{\mathrm{BLAS}} = 1$}) with explicit Verification Lane caps (\mbox{$W_{\mathrm{compute}} \le 4$--$6$}).
+
+\subsection{Automated scientific writing and cross-family oversight}
+
+Automated scientific discovery systems have moved from fixed templates to unconstrained multi-agent manuscript synthesis.
+\citet{lu2024aiscientist} (\emph{Nature}, 2026; circulated in 2024 as \emph{The AI Scientist}) showed automated ideation, code execution, plotting, LaTeX drafting, and peer review.
+Agent Laboratory~\citep{schmidgall2025agentlab} split literature review, experiments, and writing under human guidance, cutting autonomous research cost by 84\,\% relative to prior baselines.
+PaperOrchestra~\citep{song2026paperorchestra} orchestrated specialized Outline, Hybrid Literature Review, Section Writing, Content Refinement, and Plotting agents over unconstrained research logs.
+On PaperWritingBench, PaperOrchestra reached \tkrange{50\,\%--68\,\%} human-evaluation win-rate margins in literature review and \tkrange{14\,\%--38\,\%} margins overall.
+
+However, LLM-as-a-judge research identifies persistent failure modes whenever one model family both generates and evaluates technical artifacts.
+These modes include self-recognition and self-preference~\citep{panickssery2024self}, judge bias and sycophancy~\citep{zheng2023mtbench,wang2024fair,sharma2024sycophancy,ye2025justice,echterhoff2024cognitive}, anchoring~\citep{tversky1974anchoring}, and correlated errors in related models~\citep{kim2025correlated,goel2025greatmodels}.
+They echo classical $N$-version software findings that independent implementations still share coincident faults~\citep{avizienis1985nversion,knight1986experimental}.
+Multi-model juries~\citep{verga2024poll} and ensembles~\citep{wang2025moa,li2024moreagents} add diversity over monolithic judges, yet interactive multi-agent debate~\citep{du2024debate,liang2024mad} adds token cost without reliably beating independent sampling~\citep{smit2024mad}.
+Likewise, single-model self-correction loops~\citep{shinn2023reflexion,chen2024selfdebug,madaan2023selfrefine} struggle or diverge on long-horizon engineering tasks~\citep{huang2024cannotselfcorrect,kamoi2024selfcorrection,tk2026p02}.
+
+Building on Volume~I findings that blind cross-family councils catch orthogonal faults without debate~\citep{tk2026p01}, this paper extends PaperOrchestra~\citep{song2026paperorchestra} in two ways.
+First, it assigns disjoint authoring and forensic Citation-F1 auditing roles to distinct model families.
+Second, it decouples Reasoning Lane drafting waves from Verification Lane rendering and closes the loop via blind page-PNG visual hill-climbing.

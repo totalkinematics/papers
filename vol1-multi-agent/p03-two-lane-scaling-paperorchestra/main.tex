@@ -1,0 +1,82 @@
+% =============================================================================
+% Total Kinematics Technical Series -- Volume I, Paper 03 of 16
+% Build: tectonic --print --keep-logs --keep-intermediates main.tex
+% =============================================================================
+\documentclass[11pt]{article}
+
+\PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
+\usepackage{tk_series}
+
+% Extra packages loaded after tk_series (none conflict with tk_series.sty)
+\usepackage{threeparttable}
+\usepackage{makecell}
+\usepackage{longtable}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\makeatletter
+\def\UrlBigBreaks{\do\/}
+\g@addto@macro\UrlBreaks{\do\/\do\.\do\(\do\)\do\@}
+\g@addto@macro\UrlOrds{\do\:}
+\newcommand\tksub[1]{\raisebox{-0.22ex}{\tkfigticks #1}}
+\newcommand\tksup[1]{\raisebox{0.38ex}{\tkfigticks #1}}
+\makeatother
+\DeclareMathSizes{7}{7}{7}{7}
+\DeclareMathSizes{8}{8}{7}{7}
+\AtBeginDocument{\thickmuskip=5mu plus 2mu minus 1mu}
+% Pre-instantiate core font faces so Tectonic assigns identical XeTeX font IDs across cold and warm passes
+\AtBeginDocument{\sbox0{\normalsize x\textit{x}\textbf{x}\textbf{\textit{x}}\texttt{x}\textsf{x}\small x\textit{x}\textbf{x}\texttt{x}\textsf{x}\footnotesize x\textit{x}\textbf{x}\texttt{x}\textsf{x}}}
+\newcommand\tkrange[1]{\mbox{#1}}
+\hyphenation{PaperOrchestra OpenCASCADE macOS Carbon Nature Section Sections Appendix Appendices Figure Figures Table Tables Paper Real-Sense MuJoCo Apple Invariant Invariants UndefinedBehaviorSanitizer time-stamps time-stamp Tectonic XeTeX December}
+
+% Shared sharp seat markers (immune to parent rounded corners) and Inter diagram math helpers
+\newcommand\tkmarkopus{\tikz[x=1pt,y=1pt,baseline=-1.2pt,sharp corners]\fill[tkvermilion,sharp corners](0,-1.5)--(4.8,-1.5)--(2.4,3.0)--cycle;}
+\newcommand\tkmarkcarbon{\tikz[x=1pt,y=1pt,baseline=-1.2pt,sharp corners]\fill[tkgreen,sharp corners](0,-1.4) rectangle (4.0,2.6);}
+\newcommand\tkmarkneon{\tikz[x=1pt,y=1pt,baseline=-1.2pt]\fill[tkcobalt](2.2,0.5) circle (2.1);}
+\newcommand\tkfigle{\symbol{"2264}}
+\newcommand\tkfigapprox{\symbol{"2248}}
+\newcommand\tkfigto{\symbol{"2192}}
+\newcommand\tkfigDelta{\symbol{"0394}}
+\newcommand\tkfigLV{{\tkfigfont$\mathcal{L}$}\tksub{\textit{V}}}
+\newcommand\tkfigLR{{\tkfigfont$\mathcal{L}$}\tksub{\textit{R}}}
+
+\tkpdfmeta{Two-Lane Workstation Scaling and Multi-Family PaperOrchestra}{Total Kinematics Technical Series Contributors}
+\tkseriesheader{Vol.~I}{Paper 03}{Two-Lane Scaling and PaperOrchestra}
+
+\begin{document}
+
+\tktitleblock
+  {Two-Lane Workstation Scaling and Multi-Family PaperOrchestra}
+  {Queueing-Theoretic Capacity Bounds, macOS Compute Isolation, and Role-Specialized Automated Monograph Synthesis}
+  {Total Kinematics Technical Series Contributors}
+  {December 2026}
+  {https://github.com/totalkinematics/papers}
+  {Volume~I, Paper~03 of~16 \quad Corpus lock: 2026-12-08 18:58:26 EST}
+
+% Suppress standard \title/\author/\date inside 00_meta_and_abstract.tex so \tktitleblock owns the header
+\begingroup
+\renewcommand\title[1]{}
+\renewcommand\author[1]{}
+\renewcommand\date[1]{}
+\input{sections/00_meta_and_abstract}
+\endgroup
+
+\begin{tkhonesty}
+\tkhardwarestatement[monograph]
+\end{tkhonesty}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_two_lane_capacity_model}
+\input{sections/04_workstation_invariants}
+\input{sections/05_empirical_scaling_evaluation}
+\input{sections/06_multi_family_paperorchestra}
+\input{sections/07_limitations_and_conclusion}
+
+\bibliographystyle{unsrtnat}
+\bibliography{../../_design_system/master_references}
+
+\appendix
+\input{sections/08_appendices}
+
+\end{document}

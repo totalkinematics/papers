@@ -1,0 +1,165 @@
+% =============================================================================
+% Volume I, Paper 03: Two-Lane Workstation Scaling and Multi-Family PaperOrchestra
+% File: 04_workstation_invariants.tex
+% =============================================================================
+
+\section{Workstation invariants and transport reliability}\label{sec:invariants}
+
+Queueing bounds alone cannot stabilize a single desktop if numerical subprocesses multiply hidden thread pools, parallel reviewers race on bytecode caches, GUI tests steal window focus, or brittle proxies drop tool calls.
+This section formalizes four mechanically enforced workstation invariants (\cref{inv:blas,inv:isolation,inv:tk,inv:shedding}) verified across host telemetry and campaign logs, then audits transport reliability across 1453 runs.
+
+\subsection{Single-thread numerical and BLAS pinning}
+
+Left unpinned, OpenCASCADE, NumPy, SciPy, PyTorch, and MuJoCo~\citep{todorov2012mujoco} spawn up to $N_{\mathrm{cores}} = 15$ worker threads each across OpenMP, OpenBLAS, Apple Accelerate vecLib, and NumExpr.
+Running $W_{\mathrm{compute}}$ concurrent jobs spawns $W_{\mathrm{compute}} \times N_{\mathrm{cores}}$ runnable threads, triggering lock-holder preemption and spin-wait contention~\citep{pan2010lithe,harris2014callisto,roca2026oversubscription} that pegs \tkrange{100\,\%--287\,\%} CPU per process and inflates thread-local arenas to \tkrange{598.6--2426.5}\,\tkunit{MiB} RSS.
+
+\begin{tkinvariant}[Single-thread numerical pinning]\label{inv:blas}
+Every Verification Lane ($\mathcal{L}_V$) build, simulation, and plotting subprocess exports \texttt{OMP\_NUM\_THREADS}, \texttt{OPENBLAS\_NUM\_THREADS}, \texttt{VECLIB\_MAXIMUM\_THREADS}, and \texttt{NUMEXPR\_NUM\_THREADS} as~1 ($t_{\mathrm{BLAS}} = 1$), leaving core parallelism to the orchestrator semaphore ($W_{\mathrm{compute}} \le 4$--$6$).
+\end{tkinvariant}
+
+Pinning inner libraries under \cref{inv:blas} maps compute workers cleanly onto the 5~Performance cores.
+In campaign logs, explicit BLAS-pinning exports appear in 50/606 (8.3\,\%) \texttt{council-*.md} reports---first recorded at 01:54~EST on 8~December 2026 during the overnight sweep and continuing through 18:53~EST---plus 5/101 fixer reports.
+Those counts represent lower bounds, since child processes inherit session environment exports without echoing them in prose.
+Only logged host telemetry is reported here (peaking at \mbox{15-minute} load 74.60 in $S_2$ and 74.3\,\% p90 inflation in Phase~4).
+
+\subsection{Ephemeral clones, bytecode suppression, and worktree hygiene}
+
+Running three blind reviewers concurrently against one active repository creates four filesystem hazards.
+These include concurrent \texttt{.pyc} write races, accidental probe mutations on fixer branches, package wrappers overwriting shared editable \texttt{.pth} links, and monotonic page-cache growth from stale scratch and abandoned worktrees.
+Even a read-only \texttt{pytest} import writes \texttt{\_\_pycache\_\_} files into a shared tree, racing sibling processes and dirtying clean-tree assertions.
+Editable-install wrappers similarly redirect shared virtual-environment pointers mid-flight, while unpruned scratch directories and completed worktrees erode free unified RAM across consecutive waves.
+Left unisolated, any one of these artifacts corrupts blind commit provenance across concurrent review seats~\citep{tk2026p01}.
+
+\begin{tkinvariant}[Ephemeral read-only isolation and reclamation]\label{inv:isolation}
+Every read-only verification probe executes in an ephemeral temporary-directory clone with \texttt{PYTHONDONTWRITEBYTECODE=1} (or \texttt{python~-B}) and invokes the shared virtual environment's interpreter directly via explicit \texttt{PYTHONPATH} without editable sync wrappers.
+Each probe asserts clean \texttt{git status} \texttt{--porcelain} before and after inspection, and the orchestrator reclaims scratch files and completed worktrees between waves.
+\end{tkinvariant}
+
+Campaign logs confirm broad adoption of \cref{inv:isolation}:
+\begin{enumerate}
+  \item \emph{Bytecode suppression:} Explicitly logged in 372/606 (61.4\,\%) council reports via \texttt{python~-B} or \texttt{PYTHONDONTWRITEBYTECODE=1}.
+  \item \emph{Ephemeral clones and clean-tree checks:} Read-only temporary clones (\texttt{git~clone} \texttt{--local} or \texttt{git~archive}) appear in 336/606 (55.4\,\%) council reports, alongside \texttt{git~status} \texttt{--porcelain} checks in 165/606 (27.2\,\%).
+  \item \emph{Shared environment safety:} Direct interpreter invocation with explicit \texttt{PYTHONPATH} prevents concurrent worktrees from overwriting shared editable \texttt{.pth} links mid-test.
+  \item \emph{Inter-wave reclamation:} During our live sweep (\cref{sec:sweep_results}), deleting ${\sim}\tkqty{4}{GiB}$ of stale scratch before $P_2$ and pruning 86~finished worktrees (104 to 18 active) before $P_3$ kept \tkrange{39\,\%--41\,\%} of unified RAM free while scaling agents $5\times$ (18 to 90).
+\end{enumerate}
+
+\subsection{Background-only Tk harness on macOS}
+
+Autonomous \texttt{pytest} runs for desktop GUI applications such as \tkpath{hand1/app/main.py}~\citep{tk2026p10} create a usability hazard on macOS.
+Each test invoking \tkpath{tkinter.Tk()} spawns a foreground AppKit window, bounces a Dock icon, and steals focus from terminal sessions.
+To keep tests headless without altering production code, Round~31 of \texttt{hand1/\allowbreak firmware-app} (commit \texttt{dc9dab3}, audited by Blind Council~R31) added a test-only harness in \texttt{hand1/\allowbreak tests/\allowbreak conftest.py} (lines 1--111), loaded via \texttt{pytest\_configure()} and never imported by production code.
+
+On macOS (\texttt{darwin}), the helper \texttt{install\_macos\_background\_tk()} wraps \texttt{Tk.\_\_init\_\_} and \texttt{Toplevel.\_\_init\_\_} on \texttt{tkinter} idempotently.
+Right after the base initializer finishes, it calls \texttt{self.withdraw()} to suppress window mapping, then loads \tkpath{libobjc.dylib} via \texttt{ctypes} and calls
+\begin{verbatim}
+objc_msgSend([NSApplication sharedApplication],
+             @selector(setActivationPolicy:), 2)
+\end{verbatim}
+\noindent which applies \texttt{NSApplicationActivationPolicyProhibited} (value~2), preventing Dock icons, menu bars, and focus theft.
+
+\paragraph{Tcl/Tk~9 ordering invariant}
+Direct macOS test runs exposed a reproducible startup crash in Tcl/Tk~9.
+Invoking \texttt{[NSApplication} \texttt{sharedApplication]} before \texttt{Tk\_Init} finishes---or inside a non-GUI \mbox{\tkpath{tk.Tcl()}} interpreter where \texttt{Tk.\_\_init\_\_} (\texttt{useTk=False}) leaves \texttt{\_tkloaded} false---crashes the runtime because \texttt{Tk\_Init} must first register its own \texttt{TKApplication} subclass.
+
+\begin{tkinvariant}[Tcl/Tk~9 background activation ordering]\label{inv:tk}
+On macOS, \texttt{NSApplicationActivationPolicyProhibited} (value~2) is dispatched only after \texttt{Tk\_Init} completes and \texttt{getattr(self, "\_tkloaded", False)} is true, eliminating Tcl/Tk~9 startup crashes while leaving interactive launches of \tkpath{app/main.py} untouched.
+\end{tkinvariant}
+
+Enforcing \cref{inv:tk} kept all non-Tk skip-matrix tests passing while suppressing foreground focus theft across all subsequent GUI test runs.
+
+\subsection{Deterministic load shedding and mechanical protocol controls}
+
+To turn the queueing bounds of \cref{sec:capacity_model} into runtime control, the orchestrator assigns every worker to one of two priority tiers:
+\begin{itemize}
+  \item \emph{Priority-0 (protected critical path):} active repository fixers, blind three-seat councils, and final merge gates.
+  \item \emph{Priority-1 (sheddable exploration):} overnight speculative audits, subsystem discovery fan-outs, and non-blocking research sweeps.
+\end{itemize}
+
+Every delegated brief embeds a parallel tool-batching directive to hold $W_{\mathrm{turn}}$ in the \tkrange{48--60}\,\tkunit{s} streaming regime alongside maximal reasoning budgets (Gemini~4 Neon \texttt{xhigh}, Gemini~4 Carbon \texttt{high}, and Claude Opus~5.5 \texttt{max}).
+Programmatic path stripping and commit pinning yielded zero SHA mismatches across 193 complete scored triplets in \texttt{council\_\allowbreak scores.tsv}~\citep{tk2026p01}.
+Table~\ref{tab:invariants_adoption} summarizes all seven controls and their logged lower-bound adoption across the 606 \texttt{council-*.md} files on disk at the 18:58:26~EST lock.
+The remaining 3 of the 609 unique dispatched council paths in \cref{sec:dispatch_cadence} wrote under the \texttt{rb-full-review-\allowbreak r4-*.md} prefix.
+
+\begin{tkinvariant}[Two-tier load shedding and mechanical blindness]\label{inv:shedding}
+Runtime health follows three mutually exclusive regimes evaluated in strict precedence order (\emph{Red} $>$ \emph{Yellow} $>$ \emph{Green}).
+\emph{Red} (\mbox{$W_{\mathrm{LLM}} \ge 130$} or any HTTP~429) cancels excess Priority\nobreakdash-1 threads back to ${\le}80$ and retries affected Priority\nobreakdash-0 tasks once.
+\emph{Yellow} (when Red does not hold, and either \mbox{$80 < W_{\mathrm{LLM}} < 130$} or \mbox{$\mathrm{load}_{1\mathrm{m}} \ge 15$}, spanning the empirical \tkrange{85--100} warning band) holds new Priority\nobreakdash-1 waves.
+\emph{Green} (otherwise: \mbox{$W_{\mathrm{LLM}} \le 80$}, \mbox{$\mathrm{load}_{1\mathrm{m}} < 15$}, and zero HTTP~429s; target \tkrange{55--75}, with 45 as an advisory under-utilization floor of the \tkrange{45--80} policy band) backfills batched tasks.
+Every blind council brief strips prior-report paths (\texttt{prior\_report\_paths=[]}) and pins the 40-character \texttt{git rev-parse HEAD} commit.
+\end{tkinvariant}
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Enforced workstation and protocol invariants reached 61.4\,\% logged adoption across 606 \texttt{council-*.md} files, curbing thrash, worktree races, and blind-review leakage. Campaign logs and host telemetry.}
+  \label{tab:invariants_adoption}
+  \begin{threeparttable}
+  \begin{tabularx}{\linewidth}{@{}P{0.19\linewidth} L P{0.20\linewidth} L@{}}
+    \toprule
+    Invariant & Mechanical control & Adoption & Failure prevented \\
+    \midrule
+    Numerical pinning & Four BLAS/OpenMP caps $= 1$ & 50/606 (8.3\,\%)\tnote{a} & $W_{\mathrm{compute}} \times N_{\mathrm{cores}}$ thrash \\
+    \addlinespace[1.5pt]
+    Bytecode isolation & \texttt{python~-B}; no-bytecode env & 372/606 (61.4\,\%) & Concurrent \texttt{.pyc} races \\
+    \addlinespace[1.5pt]
+    Clone isolation & Ephemeral read-only clones & 336/606 (55.4\,\%) & Fixer-branch mutation \\
+    \addlinespace[1.5pt]
+    Clean worktrees & \texttt{git status --porcelain} & 165/606 (27.2\,\%) & Uncommitted round drift \\
+    \addlinespace[1.5pt]
+    macOS GUI safety & AppKit policy~2 + \texttt{\_tkloaded} & R31 (\texttt{dc9dab3}) & Focus theft; Tcl/Tk~9 crash \\
+    \addlinespace[1.5pt]
+    Blind protocol & Strip paths, \texttt{prior=[]}, SHA & 542/625 post-cut & Anchoring; stale-HEAD audit \\
+    \addlinespace[1.5pt]
+    RPM efficiency & Tool batching + max effort & All 625 seats & \tkqty{10}{\second} chatter ($L^{\star}<20$) \\
+    \bottomrule
+  \end{tabularx}
+  \begin{tablenotes}\footnotesize\raggedright
+    \item[a] First logged 01:54~EST on 8~Dec (plus 5/101 fixers). File-scan rows count the 606 \texttt{council-*.md} files at the 18:58:26~EST lock, omitting 3 \texttt{rb-full-review-\allowbreak r4-*.md} files (\cref{sec:dispatch_cadence}).
+  \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+\subsection{Provider transport reliability over 1453 runs}
+
+Sustaining a 31-hour autonomous campaign without manual intervention also depended on replacing brittle client-side translation proxies.
+Table~\ref{tab:provider_reliability} summarizes 1453 historical multi-provider worker runs recorded between 6~October and 8~December 2026, recomputed from campaign logs.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Replacing the legacy local proxy (44.2\,\% acceptance) with direct native enterprise transport enabled 625 continuous council dispatches with zero raw dispatch errors. Historical ledger of 1453 runs (6~October--8~December 2026) and locked campaign log.}
+  \label{tab:provider_reliability}
+  \begin{threeparttable}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l S[table-format=3.0] S[table-format=3.0] S[table-format=3.1] *{4}{S[table-format=2.0]} @{}}
+    \toprule
+    Transport route & {Runs} & {Acc.\tnote{a}} & {\%} & {Fix.} & {Esc.} & {Disc.} & {Oth.} \\
+    \midrule
+    Direct GPT / coding & 515 & 449 & 87.2 & 31 & 20 & 13 & 2 \\
+    Direct Claude sub. & 449 & 377 & 84.0 & 32 & 24 & 11 & 5 \\
+    Multi-model pool & 224 & 157 & 70.1 & 17 & 15 & 33 & 2 \\
+    IDE-integrated route & 108 & 80 & 74.1 & 2 & 6 & 18 & 2 \\
+    Legacy local proxy & 95 & 42 & 44.2 & 5 & 11 & 30 & 7 \\
+    On-device models & 29 & 14 & 48.3 & 6 & 0 & 9 & 0 \\
+    Other routes & 28 & 20 & 71.4 & 1 & 0 & 6 & 1 \\
+    Direct ent.\ (ledger) & 5 & 5 & 100.0 & 0 & 0 & 0 & 0 \\
+    \midrule
+    Direct ent.\ (campaign)\tnote{b} & 625 & {---} & {---} & {---} & {---} & {---} & {---} \\
+    \bottomrule
+  \end{tabular*}
+  \begin{tablenotes}\footnotesize\raggedright
+    \item[a] Ledger outcomes: Acc.~=~accepted, Fix.~=~fixed, Esc.~=~escalated, Disc.~=~discarded, Oth.~=~other. Direct~ent.~=~direct native enterprise transport.
+    \item[b] Campaign log (dispatch-level): 0 raw errors over 625 dispatches (609 unique + 16 retries, 2.56\,\%).
+  \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+Before migrating to direct native enterprise transport, routing Claude and Gemini models through a legacy local translation proxy yielded 44.2\,\% acceptance (42/95 runs; 30 discarded, 11 escalated).
+In the primary ledger, 52~Anthropic \texttt{claude-opus-5-5} runs yielded 18/52 (34.6\,\%) accepted, 14~discarded, 11/11~escalations, and 23/25 malformed XML/text tool-call stops.
+The remaining 43~Google Gemini runs yielded 24/43 (55.8\,\%) accepted, 16~discarded, 0/11~escalations, and 2/25 malformed tool-call stops.
+Inspecting the 53 non-accepted proxy runs reveals four failure classes:
+\begin{enumerate}
+  \item \emph{Malformed tool-call stops:} 25/53 (47.2\,\%) from proxy XML/JSON envelope glitches.
+  \item \emph{Safety-filter false positives:} 12/53 (22.6\,\%) blocking benign source code.
+  \item \emph{Fabricated claims:} 5/53 (9.4\,\%) before our read-only evidence rubric~\citep{tk2026p01}.
+  \item \emph{Truncations and other:} 3/53 (5.7\,\%) truncated plus 8/53 (15.1\,\%) deprecated or other.
+\end{enumerate}
+
+Migrating to direct native transport eliminated envelope errors, achieving 5/5 (100.0\,\%) pre-campaign acceptance and 625/625 zero-error locked dispatches (16~retries, 2.56\,\%), rising to 643~dispatches with zero raw errors post-snapshot.

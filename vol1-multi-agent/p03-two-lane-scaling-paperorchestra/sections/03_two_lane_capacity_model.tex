@@ -1,0 +1,209 @@
+% =============================================================================
+% Volume I, Paper 03: Two-Lane Workstation Scaling and Multi-Family PaperOrchestra
+% File: 03_two_lane_capacity_model.tex
+% =============================================================================
+
+\section{Two-lane concurrency and shared-RPM capacity model}\label{sec:capacity_model}
+
+Running dozens of autonomous engineering and authoring agents on one desktop requires separating two workload classes whose compute, memory, and I/O footprints differ by more than an order of magnitude.
+This section establishes our benchmark host baseline in IEC binary units (\tkunit{GiB}, \tkunit{MiB}, \tkunit{KiB}), formulates host-parameterized two-lane sizing heuristics, and derives queueing bounds under a shared per-user \tkunit{RPM} ceiling.
+
+\subsection{Benchmark host and workload-class asymmetry}\label{sec:host_asymmetry}
+
+All workstation telemetry was gathered on 8~December 2026 on one macOS Apple Silicon (\texttt{arm64}) host with 15~physical CPU cores ($P_{\mathrm{cores}} = 5$ Performance and 10~Efficiency cores).
+It pairs \mbox{$R_{\mathrm{GiB}} = \tkqty{24.0}{GiB}$} of unified memory ($25\,769\,803\,776$~bytes across \tkqty{16}{KiB} virtual-memory pages) with \tkrange{86--88}\,\tkunit{GiB} of free APFS SSD swap headroom.
+Operating-system process and descriptor caps stayed non-binding across every regime: \texttt{ulimit~-n} is 1\,048\,575 and \texttt{ulimit~-u} is 4000, so our 130-process peak used just 3.25\,\% of the user process limit.
+We take a 1-minute host load average of 15.0---matching the 15~physical cores---as the local scheduling saturation knee.
+
+\paragraph{Binary units for resident memory}
+On macOS, \texttt{ps -eo rss} reports resident set size (RSS) in binary \tkunit{KiB} (1024~bytes), whereas \texttt{sysctl -n} \texttt{vm.swapusage} reports APFS swap in \tkunit{MiB} and \tkunit{GiB}.
+Every memory and swap figure here uses IEC binary units (\mbox{\tkqty{1}{GiB} $= 1024\,\tkunit{MiB} = 2^{30}$~bytes}).
+With this convention, $N_{\mathrm{procs}} \times m_R / 1024$ reconciles total agent resident memory to within ${<}0.2\,\%$ across every snapshot (\cref{app:unit_reconciliation}).
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Verification Lane compute workers consume \tkrange{$18.6\times$--$39.7\times$} more memory and ${>}28.7\times$ more CPU than Reasoning Lane agents on the 15-core, \tkqty{24.0}{GiB} Apple Silicon host. Workstation telemetry, harmonized to IEC binary units.}
+  \label{tab:host_asymmetry}
+  \begin{tabularx}{\linewidth}{@{}P{0.27\linewidth} L L@{}}
+    \toprule
+    Subsystem or class & Measured specification & Operational implication \\
+    \midrule
+    CPU topology & 15~cores ($5\mathrm{P} + 10\mathrm{E}$) & $\mathrm{load}_{1\mathrm{m}} = 15.0$ marks scheduling knee \\
+    Unified memory & \tkqty{24.0}{GiB} (\tkqty{16}{KiB} pages) & VM page compression under load \\
+    APFS swap headroom & \tkrange{86--88}\,\tkunit{GiB} free SSD & Absorbs cold buffers without OOM kills \\
+    OS PID / FD limits & \texttt{-u} $= 4000$; \texttt{-n} $= 1\,048\,575$ & 130~agents use 3.25\,\% of PID cap \\
+    \midrule
+    Verification Lane ($\mathcal{L}_V$): CAD, FEA, sim, \texttt{pytest} & \tkrange{598.6--2426.5}\,\tkunit{MiB} RSS/proc; \numrange[range-phrase=--]{1.00}{2.87}~cores (\tkrange{100\,\%--287\,\%} CPU) & Unpinned BLAS/OpenMP pools starve 5~P-cores; cap at \mbox{$W_{\mathrm{compute}} \le 4$--$6$} \\
+    \addlinespace[4pt]
+    Reasoning Lane ($\mathcal{L}_R$): diffs, reviews, prose & \tkrange{85.2--100.1}\,\tkunit{MiB} ($S_1, S_2$); \tkrange{61.1--130.6}\,\tkunit{MiB} sweep; ${<}0.1$~core & Network-I/O bound; RSS drops 53.2\,\% ($P_2 \to P_5$); scales to \tkrange{45--80} agents \\
+    \midrule
+    Asymmetry ($\mathcal{L}_V$ vs.\ $\mathcal{L}_R$, peak worker) & $18.6\times$ vs.\ $P_2$ (\tkqty{130.6}{MiB}); \tkrange{$24.2\times$--$28.5\times$} vs.\ $S_1, S_2$; $39.7\times$ vs.\ $P_5$; ${>}28.7\times$ CPU & One flat pool either starves cores at ${\le}20$ agents or wastes upstream RPM budget \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Table~\ref{tab:host_asymmetry} contrasts the two empirical workload classes observed during the six-repository campaign:
+\begin{itemize}
+  \item \emph{Verification Lane ($\mathcal{L}_V$, heavy local compute):} Python and C++ workers run OpenCASCADE and CadQuery tessellation, MuJoCo physics and PPO rollouts~\citep{todorov2012mujoco,schulman2017ppo}, sparse FEM solvers, C++17 sanitizer suites~\citep{serebryany2012asan}, differential fuzzers, and PDF builds~\citep{tk2026p05,tk2026p07,tk2026p09,tk2026p10,tk2026p11,tk2026p13}.
+  The five largest single processes consumed \tkqty{2426.5}{MiB} (\tkqty{2.37}{GiB}), \tkqty{1818.2}{MiB} (\tkqty{1.78}{GiB}), \tkqty{1389.7}{MiB} (\tkqty{1.36}{GiB}), \tkqty{865.0}{MiB} (\tkqty{0.84}{GiB}), and \tkqty{598.6}{MiB} (\tkqty{0.58}{GiB}) RSS.
+  When inner BLAS and OpenMP pools ran unpinned, those workers pegged \numrange[range-phrase=--]{1.00}{2.87}~cores (\tkrange{100\,\%--287\,\%} CPU) each.
+  \item \emph{Reasoning Lane ($\mathcal{L}_R$, pure-LLM client processes):} Streaming agent clients perform batched file reads, \texttt{git diff} inspection, blind review synthesis, forensic citation checks, prose drafting, and lightweight read-only probes (${<}\tkqty{60}{MiB}$).
+  Mean per-agent RSS was \tkqty{85.2}{MiB} (\mbox{$n = 21$}, $S_1$) and \tkqty{100.1}{MiB} (\mbox{$n = 18$}, $S_2$) during normal core-loop operation, spanning \tkrange{61.1--130.6}\,\tkunit{MiB} across the live sweep.
+  Under macOS \tkqty{16}{KiB} page compression, per-agent resident memory fell by 53.2\,\% from \tkqty{130.6}{MiB} ($P_2$, 48~procs) to \tkqty{61.1}{MiB} ($P_5$, 95~procs) while averaging ${<}0.1$~CPU core during remote streaming.
+\end{itemize}
+
+One peak unpinned Verification Lane worker (\tkqty{2426.5}{MiB}, 2.87~cores) uses $18.6\times$ the resident memory of a $P_2$ Reasoning Lane client (\tkqty{130.6}{MiB}) and \tkrange{$24.2\times$--$28.5\times$} that of $S_1/S_2$ clients (\tkrange{85.2--100.1}\,\tkunit{MiB}).
+Relative to a compressed $P_5$ client (\tkqty{61.1}{MiB}), the gap widens to $39.7\times$ in memory and ${>}28.7\times$ in CPU core consumption.
+
+\subsection{Host-parameterized two-lane partitioning and memory model}\label{sec:two_lane_formulas}
+
+To prevent numerical subprocesses from starving pure-LLM work, and to let authoring waves saturate upstream inference without local thrashing, we split total live concurrency $W_{\mathrm{total}}$ into two disjoint pools governed by independent admission semaphores:
+\begin{equation}\label{eq:total_concurrency}
+  W_{\mathrm{total}} = W_{\mathrm{compute}} + W_{\mathrm{LLM}}.
+\end{equation}
+Here $P_{\mathrm{cores}}$ is the P-core count, $R_{\mathrm{GiB}}$ is unified memory in gibibytes, $M_{\mathrm{peak}}$ is peak single-worker Verification Lane footprint (\tkunit{GiB}), \smash{$m_R^{\mathrm{plan}}$} $= \tkqty{0.10}{GiB}$ (\tkqty{102.4}{MiB}) is the per-client Reasoning Lane budget, and $L^{\star}$ is upstream equilibrium concurrency (\cref{sec:rpm_math}).
+Our sizing heuristics bound each pool independently:
+\begin{align}
+  W_{\mathrm{compute}}^{\mathrm{cap}} &= \min\!\left(P_{\mathrm{cores}},\;\left\lfloor \frac{f_V\, R_{\mathrm{GiB}}}{M_{\mathrm{peak}}} \right\rfloor\right), \label{eq:verif_cap} \\
+  W_{\mathrm{LLM}}^{\mathrm{cap}} &= \min\!\left(\left\lfloor f_L\, L^{\star} \right\rfloor,\;\left\lfloor \frac{f_R\, R_{\mathrm{GiB}}}{m_R^{\mathrm{plan}}} \right\rfloor\right). \label{eq:reason_cap}
+\end{align}
+Here $f_V = 0.35$ and $f_R = 0.40$ are operator-chosen memory fractions reserving the remaining 25\,\% of unified RAM for the operating system, filesystem page cache, and compressed swap pools.
+The safety factor $f_L \in [0.65, 0.85]$ (nominal \mbox{$f_L = 0.80$}) keeps live agents below upstream request-rate saturation.
+We emphasize that Eqs.~\eqref{eq:verif_cap}--\eqref{eq:reason_cap} are \emph{operational sizing heuristics}, not fitted regression models.
+
+Total resident memory splits additively across operating-system overhead, compute arenas parameterized by inner BLAS threads $t_{\mathrm{BLAS}}$, and compressible LLM clients:
+\begin{equation}\label{eq:resident_mem}
+\begin{split}
+  M_{\mathrm{resident}}\bigl(W_{\mathrm{compute}}, W_{\mathrm{LLM}}\bigr)
+    &= M_{\mathrm{OS+cache}}
+       + \sum_{i=1}^{W_{\mathrm{compute}}} m_V\bigl(i, t_{\mathrm{BLAS}}\bigr)\\
+    &\quad + W_{\mathrm{LLM}}\, m_R\bigl(W_{\mathrm{LLM}}\bigr).
+\end{split}
+\end{equation}
+In Eq.~\eqref{eq:resident_mem}, $m_V(i, t_{\mathrm{BLAS}})$ grows when $t_{\mathrm{BLAS}}$ defaults to $N_{\mathrm{cores}} = 15$ because OpenBLAS and OpenMP allocate thread-local scratch arenas per thread.
+Meanwhile, $m_R(W_{\mathrm{LLM}})$ falls sub-linearly with $W_{\mathrm{LLM}}$ under macOS \tkqty{16}{KiB} page compression, while $M_{\mathrm{OS+cache}}$ climbs unless stale build scratch and completed worktree indices are pruned between waves.
+
+\paragraph{Evaluation on the benchmark host}
+Setting $P_{\mathrm{cores}} = 5$ and $R_{\mathrm{GiB}} = \tkqty{24.0}{GiB}$ with $f_V = 0.35$ (\tkqty{8.40}{GiB} Verification Lane budget) and $f_R = 0.40$ (\tkqty{9.60}{GiB} Reasoning Lane budget) gives concrete planning bounds:
+\begin{itemize}
+  \item \emph{Verification Lane sensitivity:} Peak footprints of \tkqty{1.00}{GiB}, \tkqty{1.40}{GiB}, and \tkqty{2.00}{GiB} evaluate under Eq.~\eqref{eq:verif_cap} to
+  \[
+    W_{\mathrm{compute}}^{\mathrm{cap}} = \min(5,\lfloor 8.40\rfloor)=5,\;\; \min(5,\lfloor 6.00\rfloor)=5,\;\; \min(5,\lfloor 4.20\rfloor)=4,
+  \]
+  while our peak Python worker (\tkqty{2426.5}{MiB}, or \tkqty{2.37}{GiB}) caps this lane at $\min(5, \lfloor 3.54 \rfloor) = 3$ workers.
+  That cap ($W_{\mathrm{compute}}^{\mathrm{cap}} = 3$) holds whether 2426.5 denotes binary \tkunit{MiB} (\tkqty{2.37}{GiB}), decimal \tkunit{MB} (\tkqty{2.26}{GiB}), or rounded \tkqty{2.43}{GiB}, as verified in \cref{app:unit_reconciliation}.
+  For mixed \tkrange{0.58--2.37}\,\tkunit{GiB} workloads at \mbox{$t_{\mathrm{BLAS}} = 1$}, we enforce an operational ceiling of \mbox{$W_{\mathrm{compute}} \le 4$--$6$} workers, allowing brief spillover onto the 10~Efficiency cores during I/O phases when \mbox{$W_{\mathrm{compute}} = 6 > P_{\mathrm{cores}}$}.
+  \item \emph{Reasoning Lane memory versus quota binding:} The local RAM bound in Eq.~\eqref{eq:reason_cap} evaluates to $\lfloor 9.60 / 0.10 \rfloor = 96$ concurrent pure-LLM agents.
+  For any upstream equilibrium $L^{\star} \le 120$ (so $\lfloor 0.80\,L^{\star} \rfloor \le 96$), \emph{upstream \tkunit{RPM} governance---not workstation RAM or CPU---is the binding constraint on Reasoning Lane concurrency}.
+\end{itemize}
+
+\subsection{Shared per-user RPM quota, Little's Law, and convoy collapse}\label{sec:rpm_math}
+
+Live sweeps against our enterprise inference gateway established two empirical facts from workstation telemetry:
+\begin{enumerate}
+  \item \emph{Single shared per-user RPM bucket across model families:} All three routed models (Gemini~4 Neon, Gemini~4 Carbon, and Claude Opus~5.5) failed simultaneously on the identical \texttt{Requests per minute per user} quota metric (HTTP~429 \texttt{RESOURCE\_EXHAUSTED}).
+  Cross-family diversity sharpens adversarial review orthogonality~\citep{tk2026p01}, not aggregate request-rate capacity.
+  Without administrative console access, a fixed-concurrency request-rate probe would be needed to distinguish steady RPM exhaustion from a gateway burst or concurrency ceiling (\cref{sec:limitations}).
+  \item \emph{RPM-bound, not TPM-bound:} Across the entire \tkqty{31.10}{\hour} campaign and saturation sweep, zero token-per-minute (\tkunit{TPM}) or daily token-cap rejections occurred.
+\end{enumerate}
+
+Let $\mathrm{RPM}_{\mathrm{cap}}$ denote the upstream per-user request ceiling (requests per minute), \smash[t]{$\overline{T}_{\mathrm{tok/req}}$} the mean useful tokens processed per request turn, and $W_{\mathrm{turn}}$ the mean wall-clock duration (seconds) of one request-response turn including streaming, reasoning, and batched local tools.
+Under an \tkunit{RPM}-bound gateway, maximum sustainable aggregate token throughput $\mathrm{TPS}_{\mathrm{eff}}$ (tokens per second) and Little's Law~\citep{little1961proof} steady-state equilibrium concurrency $L^{\star}$ satisfy
+\begin{equation}\label{eq:rpm_little}
+  \mathrm{TPS}_{\mathrm{eff}} = \frac{\mathrm{RPM}_{\mathrm{cap}} \cdot \overline{T}_{\mathrm{tok/req}}}{60},
+  \qquad
+  L^{\star} = \lambda_{\mathrm{cap}} \cdot W_{\mathrm{turn}} = \frac{\mathrm{RPM}_{\mathrm{cap}}}{60} \cdot W_{\mathrm{turn}},
+\end{equation}
+where \mbox{$\lambda_{\mathrm{cap}} = \mathrm{RPM}_{\mathrm{cap}} / 60$} denotes the peak request rate in requests per second.
+Keeping Reasoning Lane concurrency within \mbox{$N \in [0.65\,L^{\star}, 0.85\,L^{\star}]$} sustains high utilization while absorbing arrival bursts without HTTP~429 cascades.
+Operationally, this yields a conservative \tkrange{55--75} operating envelope inside a \tkrange{45--80} policy band, where 45 acts as an advisory floor against under-use and 80 is the admission ceiling below the \mbox{${\sim}130$-process} cliff.
+
+\paragraph{Convoy latency under over-provisioned swarms}
+Suppose an operator runs $N$ continuously active client-paced agents sharing one \tkunit{RPM} bucket.
+Because the upstream service admits at most $\lambda_{\mathrm{cap}}$ requests per second, mean inter-turn cycle time per agent is at least $N / \lambda_{\mathrm{cap}} = 60 N / \mathrm{RPM}_{\mathrm{cap}}$.
+Whenever $N > L^{\star}$, each agent incurs steady-state mean throttling delay per turn
+\begin{equation}\label{eq:convoy_delay}
+  \overline{W}_{\mathrm{wait}}(N) = \max\!\left(0,\;\frac{60 N}{\mathrm{RPM}_{\mathrm{cap}}} - W_{\mathrm{turn}}\right)
+  = W_{\mathrm{turn}} \cdot \max\!\left(0,\;\frac{N}{L^{\star}} - 1\right).
+\end{equation}
+A multi-turn task requiring $K$ sequential LLM turns therefore has mean wall-clock turnaround
+\begin{equation}\label{eq:task_turnaround}
+  T_{\mathrm{task}}(N, K) = K \cdot \bigl(W_{\mathrm{turn}} + \overline{W}_{\mathrm{wait}}(N)\bigr)
+  = K\, W_{\mathrm{turn}} \cdot \max\!\left(1,\;\frac{N}{L^{\star}}\right).
+\end{equation}
+
+\begin{proposition}[Queue-depth dominance]\label{prop:queue_dominance}
+Assume stationary request flow under a shared per-user ceiling $\mathrm{RPM}_{\mathrm{cap}}$ with fixed mean turn time \mbox{$W_{\mathrm{turn}} > 0$} and mean token yield \smash[t]{$\overline{T}_{\mathrm{tok/req}}$}.
+Raising live concurrent agents $N$ past equilibrium \mbox{$L^{\star} = (\mathrm{RPM}_{\mathrm{cap}}/60)\,W_{\mathrm{turn}}$} cannot raise aggregate token throughput (\mbox{$\mathrm{TPS}(N) \le \mathrm{TPS}_{\mathrm{eff}}$}).
+Instead, it multiplies per-task completion time by $N / L^{\star}$, scales resident memory as $N\, m_R(N)$, and triggers prompt-cache TTL eviction whenever \smash[t]{\mbox{$\overline{W}_{\mathrm{wait}}(N) > \tau_{\mathrm{TTL}}$}}.
+Conversely, a bounded pool of \mbox{$N_0 \le L^{\star}$} workers pulling from an unbounded FIFO or priority task queue achieves equivalent job throughput while keeping prompt caches hot.
+Under deterministic fluid pacing, this pool achieves \smash[t]{\mbox{$\overline{W}_{\mathrm{wait}}(N_0) = 0$}} (and \smash[t]{\mbox{$\overline{W}_{\mathrm{wait}} \approx 0$}} empirically under \mbox{$f_L \in [0.65, 0.85]$} to absorb arrival bursts).
+\end{proposition}
+
+\begin{proof}
+Under stationary flow conservation at the rate-limited gateway with deterministic fluid pacing, the departure rate is $\lambda(N) = \min(N / W_{\mathrm{turn}}, \lambda_{\mathrm{cap}})$.
+Whenever \mbox{$N \ge L^{\star}$}, \mbox{$\lambda(N) = \lambda_{\mathrm{cap}}$} stays fixed, so aggregate token throughput \smash[t]{$\lambda(N)\,\overline{T}_{\mathrm{tok/req}} = \mathrm{TPS}_{\mathrm{eff}}$} cannot rise with $N$.
+If \smash[t]{${\overline{W}_{\mathrm{wait}}(N) > \tau_{\mathrm{TTL}}}$} forces full-prefix re-prefill, useful throughput drops further.
+By Little's Law~\citep{little1961proof}, all $N$ active loops have cycle time $N / \lambda_{\mathrm{cap}} = (N/L^{\star})\,W_{\mathrm{turn}}$, establishing Eqs.~\eqref{eq:convoy_delay} and~\eqref{eq:task_turnaround}.
+With a bounded pool $N_0 \le L^{\star}$ draining $Q \gg N_0$ queued tasks under deterministic fluid pacing, each admitted task runs unthrottled (\smash[t]{$\overline{W}_{\mathrm{wait}}(N_0) = 0$}), completes in $K W_{\mathrm{turn}}$, frees its slot at once, and caps resident memory at $N_0\, m_R(N_0)$.
+In practice, stochastic arrival bursts are absorbed by choosing $N_0 \in [0.65\,L^{\star}, 0.85\,L^{\star}]$ so \smash[t]{$\overline{W}_{\mathrm{wait}} \approx 0$}.
+\end{proof}
+
+Proposition~\ref{prop:queue_dominance} yields a simple operational law: \emph{scale the task queue to 1000+ items, never the live process count}.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Batching parallel tools with deep reasoning yields an analytical $50\times$ token-throughput gain and $6\times$ concurrency headroom at constant RPM. Evaluated at a \tkqty{100}{RPM} public reference (panel~a) and three ceilings on the \tkqty{24.0}{GiB} host (panel~b).}
+  \label{tab:rpm_batching_grid}
+  \begin{threeparttable}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l S[table-format=5.0] S[table-format=5.0] S[table-format=2.0] S[table-format=3.1] S[table-format=2.0] @{}}
+    \toprule
+    \multicolumn{6}{@{}l}{\emph{Panel a: batching and reasoning depth (100~RPM ref.\textup{\tnote{a}})}} \\
+    \midrule
+    Interaction pattern & {$\overline{T}_{\mathrm{tok/req}}$} & {$\mathrm{TPS}_{\mathrm{eff}}$} & {\makecell[r]{$W_{\mathrm{turn}}$\\(\tkunit{\second})}} & {$L^{\star}$} & {$\lfloor 0.80\,L^{\star}\rfloor$} \\
+    \midrule
+    1. Chattering shell loop & 300 & 500 & 10 & 16.7 & 13 \\
+    2. Single-file read/edit & 1500 & 2500 & 30 & 50.0 & 40 \\
+    3. Batched reads + audit & 6000 & 10000 & 48 & 80.0 & 64 \\
+    4. Deep \texttt{xhigh}/\texttt{max} turn & 15000 & 25000 & 60 & 100.0 & 80 \\
+  \end{tabular*}\par\nointerlineskip
+  \begin{tabular*}{\linewidth}{@{} l @{\extracolsep{\fill}} *{3}{S[table-format=2.1]@{\extracolsep{0pt}\,/\,}S[table-format=2.0]@{\extracolsep{\fill}}} S[table-format=3.1]@{\extracolsep{0pt}\,/\,}S[table-format=2.0\tnote{b}] @{}}
+    \midrule
+    \multicolumn{9}{@{}l}{\emph{Panel b: iso-RPM grid ($L^{\star}$ / $W_{\mathrm{LLM}}^{\mathrm{cap}}$, RAM cap $= 96$)}} \\
+    \midrule
+    Reference ceiling & \multicolumn{2}{c}{\makecell{$W_{\mathrm{turn}}$\\\tkqty{10}{\second}}} & \multicolumn{2}{c}{\makecell{$W_{\mathrm{turn}}$\\\tkqty{30}{\second}}} & \multicolumn{2}{c}{\makecell{$W_{\mathrm{turn}}$\\\tkqty{48}{\second}}} & \multicolumn{2}{c}{\makecell{$W_{\mathrm{turn}}$\\\tkqty{60}{\second}}} \\
+    \midrule
+    \tkqty{60}{RPM} & 10.0 & 8 & 30.0 & 24 & 48.0 & 38 & 60.0 & 48 \\
+    \tkqty{100}{RPM} (ref.\tnote{a}) & 16.7 & 13 & 50.0 & 40 & 80.0 & 64 & 100.0 & 80 \\
+    \tkqty{120}{RPM} & 20.0 & 16 & 60.0 & 48 & 96.0 & 76 & 120.0 & 96\tnote{b} \\
+    \bottomrule
+  \end{tabular*}
+  \begin{tablenotes}\footnotesize\raggedright
+    \item[a] Analytical model evaluated at \tkqty{100}{RPM} as an illustrative baseline from public enterprise management defaults; institutional consumer-project overrides are private and unobservable from client telemetry.
+    \item[b] At \tkqty{120}{RPM} and $W_{\mathrm{turn}} = \tkqty{60}{\second}$, $\lfloor 0.80\,L^{\star}\rfloor = 96$ ties the \tkqty{24.0}{GiB} Reasoning Lane RAM ceiling $\lfloor 0.40 \times 24.0 / 0.10 \rfloor = 96$.
+  \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+Table~\ref{tab:rpm_batching_grid} evaluates Eq.~\eqref{eq:rpm_little} over four interaction patterns and three public \tkunit{RPM} ceilings (private institutional overrides remain unobservable).
+Moving from serial shell chatter (300~tok/req, $W_{\mathrm{turn}}\nobreak=\nobreak\tkqty{10}{\second}$) to batched parallel tools with deep reasoning (15\,000~tok/req, $W_{\mathrm{turn}}\nobreak=\nobreak\tkqty{60}{\second}$) yields an analytical $50\times$ effective TPS gain (500 to 25\,000~TPS) at constant \tkunit{RPM}.
+It also expands sustainable concurrency $6\times$, moving $L^{\star}$ from 16.7 to 100.0 and the safe cap $\lfloor 0.80\,L^{\star}\rfloor$ from 13 to 80~agents.
+
+By contrast, consider launching a \mbox{1000-agent} client-paced mega-swarm at the same \tkqty{100}{RPM} reference for a 20-turn task ($K = 20$) whose streaming turns take $W_{\mathrm{turn}} \in [45, 60]\,\tkunit{s}$ ($L^{\star} \in [75, 100]$).
+A bounded Reasoning Lane pool of \tkrange{60--80} workers ($f_L = 0.80$) finishes each task unthrottled in \tkrange{15--20}\,\tkunit{min}, keeping prompt caches hot within \tkrange{5--9}\,\tkunit{GiB} of resident memory.
+Raising concurrency to \mbox{$N = 1000$} expands the mean inter-turn cycle to \mbox{$60N/\mathrm{RPM}_{\mathrm{cap}} = \tkqty{600}{\second}$} (\tkqty{10.0}{\minute}), imposing \smash[t]{$\overline{W}_{\mathrm{wait}}(1000) \in [540, 555]\,\tkunit{s}$} (\tkrange{9.00--9.25}\,\tkunit{min}) of per-turn throttling wait.
+Total \mbox{20-turn} duration swells to \tkqty{200}{\minute} (${\approx}\tkqty{3.33}{\hour}$), a \tkrange{$10.0\times$--$13.3\times$} convoy slowdown relative to \tkrange{15--20}\,\tkunit{min}, evicting remote prompt caches whenever \smash[t]{${\overline{W}_{\mathrm{wait}} > \tau_{\mathrm{TTL}}}$}.
+That mega-swarm also requires roughly \tkqty{60}{GiB} of working set (\tkqty{59.7}{GiB} at $1000 \times \tkqty{61.1}{MiB}$, or 25\,\% of \texttt{ulimit~-u}), thrashing APFS swap.
+Holding live agents inside the \tkrange{55--75} operating envelope keeps resident memory inside the \tkqty{9.60}{GiB} Reasoning Lane budget at full upstream utilization.
+Figure~\ref{fig:rpm_littles_law_surface} visualizes this trade-off across turn duration and live agent count.
+
+\begin{figure}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig_rpm_littles_law_surface.pdf}
+  \caption{Beyond Little's Law equilibrium $L^{\star}$, adding live agents yields zero extra throughput while multiplying turnaround by $N/L^{\star}$ and exhausting host RAM.
+  (a)~Equilibrium $L^{\star} = (\mathrm{RPM}_{\mathrm{cap}}/60)\,W_{\mathrm{turn}}$ and safe caps $\lfloor 0.80\,L^{\star}\rfloor$ (hollow circles) across three illustrative ceilings against the 96-agent Reasoning Lane RAM cap, showing the $f_L \in [0.65, 0.85]$ wedge at \tkqty{100}{RPM}.
+  (b)~Normalized turnaround and throughput over $L^{\star} \in [75, 100]$ (\tkrange{$10.0\times$--$13.3\times$} convoy and symbolic \smash[t]{$\overline{W}_{\mathrm{wait}} > \tau_{\mathrm{TTL}}$} eviction at \mbox{$N = 1000$}); the shaded vertical band marks the \tkrange{55--75}-agent operating envelope.
+  (c)~Working set $N\,m_R$ with measured \tkrange{$P_1$--$P_5$} totals (\mbox{$P_1 = \tkqty{2.02}{GiB}$} harmonized).
+  Analytical model, public documentation, and workstation telemetry.}
+  \label{fig:rpm_littles_law_surface}
+\end{figure}

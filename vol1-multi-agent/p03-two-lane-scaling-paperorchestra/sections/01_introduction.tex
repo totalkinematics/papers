@@ -1,0 +1,241 @@
+% =============================================================================
+% Volume I, Paper 03: Two-Lane Workstation Scaling and Multi-Family PaperOrchestra
+% File: 01_introduction.tex
+% =============================================================================
+
+\section{Introduction}\label{sec:intro}
+
+Autonomous software and cyber-physical engineering increasingly relies on multi-agent verification loops in which language-model reviewers audit each patch before a commit advances~\citep{yang2024sweagent,xia2025agentless,bouzenia2025repairagent}.
+In companion Volume~I studies of a six-repository pre-fabrication robotics and web portfolio, single-family review councils left recurring blind spots~\citep{tk2026p01}.
+Unguided self-patching also diverged into compounding, memory-unsound code growth even while automated test suites remained green~\citep{tk2026p02}.
+Pairing Gemini~4 Neon, Gemini~4 Carbon, and Claude Opus~5.5 in blind three-seat councils over isolated read-only clones curbs single-family blind spots, yet multiplies live processes across repositories, rounds, fixers, and verification probes.
+On one desktop, naive fan-out hits two distinct failure boundaries that standard agent frameworks rarely separate.
+
+The first boundary is \emph{local compute and memory oversubscription}.
+Engineering verification agents run OpenCASCADE/CadQuery B-Rep kernels, MuJoCo physics rollouts~\citep{todorov2012mujoco}, custom finite-element solvers, and C++17 sanitizer builds using AddressSanitizer~\citep{serebryany2012asan} and UndefinedBehaviorSanitizer~\citep{dietz2015integer}.
+They also run differential fuzzers~\citep{mckeeman1998differential} and headless browser checks across four robot repositories and a web portal~\citep{tk2026p04,tk2026p05,tk2026p06,tk2026p07,tk2026p08,tk2026p09,tk2026p10,tk2026p11,tk2026p12,tk2026p13,tk2026p14,tk2026p15,tk2026p16}.
+When unpinned numerical libraries (OpenMP, OpenBLAS, Apple Accelerate vecLib, and NumExpr) spawn per-core worker pools inside parallel subprocesses, 10~active Python workers on a 15-core workstation drive \mbox{15-minute} load averages to 74.60 ($4.97\times$ core count).
+That local saturation inflates tail council turnaround by 74.3\,\% even when fewer than 21~LLM client processes are alive.
+
+The second boundary is \emph{upstream shared request-rate governance}.
+Enterprise LLM gateways often enforce static per-client limits on requests per minute (\tkunit{RPM}) and tokens per minute (\tkunit{TPM})~\citep{sheng2024fairness}.
+In our host telemetry, every routed model family hit the same shared per-user \tkunit{RPM} bucket at once while zero \tkunit{TPM} or daily token rejections occurred.
+Because streaming pure-LLM clients use only \tkrange{61.1--130.6}\,\tkunit{MiB} of resident memory and ${<}0.1$~CPU core each on macOS, one \tkqty{24.0}{GiB} host supports over 90~concurrent agents with ${>}60\,\%$ CPU idle and nearly 40\,\% unified RAM free.
+Pushing past that band triggers HTTP~429 \texttt{RESOURCE\_EXHAUSTED} errors across all routed families simultaneously.
+Under an \tkunit{RPM}-bound regime, short sequential tool calls collapse effective token throughput, whereas over-provisioned client-paced swarms trigger multi-hour convoy delays and prompt-cache eviction without raising throughput.
+
+The same systems asymmetry governs \emph{automated scientific publishing} at series scale.
+Multi-agent writing pipelines such as PaperOrchestra~\citep{song2026paperorchestra} and automated research systems~\citep{lu2024aiscientist,schmidgall2025agentlab} show that specialized outline, citation, drafting, refinement, and plotting agents outperform monolithic generation.
+Yet scaling PaperOrchestra across our 16-monograph, four-volume portfolio~\citep{tk2026p01,tk2026p02,tk2026p04,tk2026p05,tk2026p06,tk2026p07,tk2026p08,tk2026p09,tk2026p10,tk2026p11,tk2026p12,tk2026p13,tk2026p14,tk2026p15,tk2026p16} on one workstation fails when Tectonic compilation, CAD plate rendering, and plotting share a single pool with drafting agents.
+Quality also degrades when one model family acts as both author and verifier without independent forensic auditing~\citep{panickssery2024self,goel2025greatmodels}.
+
+\begin{figure}[tbp]
+  \centering
+  \tkwide{%
+  \begin{tikzpicture}[x=1in,y=1in,
+      heroarrow/.style={draw=tkslatedeep, line width=0.7pt, -{Latex[length=4pt,width=2.6pt]}},
+      heronode/.style={draw=tkslatedeep, line width=0.5pt, rounded corners=2pt,
+        anchor=south west, inner sep=0pt},
+      herolock/.style={draw=tkink, line width=0.7pt, rounded corners=2pt,
+        fill=tkpaper, anchor=south west, inner sep=0pt}]
+    % Exact 6.50 in x 3.25 in hero canvas; all ink strictly inside [0.03, 6.47] x [0.03, 3.22]
+    \useasboundingbox (0,0) rectangle (6.50,3.25);
+
+    % ---- Verification Lane (L_V) band: x = 0.04..2.08, y = 0.92..3.21 ----
+    \fill[tktint, rounded corners=3pt] (0.04,0.92) rectangle (2.08,3.21);
+    \draw[tkhair, line width=0.4pt, rounded corners=3pt] (0.04,0.92) rectangle (2.08,3.21);
+    \node[anchor=west, font=\tkfigfont\bfseries, text=tkink, inner sep=0pt]
+      at (0.14,3.06) {Verification Lane (\tkfigLV)};
+    \node[anchor=west, font=\tkfigticks, text=tkslatedeep, inner sep=0pt]
+      at (0.14,2.91) {compute-capped numerical workers};
+    \node[anchor=west, font=\tkfigticks, text=tkink, inner sep=0pt]
+      at (0.14,2.67) {{\tkfigfont\textit{W}}\tksub{compute}\ \tkfigle\ 4--6 pinned workers};
+
+    % 15 core cells (5 P-cores + 10 E-cores) along y = 2.22
+    \foreach \i in {0,...,3} {
+      \pgfmathsetmacro{\cx}{0.14 + \i*0.112}
+      \filldraw[fill=tkslatedeep, draw=tkslatedeep, line width=0.5pt]
+        (\cx,2.22) rectangle ++(0.098,0.30);
+    }
+    % 5th P-core (hatched)
+    \filldraw[fill=tkpaper, draw=tkslatedeep, line width=0.5pt]
+      (0.588,2.22) rectangle ++(0.098,0.30);
+    \begin{scope}
+      \clip (0.588,2.22) rectangle ++(0.098,0.30);
+      \foreach \k in {-2,...,6} {
+        \draw[draw=tkslate, line width=0.4pt]
+          ({0.588 + \k*0.045},2.20) -- ++(0.16,0.34);
+      }
+    \end{scope}
+    % 1st E-core (6th worker, hatched)
+    \filldraw[fill=tkpaper, draw=tkslatedeep, line width=0.5pt]
+      (0.764,2.22) rectangle ++(0.098,0.22);
+    \begin{scope}
+      \clip (0.764,2.22) rectangle ++(0.098,0.22);
+      \foreach \k in {-2,...,6} {
+        \draw[draw=tkslate, line width=0.4pt]
+          ({0.764 + \k*0.045},2.20) -- ++(0.14,0.26);
+      }
+    \end{scope}
+    % Remaining 9 E-cores (idle/open)
+    \foreach \i in {1,...,9} {
+      \pgfmathsetmacro{\cx}{0.764 + \i*0.112}
+      \filldraw[fill=tkpaper, draw=tkslate, line width=0.5pt]
+        (\cx,2.22) rectangle ++(0.098,0.22);
+    }
+    \node[anchor=center, font=\tkfigticks, text=tkslatedeep, inner sep=0pt]
+      at (0.413,2.09) {5 P-cores};
+    \node[anchor=center, font=\tkfigticks, text=tkslatedeep, inner sep=0pt]
+      at (1.317,2.09) {10 E-cores};
+    \node[anchor=west, font=\tkfigticks, text=tkslatedeep, inner sep=0pt]
+      at (0.14,1.94) {solid: 4 workers \textperiodcentered\ hatched: 5th and 6th};
+    \node[anchor=north west, align=left, font=\tkfigticks, text=tkink, inner sep=0pt]
+      at (0.14,1.80) {%
+        CAD/FEA, simulation, sanitizer,\\
+        plate-rendering and LaTeX jobs\\[3pt]
+        {\tkfigfont\textit{t}}\tksub{BLAS} = 1: single-thread BLAS,\\
+        OpenMP, vecLib and NumExpr\\[3pt]
+        ephemeral read-only clones\\
+        598.6--2426.5\,MiB, 1.00--2.87 cores};
+
+    % ---- Reasoning Lane (L_R) band: x = 2.18..4.22, y = 0.92..3.21 ----
+    \fill[tkcobalt!8!tkpaper, rounded corners=3pt] (2.18,0.92) rectangle (4.22,3.21);
+    \draw[tkhair, line width=0.4pt, rounded corners=3pt] (2.18,0.92) rectangle (4.22,3.21);
+    \node[anchor=west, font=\tkfigfont\bfseries, text=tkink, inner sep=0pt]
+      at (2.28,3.06) {Reasoning Lane (\tkfigLR)};
+    \node[anchor=west, font=\tkfigticks, text=tkslatedeep, inner sep=0pt]
+      at (2.28,2.91) {RPM-governed pure-LLM agents};
+
+    % Scaled live-agent gauge: 0..140 mapped to x = 2.34..4.04 (dx = 1.70/140)
+    \draw[draw=tkslatedeep, line width=0.6pt] (2.34,2.22) -- (4.04,2.22);
+    \foreach \n in {0,20,40,60,80,100,120,140} {
+      \pgfmathsetmacro{\gx}{2.34 + \n*1.70/140}
+      \draw[draw=tkslatedeep, line width=0.6pt] (\gx,2.22) -- (\gx,2.185);
+      \node[anchor=north, font=\tkfigticks, text=tkslatedeep, inner sep=0pt]
+        at (\gx,2.155) {\n};
+    }
+    \node[anchor=north, font=\tkfigticks, text=tkslatedeep, inner sep=0pt]
+      at (3.19,2.01) {live agents (count)};
+    % Policy band 45..80
+    \pgfmathsetmacro{\plo}{2.34 + 45*1.70/140}
+    \pgfmathsetmacro{\phi}{2.34 + 80*1.70/140}
+    \filldraw[fill=tkpaper, draw=tkcobalt, line width=0.7pt]
+      (\plo,2.455) rectangle (\phi,2.540);
+    \node[anchor=east, font=\tkfigticks, text=tkink, inner sep=0pt]
+      at ({\plo - 0.05},2.498) {policy};
+    \node[anchor=west, font=\tkfigticks, text=tkink, inner sep=0pt]
+      at ({\phi + 0.05},2.498) {45--80};
+    % Operating envelope 55..75
+    \pgfmathsetmacro{\elo}{2.34 + 55*1.70/140}
+    \pgfmathsetmacro{\ehi}{2.34 + 75*1.70/140}
+    \filldraw[fill=tkcobalt, draw=tkcobalt, line width=0.7pt]
+      (\elo,2.315) rectangle (\ehi,2.400);
+    \node[anchor=east, font=\tkfigticks, text=tkink, inner sep=0pt]
+      at ({\elo - 0.05},2.358) {envelope};
+    \node[anchor=west, font=\tkfigticks, text=tkink, inner sep=0pt]
+      at ({\ehi + 0.05},2.358) {55--75};
+    % HTTP 429 cliff at 130
+    \pgfmathsetmacro{\cliff}{2.34 + 130*1.70/140}
+    \draw[draw=tkvermilion, line width=1.1pt, dash pattern=on 4pt off 2pt]
+      (\cliff,2.22) -- (\cliff,2.65);
+    \node[anchor=east, font=\tkfigticks, text=tkink, inner sep=0pt]
+      at (4.10,2.74) {HTTP 429 cliff \tkfigapprox\ 130};
+    \node[anchor=north west, align=left, font=\tkfigticks, text=tkink, inner sep=0pt]
+      at (2.28,1.80) {%
+        review, research and drafting agents\\
+        ${<}\,0.1$~core, 61.1--130.6\,MiB each\\[4pt]
+        parallel tool batching\\
+        deep reasoning budgets\\
+        Priority-0/1 load shedding};
+
+    % ---- Unified 24.0 GiB memory partition bar: x = 0.04..4.22, y = 0.30..0.54 ----
+    \node[anchor=west, font=\tkfigfont\bfseries, text=tkink, inner sep=0pt]
+      at (0.04,0.68) {One host \textperiodcentered\ 15 cores (5\,P + 10\,E) \textperiodcentered\ 24.0\,GiB unified memory};
+    % Proportional widths: 8.40/24 = 0.35 (1.463 in), 9.60/24 = 0.40 (1.672 in), 6.00/24 = 0.25 (1.045 in)
+    \filldraw[fill=tkhair!65!tkpaper, draw=tkslatedeep, line width=0.6pt]
+      (0.040,0.30) rectangle (1.503,0.54);
+    \node[anchor=center, font=\tkfigticks, text=tkink, inner sep=0pt]
+      at (0.772,0.42) {\tkfigLV\ \textperiodcentered\ 8.40\,GiB};
+    \filldraw[fill=tkcobalt!24!tkpaper, draw=tkslatedeep, line width=0.6pt]
+      (1.503,0.30) rectangle (3.175,0.54);
+    \node[anchor=center, font=\tkfigticks, text=tkink, inner sep=0pt]
+      at (2.339,0.42) {\tkfigLR\ \textperiodcentered\ 9.60\,GiB \tkfigto\ 96 agents};
+    \filldraw[fill=tkpaper, draw=tkslatedeep, line width=0.6pt]
+      (3.175,0.30) rectangle (4.220,0.54);
+    \node[anchor=center, font=\tkfigticks, text=tkink, inner sep=0pt]
+      at (3.698,0.42) {reserve 25\,\%};
+    \node[anchor=west, font=\tkfigticks, text=tkslatedeep, inner sep=0pt]
+      at (0.04,0.14) {{\tkfigfont\textit{f}}\tksub{\textit{V}} = 0.35, {\tkfigfont\textit{f}}\tksub{\textit{R}} = 0.40; reserve for OS, page cache and compressed swap};
+
+    % ---- Multi-family PaperOrchestra column: x = 4.38..6.16 ----
+    \node[anchor=west, font=\tkfigfont\bfseries, text=tkink, inner sep=0pt]
+      at (4.38,3.06) {Multi-family PaperOrchestra};
+    \node[anchor=west, font=\tkfigticks, text=tkslatedeep, inner sep=0pt]
+      at (4.38,2.91) {four waves across both lanes};
+
+    % Waves 1-2 card
+    \filldraw[fill=tkcobalt!8!tkpaper, draw=tkslatedeep, line width=0.5pt, rounded corners=2pt]
+      (4.38,2.08) rectangle (6.16,2.76);
+    \node[anchor=north west, align=left, font=\tkfigticks, text=tkink, inner sep=0pt]
+      at (4.46,2.69) {%
+        {\bfseries Waves 1--2 \textperiodcentered\ \tkfigLR}\\[2pt]
+        \tkmarkopus{} Opus: design blueprints\\[1pt]
+        \tkmarkcarbon{} Carbon: Citation-F1 audit\\[1pt]
+        \tkmarkneon{} Neon: technical prose};
+
+    % Wave 3 card
+    \filldraw[fill=tktint, draw=tkslatedeep, line width=0.5pt, rounded corners=2pt]
+      (4.38,1.24) rectangle (6.16,1.76);
+    \node[anchor=north west, align=left, font=\tkfigticks, text=tkink, inner sep=0pt]
+      at (4.46,1.69) {%
+        {\bfseries Wave 3 \textperiodcentered\ \tkfigLV}\\[2pt]
+        render plates and vector figures,\\
+        compile LaTeX, rasterize pages};
+
+    % Wave 4 card
+    \filldraw[fill=tkcobalt!8!tkpaper, draw=tkslatedeep, line width=0.5pt, rounded corners=2pt]
+      (4.38,0.46) rectangle (6.16,0.98);
+    \node[anchor=north west, align=left, font=\tkfigticks, text=tkink, inner sep=0pt]
+      at (4.46,0.91) {%
+        {\bfseries Wave 4 \textperiodcentered\ \tkfigLR}\\[2pt]
+        blind multi-family visual\\
+        hill-climbing on page PNGs};
+
+    % Publication lock terminal node
+    \filldraw[fill=tkpaper, draw=tkink, line width=0.7pt, rounded corners=2pt]
+      (4.38,0.06) rectangle (5.44,0.28);
+    \node[anchor=center, font=\tkfigticks\bfseries, text=tkink, inner sep=0pt]
+      at (4.91,0.17) {publication lock};
+
+    % Flow connectors
+    \draw[heroarrow] (4.78,2.08) -- (4.78,1.76);
+    \node[anchor=west, font=\tkfigticks, text=tkslatedeep, inner sep=0pt]
+      at (4.86,1.92) {locked .tex sections};
+    \draw[heroarrow] (4.78,1.24) -- (4.78,0.98);
+    \draw[heroarrow] (4.78,0.46) -- (4.78,0.28);
+    \draw[heroarrow, rounded corners=3pt]
+      (6.16,0.72) -- (6.36,0.72) -- (6.36,1.50) -- (6.16,1.50);
+    \node[anchor=east, font=\tkfigticks, text=tkslatedeep, inner sep=0pt]
+      at (6.29,1.11) {candidate patches};
+  \end{tikzpicture}}
+  \caption{Separating compute-capped verification ($\mathcal{L}_V$) from RPM-governed reasoning ($\mathcal{L}_R$) runs both multi-repository auditing and 16-monograph authoring on one 15-core, \tkqty{24.0}{GiB} host.
+  Admission rules cap pinned $\mathcal{L}_V$ workers at \mbox{$W_{\mathrm{compute}} \le 4$--$6$} ($t_{\mathrm{BLAS}} = 1$) while holding $\mathcal{L}_R$ agents in a \mbox{55--75} envelope (\mbox{45--80} policy, Priority-0/1 shedding) below the \mbox{${\sim}130$-agent} HTTP~429 cliff.
+  Live-agent bands and the \tkqty{24.0}{GiB} memory bar are drawn to scale, whereas core cells depict the admission policy rather than measured occupancy.}
+  \label{fig:two_lane_paperorchestra_hero}
+\end{figure}
+
+Figure~\ref{fig:two_lane_paperorchestra_hero} outlines this unified architecture. This monograph makes five core contributions:
+\begin{enumerate}
+  \item \emph{Two-lane capacity and shared-RPM bounds (\cref{sec:capacity_model}):} We derive parameterized sizing rules that separate Verification Lane ($\mathcal{L}_V$) compute caps from Reasoning Lane ($\mathcal{L}_R$) agent caps in IEC binary units (\tkunit{GiB}, \tkunit{MiB}, and \tkunit{KiB}). Pairing Little's Law~\citep{little1961proof} with shared-\tkunit{RPM} accounting yields an analytical $50\times$ token-throughput gain and proves, under stationary fluid flow, queue-depth dominance over client-paced swarms.
+  \item \emph{Mechanical workstation invariants (\cref{sec:invariants}):} We formalize four enforced host controls: single-thread numerical pinning, ephemeral clone isolation with bytecode suppression, a background-only macOS Tk harness obeying the Tcl/Tk~9 ordering rule, and Priority-0/1 load shedding. We also audit provider transport reliability across 1453 historical runs.
+  \item \emph{Empirical sweep and observational natural experiment (\cref{sec:empirical_eval}):} Across a five-point live sweep, two daytime snapshots ($S_1$ at 11:50:59 and $S_2$ at 18:44:10~EST), and 584 completed council reports over \tkqty{31.10}{\hour}, we contrast overnight Reasoning Lane saturation against afternoon Verification Lane contention while analyzing slice-mix confounding and the \tkqty{18.83}{\minute} intra-round straggler barrier.
+  \item \emph{Multi-family authoring (\cref{sec:paperorchestra}):} Extending PaperOrchestra~\citep{song2026paperorchestra}, we assign Claude Opus~5.5 (design), Gemini~4 Carbon (forensic auditing and Citation-F1 consolidation across \mbox{$290 \to 255$} master references), and Gemini~4 Neon (prose and mathematical synthesis) to disjoint $\mathcal{L}_R$ roles (40~initial, 48~post-snapshot tasks), decoupled from local $\mathcal{L}_V$ builds and rendering.
+  \item \emph{Blind page-PNG visual hill-climbing (\cref{sec:paperorchestra_hillclimb}):} We define a bounded multi-axis visual review loop on compiled page rasters enforcing typography, accessibility, numeric parity, and hardware honesty across all 16~monographs, with anti-divergence reset triggers from Paper~02~\citep{tk2026p02}.
+\end{enumerate}
+
+\paragraph{Provenance scope}
+Every workload in this monograph is pre-fabrication, as the hardware-honesty box above notes.
+Across \tkpath{tk1}, \tkpath{hand1}, \tkpath{glove1}, \tkpath{dog1}, \tkpath{robotics-builds}, and \tkpath{site}, verification runs exclusively on CAD geometry, analytical and finite-element models, MuJoCo physics, host-compiled C++17 firmware with sanitizers, and static web checks.
+Each quantitative result names its evidence class in prose (\cref{app:notation}): workstation telemetry from direct macOS instrumentation, or campaign log audits recomputed from artifacts locked at 18:58:26~EST on 8~December 2026 (post-snapshot deltas sit in \cref{sec:post_snapshot}).
+Remaining values derive from analytical queueing models at explicit parameters, public provider documentation, or unobservable institutional quota settings.
+All memory and swap quantities are harmonized to IEC binary units (\tkunit{GiB}, \tkunit{MiB}, and \tkunit{KiB}) throughout text, tables, and figures, with exact snapshot reconciliation audited in \cref{app:unit_reconciliation}.

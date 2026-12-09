@@ -1,0 +1,235 @@
+% =============================================================================
+% Volume I, Paper 03: Two-Lane Workstation Scaling and Multi-Family PaperOrchestra
+% File: 06_multi_family_paperorchestra.tex
+% =============================================================================
+
+\section{Role-specialized multi-family PaperOrchestra architecture}\label{sec:paperorchestra}
+
+The two-lane capacity bounds of \cref{sec:capacity_model,sec:invariants,sec:empirical_eval} apply directly to automated scientific publishing.
+Extending PaperOrchestra~\citep{song2026paperorchestra}---which splits writing across Outline, Hybrid Literature Review, Section Writing, Content Refinement, and Plotting agents---this section defines our multi-family \emph{Role-Specialized PaperOrchestra} under those lane caps across all 16~monographs~\citep{tk2026p01,tk2026p02,tk2026p04,tk2026p05,tk2026p06,tk2026p07,tk2026p08,tk2026p09,tk2026p10,tk2026p11,tk2026p12,tk2026p13,tk2026p14,tk2026p15,tk2026p16} on one host.
+
+\subsection{Cross-family role specialization: design, forensics, and synthesis}
+
+Prior automated research systems such as \citet{lu2024aiscientist} (\emph{Nature}, 2026) and Agent Laboratory~\citep{schmidgall2025agentlab} assign one model family to draft prose, gather citations, and self-critique.
+Yet Volume~I Paper~01~\citep{tk2026p01} and LLM-judge studies~\citep{panickssery2024self,goel2025greatmodels,kim2025correlated} show that same-family authors and judges share correlated blind spots and self-preference bias.
+Our architecture exploits the measured specialization of our three frontier seats (Table~\ref{tab:paperorchestra_roles}), assigning each family a disjoint mandate across $\mathcal{L}_R$ and $\mathcal{L}_V$ waves.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Disjoint cross-family role assignment separates design, forensic Citation-F1 verification, prose synthesis, and deterministic rendering across the Reasoning ($\mathcal{L}_R$) and Verification ($\mathcal{L}_V$) lanes.}
+  \label{tab:paperorchestra_roles}
+  \begin{tabularx}{\linewidth}{@{}P{0.31\linewidth} L@{}}
+    \toprule
+    Role, lane, and seat & Owned artifacts and failures prevented \\
+    \midrule
+    Design ($\mathcal{L}_R$, W1/W4)\newline Claude Opus~5.5 (\texttt{max}) &
+      \emph{Artifacts:} Outlines, \tkpath{tk_series.sty}, figure specs, claims ledger, blind PNG review.\newline
+      \emph{Prevents:} Structural sprawl, inconsistent palettes, weak hierarchy. \\
+    \addlinespace[5pt]
+    Forensics ($\mathcal{L}_R$, W1c)\newline Gemini~4 Carbon (\texttt{high}) &
+      \emph{Artifacts:} Git audits, discrepancy tables, canonical \texttt{.bib}, quarantine rules.\newline
+      \emph{Prevents:} Hallucinated authors, stale preprints, MB/MiB mixing, TSV bugs. \\
+    \addlinespace[5pt]
+    Prose ($\mathcal{L}_R$, W1/W2)\newline Gemini~4 Neon (\texttt{xhigh}) &
+      \emph{Artifacts:} Frozen evidence dossiers, sections, equations, tables, static lints.\newline
+      \emph{Prevents:} Unverified filler, missing denominators, broken refs, non-ASCII. \\
+    \addlinespace[5pt]
+    Rendering ($\mathcal{L}_V$, W3)\newline Deterministic ($t_{\mathrm{BLAS}} = 1$) &
+      \emph{Artifacts:} CAD/MuJoCo plates, vector PDFs, Tectonic builds, page PNGs.\newline
+      \emph{Prevents:} Core/swap thrash ($S_1, S_2$), rescaled fonts, figure--text drift. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Empirical profiles from Volume~I~\citep{tk2026p01} motivate each assignment:
+\begin{enumerate}
+  \item \emph{Architectural design} (Claude Opus~5.5, \texttt{max}): Opus wrote \mbox{3304-word} median reviews with a 0.57\,\% blind pass rate~\citep{tk2026p01}.
+  It owns the shared design system (\texttt{tk\_series.sty}): US Letter \tkqty{4.6}{in} text measure with a \tkqty{6.5}{in} wide figure tier, Libertinus Serif / Inter / Inconsolata typography, WCAG~2.1 contrast floors (4.5:1 text, 3:1 graphics~\citep{w3c2018wcag21}), muted Okabe--Ito palettes, and blind visual rubrics.
+  \item \emph{Backend forensic research and Citation-F1 auditing} (Gemini~4 Carbon, \texttt{high}): Carbon achieved 84.9\,\% single-seat Critical and Major coverage with 35~sole catches~\citep{tk2026p01}, serving as ground-truth gatekeeper across 13 forensic audits spanning Volumes~I--IV:
+  \begin{itemize}
+    \item \emph{Volume~I discrepancy catch yield:} Caught 16 pre-drafting flaws, including a duplicate Agentless entry~\citep{xia2025agentless}, a split-key duplicate on LLM self-recognition~\citep{panickssery2024self}, a 2024 preprint superseded by \emph{Nature} (2026)~\citep{lu2024aiscientist}, and the Cohen's $\kappa_{\max}$ prevalence paradox~\citep{byrt1993bias,feinstein1990paradox}.
+    It also flagged \tkunit{MB} versus \tkunit{MiB} host-memory mixing (Tables~\ref{tab:host_sweep} and~\ref{tab:host_snapshots}), unlogged BLAS anecdotes, slice-mix confounding (\cref{sec:natural_experiment}), and two \texttt{NUL} (\texttt{0x00}) bytes plus a shifted row in the raw score TSV.
+    \item \emph{Master bibliography audit (Citation-F1):} Checked 290~raw entries from 8~legacy \texttt{.bib} pools, 13~forensic audits, engineering standards, and 16~series cross-citations, removing 25~exact key collisions and 10~split-key duplicates.
+    The resulting \texttt{master\_\allowbreak references.bib} holds 255~entries with zero duplicates, pure 7-bit ASCII, zero fabricated authors, and stale preprints updated to IROS~2025, FSE~2025, and \emph{Nature}~2026.
+    \item \emph{Sidecar quarantine guards:} Applied 7~quarantine rules preventing contaminated sidecar JSON metadata (wrong microcontrollers, miscounted DOFs, misattributed sanitizers, and upstream documentation errors) from entering manuscript drafts.
+  \end{itemize}
+  \item \emph{Technical prose, mathematical synthesis, and pre-flight lints} (Gemini~4 Neon, \texttt{xhigh}): Neon led turnaround velocity (\tkqty{21.60}{\minute} median, $1.69\times$ faster than Opus, fastest in 81.9\,\% of rounds; Table~\ref{tab:seat_straggler_barrier}).
+  It drafts parallel LaTeX sections under an override rule where every Carbon audit overrides earlier drafts, finishing with static Python checks for 100\,\% bibliography resolution, zero broken references, balanced braces, pure 7-bit ASCII, and zero local path leaks.
+\end{enumerate}
+
+\subsection{Decoupled four-wave execution across the 16-monograph series}
+
+Immediately after Snapshot~$S_2$ (18:44:10~EST on 8~December 2026), when active CAD builds and \texttt{pytest} suites drove \mbox{15-minute} host load to 74.60 at 18~agents, scaling authoring required strict lane isolation (Figure~\ref{fig:paperorchestra_pipeline}).
+
+\begin{figure}[tbp]
+  \centering
+  \tkwide{%
+  \begin{tikzpicture}[x=1in,y=1in,
+      card/.style={draw=tkslatedeep, line width=0.5pt, rounded corners=2pt,
+        fill=tkpaper, align=left, anchor=north west, inner sep=4pt,
+        text width=1.36in, font=\tkfigticks, text=tkink},
+      lockcard/.style={draw=tkink, line width=0.7pt, rounded corners=2pt,
+        fill=tkpaper, align=center, anchor=west, inner sep=4.5pt,
+        text width=1.00in, font=\tkfigticks, text=tkink},
+      flow/.style={draw=tkslatedeep, line width=0.7pt, -{Latex[length=4pt,width=2.6pt]}}]
+    % Exact 6.50 in wide tier box; all paths and stroke half-widths stay strictly inside [0.02, 6.48] in
+    \useasboundingbox (0,0) rectangle (6.50,3.20);
+
+    % Reasoning Lane (L_R) swimlane band: x = 0.02..4.84 in, y = 1.48..3.18 in
+    \fill[tkcobalt!8!tkpaper, rounded corners=3pt] (0.02,1.48) rectangle (4.84,3.18);
+    \draw[tkhair, line width=0.4pt, rounded corners=3pt] (0.02,1.48) rectangle (4.84,3.18);
+    \node[anchor=west, font=\tkfigfont\bfseries, text=tkink, inner sep=0pt]
+      at (0.12,3.03) {Reasoning Lane (\tkfigLR)};
+    \node[anchor=west, font=\tkfigticks, text=tkslatedeep, inner sep=0pt]
+      at (1.60,3.03) {RPM-governed pure-LLM agents (40 \tkfigto{} 48 tasks, 0 errors)};
+
+    % Verification Lane (L_V) swimlane band: x = 0.02..4.84 in, y = 0.00..1.08 in
+    \fill[tktint, rounded corners=3pt] (0.02,0.00) rectangle (4.84,1.08);
+    \draw[tkhair, line width=0.4pt, rounded corners=3pt] (0.02,0.00) rectangle (4.84,1.08);
+    \node[anchor=west, font=\tkfigfont\bfseries, text=tkink, inner sep=0pt]
+      at (0.12,0.90) {Verification Lane (\tkfigLV)};
+    \node[anchor=west, font=\tkfigticks, text=tkslatedeep, align=left, inner sep=0pt]
+      at (0.12,0.52) {Compute-capped deterministic tools\\
+        {\tkfigfont\textit{W}}\tksub{compute}\ \tkfigle\ 4--6, {\tkfigfont\textit{t}}\tksub{BLAS} = 1\\
+        ephemeral read-only clones};
+
+    % Three equal-width top-aligned cards inside L_R: outer widths 1.48 in, gaps 0.10 in, shared top baseline
+    \node[card, minimum width=1.48in, minimum height=1.32in, inner sep=0pt] (w1) at (0.10,2.89) {};
+    \node[anchor=north west, align=left, inner sep=0pt, text width=1.36in, font=\tkfigticks, text=tkink]
+      at (0.16,2.83) {%
+      {\tkfigfont\bfseries Wave 1}\\[1pt]
+      {\color{tkslatedeep}40 \tkfigto{} 48 pure-LLM agents}\\[2.5pt]
+      \tkmarkopus{} 14 Opus: blueprints\\
+      \tkmarkneon{} 26 Neon: JSON evidence\\
+      \tkmarkcarbon{} 8 Carbon: Citation-F1\\
+      \quad {\color{tkslatedeep}290 \tkfigto{} 255 refs, 7 guards}\\[2pt]
+      {\color{tkslatedeep}0~errors, 0~HTTP~429}};
+
+    \node[card, minimum width=1.48in, minimum height=1.32in, inner sep=0pt] (w2) at (1.68,2.89) {};
+    \node[anchor=north west, align=left, inner sep=0pt, text width=1.36in, font=\tkfigticks, text=tkink]
+      at (1.74,2.83) {%
+      {\tkfigfont\bfseries Wave 2}\\[1pt]
+      {\color{tkslatedeep}parallel LaTeX drafting}\\[2.5pt]
+      \tkmarkneon{} Neon section writers\\
+      zero local compilation\\[3pt]
+      pre-flight static lints:\\
+      \quad {\color{tkslatedeep}0 missing bib keys}\\
+      \quad {\color{tkslatedeep}pure 7-bit ASCII}\\
+      \quad {\color{tkslatedeep}0 local path leaks}};
+
+    \node[card, minimum width=1.48in, minimum height=1.32in, inner sep=0pt] (w4) at (3.26,2.89) {};
+    \node[anchor=north west, align=left, inner sep=0pt, text width=1.36in, font=\tkfigticks, text=tkink]
+      at (3.32,2.83) {%
+      {\tkfigfont\bfseries Wave 4}\\[1pt]
+      {\color{tkslatedeep}blind PNG hill-climbing}\\[2.5pt]
+      \tkmarkopus{} Opus: type, layout, plots\\
+      \tkmarkcarbon{}\,\tkmarkneon{} Carbon/Neon: parity\\[2pt]
+      {\color{tkslatedeep}five-axis rubric (Eq.~\ref*{eq:hill_climb_gate}):}\\
+      {\color{tkslatedeep}accept if defects drop,}\\
+      {\color{tkslatedeep}log warnings stay flat}\\[2pt]
+      {\bfseries structural reset on stall}};
+
+    % Wave 3 card inside L_V directly under Wave 4 (identical 1.48 in width, top-aligned)
+    \node[card, minimum width=1.48in, minimum height=0.88in, inner sep=0pt] (w3) at (3.26,0.96) {};
+    \node[anchor=north west, align=left, inner sep=0pt, text width=1.36in, font=\tkfigticks, text=tkink]
+      at (3.32,0.90) {%
+      {\tkfigfont\bfseries Wave 3}\\[1pt]
+      {\color{tkslatedeep}bounded render \& compile}\\[2pt]
+      CAD/MuJoCo \& vector PDFs\\
+      Tectonic XeTeX build\\
+      high-DPI page-PNG rasters};
+
+    % Publication lock outside both active lanes (x = 5.34..6.475 in, strictly inside 6.50 in tier)
+    \node[lockcard, minimum height=0.72in] (lock) at (5.34,2.23) {%
+      {\tkfigfont\bfseries Publication lock}\\[3pt]
+      {\color{tkslatedeep}all gates pass\\
+      zero compute\\
+      zero LLM}};
+
+    % Connectors
+    \draw[flow] (w1.east) -- (w2.west);
+    \draw[flow] (w2.south) |- (w3.west)
+      node[pos=0.14, left=4pt, font=\tkfigticks, text=tkslatedeep, align=right] {locked .tex + manifests};
+    \draw[flow] ([xshift=-0.26in]w3.north) -- ([xshift=-0.26in]w4.south)
+      node[midway, left=2pt, font=\tkfigticks, text=tkslatedeep, align=right] {page PNGs\\+ TeX log};
+    \draw[flow] ([xshift=0.26in]w4.south) -- ([xshift=0.26in]w3.north)
+      node[midway, right=2pt, font=\tkfigticks, text=tkslatedeep, align=left] {patch {\tkfigfont\tkfigDelta}\tksup{(\textit{k})}};
+    \draw[flow] (w4.east) -- (lock.west);
+    % Centered cleanly in the 0.50 in pure-white gap between band edge (4.84 in) and lock card (5.34 in)
+    \node[anchor=south, font=\tkfigticks, text=tkslatedeep, align=center, inner sep=0pt]
+      at (5.065,2.29) {defects\\closed};
+  \end{tikzpicture}}
+  \caption{Decoupling Waves~1, 2, and~4 in the Reasoning Lane ($\mathcal{L}_R$) from Wave~3 compilation in the Verification Lane ($\mathcal{L}_V$) prevents render thrash while closing visual defects through a bounded hill-climbing loop.
+  Publication lock sits outside both active lanes as a zero-compute, zero-LLM terminal state after the Wave~3 $\leftrightarrow$ Wave~4 ($\Delta^{(k)}$, $D_{\mathrm{log}}$) loop converges.
+  System architecture schematic.}
+  \label{fig:paperorchestra_pipeline}
+\end{figure}
+
+Four decoupled waves execute this production pipeline:
+\begin{itemize}
+  \item \emph{Wave~1 ($\mathcal{L}_R$, evidence, outlines, and auditing):} No local builds, plotting, or CAD exports are permitted.
+  At the 18:58:26~EST lock, 40~pure-LLM agents had launched in two staggered batches (\tkpath{po-wave1}: 24~agents at 18:49:33~EST, 8~Opus + 16~Neon; \tkpath{po-wave1b-16series}: 16~agents at 18:55:17~EST, 6~Opus + 10~Neon; 26~Neon and 14~Opus total).
+  At 19:28:32~EST post-snapshot, \tkpath{po-wave1c-carbon-audit} added 8~Carbon auditors to reach 48~pure-LLM agents (26~Neon, 14~Opus, 8~Carbon) inside the \tkrange{45--80} policy band with zero dispatch errors or HTTP~429s.
+  \item \emph{Wave~2 ($\mathcal{L}_R$, parallel drafting):} Parallel Neon writers draft all 16~monographs from frozen JSON evidence, Opus outlines, Carbon audits, and the canonical bibliography (\texttt{master\_references.bib}), running only fast Python static lints.
+  \item \emph{Wave~3 ($\mathcal{L}_V$, compute-capped rendering and compilation):} Once Wave~2 locks verified \texttt{.tex} sources, rendering shifts to $\mathcal{L}_V$ (\mbox{$W_{\mathrm{compute}} \le 4$--$6$}, \mbox{$t_{\mathrm{BLAS}} = 1$}, \cref{inv:blas}) for CadQuery plates, MuJoCo filmstrips, exact-width vector matplotlib PDFs (\texttt{pdf.fonttype=42}), Tectonic XeTeX compilation, and high-DPI page-PNG rasterization.
+  \item \emph{Wave~4 ($\mathcal{L}_R$, blind visual hill-climbing):} Complementary families inspect compiled page rasters blind to close residual visual, typographic, and numerical defects before publication lock.
+\end{itemize}
+
+Table~\ref{tab:series_portfolio_mapping} maps this workflow across all four volumes and 16~monographs.
+Open owner-decision holds (\tkpath{tk1}: 5~items; \tkpath{glove1}: 10~items; \tkpath{dog1}: 14~items; zero in \tkpath{hand1}, \tkpath{robotics-builds}, and \tkpath{site}; \cref{app:xfail_inventory}) stay enforced via \texttt{@pytest.mark.xfail}\allowbreak\texttt{(strict=True)}, which fails CI on unexpected \texttt{XPASS}.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Two-lane orchestration and strict-\texttt{xfail} pre-fabrication holds unify all 16 monographs across Volumes~I--IV (29 open strict-\texttt{xfail} items confined to \texttt{tk1}, \texttt{glove1}, and \texttt{dog1}; em dash marks meta-series studies without a dedicated repository test suite, and 0 marks verified zero holds).}
+  \label{tab:series_portfolio_mapping}
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabularx}{\linewidth}{@{}l l L S[table-format=2.0] L@{}}
+    \toprule
+    Vol. & Papers & $\mathcal{L}_V$ workload & {\texttt{xfail}} & Repositories and scope \\
+    \midrule
+    Vol.~I & P01--P03 & Telemetry, bootstrap stats, plots & {---} & All 6 repos (13 slices): blind councils, divergence trap, two-lane scaling \\
+    \addlinespace[4pt]
+    Vol.~II & P04--P08 & CadQuery/VDI~2230, CAN sim, MuJoCo/PPO, Swift concurrency & 5 & \tkpath{tk1} (5 slices): humanoid CAD, power, SysID/RL, KineBench, MCP, iOS \\
+    \addlinespace[4pt]
+    Vol.~III & P09--P14 & STL 26-DOP hulls, RP2040/SAMD21 ASan, FEM, MuJoCo & 24 & \tkpath{hand1} (0), \tkpath{glove1} (10), \tkpath{dog1} (14): 18-DOF hand, glove, capstan quadruped \\
+    \addlinespace[4pt]
+    Vol.~IV & P15--P16 & 6-platform BOM/kinematics, Playwright, CSP/WCAG lints & 0 & \tkpath{robotics-builds} (0), \tkpath{site} (0): 989 printable-build tests (\texttt{177f532}), web portal \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Blind multi-family visual and structural hill-climbing}\label{sec:paperorchestra_hillclimb}
+
+Static LaTeX lints catch syntax and citation faults but miss rendered visual failures: overflowing tables, displaced floats, colliding plot labels, low-contrast strokes, and spacing flaws.
+Wave~4 therefore runs a closed-loop \emph{blind page-PNG visual hill-climbing} protocol inheriting Volume~I's blindness and anti-divergence invariants~\citep{tk2026p01,tk2026p02}.
+
+At step \mbox{$k \in \{0, 1, \dots, K_{\max}\}$}, Wave~3 builds the manuscript and rasterizes all $M$~pages into an ordered PNG set $\mathcal{P}^{(k)}$ alongside the finite multiset $D_{\mathrm{log}}$ of parsed TeX-log and font-embedding warnings at step~$k$.
+Blind visual reviewers inspect $\mathcal{P}^{(k)}$ without access to prior scores or sibling critiques.
+Opus checks typography, whitespace, and charts, while Carbon and Neon audit tables, equation breaks, and numeric parity across five rubric axes:
+\begin{enumerate}
+  \item \emph{Typographic and grid integrity} ($v_1$): zero overfull or underfull boxes, zero widows or orphans, clean equation splits without shrinking math, and 100\,\% embedded non-Type-3 fonts.
+  \item \emph{Float locality and whitespace rhythm} ($v_2$): \texttt{[tbp]} placement on or right after the citing page, no blank-page holes, and measure-wide captions.
+  \item \emph{Data-ink and visual accessibility} ($v_3$): unscaled exact-width vector plots, direct series labels without collisions, WCAG~2.1 contrast~\citep{w3c2018wcag21}, and colorblind-safe dash and marker encodings.
+  \item \emph{Numeric, link, and citation parity} ($v_4$): zero unresolved cross-references, exact cross-table reconciliation (${<}0.2\,\%$ in binary memory tables), and full alignment with forensic audits.
+  \item \emph{Hardware honesty and anti-smell checks} ($v_5$): pre-fabrication disclosure in the honesty box and limitations section, digital-render labels on CAD plates, and zero UI or copy smells (extending our web portal audit discipline~\citep{tk2026p16}).
+\end{enumerate}
+
+Let
+\[
+  E\bigl(\mathcal{P}^{(k)}\bigr) = \bigl(e_{\mathrm{crit}}^{(k)},\, e_{\mathrm{maj}}^{(k)},\, e_{\mathrm{min}}^{(k)}\bigr)
+\]
+denote the aggregate lexicographic defect-count tuple across all $M$~pages and the log multiset $D_{\mathrm{log}}$ at iteration~$k$.
+A candidate refinement patch $\Delta^{(k)}$ yielding $\mathcal{P}^{(k+1)}$ is accepted if and only if it strictly lowers the lexicographic defect tuple without raising Critical defects or the TeX-log warning count:
+\begin{equation}\label{eq:hill_climb_gate}
+\begin{split}
+  \mathrm{Accept}\bigl(\Delta^{(k)}\bigr)
+    &\iff E\bigl(\mathcal{P}^{(k+1)}\bigr) <_{\mathrm{lex}} E\bigl(\mathcal{P}^{(k)}\bigr)\\
+    &\qquad {}\wedge \bigl\lvert D_{\mathrm{log}}^{(k+1)}\bigr\rvert
+       \le \bigl\lvert D_{\mathrm{log}}^{(k)}\bigr\rvert
+       \wedge k < K_{\max}.
+\end{split}
+\end{equation}
+Drawing on Paper~02's Local Patch Divergence Trap~\citep{tk2026p02}, Eq.~\eqref{eq:hill_climb_gate} caps micro-patching of stubborn layout defects.
+If a pagination or table collision persists for two consecutive iterations or reaches $K_{\max}$, the orchestrator halts local micro-edits and forbids font-shrinking hacks (such as \texttt{\textbackslash resizebox} or sub-\tkqty{8}{pt} tables).
+Instead, it triggers a \emph{structural layout reset}: splitting an overloaded table, re-rendering a figure at exact width, or moving an auxiliary table to an appendix.
+In this way, Paper~03 closes Volume~I's architectural loop: the same cross-family blindness~\citep{tk2026p01}, anti-divergence triggers~\citep{tk2026p02}, and two-lane isolation that verified six repositories are designed to govern the synthesis and publication of all 16~monographs.

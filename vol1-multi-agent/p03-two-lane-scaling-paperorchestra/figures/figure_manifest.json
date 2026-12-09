@@ -1,0 +1,343 @@
+{
+  "suite": "P03 two-lane scaling and multi-family PaperOrchestra",
+  "generator": "figures/gen_figures.py",
+  "shared_module": "figures/p03_common.py",
+  "style": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+  "style_module": "../../_design_system/tk_plot_style.py",
+  "python": "3.12.13",
+  "matplotlib": "3.11.2",
+  "fonts": "Inter (TrueType, pdf.fonttype 42); zero fallback fonts",
+  "reproduce": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg python3 -B figures/gen_figures.py",
+  "inline_tikz_figures": [
+    {
+      "id": "fig_two_lane_paperorchestra_hero",
+      "source": "sections/01_introduction.tex",
+      "label": "fig:two_lane_paperorchestra_hero",
+      "width_in": 6.5,
+      "height_in": 3.25,
+      "rendering": "Compiled natively from inline TikZ by Tectonic XeTeX; no standalone mirror file."
+    },
+    {
+      "id": "fig_paperorchestra_pipeline",
+      "source": "sections/06_multi_family_paperorchestra.tex",
+      "label": "fig:paperorchestra_pipeline",
+      "width_in": 6.5,
+      "height_in": 3.2,
+      "rendering": "Compiled natively from inline TikZ by Tectonic XeTeX; no standalone mirror file."
+    }
+  ],
+  "data_policy": "Every plotted value is a constant in p03_common.py copied from sections/*.tex; verify_against_manuscript() re-reads the sections on every run and fails on any value the manuscript does not print. Dossier-only quantiles (p10, p25, p75, min) are cross-checked against the series telemetry dossier and disclosed per figure.",
+  "manuscript_checks": {
+    "internal": [
+      "hourly sums 625 seats / 212 sub-batches / 584 reports",
+      "phase n from hourly rows 256 / 47 / 150 / 131",
+      "seats 196 + 194 + 194 = 584; waves 24 + 16 = 40, + 8 Carbon = 48",
+      "ratios 18.6x / 39.7x, -53.2 % RSS, -48.9 % load recomputed",
+      "L* and floor(0.80 L*) grid recomputed; 120 RPM / 60 s cap = RAM ceiling 96",
+      "per-agent MiB = GiB x 1024 / procs within 0.2 MiB",
+      "budgets 8.40 / 9.60 GiB, 1,000-agent cycle 600 s, convoy 10.0x-13.3x, 60 GiB",
+      "tails: 6 of 7 in Phase 4; seconds / 60 equal table minutes"
+    ],
+    "verified": {
+      "table_rows": 67,
+      "sentences_and_values": 87
+    }
+  },
+  "dossier_cross_check": {
+    "status": "passed",
+    "checks": [
+      "hourly_timeline: 32 rows match seats, sub-batches, n, median, max",
+      "seat and straggler quantiles: seconds / 60 within 0.006 min of the table",
+      "four MECE phases: n, quantiles and table minutes agree",
+      "7 tail outliers: duration and launch time match",
+      "sweep P1-P5 procs, load, free RAM and S1/S2 loads match",
+      "PaperOrchestra waves 24 + 16 = 40 (14 Opus, 26 Neon) match"
+    ]
+  },
+  "figures": [
+    {
+      "id": "fig_rpm_littles_law_surface",
+      "pdf": "figures/fig_rpm_littles_law_surface.pdf",
+      "png": "figures/fig_rpm_littles_law_surface.png",
+      "cited_in": {
+        "section": "sections/03_two_lane_capacity_model.tex",
+        "label": "fig:rpm_littles_law_surface"
+      },
+      "width_in": 6.5,
+      "height_in": 3.45,
+      "png_dpi": 600,
+      "png_px": [
+        3900,
+        2070
+      ],
+      "script": "figures/fig2_rpm.py",
+      "entry_point": "fig2_rpm.build",
+      "data_provenance": [
+        "Panel a lines: L* = (RPM_cap / 60) W_turn (eq:rpm_little) for 60, 100 and 120 RPM over W_turn = 10-60 s; hollow circles: the safe caps floor(0.80 L*) printed in tab:rpm_batching_grid Panel B (8/24/38/48, 13/40/64/80, 16/48/76/96).",
+        "Panel a regimes: chattering 10 s, unbatched 30 s, batched 48 s, deep 60 s (tab:rpm_batching_grid Panel A); L* at 100 RPM 16.7 (chattering) and 80-100 (streaming).",
+        "Panel a ceiling: Reasoning Lane (L_R) RAM ceiling floor(9.60 / 0.10) = 96 agents (eq:reason_cap), which ties the 120 RPM / 60 s cap (tab:rpm_batching_grid note b).",
+        "Panel a wedge: N in [0.65 L*, 0.85 L*] (f_L in [0.65, 0.85], 03 Sec. rpm_math), drawn for the 100 RPM reference only.",
+        "Panel b: max(1, N/L*) (eq:task_turnaround) and min(1, N/L*) (lambda(N) = min(N / W_turn, lambda_cap) in the proof of prop:queue_dominance) for L* = 75-100 (W_turn = 45-60 s at 100 RPM, giving unthrottled 15-20 min for K = 20 turns); 1000/100 = 10.0 and 1000/75 = 13.3 give the printed 10.0x-13.3x convoy; cycle = 600 s and W_wait(1000) = 540-555 s at 100 RPM.",
+        "Panel c: N x m_R for the measured m_R = 61.1-130.6 MiB (tab:unit_reconciliation); squares: P1-P5 totals 2.02 / 6.12 / 8.74 / 9.57 / 5.67 GiB at 18 / 48 / 90 / 130 / 95 agents (tab:host_sweep); host 24.0 GiB; Reasoning Lane L_R 9.60 GiB; 1,000 x 61.1 MiB = 59.7 GiB (~60 GiB working set).",
+        "Envelope 55-75 agents (03 Sec. rpm_math)."
+      ],
+      "caveats": [
+        "Analytical figure: 60, 100 and 120 RPM are illustrative reference ceilings from public provider documentation; institutional quota overrides are unobservable.",
+        "tau_TTL has no value in the manuscript, so the prompt-cache eviction boundary is stated as the symbolic condition W_wait > tau_TTL rather than drawn at a fixed position.",
+        "The f_L wedge is drawn only at 100 RPM to avoid overlapping wedges.",
+        "P1 total plotted as 2.02 GiB (harmonized binary table value; raw summary rounded to 2.10 GiB)."
+      ],
+      "layout_audit": {
+        "texts_checked": 78,
+        "line_paths_checked": 12,
+        "marker_sets_checked": 5,
+        "connectors_checked": 2,
+        "contained_labels": 22,
+        "problems": []
+      },
+      "text_contrast_pairs": [
+        {
+          "text": "#15171C",
+          "fill": "#FFFFFF",
+          "wcag_ratio": 17.93
+        },
+        {
+          "text": "#3A4150",
+          "fill": "#FFFFFF",
+          "wcag_ratio": 10.23
+        }
+      ],
+      "output_checks": {
+        "pdf": {
+          "page_pt": [
+            468.0,
+            248.4
+          ],
+          "font_types": [
+            "Type0"
+          ],
+          "fonts": [
+            "Inter-Bold",
+            "Inter-Italic",
+            "Inter-Regular"
+          ],
+          "min_span_pt": 7.0,
+          "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+        },
+        "png": {
+          "mode": "RGB",
+          "px": [
+            3900,
+            2070
+          ],
+          "dpi": 600
+        },
+        "path_leaks": 0,
+        "bytes": {
+          "pdf": 56755,
+          "png": 587086
+        }
+      },
+      "sha256": {
+        "pdf": "15f71ebe0519cee912c6731f3ced7b5a18ed4bee2c64420e962ad30be824b437",
+        "png": "ea4210d7fe4681b18f50301f91260d99a2fe244ed527ae42458a8b6431e2acef"
+      },
+      "visual_inspection": {
+        "status": "confirmed",
+        "method": "read_file of the whole 600 dpi PNG (downscaled view) plus 1:1 pixel crops of every dense region; gaps measured from pixel runs",
+        "png_sha256": "ea4210d7fe4681b18f50301f91260d99a2fe244ed527ae42458a8b6431e2acef",
+        "note": "Verified 600 dpi PNG and 250 dpi PDF zoom: exact U+22C6 star matching caption, all scripts >= 7.0 pt Inter, 1.2 pt Panel c envelope, zero overlaps."
+      }
+    },
+    {
+      "id": "fig_host_sweep_envelope",
+      "pdf": "figures/fig_host_sweep_envelope.pdf",
+      "png": "figures/fig_host_sweep_envelope.png",
+      "cited_in": {
+        "section": "sections/05_empirical_scaling_evaluation.tex",
+        "label": "fig:host_sweep_envelope"
+      },
+      "width_in": 6.5,
+      "height_in": 2.85,
+      "png_dpi": 600,
+      "png_px": [
+        3900,
+        1710
+      ],
+      "script": "figures/fig3_host.py",
+      "entry_point": "fig3_host.build",
+      "data_provenance": [
+        "Panel a: the five largest Verification Lane (L_V) processes 2426.5 / 1818.2 / 1389.7 / 865.0 / 598.6 MiB and 1.00-2.87 cores (03 Sec. host_asymmetry; tab:host_asymmetry); Reasoning Lane (L_R) per-agent means 115.0 / 130.6 / 99.4 / 75.4 / 61.1 MiB (P1-P5) and 85.2 / 100.1 MiB (S1/S2), < 0.1 core (tab:host_sweep, tab:host_snapshots); ratios 18.6x (vs P2) to 39.7x (vs P5) and > 28.7x CPU.",
+        "Panel b: 1-minute load of P1-P5 = 7.89 / 10.85 / 5.74 / 20.43 / 10.44 at 18 / 48 / 90 / 130 / 95 agents; S1 (21 agents) 15.01 -> 29.41 and S2 (18 agents) 35.27 -> 74.60 as 1-min -> 15-min load (tab:host_sweep, tab:host_snapshots); 15-core knee; sole HTTP 429 point at P4.",
+        "Panel c: per-agent resident set of P1-P5 and S1/S2; free unified RAM 41% (P2), 39% (P3), 34% (P4), and 33% (P5) from tab:host_sweep; 53.2% reduction from 130.6 MiB (P2) to 61.1 MiB (P5)."
+      ],
+      "caveats": [
+        "P1 free-RAM percentage was not recorded and is omitted.",
+        "Reasoning Lane points are per-snapshot means (GiB x 1,024 / processes), not single processes; Verification Lane points are individual processes.",
+        "In panels b and c the sweep is connected in time order P1 -> P5; S1 and S2 were captured later the same day under afternoon Verification Lane contention.",
+        "P3 and S2 (99.4 and 100.1 MiB) are offset horizontally in panel a so both stay visible."
+      ],
+      "layout_audit": {
+        "texts_checked": 69,
+        "line_paths_checked": 9,
+        "marker_sets_checked": 27,
+        "connectors_checked": 8,
+        "contained_labels": 28,
+        "problems": []
+      },
+      "text_contrast_pairs": [
+        {
+          "text": "#15171C",
+          "fill": "#FFFFFF",
+          "wcag_ratio": 17.93
+        },
+        {
+          "text": "#3A4150",
+          "fill": "#FFFFFF",
+          "wcag_ratio": 10.23
+        }
+      ],
+      "output_checks": {
+        "pdf": {
+          "page_pt": [
+            468.0,
+            205.2
+          ],
+          "font_types": [
+            "Type0"
+          ],
+          "fonts": [
+            "Inter-Bold",
+            "Inter-Italic",
+            "Inter-Regular"
+          ],
+          "min_span_pt": 7.0,
+          "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+        },
+        "png": {
+          "mode": "RGB",
+          "px": [
+            3900,
+            1710
+          ],
+          "dpi": 600
+        },
+        "path_leaks": 0,
+        "bytes": {
+          "pdf": 39306,
+          "png": 453102
+        }
+      },
+      "sha256": {
+        "pdf": "8bd8def080fd23379aed866dcd59bc75bac4c0f27b7a73e726e45eceef028cc6",
+        "png": "f867bce62dafd0eec0d6f349905fe1244c33527a23718efccf305773e26f7e6d"
+      },
+      "visual_inspection": {
+        "status": "confirmed",
+        "method": "read_file of the whole 600 dpi PNG (downscaled view) plus 1:1 pixel crops of every dense region; gaps measured from pixel runs",
+        "png_sha256": "f867bce62dafd0eec0d6f349905fe1244c33527a23718efccf305773e26f7e6d",
+        "note": "Verified 600 dpi PNG and 250 dpi PDF zoom: 1.2 pt data series, whiskers, and path, directional arrowheads along P1->P5, Inter >= 7.0 pt, zero overlaps."
+      }
+    },
+    {
+      "id": "fig_campaign_latency_regimes",
+      "pdf": "figures/fig_campaign_latency_regimes.pdf",
+      "png": "figures/fig_campaign_latency_regimes.png",
+      "cited_in": {
+        "section": "sections/05_empirical_scaling_evaluation.tex",
+        "label": "fig:campaign_latency_regimes"
+      },
+      "width_in": 6.5,
+      "height_in": 5.15,
+      "png_dpi": 600,
+      "png_px": [
+        3900,
+        3090
+      ],
+      "script": "figures/fig4_campaign.py",
+      "entry_point": "fig4_campaign.build",
+      "data_provenance": [
+        "Panel a: seats launched and per-launch-hour median / maximum turnaround for the 32 hourly rows 12-07 11:00 to 12-08 18:00 (08 tab:32h_timeline; sums 625 seats and 584 reports); strict-blindness switch 15:37:13 EST (Fig. 4 caption; tab:32h_timeline note); phase windows 11:36 / 01:00 / 04:00 / 11:00 / 18:42 (tab:four_phase_natural_experiment); S1 11:50:59 and S2 18:44:10 EST (tab:host_snapshots).",
+        "Panel b: n 256 / 47 / 150 / 131, median 29.57 / 26.66 / 28.40 / 35.51, p90 51.75 / 40.29 / 48.23 / 70.23 and tails 1 / 0 / 0 / 6 (tab:four_phase_natural_experiment); p10, p25 and p75 from the dossier duration_distributions.by_campaign_load_regime_mece; the seven >= 2 h tails by seat and phase (08 tab:tail_outliers); firmware 24.93-25.55 and CAD/control 34.65-43.15 min slice-median ranges (tab:slice_latency_profile).",
+        "Panel c: p25, median, p90 and max per seat (n 196 / 194 / 194) and for the intra-round spread of N = 188 complete triplets (tab:seat_straggler_barrier); min, p10 and p75 from the dossier duration_distributions.by_seat_uncensored and straggler_analysis_complete_3seat_single_attempt_rounds."
+      ],
+      "caveats": [
+        "Panel c draws quantile CDFs: segments (straight on the log axis) through the min, p10, p25, median, p75, p90 and max of each distribution.",
+        "min, p10, p25 and p75 are dossier values the manuscript does not print; the printed medians, p90 and maxima agree with the dossier within 0.006 min.",
+        "Panel a groups reports by launch hour, so a long run counts in the hour it was launched; the 12-08 18:00 hour has only 5 completed reports.",
+        "S2 (18:44:10) falls 2 min after the Phase 4 window closes (18:42)."
+      ],
+      "layout_audit": {
+        "texts_checked": 95,
+        "line_paths_checked": 35,
+        "marker_sets_checked": 16,
+        "connectors_checked": 1,
+        "contained_labels": 11,
+        "problems": []
+      },
+      "text_contrast_pairs": [
+        {
+          "text": "#15171C",
+          "fill": "#E6EBF2",
+          "wcag_ratio": 14.97
+        },
+        {
+          "text": "#15171C",
+          "fill": "#EDEEF0",
+          "wcag_ratio": 15.44
+        },
+        {
+          "text": "#15171C",
+          "fill": "#FFFFFF",
+          "wcag_ratio": 17.93
+        },
+        {
+          "text": "#3A4150",
+          "fill": "#FFFFFF",
+          "wcag_ratio": 10.23
+        }
+      ],
+      "output_checks": {
+        "pdf": {
+          "page_pt": [
+            468.0,
+            370.8
+          ],
+          "font_types": [
+            "Type0"
+          ],
+          "fonts": [
+            "Inter-Bold",
+            "Inter-Italic",
+            "Inter-Regular"
+          ],
+          "min_span_pt": 7.0,
+          "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+        },
+        "png": {
+          "mode": "RGB",
+          "px": [
+            3900,
+            3090
+          ],
+          "dpi": 600
+        },
+        "path_leaks": 0,
+        "bytes": {
+          "pdf": 43008,
+          "png": 677824
+        }
+      },
+      "sha256": {
+        "pdf": "8b5c072aa1ff196df0506719474b88e7e2368ce37703797ac769226a420d1b73",
+        "png": "3d7e6e825830b7584de802394945804c4b192b7363fc5d6630933ce574280428"
+      },
+      "visual_inspection": {
+        "status": "confirmed",
+        "method": "read_file of the whole 600 dpi PNG (downscaled view) plus 1:1 pixel crops of every dense region; gaps measured from pixel runs",
+        "png_sha256": "3d7e6e825830b7584de802394945804c4b192b7363fc5d6630933ce574280428",
+        "note": "Verified 600 dpi PNG and 250 dpi PDF zoom: 1.2 pt dashed max series, 1.2 pt whiskers, caps, and boxes, Inter >= 7.0 pt, zero overlaps."
+      }
+    }
+  ]
+}

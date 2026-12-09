@@ -1,0 +1,239 @@
+% =============================================================================
+% Volume I, Paper 03: Two-Lane Workstation Scaling and Multi-Family PaperOrchestra
+% File: 08_appendices.tex
+% =============================================================================
+
+\section{Notation and evidence classes}\label{app:notation}
+
+Table~\ref{tab:notation_provenance} defines every mathematical symbol and the five prose evidence classes used in this monograph.
+Each quantitative claim in \crefrange{sec:intro}{sec:limitations_conclusion} states its evidence class explicitly (workstation telemetry, campaign log audit, analytical model, public documentation, or unobservable quota) so readers separate measurements from analytical models.
+Memory quantities use IEC binary units (\tkunit{GiB}, \tkunit{MiB}, \tkunit{KiB}) uniformly across text, tables, and figures, leaving four-digit values ungrouped and grouping five or more digits with thin spaces.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Consistent IEC binary symbols and five explicit prose evidence classes prevent cross-section unit drift and untraceable claims across the monograph.}
+  \label{tab:notation_provenance}
+  \renewcommand{\arraystretch}{1.12}
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabularx}{\linewidth}{@{}l L l@{}}
+    \toprule
+    Symbol or class & Definition & Defining ref. \\
+    \midrule
+    $\mathcal{L}_V, \mathcal{L}_R$ & Verification and Reasoning lanes & Sec.~\ref{sec:intro} \\
+    $W_{\mathrm{total}}, W_{\mathrm{compute}}, W_{\mathrm{LLM}}$ & Total, $\mathcal{L}_V$, and $\mathcal{L}_R$ workers & Eq.~\eqref{eq:total_concurrency} \\
+    $W_{\mathrm{compute}}^{\mathrm{cap}}, W_{\mathrm{LLM}}^{\mathrm{cap}}$ & Host-sized $\mathcal{L}_V, \mathcal{L}_R$ caps & Eqs.~\eqref{eq:verif_cap}--\eqref{eq:reason_cap} \\
+    $P_{\mathrm{cores}}, N_{\mathrm{cores}}$ & P-cores (5), total ($5\mathrm{P}+10\mathrm{E}$) & Secs.~\ref{sec:host_asymmetry}--\ref{sec:two_lane_formulas} \\
+    $R_{\mathrm{GiB}}$ & Host unified memory (\tkqty{24.0}{GiB}) & Sec.~\ref{sec:host_asymmetry} \\
+    $M_{\mathrm{resident}}, M_{\mathrm{OS+cache}}$ & Resident set and OS/cache base & Eq.~\eqref{eq:resident_mem} \\
+    $M_{\mathrm{peak}}, m_V(i, t_{\mathrm{BLAS}})$ & Peak and worker $\mathcal{L}_V$ RSS & Eqs.~\eqref{eq:verif_cap}, \eqref{eq:resident_mem} \\
+    $m_R(W_{\mathrm{LLM}}), m_R^{\mathrm{plan}}$ & $\mathcal{L}_R$ RSS and \tkqty{0.10}{GiB} plan & Eqs.~\eqref{eq:reason_cap}, \eqref{eq:resident_mem} \\
+    $f_V, f_R, f_L$ & RAM shares (0.35, 0.40), $L^{\star}$ margin & Eqs.~\eqref{eq:verif_cap}--\eqref{eq:reason_cap} \\
+    $\mathrm{RPM}_{\mathrm{cap}}, \lambda_{\mathrm{cap}}$ & Per-user RPM cap, $\mathrm{RPM}_{\mathrm{cap}}/60$ & Eq.~\eqref{eq:rpm_little} \\
+    $\overline{T}_{\mathrm{tok/req}}, \mathrm{TPS}_{\mathrm{eff}}$ & Tokens per turn and effective TPS & Eq.~\eqref{eq:rpm_little} \\
+    $W_{\mathrm{turn}}, L^{\star}, \tau_{\mathrm{TTL}}$ & Turn time (\tkunit{\second}), $L^{\star}$, cache TTL & Eq.~\eqref{eq:rpm_little}, Prop.~\ref{prop:queue_dominance} \\
+    $\overline{W}_{\mathrm{wait}}(N), T_{\mathrm{task}}(N, K)$ & Convoy wait and $K$-turn duration & Eqs.~\eqref{eq:convoy_delay}--\eqref{eq:task_turnaround} \\
+    $\mathcal{P}^{(k)}, E(\mathcal{P}^{(k)}), D_{\mathrm{log}}^{(k)}$ & Page PNGs, defects, TeX-log set & Eq.~\eqref{eq:hill_climb_gate} \\
+    $\Delta^{(k)}, K_{\max}, v_1\text{--}v_5$ & Patch, iteration cap, rubric axes & Sec.~\ref{sec:paperorchestra_hillclimb} \\
+    \midrule
+    Workstation telemetry & macOS \texttt{ps}/\texttt{sysctl} sweep (8~Dec) & Sec.~\ref{sec:intro} \\
+    Campaign log audit & Locked logs (18:58:26~EST) & Sec.~\ref{sec:intro} \\
+    Analytical model & Queueing/sizing bounds at inputs & Sec.~\ref{sec:intro} \\
+    Public documentation & Cloud defaults (${\sim}\tkqty{100}{RPM}$/user) & Sec.~\ref{sec:intro} \\
+    Unobservable quota & Private enterprise quota overrides & Sec.~\ref{sec:intro} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{IEC binary-unit harmonization and reconciliation}\label{app:unit_reconciliation}
+
+On macOS, \texttt{ps} (\texttt{-eo rss}) outputs resident set size in binary kibibytes (\tkunit{KiB}).
+All memory figures in this monograph use $\mathrm{GiB} = \mathrm{KiB}/1\,048\,576$ and $\mathrm{MiB}$ per agent $= \mathrm{KiB}/(1024\,n)$ for $n$~agent processes.
+
+The peak Verification Lane cap in Eq.~\eqref{eq:verif_cap} is invariant to unit-base reading.
+Reading the top worker (2426.5) as binary \tkunit{MiB} (\tkqty{2.370}{GiB}), decimal \tkunit{MB} (\tkqty{2.260}{GiB}), or rounded \tkqty{2.43}{GiB} yields \mbox{$\min(5, \lfloor 8.40 / M_{\mathrm{peak}} \rfloor) = 3$} in all three cases (\mbox{$\lfloor 3.54 \rfloor = \lfloor 3.72 \rfloor = \lfloor 3.46 \rfloor = 3$}).
+Only logged telemetry is reported across all 13~logged slice keys (12~multi-round engineering slices plus 1~blind re-audit control across 6~repositories).
+Because $m_R$ is computed as $\mathrm{KiB}/(1024\,n)$, Table~\ref{tab:unit_reconciliation} serves as a binary-unit and rounding consistency check on the printed table figures rather than an independent measurement.
+It also documents $P_1$'s 3.9\,\% gap between the rounded \tkqty{2.10}{GiB} operator summary and the \tkqty{2.021}{GiB} binary product.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Binary-unit and rounding consistency check across all seven live macOS snapshots: printed $N_{\mathrm{procs}} \times m_R / 1024$ matches the rounded \tkunit{GiB} totals within \tkrange{0.02\,\%--0.16\,\%} (IEC binary units).}
+  \label{tab:unit_reconciliation}
+  \begin{threeparttable}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l S[table-format=3.0] S[table-format=1.2\tnote{a}] S[table-format=3.1] S[table-format=1.2] @{}}
+    \toprule
+    Snapshot & {$N_{\mathrm{procs}}$} & {Total} & {$m_R$} & {Error} \\
+             &                        & {(\tkunit{GiB})} & {(\tkunit{MiB})} & {(\%)} \\
+    \midrule
+    $P_1$ & 18 & 2.02\tnote{a} & 115.0 & 0.07 \\
+    $P_2$ & 48 & 6.12 & 130.6 & 0.03 \\
+    $P_3$ & 90 & 8.74 & 99.4 & 0.04 \\
+    $P_4$ & 130 & 9.57 & 75.4 & 0.02 \\
+    $P_5$ & 95 & 5.67 & 61.1 & 0.03 \\
+    $S_1$ & 21 & 1.75 & 85.2 & 0.16 \\
+    $S_2$ & 18 & 1.76 & 100.1 & 0.02 \\
+    \bottomrule
+  \end{tabular*}
+  \begin{tablenotes}\footnotesize\raggedright
+    \item[a] Retains the exact logged $m_R = \tkqty{115.0}{MiB}$ reading ($18 \times 115.0 / 1024 = \tkqty{2.021}{GiB}$, rounded to \tkqty{2.02}{GiB} with 0.07\,\% rounding residual). The raw operator summary rounded total RSS to \tkqty{2.10}{GiB} (+3.9\,\% gap; $\tkqty{2.10}{GiB}/18 = \tkqty{119.5}{MiB}$/agent binary or \tkqty{125.3}{MB}/agent decimal, whereas $\tkqty{2.10}{GB}/18 = \tkqty{116.7}{MB}$/agent decimal).
+  \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+\section{Campaign timeline and tail-outlier audit}\label{app:timeline}
+
+Table~\ref{tab:32h_timeline} provides the hour-by-hour dispatch and turnaround record across all 32~consecutive clock-hours of the locked campaign (625~seats launched, 212~sub-batches, 584~single-attempt completed reports ${\ge}\tkqty{2500}{B}$).
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Hourly dispatch volume stayed steady across 32 consecutive hours while tail latency concentrated in Phase~4 afternoon contention (locked at 18:58:26~EST on 8~December 2026; campaign log audit).}
+  \label{tab:32h_timeline}
+  \tkwide{%
+  \begin{threeparttable}
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabularx}{\dimexpr\tkwidewidth-1pt\relax}{@{}l *{3}{S[table-format=2.0]} S[table-format=2.2] S[table-format=3.2] L@{}}
+    \arrayrulecolor{tkink}\toprule
+    Hour (EST) & {Seats} & {Batch} & {Done} & {Med.} & {Max} & Key event (---: steady blind convergence) \\
+               &         &         &        & {(\tkunit{\minute})} & {(\tkunit{\minute})} & \\
+    \midrule
+    12-07 11:00 & 11 & 4  & 6  & 41.90 & 49.83 & Campaign start (11:36:18~EST); Phase~1 begins \\
+    12-07 12:00 & 15 & 5  & 13 & 23.08 & 38.49 & Initial R1 councils across four robot repositories \\
+    12-07 13:00 & 30 & 10 & 30 & 37.68 & 90.69 & Peak 60-min rate (39~seats), 26~active (13:51) \\
+    12-07 14:00 & 21 & 7  & 17 & 13.20 & 54.97 & Pre-blind 10/10/10 on \texttt{55b916e}; blind A/B (14:58) \\
+    12-07 15:00 & 25 & 9  & 9  & 28.09 & 49.88 & 16-seat burst (\tkqty{3.52}{\second}, 15:37:13); global blind switch \\
+    12-07 16:00 & 21 & 7  & 21 & 31.35 & 67.49 & \tkpath{site/site-full} R3 parked pending robot locks \\
+    12-07 17:00 & 18 & 6  & 18 & 29.70 & 79.43 & --- \\
+    12-07 18:00 & 27 & 9  & 27 & 30.23 & 120.92 & First ${\ge}\tkqty{2.0}{\hour}$ tail (\tkpath{tk1/control-skills} R3 Opus) \\
+    12-07 19:00 & 15 & 5  & 15 & 27.33 & 98.01 & --- \\
+    12-07 20:00 & 15 & 5  & 14 & 26.36 & 59.12 & --- \\
+    12-07 21:00 & 22 & 8  & 20 & 29.46 & 52.53 & Evening checkpoint (21:14~EST) \\
+    12-07 22:00 & 24 & 8  & 24 & 29.25 & 67.62 & --- \\
+    12-07 23:00 & 21 & 7  & 21 & 24.89 & 81.54 & --- \\
+    12-08 00:00 & 21 & 7  & 21 & 30.73 & 59.44 & Pre-saturation steady state (zero Pri-1\tnote{a} reports) \\
+    \arrayrulecolor{tkhair}\midrule\arrayrulecolor{tkink}
+    12-08 01:00 & 12 & 4  & 11 & 30.29 & 48.50 & Phase~2 starts; 39~Pri-1 reports; BLAS pin (01:54) \\
+    12-08 02:00 & 12 & 4  & 12 & 31.97 & 45.08 & 9-seat \tkpath{tk1} burst (\tkqty{2.36}{\second}), 26~Pri-1; 429 cliff (130) and shed \\
+    12-08 03:00 & 24 & 8  & 24 & 24.52 & 42.50 & Post-shed recovery (7~Pri-1 reports, zero tails) \\
+    \arrayrulecolor{tkhair}\midrule\arrayrulecolor{tkink}
+    12-08 04:00 & 30 & 10 & 30 & 29.51 & 49.80 & Phase~3 starts (30~seats launched) \\
+    12-08 05:00 & 15 & 5  & 15 & 23.26 & 48.47 & --- \\
+    12-08 06:00 & 22 & 8  & 20 & 25.60 & 86.91 & --- \\
+    12-08 07:00 & 27 & 9  & 27 & 28.47 & 66.07 & --- \\
+    12-08 08:00 & 17 & 7  & 13 & 26.05 & 66.48 & --- \\
+    12-08 09:00 & 24 & 8  & 24 & 30.40 & 53.53 & \tkpath{robotics-builds/full} enters blind rotation (09:16) \\
+    12-08 10:00 & 21 & 7  & 21 & 30.97 & 53.37 & Overnight Pri-1 waves drained (10:00~EST) \\
+    \arrayrulecolor{tkhair}\midrule\arrayrulecolor{tkink}
+    12-08 11:00 & 21 & 7  & 21 & 35.07 & 97.46 & Phase~4 starts; $S_1$ (11:50:59, 21~agents, 10~pegged) \\
+    12-08 12:00 & 21 & 7  & 21 & 33.08 & 46.29 & --- \\
+    12-08 13:00 & 18 & 6  & 18 & 33.60 & 131.93 & Three ${\ge}\tkqty{2.0}{\hour}$ tails (\tkpath{tk1/cad-spec} R10 Opus; \tkpath{dog1/cad-docs} R9 Opus, Carbon) \\
+    12-08 14:00 & 24 & 8  & 24 & 40.16 & 121.46 & \tkpath{tk1/control-skills} R9 Carbon tail (\tkqty{121.46}{\minute}) \\
+    12-08 15:00 & 12 & 4  & 12 & 58.01 & 138.95 & Peak hourly median (\tkqty{58.01}{\minute}); \tkpath{glove1} R11 tail \\
+    12-08 16:00 & 18 & 6  & 18 & 36.17 & 148.20 & Campaign max (\tkpath{tk1/power-bom-docs} R21 Carbon) \\
+    12-08 17:00 & 12 & 4  & 12 & 43.72 & 73.27 & Late firmware rounds (\tkpath{hand1} R31, \tkpath{glove1} R32) \\
+    12-08 18:00 & 9  & 3  & 5  & 29.09 & 31.08 & $S_2$ (18:44:10, \mbox{15-min} load 74.60); 40~PaperOrchestra tasks \\
+    \bottomrule
+  \end{tabularx}
+  \begin{tablenotes}\footnotesize\raggedright
+    \item[a] Pri-1 denotes Priority-1 overnight speculative audit reports; hairline rules divide Phases~1--4.
+  \end{tablenotes}
+  \end{threeparttable}}
+\end{table}
+
+Hourly volume stayed steady across all four phases, peaking at 30~seats during \mbox{12-07} 13:00 and \mbox{12-08} 04:00~EST.
+After the initial 11:00 ramp at \tkqty{41.90}{\minute}, hourly medians stayed at or below \tkqty{37.68}{\minute} across Phases~1--3 with one ${\ge}\tkqty{2.0}{\hour}$ tail.
+Hairline rules divide Table~\ref{tab:32h_timeline} into the four windows of Table~\ref{tab:four_phase_natural_experiment}: Day-1 baseline (\mbox{12-07} 11:00 to \mbox{12-08} 00:00, \mbox{$n = 256$}), overnight Reasoning Lane saturation (\tkrange{01:00--03:00}, \mbox{$n = 47$}, zero tails despite the \mbox{130-agent} cliff), morning steady state (\tkrange{04:00--10:00}, \mbox{$n = 150$}, zero tails), and afternoon Verification Lane contention (\tkrange{11:00--18:00}, \mbox{$n = 131$}).
+
+Key transitions include a 16-seat blind-switch burst at 15:37:13~EST (\tkqty{3.52}{\second}) and a 9-seat \tkpath{tk1} burst (\tkqty{2.36}{\second}) alongside Priority\nobreakdash-1 shedding at 02:00~EST.
+Afternoon Phase-4 load pushed hourly median turnaround to \tkqty{58.01}{\minute} (15:00~EST) and single-seat turnaround to \tkqty{148.20}{\minute} (16:00~EST).
+During the final 18:00~EST hour, 5 of 9~seats finished before the 18:58:26~EST lock, with Snapshot~$S_2$ taken at 18:44:10~EST (105~s after the 18:42:25~EST final launch) during active Phase~4 work.
+
+\paragraph{Tail-outlier audit}
+Table~\ref{tab:tail_outliers} lists all seven ${\ge}\tkqty{2.0}{\hour}$ (${\ge}\tkqty{7200}{\second}$) runs, 6/7 (85.7\,\%) launching during Phase~4 contention (\tkrange{13:48--16:14}~EST).
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Six of the seven ${\ge}\tkqty{2.0}{\hour}$ outliers launched during Phase~4 Verification Lane contention (all seven ${\ge}\tkqty{7200}{\second}$ runs in the 584-report log).}
+  \label{tab:tail_outliers}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l l l l S[table-format=3.2] S[table-format=5.0] l @{}}
+    \toprule
+    Slice & Rnd & Seat & Ph. & {Dur.} & {Size} & Launched \\
+          &     &      &     & {(\tkunit{\minute})} & {(\tkunit{B})} & (EST) \\
+    \midrule
+    \tkpath{tk1/power-bom-docs} & R21 & Carbon & Ph.~4 & 148.20 & 10888 & 12-08 16:14:02 \\
+    \tkpath{glove1/cad-docs} & R11 & Carbon & Ph.~4 & 138.95 & 18978 & 12-08 15:04:08 \\
+    \tkpath{dog1/cad-docs} & R9 & Opus & Ph.~4 & 131.93 & 30477 & 12-08 13:56:13 \\
+    \tkpath{dog1/cad-docs} & R9 & Carbon & Ph.~4 & 130.10 & 16137 & 12-08 13:56:13 \\
+    \tkpath{tk1/cad-spec} & R10 & Opus & Ph.~4 & 124.14 & 27271 & 12-08 13:48:20 \\
+    \tkpath{tk1/control-skills} & R9 & Carbon & Ph.~4 & 121.46 & 18750 & 12-08 14:18:59 \\
+    \tkpath{tk1/control-skills} & R3 & Opus & Ph.~1 & 120.92 & 51437 & 12-07 18:42:10 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\section{Pre-fabrication strict-\texttt{xfail} inventory}\label{app:xfail_inventory}
+
+Table~\ref{tab:xfail_inventory} lists the strict owner-decision holds enforcing the pre-fabrication boundary of \cref{sec:limitations} across repository trees and slice branches.
+Each tolerance, redesign, or BOM hold uses \texttt{@pytest.\allowbreak mark.\allowbreak xfail}\allowbreak\texttt{(strict=True)} so unexpected passes fail CI (\texttt{XPASS}).
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Strict-\texttt{xfail} markers record 29 open physical or owner-decision items confined to three of the six series repositories. Audited from locked repository trees and slice-audit branches (\texttt{744e8cc}, \texttt{3239eae}, \texttt{27fecef}).}
+  \label{tab:xfail_inventory}
+  \begin{threeparttable}
+  \begin{tabularx}{\linewidth}{@{}L S[table-format=2.0\tnote{c}] S[table-format=2.0] l@{}}
+    \toprule
+    Repository & {Items} & {Dec.\tnote{a}} & Papers \\
+    \midrule
+    \tkpath{tk1} (humanoid) & 5\tnote{b} & 4 & \citep{tk2026p05,tk2026p06,tk2026p07,tk2026p08} \\
+    \multicolumn{4}{@{}>{\raggedright\arraybackslash\leftskip=1.2em}p{\linewidth}@{}}{%
+      RS02/RS06 STEP vs.\ drawing thread depth (2); L08/L09 M3 countersink (\tkqty{0.275}{\milli\metre}); P04 battery strap slots (\tkrange{45--48}\,\tkunit{\milli\metre}); MINI fuse \tkqty{1}{kA} vs.\ \tkrange{1.1--1.9}\,\tkunit{kA} fault current.} \\
+    \addlinespace[2pt]
+    \tkpath{glove1} (glove) & 10\tnote{c} & 8 & \citep{tk2026p11,tk2026p12} \\
+    \multicolumn{4}{@{}>{\raggedright\arraybackslash\leftskip=1.2em}p{\linewidth}@{}}{%
+      Cover post M3 wall; \tkqty{2.5}{\milli\metre} \texttt{link2} M2 wall; \mbox{RealSense} D405 (2) and Vive Tracker overhangs; carriage neck stall stress; rack curl clearance (2); XL330 cable reliefs; thumb yaw vs.\ firmware limit.} \\
+    \addlinespace[2pt]
+    \tkpath{dog1} (quadruped) & 14\tnote{c} & 12 & \citep{tk2026p13,tk2026p14} \\
+    \multicolumn{4}{@{}>{\raggedright\arraybackslash\leftskip=1.2em}p{\linewidth}@{}}{%
+      Base (8): \tkqty{2200}{USD} cap (2), \tkqty{174}{\milli\metre} unfused lead, rope inner-rim crossing, small-drum wraps (3), trot+\tkqty{30}{\milli\metre} IK. Audit CAD (6): housing deadlock, 6801 landing load, \tkqty{0.858}{\milli\metre} capstan gap, unkeyed M4 hip slip, cantilevered drum load, M3 set-screw fatigue ($\mathrm{SF}=1.173$).} \\
+    \addlinespace[2pt]
+    \tkpath{hand1} (hand) & 0 & 0 & \citep{tk2026p09,tk2026p10} \\
+    \multicolumn{4}{@{}>{\raggedright\arraybackslash\leftskip=1.2em}p{\linewidth}@{}}{%
+      512/512 CAD/guide and 321/321 firmware/app tests pass; servo, crimp, and PTFE checks deferred to Stage~0 bench.} \\
+    \addlinespace[2pt]
+    \tkpath{robotics-builds} (community) & 0 & 0 & \citep{tk2026p15} \\
+    \multicolumn{4}{@{}>{\raggedright\arraybackslash\leftskip=1.2em}p{\linewidth}@{}}{%
+      989/989 tests pass at \texttt{177f532} across 6~community platforms (106~BOM rows; pre-purchase planning, zero parts ordered).} \\
+    \addlinespace[2pt]
+    \tkpath{site} (web) & 0 & 0 & \citep{tk2026p16} \\
+    \multicolumn{4}{@{}>{\raggedright\arraybackslash\leftskip=1.2em}p{\linewidth}@{}}{%
+      HTML5, CSP, Playwright layout, WCAG, and hardware-honesty checks pass with zero \texttt{xfail}s.} \\
+    \bottomrule
+  \end{tabularx}
+  \begin{tablenotes}\footnotesize\raggedright
+    \item[a] Source \texttt{@pytest.mark.xfail}\allowbreak\texttt{(strict=True)} markers (decorators and \texttt{pytest.param}); parametrized suites expand into the item counts.
+    \item[b] Audited on \texttt{tk1/\allowbreak cad-spec} R12 (\texttt{744e8cc}); a sixth \texttt{@pytest.mark.slow} hip-roll torque \texttt{xfail} was removed by R12, staying active only on unmerged \texttt{tk1/\allowbreak power-bom-docs} R22 (\texttt{14990fa}).
+    \item[c] Slice branches: \texttt{audit20261207/\allowbreak glove1-cad-docs-r11} (\texttt{3239eae}: 10~items, 8~decorators) and \texttt{audit20261207/\allowbreak dog1-cad-docs-r10} (\texttt{27fecef}: 14~items, 12~decorators; \texttt{dog1} \texttt{main} at \texttt{1dbf578} carries 7~decorators prior to merging R6--R10 CAD audits).
+  \end{tablenotes}
+  \end{threeparttable}
+\end{table}
+
+\section{Typography, build provenance, and figure regeneration}\label{app:repro}
+
+Table~\ref{tab:font_report} lists the five OpenType faces resolved by Tectonic.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{All five house font families resolve directly from OpenType binaries with zero silent fallbacks.}
+  \label{tab:font_report}
+  \tkfontreport
+\end{table}
+
+Figures~\ref{fig:rpm_littles_law_surface}--\ref{fig:campaign_latency_regimes} render as \tkqty{6.5}{in} PDFs and 600-dpi PNGs (\cref{inv:blas}):
+\begin{verbatim}
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
+MPLBACKEND=Agg python3 -B figures/gen_figures.py
+\end{verbatim}
+Use \texttt{--only} (\texttt{fig2\_rpm}, \texttt{fig3\_host}, or \texttt{fig4\_campaign}) to rebuild one plot and update \tkpath{figures/figure_manifest.json}.
+Figures~\ref{fig:two_lane_paperorchestra_hero} and~\ref{fig:paperorchestra_pipeline} compile natively from inline TikZ (\cref{sec:intro,sec:paperorchestra}), and the full monograph builds with \texttt{tectonic} \texttt{--print} \texttt{--keep-logs} \mbox{\texttt{--keep-intermediates}} \texttt{main.tex}.

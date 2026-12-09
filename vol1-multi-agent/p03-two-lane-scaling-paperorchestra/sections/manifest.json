@@ -1,0 +1,712 @@
+{
+  "paper_id": "p03-two-lane-scaling-paperorchestra",
+  "volume": "vol1-multi-agent",
+  "series_position": "Volume I, Paper 03 of 16 (Vol. I, Paper 3 of 3)",
+  "title": "Two-Lane Workstation Scaling and Multi-Family PaperOrchestra",
+  "subtitle": "Queueing-Theoretic Capacity Bounds, macOS Compute Isolation, and Role-Specialized Automated Monograph Synthesis",
+  "snapshot_lock_est": "2026-12-08 18:58:26 EST",
+  "post_snapshot_delta_est": "2026-12-08 19:36:00 EST",
+  "bibliography_source": "_design_system/master_references.bib",
+  "section_files": [
+    "00_meta_and_abstract.tex",
+    "01_introduction.tex",
+    "02_related_work.tex",
+    "03_two_lane_capacity_model.tex",
+    "04_workstation_invariants.tex",
+    "05_empirical_scaling_evaluation.tex",
+    "06_multi_family_paperorchestra.tex",
+    "07_limitations_and_conclusion.tex",
+    "08_appendices.tex"
+  ],
+  "sections": [
+    {
+      "file": "00_meta_and_abstract.tex",
+      "word_count": 299,
+      "labels_defined": [],
+      "cited_keys": []
+    },
+    {
+      "file": "01_introduction.tex",
+      "word_count": 920,
+      "labels_defined": [
+        "sec:intro",
+        "fig:two_lane_paperorchestra_hero"
+      ],
+      "cited_keys": [
+        "bouzenia2025repairagent",
+        "dietz2015integer",
+        "goel2025greatmodels",
+        "little1961proof",
+        "lu2024aiscientist",
+        "mckeeman1998differential",
+        "panickssery2024self",
+        "schmidgall2025agentlab",
+        "serebryany2012asan",
+        "sheng2024fairness",
+        "song2026paperorchestra",
+        "tk2026p01",
+        "tk2026p02",
+        "tk2026p04",
+        "tk2026p05",
+        "tk2026p06",
+        "tk2026p07",
+        "tk2026p08",
+        "tk2026p09",
+        "tk2026p10",
+        "tk2026p11",
+        "tk2026p12",
+        "tk2026p13",
+        "tk2026p14",
+        "tk2026p15",
+        "tk2026p16",
+        "todorov2012mujoco",
+        "xia2025agentless",
+        "yang2024sweagent"
+      ]
+    },
+    {
+      "file": "02_related_work.tex",
+      "word_count": 872,
+      "labels_defined": [],
+      "cited_keys": [
+        "avizienis1985nversion",
+        "bouzenia2025repairagent",
+        "chen2024selfdebug",
+        "du2024debate",
+        "echterhoff2024cognitive",
+        "goel2025greatmodels",
+        "harris2014callisto",
+        "hong2024metagpt",
+        "huang2024cannotselfcorrect",
+        "jimenez2024swebench",
+        "kamoi2024selfcorrection",
+        "kim2025correlated",
+        "knight1986experimental",
+        "kwon2023vllm",
+        "li2024moreagents",
+        "liang2024mad",
+        "lin2024parrot",
+        "little1961proof",
+        "lu2024aiscientist",
+        "luo2026autellix",
+        "madaan2023selfrefine",
+        "mei2025aios",
+        "pan2010lithe",
+        "panickssery2024self",
+        "qian2024chatdev",
+        "roca2026oversubscription",
+        "schmidgall2025agentlab",
+        "sharma2024sycophancy",
+        "sheng2024fairness",
+        "shinn2023reflexion",
+        "smit2024mad",
+        "song2026paperorchestra",
+        "tk2026p01",
+        "tk2026p02",
+        "tufano2024autodev",
+        "tversky1974anchoring",
+        "verga2024poll",
+        "wang2024fair",
+        "wang2025moa",
+        "wu2024autogen",
+        "xia2025agentless",
+        "yang2024sweagent",
+        "ye2025justice",
+        "yu2022orca",
+        "zheng2023mtbench",
+        "zheng2024sglang"
+      ]
+    },
+    {
+      "file": "03_two_lane_capacity_model.tex",
+      "word_count": 2530,
+      "labels_defined": [
+        "sec:capacity_model",
+        "sec:host_asymmetry",
+        "tab:host_asymmetry",
+        "sec:two_lane_formulas",
+        "eq:total_concurrency",
+        "eq:verif_cap",
+        "eq:reason_cap",
+        "eq:resident_mem",
+        "sec:rpm_math",
+        "eq:rpm_little",
+        "eq:convoy_delay",
+        "eq:task_turnaround",
+        "prop:queue_dominance",
+        "tab:rpm_batching_grid",
+        "fig:rpm_littles_law_surface"
+      ],
+      "cited_keys": [
+        "little1961proof",
+        "schulman2017ppo",
+        "serebryany2012asan",
+        "tk2026p01",
+        "tk2026p05",
+        "tk2026p07",
+        "tk2026p09",
+        "tk2026p10",
+        "tk2026p11",
+        "tk2026p13",
+        "todorov2012mujoco"
+      ]
+    },
+    {
+      "file": "04_workstation_invariants.tex",
+      "word_count": 1631,
+      "labels_defined": [
+        "sec:invariants",
+        "inv:blas",
+        "inv:isolation",
+        "inv:tk",
+        "inv:shedding",
+        "tab:invariants_adoption",
+        "tab:provider_reliability"
+      ],
+      "cited_keys": [
+        "harris2014callisto",
+        "pan2010lithe",
+        "roca2026oversubscription",
+        "tk2026p01",
+        "tk2026p10",
+        "todorov2012mujoco"
+      ]
+    },
+    {
+      "file": "05_empirical_scaling_evaluation.tex",
+      "word_count": 2839,
+      "labels_defined": [
+        "sec:empirical_eval",
+        "sec:sweep_results",
+        "fig:host_sweep_envelope",
+        "tab:host_sweep",
+        "tab:host_snapshots",
+        "sec:dispatch_cadence",
+        "tab:slice_latency_profile",
+        "sec:natural_experiment",
+        "fig:campaign_latency_regimes",
+        "tab:four_phase_natural_experiment",
+        "tab:seat_straggler_barrier",
+        "sec:post_snapshot"
+      ],
+      "cited_keys": [
+        "tk2026p01",
+        "tk2026p02",
+        "tk2026p09",
+        "tk2026p10",
+        "tk2026p12"
+      ]
+    },
+    {
+      "file": "06_multi_family_paperorchestra.tex",
+      "word_count": 1625,
+      "labels_defined": [
+        "sec:paperorchestra",
+        "tab:paperorchestra_roles",
+        "fig:paperorchestra_pipeline",
+        "tab:series_portfolio_mapping",
+        "sec:paperorchestra_hillclimb",
+        "eq:hill_climb_gate"
+      ],
+      "cited_keys": [
+        "byrt1993bias",
+        "feinstein1990paradox",
+        "goel2025greatmodels",
+        "kim2025correlated",
+        "lu2024aiscientist",
+        "panickssery2024self",
+        "schmidgall2025agentlab",
+        "song2026paperorchestra",
+        "tk2026p01",
+        "tk2026p02",
+        "tk2026p04",
+        "tk2026p05",
+        "tk2026p06",
+        "tk2026p07",
+        "tk2026p08",
+        "tk2026p09",
+        "tk2026p10",
+        "tk2026p11",
+        "tk2026p12",
+        "tk2026p13",
+        "tk2026p14",
+        "tk2026p15",
+        "tk2026p16",
+        "w3c2018wcag21",
+        "xia2025agentless"
+      ]
+    },
+    {
+      "file": "07_limitations_and_conclusion.tex",
+      "word_count": 1346,
+      "labels_defined": [
+        "sec:limitations_conclusion",
+        "sec:limitations"
+      ],
+      "cited_keys": [
+        "panickssery2024self",
+        "song2026paperorchestra"
+      ]
+    },
+    {
+      "file": "08_appendices.tex",
+      "word_count": 2280,
+      "labels_defined": [
+        "app:notation",
+        "tab:notation_provenance",
+        "app:unit_reconciliation",
+        "tab:unit_reconciliation",
+        "app:timeline",
+        "tab:32h_timeline",
+        "tab:tail_outliers",
+        "app:xfail_inventory",
+        "tab:xfail_inventory",
+        "app:repro",
+        "tab:font_report"
+      ],
+      "cited_keys": [
+        "tk2026p05",
+        "tk2026p06",
+        "tk2026p07",
+        "tk2026p08",
+        "tk2026p09",
+        "tk2026p10",
+        "tk2026p11",
+        "tk2026p12",
+        "tk2026p13",
+        "tk2026p14",
+        "tk2026p15",
+        "tk2026p16"
+      ]
+    }
+  ],
+  "total_word_count": 14342,
+  "figures": [
+    {
+      "figure_id": "two_lane_paperorchestra_hero",
+      "label": "fig:two_lane_paperorchestra_hero",
+      "asset_path": "inline TikZ in sections/01_introduction.tex",
+      "defined_in": "01_introduction.tex",
+      "referenced_in": [
+        "01_introduction.tex",
+        "08_appendices.tex"
+      ]
+    },
+    {
+      "figure_id": "rpm_littles_law_surface",
+      "label": "fig:rpm_littles_law_surface",
+      "asset_path": "figures/fig_rpm_littles_law_surface.pdf",
+      "defined_in": "03_two_lane_capacity_model.tex",
+      "referenced_in": [
+        "03_two_lane_capacity_model.tex",
+        "08_appendices.tex"
+      ]
+    },
+    {
+      "figure_id": "host_sweep_envelope",
+      "label": "fig:host_sweep_envelope",
+      "asset_path": "figures/fig_host_sweep_envelope.pdf",
+      "defined_in": "05_empirical_scaling_evaluation.tex",
+      "referenced_in": [
+        "05_empirical_scaling_evaluation.tex"
+      ]
+    },
+    {
+      "figure_id": "campaign_latency_regimes",
+      "label": "fig:campaign_latency_regimes",
+      "asset_path": "figures/fig_campaign_latency_regimes.pdf",
+      "defined_in": "05_empirical_scaling_evaluation.tex",
+      "referenced_in": [
+        "05_empirical_scaling_evaluation.tex",
+        "08_appendices.tex"
+      ]
+    },
+    {
+      "figure_id": "paperorchestra_pipeline",
+      "label": "fig:paperorchestra_pipeline",
+      "asset_path": "inline TikZ in sections/06_multi_family_paperorchestra.tex",
+      "defined_in": "06_multi_family_paperorchestra.tex",
+      "referenced_in": [
+        "06_multi_family_paperorchestra.tex",
+        "08_appendices.tex"
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "host_asymmetry",
+      "label": "tab:host_asymmetry",
+      "defined_in": "03_two_lane_capacity_model.tex",
+      "referenced_in": [
+        "03_two_lane_capacity_model.tex"
+      ]
+    },
+    {
+      "table_id": "rpm_batching_grid",
+      "label": "tab:rpm_batching_grid",
+      "defined_in": "03_two_lane_capacity_model.tex",
+      "referenced_in": [
+        "03_two_lane_capacity_model.tex",
+        "07_limitations_and_conclusion.tex"
+      ]
+    },
+    {
+      "table_id": "invariants_adoption",
+      "label": "tab:invariants_adoption",
+      "defined_in": "04_workstation_invariants.tex",
+      "referenced_in": [
+        "04_workstation_invariants.tex"
+      ]
+    },
+    {
+      "table_id": "provider_reliability",
+      "label": "tab:provider_reliability",
+      "defined_in": "04_workstation_invariants.tex",
+      "referenced_in": [
+        "04_workstation_invariants.tex"
+      ]
+    },
+    {
+      "table_id": "host_sweep",
+      "label": "tab:host_sweep",
+      "defined_in": "05_empirical_scaling_evaluation.tex",
+      "referenced_in": [
+        "05_empirical_scaling_evaluation.tex",
+        "06_multi_family_paperorchestra.tex"
+      ]
+    },
+    {
+      "table_id": "host_snapshots",
+      "label": "tab:host_snapshots",
+      "defined_in": "05_empirical_scaling_evaluation.tex",
+      "referenced_in": [
+        "05_empirical_scaling_evaluation.tex",
+        "06_multi_family_paperorchestra.tex"
+      ]
+    },
+    {
+      "table_id": "slice_latency_profile",
+      "label": "tab:slice_latency_profile",
+      "defined_in": "05_empirical_scaling_evaluation.tex",
+      "referenced_in": [
+        "05_empirical_scaling_evaluation.tex"
+      ]
+    },
+    {
+      "table_id": "four_phase_natural_experiment",
+      "label": "tab:four_phase_natural_experiment",
+      "defined_in": "05_empirical_scaling_evaluation.tex",
+      "referenced_in": [
+        "05_empirical_scaling_evaluation.tex",
+        "08_appendices.tex"
+      ]
+    },
+    {
+      "table_id": "seat_straggler_barrier",
+      "label": "tab:seat_straggler_barrier",
+      "defined_in": "05_empirical_scaling_evaluation.tex",
+      "referenced_in": [
+        "05_empirical_scaling_evaluation.tex",
+        "06_multi_family_paperorchestra.tex"
+      ]
+    },
+    {
+      "table_id": "paperorchestra_roles",
+      "label": "tab:paperorchestra_roles",
+      "defined_in": "06_multi_family_paperorchestra.tex",
+      "referenced_in": [
+        "06_multi_family_paperorchestra.tex"
+      ]
+    },
+    {
+      "table_id": "series_portfolio_mapping",
+      "label": "tab:series_portfolio_mapping",
+      "defined_in": "06_multi_family_paperorchestra.tex",
+      "referenced_in": [
+        "06_multi_family_paperorchestra.tex"
+      ]
+    },
+    {
+      "table_id": "notation_provenance",
+      "label": "tab:notation_provenance",
+      "defined_in": "08_appendices.tex",
+      "referenced_in": [
+        "08_appendices.tex"
+      ]
+    },
+    {
+      "table_id": "unit_reconciliation",
+      "label": "tab:unit_reconciliation",
+      "defined_in": "08_appendices.tex",
+      "referenced_in": [
+        "08_appendices.tex"
+      ]
+    },
+    {
+      "table_id": "32h_timeline",
+      "label": "tab:32h_timeline",
+      "defined_in": "08_appendices.tex",
+      "referenced_in": [
+        "08_appendices.tex"
+      ]
+    },
+    {
+      "table_id": "tail_outliers",
+      "label": "tab:tail_outliers",
+      "defined_in": "08_appendices.tex",
+      "referenced_in": [
+        "08_appendices.tex"
+      ]
+    },
+    {
+      "table_id": "xfail_inventory",
+      "label": "tab:xfail_inventory",
+      "defined_in": "08_appendices.tex",
+      "referenced_in": [
+        "08_appendices.tex"
+      ]
+    },
+    {
+      "table_id": "font_report",
+      "label": "tab:font_report",
+      "defined_in": "08_appendices.tex",
+      "referenced_in": [
+        "08_appendices.tex"
+      ]
+    }
+  ],
+  "equations": [
+    {
+      "equation_id": "total_concurrency",
+      "label": "eq:total_concurrency",
+      "defined_in": "03_two_lane_capacity_model.tex",
+      "referenced_in": [
+        "08_appendices.tex"
+      ]
+    },
+    {
+      "equation_id": "verif_cap",
+      "label": "eq:verif_cap",
+      "defined_in": "03_two_lane_capacity_model.tex",
+      "referenced_in": [
+        "03_two_lane_capacity_model.tex",
+        "07_limitations_and_conclusion.tex",
+        "08_appendices.tex"
+      ]
+    },
+    {
+      "equation_id": "reason_cap",
+      "label": "eq:reason_cap",
+      "defined_in": "03_two_lane_capacity_model.tex",
+      "referenced_in": [
+        "03_two_lane_capacity_model.tex",
+        "07_limitations_and_conclusion.tex",
+        "08_appendices.tex"
+      ]
+    },
+    {
+      "equation_id": "resident_mem",
+      "label": "eq:resident_mem",
+      "defined_in": "03_two_lane_capacity_model.tex",
+      "referenced_in": [
+        "03_two_lane_capacity_model.tex",
+        "08_appendices.tex"
+      ]
+    },
+    {
+      "equation_id": "rpm_little",
+      "label": "eq:rpm_little",
+      "defined_in": "03_two_lane_capacity_model.tex",
+      "referenced_in": [
+        "03_two_lane_capacity_model.tex",
+        "08_appendices.tex"
+      ]
+    },
+    {
+      "equation_id": "convoy_delay",
+      "label": "eq:convoy_delay",
+      "defined_in": "03_two_lane_capacity_model.tex",
+      "referenced_in": [
+        "03_two_lane_capacity_model.tex",
+        "08_appendices.tex"
+      ]
+    },
+    {
+      "equation_id": "task_turnaround",
+      "label": "eq:task_turnaround",
+      "defined_in": "03_two_lane_capacity_model.tex",
+      "referenced_in": [
+        "03_two_lane_capacity_model.tex",
+        "08_appendices.tex"
+      ]
+    },
+    {
+      "equation_id": "hill_climb_gate",
+      "label": "eq:hill_climb_gate",
+      "defined_in": "06_multi_family_paperorchestra.tex",
+      "referenced_in": [
+        "06_multi_family_paperorchestra.tex",
+        "08_appendices.tex"
+      ]
+    }
+  ],
+  "cited_bibtex_keys": [
+    "avizienis1985nversion",
+    "bouzenia2025repairagent",
+    "byrt1993bias",
+    "chen2024selfdebug",
+    "dietz2015integer",
+    "du2024debate",
+    "echterhoff2024cognitive",
+    "feinstein1990paradox",
+    "goel2025greatmodels",
+    "harris2014callisto",
+    "hong2024metagpt",
+    "huang2024cannotselfcorrect",
+    "jimenez2024swebench",
+    "kamoi2024selfcorrection",
+    "kim2025correlated",
+    "knight1986experimental",
+    "kwon2023vllm",
+    "li2024moreagents",
+    "liang2024mad",
+    "lin2024parrot",
+    "little1961proof",
+    "lu2024aiscientist",
+    "luo2026autellix",
+    "madaan2023selfrefine",
+    "mckeeman1998differential",
+    "mei2025aios",
+    "pan2010lithe",
+    "panickssery2024self",
+    "qian2024chatdev",
+    "roca2026oversubscription",
+    "schmidgall2025agentlab",
+    "schulman2017ppo",
+    "serebryany2012asan",
+    "sharma2024sycophancy",
+    "sheng2024fairness",
+    "shinn2023reflexion",
+    "smit2024mad",
+    "song2026paperorchestra",
+    "tk2026p01",
+    "tk2026p02",
+    "tk2026p04",
+    "tk2026p05",
+    "tk2026p06",
+    "tk2026p07",
+    "tk2026p08",
+    "tk2026p09",
+    "tk2026p10",
+    "tk2026p11",
+    "tk2026p12",
+    "tk2026p13",
+    "tk2026p14",
+    "tk2026p15",
+    "tk2026p16",
+    "todorov2012mujoco",
+    "tufano2024autodev",
+    "tversky1974anchoring",
+    "verga2024poll",
+    "w3c2018wcag21",
+    "wang2024fair",
+    "wang2025moa",
+    "wu2024autogen",
+    "xia2025agentless",
+    "yang2024sweagent",
+    "ye2025justice",
+    "yu2022orca",
+    "zheng2023mtbench",
+    "zheng2024sglang"
+  ],
+  "cited_bibtex_count": 67,
+  "series_cross_citations": [
+    "tk2026p01",
+    "tk2026p02",
+    "tk2026p04",
+    "tk2026p05",
+    "tk2026p06",
+    "tk2026p07",
+    "tk2026p08",
+    "tk2026p09",
+    "tk2026p10",
+    "tk2026p11",
+    "tk2026p12",
+    "tk2026p13",
+    "tk2026p14",
+    "tk2026p15",
+    "tk2026p16"
+  ],
+  "hardware_honesty_placements": {
+    "main.tex": 1,
+    "07_limitations_and_conclusion.tex": 1
+  },
+  "automated_verification": {
+    "missing_bibtex_keys": 0,
+    "deprecated_alias_keys": 0,
+    "broken_refs": 0,
+    "unreferenced_figures": 0,
+    "unreferenced_tables": 0,
+    "unreferenced_equations": 0,
+    "pure_7bit_ascii": true,
+    "path_and_username_leaks": 0,
+    "total_errors": 0,
+    "status": "PASS"
+  },
+  "forensic_audit_checklist": {
+    "D-01_xia2025agentless_dedup": "HONORED -- cited once via canonical FSE 2025 key xia2025agentless in master_references.bib.",
+    "D-02_panickssery2024self_canonical": "HONORED -- cited strictly as panickssery2024self (zero panickssery2024selfrecognition aliases).",
+    "D-03_lu2024aiscientist_nature_2026": "HONORED -- cited via canonical upgraded master key lu2024aiscientist and described in prose as Lu et al. (Nature, 2026; originally circulated as The AI Scientist).",
+    "D-04_kappa_max_paradox": "HONORED -- cited byrt1993bias and feinstein1990paradox; never uses 'worse than chance'.",
+    "D-05_decimal_MB_vs_binary_MiB_harmonization": "HONORED -- all host memory/swap values harmonized to IEC binary units (GiB/MiB/KiB) from ps -eo rss KiB output; P1-P5 and S1-S2 all reconcile N_procs * m_R / 1,024 to <= 0.16% (Tables tab:host_sweep, tab:host_snapshots, and Appendix B Table tab:unit_reconciliation); M_peak cap=3 unit invariance documented.",
+    "D-06_post_snapshot_separation": "HONORED -- locked omnibus tables hold exact 18:58:26 EST snapshot (625 dispatches, 584 reports, 40 PaperOrchestra tasks); 18:58->19:36 EST deltas (643 dispatches through 19:35:52 EST, R32 committed 336cc74, R14 9/9/9, R33 10/10/8, 48 PaperOrchestra tasks with +8 Carbon Wave 1c) isolated in Section 5.5.",
+    "D-07_tsv_nul_byte_forensics": "HONORED -- cited as concrete evidence of Carbon's Wave 1c forensic audit yield in Section 6.1.",
+    "D-08_no_unlogged_blas_claims": "HONORED -- zero mentions of unlogged >100 load or 3-5x wall-time inflation; reports only logged 15m load 74.60 (S2) and +74.3% p90 latency (Phase 4).",
+    "D-09_exact_13_slice_keys": "HONORED -- consistently reports 12 multi-round engineering slices + 1 single-round blind re-audit control key = 13 logged slice keys across 6 repositories (zero '11-slice' references).",
+    "D-10_to_D-14_vol1_consistency": "HONORED -- R14 unanimous 9/9/9 cited in post-snapshot epilogue; zero 'super-linear' wording; round-level framing preserved.",
+    "D-15_observational_causality_and_slice_mix_confounding": "HONORED -- Phase 2 (26.66 min) vs Phase 4 (35.51 min, +74.3% p90) framed strictly as an observational natural experiment (never 'Empirical Proof') with explicit repo/slice-mix disaggregation (5/6 Phase-4 tails on CAD/control slices + 1 on chaos/mutant powerboard).",
+    "D-16_luo2026autellix_agentix_naming": "HONORED -- prose writes 'Agentix (formerly Autellix)' with canonical key luo2026autellix.",
+    "Sec5_hardware_honesty_and_strict_xfail": "HONORED -- pre-fabrication hardware-honesty disclosure in tkhonesty box (main.tex) and Limitations (Section 7.1), plus Appendix D Table tab:xfail_inventory (tk1: 5 [4 decorators], glove1: 10 [8], dog1: 14 [12], hand1/robotics-builds/site: 0 strict xfail items)."
+  },
+  "invariants": [
+    {
+      "invariant_id": "blas",
+      "label": "inv:blas",
+      "defined_in": "04_workstation_invariants.tex",
+      "referenced_in": [
+        "04_workstation_invariants.tex",
+        "06_multi_family_paperorchestra.tex",
+        "07_limitations_and_conclusion.tex",
+        "08_appendices.tex"
+      ]
+    },
+    {
+      "invariant_id": "isolation",
+      "label": "inv:isolation",
+      "defined_in": "04_workstation_invariants.tex",
+      "referenced_in": [
+        "04_workstation_invariants.tex",
+        "07_limitations_and_conclusion.tex"
+      ]
+    },
+    {
+      "invariant_id": "tk",
+      "label": "inv:tk",
+      "defined_in": "04_workstation_invariants.tex",
+      "referenced_in": [
+        "04_workstation_invariants.tex",
+        "07_limitations_and_conclusion.tex"
+      ]
+    },
+    {
+      "invariant_id": "shedding",
+      "label": "inv:shedding",
+      "defined_in": "04_workstation_invariants.tex",
+      "referenced_in": [
+        "04_workstation_invariants.tex",
+        "05_empirical_scaling_evaluation.tex",
+        "07_limitations_and_conclusion.tex"
+      ]
+    }
+  ]
+}
