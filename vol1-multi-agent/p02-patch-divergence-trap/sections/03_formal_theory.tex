@@ -1,0 +1,247 @@
+% =============================================================================
+% Section 3: Formal Theory of Patch Divergence and the Trust Hierarchy
+% =============================================================================
+\section{Formalizing patch divergence and the trust hierarchy}
+\label{sec:theory}
+
+This section formalizes closed-loop repair under blind multi-seat review and derives when local patching diverges under green CI.
+It then operationalizes the four-tier Trust Hierarchy into Escape Triggers (\mbox{T1--T4}).
+
+\subsection{Closed-loop dynamics and divergence definition}
+\label{sec:formal_dynamics}
+
+Consider an autonomous engineering slice $s \in \mathcal{S}_{\mathrm{slices}}$ evolving across discrete review rounds $r = 1, 2, \dots, R_s$.
+At each round $r$, an automated fixer emits a commit $\sigma(r)$ updating source module $P_r$ (which embeds runtime guard $D_r$) and test suite $T_r$.
+Let $\ell(r) = \mathrm{LOC}(P_r)$ denote module size and $\ell_{\mathrm{test}}(r) = \mathrm{LOC}(T_r)$ denote audit-test size, with test-to-code ratio
+\begin{equation}
+  \vartheta(r) = \frac{\ell_{\mathrm{test}}(r)}{\ell(r)}.
+  \label{eq:test_ratio}
+\end{equation}
+Before council dispatch, deterministic local CI gates (unit tests, linters, sanitizers, cross-compilers, and differential replay) produce a binary pass indicator $G_{\mathrm{CI}}(r) \equiv G_{\mathrm{CI}}(P_r, T_r) \in \{0, 1\}$.
+An isolated three-seat blind council $\mathcal{C} = \{\mathrm{N}, \mathrm{C}, \mathrm{O}\}$ (Gemini~4 Neon, Gemini~4 Carbon, Claude Opus~5.5) independently audits the identical commit $\sigma(r)$ in ephemeral read-only clones~\citep{tk2026p01}.
+Each seat $m \in \mathcal{C}$ emits an integer rubric score $x_m(r) \in \{0, \dots, 10\}$ (observed range \num{3}--\num{10}) and a binary pass indicator $p_m(r) = \mathbb{1}[x_m(r) = 10]$.
+Each seat also logs finding counts $(c_m^{\mathrm{cr}}(r), c_m^{\mathrm{mj}}(r), c_m^{\mathrm{mn}}(r), c_m^{\mathrm{im}}(r))$ for Critical, Major, Minor, and Improvement severities (written compactly as \tkid{C/M/m/i}, e.g., \tkid{0C/3M/0m/0i}).
+Following Companion Paper~01~\citep{tk2026p01}, we define the round-level council floor $\underline{x}(r)$, unanimous pass gate $U(r)$, Critical-or-Major (C/M) flag indicator $H(r)$, and total defect count $D(r)$ (excluding non-blocking Improvements) by
+\begin{align}
+  \underline{x}(r) &= \min_{m \in \mathcal{C}} x_m(r), \qquad
+  U(r) = \prod_{m \in \mathcal{C}} p_m(r), \label{eq:floor_gate} \\
+  H(r) &= \max_{m \in \mathcal{C}} \mathbb{1}\bigl[c_m^{\mathrm{cr}}(r) + c_m^{\mathrm{mj}}(r) > 0\bigr], \label{eq:flag_indicator} \\
+  D(r) &= \sum_{m \in \mathcal{C}} \bigl(c_m^{\mathrm{cr}}(r) + c_m^{\mathrm{mj}}(r) + c_m^{\mathrm{mn}}(r)\bigr). \label{eq:flag_defects}
+\end{align}
+To separate single-module edits from multi-file slice diffstats, let $\Delta\ell_P(r) = \ell(r) - \ell(r-1)$ denote the net single-round \emph{module} increment and $\Delta\ell_{\mathrm{slice}}(r)$ denote the net \emph{slice} increment across module and coupled test files.
+Let $g(r_0, r_1) = \ell(r_1)/\ell(r_0)$ denote the cumulative module growth factor from round $r_0$ through $r_1$, tracked alongside \cref{eq:test_ratio,eq:floor_gate,eq:flag_indicator,eq:flag_defects}.
+
+\begin{definition}[Local Patch Divergence Episode]
+\label{def:divergence_episode}
+A contiguous sequence of $k \ge 4$ reviewed rounds $W = \{r_0, r_0+1, \dots, r_0+k-1\}$ within a slice $s$ constitutes a \emph{Local Patch Divergence Episode} on module $P$ if all five conditions hold simultaneously across every $r \in W$:
+\begin{equation}
+  \begin{aligned}
+    &\ell(r_0) < \ell(r_0+1) < \dots < \ell(r_0+k-1), \\
+    &G_{\mathrm{CI}}(r) = 1, \qquad H(r) = 1, \qquad U(r) = 0, \qquad \max_{r \in W} \underline{x}(r) \le x_{\mathrm{cap}},
+  \end{aligned}
+  \label{eq:divergence_def}
+\end{equation}
+where $x_{\mathrm{cap}}$ is the non-improving council floor ceiling (set operationally to \mbox{$x_{\mathrm{cap}} = 8$} on a $0$--$10$ rubric).
+\end{definition}
+
+\paragraph{Epistemic scope of the divergence definition}
+In keeping with our observational design, the thresholds $k \ge 4$ and $x_{\mathrm{cap}} = 8$ in \cref{def:divergence_episode} and~\eqref{eq:divergence_def} were formalized after observing the flagship \tkcode{hand1/firmware-app} \mbox{R25--R31} window ($k = 7$).
+\Cref{def:divergence_episode} therefore serves as a \emph{prospective detection rule} for gating future repair loops rather than an a priori population prevalence estimator.
+A multi-module variant also appears in Episode~2 (\cref{sec:episode2_builds}): when patches alternate across coupled parser modules while subsystem size $\ell_{\mathrm{sub}}(r) = \sum_{j \in \mathcal{J}} \ell_j(r)$ grows monotonically and $H(r) = 1$ with $U(r) = 0$ persist under $G_{\mathrm{CI}}(r) = 1$, the same divergence condition holds across the coupled subsystem.
+
+\subsection{Open-world witness games and threat-model drift}
+\label{sec:mechanism_theory}
+
+An execution-grounded fixer with a green test suite and peer counterexamples can still diverge whenever its enforcement tier mismatches the target safety invariant.
+Let $\mathcal{I}$ be the universe of admissible and adversarial inputs or interpreter states, and let $\Phi \colon \mathcal{I} \to \{0,1\}$ denote the true safety invariant.
+Here $\Phi(u) = 1$ holds iff $u$ satisfies the contract---for instance, never finalizing a \tkcode{Tkapp} on a non-graphical-user-interface (non-GUI) thread or approving only \tkqty{5}{\volt} BOM supplies rated $\ge \tkqty{5}{\ampere}$ continuous.
+Suppose the implementation enforces $\Phi$ not by construction, but via a post-hoc runtime guard $D_r \colon \mathcal{I} \to \{\text{accept}, \text{scrub/reject}\}$ inside $P_r$.
+Across rounds $r = 1, 2, \dots$, the fixer refines $D_r$ from a finite cumulative witness set $\mathcal{W}_r = \{w_1, \dots, w_r\} \subset \mathcal{I}$ supplied by prior council reviews.
+
+At round $r$, the residual failure surface $\mathcal{E}(D_r)$ partitions into three disjoint error sets,
+\begin{equation}
+  \mathcal{E}(D_r) \;=\; \underbrace{\mathcal{E}_{\mathrm{FN}}(D_r)}_{\text{unsafe bypasses}}
+  \;\cup\; \underbrace{\mathcal{E}_{\mathrm{FP}}(D_r)}_{\text{valid-input breakage}}
+  \;\cup\; \underbrace{\mathcal{E}_{\mathrm{int}}(D_r)}_{\text{guard-induced hazards}},
+  \label{eq:error_decomp}
+\end{equation}
+where $\mathcal{E}_{\mathrm{FN}}(D_r) = \{u \in \mathcal{I} \mid \Phi(u) = 0 \land D_r(u) = \text{accept}\}$ captures false-negative safety escapes and $\mathcal{E}_{\mathrm{FP}}(D_r) = \{u \in \mathcal{I} \mid \Phi(u) = 1 \land D_r(u) = \text{reject}\}$ captures false-positive rejections or destructive state wipes.
+The third term $\mathcal{E}_{\mathrm{int}}(D_r)$ captures internal faults caused by executing $D_r$ itself, including raw-pointer UAF races, catastrophic regex backtracking, or exception leakage.
+In each repair round, the fixer chooses a local edit $\delta_r$ yielding $P_{r+1}$ (with updated guard $D_{r+1} = D_r \oplus \delta_r$) and appends witness tests $T_{r+1} = T_r \cup \tau(w_r)$ so $G_{\mathrm{CI}}(r+1) = 1$.
+This step guarantees only that prior witnesses are covered:
+\begin{equation}
+  \mathcal{W}_r \cap \mathcal{E}(D_{r+1}) = \emptyset.
+  \label{eq:witness_overfit}
+\end{equation}
+
+\begin{proposition}[Non-convergence of finite local patching under representational mismatch]
+\label{prop:non_convergence}
+Let $\mathcal{D}_{\mathrm{loc}}$ denote runtime guards expressible via finite local patches at a fixed architectural tier.
+Examples include finite Python type allowlists with \tkcode{gc.get_referents} and \tkcode{ctypes} offset peeks, finite regex pipelines, or finite duck-type coercion checklists.
+Suppose the true boundary $\partial\Phi$ exhibits any of three structural obstructions relative to $\mathcal{D}_{\mathrm{loc}}$:
+\begin{enumerate}
+  \item \emph{Opaque foreign-ABI undecidability:} deciding $\neg\mathrm{Reachable}(u, v)$ requires inspecting hidden \tkcode{PyObject*} pointers inside compiled C structs lacking \tkcode{Py_TPFLAGS_HAVE_GC} or complete \tkcode{tp_traverse};
+  \item \emph{Non-regular or context-sensitive grammar:} deciding $\Phi(u)$ requires hierarchical modifier-scope resolution over unconstrained natural-language strings (nested parenthetical ratings or self-correcting speech); or
+  \item \emph{Open-world dynamic subclassing:} $\mathcal{I}$ admits user-defined subtypes with arbitrary \tkcode{__eq__}, \tkcode{__hash__}, \tkcode{__len__}, \tkcode{__float__}, or cyclic and directed-acyclic-graph (DAG) aliasing semantics.
+\end{enumerate}
+Assume an open-world (infinite or undecidable) behavioral witness domain $\mathcal{I}$ so that no finite prefix of witnesses exhausts $\partial\Phi$; then for every finite $D_r \in \mathcal{D}_{\mathrm{loc}}$, $\mathcal{E}(D_r) \neq \emptyset$.
+Assume further three operational hypotheses: \textup{(H1)}~local edits are net-additive ($\Delta\ell_P(r) > 0$, adding guards without pruning prior ones); \textup{(H2)}~witness regression tests are appended without pruning ($\Delta\ell_{\mathrm{test}}(r) > 0$); and \textup{(H3)}~Case~(2) models finite-state regex cascades over unbounded modifier nesting.
+Then whenever a blind adversarial oracle $\mathcal{O}$ supplies a fresh witness $w_{r+1} \in \mathcal{E}(D_r)$ each round, local patching $D_r \mapsto D_{r+1}$ satisfying~\eqref{eq:witness_overfit} yields unbounded witness growth $|\mathcal{W}_r| = r$ and monotonically rising $\ell(r)$ and $\ell_{\mathrm{test}}(r)$.
+Whenever tightening $\mathcal{E}_{\mathrm{FN}}$ expands $\mathcal{E}_{\mathrm{FP}} \cup \mathcal{E}_{\mathrm{int}}$, coupled residual hazards remain non-vanishing.
+\end{proposition}
+
+\begin{proof}[Proof sketch under H1--H3]
+In Case~(1), compiled third-party and standard-library CPython C types exposing opaque internal \tkcode{PyObject*} fields (such as \tkcode{zlib.Decompress->zdict}, buffered \tkcode{np.nditer}, and \tkcode{PyCapsule} contexts) form an open-ended family without runtime reflection metadata.
+Any finite allowlist therefore admits an unenumerated hiding container $w \in \mathcal{E}_{\mathrm{FN}}(D_r)$.
+Replacing allowlists with whole-heap refcount heuristics or raw \tkcode{ctypes} reads without lock ownership populates $\mathcal{E}_{\mathrm{FP}}(D_r)$ (garbage-collection [GC] untracked tuples, live unrelated interpreters) and $\mathcal{E}_{\mathrm{int}}(D_r)$ (time-of-check to time-of-use [TOCTOU] UAF crashes).
+In Case~(2), under H3, standard pumping and closure properties of regular languages rule out deciding unbounded nested modifier scope with any finite regex cascade.
+Contrast \tktt{'5V 2A DC Jack (6A OCP)'} (carrying an overcurrent-protection [OCP] rating) against \tktt{'5V @ 5A DC Barrel Jack'}, or non-commuting clause splits before normalization.
+Even on length-bounded BOM strings (up to \num{10003} characters before Round~12's \num{512}-byte cap), tightening an exclusion regex against false accepts pushes valid inputs into $\mathcal{E}_{\mathrm{FP}}(D_{r+1})$.
+It also increases worst-case backtracking inside $\mathcal{E}_{\mathrm{int}}(D_{r+1})$~\citep{davis2018redos}.
+In Case~(3), dynamic Python protocols allow arbitrary side effects during inspection, so coercive walkers must guard an unbounded matrix of hooks; any omitted hook supplies a witness in $\mathcal{E}_{\mathrm{FN}} \cup \mathcal{E}_{\mathrm{int}}$.
+Because $T_{r+1}$ checks only the finite history $\mathcal{W}_r$ over an open-world witness domain, $G_{\mathrm{CI}}(r+1) = 1$ holds at every round despite $\mathcal{E}(D_{r+1}) \neq \emptyset$, while H1 and H2 directly ensure monotonically rising $\ell(r)$ and $\ell_{\mathrm{test}}(r)$ across rounds.
+\end{proof}
+
+\paragraph{Threat-model drift and the green-gate illusion}
+\Cref{prop:non_convergence} illuminates a second recurring phenomenon: \emph{threat-model drift}.
+Initially, the module satisfies a clean application requirement, such as preventing off-thread \tkcode{Tkapp} destruction at GUI exit or verifying a \tkqty{5}{\volt} / $\ge \tkqty{5}{\ampere}$ BOM power supply.
+As local patches accumulate, the fixer's implicit threat model migrates from protecting the primary contract to defending the \emph{defensive scaffolding itself}.
+The agent calibrates private C-struct offsets for specific CPython/NumPy builds, guards custom exception dictionaries against hash collisions, or stacks punctuation strippers to patch prior regex regressions.
+Meanwhile, the audit test file balloons to $\vartheta(r) \gg 1$ (reaching $\vartheta = 5.50$ at Round~31 of \tkcode{hand1/firmware-app}) with brittle tests pinned to internal helpers.
+Because those tests verify the mechanics of $D_r$ rather than the external contract $\Phi$, CI remains green even as $\mathcal{E}_{\mathrm{int}}(D_r)$ escalates to heap corruption.
+
+\subsection{The four-tier trust hierarchy}
+\label{sec:trust_hierarchy}
+
+Breaking a Local Patch Divergence Trap requires changing \emph{where} in the software environment $\Phi$ is enforced.
+We operationalize Lauren Tan's engineering maxim on building trust through the codebase environment (``All Code Is Slop (Except Mine)'').
+Invalid states should be unrepresentable by construction before adding linters or tests, static checks should precede runtime heuristics, and prose belongs last.
+Ordered from lowest to highest soundness, \emph{Tier~4} comprises prose, docstrings, and prompts that drift out of sync with code.
+\emph{Tier~3} comprises runtime guards, chaos fuzzers~\citep{basiri2016chaos}, sanitizers~\citep{serebryany2012asan,dietz2015integer}, and mutation suites~\citep{jia2011mutation}; these tools excel at adversarial discovery yet trigger patch divergence when used as primary correctness guarantees.
+Above them, \emph{Tier~2} comprises \emph{static types, strict schemas, lints, and exact (non-sampling) checks}, including compiler checks, Sutherland--Hodgman polygon clipping~\citep{sutherland1974clipping}, and \tkcode{strict=True} \tkcode{xfail} holds.
+Finally, \emph{Tier~1} redesigns the data model or API contract so $\Phi$ holds by construction in $O(1)$ or exact algebraic form (\cref{fig:trust_hierarchy_mechanism}).
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}[
+    x=1mm, y=1mm,
+    >=Stealth,
+    every node/.style={font=\tkfigticks, text=tkink, align=left},
+    tier/.style={sharp corners, draw=tkhair, line width=0.4pt, inner sep=1.2mm, minimum width=22.5mm, anchor=north west, text width=20.1mm, align=left, font={\tkfigticks\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000}},
+    station/.style={sharp corners, draw=tkslate, line width=0.5pt, fill=tkpaper, inner sep=1.1mm, align=center, minimum width=18.5mm, minimum height=7.6mm, font={\tkfigticks\hyphenpenalty=10000\exhyphenpenalty=10000}},
+    dest/.style={sharp corners, draw=tkcobalt, line width=0.5pt, fill=tkcobalt!8!tkpaper, inner sep=1.2mm, anchor=north west, text width=37.6mm, align=left, font={\tkfigticks\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000}},
+    demote/.style={sharp corners, draw=tkhair, line width=0.4pt, fill=tktint, inner sep=1.2mm, anchor=north west, text width=37.6mm, align=left, font={\tkfigticks\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  ]
+    % Exact 116.0 mm (< 116.84 mm = 4.6 in) measure:
+    % Col 1 (tiers): x = 0..22.5 (22.5 mm); gap 2.5 mm
+    % Col 2 (trap loop): x = 25..66.5 (41.5 mm); gap 9.5 mm (climb arrow)
+    % Col 3 (escape): x = 76.0..116.0 (40.0 mm)
+
+    % Column headers (no outer boxes; clean rules)
+    \node[anchor=south west, font=\tkfigfont\bfseries, inner sep=0pt] at (0,59.5) {Trust tier};
+    \node[anchor=south west, font=\tkfigfont\bfseries, inner sep=0pt, text=tkvermilion] at (25,59.5) {Horizontal Tier-3/4 trap};
+    \node[anchor=south west, font=\tkfigfont\bfseries, inner sep=0pt, text=tkcobalt] at (76.0,59.5) {Vertical Tier-1/2 escape};
+    \draw[tk hairline] (0,58.3) -- (22.5,58.3);
+    \draw[draw=tkvermilion, line width=0.6pt] (25,58.3) -- (66.5,58.3);
+    \draw[draw=tkcobalt, line width=0.6pt] (76.0,58.3) -- (116.0,58.3);
+
+    % Tier ladder (y = 56 down to 0)
+    \node[tier, fill=tkcobalt!20!tkpaper, minimum height=13mm] (t1) at (0,56)
+      {\textbf{Tier 1}\\API \& data model};
+    \node[tier, fill=tkcobalt!12!tkpaper, minimum height=13mm] (t2) at (0,41.5)
+      {\textbf{Tier 2}\\Types, schemas,\\lints \& checks};
+    \node[tier, fill=tkvermilion!10!tkpaper, minimum height=13mm] (t3) at (0,27)
+      {\textbf{Tier 3}\\Runtime guards\\\& heuristics};
+    \node[tier, fill=tktint, minimum height=12.5mm] (t4) at (0,12.5)
+      {\textbf{Tier 4}\\Prose \& prompts};
+
+    % Col 2 top: Representability gap (no nested boxes; zero hyphenation)
+    \node[sharp corners, draw=tkslate, densely dashed, line width=0.5pt, fill=tkpaper,
+          inner sep=1.3mm, anchor=north west, text width=39.2mm, minimum height=27.5mm,
+          align=left, font={\tkfigticks\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000}] (gap) at (25,56)
+      {\textbf{Invalid states persist}\\[2pt]
+       Enforcing an undecidable, non-regular, or open-world invariant $\Phi$ via finite Tier-3 guards or weak Tier-2 proxies leaves $\mathcal{E}(D_r) \neq \emptyset$ at every round.};
+
+    % Col 2 bottom: 4-station un-nested feedback loop directly on tkpaper
+    \node[station] (p1) at (34.3,23.2) {Blind round $r$\\[-0.5pt]\textcolor{tkslatedeep}{N $\cdot$ C $\cdot$ O}};
+    \node[station] (p2) at (57.2,23.2) {Witness\\[-0.5pt]\textcolor{tkslatedeep}{$w_r \in \mathcal{E}(D_r)$}};
+    \node[station] (p3) at (57.2,4.2) {Patch $\delta_r$\\[-0.5pt]\textcolor{tkslatedeep}{$\ell\!\uparrow,\;\ell_{\mathrm{test}}\!\uparrow$}};
+    \node[station] (p4) at (34.3,4.2) {CI green\\[-0.5pt]\textcolor{tkslatedeep}{$G_{\mathrm{CI}}(r) = 1$}};
+
+    \draw[->, tkvermilion, line width=0.8pt] (p1.east) -- (p2.west);
+    \draw[->, tkvermilion, line width=0.8pt] (p2.south) -- (p3.north);
+    \draw[->, tkvermilion, line width=0.8pt] (p3.west) -- (p4.east);
+    \draw[->, tkvermilion, line width=0.8pt] (p4.north) -- (p1.south);
+    \node[align=center, text=tkslatedeep] at (45.75,13.7)
+      {$\mathcal{E}_{\mathrm{FP}} \cup \mathcal{E}_{\mathrm{int}}$ grow\\[-0.5pt]$\mathcal{E}(D_{r+1}) \neq \emptyset$};
+
+    % Col 3: Structural destinations (no nested pills)
+    \node[dest, minimum height=13mm] (r1) at (76.0,56)
+      {\textbf{Unrepresentable by contract}\\$O(1)$ or exact $\Phi$; \mbox{$\Delta\ell_P < 0$}};
+    \node[dest, minimum height=13mm] (r2) at (76.0,41.5)
+      {\textbf{Static \& exact Tier-2 gates}\\Types, schemas, lints, exact checks};
+    \node[demote, minimum height=13mm] (r3) at (76.0,27)
+      {\textbf{Demoted to discovery}\\Sanitizers, fuzzers, deletion mutants};
+    \node[demote, minimum height=12.5mm] (r4) at (76.0,12.5)
+      {\textbf{Mechanisms, not claims}\\Neutral prompts; primary grounding};
+
+    % Climb connector (sharp orthogonal path in gap x = 66.5..76.0)
+    \draw[->, tkcobalt, line width=1.1pt]
+      (p2.east) -- (71.6,23.2) -- (71.6,49.5) -- (75.8,49.5);
+    \draw[->, tkcobalt, line width=1.1pt]
+      (71.6,35.0) -- (75.8,35.0);
+    \node[rotate=90, anchor=center, text=tkink] at (69.2,39.5)
+      {climb: $\Delta\ell_P < 0$};
+  \end{tikzpicture}
+  \caption{Enforcing safety invariants at Tier~3/4 traps iterative repair in horizontal patch accretion, whereas climbing to Tier~1/2 collapses complexity ($\Delta\ell_P < 0$). Left column: the four-tier Trust Hierarchy. Center: unresolved representational mismatch drives an open-world witness loop expanding $\ell(r)$, $\ell_{\mathrm{test}}(r)$, and $\mathcal{E}_{\mathrm{FP}} \cup \mathcal{E}_{\mathrm{int}}$ under green CI ($G_{\mathrm{CI}}(r) = 1$). Right: Tier~1/2 contracts restrict $\mathcal{I}$ to a decidable domain and demote Tier~3 tooling back to discovery.}
+  \label{fig:trust_hierarchy_mechanism}
+\end{figure}
+
+\subsection{Escape criteria and the architectural-reset protocol}
+\label{sec:escape_criteria}
+
+To halt horizontal accretion before autonomous repair loops waste dozens of rounds, we define four \emph{Escape Triggers} (\mbox{T1--T4}) evaluated after every blind council round $r$.
+Trigger~T1 and the test-bloat check in Trigger~T2 rely solely on automated diffstat, CI, and score telemetry.
+Guard-share tagging in T2, flank classification in T3, and architectural root-cause flags in T4 require reviewer adjudication unless seats emit structured fields (\tkcode{severity}, \tkcode{flank} $\in \{\text{FN}, \text{FP}, \text{int}\}$, \tkcode{root_cause} $\in \{\text{undecidable}, \text{non-regular}, \text{misplaced}\}$).
+With those fields, all four become deterministic predicates in \cref{app:escape_pseudocode}:
+
+\begin{enumerate}
+  \item \emph{Trigger~T1 (Accretion-Without-Lift; automated telemetry):} \Cref{def:divergence_episode} fires across the trailing four-round window $\{r-3, r-2, r-1, r\}$ while $G_{\mathrm{CI}}(j) = 1$, $H(j) = 1$, $U(j) = 0$, and $\max_{j \in [r-3, r]} \underline{x}(j) \le x_{\mathrm{cap}}$. Specifically, either single-module size grows on all three transitions ($\Delta\ell_P(j) > 0$) with $g(r-3, r) \ge 1.25$, or coupled subsystem size $\ell_{\mathrm{sub}}(j)$ grows on all three transitions with $\ell_{\mathrm{sub}}(r) - \ell_{\mathrm{sub}}(r-3) \ge \num{300}$ lines.
+  \item \emph{Trigger~T2 (Guard-Dominance and Coupled Test Bloat):} On a module $P$ carrying active module-level Critical or Major findings (\mbox{$H_P(r) = 1$}), either defensive scaffolding exceeds \tkqty{35}{\percent} of $\ell(r)$ or coupled tests bloat as the module expands (ratio $\vartheta_{\mathrm{mod}}(r) = \ell_{\mathrm{test,mod}}(r)/\ell(r) \ge 4.0$ while $\Delta\ell_P(r) > 0$). Episode~1 crossed \tkqty{35}{\percent} at Round~30 (\tkqty{41.3}{\percent}) and reached \tkqty{51.4}{\percent} at Round~31. Gating the test-ratio branch on $\Delta\ell_P(r) > 0$ prevents a shrinking Tier-1 reset from falsely re-firing T2.
+  \item \emph{Trigger~T3 (Dual-Flank Oscillation or Guard-Induced Escalation; structured seat tags):} A commit closing a false-negative finding ($\mathcal{E}_{\mathrm{FN}}$) in round $r-1$ triggers a same-subsystem regression in round $r$. Specifically, it introduces either (a)~a false-positive regression ($\mathcal{E}_{\mathrm{FP}}$) on a previously passing valid case, or (b)~an internal guard hazard ($\mathcal{E}_{\mathrm{int}}$: UAF crash, quadratic regex blowup, or safety-latch erasure).
+  \item \emph{Trigger~T4 (Cross-Family Abstraction Rejection or Beneficial Deletion Mutant):} Any blind council seat files an architectural root-cause finding stating that the enforced invariant is undecidable, non-regular, or misplaced at Tier~3/4. Equivalently, a statement-deletion mutant survives all regression suites while preserving or strengthening external safety contracts (\cref{sec:cross_episode_synthesis}).
+\end{enumerate}
+
+Across our six-repository campaign, each Trust-Hierarchy tier maps onto concrete divergence anti-patterns and the structural escape contracts catalogued in \cref{tab:trust_hierarchy}.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Climbing from \mbox{Tier-3/4} runtime heuristics to \mbox{Tier-1/2} structural contracts eliminates recurring campaign failure classes and drives net-negative line counts across all four Trust-Hierarchy tiers.}
+  \label{tab:trust_hierarchy}
+  \tkwide{\small%
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.04in} >{\raggedright\arraybackslash}p{1.18in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \tklabel{Trust tier} & \tklabel{Mechanism} & \tklabel{Divergence anti-pattern} & \tklabel{Structural escape contract} \\
+    \midrule
+    \emph{Tier~1:} API \& data model & Make invalid states unrepresentable by contract or algebra & Negative C\nobreakdash-ABI reachability walk (\tkcode{hand1} \mbox{R25--R31}); free-text BOM regexes (\tkcode{builds} \mbox{R9--R12}); duck-type walkers (\tkcode{tk1} \mbox{R20--R21}) & $O(1)$ strong-ref \tkcode{pre_last} identity snapshot (\tkcode{336cc74}, \num{-1753} slice LOC, \num{-1120} module); typed BOM columns; Parse-Don't-Validate (King, 2019) \tkcode{Fraction} state; strict native APIs (\tkcode{930a3d4}, \num{-1192} slice LOC) \\
+    \addlinespace[3pt]
+    \emph{Tier~2:} Static types, schemas, lints, \& exact checks & Compiler checks, strict schemas, exact geometric checks, strict \tkcode{xfail} & Vertex-only hull check masquerading as triangle proof (\tkcode{hand1/cad-guide} R13); grep-only iOS assertions (\tkcode{OPUS-R20-5}) & Exact Sutherland--Hodgman half-space subtraction across \num{297018} faces (\tkcode{764b939}); Swift~5 \tkid{-strict-concurrency=complete}; \tkcode{strict=True} \tkcode{xfail} locks \\
+    \addlinespace[3pt]
+    \emph{Tier~3:} Runtime guards \& fuzzers & Dynamic guards, \tkcode{ctypes} peeks, regex filters, chaos fuzzers, sanitizers, mutants & Treating runtime scanners or expiry calls (\tkcode{powerboard.py:1725}) as primary guarantees while harness myopia hides races & Demote Tier~3 strictly to \emph{discovery} and regression probes (ASan/UBSan, stress harnesses, statement-deletion mutant \tkcode{M14}) \\
+    \addlinespace[3pt]
+    \emph{Tier~4:} Prose \& prompts & Docstrings, build-guide notes, prompts, internal spec summaries & ``Zero user hooks'' (\tkcode{OPUS-R31-4}); ``never clobber'' (\tkcode{powerboard.py}); inverted internal J1/J2 leader notes (\tkcode{a008eb6}) & Neutral blind prompts; docstrings state mechanisms rather than unproven claims; primary-source grounding against upstream specs \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+When any trigger \mbox{T1--T4} fires, the orchestrator halts local patching and executes a five-step \emph{Architectural-Reset Protocol} (\cref{app:escape_pseudocode}):
+\begin{enumerate}
+  \item \emph{Freeze local patching:} Ban new allowlists, regex exclusions, or struct-offset probes on the flagged subsystem.
+  \item \emph{Extract the behavioral contract:} Isolate the external contract $\Phi_{\mathrm{ext}}$ required by callers and discard internal helper contracts.
+  \item \emph{Climb Trust-Hierarchy tiers:} Redesign around a \mbox{Tier-1} structural representation or exact \mbox{Tier-2} check targeting net deletion (\mbox{$\Delta\ell_P < 0$}).
+  \item \emph{Prune coupled tests and mutate:} Drop tests tied to deleted internals and verify whether deleting remaining guards strengthens $\Phi_{\mathrm{ext}}$.
+  \item \emph{Re-enter blind cross-family review:} Verify line contraction and boundary edge cases (such as re-entrancy) under fresh isolated seats.
+\end{enumerate}
+
+Together, the four triggers and five reset steps separate continuous local patching from deliberate tier climbing.
+The next three sections test this model empirically against our locked multi-repository campaign corpus and three detailed longitudinal episodes.

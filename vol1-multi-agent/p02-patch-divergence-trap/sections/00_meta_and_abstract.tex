@@ -1,0 +1,29 @@
+% =============================================================================
+% Paper 02 (Volume I): The Local Patch Divergence Trap
+% File: sections/00_meta_and_abstract.tex
+% =============================================================================
+% Canonical Title:
+%   The Local Patch Divergence Trap: Longitudinal Forensics of Iterative
+%   Self-Patching vs. Architectural Reset
+% Canonical Subtitle:
+%   Complexity Accretion, Threat-Model Drift, Trust-Hierarchy Climbing, and
+%   Escape Criteria in Autonomous Multi-Agent Verification
+% =============================================================================
+
+\providecommand{\PaperTitle}{The Local Patch Divergence Trap: Longitudinal Forensics of Iterative Self-Patching vs.\ Architectural Reset}
+\providecommand{\PaperSubtitle}{Complexity Accretion, Threat-Model Drift, Trust-Hierarchy Climbing, and Escape Criteria in Autonomous Multi-Agent Verification}
+
+\begin{abstract}
+Iterative execution-grounded repair---feeding test logs and critiques back into a coding agent---is widely assumed to converge monotonically.
+We test this via longitudinal forensics of a six-repository, 13-slice campaign audited by a blind three-seat, two-family council (Gemini~4 Neon, Gemini~4 Carbon, Claude Opus~5.5).
+All evidence is pre-fabrication digital telemetry: continuous integration (CI) suites, sanitizers, computer-aided design (CAD) and physics checks, version histories, and blind logs.
+
+Across the frozen lock (\num{590} reviews, \num{193} triplets, \num{176} blind), regressions dominate \num{177} adjacent transitions.
+Mean score fell in \tkqty{41.2}{\percent} (\num{73}/\num{177}, Wilson \tkqty{95}{\percent} confidence interval \num{34.3}--\tkqty{48.6}{\percent}), Major/Minor findings rose in \tkqty{59.9}{\percent} (\num{106}/\num{177}), and a new Major followed \tkqty{53.3}{\percent} (\num{24}/\num{45}) of Major-free rounds.
+Guarding undecidable, non-regular, or open-world invariants with runtime heuristics triggers a \emph{Local Patch Divergence Trap}, compounding complexity under green CI.
+
+Three episodes substantiate this regime: \tkcode{hand1/firmware-app} collapsed to an $O(1)$ snapshot (\num{-1753} slice lines, \num{-1120} module; \tkid{8/8/7} $\to$ \tkid{8/9/9}), while \tkcode{tk1/sim-kinebench-ios} fell \num{1192} lines via strict application programming interface (API) contracts (\tkid{9/10/9}).
+In \tkcode{robotics-builds/full}, bill-of-materials (BOM) and voice regexes drove dual-flank bypasses, quadratic stalls, \num{100}$\times$ angle inflation, and float/\tkcode{Fraction} collapse.
+We formalize witness games, a four-tier Trust Hierarchy, escape triggers, and deletion mutant \tkcode{M14}.
+Limitations: single-program telemetry, post-hoc gates, and zero physical hardware built or tested.
+\end{abstract}

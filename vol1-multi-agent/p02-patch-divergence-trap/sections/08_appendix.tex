@@ -1,0 +1,157 @@
+% =============================================================================
+% Section 8: Appendices A, B, and C
+% =============================================================================
+\appendix
+
+\section{Forensic data-hygiene and audit reconciliation}
+\label{app:reconciliation}
+
+To maintain numerical reproducibility across Volume~I~\citep{tk2026p01,tk2026p03} and every sibling robotics monograph~\citep{tk2026p05,tk2026p06,tk2026p07,tk2026p08,tk2026p09,tk2026p10,tk2026p11,tk2026p12,tk2026p13,tk2026p14,tk2026p15,tk2026p16}, \cref{tab:app_reconciliation,tab:app_reconciliation_episodes} log every raw-ledger anomaly, snapshot boundary, and audit check applied in this paper.
+Audit identifier \tkcode{D-05} was reserved for Companion Paper~01's multi-seat calibration audit and is intentionally omitted from Paper~02's audit ledger.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Primary-source corpus and git-history checks reconcile eight ledger, bibliography, and baseline discrepancies in six rows (\textup{\texttt{D-01}}--\textup{\texttt{D-04}}, \textup{\texttt{D-06}}--\textup{\texttt{D-09}}) before computing Paper~02 statistics.}
+  \label{tab:app_reconciliation}
+  \tkwide{\small%
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{0.68in} >{\raggedright\arraybackslash}p{1.20in} >{\raggedright\arraybackslash}p{1.36in} >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \tklabel{Audit ID} & \tklabel{Subject} & \tklabel{Unaudited discrepancy} & \tklabel{Verified ground truth applied} \\
+    \midrule
+    \tkid{D-01}--\tkid{03} & Canonical BibTeX metadata & Outdated preprint venues or alias keys in early drafts & Verified against \tkcode{master_references.bib}: \tkcode{xia2025agentless} (FSE 2025), \tkcode{panickssery2024self}, \tkcode{lu2024aiscientist}, \tkcode{kim2025correlated} (ICML 2025), \tkcode{smit2024mad} (PMLR), \tkcode{dietz2015integer}. \\
+    \addlinespace[2pt]
+    \tkid{D-04} & \tkid{PASS_10} kappa prevalence paradox & Reading low-prevalence \tkid{PASS_10} $\kappa = -0.0110$ as below-chance disagreement & Opus \num{1}/\num{176} pass rate collapses $\kappa_{\max}$ to $+0.0732$ (N--O) / $+0.0809$ (C--O) with $E[n_{11}] = 0.131/0.119$, Fisher \mbox{$p = 1.000$}; non-degenerate Crit/Maj C--O $\kappa = +0.1174$ ($\kappa_{\max} = 0.3811$, ratio \num{0.308}). \\
+    \addlinespace[2pt]
+    \tkid{D-06} & \tkcode{hand1} R32 diffstat & Citing uncommitted working-tree diffstats prior to R32 commit & Committed post-snapshot \tkcode{336cc74} (\tkcode{dc9dab3..336cc74}): \num{2} files, \num{+732}/\num{-2485} (\num{-1753} slice net LOC); \tkcode{app/main.py} \num{2506} $\to$ \num{1386} (\num{-1120}); \tkcode{test_audit} \num{13786} $\to$ \num{13153} (\num{-633}); blind R32 \tkid{8/9/9}. \\
+    \addlinespace[2pt]
+    \tkid{D-07} & \tkcode{council_scores.tsv} hygiene & Unexplained drop from \num{593} raw lines to \num{590} reviews & Excludes \num{3} malformed lines: \num{2} embedded-newline continuations (physical L296, L299 of \tkcode{glove1} R17 rows L295, L298; \num{0} null bytes) and \num{1} shifted timestamp (L278, \tkcode{tk1/power-bom-docs} R10 Opus, \tkqty{21204}{\byte} \tkid{9/10} report on disk). \\
+    \addlinespace[2pt]
+    \tkid{D-08} & Base audit-test LOC & \tkcode{extract_evidence.py} hardcoded \num{0} lines at base \tkcode{b6f982c} & Direct \tktt{git show} \tkcode{b6f982c:tests/test_audit_20261207_fw_app.py} verifies exactly \num{2221} lines at base (\num{+11565} net growth to \num{13786}). \\
+    \addlinespace[2pt]
+    \tkid{D-09} & Campaign slice count & Undercounting active slice keys across six repositories & Exact ledger count: \num{13} slice keys (\num{12} multi-round slices + \num{1} single-round blind control \tkcode{tk1/power-bom-docs-blind}) across six repositories. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\begin{table}[tbp]
+  \centering
+  \caption{Episode-level forensic audits reconcile cross-repository verification, terminology, and post-snapshot records (\textup{\texttt{D-10}}--\textup{\texttt{D-17}}, \textup{\texttt{P15-D2/7}}) against live repository commits.}
+  \label{tab:app_reconciliation_episodes}
+  \tkwide{\small%
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{0.68in} >{\raggedright\arraybackslash}p{1.20in} >{\raggedright\arraybackslash}p{1.36in} >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \tklabel{Audit ID} & \tklabel{Subject} & \tklabel{Unaudited discrepancy} & \tklabel{Verified ground truth applied} \\
+    \midrule
+    \tkid{D-10} & \tkcode{hand1/cad-guide} R14 status & Treating R14 \tkcode{764b939} verification as pending & Post-snapshot R14 (\tkcode{764b939}) locked unanimous \tkid{9/9/9} (\tkid{0C/0M}, \num{512}/\num{512} \tkcode{pytest}, exact \tkqty{-0.029433}{\milli\meter} across \num{297018} faces). \\
+    \addlinespace[1pt]
+    \tkid{D-11} & SO-101 J1/J2 attribution & Blaming upstream \tkcode{so101.mdx} for internal note inversion & Upstream \tkcode{so101.mdx:35}--\tkcode{44} was \emph{correct} (\mbox{\tkcode{J1} = $1/191$} \tkcode{C044}, \mbox{\tkcode{J2} = $1/345$} \tkcode{C001}); internal notes inverted them, caught on pre-blind \tkcode{a008eb6}. \\
+    \addlinespace[1pt]
+    \tkid{D-12} & \tkcode{hand1} R31 Opus Minor count & Reporting \tkid{0C/3M/0m} without noting \tkid{OPUS-R31-4} & Footnoted in \cref{tab:hand1_milestones,tab:hand1_r31_defects}: Opus report logs \mbox{\num{3}~Major + \num{1}~Minor} (\tkid{OPUS-R31-4}), while TSV logged \tkid{0C/3M/0m/0i}. \\
+    \addlinespace[1pt]
+    \tkid{D-13} & Accretion growth phrasing & Reporting gross diff churn (\num{+2125}, \num{+243}) as net growth & Reports exact R24 $\to$ R31 increments (\num{+90}, \num{+226}, \num{+96}, \num{+91}, \num{+301}, \num{+311}, \num{+474}), net growth (\num{+1923} app / \num{+11565} test; \tkcode{skills/phone.py} \num{+105} net, \num{+174}/\num{-69}), R26 rebase, and R28 pass. \\
+    \addlinespace[1pt]
+    \tkid{D-14}--\tkid{16} & Scientific terminology & Overstated field-failure labels or review-level primary tests & Uses ``contested pass'', ``council-flagged round'', ``reproduced under a stress harness'', triplet-level primary tests, and ``Agentix (formerly Autellix)''. \\
+    \addlinespace[1pt]
+    \tkid{D-17} & \tkcode{tk1} R22 collapse & Early draft omitted R22 commit SHA and blind verdict & Committed post-snapshot \tkcode{930a3d4} (\tkcode{96587d7..930a3d4}, \mbox{2026-12-08} 21:36:08~EST): \num{7} files, \num{+684}/\num{-1876} (\num{-1192} slice net LOC; \tkcode{skills/phone.py} \num{847} $\to$ \num{604}, \tkcode{sim/train/ppo.py} \num{738} $\to$ \num{690}); verified blind R22 \tkid{9/10/9} (\tkid{0C/0M}). \\
+    \addlinespace[1pt]
+    \tkid{P15-D2/7} & \tkcode{robotics-builds} R12 sync & Citing \num{36} codes at \tkcode{569a0af} or stale \num{122} BOM rows & Live \tkcode{177f532}: \num{39} \tkcode{ValidationIssue} codes, \num{106} BOM rows (\num{93} primary, \$\num{2313.30} cash-out), \num{13337} tool LOC, \num{12728} test LOC (\num{989}/\num{989} \tkcode{pytest}), Neon/Carbon \tkid{7/7} (Opus stub at 19:40~EST freeze excluded; later \num{7}/10). \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\section{Orchestrator reset-gate procedure}
+\label{app:escape_pseudocode}
+
+\Cref{alg:escape_gate} specifies the orchestrator reset gate from \cref{sec:escape_criteria}, consuming diff telemetry, CI status, blind triplets with structured finding tags, and optional deletion-mutation outputs.
+Trigger~T1 and the test-bloat check in T2 run purely on automated telemetry (in Episode~1, whole-file evaluation under local-branch $G_{\mathrm{CI}} = 1$ fires T1 at Round~28 with $g(25, 28) = 1.41\times$, while scoping to Round~26's \tkcode{sys.last_*} subsystem or clean-tree $G_{\mathrm{CI}}$ fires at Round~29 with $g(26, 29) = 1.40\times$).
+Guard-share tagging in T2, T3 flank tags (\mbox{\tkcode{flank} $\in \{\text{FN}, \text{FP}, \text{int}\}$}), and T4 root-cause tags (\mbox{\tkcode{root_cause} $\in \{\text{undecidable},$} $\text{non-regular}, \text{misplaced}\}$) require structured reviewer outputs, making the gate deterministic once emitted.
+Each evaluation runs in $O(1)$ time over the trailing four-round window.
+When $\mathcal{T} \neq \emptyset$, the orchestrator logs $\mathcal{T}$ alongside the commit SHA so the next reset turn targets net deletion (\mbox{$\Delta\ell_P < 0$}).
+
+\begin{algorithm}[tbp]
+  \centering
+  \caption{Orchestrator reset gate (\textup{\texttt{EvaluateResetGate}}) halts horizontal \mbox{Tier-3} patching whenever Triggers~\mbox{T1--T4} fire from automated telemetry or structured seat tags, routing the slice into a five-step reset.}
+  \label{alg:escape_gate}
+  \tkwide{\small%
+  \begin{tabularx}{\tkwidewidth}{@{} r >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \tklabel{Line} & \tklabel{Procedure} \tkcode{EvaluateResetGate}$(s, r, \mathcal{H}_{1\text{--}r}, \mathcal{R}_r, \delta_r, \mathcal{M}_r)$ \\
+    \midrule
+    1 & \hangindent=1.5em\hangafter=1 \emph{Input:} Slice $s$; round $r$; history $\mathcal{H}_{1\text{--}r} = \{(\ell(j), \ell_{\mathrm{sub}}(j), \ell_{\mathrm{def}}(j), \ell_{\mathrm{test,mod}}(j), G_{\mathrm{CI}}(j), \underline{x}(j), H(j), H_P(j), U(j))\}_{j=1}^r$; structured blind reports $\mathcal{R}_r$ across seats $\mathcal{C}$; diff $\delta_r$; optional deletion-mutation summary $\mathcal{M}_r$. \\
+    2 & \hangindent=1.5em\hangafter=1 \emph{Output:} Action $\in \{\tkcode{ACCEPT}, \tkcode{LOCAL_PATCH}, \tkcode{ARCHITECTURAL_RESET}(\mathcal{T})\}$. \\
+    \addlinespace[2pt]
+    3 & \emph{if} $G_{\mathrm{CI}}(r) = 1 \land U(r) = 1 \land H(r) = 0$ \emph{then return} \tkcode{ACCEPT} \\
+    4 & $\mathcal{T} \leftarrow \emptyset$ \hfill {\textcolor{tkslate}{\% active escape triggers}} \\
+    \addlinespace[2pt]
+    5 & {\textcolor{tkslate}{\% T1: Accretion-Without-Lift over trailing 4-round window (automated telemetry)}} \\
+    6 & \hangindent=1.5em\hangafter=1 \emph{if} $r \ge 4$ \emph{and} $\forall j \in \{r-3,\dots,r\}\colon (G_{\mathrm{CI}}(j)=1 \land H(j)=1 \land U(j)=0 \land \underline{x}(j) \le x_{\mathrm{cap}})$ \emph{then} \\
+    7 & \hangindent=1.5em\hangafter=1 \quad $n_{\uparrow} \leftarrow |\{j \in \{r-2, r-1, r\} \mid \ell(j) > \ell(j-1)\}|$;\quad $n_{\uparrow,\mathrm{sub}} \leftarrow |\{j \in \{r-2, r-1, r\} \mid \ell_{\mathrm{sub}}(j) > \ell_{\mathrm{sub}}(j-1)\}|$ \\
+    8 & \hangindent=2.5em\hangafter=1 \quad \emph{if} $(n_{\uparrow} = 3 \land \ell(r)/\ell(r-3) \ge 1.25) \lor (n_{\uparrow,\mathrm{sub}} = 3 \land \ell_{\mathrm{sub}}(r) - \ell_{\mathrm{sub}}(r-3) \ge 300)$ \emph{then} $\mathcal{T} \leftarrow \mathcal{T} \cup \{\text{T1}\}$ \\
+    \addlinespace[2pt]
+    9 & {\textcolor{tkslate}{\% T2: Guard dominance or module-coupled test bloat (gated on $\Delta\ell_P(r) > 0$)}} \\
+    10 & \hangindent=1.5em\hangafter=1 \emph{if} $H_P(r) = 1$ \emph{and} $(\ell_{\mathrm{def}}(r)/\ell(r) > 0.35 \lor (\ell_{\mathrm{test,mod}}(r)/\ell(r) \ge 4.0 \land \Delta\ell_P(r) > 0))$ \emph{then} $\mathcal{T} \leftarrow \mathcal{T} \cup \{\text{T2}\}$ \\
+    \addlinespace[2pt]
+    11 & {\textcolor{tkslate}{\% T3: Dual-flank oscillation or guard-induced escalation (structured seat tags)}} \\
+    12 & \hangindent=1.5em\hangafter=1 \emph{if} $\text{ClosesFN}(\delta_r, \mathcal{R}_{r-1}) \land (\text{NewFP}(\mathcal{R}_r) \lor \text{NewInternalHazard}(\mathcal{R}_r))$ \emph{then} $\mathcal{T} \leftarrow \mathcal{T} \cup \{\text{T3}\}$ \\
+    \addlinespace[2pt]
+    13 & {\textcolor{tkslate}{\% T4: Abstraction rejection tag or beneficial deletion mutant}} \\
+    14 & \hangindent=1.5em\hangafter=1 \emph{if} $\exists m \in \mathcal{C}\colon \text{HasRootCauseTag}(\mathcal{R}_{r,m}) \lor \exists \mu \in \mathcal{M}_r\colon (\text{Survived}(\mu) \land \text{SaferOrEq}(\mu))$ \emph{then} $\mathcal{T} \leftarrow \mathcal{T} \cup \{\text{T4}\}$ \\
+    \addlinespace[2pt]
+    15 & \emph{if} $\mathcal{T} = \emptyset$ \emph{then return} \tkcode{LOCAL_PATCH} \\
+    16 & \emph{Execute 5-step Architectural-Reset Protocol:} \\
+    17 & \hangindent=2.8em\hangafter=1 \quad (1) Freeze \mbox{Tier-3} local guard additions (allowlists, regexes, offset probes); \\
+    18 & \hangindent=2.8em\hangafter=1 \quad (2) Extract minimal external caller contract $\Phi_{\mathrm{ext}}$; \\
+    19 & \hangindent=2.8em\hangafter=1 \quad (3) Climb $\ge 1$ Trust-Hierarchy tier (\mbox{Tier~1} or exact \mbox{Tier~2}) targeting \mbox{$\Delta\ell_P < 0$}; \\
+    20 & \hangindent=2.8em\hangafter=1 \quad (4) Prune tests coupled to deleted internals; run deletion mutation on guards; \\
+    21 & \hangindent=2.8em\hangafter=1 \quad (5) Dispatch fresh isolated blind cross-family council to verify reset commit. \\
+    22 & \emph{return} \tkcode{ARCHITECTURAL_RESET}$(\mathcal{T})$ \\
+    \bottomrule
+  \end{tabularx}}
+\end{algorithm}
+
+\section{Cross-repository hardware-honesty inventory}
+\label{app:xfail_inventory}
+
+In strict compliance with our series hardware-honesty policy, \cref{tab:app_xfail_inventory} lists pre-fabrication status and every preserved strict \tkcode{xfail} hold across all six repositories, keeping each \tkcode{pytest.mark.xfail(strict=True)} marker unmasked.
+Zero physical robot hardware has been ordered, fabricated, 3-D printed, wired, flashed, or bench-tested in any repository catalogued in \cref{tab:app_xfail_inventory} below.
+
+\begin{table}[tbp]
+  \centering
+  \caption{All six campaign repositories remain strictly pre-fabrication with zero hardware ordered or built, preserving every documented \textup{\texttt{strict=True}} \textup{\texttt{xfail}} owner hold unmasked.}
+  \label{tab:app_xfail_inventory}
+  \tkwide{\small%
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.28in} >{\raggedright\arraybackslash}p{1.04in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.02in} @{}}
+    \toprule
+    \tklabel{Repository \& slices} & \tklabel{Strict xfails} & \tklabel{Preserved owner holds} & \tklabel{Hardware status} \\
+    \midrule
+    \tkcode{tk1} (humanoid): \tkcode{cad-spec}, \tkcode{power-bom-docs}, \tkcode{sim-kinebench-ios}, \tkcode{control-skills} & \num{4} decorators / \num{5} items (\tkcode{cad-spec} R12); +\num{1} / \num{3} items (\tkcode{power-bom}); +\num{1} / \num{1} item (\tkcode{control-skills} R9: \tkcode{tk1-ctrl-16}); \num{0} (\tkcode{sim-kb-ios}) & \tkcode{RS02}/\tkcode{RS06} thread depth (\tkcode{C3}); \tkcode{D8} \tkcode{L08}/\tkcode{L09} \tkqty{0.275}{\milli\meter} countersinks; \tkcode{D7} \tkcode{P04} strap slots; \tkcode{C5} \tkcode{0997005.WXN} \tkqty{1}{\kilo\ampere} fuse; \tkcode{test_arm_poses.py:68} \tkqty{13.28}{\newton\meter} vs.\ \tkqty{13.00}{\newton\meter} hip hold (keyed \tkcode{left_hip_roll}; physically \tkcode{right_hip_roll} \tkcode{RL2}, \tkqty{0.5}{\kilogram} left load); \tkcode{tk1-ctrl-16} (\tkcode{test_audit_20261207_ctrl_skills.py}, line~\num{1760}) \tkcode{EL05} \tkqty{5.0}{\newton\meter} vs.\ \tkqty{3.0}{\newton\meter} \tkcode{0x700B} drive-damping hold. & Pre-fab only (CAD/FEA, MuJoCo, PPO, iOS, CAN, host); 0 parts ordered or built. \\
+    \addlinespace[2pt]
+    \tkcode{hand1} (18-DOF hand): \tkcode{cad-guide}, \tkcode{firmware-app} & \num{0} (\num{512}/\num{512} CAD; \num{321}/\num{321} fw/app) & No \tkcode{xfail} masks; physical procurement, printing, wiring, and servo checks gated in Build Guide Stage~0 (pp.~72--73)~\citep{tk2026p10}. & Pre-fab only (RP2040 C++17 host, ASan, replay, STL/FCL); 0 parts ordered or built. \\
+    \addlinespace[2pt]
+    \tkcode{glove1} (exoskeleton): \tkcode{cad-docs}, \tkcode{firmware-app} & \num{8} decorators / \num{10} items (\tkcode{cad-docs}); \num{0} (\tkcode{fw-app}) & \num{249} passed, \num{10} strict ergonomic/CAD holds on \tkcode{cad-docs}; \num{216} passed, \num{0} holds on \tkcode{firmware-app} (\tkcode{be72db4}, R33). & Pre-fab only (CAD/clash sweeps, host checks); 0 parts ordered or built. \\
+    \addlinespace[2pt]
+    \tkcode{dog1} (quadruped): \tkcode{cad-docs}, \tkcode{firmware-pi-sim-app} & \num{12} decorators / \num{14} items & \num{8} base BOM/CAD/rope/firmware holds plus \num{6} audit CAD FEA/bearing/fatigue holds preserved verbatim. & Pre-fab only (CAD/FEA, MuJoCo/Pi sim, firmware); 0 parts ordered or built. \\
+    \addlinespace[2pt]
+    \tkcode{robotics-builds} (6 platforms): \tkcode{full} (\tkcode{so-101}, \tkcode{stringman}, \tkcode{amazinghand}, \tkcode{xlerobot}, \tkcode{rocky-desk}, \tkcode{hexapods}) & \num{0} (\num{989}/\num{989} \tkcode{pytest} at \tkcode{177f532}, \num{0} skipped) & Zero \tkcode{xfail}s; all \num{106} BOM rows (\num{93} primary, \$\num{2313.30} deduplicated cash-out vs.\ \$\num{2694.06} standalone) flagged pre-purchase only. & Pre-purchase / pre-fab only (BOM, kinematics, C++17 host); 0 parts ordered or built. \\
+    \addlinespace[2pt]
+    \tkcode{site} (web portal): \tkcode{site-full} & \num{0} & Pure static web documentation and build-guide portal; no physical hardware artifact. & Software/web portal only. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\section{Reproducibility and typography colophon}
+\label{app:colophon}
+
+All four Matplotlib figures rebuild byte-identically from the committed dataset \tkcode{figures/data/p02_figure_data.json} inside the paper directory \mbox{\tkcode{vol1-multi-agent/p02-patch-divergence-trap}}.
+When the external campaign audit ledger (\tkcode{TK_AUDIT_SCRATCH}) is mounted, the extraction script optionally refreshes and re-asserts that dataset from primary logs:
+\begin{itemize}\raggedright
+  \item Refresh validated data from \tkcode{TK_AUDIT_SCRATCH} (optional): \tktt{python3 -B} \tkcode{figures/_p02_extract_data.py}
+  \item Regenerate \cref{fig:hero_divergence_and_collapse,fig:corpus_nonmonotonic_landscape,fig:hand1_r25_r32_anatomy,fig:cross_episode_phase_portrait} (\cref{fig:trust_hierarchy_mechanism} is inline TikZ): \tktt{for s in figures/make\_fig\_*.py; do python3 -B "\$s"; done}
+  \item Refresh figure manifest: \tktt{python3 -B} \tkcode{figures/_p02_write_manifest.py}
+  \item Compile monograph (quiet single-pass check or verbose multi-pass build): \tktt{tectonic --keep-logs main.tex} (or \tktt{tectonic --print --keep-logs --keep-intermediates main.tex})
+\end{itemize}
+This build resolved the following OpenType faces:
+
+\begin{center}
+  {\small\tkfontreport}
+\end{center}

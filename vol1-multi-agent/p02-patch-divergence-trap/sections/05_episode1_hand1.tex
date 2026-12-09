@@ -1,0 +1,177 @@
+% =============================================================================
+% Section 5: Episode 1 -- hand1/firmware-app R25-R32
+% =============================================================================
+\section{Episode~1: Heap-scanner accretion and \texorpdfstring{\textit{O}(1)}{O(1)} collapse in \texorpdfstring{\texttt{hand1}}{hand1}}
+\label{sec:episode1}
+
+This section reconstructs our primary forensic case study in the \tkcode{hand1/firmware-app} slice of the \tkcode{hand1} 18-degree-of-freedom (18-DOF) tendon-driven hand~\citep{tk2026p10}.
+Across all \num{31} campaign rounds, the RP2040 firmware remained compact and deterministic (\num{1702} lines in \tkcode{firmware/}: \num{1261} C++17 and \tkcode{.ino} lines plus \num{441} lines in \tkcode{gen_config.py}).
+It compiled without warnings, passing \num{930}/\num{930} host ASan/UBSan checks~\citep{serebryany2012asan,dietz2015integer} and \num{6696}/\num{6696} bit-exact differential replay lines~\citep{mckeeman1998differential} against the Python \tkcode{SimulatedHand} model.
+The Local Patch Divergence Trap erupted solely inside the desktop Tkinter application (\tkcode{app/main.py}) while enforcing one teardown safety property at Tier~3 rather than Tier~1.
+
+\subsection{Longitudinal trajectory across 68 commits}
+\label{sec:ep1_trajectory}
+
+On macOS and POSIX builds of Tcl/Tk~9, an unhandled exception inside a GUI session can bind the active \tkcode{_tkinter.tkapp} handle into Python's post-mortem hooks (\tkcode{sys.last_exc}, \tkcode{sys.last_value}, \tkcode{sys.last_traceback}, and \tkcode{sys.last_type}).
+If \tkcode{run_gui()} returns while a frame, closure, or container reachable from \tkcode{sys.last_*} pins \tkcode{tkapp}, the Tcl interpreter survives past GUI-thread exit.
+Whenever a later GC cycle finalizes that \tkcode{tkapp} on a worker thread, Tcl's thread-affinity check invokes \tkcode{Tcl_AsyncDelete} and aborts Python (\tkcode{SIGTRAP}, \tktt{exit~133} / \tkcode{rc=-5}).
+Simultaneously, the GUI must not clobber unrelated \tkcode{sys.last_*} state held by a caller---such as a read--eval--print loop (REPL) or test harness---before \tkcode{run_gui()} began.
+
+Rather than snapshotting object identity at session entry, the repair loop walked the live object graph rooted at \tkcode{sys.last_*} at teardown.
+It scrubbed an attribute only if the walker ``proved'' a transitive reference to \tkcode{tkapp}.
+\Cref{tab:hand1_milestones} reconstructs the resulting \num{68}-commit trajectory from base commit \tkcode{b6f982c} through the frozen Round~31 peak (\tkcode{dc9dab3}) and into post-snapshot Rounds~32 and~33.
+Across the \tkcode{b6f982c..dc9dab3} range (\num{30} files, \num{+16237}/\num{-693} lines), \tkcode{app/main.py} grew by \num{+1923} net lines (\num{583} $\to$ \num{2506} lines; exact diff \num{+2024}/\num{-101}, \num{2125} total churn).
+Over the same range, \tkcode{tests/test_audit_20261207_fw_app.py} grew by \num{+11565} net lines (\num{2221} $\to$ \num{13786} lines; diff \num{+11695}/\num{-130}, \num{11825} churn).
+As reconciled in \cref{app:reconciliation}, an earlier script hardcoded \num{0} lines for the audit test file at \tkcode{b6f982c}; direct git inspection confirms \num{2221} lines were already present at base.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Seven contiguous patching rounds under green CI expanded \textup{\texttt{app/main.py}} from its Round~24 baseline (\num{917} lines) to \num{2506} lines (\num{2.73}$\times$; six subsequent increments across \mbox{Rounds~25--31} grew \num{1007} to \num{2506} lines, \num{2.49}$\times$) while council floors stalled at \num{7}--\num{8}, until Round~32's $O(1)$ snapshot deleted \num{1753} slice net lines (\num{-1120} in \textup{\texttt{app/main.py}}) and lifted N/C/O scores to \textup{\texttt{8/9/9}}.}
+  \label{tab:hand1_milestones}
+  \tkwide{\begin{threeparttable}\small%
+  \begin{tabularx}{\tkwidewidth}{@{} l l S[table-format=4.0] S[table-format=+4.0,retain-explicit-plus] S[table-format=5.0] S[table-format=2.2] c >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \tklabel{Round} & \tklabel{SHA} & {\tkcode{main.py}} & {$\Delta\ell_P$} & {\tklabel{Tests}} & {$\vartheta(r)$} & {\tklabel{N/C/O}} & \tklabel{Technical event and audit status} \\
+    \midrule
+    Base & \tkcode{b6f982c} & 583 & {---} & 2221 & 3.81 & {---} & Pre-campaign base (\num{2221} verified test LOC) \\
+    R23--24 & \tkcode{5d9e83b} & 917 & +334 & 9821 & 10.71 & \tkid{9/8/9} & Off-thread \tkcode{Tkapp} guard; Tk vars bound to root \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Local Patch Divergence Window (frozen lock, $k = 7$ contiguous rounds, $G_{\mathrm{CI}}(r) = 1$, $H(r) = 1$, $U(r) = 0$)}} \\
+    R25 & \tkcode{164408d} & 1007 & +90 & 10192 & 10.12 & \tkid{8/8/9} & Clear Tk traceback frames on GUI exception exits \\
+    R26 & \tkcode{0898ff5} & 1233 & +226 & 10880 & 8.82 & \tkid{8/9/3}\tnote{a} & Detach tracebacks; avoid \tkcode{sys.last_*} Tk pinning \\
+    R27 & \tkcode{5a4f290} & 1329 & +96 & 11571 & 8.71 & \tkid{9/8/9} & Deep-scrub \tkcode{sys.last_*}; \num{33} decorators \\
+    R28 & \tkcode{b30d88a} & 1420 & +91 & 12238 & 8.62 & \tkid{10/8/9}\tnote{b} & Fail-closed breadth-first search (BFS) scrub; Neon contested pass \\
+    R29 & \tkcode{2fa62c7} & 1721 & +301 & 12722 & 7.39 & \tkid{8/7/9} & Identity scan; non-GC NumPy/datetime liveness \\
+    R30 & \tkcode{f6936a3} & 2032 & +311 & 13311 & 6.55 & \tkid{8/8/8} & C-struct calibrations; metaclass \& \tkcode{SIG_IGN} \\
+    \emph{R31} & \tkcode{dc9dab3} & 2506 & +474 & 13786 & 5.50 & \tkid{8/8/7} & \emph{Peak:} \num{1288} forensic LOC (\tkqty{51.4}{\percent}); UAF \tktt{exit~138/139} \\
+    \midrule
+    \multicolumn{8}{@{}l}{\emph{Post-snapshot architectural collapse and epilogue (after \mbox{2026-12-08} 18:58:26~EST lock)}} \\
+    \emph{R32} & \tkcode{336cc74} & 1386 & -1120 & 13153 & 9.49 & \tkid{8/9/9} & \emph{$O(1)$ \tkcode{pre_last} snapshot} (\num{-1753} slice LOC); 0 UAF \\
+    R33 & \tkcode{ab2f52f} & 1678 & +292 & {---} & {---} & \tkid{9/8/9} & Closes 4 R32 edge cases; opens nested-\tkcode{run_gui} Major \\
+    \bottomrule
+  \end{tabularx}
+  \begin{tablenotes}\small
+    \item[a] R26 Opus score \num{3} reflects a stale-rebase artifact (branch not rebased onto \tkcode{ef18ba1}, failing \num{3} stale guide assertions and \num{1} wrist \tkcode{ResourceWarning} under \tktt{-W error}), rather than a scanner failure.
+    \item[b] R28 \tkid{10/8/9} is a Neon single-seat contested pass while Carbon logged a Major (\tkid{0C/1M/2m}). For R31 Opus's Minor-count discrepancy (Audit~\tkid{D-12}), see \cref{sec:ep1_r31} and \cref{app:reconciliation}.
+  \end{tablenotes}
+  \end{threeparttable}}
+\end{table}
+
+Across the seven-round divergence window from Round~24 (\num{917} lines) through Round~31 (\num{2506} lines), \tkcode{app/main.py} grew monotonically on every step by \num{+90}, \num{+226}, \num{+96}, \num{+91}, \num{+301}, \num{+311}, and \num{+474} lines.
+That sequence represents a \num{2.73}$\times$ expansion from Round~24, and a \num{2.49}$\times$ expansion across the six increments from Round~25 (\num{1007} lines) to Round~31.
+Across the last \num{12} commits (commits \num{56}--\num{68}, starting at \num{806} lines), growth reached $g = 2506 / 806 = 3.11\times$, concentrating \num{1700} of the \num{1923} cumulative net lines (\tkqty{88.4}{\percent} of all module growth) into the final \num{10.9} hours of a \num{27.6}-hour branch history.
+Meanwhile, the council floor never exceeded \num{8} during \mbox{Rounds~25--31} (peaking at \tkid{9/8/9} in R27 and Neon's contested pass \tkid{10/8/9} in R28 before slipping to \tkid{8/7/9}, \tkid{8/8/8}, and \tkid{8/8/7}).
+This sequence satisfies \cref{def:divergence_episode}: scoped to the four-round window beginning with Round~26's \tkcode{sys.last_*} subsystem (where clean-tree CI also encountered Opus's stale-rebase artifact), Escape Trigger~T1 fired at Round~29 (\tkcode{2fa62c7}, \num{1721} lines, $g(26, 29) = 1.40\times$, guard share \tkqty{32.7}{\percent}).
+Under local-branch $G_{\mathrm{CI}} = 1$, whole-file \tkcode{app/main.py} already crossed $g(25, 28) = 1420 / 1007 = 1.41\times \ge 1.25$ one round earlier at Round~28 (\tkcode{b30d88a}), making the Round~29 savings accounting in \cref{sec:operationalizing} conservative.
+Trigger~T2's guard-dominance branch crossed \tkqty{35}{\percent} one round later at Round~30 (\tkcode{f6936a3}, \num{839}/\num{2032} forensic lines, \tkqty{41.3}{\percent}; \cref{fig:hand1_r25_r32_anatomy}).
+
+\begin{figure}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig_hand1_r25_r32_anatomy.pdf}
+  \caption{Tier-3 heap forensics consumed \tkqty{51.4}{\percent} of \textup{\texttt{app/main.py}} at Round~31 yet failed across every error class, whereas Round~32's \num{43}-line Tier-1 snapshot deleted the scanner and lifted scores to \textup{\texttt{8/9/9}}. Panel~(a) contrasts R31 (\textup{\texttt{dc9dab3}}) against R32 (\textup{\texttt{336cc74}}); Panel~(b) aligns audit test growth with seat scores; Panel~(c) partitions all nine R31 findings ($\dagger$ marks \textup{\texttt{OPUS-R31-4}}, logged in Opus's report but omitted from tab-separated-values [TSV] Minor counts).}
+  \label{fig:hand1_r25_r32_anatomy}
+\end{figure}
+
+\subsection{Anatomy of the 1288-line forensic subsystem and Round~31 failures}
+\label{sec:ep1_r31}
+
+By Round~31 (\tkcode{dc9dab3}), \num{1288} lines of \tkcode{app/main.py} (\tkcode{:171}--\tkcode{1458}, \tkqty{51.4}{\percent} of the entire GUI module) were devoted exclusively to private-ABI CPython and NumPy heap forensics (\cref{fig:hand1_r25_r32_anatomy}a):
+\begin{enumerate}
+  \item \emph{Private descriptor captures} (\tkcode{:171}--\tkcode{281}) caching C-level methods and raw attribute getters to avoid Python descriptors;
+  \item \emph{Raw \tkcode{ctypes} pointer readers} (\tkcode{:284}--\tkcode{292}) defining \tkcode{_read_ptr_at} (using \tkcode{ctypes.string_at}) and \tkcode{_read_pyobj_at} (dereferencing raw pointers through \tkcode{ctypes.cast} with \tkcode{ctypes.py_object});
+  \item \emph{Six C-struct calibrations} (\tkcode{:295}--\tkcode{442}) that probe private CPython and NumPy layouts at load (resolving on macOS arm64 under CPython 3.12.13 and NumPy 2.5.5 at offsets \tkcode{16}, \tkcode{16}, \tkcode{24}, \tktt{(48, 40)}, \tkcode{864}, and~\tkcode{56});
+  \item \emph{Allowlisted BFS walker} (\tkcode{_scan_tk_ref}, \tkcode{:756}--\tkcode{1121}) that recursively traverses \tkcode{gc.get_referents} plus raw pointer slots while marking enumerated non-GC types safe;
+  \item \emph{Whole-heap refcount liveness walk} (\tkcode{_has_unaccounted_opaque_tk_pin}, \tkcode{:1123}--\tkcode{1317}) and scrubber \tkcode{_scrub_sys_last_tk} (\tkcode{:1366}--\tkcode{1458}), paired with \num{33} \tkcode{@_clear_app_exc} decorators and a process-wide monkeypatch of \tkcode{_tkinter.create} (\tkcode{:2205}--\tkcode{2224}, \tkcode{:2390}--\tkcode{2392}).
+\end{enumerate}
+
+Despite this fragility, \tkcode{dc9dab3} exhibited a complete \emph{Green-Gate Illusion} across all eight CI gates.
+The commit passed \num{321}/\num{321} \tkcode{pytest}, \num{930}/\num{930} host C++17 ASan/UBSan checks, \num{6696}/\num{6696} differential replay lines, and zero RP2040 warnings.
+It also cleared \num{12}/\num{12} headless \tkcode{--test-mode} checks, clean \tkcode{ruff}, clean \tktt{gen\_config.py --check}, and zero path leaks.
+Yet under isolated three-seat blind review, all three seats broke the scanner across every term of~\eqref{eq:error_decomp}, scoring \tkid{8/8/7} (\cref{tab:hand1_r31_defects}).
+
+\begin{table}[tbp]
+  \centering
+  \caption{All nine blind Round~31 findings on \textup{\texttt{hand1/firmware-app}} (\textup{\texttt{dc9dab3}}, scores \textup{\texttt{8/8/7}}, eight green CI gates) span every error class of the heap scanner, while only cross-family Opus prescribed Tier-1 replacement.}
+  \label{tab:hand1_r31_defects}
+  \tkwide{\begin{threeparttable}\small%
+  \begin{tabularx}{\tkwidewidth}{@{} l l l c >{\raggedright\arraybackslash}p{1.00in} >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \tklabel{Finding ID} & \tklabel{Seat} & \tklabel{Sev.} & \tklabel{Class} & \tklabel{Overlap} & \tklabel{Location and reproduced failure mode} \\
+    \midrule
+    \tkcode{OPUS-R31-1} & Opus & \emph{Major} & $\mathcal{E}_{\mathrm{FN}}$ & Partial (\tkcode{NEON-R31-1}) & \tkcode{app/main.py:539}--\tkcode{569}, \tkcode{:904}, \tkcode{:1112}. Allowlisted \tkcode{_ZLIB_DECOMPRESS_TYPE} (\tkcode{zdict}) and buffered \tkcode{np.nditer} (\tkcode{refs_ok}) hide \tkcode{PyObject*} $\to$ \tkcode{Tcl_AsyncDelete} (\tktt{exit~133}). \\
+    \tkcode{NEON-R31-1} & Neon & \emph{Major} & $\mathcal{E}_{\mathrm{FN}}$ & Partial (\tkcode{OPUS-R31-1}) & \tkcode{app/main.py:188}--\tkcode{189}, \tkcode{:550}--\tkcode{551}. Unscanned \tkcode{zlib.Decompress->zdict} (offset \num{152}/\tkqty{168}{\byte}) reproduces \tkcode{Tcl_AsyncDelete} (\tkcode{rc=-5}) across \num{5} end-to-end (E2E) variants. \\
+    \tkcode{CARBON-R31-1} & Carbon & \emph{Major} & $\mathcal{E}_{\mathrm{FN}}$ & Single-seat & \tkcode{app/main.py:1220}--\tkcode{1274}, \tkcode{:1320}--\tkcode{1348}. \tkcode{live_unrelated_tkapp_ids} skips abandoned \tkcode{tk.Tk}/\tkcode{Variable} in \tkcode{PyCapsule} $\to$ \tkcode{Tcl_AsyncDelete} (\tkcode{rc=-5}) or deadlock. \\
+    \tkcode{OPUS-R31-2} & Opus & \emph{Major} & $\mathcal{E}_{\mathrm{int}}$ & Single-seat & \tkcode{app/main.py:284}--\tkcode{292}, \tkcode{:801}, \tkcode{:955}, \tkcode{:1009}--\tkcode{1027}. Unguarded \tkcode{ctypes} TOCTOU window $\to$ UAF segfault (\tktt{exit~139}) and heap-corrupting bus error (\tktt{exit~138}) under stress harness. \\
+    \tkcode{NEON-R31-2} & Neon & Minor & $\mathcal{E}_{\mathrm{FP}}$ & Single-seat & \tkcode{app/main.py:1162}, \tkcode{:1257}--\tkcode{1311}. GC-untracked \tkcode{tuple}/\tkcode{dict} holding \tkcode{TkappType} invisible to \tkcode{gc.get_referrers} $\to$ false-positive caller state wipe. \\
+    \tkcode{NEON-R31-3} & Neon & Minor & $\mathcal{E}_{\mathrm{FP}}$ & Partial (\tkcode{CARBON-R31-2}) & \tkcode{app/main.py:1220}--\tkcode{1235}, \tkcode{:1292}--\tkcode{1311}. Live unrelated \tkcode{tk.Tcl()} and active caller \tkcode{FrameType} trigger false-positive opaque scrubbing. \\
+    \tkcode{CARBON-R31-2} & Carbon & Minor & $\mathcal{E}_{\mathrm{FP}}$ & Partial (\tkcode{NEON-R31-3}) & \tkcode{app/main.py:1164}--\tkcode{1176}, \tkcode{:1220}--\tkcode{1274}. Five caller-state cases (\tkcode{local_tcl_bare}, \tkcode{live_tk_timer}, \tkcode{caller_local_root_ref}, etc.) falsely wiped. \\
+    \tkcode{OPUS-R31-4}\tnote{$\dagger$} & Opus & Minor & Tier~4 & Single-seat & \tkcode{app/main.py:610}--\tkcode{613}, \tkcode{:1222}--\tkcode{1230}. Hash-colliding \tkcode{str}-subclass keys execute user \tkcode{__eq__}, falsifying ``zero user hooks'' comments. \\
+    \tkcode{OPUS-R31-3} & Opus & \emph{Major} & Tier~1 & Single-seat & \tkcode{app/main.py:171}--\tkcode{1458}, \tkcode{:2205}--\tkcode{2224}. \emph{Architectural rejection:} negative C\nobreakdash-ABI reachability cannot converge; prescribes $O(1)$ \tkcode{pre_last} identity snapshot. \\
+    \bottomrule
+  \end{tabularx}
+  \begin{tablenotes}\small
+    \item[$\dagger$] Forensic ledger reconciliation (Audit~\tkid{D-12}, \cref{app:reconciliation}): Opus's archived Round~31 report logs \num{3} Major (\mbox{\tkid{OPUS-R31-1}--\tkid{3}}) and \num{1} Minor (\tkid{OPUS-R31-4}), whereas \tkcode{council_scores.tsv} recorded \tkid{0C/3M/0m/0i}.
+  \end{tablenotes}
+  \end{threeparttable}}
+\end{table}
+
+Four details of the Round~31 evidence are consistent with \cref{prop:non_convergence} and Trigger~T3.
+
+\paragraph{1.~Opaque C-ABI bypasses (\texorpdfstring{$\mathcal{E}_{\mathrm{FN}}$}{E\_FN})}
+Both \tkid{OPUS-R31-1} and \tkid{NEON-R31-1} proved that allowlisting \tkcode{_ZLIB_DECOMPRESS_TYPE} left the hidden \tkcode{zdict} pointer in \tkcode{zlib.Decompress} unscanned.
+That field sits at byte offset \num{152} of the \num{168}-byte C struct, where \tkcode{gc.is_tracked} is \tkcode{False} and \tkcode{gc.get_referents} returns \tkcode{[]}, so \tkcode{_scan_tk_ref} returned \tktt{(False, False)}.
+That let \tkcode{Tcl_AsyncDelete} abort Python (\tktt{exit~133} or \tkcode{rc=-5}) across five carriers: \tkcode{BASub}, \tkcode{BytesSub}, \tkcode{.copy()}, \tkcode{memoryview(BASub)}, and \tkcode{np.ndarray} \tkcode{dtype.metadata} dicts.
+
+Opus also bypassed scanning via buffered \tkcode{np.nditer} (\tkcode{refs_ok}), whereas Carbon's single-seat catch (\tkid{CARBON-R31-1}) hid an undestroyed \tkcode{tk.Tk} or \tkcode{Variable} inside a \tkcode{PyCapsule}, triggering \tkcode{Tcl_AsyncDelete} (\tkcode{rc=-5}) or an infinite deadlock in \tkcode{Variable.__del__}.
+
+\paragraph{2.~Simultaneous false-positive caller wipes (\texorpdfstring{$\mathcal{E}_{\mathrm{FP}}$}{E\_FP})}
+Tightening the opaque-pin heuristic in \mbox{Rounds~29--30} wiped valid \tkcode{sys.last_*} caller state across five cases reproduced by Carbon (\tkid{CARBON-R31-2}) and Neon (\mbox{\tkid{NEON-R31-2}--\tkid{3}}).
+Affected objects included bare \tkcode{tk.Tcl()} handles, live timers, GC-untracked tuples, and active caller stack frames.
+
+\paragraph{3.~Guard-induced heap corruption under stress (\texorpdfstring{$\mathcal{E}_{\mathrm{int}}$}{E\_int})}
+Opus (\tkid{OPUS-R31-2}, single-seat) proved the scanner memory-unsafe in its raw pointer handoff.
+Using \tkcode{ctypes.string_at}, helper \tkcode{_read_ptr_at} reads a raw \tkcode{PyObject*} address before \tkcode{_read_pyobj_at} promotes it back to a Python reference via \tkcode{ctypes.cast} with \tkcode{ctypes.py_object}.
+Between those two calls, CPython permits a profile hook or Global Interpreter Lock (GIL) thread switch.
+Under a \tkcode{sys.setprofile} probe that freed the array slot inside that window, line~\num{801} of \tkcode{app/main.py} aborted with a fatal Python segmentation fault (\tktt{exit~139}), whereas freeing the slot prior to \tkcode{_read_ptr_at} returned \tkcode{rc=0} without crashing.
+
+Setting \tkcode{sys.setswitchinterval} to \tkcode{1e-6} inside a zero-hook two-thread stress harness (with a mutator looping \tktt{arr[0] = (Victim(),)}) triggered \tktt{exit~139} under \tkcode{PYTHONMALLOC=debug} in under \tkqty{6}{\second} ($< \num{20000}$ iterations).
+Under default pymalloc, the same harness caused a heap-corrupting \tktt{Bus error} (\tktt{exit~138}) inside the \emph{mutator} thread's allocator while the scanner executed \tkcode{app/main.py:955}.
+
+\paragraph{4.~Cross-family prescription divergence}
+At Round~31, both Gemini seats urged further \mbox{Tier-3} accretion ($n = 2$ same-family prescriptions).
+Neon proposed adding \tkcode{_calibrate_zlib_decompress_zdict_offset()} as a new seventh calibration probe, while Carbon urged refining \tkcode{active_frame_ids} reverse-BFS exclusions.
+Projecting Round~31's \num{+474}-line step onward, those edits would likely push \tkcode{app/main.py} past \num{2800} lines in Round~32 while leaving the \tkcode{ctypes} UAF intact.
+Only cross-family Opus (\tkid{OPUS-R31-3}) rejected the \mbox{Tier-3} abstraction and fired Escape Trigger~T4 by specifying a \mbox{Tier-1} $O(1)$ identity snapshot.
+
+\subsection{Post-snapshot Round~32 collapse and Round~33 epilogue}
+\label{sec:ep1_r32_r33}
+
+Right after the 18:58~EST lock, post-snapshot commit \tkcode{336cc74} (\mbox{2026-12-08} at 19:32:12~EST, parent \tkcode{dc9dab3}) executed the Architectural-Reset Protocol (\cref{sec:escape_criteria}) on the \tkcode{hand1/firmware-app} slice, recorded at full commit SHA \tkid{336cc7415d90bf4454b6909c5ca8171a7477fef7}.
+
+Across two files, \tktt{git diff --stat} over \tkcode{dc9dab3..336cc74} records \num{732} insertions and \num{2485} deletions (\num{-1753} slice net lines):
+\begin{itemize}
+  \item \tkcode{app/main.py} shrank from \num{2506} to \num{1386} lines (\num{-1120} net lines, \tkqty{-44.7}{\percent}; \num{+101}/\num{-1221}), deleting the \num{1288}-line heap scanner, all six C-struct calibrations, all raw \tkcode{ctypes} readers, and the process-global \tkcode{_tkinter.create} monkeypatch.
+  \item \tkcode{tests/test_audit_20261207_fw_app.py} shrank from \num{13786} to \num{13153} lines (\num{-633} net; \num{+631}/\num{-1264}). It replaced six verbose scanner-internal tests with six compact behavioral contract tests, keeping exactly \num{117} top-level \tktt{def test\_*} functions in the audit file (and \num{321}/\num{321} total \tkcode{pytest} cases across the repository suite).
+\end{itemize}
+
+The new implementation climbs from Tier~3 to Tier~1 in \num{43} lines of pure Python.
+An entry snapshot (\tkcode{pre_last} at \tkcode{app/main.py:1116}) captures \tkcode{_SYS_LAST_ATTRS} via \tkcode{getattr} using sentinel \tkcode{_MISSING}.
+It is paired with a \num{42}-line $O(1)$ teardown helper \tkcode{_clear_session_sys_last(pre_last)} (\tkcode{app/main.py:355}--\tkcode{396}) checking each \tkcode{sys.last_*} slot strictly by pointer identity (\tktt{cur is pre\_last[attr]}) to preserve unchanged caller state.
+
+For any session-bound attribute, the helper detaches and deletes traceback frames before local \tkcode{app} and \tkcode{root} handles drop and \tkcode{gc.collect()} runs on the GUI thread.
+Finally, \tkcode{_record_detached_tb_note} (lines \num{173}--\num{226} of \tkcode{app/main.py}) checks \tktt{type(k) is str} over \tkcode{dict.items(exc_dict)} before writing \tktt{'\_\_notes\_\_'}, closing \tkid{OPUS-R31-4} without invoking user \tkcode{__eq__}.
+
+\paragraph{ABA-safety proof and explicit contract boundary}
+Holding \emph{strong} references to each of the (up to four) pre-existing \tkcode{sys.last_*} objects inside \tkcode{pre_last} across \tkcode{run_gui()} guarantees CPython refcount \tkcode{ob_refcnt} $\ge 1$ on every snapshotted object.
+Because the allocator cannot reuse any snapshotted address during the session, pointer-identity ABA aliasing is impossible: \tktt{cur is pre\_last[attr]} holds iff \tkcode{sys.<attr>} still references that exact snapshotted object.
+Identity therefore implies the exact same object, and temporarily rebinding and restoring it is benign---with zero \tkcode{ctypes}, zero allowlists, and zero sensitivity to opaque C extensions.
+One boundary remains explicit: identity snapshots govern Python's post-mortem rebinding model (\tktt{sys.last\_* = new\_exc}); mutating a pre-existing mutable container inside \tkcode{sys.last_value} \emph{in place} without rebinding \tkcode{sys.last_*} lies outside Python's post-mortem contract.
+
+\paragraph{Post-snapshot verification and Round-33 epilogue}
+Under fresh blind council review on \tkcode{336cc74}~\citep{tk2026p10}, scores jumped from Round~31's \tkid{8/8/7} to \tkid{8/9/9} (Neon~\num{8}, Carbon~\num{9}, Opus~\num{9}, all \tkcode{NEEDS_WORK}).
+All eight CI gates enumerated in \cref{sec:ep1_r31} passed (\num{321}/\num{321} \tkcode{pytest} under \tkcode{SIGINT} and \tkcode{SIG_IGN}, \num{930}/\num{930} ASan/UBSan, \num{6696}/\num{6696} differential replay lines, and zero RP2040 warnings).
+Stress-harness runs likewise recorded zero scanner or UAF faults.
+Architectural collapse is not an instant \tkid{10/10} fix: Round~32 surfaced four local teardown edge cases (\tkid{OPUS-R32-1}, \mbox{\tkid{NEON-R32-1}--\tkid{2}}, and \tkid{CARBON-R32-1}).
+The next round, Round~33 (\tkcode{ab2f52f}, \tkcode{app/main.py} = \num{1678} lines, blind verdict \tkid{9/8/9}), uncovered five Minors plus a nested-\tkcode{run_gui()} re-entrancy Major (\tkid{CARBON-R33-1}).
+What changed decisively at Round~32 was the \emph{decidability class of the residual problem}.
+Instead of chasing an unbounded family of opaque C\nobreakdash-ABI structs and pointer races, the residual surface collapsed onto a finite Python state-machine property (nested re-entrancy) directly guardable at Tier~1.

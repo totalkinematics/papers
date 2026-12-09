@@ -1,0 +1,519 @@
+{
+  "paper_id": "p02-patch-divergence-trap",
+  "volume": "vol1-multi-agent",
+  "series_position": "Volume I, Paper 02 of 16",
+  "title": "The Local Patch Divergence Trap: Longitudinal Forensics of Iterative Self-Patching vs. Architectural Reset",
+  "subtitle": "Complexity Accretion, Threat-Model Drift, Trust-Hierarchy Climbing, and Escape Criteria in Autonomous Multi-Agent Verification",
+  "section_files": [
+    "00_meta_and_abstract.tex",
+    "01_introduction.tex",
+    "02_related_work.tex",
+    "03_formal_theory.tex",
+    "04_corpus_dynamics.tex",
+    "05_episode1_hand1.tex",
+    "06_episode2_and_episode3.tex",
+    "07_discussion_limitations_conclusion.tex",
+    "08_appendix.tex"
+  ],
+  "sections": [
+    {
+      "file": "00_meta_and_abstract.tex",
+      "word_count": 296,
+      "figures_defined": [],
+      "tables_defined": [],
+      "algorithms_defined": [],
+      "citations_used": []
+    },
+    {
+      "file": "01_introduction.tex",
+      "word_count": 1668,
+      "figures_defined": [
+        "fig:hero_divergence_and_collapse"
+      ],
+      "tables_defined": [],
+      "algorithms_defined": [],
+      "citations_used": [
+        "bouzenia2025repairagent",
+        "chen2024selfdebug",
+        "jimenez2024swebench",
+        "madaan2023selfrefine",
+        "schulman2017ppo",
+        "shinn2023reflexion",
+        "tk2026p01",
+        "tk2026p03",
+        "tk2026p04",
+        "tk2026p07",
+        "tk2026p08",
+        "tk2026p10",
+        "tk2026p15",
+        "todorov2012mujoco",
+        "tufano2024autodev",
+        "xia2025agentless",
+        "yang2024sweagent"
+      ]
+    },
+    {
+      "file": "02_related_work.tex",
+      "word_count": 786,
+      "figures_defined": [],
+      "tables_defined": [],
+      "algorithms_defined": [],
+      "citations_used": [
+        "afzal2020challenges",
+        "avizienis1985nversion",
+        "avizienis2004dependable",
+        "bacchelli2013expectations",
+        "basiri2016chaos",
+        "bouzenia2025repairagent",
+        "bray2017rfc8259",
+        "chen2024selfdebug",
+        "cihan2025automated",
+        "claessen2000quickcheck",
+        "davis2018redos",
+        "dietz2015integer",
+        "du2024debate",
+        "echterhoff2024cognitive",
+        "garcia2020robotics",
+        "goel2025greatmodels",
+        "goldberg1991floating",
+        "huang2024cannotselfcorrect",
+        "jia2011mutation",
+        "jimenez2024swebench",
+        "kamoi2024selfcorrection",
+        "kim2025correlated",
+        "klosowski1998kdop",
+        "knight1986experimental",
+        "legoues2019automated",
+        "leveson2012safer",
+        "li2022codereviewer",
+        "liang2024mad",
+        "liu2023evalplus",
+        "luckcuck2019formal",
+        "madaan2023selfrefine",
+        "mckeeman1998differential",
+        "monniaux2008pitfalls",
+        "pan2012fcl",
+        "panickssery2024self",
+        "petrovic2022practical",
+        "qi2015analysis",
+        "serebryany2012asan",
+        "sharma2024sycophancy",
+        "shewchuk1997adaptive",
+        "shinn2023reflexion",
+        "smit2024mad",
+        "smith2015cure",
+        "sutherland1974clipping",
+        "tk2026p01",
+        "tk2026p03",
+        "tufano2024autodev",
+        "tversky1974anchoring",
+        "verga2024poll",
+        "wang2024fair",
+        "weichselbaum2016csp",
+        "xia2025agentless",
+        "yang2024sweagent",
+        "ye2025justice"
+      ]
+    },
+    {
+      "file": "03_formal_theory.tex",
+      "word_count": 3669,
+      "figures_defined": [
+        "fig:trust_hierarchy_mechanism"
+      ],
+      "tables_defined": [
+        "tab:trust_hierarchy"
+      ],
+      "algorithms_defined": [],
+      "citations_used": [
+        "basiri2016chaos",
+        "davis2018redos",
+        "dietz2015integer",
+        "jia2011mutation",
+        "serebryany2012asan",
+        "sutherland1974clipping",
+        "tk2026p01"
+      ]
+    },
+    {
+      "file": "04_corpus_dynamics.tex",
+      "word_count": 2957,
+      "figures_defined": [
+        "fig:corpus_nonmonotonic_landscape"
+      ],
+      "tables_defined": [
+        "tab:nonmonotonic_regressions",
+        "tab:kappa_summary"
+      ],
+      "algorithms_defined": [],
+      "citations_used": [
+        "byrt1993bias",
+        "cochran1950comparison",
+        "cohen1960kappa",
+        "cohen1968weighted",
+        "efron1987bca",
+        "feinstein1990paradox",
+        "fleiss1971kappa",
+        "friedman1937ranks",
+        "hayes2007krippendorff",
+        "knight1986experimental",
+        "mann1947test",
+        "mcnemar1947note",
+        "pan2012fcl",
+        "panickssery2024self",
+        "shapley1953value",
+        "tk2026p01",
+        "tk2026p03",
+        "tk2026p04",
+        "tk2026p12",
+        "tk2026p14",
+        "todorov2012mujoco",
+        "wilson1927probable"
+      ]
+    },
+    {
+      "file": "05_episode1_hand1.tex",
+      "word_count": 3321,
+      "figures_defined": [
+        "fig:hand1_r25_r32_anatomy"
+      ],
+      "tables_defined": [
+        "tab:hand1_milestones",
+        "tab:hand1_r31_defects"
+      ],
+      "algorithms_defined": [],
+      "citations_used": [
+        "dietz2015integer",
+        "mckeeman1998differential",
+        "serebryany2012asan",
+        "tk2026p10"
+      ]
+    },
+    {
+      "file": "06_episode2_and_episode3.tex",
+      "word_count": 4221,
+      "figures_defined": [
+        "fig:cross_episode_phase_portrait"
+      ],
+      "tables_defined": [
+        "tab:builds_dual_flank",
+        "tab:three_episodes_synthesis"
+      ],
+      "algorithms_defined": [],
+      "citations_used": [
+        "basiri2016chaos",
+        "cadene2026lerobot",
+        "davis2018redos",
+        "goldberg1991floating",
+        "jia2011mutation",
+        "neufangled2025stringman",
+        "petrovic2022practical",
+        "pollen2025amazinghand",
+        "schulman2017ppo",
+        "shewchuk1997adaptive",
+        "sutherland1974clipping",
+        "therobotstudio2024soarm100",
+        "tk2026p06",
+        "tk2026p07",
+        "tk2026p08",
+        "tk2026p09",
+        "tk2026p11",
+        "tk2026p15",
+        "todorov2012mujoco",
+        "wang2025xlerobot"
+      ]
+    },
+    {
+      "file": "07_discussion_limitations_conclusion.tex",
+      "word_count": 1584,
+      "figures_defined": [],
+      "tables_defined": [],
+      "algorithms_defined": [],
+      "citations_used": [
+        "byrt1993bias",
+        "feinstein1990paradox",
+        "jia2011mutation",
+        "lu2024aiscientist",
+        "luo2026autellix",
+        "petrovic2022practical",
+        "tk2026p01",
+        "tk2026p03",
+        "todorov2012mujoco"
+      ]
+    },
+    {
+      "file": "08_appendix.tex",
+      "word_count": 2340,
+      "figures_defined": [],
+      "tables_defined": [
+        "tab:app_reconciliation",
+        "tab:app_reconciliation_episodes",
+        "tab:app_xfail_inventory"
+      ],
+      "algorithms_defined": [
+        "alg:escape_gate"
+      ],
+      "citations_used": [
+        "tk2026p01",
+        "tk2026p03",
+        "tk2026p05",
+        "tk2026p06",
+        "tk2026p07",
+        "tk2026p08",
+        "tk2026p09",
+        "tk2026p10",
+        "tk2026p11",
+        "tk2026p12",
+        "tk2026p13",
+        "tk2026p14",
+        "tk2026p15",
+        "tk2026p16"
+      ]
+    }
+  ],
+  "total_word_count": 16975,
+  "figures": [
+    {
+      "figure_id": "fig_hero_divergence_and_collapse",
+      "label": "fig:hero_divergence_and_collapse",
+      "file": "figures/fig_hero_divergence_and_collapse.pdf",
+      "renderer": "matplotlib",
+      "width_tier": "wide (6.50 in)",
+      "section_file": "01_introduction.tex"
+    },
+    {
+      "figure_id": "fig_trust_hierarchy_mechanism",
+      "label": "fig:trust_hierarchy_mechanism",
+      "file": null,
+      "renderer": "tikz_inline",
+      "width_tier": "text (4.60 in)",
+      "section_file": "03_formal_theory.tex"
+    },
+    {
+      "figure_id": "fig_corpus_nonmonotonic_landscape",
+      "label": "fig:corpus_nonmonotonic_landscape",
+      "file": "figures/fig_corpus_nonmonotonic_landscape.pdf",
+      "renderer": "matplotlib",
+      "width_tier": "wide (6.50 in)",
+      "section_file": "04_corpus_dynamics.tex"
+    },
+    {
+      "figure_id": "fig_hand1_r25_r32_anatomy",
+      "label": "fig:hand1_r25_r32_anatomy",
+      "file": "figures/fig_hand1_r25_r32_anatomy.pdf",
+      "renderer": "matplotlib",
+      "width_tier": "wide (6.50 in)",
+      "section_file": "05_episode1_hand1.tex"
+    },
+    {
+      "figure_id": "fig_cross_episode_phase_portrait",
+      "label": "fig:cross_episode_phase_portrait",
+      "file": "figures/fig_cross_episode_phase_portrait.pdf",
+      "renderer": "matplotlib",
+      "width_tier": "text (4.60 in)",
+      "section_file": "06_episode2_and_episode3.tex"
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "trust_hierarchy",
+      "label": "tab:trust_hierarchy",
+      "section_file": "03_formal_theory.tex"
+    },
+    {
+      "table_id": "nonmonotonic_regressions",
+      "label": "tab:nonmonotonic_regressions",
+      "section_file": "04_corpus_dynamics.tex"
+    },
+    {
+      "table_id": "kappa_summary",
+      "label": "tab:kappa_summary",
+      "section_file": "04_corpus_dynamics.tex"
+    },
+    {
+      "table_id": "hand1_milestones",
+      "label": "tab:hand1_milestones",
+      "section_file": "05_episode1_hand1.tex"
+    },
+    {
+      "table_id": "hand1_r31_defects",
+      "label": "tab:hand1_r31_defects",
+      "section_file": "05_episode1_hand1.tex"
+    },
+    {
+      "table_id": "builds_dual_flank",
+      "label": "tab:builds_dual_flank",
+      "section_file": "06_episode2_and_episode3.tex"
+    },
+    {
+      "table_id": "three_episodes_synthesis",
+      "label": "tab:three_episodes_synthesis",
+      "section_file": "06_episode2_and_episode3.tex"
+    },
+    {
+      "table_id": "app_reconciliation",
+      "label": "tab:app_reconciliation",
+      "section_file": "08_appendix.tex"
+    },
+    {
+      "table_id": "app_reconciliation_episodes",
+      "label": "tab:app_reconciliation_episodes",
+      "section_file": "08_appendix.tex"
+    },
+    {
+      "table_id": "app_xfail_inventory",
+      "label": "tab:app_xfail_inventory",
+      "section_file": "08_appendix.tex"
+    }
+  ],
+  "algorithms": [
+    {
+      "algorithm_id": "escape_gate",
+      "label": "alg:escape_gate",
+      "section_file": "08_appendix.tex"
+    }
+  ],
+  "citations": {
+    "master_bib": "../../_design_system/master_references.bib",
+    "unique_keys_count": 89,
+    "missing_keys_count": 0,
+    "required_series_cross_citations_present": [
+      "tk2026p01",
+      "tk2026p03",
+      "tk2026p04",
+      "tk2026p05",
+      "tk2026p06",
+      "tk2026p07",
+      "tk2026p08",
+      "tk2026p09",
+      "tk2026p10",
+      "tk2026p11",
+      "tk2026p12",
+      "tk2026p13",
+      "tk2026p14",
+      "tk2026p15",
+      "tk2026p16"
+    ],
+    "keys": [
+      "afzal2020challenges",
+      "avizienis1985nversion",
+      "avizienis2004dependable",
+      "bacchelli2013expectations",
+      "basiri2016chaos",
+      "bouzenia2025repairagent",
+      "bray2017rfc8259",
+      "byrt1993bias",
+      "cadene2026lerobot",
+      "chen2024selfdebug",
+      "cihan2025automated",
+      "claessen2000quickcheck",
+      "cochran1950comparison",
+      "cohen1960kappa",
+      "cohen1968weighted",
+      "davis2018redos",
+      "dietz2015integer",
+      "du2024debate",
+      "echterhoff2024cognitive",
+      "efron1987bca",
+      "feinstein1990paradox",
+      "fleiss1971kappa",
+      "friedman1937ranks",
+      "garcia2020robotics",
+      "goel2025greatmodels",
+      "goldberg1991floating",
+      "hayes2007krippendorff",
+      "huang2024cannotselfcorrect",
+      "jia2011mutation",
+      "jimenez2024swebench",
+      "kamoi2024selfcorrection",
+      "kim2025correlated",
+      "klosowski1998kdop",
+      "knight1986experimental",
+      "legoues2019automated",
+      "leveson2012safer",
+      "li2022codereviewer",
+      "liang2024mad",
+      "liu2023evalplus",
+      "lu2024aiscientist",
+      "luckcuck2019formal",
+      "luo2026autellix",
+      "madaan2023selfrefine",
+      "mann1947test",
+      "mckeeman1998differential",
+      "mcnemar1947note",
+      "monniaux2008pitfalls",
+      "neufangled2025stringman",
+      "pan2012fcl",
+      "panickssery2024self",
+      "petrovic2022practical",
+      "pollen2025amazinghand",
+      "qi2015analysis",
+      "schulman2017ppo",
+      "serebryany2012asan",
+      "shapley1953value",
+      "sharma2024sycophancy",
+      "shewchuk1997adaptive",
+      "shinn2023reflexion",
+      "smit2024mad",
+      "smith2015cure",
+      "sutherland1974clipping",
+      "therobotstudio2024soarm100",
+      "tk2026p01",
+      "tk2026p03",
+      "tk2026p04",
+      "tk2026p05",
+      "tk2026p06",
+      "tk2026p07",
+      "tk2026p08",
+      "tk2026p09",
+      "tk2026p10",
+      "tk2026p11",
+      "tk2026p12",
+      "tk2026p13",
+      "tk2026p14",
+      "tk2026p15",
+      "tk2026p16",
+      "todorov2012mujoco",
+      "tufano2024autodev",
+      "tversky1974anchoring",
+      "verga2024poll",
+      "wang2024fair",
+      "wang2025xlerobot",
+      "weichselbaum2016csp",
+      "wilson1927probable",
+      "xia2025agentless",
+      "yang2024sweagent",
+      "ye2025justice"
+    ]
+  },
+  "validation_summary": {
+    "tex_files_checked": 9,
+    "balanced_braces_and_environments": true,
+    "tabular_column_counts_verified": true,
+    "zero_unescaped_specials": true,
+    "zero_non_ascii_characters": true,
+    "zero_path_or_username_leaks": true,
+    "zero_internal_jargon_leaks": true,
+    "zero_cite_or_ref_in_captions": true,
+    "broken_refs": 0,
+    "figure_label_parity": "5/5",
+    "table_label_parity": "10/10",
+    "algorithm_label_parity": "1/1"
+  },
+  "forensic_audit_compliance_checklist": {
+    "D01_to_D03_canonical_bib_keys": "Applied: all 89 citations verified verbatim in master_references.bib with 0 missing and 0 alias keys (including todorov2012mujoco, schulman2017ppo, pan2012fcl, dietz2015integer, kim2025correlated ICML 2025, smit2024mad PMLR, mann1947test, xia2025agentless FSE 2025, panickssery2024self, lu2024aiscientist, knight1986experimental, plus complete tk2026p01..p16 series cross-citations).",
+    "D04_kappa_prevalence_paradox": "Applied: rejected below-chance interpretation of Pass-10 kappa=-0.0110 under 1/176 Opus pass rate; reported kappa_max=+0.0732/+0.0809, E[n11]=0.131/0.119, Fisher p=1.000, and pivoted to non-degenerate Crit/Maj kappa (C-O kappa=+0.1174, kappa_max=0.3811).",
+    "D06_hand1_r32_committed_336cc74": "Applied: cited committed post-snapshot 336cc74 (2 files, +732/-2485, -1753 net LOC; app/main.py 2506->1386, test_audit 13786->13153), blind verdict 8/8/7 -> 8/9/9, and honest R33 ab2f52f (9/8/9, nested run_gui Major) epilogue.",
+    "D07_tsv_hygiene_593_to_590": "Applied: documented 3 excluded malformed lines: 2 embedded-newline continuations at physical lines 296 and 299 of valid glove1/firmware-app R17 rows at lines 295 and 298 (0 NUL bytes in file) + 1 shifted timestamp at line 278 for tk1/power-bom-docs R10 Opus, yielding 590 reviews, 193 triplets, 176 canonical blind, and 174 strict protocol-blind sensitivity triplets.",
+    "D08_base_test_loc_2221_and_no_unmeasured_load": "Applied: reported exact verified base test LOC 2221 at b6f982c (+11565 net growth to 13786) and omitted all unlogged load/wall-time claims.",
+    "D09_13_slice_keys_6_repos": "Applied: stated 13 logged slice keys (12 multi-round engineering slices + 1 single-round blind control tk1/power-bom-docs-blind) across 6 repositories throughout.",
+    "D10_hand1_cad_guide_r14_9_9_9": "Applied: cited post-snapshot 764b939 unanimous 9/9/9 (0C/0M, 512/512 pytest, exact -0.029433 mm across 297018 faces).",
+    "D11_so101_upstream_correctness": "Applied: clarified upstream huggingface/lerobot docs/source/so101.mdx:35-44 was correct (J1=1/191 C044, J2=1/345 C001) and internal notes inverted them (caught on pre-blind a008eb6, fixed 6a45460).",
+    "D12_r31_opus_minor_reconciliation_and_overlap": "Applied: footnoted R31 Opus markdown 3M+1m (OPUS-R31-1..4) vs TSV 0C/3M/0m/0i and documented partial cross-seat overlap at R31 alongside single-seat catches.",
+    "D13_exact_increments_and_net_growth": "Applied: reported exact R24->R31 increments (+90, +226, +96, +91, +301, +311, +474), net growth (+1923 app / +11565 test; skills/phone.py +105 net, +174/-69, 742->847 lines), R26 stale-rebase artifact (Opus 3), and R28 Neon contested pass (10/8/9).",
+    "D14_D15_D16_terminology_and_triplet_tests": "Applied: used contested pass, council-flagged round, reproduced under a stress harness, coverage of council-flagged rounds, triplet-level primary tests, and Agentix (formerly Autellix).",
+    "P15_robotics_builds_r12_sync": "Applied: synchronized post-snapshot 177f532 (16 files, +1662/-565, 989/989 pytest, 39 unique ValidationIssue codes, 106 BOM rows [93 primary + 13 optional, $2,313.30 deduplicated cash-out vs $2,694.06 standalone], 13337 tool LOC, 12728 test LOC, _NON_OUTPUT_AMP_SUFFIX_RE :217-239 and _NON_OUTPUT_AMP_PREFIX_RE :240-257, 105 deg bridge diamond, Neon/Carbon 7/7 with Opus stub excluded at 19:40 EST freeze and 19:52:09 EST 7/10 completion noted).",
+    "episode3_post_snapshot_separation": "Applied: segregated locked R20 (a48b3d0), Carbon-audited post-snapshot R21 (96587d7, +1441/-235, CARBON-R21-1..2), and verified committed post-snapshot R22 strict-API collapse 930a3d4 (96587d7..930a3d4, 2026-12-08 21:36:08 EST, 7 files, +684/-1876 = -1192 slice net LOC, skills/phone.py 847->604, sim/train/ppo.py 738->690, blind verdict 9/10/9 with 0C/0M).",
+    "hardware_honesty_boundary": "Applied: unedited \\tkhardwarestatement[monograph] in tkhonesty before Section 1, pre-fabrication disclosure throughout, and full 6-repository strict=True xfail inventory in Appendix C."
+  }
+}

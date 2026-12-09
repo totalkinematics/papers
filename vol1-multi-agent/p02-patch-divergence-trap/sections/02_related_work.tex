@@ -1,0 +1,55 @@
+% =============================================================================
+% Section 2: Related Work
+% =============================================================================
+\section{Related work}
+\label{sec:related_work}
+
+This section positions our investigation across four research traditions: iterative LLM self-repair and automated program repair (APR) overfitting, test adequacy and mutation verification, multi-model oversight councils and correlated failures, and language-boundary and numerical soundness.
+
+\subsection{Iterative repair and patch overfitting}
+\label{sec:rw_repair}
+
+Early work on iterative language-model refinement showed that conditioning a generator on verbal critiques or execution traces raises single-turn accuracy.
+\citet{madaan2023selfrefine} demonstrated gains from intrinsic verbal self-feedback without external execution on stylistic and algorithmic tasks.
+\citet{shinn2023reflexion} and \citet{chen2024selfdebug} incorporated unit-test execution errors and debugging explanations over one to three turns.
+At repository scale, autonomous agent scaffolds such as \mbox{SWE-agent}~\citep{yang2024sweagent}, AutoDev~\citep{tufano2024autodev}, and RepairAgent~\citep{bouzenia2025repairagent} couple localization, patch synthesis, and test re-execution against benchmarks such as \mbox{SWE-bench}~\citep{jimenez2024swebench}.
+They differ from fixed-phase, non-agentic pipelines such as Agentless~\citep{xia2025agentless}.
+Yet systematic studies show that LLMs struggle to self-correct reasoning reliably without strong external feedback~\citep{huang2024cannotselfcorrect,kamoi2024selfcorrection}, and that passing repository unit tests is a weak correctness oracle~\citep{liu2023evalplus}.
+
+That oracle gap parallels a decade of results in classical APR~\citep{legoues2019automated}.
+\citet{qi2015analysis} showed that most plausible patches from generate-and-validate APR systems pass the test suite by deleting functionality or overfitting assertions.
+\citet{smith2015cure} similarly documented systematic patch overfitting that degrades held-out behavior while keeping training checks green.
+In contrast to single-shot APR evaluations and one-to-three-turn LLM runs, we analyze multi-dozen-round forensic histories.
+Even when \emph{adversarial external reviewers} continuously supply failing witnesses and every round appends new regression tests, local patching still diverges whenever the underlying contract is unsound.
+
+\subsection{Test adequacy and mutation verification}
+\label{sec:rw_verification}
+
+Because deterministic unit tests cover only finite paths, verification teams add property-based random testing~\citep{claessen2000quickcheck}, oracle differential testing~\citep{mckeeman1998differential}, and chaos fault injection~\citep{basiri2016chaos}.
+Practitioners also run memory and undefined-behavior sanitizers~\citep{serebryany2012asan,dietz2015integer} alongside mutation testing~\citep{jia2011mutation,petrovic2022practical}.
+In robotics and cyber-physical systems, where bring-up faults can damage hardware or injure operators~\mbox{\citep{leveson2012safer,avizienis2004dependable}}, simulation-first and formal methods show that specification, timing, and dimensional faults often evade unit suites~\mbox{\citep{afzal2020challenges,garcia2020robotics,luckcuck2019formal}}.
+Classical mutation testing~\citep{jia2011mutation,petrovic2022practical} rests on the \emph{competent-programmer hypothesis}: the program under test is assumed nearly correct, so a surviving mutant signals either an inadequate test suite or an equivalent program.
+Our campaign exposes a field violation of competent-programmer monotonicity---a \emph{beneficial surviving mutant} (\tkcode{M14} in \tkcode{tk1/power-bom-docs}, \cref{sec:cross_episode_synthesis}).
+Deleting a fixer-added guard survived \num{19} test suites and proved safer than \tkcode{HEAD}, turning statement deletion into an automated complexity-pruning operator.
+
+\subsection{Multi-model oversight and correlated failures}
+\label{sec:rw_councils}
+
+Ensembling and multi-agent review are widely used to counter single-judge biases including self-preference~\citep{panickssery2024self}, sycophancy~\citep{sharma2024sycophancy}, anchoring~\citep{tversky1974anchoring,echterhoff2024cognitive}, and verbosity or position effects~\citep{wang2024fair,ye2025justice}.
+Juries of diverse LLM judges~\citep{verga2024poll} and multi-agent debate frameworks~\citep{du2024debate,liang2024mad} seek dissenting critiques.
+However, controlled trials show that interactive debate adds latency and conformity overhead without reliably beating independent sampling~\citep{smit2024mad}.
+Foundational $N$-version programming research~\citep{avizienis1985nversion} established through \citet{knight1986experimental} that independently developed programs still exhibit coincident failures exceeding an independence model (binomial test, \mbox{$p < 10^{-3}$}).
+Recent studies echo that warning by documenting correlated errors across frontier LLMs~\citep{kim2025correlated,goel2025greatmodels}.
+In software practice, human review catches architectural and maintainability flaws rather than isolated typos~\citep{bacchelli2013expectations}, whereas learned code-review models emit mostly localized line edits~\mbox{\citep{li2022codereviewer,cihan2025automated}}.
+Companion Paper~01~\citep{tk2026p01} establishes the blind three-seat cross-family council protocol and seat complementarity, while Paper~03~\citep{tk2026p03} models the two-lane workstation concurrency envelope that runs those councils continuously.
+Building on that foundation, we trace the longitudinal coupling between cross-family review and iterative agent repair, showing how same-family review can reinforce local accretion while cross-family abstraction critique triggers net-negative lines-of-code (LOC) collapse.
+
+\subsection{Language boundaries and numerical invariants}
+\label{sec:rw_boundaries}
+
+Two technical failure classes recur across our episodes, bridging security and numerical verification.
+First, security research repeatedly finds that ad-hoc allowlists and regex filters over expressive grammars degrade into alternating bypass and breakage cycles.
+Notable cases include Content Security Policy (CSP) whitelists~\citep{weichselbaum2016csp}, catastrophic regular-expression denial of service (ReDoS)~\citep{davis2018redos}, and divergent JavaScript Object Notation (JSON) parser behavior across RFC~8259 implementations~\citep{bray2017rfc8259}.
+Second, floating-point and discrete-geometry verification proves that naive tolerances, unguarded rounding, and vertex-only containment proxies fail silently on boundary manifolds~\citep{goldberg1991floating,monniaux2008pitfalls,shewchuk1997adaptive,sutherland1974clipping,klosowski1998kdop,pan2012fcl}.
+Our Trust-Hierarchy model unifies C\nobreakdash-ABI reachability undecidability (Episode~1), non-regular BOM and voice regexes (Episode~2), dynamic coercion (Episode~3), and float-to-rational drift.
+Across multi-round version-control histories, we show how Tier-1 contracts eliminate entire defect classes at once.

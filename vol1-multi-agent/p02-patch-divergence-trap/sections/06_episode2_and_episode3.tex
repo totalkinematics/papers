@@ -1,0 +1,207 @@
+% =============================================================================
+% Section 6: Confirming Episodes 2 & 3 + Cross-Episode Synthesis & M14
+% =============================================================================
+\section{Confirming episodes and mutation simplification}
+\label{sec:confirming_episodes}
+
+To test whether the Local Patch Divergence Trap extends beyond CPython C\nobreakdash-ABI boundaries, we examine two confirming episodes from distinct engineering domains.
+Episode~2 analyzes non-regular BOM and voice parsing in the \tkcode{robotics-builds/full} slice (Carbon-audited through Round~12).
+Episode~3 traces permissive duck-typed coercion and strict-API collapse in \tkcode{tk1/sim-kinebench-ios} (Carbon-audited through Round~21, with post-snapshot Round~22 collapse committed at \tkcode{930a3d4}).
+We then synthesize all three episodes alongside statement-deletion simplification (\tkcode{M14}) and Tier-2 proxy collapse.
+
+\subsection{Episode~2: Non-regular parsing in \texorpdfstring{\texttt{robotics-builds}}{robotics-builds}}
+\label{sec:episode2_builds}
+
+The \tkcode{robotics-builds} suite runs pre-purchase BOM verification, electrical safety linting, voice parsing, and kinematic simulation over six printable builds (\tkcode{so-101}, \tkcode{stringman}, \tkcode{amazinghand}, \tkcode{xlerobot}, \tkcode{rocky-desk}, and \tkcode{hexapods})~\citep{tk2026p15,cadene2026lerobot,therobotstudio2024soarm100,neufangled2025stringman,pollen2025amazinghand,wang2025xlerobot}.
+The catalog spans \num{106} total BOM rows (\num{93} primary across six platform BOMs plus \num{13} optional dual-hand rows), with zero physical parts ordered or assembled.
+In the frozen lock, \tkcode{robotics-builds/full} logged \num{9} strictly blind triplets (\mbox{Rounds~3--11}) with zero \tkid{9/9/9} and zero $\text{C+M} = 0$ rounds.
+Those rounds accumulated \num{1} Critical and \num{61} Major findings, with a \tkqty{62.5}{\percent} (\num{5}/\num{8}) adjacent Major/Minor escalation rate.
+Across \mbox{Rounds~9--11} (\tkcode{41026ea} at \tkid{7/8/7} $\to$ \tkcode{3008cc4} at \tkid{8/7/6} [\tkid{1C/7M/9m}, \num{899}/\num{899} \tkcode{pytest}] $\to$ \tkcode{569a0af} at \tkid{7/8/7} [\tkid{0C/10M/15m}, \num{949}/\num{949} \tkcode{pytest}]), every commit passed all \num{10} CI gates while floors stayed at \num{6}--\num{7}.
+
+Post-snapshot commit \tkcode{177f532} (Round~12, \mbox{2026-12-08} 19:01:41~EST, diffstat \tkcode{569a0af..177f532}: \num{16} files, \num{+1662}/\num{-565} lines) closed all Round~11 findings.
+It raised the suite to \num{989}/\num{989} passing \tkcode{pytest} cases (\num{0} skips, \num{0} \tkcode{xfail}s).
+Across this commit, the six primary Python tools expanded from \num{12827} to \num{13337} lines (\num{13416} including \tkcode{__init__.py}), while the seven \tkcode{test_*.py} suites expanded from \num{12144} to \num{12728} lines.
+Growth centered on \tkcode{verify_servos.py} (\num{2665} $\to$ \num{2839} lines, emitting \num{39} unique \tkcode{ValidationIssue} codes: \num{37} via \tkcode{_add_issue} plus \tkcode{INVALID_MANIFEST} and \tkcode{INVALID_BOM_HEADER}).
+Meanwhile, \tkcode{rocky_brain.py} grew \num{1382} $\to$ \num{1494} Python lines (alongside \num{723} C++17 lines in \tkcode{rocky_eyes.h}) and \tkcode{hexapod_sim.py} expanded \num{3798}~$\to$~\num{3931} lines.
+Yet completed post-snapshot blind Round~12 audits at \tkcode{177f532} immediately scored \tkid{7/10} from Neon (\tkid{0C/4M/4m/1i}) and \tkid{7/10} from Carbon (\tkid{0C/3M/1m/0i}).
+Consistent with sibling Paper~15~\citep{tk2026p15}, Opus's Round~12 report remained an incomplete stub at the 19:40~EST prose-audit freeze and is excluded from verdict totals (denoted ``?'' in \tkid{7/7/?}).
+Opus subsequently completed at 19:52:09~EST with \tkid{7/10} (\tkid{0C/1M/3m/6i}), leaving the floor unchanged at \num{7}.
+
+\Cref{tab:builds_dual_flank} exposes the dual-flank oscillation of \cref{prop:non_convergence} (Case~2) and Escape Trigger~T3 across three consecutive rounds:
+
+\begin{table}[tbp]
+  \centering
+  \caption{Every local regex and numerical patch across \mbox{Rounds~10--12} of \textup{\texttt{robotics-builds}} kept \tkqty{100}{\percent} of tests green (\num{899} to \num{989} cases) while simultaneously opening fresh false-accept ($\mathcal{E}_{\mathrm{FN}}$), false-reject ($\mathcal{E}_{\mathrm{FP}}$), and internal-hazard ($\mathcal{E}_{\mathrm{int}}$) defects.}
+  \label{tab:builds_dual_flank}
+  \tkwide{\begin{threeparttable}\small%
+  \begin{tabularx}{\tkwidewidth}{@{} l >{\raggedright\arraybackslash}p{0.76in} c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.34in} @{}}
+    \toprule
+    \tklabel{Rnd} & \tklabel{SHA (tests)} & \tklabel{N/C/O} & \tklabel{Safety bypass} ($\mathcal{E}_{\mathrm{FN}}$) & \tklabel{Valid-input breakage} ($\mathcal{E}_{\mathrm{FP}}$) & \tklabel{Internal hazard} ($\mathcal{E}_{\mathrm{int}}$) \\
+    \midrule
+    R10 & \tkcode{3008cc4} (\num{899}) & \tkid{8/7/6} & EU comma \tktt{'12,5V 5A'} $\to$ \tkcode{5V} and \tktt{'5V 2,5A'} $\to$ \tkcode{5A} (\tkcode{OPUS-R10-1} Crit); \tktt{'5V 4A Peak 6A'} pass; \tkcode{(.55cm)} USB-C bypass & Real \tkqty{20}{\volt}/\tkqty{48}{\volt} USB-C stock-keeping units (SKUs; \tkcode{ANKER-A8432}, \tkcode{UGREEN-US287}) over-rejected; \tktt{'Look 30 deg left'} drops angle & Cancellation snaps \tktt{flex=120 deg} $\to$ \tktt{0 deg}; \tkcode{stability_margin} returns \tkcode{NaN} \\
+    \addlinespace[3pt]
+    R11 & \tkcode{569a0af} (\num{949}) & \tkid{7/8/7} & \tktt{'5V 2A DC Jack (6A OCP)'} pass (\tkcode{OPUS-R11-1}); \tkcode{CH224K-20V} PD decoy pass (R11 \tkcode{CARBON-2}); \tktt{WS-25514 x 6 C013} pass & Rejects guide's \tktt{'5 V / 5 A barrel-jack'} (\tkcode{OPUS-R11-1}) and Mean Well \tkcode{LRS-50-5} (\tkcode{NEON-R11-1}); drops \tktt{'hey, wake up'} and \tktt{'look center'} (\tkcode{OPUS-R11-3}) & Quadratic stalls: \num{9.58}--\tkqty{12.54}{\second} on \num{10003}-char BOM (\tkcode{OPUS-R11-6}); \num{3106}/\num{20000} on-edge center-of-mass (CoM) flips \\
+    \addlinespace[3pt]
+    R12\tnote{a} & \tkcode{177f532} (\num{989}) & \tkid{7/7/?} & \tktt{'5V Power Supply (6A-8A peak)'} and \tktt{'5V Adapter, 5A (DC barrel jack)'} pass with \num{0} cont.\ amps; comma-clause \tkcode{SCS0009-C013} bypass & Rejects \tktt{'5V @ 5A DC Barrel Jack'} and \tktt{'5V 5A Power Supply (1A-2A AC input)'} as \tkcode{MISSING_PSU_CURRENT} & \tktt{'.75 deg left'} $\to$ \tkqty{75.0}{\degree} (\num{100}$\times$ pre-clamp angle inflation); \tkcode{Gait} float/\tkcode{Fraction} split $\to$ $-\infty$ flight \\
+    \bottomrule
+  \end{tabularx}
+  \begin{tablenotes}\small
+    \item[a] Post-snapshot commit \tkcode{177f532} closed all Round~11 findings (adding \tkcode{FIELD_TOO_LONG=512}, $O(N)$ whitespace collapse cutting \tkqty{50}{\kilo\byte} stalls to $< \tkqty{40}{\milli\second}$, exact \tkcode{Fraction} fallbacks, and \tktt{kMaxUpdateDtSec = 0.05f}), yet immediately opened four Round~12 regressions (\tkcode{NEON-R12-1}--\tkcode{4}, \tkcode{CARBON-R12-1}--\tkcode{3}: BOM suffix/prefix dual flank, bundled-servo comma bypass, \tkcode{rocky_brain} \tkcode{.lstrip} angle inflation, and \tkcode{hexapod_sim} \tkcode{Gait} float/exact split). ``?'' denotes Opus's incomplete stub at the 19:40~EST prose freeze (later \num{7}/10, leaving floor \num{7} unchanged).
+  \end{tablenotes}
+  \end{threeparttable}}
+\end{table}
+
+\paragraph{1.~Non-regular BOM linting (\textup{\texttt{verify\_servos.py}})}
+Because \tkcode{bom.csv} records electrical specs as free text, closing Round~10's decimal-comma bypass (\tktt{'12,5V 5A'} read as \tkqty{5}{\volt}, \tkid{OPUS-R10-1}) and peak-current bypass (\tktt{'5V 4A Peak 6A'}, \tkid{OPUS-R10-2}) in Round~11 broke both flanks at once.
+Specifically, \tkid{OPUS-R11-1} showed that the updated connector-amp regex rejected the build guide's own supply (\tktt{'5~V / 5~A barrel-jack power supply'}) while passing \tktt{'5V 2A DC Jack (6A OCP)'}; \tkid{NEON-R11-1} also flagged false rejections of Mean Well \tkcode{LRS-50-5}.
+Meanwhile, active \tkqty{20}{\volt} USB-PD decoy integrated circuits (ICs \tkcode{CH224K-20V} and \tkcode{HUSB238-20V}; Carbon's \tkid{CARBON-2}) slipped through, and BOM fields of \num{10003} chars stalled for \num{9.58}--\tkqty{12.54}{\second} (\tkid{OPUS-R11-6}~\citep{davis2018redos}).
+
+Round~12 (\tkcode{177f532}) cleared those stalls by cutting \tkqty{50}{\kilo\byte} inputs below \tkqty{40}{\milli\second}, yet opened two regex flaws.
+Pattern \tkcode{_NON_OUTPUT_AMP_SUFFIX_RE} (lines~\num{217}--\num{239}) matched only a scalar \tkcode{_AMP_SPEC} token rather than range syntax, while its parenthesized branch (lines~\num{231}--\num{236}) omitted connector nouns.
+In parallel, \tkcode{_NON_OUTPUT_AMP_PREFIX_RE} (lines~\num{240}--\num{257}) over-stripped connector prefixes.
+Round~12 therefore passed \tktt{'5V Power Supply (6A-8A peak)'} and \tktt{'5V Adapter, 5A (DC barrel jack)'} at zero continuous current, while rejecting valid \tktt{'5V @ 5A DC Barrel Jack'} and \tktt{'5V 5A Power Supply (1A-2A AC input)'} supplies.
+
+\paragraph{2.~Voice normalization (\textup{\texttt{rocky\_brain.py}})}
+Hardening wake\slash sleep regexes (unanchored in Round~10, \tkid{OPUS-R10-4}) broke common commands like \tktt{'hey, wake up'} and \tktt{'look center'} in Round~11 (\tkid{OPUS-R11-3}), causing \num{4.93}--\tkqty{8.59}{\second} stalls on \num{20005}-char inputs.
+In Round~12 (\tkcode{177f532}), helper \tkcode{_normalize_text()} (line~\num{589}) mapped leading-dot decimals (\tktt{'.5 degrees'} to \tktt{'0.5 deg'}), clashing with the clause splitter in \tkcode{parse_voice_intent()} (lines~\num{879} and \num{930}--\num{987}).
+That splitter stripped leading \tkcode{'.'} and \tkcode{'-'} tokens via \tkcode{.lstrip(_lead_strip)} (lines~\num{935}, \num{958}, and \num{987}) \emph{before} normalization ran.
+Calling \tkcode{parse_voice_intent} on \tktt{'.75 deg left'} or the self-correction \tktt{'look left, wait, .75 deg right'} dropped the leading dot into \tkqty{75.0}{\degree}.
+That \num{100}$\times$ pre-clamp angle inflation hit the $\pm\tkqty{60.0}{\degree}$ pan stops (\num{80}$\times$ over-travel), even while \tkcode{intent.normalized_text} still logged \tktt{'0.75 deg left'} for that utterance.
+
+\paragraph{3.~Numeric split and bridge clamping}
+In \tkcode{hexapod_sim.py}, after Round~11's normalize-first edge distance flipped \num{3106}/\num{20000} exact on-edge CoMs positive (\tkid{OPUS-R11-11}), Round~12 introduced adaptive \tkcode{Fraction} checks~\citep{shewchuk1997adaptive,goldberg1991floating} for exact geometry.
+Inside \tkcode{Gait.__post_init__} (lines~\num{931}--\num{961}), however, \tkcode{duty_factor} and \tkcode{swing_start} (line~\num{928}) were converted to \tkcode{Fraction} only for validation and then \emph{discarded}, leaving IEEE-754 floats on \tkcode{self}.
+In IEEE-754 binary64, \tkcode{Fraction(0.7)} plus \tkcode{Fraction(0.3)} equals \mbox{$1 - 2^{-54}$} (short of \num{1} by \num{5.55e-17}), so line~\num{964}'s \tkcode{Gait.swing_fraction} evaluated float $1 - 0.7$ to \num{0.30000000000000004} ($2^{-54} \approx \num{5.55e-17}$ wider than \num{0.3}).
+At the boundary \tkcode{event_phases} inside \tkcode{simulate_gait()} (lines~\num{2436}--\num{2439}), \tkcode{leg_phase()} (lines~\num{1000}--\num{1006}) placed both \num{0.0} and \num{0.3} tripod groups in swing simultaneously across $[0.3, 1 - 0.7)$.
+Over that \num{5.55e-17} sub-interval on a float symmetric tripod with \tkcode{duty_factor} set to \tktt{0.7}, all six legs left stance (\num{0} supporting feet), dropping \tkcode{min_margin_mm} from \tkqty{+67.848}{\milli\meter} (\tkcode{PASS}) to $-\infty$ (\tkcode{FAIL}, phantom flight).
+In a float \tkcode{ripple} gait (\tkcode{duty_factor} set to \tktt{2/3}, \tkcode{com_offset} at \tktt{(10, 0)}), the margin dropped from \tkqty{+79.541}{\milli\meter} to \tkqty{-1.524}{\milli\meter}.
+
+Separately, lines~\num{789}--\num{814} in \tkcode{so101_hand_bridge.py} box-clamped \tktt{(120, 40)} before projecting onto the oblique differential diamond $|m_1|, |m_2| \le \tkqty{105}{\degree}$.
+Under \tkid{NEON-R12-7}'s custom symmetric bounds (setting \tkcode{flex_min_deg} to \num{0}, \tkcode{flex_max_deg} to \num{100}, \tkcode{abd_min_deg} to \num{-50}, and \tkcode{abd_max_deg} to \num{50}), box clamping yielded Euclidean error \tkqty{41.38}{\degree} vs.\ \tkqty{38.89}{\degree} for direct projection.
+Using the default \tkcode{DifferentialKinematicsParams()} limits (\tktt{flex} $\in [-15, 95]$ and \tktt{abd} $\in [-25, 25]$), clamping error is \tkqty{39.53}{\degree} vs.\ \tkqty{38.89}{\degree}.
+
+\paragraph{External primary-source grounding (Audit D-11)}
+Episode~2 further demonstrates why \mbox{Tier-4} internal notes and self-consistent repo tests fail in isolation (reconciled as Audit~\tkid{D-11} in \cref{app:reconciliation}).
+On pre-blind commit \tkcode{a008eb6} (two-seat review; Opus scored \num{5.5}/\num{10} and Carbon scored \num{7.6}/\num{10}), the code, guide, BOM, and tests all agreed on an inverted servo assignment.
+They paired SO-101 leader \tkcode{J1} (\tkcode{shoulder_pan}) with \tkcode{STS3215-C001} ($1/345$) and gravity-loaded leader \tkcode{J2} (\tkcode{shoulder_lift}) with \tkcode{STS3215-C044} ($1/191$).
+Because internal notes repeated that inversion, Carbon scored the SO-101 joint matrix \tktt{Docs PASS}.
+Only Opus checked upstream \tkcode{huggingface/lerobot} (\tkcode{docs/source/so101.mdx}, lines \num{35}--\num{44}~\citep{cadene2026lerobot}), confirming that upstream was \emph{correct} (leader \tkcode{J1} uses $1/191$ \tkcode{C044}, while leader \tkcode{J2} uses $1/345$ \tkcode{C001} to hold arm weight).
+Thus \tkcode{verify_servos.py} had rejected the official build (\tktt{WRONG\_GEAR\_RATIO @ leader.J2}), which commit \tkcode{6a45460} fixed.
+
+\paragraph{Tier-1 escape prescription for Episode~2}
+Climbing from Tier~3 to Tier~1 eliminates every Episode~2 regression by construction.
+In \tkcode{bom_schema.py}, typed schema fields (\tkcode{v_out_v}, \tkcode{i_cont_a}, \tkcode{connector_type}, and \tkcode{cc_pulldown_kohm}) replace free-text BOM regexes, while \tkcode{rocky_brain.py} normalizes voice text before clause splitting.
+Inside \tkcode{Gait.__post_init__}, Parse-Don't-Validate (King, 2019) would store exact \tkcode{Fraction} objects via \tktt{Fraction(str(val))} and freeze leg-offset maps as \tktt{MappingProxyType} via \tkcode{object.__setattr__}.
+
+\subsection{Episode~3: Strict-API collapse in \texorpdfstring{\texttt{tk1}}{tk1}}
+\label{sec:episode3_tk1}
+
+Our third case study analyzes \tkcode{tk1/sim-kinebench-ios} in the \tkcode{tk1} humanoid stack~\citep{tk2026p07,tk2026p08}.
+The slice covers MuJoCo simulation~\citep{todorov2012mujoco}, PPO training~\citep{schulman2017ppo}, KineBench checks, the Python-to-iPhone bridge (\tkcode{skills/phone.py}), and the Swift~5 strict-concurrency \tkcode{TK1Face} iOS app.
+Pinned Round~20 (commit \tkcode{a48b3d0}, \num{68} commits above \tkcode{167fc7e}, diff \num{+16630}/\num{-936} lines) scored \tkid{9/9/8}.
+All five local gates passed: clean \tkcode{ruff}, \num{21}/\num{21} KineBench seeds, isolated \tkcode{pytest}, \num{8}/\num{8} R19 mutant kills, and Swift~5/6 strict concurrency via \tkcode{-strict-concurrency=complete}.
+Yet blind three-seat review uncovered \num{8} distinct findings with \tkqty{0}{\percent} cross-seat overlap.
+Opus crashed the \tkqty{524.3}{\kilo\byte} (\num{512}~$\times$~\tkqty{1024}{\byte}, \num{512}~KiB) Grand Central Dispatch (GCD) iOS worker stack with a \num{470}-deep (\tkqty{2.87}{\kilo\byte}) JSON payload (\tkcode{OPUS-R20-1}, \tktt{SIGBUS exit~138}).
+Opus also flagged invalid \tkcode{log_std} bounds in \tkcode{ActorCritic.distribution()} (\tkcode{OPUS-R20-4}), count-scorer rejection of \tktt{'2.0'} (\tkcode{OPUS-R20-3}), and source-grep-only ARKit tests (\tkcode{OPUS-R20-5}).
+Carbon broke PPO checkpoint loading via PyTorch (Paszke et al., 2019) \tkcode{copy_()} silent stripping of \tkcode{complex64} imaginary \tkcode{NaN}s and self-aliased or \tkcode{stride==0} \tkcode{RunningNorm} buffers yielding \tktt{var=-5.0, mean=nan} (\tkcode{CARBON-R20-2}).
+Inside the same \num{100}-line array coercion helper in \tkcode{skills/phone.py}, all three seats hit disjoint surfaces:
+\begin{itemize}
+  \item \tkcode{OPUS-R20-2}: uncaught exceptions escaping a six-class allowlist---such as \tkcode{KeyError}, \tkcode{RuntimeError}, or \tkcode{ZeroDivisionError}---plus lying-\tkcode{__len__} breadth amplification (\num{2000000} items adding \tkqty{+265}{\mega\byte} of resident set size [RSS]);
+  \item \tkcode{NEON-R20-1}: memoized binary-DAG depth bypass (\tkcode{depth=125} over the \tkcode{_MAX_ARRAY_DIMS=64} cap) and a \num{41}-list (\tkqty{3}{\kilo\byte}) DAG expanding to $2^{41}$ leaves that hung \tkcode{np.asarray()} past \tkcode{SIGALRM};
+  \item \tkid{CARBON-R20-1}: silent mask stripping on \tkcode{np.ma.MaskedArray} (which fabricates floor poses and 3-D LiDAR points from masked \tkcode{.data}) plus a two-pass \tkcode{dtype=object} TOCTOU mutation inside \tkcode{__float__}.
+\end{itemize}
+
+In post-snapshot Round~21 (commit \tkcode{96587d7}, \mbox{2026-12-08} 19:34:28~EST, \num{13} files, \num{+1441}/\num{-235} lines, verdict \tkid{8/8/9}), audited by Carbon, the fixer closed the Swift JSON depth boundary~\citep{tk2026p07,tk2026p08} using a zero-allocation byte scanner (\tkcode{Lines.withinJSONDepth}) rejecting \tkcode{0x00}, \tkcode{0xFE}, and \tkcode{0xFF} bytes as well as nesting depth over \num{8}.
+That commit also closed both Major PPO defects in \tkcode{sim/train/ppo.py}, expanding it from \num{625} to \num{738} lines by adding \tkcode{validate_model_state_dict} for weights and \tkcode{_check_model_storage} for aliased or zero-stride buffers.
+Concurrent Carbon R21 review found zero Major or Critical PPO defects, logging only one Minor key-allowlist and subclass gap (\tkcode{CARBON-R21-3}).
+
+In \tkcode{skills/phone.py}, however, the fixer added \num{+105} net lines of \mbox{Tier-3} accretion (\num{+174}/\num{-69}, expanding the module from \num{742} to \num{847} lines) covering DAG-unit accounting, \tkcode{MaskedArray} checks, leaf copies, and lying-\tkcode{__len__} guards.
+Consistent with \cref{prop:non_convergence} (Case~3), Carbon's R21 audit immediately filed two fresh boundary defects (\tkcode{CARBON-R21-1} and \tkcode{CARBON-R21-2}) in \tkcode{skills/phone.py}, while Opus (\tkcode{OPUS-R21-2}) noted that roughly \num{490} lines of validator forensics had outgrown the threat model and prescribed strict API typing.
+Coupled test suites grew in lockstep:
+\begin{itemize}
+  \item \tkcode{test_audit_20261207_sim_kb_ios.py} grew \num{7567} $\to$ \num{7961} lines;
+  \item \tkcode{test_neon_2026_12_skills_phone.py} grew \num{1781} $\to$ \num{2060} lines.
+\end{itemize}
+
+\paragraph{Post-snapshot Round~22 strict-API collapse}
+Post-snapshot commit \tkcode{930a3d4} (\mbox{2026-12-08} at 21:36:08~EST, parent \tkcode{96587d7}) executed the \mbox{Tier-1} climb across both the phone and PPO boundaries, recorded under full commit SHA \tkid{930a3d4f5d196c820ce71e44801b4d75ea9e9666}.
+
+Across \tkcode{96587d7..930a3d4}, \tktt{git diff --stat} covers \num{7} files with \num{+684} insertions and \num{-1876} deletions (\num{-1192} slice net lines).
+Module \tkcode{skills/phone.py} dropped from \num{847} to \num{604} lines (\num{-243}), while \tkcode{sim/train/ppo.py} shrank from \num{738} to \num{690} lines (\num{-48}).
+Coupled test suites contracted sharply: \tkcode{test_neon_2026_12_skills_phone.py} fell from \num{2060} to \num{1284} lines (\num{-776}), while \tkcode{test_train_env.py} fell from \num{2631} to \num{2442} lines (\num{-189}), offset by \num{+64} net lines across three other files.
+Rather than coercing arbitrary duck-typed proxies, commit \tkcode{930a3d4} requires exact \tkcode{np.ndarray}, \tkcode{torch.Tensor}, and \tkcode{nn.Parameter} inputs.
+Fresh blind Round~22 review verified a \tkid{9/10/9} triplet: Neon gave \num{9} (\tkid{0C/0M/1m}), Carbon gave \num{10} with \tkid{PASS_10} (zero findings), and Opus gave \num{9} (\tkid{0C/0M/1m}, docs-only minor).
+That verdict lifted the council floor from \num{8} to \num{9} with zero Critical or Major findings.
+Episode~3 therefore shares Episode~1's qualitative signature (\mbox{Tier-3} accretion followed by a thousand-line \mbox{Tier-1} collapse), firing Triggers~T3 and~T4 rather than the full \mbox{T1--T4} set.
+
+\subsection{Cross-episode synthesis, mutant \texorpdfstring{\texttt{M14}}{M14}, and Tier-2 proxies}
+\label{sec:cross_episode_synthesis}
+
+\Cref{tab:three_episodes_synthesis} synthesizes all three episodes alongside our operational Escape Triggers.
+Across C\nobreakdash-ABI pointer forensics (Episode~1), free-text BOM/voice parsing (Episode~2), and dynamic array coercion (Episode~3), all three observed trajectories share one structural pattern.
+When Tier-3 heuristics substitute for a missing Tier-1 contract, CI stays \tkqty{100}{\percent} green while module and test size compound and residual risk shifts into false positives and internal faults.
+Trigger firing aligns with this progression across episodes: Episode~1 tripped \mbox{T1--T4}, Episode~2 tripped T1, T3, and T4, and Episode~3 tripped T3 and T4 before its \num{-1192}-line collapse (\tkcode{930a3d4}).
+Unlike Episodes~1 and~3, Episode~2 remains open at post-snapshot commit \tkcode{177f532}, where typed BOM columns, normalize-before-split parsing, and Parse-Don't-Validate (King, 2019) \tkcode{Fraction} state supply the prescribed escape.
+
+\begin{table}[tbp]
+  \centering
+  \caption{All three campaign episodes exhibit green-CI \mbox{Tier-3} accretion under an open-world obstruction; Episodes~1 and~3 collapse by over a thousand slice net lines (\num{-1753} at \textup{\texttt{336cc74}} and \num{-1192} at \textup{\texttt{930a3d4}}) once refactored to \mbox{Tier-1} contracts, whereas Episode~2's escape remains open at \textup{\texttt{177f532}}.}
+  \label{tab:three_episodes_synthesis}
+  \tkwide{\small%
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.02in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \tklabel{Dimension} & \tklabel{Ep.~1:} \tkcode{hand1/firmware-app} & \tklabel{Ep.~2:} \tkcode{robotics-builds/full} & \tklabel{Ep.~3:} \tkcode{tk1/sim-kinebench-ios} \\
+    \midrule
+    Round window & \mbox{R25--R32} (epilogue R33) & \mbox{R9--R12} & \mbox{R20--R22} \\
+    \addlinespace[2pt]
+    Obstruction (\cref{prop:non_convergence}) & (1) Opaque C\nobreakdash-ABI reachability (\tkcode{zlib}, \tkcode{nditer}, \tkcode{PyCapsule}) & (2) Non-regular BOM/natural-language grammar + float/\tkcode{Fraction} split & (3) Open-world dynamic Python subclassing \\
+    \addlinespace[2pt]
+    Evidence provenance & Locked \mbox{R25--R31} (\tkcode{dc9dab3}); post-snap R32 (\tkcode{336cc74}), R33 (\tkcode{ab2f52f}) & Locked \mbox{R3--R11} (\tkcode{569a0af}); post-snap R12 (\tkcode{177f532}, \tkid{7/7/?}) & Locked R20 (\tkcode{a48b3d0}); post-snap R21 (\tkcode{96587d7}), R22 (\tkcode{930a3d4}) \\
+    \addlinespace[2pt]
+    Peak accretion \& green CI & \tkcode{app/main.py} \num{2506} (\tkqty{51.4}{\percent} scanner); \tkcode{test_audit} \num{13786}; 8/8 gates (\num{321} tests) & 6 tools \num{13337} (\tkcode{verify_servos} \num{2839}, \num{39} codes); 7 tests \num{12728}; \num{989}/\num{989} green & \tkcode{skills/phone.py} \num{847} (\num{+105} net, \num{+174}/\num{-69} in R21); \num{5}/\num{5} gates; \tkcode{CARBON-R21-1}--\tkcode{2} \\
+    \addlinespace[2pt]
+    Triggers fired & T1, T2, T3, T4 & T1, T3, T4 & T3, T4 \\
+    \addlinespace[2pt]
+    Tier-1 collapse contract & $O(1)$ strong-ref \tkcode{pre_last} snapshot + exact-\tkcode{str} dict guard & Typed BOM electrical schema; normalize-before-split; Parse-Don't-Validate \tkcode{Fraction} & Strict native \tkcode{np.ndarray} and \tkcode{torch.Tensor} API rejecting duck-typed proxies \\
+    \addlinespace[2pt]
+    Net LOC \& score shift & \num{-1753} slice LOC (\num{-1120} in \tkcode{app/main.py}; \tkid{8/8/7} $\to$ \tkid{8/9/9}) & Escape prescribed (open at \tkcode{177f532}) & \num{-1192} slice LOC (\tkcode{930a3d4}: \num{-243} \tkcode{phone.py}, \num{-48} \tkcode{ppo.py}; \tkid{8/8/9} $\to$ \tkid{9/10/9}) \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\Cref{fig:cross_episode_phase_portrait} maps these trajectories in slice net-growth ($\Sigma\Delta\ell_{\mathrm{slice}}$) versus council-floor coordinates, contrasting rightward \mbox{Tier-3} accretion beneath the floor ceiling $x_{\mathrm{cap}} = 8$ against sharp leftward \mbox{Tier-1} contractions in Episodes~1 and~3.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_cross_episode_phase_portrait.pdf}
+  \caption{Local patching drives trajectories rightward beneath the floor ceiling $x_{\mathrm{cap}} = 8$, whereas \mbox{Tier-1} climbs execute sharp leftward contractions ($\Delta\ell_{\mathrm{slice}} < 0$). Integer council floors are drawn as unit-height horizontal bands; within each shared band, tracks are vertically offset (Episode~3 upper, Episode~1 middle, Episode~2 lower) so overlapping markers stay legible, and the dashed boundary rule at $y = 8.5$ between bands~\num{8} and~\num{9} marks the ceiling $x_{\mathrm{cap}} = 8$. Panel~(a) plots cumulative slice net growth ($\Sigma\Delta\ell_{\mathrm{slice}}$, module plus coupled tests) across Episode~1 (\textup{\texttt{hand1}} \mbox{R25--R32}: \num{-1753} slice net lines, \num{-1120} in \textup{\texttt{app/main.py}}, floor \num{7} $\to$ \num{8}, mean \num{7.67} $\to$ \num{8.67}), Episode~2 (\textup{\texttt{robotics-builds}} \mbox{R11} $\to$ \mbox{R12}), and Episode~3 (\textup{\texttt{tk1}} \mbox{R20--R22} \textup{\texttt{930a3d4}}: \num{-1192} slice net lines, floor \num{8} $\to$ \num{9}, \textup{\texttt{9/10/9}}). Panel~(b) tracks floors where full LOC traces are unavailable ($\ddagger$ marks completed Neon/Carbon seats at R12).}
+  \label{fig:cross_episode_phase_portrait}
+\end{figure}
+
+\paragraph{Statement-deletion simplification: the beneficial surviving mutant \tktt{M14}}
+Beyond full architectural resets, Escape Trigger~T4 supports a micro-scale simplification operator rooted in mutation testing~\citep{jia2011mutation,petrovic2022practical}.
+\emph{When deleting a defensive line yields a surviving mutant, that line is either redundant (equivalent mutant) or harmful (strictly safer mutant)}.
+We observed this effect in \tkcode{tk1/power-bom-docs} Round~21 (commit \tkcode{eaddb6e}, scores \tkid{8/10/9})~\citep{tk2026p06}.
+Carbon ran the campaign's heaviest dynamic harness on \tkcode{eaddb6e}---\num{3100} stateful chaos-fuzzing seeds (\num{1178000} simulated ticks)~\citep{basiri2016chaos}, \tkqty{100}{\percent} \tkcode{Monitor} branch reachability, and \num{20}/\num{20} killed mutants---and then logged a contested \tkid{10/10} pass.
+On the exact same commit, blind Neon (\tkcode{NEON-R21-1}, Major) caught a sub-\tkqty{1.0}{\second} baseline-to-setup handoff (\num{39}/\num{200} randomized seeds).
+That race silently overwrote a factory \tkqty{80.0}{\ampere} brownout trip with \tkqty{20.0}{\ampere} and erased the software key-cycle lock.
+In parallel, blind Opus (\tkcode{OPUS-R21-1}) ran a \num{21}-mutant suite across all \num{19} \tkcode{Monitor} test suites (\tkqty{183}{\second}).
+Twenty of \num{21} mutants died, yet one single-line deletion (\tkcode{M14_setup_pending_no_expire}) survived \tkqty{100}{\percent} of tests by replacing \tkcode{self._expire_reads(self._now())} at line~\num{1725} of \tkcode{lowlevel/powerboard.py} with \tkcode{pass}.
+
+Inspecting why \tkcode{M14} survived revealed a timing race: \tkcode{setup_pending()} expired pending read-backs \emph{before} draining the Controller Area Network (CAN) bus, while \tkcode{SafeRobot.board_block()} read \tkcode{board_report()} without polling first.
+Under a \tkqty{1.3}{\second} stall after the simulated power board queued a \tkqty{60.0}{\volt}/\tkqty{80}{\ampere} reply within \tkqty{0.5}{\milli\second}, \tkcode{HEAD} expired the read-back at \tkqty{1.0}{\second}.
+It then downgraded a mandatory key-cycle latch to advisory \tkcode{readback_lost} and unblocked the simulated robot.
+By contrast, \tkcode{M14} kept the simulated robot safely blocked and preserved both \tktt{['clamp', 'trip']} keys once polling resumed.
+In post-snapshot Round~22 (commit \tkcode{14990fa}, \num{+517}/\num{-66} lines), the fixer literally enacted \tkcode{M14} by removing premature expiry from \tkcode{setup_pending()}.
+To close \tkcode{NEON-R21-1} at Tier~1, the commit also replaced the single-slot table with per-parameter first-in, first-out (FIFO) queues (\tkcode{dict} mapping \tkcode{Param} to \tkcode{deque[_PendingRead]}).
+
+\paragraph{Parallel Tier-2 verification-proxy collapse}
+A parallel flaw arises in Tier-2 exact tests, mirroring Tier-3 runtime guards: \emph{weakened verification proxies can masquerade as continuous proofs}.
+In \tkcode{hand1/cad-guide} Round~13 (commit \tkcode{f5c417b}, scores \tkid{9/10/8}, a Carbon contested pass under \num{512}/\num{512} passing tests)~\citep{tk2026p09}, lines \num{243}--\num{268} of \tkcode{tests/test_clash.py} checked only whether STL \emph{vertices} lay inside a union of convex slab polytopes (within $\tkqty{0.002}{\milli\meter}$).
+Blind Opus (\tkcode{OPUS-R13-1}) demonstrated that \num{524} straddling triangles of \tkcode{wrist_hand_mount} bowed up to \tkqty{+0.6033}{\milli\meter} beyond that union across \num{297018} faces (\num{197100} sampled exterior points).
+Next, post-snapshot Round~14 (\tkcode{1b875b0} / \tkcode{764b939}) climbed to exact algebraic \mbox{Tier-2} verification via Sutherland--Hodgman polygon clipping~\citep{sutherland1974clipping} and exact half-space subtraction.
+That check confirmed \tkqty{-0.029433}{\milli\meter} worst signed distance across all \num{297018} faces and locked unanimous \tkid{9/9/9} (\tkid{0C/0M}, \num{512}/\num{512} \tkcode{pytest}).
+Similarly, in \tkcode{glove1/cad-docs} Round~11 (\tkcode{3239eae}, \tkid{9/7/8})~\citep{tk2026p11}, seeding a local $(1+1)$ evolution strategy (Beyer and Schwefel, 2002) on the \tktt{mcp = 90 deg} wall (where \tktt{abd\_range == (0, 0)}) hid an admissible \tkqty{0.56}{\milli\meter} pinch violation.
+Carbon exposed that sub-\tkqty{2.0}{\milli\meter} violation by jumping basins into \tkcode{mcp} $\in [\tkqty{43}{\degree}, \tkqty{50}{\degree}]$.
+In both cases, replacing a discrete or local-search verification proxy with exact half-space geometry or multi-basin search immediately removed false confidence under green CI.
+Across Episodes~1--3, mutant \tkcode{M14}, and these \mbox{Tier-2} proxies, the same engineering lesson holds: complexity shrinks and review floors lift only once the enforcement layer matches the safety invariant.

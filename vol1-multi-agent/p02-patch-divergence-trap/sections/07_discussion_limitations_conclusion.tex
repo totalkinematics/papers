@@ -1,0 +1,94 @@
+% =============================================================================
+% Section 7: Discussion, Threats to Validity, and Conclusion
+% =============================================================================
+\section{Discussion, threats to validity, and conclusion}
+\label{sec:discussion}
+
+This section draws operational guidelines linking all three monographs of Volume~I, states validity threats and our pre-fabrication hardware boundary, and concludes.
+The arc from campaign-wide non-monotonicity (\cref{sec:corpus_dynamics}) through Episodes~1--3 and mutant \tkcode{M14} (\cref{sec:episode1,sec:confirming_episodes}) points to a tight operational coupling between multi-agent review, runtime verification, and API design.
+
+\subsection{Operationalizing trust-hierarchy climbing}
+\label{sec:operationalizing}
+
+Volume~I models autonomous software verification as a coupled three-part systems problem:
+\begin{enumerate}
+  \item \emph{Epistemic diversity} (Paper~01~\citep{tk2026p01}): Strictly blind three-seat cross-family councils break anchored sycophancy (\num{19.3}$\times$ drop in early-round \tkid{10/10} pass rates) and combine distinct reviewer roles (Major dragnet, Critical finder, and cross-family anti-contested-pass gatekeeper).
+  \item \emph{Convergence via Trust-Hierarchy climbing} (this monograph): Even an ideal blind council cannot force convergence when the fixer meets every counterexample with horizontal Tier-3 patching. Pairing blind cross-family review with structured Escape Triggers (\mbox{T1--T4}) and the five-step Architectural-Reset Protocol (\cref{app:escape_pseudocode}) turns adversarial discovery into net complexity reduction ($\Delta\ell_P < 0$).
+  \item \emph{Resource and quota sustainability} (Paper~03~\citep{tk2026p03}): Two-lane scheduling isolates local builds, sanitizers, CAD sweeps, and physics replay from LLM review lanes under shared rate limits. This design complements multi-step agent schedulers such as Agentix (formerly Autellix)~\citep{luo2026autellix} and autonomous scientific workflows~\citep{lu2024aiscientist}.
+\end{enumerate}
+
+Halting horizontal patch accretion early is also a first-order compute and token-budget optimization.
+Under a retrospective upper-bound accounting scoped to the four-round window of Round~26's \tkcode{sys.last_*} subsystem (or clean-tree $G_{\mathrm{CI}}$), Escape Trigger~T1 fired in \tkcode{hand1/firmware-app} at Round~29 (\tkcode{2fa62c7}, \num{1721} lines, \tkqty{70.9}{\percent} growth over R25 and $g(26, 29) = 1.40\times$ over R26 with $\underline{x} \le 8$).
+Evaluating whole-file \tkcode{app/main.py} under local-branch $G_{\mathrm{CI}} = 1$ already crosses $g(25, 28) = 1.41\times$ one round earlier at Round~28 (\tkcode{b30d88a}), so the Round~29 savings below are conservative.
+Trigger~T2's guard-dominance branch crossed \tkqty{35}{\percent} one round later at R30, reaching \tkqty{41.3}{\percent}.
+Halting local patching at Round~29 would have avoided \num{785} lines of \mbox{Rounds~30--31} C-struct calibrations and raw \tkcode{ctypes} walkers, \num{1064} lines of coupled audit tests, and six blind council reviews.
+This figure is an observational upper bound contingent on a Round~30 reset discovering the same $O(1)$ identity snapshot achieved at Round~32.
+Likewise, halting \tkcode{robotics-builds/full} after Round~11's dual-flank regex oscillation (Trigger~T3) could redirect effort straight to typed BOM columns instead of iterating through Round~12's \num{100}$\times$ pre-clamp angle-inflation bug.
+
+From these episodes we distill four actionable rules for teams running autonomous iterative repair:
+\begin{itemize}
+  \item \emph{Log complexity telemetry alongside CI status:} Track per-module net line delta $\Delta\ell_P(r)$, guard share, module-coupled test ratio $\vartheta_{\mathrm{mod}}(r)$, and council floor $\underline{x}(r)$ on every commit. Green CI ($G_{\mathrm{CI}}(r) = 1$) without complexity telemetry blinds the orchestrator to the Green-Gate Illusion.
+  \item \emph{Mandate cross-family abstraction audits:} Reviewers from one family can share architectural priors and prescribe deeper \mbox{Tier-3} patches ($n = 2$ same-family prescriptions at Round~31: \tkid{NEON-R31-1} and \tkid{CARBON-R31-1} both proposed extending the heap scanner). Explicitly task an isolated cross-family seat with judging whether the invariant is decidable at its current Trust-Hierarchy tier.
+  \item \emph{Pair chaos fuzzing with statement-deletion mutation:} Fuzzers inherit harness concurrency and call-order assumptions: in \tkcode{tk1/power-bom-docs} R21, \num{3100} chaos seeds missed \tkcode{NEON-R21-1} and \tkcode{OPUS-R21-1}. Statement-deletion mutation across defensive code reveals redundant or harmful guards automatically, as mutant \tkcode{M14} showed~\citep{jia2011mutation,petrovic2022practical}.
+  \item \emph{Reward net line deletion during reset rounds:} Configure reset turns to optimize for \emph{removing} Tier-3 scaffolding ($\Delta\ell_P < 0$) and migrating checks to Tier~1 (data-model or API unrepresentability) or Tier~2 (static types, strict schemas, lints, and exact checks), then prune coupled internal tests and verify boundary edge cases under fresh blind review.
+\end{itemize}
+
+Together, these four rules ensure autonomous repair loops spend their iteration budget climbing toward decidable contracts rather than compounding brittle runtime patches under green CI.
+When every reset turn is verified under fresh blind cross-family review, net line deletion becomes a reliable convergence signal.
+
+\subsection{Threats to validity and hardware status}
+\label{sec:threats}
+
+We organize validity threats across internal, construct, statistical, and external dimensions before restating our pre-fabrication hardware boundary.
+
+\paragraph{Internal validity}
+Our dataset is observational rather than a randomized trial assigning slices to local patching versus architectural reset.
+The thresholds in \cref{def:divergence_episode} ($k \ge 4$ rounds, $x_{\mathrm{cap}} = 8$) and Triggers~\mbox{T1--T2} ($g \ge 1.25$, \tkqty{35}{\percent} guard share, $\vartheta_{\mathrm{mod}} \ge 4.0$) were calibrated after observing Episode~1.
+They function as prospective gating rules to be validated out-of-sample rather than population prevalence estimators.
+Three observational boundaries remain explicit.
+First, the late-round stagnation window in \tkcode{dog1/firmware-pi-sim-app} lacks an extracted LOC trace in the frozen lock and remains an unverified candidate.
+That slice logged \tkqty{58.6}{\percent} (\num{17}/\num{29}) whole-slice Major/Minor escalation, rising to \tkqty{77.8}{\percent} (\num{7}/\num{9}) across \mbox{Rounds~22--31} with zero seat passes after R21.
+Second, Opus's Round~12 review on \tkcode{robotics-builds} \tkcode{177f532} was incomplete at the 19:40~EST prose freeze and is excluded from verdict totals.
+Third, Episode~3's Round~22 strict-API collapse (\tkcode{930a3d4}, \num{-1192} slice net lines, blind triplet \tkid{9/10/9}) landed after the 18:58~EST lock.
+It is therefore segregated as post-snapshot confirmation evidence rather than included in frozen statistical denominators.
+Every raw-log anomaly (the \num{3} malformed TSV lines, \num{2221} base test lines in \tkcode{b6f982c}, R26 Opus's stale-rebase score \num{3}, and R31 Opus's markdown vs.\ TSV Minor count) is reconciled in \cref{app:reconciliation}.
+
+\paragraph{Construct validity}
+Raw line count $\ell(r)$ is an imperfect proxy for complexity because explicit type definitions can be safer than terse pointer code.
+We mitigate this risk by never treating $\Delta\ell_P > 0$ alone as pathology.
+\Cref{def:divergence_episode} and Triggers~\mbox{T1--T3} require non-improving council floors under green CI, elevated guard share, or dual-flank and internal failure escalation backed by executable reproductions (\tktt{exit~133/138/139}, \num{100}$\times$ pre-clamp angle inflation, $-\infty$ phantom flight).
+Likewise, blind council findings are reviewer assessments rather than post-deployment incident counts; we distinguish \emph{contested passes} from certified errors, \emph{council-flagged rounds} from absolute ground truth, and \emph{stress-harness crash reproductions} from field failures.
+
+\paragraph{Statistical validity}
+Adjacent transitions within a slice are serially dependent rather than independent draws.
+Wilson \tkqty{95}{\percent} confidence intervals in \cref{tab:nonmonotonic_regressions} quantify finite-sample binomial precision treating the \num{177} observed transitions as independent.
+Cross-family disagreement tests therefore prioritize triplet-level exact dynamic-programming convolution over all $2^{176}$ sign flips, cross-checked against slice-cluster bootstrap resampling over all $K = 13$ slice keys (\num{12} multi-round slices plus the single-round blind control).
+Opus's \num{1}/\num{176} blind pass rate triggers a kappa prevalence paradox~\mbox{\citep{feinstein1990paradox,byrt1993bias}} on binary \tkid{PASS_10} scores, precluding a below-chance reading of \mbox{$\kappa = -0.0110$}.
+We ground cross-family independence in $\kappa_{\max}$-aware Critical/Major agreement (Carbon--Opus \mbox{$\kappa = +0.1174$}, \mbox{$\kappa/\kappa_{\max} = 0.308$}) and quadratic-weighted $\kappa_{\mathrm{QW}}$ (\mbox{$\Delta\kappa_{\mathrm{QW}} = +0.168$}, \mbox{$p = 0.0152$}).
+
+\paragraph{External validity}
+All \num{590} reviews and three episodes derive from a single six-repository robotics verification program written primarily in Python, C++17, Swift~5, and static HTML/JavaScript under one three-seat council (Gemini~4 Neon, Gemini~4 Carbon, and Claude Opus~5.5).
+Languages providing stronger compile-time memory and algebraic-type guarantees (such as Rust ownership or dependent types) should shift many Tier-3 hazards upward into Tier~1/2 automatically, lowering trap incidence while preserving the Trust-Hierarchy principle.
+Prospective multi-organization trials across diverse languages and future model families remain essential future work.
+
+\paragraph{Hardware status and simulation-to-reality gap}
+No physical robot hardware across \tkcode{tk1}, \tkcode{hand1}, \tkcode{glove1}, \tkcode{dog1}, or \tkcode{robotics-builds} has been ordered, fabricated, 3-D printed, wired, flashed, or bench-tested.
+Every claim here covers pre-fabrication digital engineering artifacts: software, host C++17 sanitizer and differential harnesses, cross-compilers, CAD B-Rep and STL meshes, analytical mechanics, MuJoCo physics simulation~\citep{todorov2012mujoco}, and blind review logs.
+All \tkcode{pytest.mark.xfail(strict=True)} owner holds remain unmasked (\cref{app:xfail_inventory}).
+Pre-fabrication verification removes logic, electrical-specification, and geometric regressions prior to procurement.
+It cannot measure physical assembly tolerances, tendon creep, contact friction variance, electromagnetic interference (EMI), thermal drift, or actuator backlash before hardware is procured and bench-tested.
+
+\subsection{Conclusion}
+\label{sec:conclusion}
+
+Iterative execution-grounded repair beneath automated CI gates does not guarantee monotonic convergence toward software correctness.
+When autonomous agents answer adversarial witnesses by stacking Tier-3 runtime guards onto an unsuitable abstraction, local tests stay green.
+Yet complexity compounds and residual risk migrates into valid-input breakage and internal guard faults whenever the safety invariant is undecidable, non-regular, or open-world at that tier.
+Across C\nobreakdash-ABI pointer forensics, free-text BOM and voice grammars, and dynamic container coercion, adding more local rules merely exchanges one flank of the error surface for another.
+
+Escaping the Local Patch Divergence Trap requires pairing blind cross-family review---supplying an independent seat willing to challenge the underlying abstraction---with deliberate climbing along the four-tier Trust Hierarchy.
+Replacing heuristic walkers and layered regexes with Tier-1 unrepresentable contracts or exact Tier-2 checks contracts both code and coupled test suites.
+It also moves residual defects into a finite, decidable class.
+At finer granularity, statement-deletion mutation shows that pruning defensive code can directly strengthen external safety invariants when an added guard introduces timing or state-machine hazards.
+In autonomous multi-agent engineering, verification maturity is not measured by how many local patches an agent stacks under green CI.
+It is measured by how rapidly an orchestrator detects divergence and climbs the Trust Hierarchy to eliminate entire fault classes by construction.

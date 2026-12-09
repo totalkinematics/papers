@@ -1,0 +1,82 @@
+% =============================================================================
+% Total Kinematics Technical Series — Volume I, Paper 02 of 16
+% Build: tectonic --keep-logs main.tex
+% =============================================================================
+\documentclass[11pt]{article}
+
+\PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
+\usepackage{tk_series}
+
+\usepackage{threeparttable}
+\sisetup{retain-explicit-plus=true, exponent-product = {\,\mathord{\times}\,}}
+
+% Allow \tkpath to break strictly after slashes (never inside identifiers after
+% '.', '_', or '-'). Restore house microtype protrusion globally, disabling it
+% only inside \tkwide elements so 6.5 in tables stay strictly inside [72, 540] pt.
+\makeatletter
+\def\UrlBreaks{}
+\def\UrlBigBreaks{\do\/}
+\def\UrlNoBreaks{\do\_\do\.\do\-\do\(\do\[\do\{\do\<\do\:\do\=\do\,\do\@\do\)\do\]\do\}\do\>}
+\def\UrlOrds{\do\*\do\~\do\'\do\"}
+\mathchardef\UrlBigBreakPenalty=50
+\let\p@origtkwide\tkwide
+\renewcommand\tkwide[1]{\p@origtkwide{\microtypesetup{protrusion=false}#1}}
+\makeatother
+\newcommand{\tkcode}[1]{\textup{\tkpath{#1}}}
+\newcommand{\tkid}[1]{\mbox{\textup{\tkpath{#1}}}}
+\newcommand{\tktt}[1]{{\textup{\ttfamily #1}}}
+
+% Algorithm float within the 4.6 in text measure (top caption matching tables)
+\floatstyle{plaintop}
+\newfloat{algorithm}{tbp}{loa}
+\floatname{algorithm}{Algorithm}
+\crefname{algorithm}{Algorithm}{Algorithms}
+\Crefname{algorithm}{Algorithm}{Algorithms}
+\captionsetup[algorithm]{position=top,skip=6pt}
+
+\hyphenation{Table Tables Section Sections Definition Definitions Figure Figures Proposition Propositions Algorithm Algorithms Appendix Appendices RepairAgent Carbon Gemini Major Opus Neon Python NumPy MuJoCo PyTorch}
+
+\tkpdfmeta{The Local Patch Divergence Trap: Longitudinal Forensics of Iterative Self-Patching vs. Architectural Reset}{Total Kinematics Technical Series Contributors}
+\tkseriesheader{Vol.~I}{Paper 02}{The Local Patch Divergence Trap}
+
+\begin{document}
+% Preload active text and mono font variants before page 1 so XeTeX/microtype
+% populates protrusion tables identically on single-pass warm and multi-pass cold runs.
+\sbox0{%
+  \normalfont\normalsize x\itshape x\upshape\scshape x\upshape\bfseries x\itshape x\normalfont\normalsize\ttfamily x\bfseries x%
+  \normalfont\small x\itshape x\upshape\scshape x\upshape\bfseries x\itshape x\normalfont\small\ttfamily x\bfseries x%
+  \normalfont\footnotesize x\itshape x\upshape\scshape x\upshape\bfseries x\itshape x\normalfont\footnotesize\ttfamily x\bfseries x%
+  \normalfont\scriptsize x\itshape x\upshape\scshape x\upshape\bfseries x\itshape x\normalfont\scriptsize\ttfamily x\bfseries x%
+  \normalfont\sffamily\normalsize x\small x\footnotesize x%
+}
+
+{\microtypesetup{protrusion=false}
+\tktitleblock
+  {The Local Patch Divergence Trap:\\Longitudinal Forensics of\\Iterative Self-Patching vs.\\Architectural Reset}
+  {Complexity Accretion, Threat-Model Drift, Trust-Hierarchy Climbing, and Escape Criteria in Autonomous Multi-Agent Verification}
+  {Total Kinematics Technical Series Contributors}
+  {December 2026}
+  {https://github.com/totalkinematics/papers}
+  {Volume~I, Paper~02 of~16}}
+
+\input{sections/00_meta_and_abstract}
+
+\begin{tkhonesty}
+\tkhardwarestatement[monograph]
+\end{tkhonesty}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_formal_theory}
+\input{sections/04_corpus_dynamics}
+\input{sections/05_episode1_hand1}
+\input{sections/06_episode2_and_episode3}
+\input{sections/07_discussion_limitations_conclusion}
+
+\bibliographystyle{unsrtnat}
+\bibliography{../../_design_system/master_references}
+
+\clearpage
+\input{sections/08_appendix}
+
+\end{document}

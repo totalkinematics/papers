@@ -1,0 +1,148 @@
+% =============================================================================
+% Section 4: Campaign-Wide Longitudinal Dynamics and Non-Monotonic Regressions
+% =============================================================================
+\section{Campaign-wide longitudinal dynamics and regressions}
+\label{sec:corpus_dynamics}
+
+This section establishes the empirical baseline of iterative automated repair across the six-repository Total Kinematics verification campaign~\mbox{\citep{tk2026p01,tk2026p03,tk2026p04}}.
+Three findings frame the rest of the paper.
+Non-monotonic regressions are the statistical norm, sustained Major elimination is far harder than Critical elimination, and single-family review exhibits correlated blind spots until cross-family review intervenes.
+
+\subsection{Frozen statistical corpus lock and data hygiene}
+\label{sec:corpus_setup}
+
+All campaign-wide statistics here come strictly from the frozen \mbox{2026-12-08} 18:58:26~EST ledger lock of \tkcode{council_scores.tsv} and its companion file \tkcode{orthogonality_stats.json}.
+Following Companion Paper~01~\citep{tk2026p01}, bootstrap intervals use deterministic seed \tkcode{20261208} with $B = \num{10000}$ resamples.
+As reconciled in \cref{app:reconciliation}, raw inspection found \num{593} non-header lines in \tkcode{council_scores.tsv}, excluding \num{3} malformed lines before analysis.
+Two are embedded-newline fragments at physical lines~\num{296} and~\num{299} continuing valid Round~17 rows of \tkcode{glove1/firmware-app}~\citep{tk2026p12} at lines~\num{295} and~\num{298} (zero \tkcode{0x00} null bytes appear in the file).
+The third is a shifted timestamp row at line~\num{278} (\tkcode{tk1/power-bom-docs} Round~10 Opus, whose \tkqty{21204}{\byte} \tkid{9/10} report is archived on disk).
+
+Deduplicating on \tktt{(round, repo, slice, seat\_model)} yields zero duplicate keys and exactly \num{590} unique seat reviews across six repositories (\tkcode{tk1}, \tkcode{hand1}, \tkcode{glove1}, \tkcode{dog1}, \tkcode{robotics-builds}, and \tkcode{site}).
+These span \num{13} slice keys: \num{12} multi-round slices plus \num{1} single-round strictly blind control slice (\tkcode{tk1/power-bom-docs-blind}, re-auditing commit \tkcode{55b916e} under neutral prompts against a prior anchored \tkid{10/10/10} verdict).
+
+Across \num{200} logged rounds, \num{193} are complete three-seat triplets evaluating \tkqty{100}{\percent} identical Secure Hash Algorithm (SHA) commits (\num{0} hash mismatches across Neon, Carbon, and Opus).
+The remaining \num{7} rounds logged one or two seats.
+Every score is an integer in $\{3, \dots, 10\}$, and \tktt{score == 10} matches \tkcode{PASS_10} on \num{590}/\num{590} rows (\num{60} \tkcode{PASS_10}, \num{530} \tkcode{NEEDS_WORK}).
+Of the \num{193} complete triplets, \num{176} comprise the canonical \emph{Strictly Blind} cohort and \num{17} are \emph{Pre-Blind} anchored triplets.
+A note-string audit flagged two edge cases inside the canonical \num{176}-triplet cohort.
+First, \tkcode{hand1/cad-guide} Round~1 (\tkid{7/8/7}) matched the \tkcode{BLIND} keyword only inside the mechanical phrase ``blind crimp well'' (no seats protocol-blind).
+Second, commit \tkcode{1c56657} of \tkcode{dog1/firmware-pi-sim-app}~\citep{tk2026p14} (Round~4, \tkid{10/10/7}) ran Neon and Carbon anchored while Opus ran strictly blind.
+Sensitivity analyses verify every primary finding on the strict \num{174}-triplet all-three-protocol-blind cohort (versus \num{18} clean pre-blind triplets); every substantive conclusion holds.
+
+\paragraph{Snapshot segregation and verification scope}
+No physical robot hardware in \tkcode{tk1}, \tkcode{hand1}, \tkcode{glove1}, \tkcode{dog1}, or \tkcode{robotics-builds} has been ordered, fabricated, 3-D printed, wired, flashed, or bench-tested.
+Every measurement in \cref{sec:corpus_dynamics,sec:episode1,sec:confirming_episodes} derives from version-controlled software builds, host C++17 sanitizer and differential replay suites, and RP2040/ESP32 cross-compilers.
+Additional verification comes from OpenCASCADE, trimesh, and Flexible Collision Library (FCL)~\citep{pan2012fcl} CAD checks, plus MuJoCo~\citep{todorov2012mujoco} and PyTorch (Paszke et al., 2019) simulation.
+Swift~5 strict-concurrency iOS builds, static analysis, and blind review logs complete the evidence base, preserving every \tkcode{pytest.mark.xfail(strict=True)} owner hold intact (\cref{app:xfail_inventory}).
+All commits and verdicts recorded after 18:58:26~EST remain excluded from frozen statistical denominators and appear separately as confirmation evidence.
+Specifically, these post-snapshot records comprise \tkcode{hand1} R32 (\tkcode{336cc74}) and R33 (\tkcode{ab2f52f}), \tkcode{robotics-builds} R12 (\tkcode{177f532}), \tkcode{tk1/sim-kinebench-ios} R21 (\tkcode{96587d7}) and R22 (\tkcode{930a3d4}), \tkcode{tk1/power-bom-docs} R22 (\tkcode{14990fa}), and \tkcode{hand1/cad-guide} R14 (\tkcode{764b939}).
+
+\subsection{Non-monotonicity across adjacent repair rounds}
+\label{sec:nonmonotonic}
+
+Within the \num{12} multi-round slices (\num{192} complete triplets), there are exactly \num{177} strict adjacent transitions $(r \to r+1)$ where both rounds produced complete triplets (\num{160} where both were strictly blind; \num{180} consecutive pairs including \num{3} single-round logging gaps).
+If iterative execution-grounded repair converged monotonically under green CI gates, adjacent fix commits would rarely drop scores or inject new Major defects.
+\Cref{tab:nonmonotonic_regressions} demonstrates the opposite.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Adjacent fix rounds drop triplet mean scores in \tkqty{41.2}{\percent} of updates and reintroduce Major defects after \tkqty{53.3}{\percent} of Major-free commits across the frozen \mbox{2026-12-08} 18:58~EST lock. Proportions list exact counts and Wilson \tkqty{95}{\percent} confidence intervals across strict adjacent ($n = 177$), both-blind ($n = 160$), and gap-inclusive ($n = 180$) transitions; Wilson intervals quantify finite-sample binomial precision treating within-slice transitions as independent.}
+  \label{tab:nonmonotonic_regressions}
+  \tkwide{\small%
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}X S[table-format=2.1] r S[table-format=2.1]@{--}S[table-format=2.1] S[table-format=2.1] S[table-format=2.1]@{--}S[table-format=2.1] S[table-format=2.1] @{}}
+    \toprule
+    \tklabel{Transition event} ($r \to r+1$) & {\shortstack{\tklabel{Strict}\\(\%)}} & {$k/n$} & \multicolumn{2}{c}{\shortstack{\tklabel{95\,\% int.}\\(\%)}} & {\shortstack{\tklabel{Blind}\\(\%)}} & \multicolumn{2}{c}{\shortstack{\tklabel{Blind int.}\\(\%)}} & {\shortstack{\tklabel{+Gaps}\\(\%)}} \\
+    \midrule
+    \multicolumn{9}{@{}l}{\emph{Unconditional adjacent transitions ($n = 177$ strict; $n = 160$ both-blind; $n = 180$ incl.\ 3 gaps)}} \\
+    Triplet mean score drop ($\bar{x}_{r+1} < \bar{x}_r$) & 41.2 & 73/177 & 34.3 & 48.6 & 40.6 & 33.3 & 48.4 & 41.1 \\
+    Triplet floor drop ($\underline{x}_{r+1} < \underline{x}_r$) & 28.2 & 50/177 & 22.1 & 35.3 & 26.9 & 20.6 & 34.2 & 28.3 \\
+    Drop from $\ge 9/9/9$ to $< 9/9/9$ & 12.4 & 22/177 & 8.4 & 18.1 & 10.6 & 6.7 & 16.4 & 12.2 \\
+    Major finding count increase & 39.0 & 69/177 & 32.1 & 46.3 & 38.8 & 31.5 & 46.5 & 39.4 \\
+    Minor finding count increase & 40.7 & 72/177 & 33.7 & 48.0 & 39.4 & 32.1 & 47.1 & 40.0 \\
+    Any Major or Minor increase & 59.9 & 106/177 & 52.5 & 66.8 & 60.6 & 52.9 & 67.9 & 60.0 \\
+    Any Crit, Maj, or Min increase & 62.7 & 111/177 & 55.4 & 69.5 & 63.8 & 56.1 & 70.8 & 62.8 \\
+    Net defect count increase ($D_{r+1} > D_r$) & 39.0 & 69/177 & 32.1 & 46.3 & 38.1 & 31.0 & 45.8 & 38.3 \\
+    Worst severity tier escalation & 19.2 & 34/177 & 14.1 & 25.6 & 18.1 & 12.9 & 24.8 & 19.4 \\
+    \midrule
+    \multicolumn{9}{@{}l}{\emph{Conditional regression probabilities (strict adjacent $r \to r+1$, Wilson \tkqty{95}{\percent} confidence intervals)}} \\
+    $P(\underline{x}_{r+1} < 9 \mid \underline{x}_r \ge 9)$ & 52.4 & 22/42 & 37.7 & 66.6 & {---} & \multicolumn{2}{c}{---} & {---} \\
+    $P(\text{Maj}_{r+1} > 0 \mid \text{Maj}_r = 0)$ & 53.3 & 24/45 & 39.1 & 67.1 & {---} & \multicolumn{2}{c}{---} & {---} \\
+    $P(\text{C+M}_{r+1} > 0 \mid \text{C+M}_r = 0)$ & 51.2 & 22/43 & 36.8 & 65.4 & {---} & \multicolumn{2}{c}{---} & {---} \\
+    $P(\text{Crit}_{r+1} > 0 \mid \text{Crit}_r = 0)$ & 7.9 & 12/151 & 4.6 & 13.4 & {---} & \multicolumn{2}{c}{---} & {---} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+Across all \num{177} strict adjacent updates, triplet mean score fell in \tkqty{41.2}{\percent} (\num{73}/\num{177}, Wilson \tkqty{95}{\percent} confidence interval \num{34.3}--\tkqty{48.6}{\percent}~\citep{wilson1927probable}; serial dependence across within-slice transitions is addressed in \cref{sec:threats}) and council floor $\underline{x}(r)$ fell in \tkqty{28.2}{\percent} (\num{50}/\num{177}).
+Over the same transitions, Major findings rose in \tkqty{39.0}{\percent} (\num{69}/\num{177}), and Major or Minor findings rose in \tkqty{59.9}{\percent} (\num{106}/\num{177}; \tkqty{60.6}{\percent} on both-blind pairs).
+Nearly one in five commits (\tkqty{19.2}{\percent}, \num{34}/\num{177}) escalated the slice's worst severity tier (Minor to Major, or Major to Critical).
+Conditional probabilities expose the fragility of ``fix-until-clean'' loops.
+After reaching $\underline{x}_r \ge 9$, the next commit dropped below $9/9/9$ in \tkqty{52.4}{\percent} (\num{22}/\num{42}) of transitions.
+After clearing Majors ($\text{Maj}_r = 0$), the next commit injected a Major in \tkqty{53.3}{\percent} (\num{24}/\num{45}) of rounds, and after clearing both Criticals and Majors ($\text{C+M}_r = 0$), \tkqty{51.2}{\percent} (\num{22}/\num{43}) re-entered a Critical or Major state.
+Even transitions starting from zero Criticals injected a new Critical in \tkqty{7.9}{\percent} (\num{12}/\num{151}) of adjacent updates.
+
+\begin{figure}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig_corpus_nonmonotonic_landscape.pdf}
+  \caption{Slice-equal scores improve over campaign progress while triplet-weighted scores sag in late rounds due to persistent adjacent regressions. Panels~(a) and~(b) compare slice-equal against triplet-weighted quintile scores and declining $\ge 9/9/9$ shares across $n = 40, 37, 37, 37, 41$ triplets. Panel~(c) displays strict adjacent and both-blind transition rates with Wilson \tkqty{95}{\percent} intervals, and Panel~(d) ranks all \num{12} multi-round slices by whole-slice escalation rate, separating confirmed episodes from the unverified \textup{\texttt{dog1/firmware-pi-sim-app}} candidate (whole slice \num{17}/\num{29}; \mbox{R22--R31} window \num{7}/\num{9}).}
+  \label{fig:corpus_nonmonotonic_landscape}
+\end{figure}
+
+Mapping each multi-round slice's triplet ordinal $q \in \{0, \dots, R_s - 1\}$ onto normalized progress $t = q/(R_s - 1) \in [0, 1]$ across five quintiles ($[0, 0.2), [0.2, 0.4), [0.4, 0.6), [0.6, 0.8), [0.8, 1.0]$; $n = 40, 37, 37, 37, 41$ triplets) shows why long runs bifurcate (\cref{fig:corpus_nonmonotonic_landscape}a--b).
+When every slice receives equal weight (preventing \num{30}-round firmware runs from dominating \num{8}--\num{13}-round CAD slices), mean score rises steadily from \num{7.74} to \num{8.18} (\num{+0.44}).
+Over the same interval, slice-equal minimum score rises from \num{7.083} to \num{7.465} (\num{+0.382}).
+Simultaneously, the slice-equal share of Critical-free rounds rises from \tkqty{77.8}{\percent} to \tkqty{86.1}{\percent}, cutting mean Criticals per round by \tkqty{57.8}{\percent} (from \num{0.625} to \num{0.264}).
+By contrast, \emph{triplet-weighted} metrics peak at mid-campaign (\num{8.33} in Quintile~3) and dip in Quintile~5 (\num{8.27}).
+Yet triplet-weighted Critical-free share still rises from \tkqty{85.0}{\percent} to \tkqty{90.2}{\percent} (mean Criticals \num{0.42} to \num{0.17}).
+Meanwhile, the $\ge 9/9/9$ share declines monotonically from \tkqty{27.5}{\percent} to \tkqty{17.1}{\percent}, and the $\text{C+M} = 0$ share falls from \tkqty{27.5}{\percent} to \tkqty{19.5}{\percent}.
+Milestone latencies confirm this gap between Critical and Major clearance: \num{11} of \num{12} slices (\tkqty{91.7}{\percent}) sustained $\text{Crit} = 0$ through their final locked round (median latency Round~\num{7}).
+Only \num{2} of \num{12} slices (\tkqty{16.7}{\percent}) achieved sustained $\text{C+M} = 0$ (\tkcode{hand1/cad-guide} at Round~\num{13} and \tkcode{glove1/firmware-app}~\citep{tk2026p12} at Round~\num{28}).
+
+Two structural mechanisms explain this late-campaign triplet-weighted sag.
+First, early pre-blind anchored rounds inflated Quintile~1 scores: on round-matched $r \le 4$ triplets, blind review lowered mean score by \num{-1.25} points (\num{8.63} to \num{7.38}; Mann--Whitney $U$ test~\citep{mann1947test}, \mbox{$p = 0.0012$}) and more than doubled defects per triplet from \num{6.00} to \num{13.92} (\mbox{$p = \num{1.06e-4}$}~\citep{tk2026p01}).
+Second, long-running slices entered late-round accretion under green CI, including both primary Carbon-audited episodes (\tkcode{hand1/firmware-app} in \mbox{R25--R31} and \tkcode{robotics-builds/full} in \mbox{R9--R12}) alongside the confirming episode in \tkcode{tk1/sim-kinebench-ios} (\mbox{R20--R22}).
+An \emph{unverified candidate window} also emerged in \tkcode{dog1/firmware-pi-sim-app}~\citep{tk2026p14}, where adjacent Major/Minor escalation reached \tkqty{58.6}{\percent} (\num{17}/\num{29}) over its full \num{30}-triplet locked slice (Rounds~2 to~31).
+During its late stagnation window (Rounds~22 to~31), escalation rose to \tkqty{77.8}{\percent} (\num{7}/\num{9}), with zero seat passes after Round~21, zero unanimous passes overall, and a final triplet score of \tkid{8/7/8}.
+Because the frozen lock lacked per-round LOC traces for \tkcode{dog1/firmware-pi-sim-app}, we classify this slice as an unverified candidate rather than a confirmed \cref{def:divergence_episode} episode.
+
+\subsection{Cross-family orthogonality and the kappa prevalence paradox}
+\label{sec:orthogonality_persistence}
+
+A central operational question is whether a single model family suffices to break a Local Patch Divergence Trap, or whether blind cross-family diversity is structurally required.
+Evaluating at the triplet level across all $N = 176$ strictly blind triplets (avoiding review-level pseudoreplication; cf.~\citep{tk2026p01}), the three seats share nearly identical mean scores (Neon \num{8.26}, Carbon \num{8.19}, Opus \num{8.22}; paired Friedman test~\citep{friedman1937ranks} $\chi^2_F = 4.21$, {$p = 0.122$}).
+Despite matching means, the seats diverge sharply in disagreement geometry and blocking behavior:
+
+\begin{itemize}
+  \item \emph{Cross-family disagreement:} Intra-family Neon--Carbon mean absolute error (MAE) is \num{0.761} (\tkqty{95}{\percent} bootstrap interval \num{0.642}--\num{0.881}~\citep{efron1987bca}). Cross-family MAE increases to \num{0.898} for Neon--Opus (\tkqty{+17.9}{\percent}) and \num{0.966} for Carbon--Opus (\tkqty{+26.9}{\percent}; exact dynamic-programming convolution over all $2^{176}$ sign flips of integer-scaled score differences yields \mbox{$p_{2s} = 0.0255$}). Pooled cross-family MAE (\num{0.932}) exceeds intra-family MAE by $+0.171$ (\tkqty{+22.4}{\percent}, exact convolution \mbox{$p_{1s} = 0.0258$}, \mbox{$p_{2s} = 0.0516$}; on $N = 193$, \mbox{$p_{2s} = 0.0490$}). For quadratic-weighted Cohen's $\kappa_{\mathrm{QW}}$~\citep{cohen1968weighted}, intra-family agreement (\num{0.508}) exceeds pooled cross-family agreement (\num{0.340}) by $+0.168$ ($\Delta\kappa_{\mathrm{QW}}$, two-sided bootstrap \mbox{$p = 0.0152$}).
+  \item \emph{Correlated intra-family contested passes:} Across all \num{176} blind triplets, zero rounds reached unanimous \tkid{10/10/10} (\num{0}/\num{176}), so every individual \tkid{10/10} vote was a \emph{contested pass} contradicted by a blind peer. Neon issued \num{23}/\num{176} (\tkqty{13.1}{\percent}) contested passes, Carbon issued \num{21}/\num{176} (\tkqty{11.9}{\percent}), and Opus issued \num{1}/\num{176} (\tkqty{0.57}{\percent}; Cochran's $Q = 25.37$, {$p = \num{3.10e-6}$}~\citep{cochran1950comparison}; pairwise McNemar {$p \le \num{1.1e-5}$}~\citep{mcnemar1947note}). The two Gemini seats jointly issued \num{10} simultaneous contested passes (\tkqty{5.7}{\percent}), every one blocked solely by Opus; both cross-family pairs (Neon+Opus, Carbon+Opus) had \tkqty{0.0}{\percent} (\num{0}/\num{176}) joint contested passes.
+  \item \emph{Role specialization:} We measure coverage over council-flagged rounds ($H(r) = 1$: \num{139} Critical/Major rounds; \num{25} Critical-only rounds) via exact three-seat Shapley decomposition~\citep{shapley1953value}. Carbon leads Critical/Major coverage (\tkqty{84.9}{\percent}, \num{35} sole catches, \tkqty{50.5}{\percent} Shapley share), Neon leads Critical-only coverage (\tkqty{60.0}{\percent}, \num{9} sole catches, \tkqty{47.3}{\percent} Shapley share), and Opus leads non-pass blocking (\tkqty{99.4}{\percent}, \tkqty{39.2}{\percent} Shapley share). Across the \num{25} Critical-flagged blind rounds, \tkqty{76.0}{\percent} (\num{19}/\num{25}) were flagged Critical by exactly one seat.
+\end{itemize}
+
+\paragraph{Statistical caution: the kappa prevalence paradox}
+\Cref{tab:kappa_summary} compares binary-pass (\tkcode{PASS_10}) agreement with non-degenerate Critical/Major flag agreement across all \num{176} blind triplets~\citep{cohen1960kappa,fleiss1971kappa,hayes2007krippendorff}.
+We caution against interpreting cross-family \tkcode{PASS_10} $\kappa = -0.0110$ (pairwise Fleiss' $\kappa$ of $-0.0732$ for Neon--Opus and $-0.0667$ for Carbon--Opus) as below-chance disagreement.
+Because Opus passed only \num{1}/\num{176} blind commits, this collapse is a textbook \emph{kappa prevalence paradox}~\citep{feinstein1990paradox,byrt1993bias}.
+Expected joint passes under independence are only $E[n_{11}] = 23 \times 1 / 176 = 0.131$ (Neon--Opus) and $21 \times 1 / 176 = 0.119$ (Carbon--Opus), so observing $n_{11} = 0$ matches independence (Fisher's exact \mbox{$p = 1.000$}, versus Neon--Carbon \mbox{$p = \num{2.90e-5}$}) while $\kappa_{\max}$ drops below \num{0.081}.
+Evaluating the non-degenerate Critical/Major flag indicator instead (three-seat Fleiss' $\kappa = 0.2347$, Krippendorff's $\alpha = 0.2362$) avoids prevalence distortion and isolates sharp Carbon--Opus orthogonality ($\kappa/\kappa_{\max} = 0.308$ versus \num{0.505} intra-family).
+
+\begin{table}[tbp]
+  \centering
+  \caption{Binary \textup{\texttt{PASS\_10}} agreement suffers a kappa prevalence paradox under Opus's \num{1}/\num{176} pass rate ($\kappa_{\max} \le 0.081$), whereas non-degenerate Critical/Major flag agreement isolates Carbon--Opus orthogonality ($\kappa/\kappa_{\max} = 0.308$) across $N = 176$ blind triplets.}
+  \label{tab:kappa_summary}
+  {\small%
+  \begin{tabular}{@{} l S[table-format=+1.4] S[table-format=+1.4] S[table-format=1.3] S[table-format=+1.4] S[table-format=+1.4] S[table-format=1.3] @{}}
+    \toprule
+    & \multicolumn{3}{c}{\tklabel{Binary} \tkid{PASS_10} \tklabel{agreement}} & \multicolumn{3}{c}{\tklabel{Critical/Major flag ($H = 1$)}} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    \tklabel{Seat pair} & {$\kappa$} & {$\kappa_{\max}$} & {$\kappa/\kappa_{\max}$} & {$\kappa$} & {$\kappa_{\max}$} & {$\kappa/\kappa_{\max}$} \\
+    \midrule
+    Neon--Carbon & +0.3768 & +0.9481 & 0.397 & +0.3536 & +0.6999 & 0.505 \\
+    Neon--Opus   & -0.0110 & +0.0732 & {---} & +0.3401 & +0.6085 & 0.559 \\
+    Carbon--Opus & -0.0110 & +0.0809 & {---} & +0.1174 & +0.3811 & 0.308 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+Homogeneous $N$-version teams exhibit correlated faults~\citep{knight1986experimental}, and self-evaluating LLMs prefer familiar patterns~\citep{panickssery2024self}.
+Analogously, same-family reviewers often share an architectural prior that favors incremental \mbox{Tier-3} patches over structural reset---a pattern we examine directly in Episode~1 next ($n = 2$ same-family prescriptions at Round~31).
+Taken together, the high adjacent regression baseline in \cref{tab:nonmonotonic_regressions} and the cross-family orthogonality in \cref{tab:kappa_summary} explain why persistent trapping emerges at the commit level and why breaking it requires an independent cross-family critique.

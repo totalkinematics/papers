@@ -1,0 +1,66 @@
+% =============================================================================
+% Section 1: Introduction
+% =============================================================================
+\section{Introduction}
+\label{sec:introduction}
+
+Autonomous software-engineering agents increasingly operate in closed iterative loops.
+An agent modifies a repository, runs local tests and static checks, ingests failure traces or review critiques, and emits a follow-up patch~\citep{yang2024sweagent,bouzenia2025repairagent,tufano2024autodev}.
+This closed loop contrasts with fixed-phase, non-agentic repair pipelines~\citep{xia2025agentless}.
+Short-horizon studies of execution-grounded repair---typically one to three turns on isolated functions---show pass-rate gains when large language models (LLMs) iterate on test feedback~\citep{shinn2023reflexion,chen2024selfdebug}, alongside verbal self-refinement without tests~\citep{madaan2023selfrefine}.
+Those short-horizon gains motivated repository suites such as \mbox{SWE-bench}~\citep{jimenez2024swebench}.
+They also encouraged pipelines to assume that longer repair loops under stricter gates converge monotonically to release quality.
+
+Longitudinal evidence from multi-round autonomous engineering contradicts that monotonicity assumption.
+In our six-repository, 13-slice Total Kinematics verification campaign~\citep{tk2026p01,tk2026p03,tk2026p04}, an isolated, strictly blind three-seat council audits every commit in parallel.
+The council spans two model families: Gemini~4 Neon, Gemini~4 Carbon, and Claude Opus~5.5 (score triples follow Neon/Carbon/Opus, or N/C/O, order)~\citep{tk2026p01}.
+The campaign covers embedded C++17 firmware, Python host controllers, parametric CAD geometry, MuJoCo physics~\citep{todorov2012mujoco}, Proximal Policy Optimization (PPO)~\citep{schulman2017ppo}, Swift~5 strict-concurrency iOS software, BOMs, and static web portals.
+In the frozen corpus lock (\num{590} unique reviews, \num{193} complete triplets, and \num{176} canonical blind triplets), \num{177} strict adjacent $(r \to r+1)$ transitions show a triplet mean score drop in \tkqty{41.2}{\percent} (\num{73}/\num{177}) of updates.
+Major or Minor findings increased in \tkqty{59.9}{\percent} (\num{106}/\num{177}) of those updates.
+After reaching a Major-free commit ($\text{Maj}_r = 0$), the very next round introduced a new Major finding \tkqty{53.3}{\percent} of the time (\num{24}/\num{45}).
+After reaching $\ge 9/9/9$ across all three seats, \tkqty{52.4}{\percent} (\num{22}/\num{42}) of subsequent commits dropped back below $9/9/9$.
+
+Beneath this campaign-wide non-monotonicity lies a repeatable structural failure mode that we term the \emph{Local Patch Divergence Trap}.
+A repair loop enters this trap when an autonomous fixer answers adversarial defect reports by layering runtime guards, allowlists, regular expressions, or defensive coercion onto an unsuitable abstraction.
+Specifically, the target safety invariant cannot be certified at that layer.
+Because each round appends regression tests for prior witnesses, local CI suites stay \tkqty{100}{\percent} green---an artifact we call the \emph{Green-Gate Illusion}.
+Simultaneously, defensive scaffolding expands the attack surface, breaks valid inputs, and spawns higher-severity hazards than the original defect.
+\Cref{fig:hero_divergence_and_collapse} summarizes this trajectory across three independent campaign subsystems.
+
+\begin{figure}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig_hero_divergence_and_collapse.pdf}
+  \caption{Local runtime patching under green CI compounds complexity and depresses council scores, whereas Trust-Hierarchy climbing deletes over a thousand net lines and breaks the trap. Panel~(a) spans \textup{\texttt{hand1/firmware-app}} commits \num{0}--\num{68} (shaded \mbox{R25--R31} window; \num{1288} forensic lines) and post-snapshot collapse \textup{\texttt{336cc74}} (\num{-1753} slice net lines, \num{-1120} in \textup{\texttt{app/main.py}}; N/C/O \textup{\texttt{8/8/7}} $\to$ \textup{\texttt{8/9/9}}). Panel~(b) tracks \textup{\texttt{robotics-builds/full}} (\num{39} diagnostic codes; ``?'' marks Opus's incomplete stub at the 19:40~EST freeze, later \num{7}). Panel~(c) compares cumulative slice collapse in \textup{\texttt{hand1}} and \textup{\texttt{tk1/sim-kinebench-ios}} (\mbox{R21} $\to$ \mbox{R22} \textup{\texttt{930a3d4}}, \num{-1192} slice net lines) across the \mbox{2026-12-08} 18:58~EST lock.}
+  \label{fig:hero_divergence_and_collapse}
+\end{figure}
+
+\begin{enumerate}
+  \item \emph{Episode~1 (\tkcode{hand1/firmware-app}, \mbox{R25--R32}).} Scrubbing session-created \tkcode{sys.last_*} references to \tkcode{_tkinter.tkapp} across an opaque C application binary interface (ABI), seven contiguous local patches expanded \tkcode{app/main.py} \num{2.73}$\times$ from the Round~24 baseline (\num{917} lines; \num{583} at base \tkcode{b6f982c}) to \num{2506} lines at Round~31. That trajectory spanned \num{1007} $\to$ \num{2506} lines across six increments during \mbox{Rounds~25--31} (\num{2.49}$\times$), accumulating \num{1288} lines of raw \tkcode{ctypes} heap forensics and six struct calibrations. Meanwhile, \tkcode{tests/test_audit_20261207_fw_app.py} grew from \num{2221} lines at base, through \num{10192} at Round~25, to \num{13786} at Round~31. At Round~31 (\tkcode{dc9dab3}), all eight local CI gates enumerated in \cref{sec:ep1_r31} passed (\num{321}/\num{321} \tkcode{pytest}, \num{930}/\num{930} host C++17 Address and Undefined-Behavior Sanitizer [ASan/UBSan] checks, \num{6696}/\num{6696} differential replay lines, and zero RP2040 warnings). Yet blind review hit \tkcode{Tcl_AsyncDelete} aborts (\tktt{exit~133}) via opaque C extensions plus a use-after-free (UAF) segfault (\tktt{exit~139}) and heap-corrupting bus error (\tktt{exit~138}) inside the scanner under a stress harness. Post-snapshot Round~32 (\tkcode{336cc74}) replaced the subsystem with an $O(1)$ strong-reference identity snapshot (\num{-1753} slice net lines across two files; \num{-1120} in \tkcode{app/main.py} and \num{-633} in tests), lifting N/C/O scores from \tkid{8/8/7} to \tkid{8/9/9}~\citep{tk2026p10}.
+  \item \emph{Episode~2 (Secondary trace: BOM and voice parsing in \tkcode{robotics-builds}, \mbox{R9--R12}).} Enforcing non-regular BOM electrical safety ($\ge \tkqty{5}{\ampere}$ continuous \tkqty{5}{\volt} supplies, rejecting \tkqty{20}{\volt} Universal Serial Bus Power Delivery [USB-PD] triggers) and voice rules via stacked regexes grew six tools to \num{13337} lines with \num{989}/\num{989} passing tests at post-snapshot commit \tkcode{177f532}. Each hardening round opened dual false-accept and false-reject flanks alongside quadratic stalls (\num{9.58}--\tkqty{12.54}{\second} on \num{10003}-char inputs). Later commits also triggered a \num{100}$\times$ pre-clamp angle-inflation bug (\mbox{\tktt{'.75 deg left'}} $\to$ \tkqty{75.0}{\degree}) and a float\slash \tkcode{Fraction} split dropping hexapod stability from \tkqty{+67.848}{\milli\meter} to $-\infty$~\citep{tk2026p15}.
+  \item \emph{Episode~3 (\tkcode{tk1/sim-kinebench-ios}, \mbox{R20--R22}).} Hardening duck-typed Python sequence, array, and checkpoint boundaries in \mbox{Rounds~20--21} (\tkcode{a48b3d0} $\to$ \tkcode{96587d7}, \num{+1441}/\num{-235} lines in \num{13} files) immediately drew fresh \tkcode{skills/phone.py} defects at R21~\mbox{\citep{tk2026p07,tk2026p08}}. Post-snapshot Round~22 commit \tkcode{930a3d4} (\num{+684}/\num{-1876} lines across \num{7} files, \num{-1192} slice net lines) climbed to a strict native API contract and lifted blind scores to \tkid{9/10/9} with zero Critical or Major findings.
+\end{enumerate}
+
+At Round~31 of \tkcode{hand1/firmware-app}, both same-family Gemini seats prescribed patches that would have deepened the trap past Round~32.
+By contrast, blind cross-family review (Claude Opus~5.5, \tkcode{OPUS-R31-3}) rejected the forensic abstraction and specified an $O(1)$ API contract.
+This contrast connects Paper~01's multi-family council design~\citep{tk2026p01} to Lauren Tan's engineering maxim on building trust through the codebase environment (``All Code Is Slop (Except Mine)'').
+Correctness stabilizes by climbing a four-tier \emph{Trust Hierarchy}: from prose (Tier~4) and runtime forensics (Tier~3) up to static types, strict schemas, lints, and exact (non-sampling) checks (Tier~2), and finally architectural unrepresentability (Tier~1).
+
+\paragraph{Evidence provenance and hardware honesty}
+To avoid conflation across Volume~I, we segregate our \emph{frozen statistical corpus lock} from \emph{post-snapshot commits and verdicts}.
+The corpus lock (\mbox{2026-12-08} 18:58 Eastern Standard Time [EST]) contains \num{590} unique reviews, \num{193} complete triplets, and \num{176} canonical blind triplets.
+It also includes a \num{174}-triplet strict all-three-protocol-blind sensitivity cohort across six repositories and \num{13} slice keys.
+Post-snapshot updates after 18:58~EST include \tkcode{hand1} R32 (\tkcode{336cc74}) and R33 (\tkcode{ab2f52f}), \tkcode{robotics-builds} R12 (\tkcode{177f532}), R21 (\tkcode{96587d7}) and R22 (\tkcode{930a3d4}) on \tkcode{tk1/sim-kinebench-ios}, and \tkcode{tk1/power-bom-docs} R22 (\tkcode{14990fa}).
+Every finding carries an explicit status on our three-level ladder: \emph{reported} (logged by a blind seat), \emph{fixer-closed} (fixed by a commit naming its ID), or \emph{council-confirmed} (verified in a later blind round).
+No physical hardware across \tkcode{tk1}, \tkcode{hand1}, \tkcode{glove1}, \tkcode{dog1}, or \tkcode{robotics-builds} has been ordered, fabricated, 3-D printed, wired, flashed, or bench-tested.
+All evidence derives from exact boundary-representation (B-Rep) and stereolithography (STL) CAD geometry, analytical and Verein Deutscher Ingenieure (VDI)~2230 finite-element analysis (FEA) models, and MuJoCo simulation~\citep{todorov2012mujoco}.
+It is backed by host, sanitizer, and differential harnesses plus static analysis, preserving every \tkcode{pytest.mark.xfail(strict=True)} owner hold verbatim.
+
+\paragraph{Contributions}
+This monograph makes five contributions to autonomous multi-agent verification:
+\begin{enumerate}
+  \item \emph{Formal model of patch divergence and threat-model drift (\cref{sec:theory}).} We define a Local Patch Divergence Episode, prove why finite local patching fails to converge on non-introspectable, non-regular, and open-world boundaries under green CI, and formalize the four-tier Trust Hierarchy with four Escape Triggers (\mbox{T1--T4}).
+  \item \emph{Campaign-wide longitudinal regression baseline (\cref{sec:corpus_dynamics}).} From the locked \num{177}-transition corpus, we measure both unconditional and conditional regression rates and analyze why single-family review can sustain trap persistence.
+  \item \emph{Deep forensic reconstruction of Episode~1 (\cref{sec:episode1}).} Tracing the \num{68}-commit history of \tkcode{hand1/firmware-app} (\tkcode{b6f982c} to \tkcode{dc9dab3}), we dissect all nine R31 findings and stress-harness crashes, prove pointer-identity safety for R32's $O(1)$ snapshot (\tkcode{336cc74}; \num{-1753} slice net lines; \tkid{8/8/7} to \tkid{8/9/9}), and document its R33 re-entrancy epilogue.
+  \item \emph{Cross-domain episodes and mutation pruning (\cref{sec:confirming_episodes}).} We analyze BOM and voice regex accretion in \tkcode{robotics-builds/full} (\tkcode{177f532}), coercion accretion and R22 strict-API collapse in \tkcode{tk1/sim-kinebench-ios} (\tkcode{930a3d4}; \num{-1192} slice net lines; \tkid{9/10/9}), and statement deletion via mutant \tkcode{M14} in \tkcode{tk1/power-bom-docs}.
+  \item \emph{Audit ledger and reset gate (\cref{sec:discussion}; \cref{app:reconciliation,app:escape_pseudocode,app:xfail_inventory}).} We reconcile raw-log anomalies, specify a telemetry- and tag-driven reset gate, and catalog cross-repository hardware-honesty holds.
+\end{enumerate}

@@ -1,0 +1,5221 @@
+{
+ "manifest": "P02 figure suite: outputs, provenance, checks and visual inspection",
+ "paper": {
+  "paper_id": "p02-patch-divergence-trap",
+  "volume": "vol1-multi-agent",
+  "series_position": "Volume I, Paper 02 of 16",
+  "title": "The Local Patch Divergence Trap: Longitudinal Forensics of Iterative Self-Patching vs. Architectural Reset",
+  "folder": "vol1-multi-agent/p02-patch-divergence-trap"
+ },
+ "generator": {
+  "script": "figures/_p02_write_manifest.py",
+  "run": "cd figures && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg python3 -B -W error::UserWarning _p02_write_manifest.py",
+  "figure_scripts_run": "cd figures && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg python3 -B -W error::UserWarning make_<figure>.py",
+  "deterministic": "no timestamps, scratch names, home-directory prefixes, or absolute paths; all paths are repository-relative",
+  "all_checks_passed": true
+ },
+ "summary": {
+  "figures_matplotlib": 4,
+  "figures_tikz_inline": 1,
+  "figures_total": 5,
+  "totals": {
+   "labels_audited": 336,
+   "manuscript_snippets_verified": 58,
+   "printed_tokens_checked": 210
+  },
+  "table": [
+   {
+    "number": 1,
+    "figure": "fig_hero_divergence_and_collapse",
+    "section": "01_introduction.tex",
+    "size_in": "6.50 x 3.25",
+    "png_pixels": "3900 x 1950",
+    "dpi": 600,
+    "pdf_bytes": 34249,
+    "png_bytes": 465152,
+    "labels_audited": 67,
+    "manuscript_snippets": 13,
+    "printed_tokens": 35,
+    "distinct_verbatim": 32,
+    "distinct_derived": 2,
+    "unexplained": 0,
+    "rerun_byte_identical": true,
+    "inspected": true
+   },
+   {
+    "number": 3,
+    "figure": "fig_corpus_nonmonotonic_landscape",
+    "section": "04_corpus_dynamics.tex",
+    "size_in": "6.50 x 5.05",
+    "png_pixels": "1950 x 1515",
+    "dpi": 300,
+    "pdf_bytes": 56632,
+    "png_bytes": 415149,
+    "labels_audited": 111,
+    "manuscript_snippets": 25,
+    "printed_tokens": 72,
+    "distinct_verbatim": 33,
+    "distinct_derived": 25,
+    "unexplained": 0,
+    "rerun_byte_identical": true,
+    "inspected": true
+   },
+   {
+    "number": 4,
+    "figure": "fig_hand1_r25_r32_anatomy",
+    "section": "05_episode1_hand1.tex",
+    "size_in": "6.50 x 5.55",
+    "png_pixels": "1950 x 1665",
+    "dpi": 300,
+    "pdf_bytes": 47913,
+    "png_bytes": 431191,
+    "labels_audited": 103,
+    "manuscript_snippets": 14,
+    "printed_tokens": 82,
+    "distinct_verbatim": 61,
+    "distinct_derived": 4,
+    "unexplained": 0,
+    "rerun_byte_identical": true,
+    "inspected": true
+   },
+   {
+    "number": 5,
+    "figure": "fig_cross_episode_phase_portrait",
+    "section": "06_episode2_and_episode3.tex",
+    "size_in": "4.60 x 4.43",
+    "png_pixels": "1380 x 1329",
+    "dpi": 300,
+    "pdf_bytes": 35065,
+    "png_bytes": 217877,
+    "labels_audited": 55,
+    "manuscript_snippets": 6,
+    "printed_tokens": 21,
+    "distinct_verbatim": 14,
+    "distinct_derived": 0,
+    "unexplained": 0,
+    "rerun_byte_identical": true,
+    "inspected": true
+   }
+  ]
+ },
+ "figures": [
+  {
+   "number": 1,
+   "id": "fig_hero_divergence_and_collapse",
+   "label": "fig:hero_divergence_and_collapse",
+   "title": "Figure 1 (hero, Section 1): longitudinal complexity accretion under green CI gates vs. architectural collapse via Trust-Hierarchy climbing across three campaign episodes. Exact house hero geometry: 6.50 x 3.25 in at 600 dpi.",
+   "pdf": "figures/fig_hero_divergence_and_collapse.pdf",
+   "png": "figures/fig_hero_divergence_and_collapse.png",
+   "size_in": [
+    6.5,
+    3.25
+   ],
+   "width_tier": "wide (6.50 in, \\tkwidegraphic)",
+   "dpi": 600,
+   "png_pixels": [
+    3900,
+    1950
+   ],
+   "script": "figures/make_fig_hero_divergence_and_collapse.py",
+   "script_sha256": "9b71916df78a1460151a41723b8fa84128ade151fa49b320e495b64b07dffa2e",
+   "data_provenance": {
+    "statement": null,
+    "figure_data": "figures/data/p02_figure_data.json",
+    "data_source_this_run": "rebuilt",
+    "fields_read": {
+     "hand1_trajectory": {
+      "ground_truth": "audit-ledger/hand1_trajectory_metrics.json :: hand1_firmware_app_trajectory",
+      "fields": [
+       "hand1_trajectory.app",
+       "hand1_trajectory.k"
+      ]
+     },
+     "manuscript_constants": {
+      "ground_truth": "sections/*.tex via _p02_extract_data.TEX",
+      "fields": [
+       "tex.hand1_growth.app_k56",
+       "tex.hand1_growth.g_final",
+       "tex.hand1_growth.hours_final",
+       "tex.hand1_growth.hours_total",
+       "tex.hand1_growth.k_from",
+       "tex.hand1_growth.net_final",
+       "tex.hand1_growth.net_total",
+       "tex.hand1_growth.share_pct",
+       "tex.r31_forensic_block",
+       "tex.r32.app_diff",
+       "tex.r32.diff_two_files",
+       "tex.r32.lines",
+       "tex.r32.scores_from",
+       "tex.r32.scores_to",
+       "tex.robotics.codes",
+       "tex.robotics.pytest.{10,11,12}",
+       "tex.robotics.rocky_brain",
+       "tex.robotics.rounds.{9,10,11,12}",
+       "tex.robotics.verify_servos",
+       "tex.table3",
+       "tex.tk1.r21",
+       "tex.tk1.r22",
+       "tex.tk1.r22_net"
+      ]
+     }
+    },
+    "manuscript_snippets_verified": 13,
+    "manuscript_snippets": [
+     [
+      "01_introduction.tex",
+      "commits \\num{0}--\\num{68} (shaded \\mbox{R25--R31} window; \\num{1288} forensic lines) and post-snapshot collapse \\textup{\\texttt{336cc74}} (\\num{-1753} slice net lines, \\num{-1120} in \\textup{\\texttt{app/main.py}}; N/C/O \\textup{\\texttt{8/8/7}} $\\to$ \\textup{\\texttt{8/9/9}})"
+     ],
+     [
+      "01_introduction.tex",
+      "(\\num{39} diagnostic codes; ``?'' marks Opus's incomplete stub at the 19:40~EST freeze, later \\num{7})"
+     ],
+     [
+      "01_introduction.tex",
+      "(\\mbox{R21} $\\to$ \\mbox{R22} \\textup{\\texttt{930a3d4}}, \\num{-1192} slice net lines)"
+     ],
+     [
+      "01_introduction.tex",
+      "expanded \\tkcode{app/main.py} \\num{2.73}$\\times$ from the Round~24 baseline (\\num{917} lines; \\num{583} at base \\tkcode{b6f982c}) to \\num{2506} lines at Round~31"
+     ],
+     [
+      "01_introduction.tex",
+      "with \\num{989}/\\num{989} passing tests"
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "\\num{68}-commit trajectory from base commit \\tkcode{b6f982c} through the frozen Round~31 peak (\\tkcode{dc9dab3})"
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "growth reached $g = 2506 / 806 = 3.11\\times$, concentrating \\num{1700} of the \\num{1923} cumulative net lines (\\tkqty{88.4}{\\percent} of all module growth) into the final \\num{10.9} hours of a \\num{27.6}-hour branch history."
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "\\num{1288} lines of \\tkcode{app/main.py} (\\tkcode{:171}--\\tkcode{1458}, \\tkqty{51.4}{\\percent} of the entire GUI module)"
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "records \\num{732} insertions and \\num{2485} deletions (\\num{-1753} slice net lines)"
+     ],
+     [
+      "06_episode2_and_episode3.tex",
+      "\\tkcode{verify_servos.py} (\\num{2665} $\\to$ \\num{2839} lines, emitting \\num{39} unique \\tkcode{ValidationIssue} codes"
+     ],
+     [
+      "06_episode2_and_episode3.tex",
+      "\\tkcode{rocky_brain.py} grew \\num{1382} $\\to$ \\num{1494} Python lines"
+     ],
+     [
+      "06_episode2_and_episode3.tex",
+      "(commit \\tkcode{96587d7}, \\mbox{2026-12-08} 19:34:28~EST, \\num{13} files, \\num{+1441}/\\num{-235} lines"
+     ],
+     [
+      "06_episode2_and_episode3.tex",
+      "\\num{7} files with \\num{+684} insertions and \\num{-1876} deletions (\\num{-1192} slice net lines)"
+     ]
+    ]
+   },
+   "visual_inspection": {
+    "status": "inspected at full resolution; no open defects",
+    "date": "2026-12-09",
+    "inspected_sha256": {
+     "png": "8c36c74878a68b2122d4757a3045886ba74052097ab1582116dc40ad1b1a7267",
+     "pdf": "d69e48fa8f329613a7213bedf87b8968e37ba5b008a52e8ae03abd479d8d5920"
+    },
+    "matches_current_files": true,
+    "defects_found_and_fixed": [
+     "Resized hero figure to exact 2:1 aspect (6.50 x 3.25 in, 3900 x 1950 px at 600 dpi) and moved the commits 56->68 g = 3.11x callout strictly inside panel (a) >= 8.7 pt clear of the y-axis spine with zero curve or spine overlap (closes D001).",
+     "Widened panel (a) x-axis to keep the R32 post-snapshot tinted label box strictly inside the post band (closes m021), positioned the base label cleanly below the flat curve, cleared strip labels in panel (b), and applied thin-space percent formatting (m017).",
+     "Kept incomplete Opus R12 stub labeled 7/7/? per the 19:40 EST freeze with explicit completion note in caption and text."
+    ]
+   },
+   "manuscript_usage": {
+    "section_file": "sections/01_introduction.tex",
+    "environment": "figure",
+    "placement": "tbp",
+    "includegraphics": "\\tkwidegraphic{figures/fig_hero_divergence_and_collapse.pdf}",
+    "label": "fig:hero_divergence_and_collapse",
+    "lines": {
+     "begin": 30,
+     "includegraphics": 32,
+     "caption": 33,
+     "label": 34,
+     "end": 35
+    },
+    "referenced_at": [
+     "01_introduction.tex:28",
+     "08_appendix.tex:149"
+    ],
+    "sections_manifest_entry_matches": true,
+    "checks": "one figure [tbp] environment in the expected section file, native-width inclusion (\\tkwidegraphic or width=\\linewidth), target figures/<stem>.pdf, label fig:<name>, one caption, referenced at least once outside the environment",
+    "checks_passed": true
+   },
+   "printed_values": {
+    "rule": "Every number, percentage, N/C/O score triplet or k/n fraction and commit SHA in the figure text is extracted after normalising TeX markup (on tick labels only SHAs and fractions count; tick numbers and percentages are axis scale). It is verbatim_in_manuscript when the same token occurs in a comment-stripped, normalised sections/*.tex file; otherwise it must have an exact derivation from the figure data (derived), or the generator fails. A verbatim occurrence is necessary, not sufficient: what each label means is pinned by the script's manuscript snippets and the extractor's assertions.",
+    "tokens_checked": 35,
+    "verbatim_in_manuscript": {
+     "0": [
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "1": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "02_related_work.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "3": [
+      "01_introduction.tex",
+      "02_related_work.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "9": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "10": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "02_related_work.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "18": [
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "56": [
+      "03_formal_theory.tex",
+      "05_episode1_hand1.tex"
+     ],
+     "58": [
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "07_discussion_limitations_conclusion.tex"
+     ],
+     "68": [
+      "01_introduction.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ],
+     "583": [
+      "01_introduction.tex",
+      "05_episode1_hand1.tex"
+     ],
+     "899": [
+      "06_episode2_and_episode3.tex"
+     ],
+     "949": [
+      "06_episode2_and_episode3.tex"
+     ],
+     "989": [
+      "01_introduction.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ],
+     "1120": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ],
+     "1192": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "1288": [
+      "01_introduction.tex",
+      "05_episode1_hand1.tex"
+     ],
+     "1382": [
+      "06_episode2_and_episode3.tex"
+     ],
+     "1386": [
+      "05_episode1_hand1.tex",
+      "08_appendix.tex"
+     ],
+     "1494": [
+      "06_episode2_and_episode3.tex"
+     ],
+     "1753": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ],
+     "2506": [
+      "01_introduction.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ],
+     "2665": [
+      "06_episode2_and_episode3.tex"
+     ],
+     "2839": [
+      "06_episode2_and_episode3.tex"
+     ],
+     "3.11": [
+      "05_episode1_hand1.tex"
+     ],
+     "51.4%": [
+      "03_formal_theory.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex"
+     ],
+     "7/7/?": [
+      "06_episode2_and_episode3.tex"
+     ],
+     "7/8/7": [
+      "04_corpus_dynamics.tex",
+      "06_episode2_and_episode3.tex"
+     ],
+     "8/7/6": [
+      "06_episode2_and_episode3.tex"
+     ],
+     "8/8/7": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex"
+     ],
+     "8/9/9": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ],
+     "b6f982c": [
+      "01_introduction.tex",
+      "05_episode1_hand1.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "dc9dab3": [
+      "01_introduction.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ]
+    },
+    "derived": {
+     "1206": "net lines of the tk1/sim-kinebench-ios R21 reset commit 96587d7: +1441/−235 over 13 files = +1206 (diffstat stated in 01_introduction.tex, 06_episode2_and_episode3.tex)",
+     "5093": "cumulative app/main.py + audit-test lines at R31 relative to R25: (2506 + 13 786) - (1007 + 10 192) = 5093; Table 3 rows R25 and R31 (components stated in 01_introduction.tex, 05_episode1_hand1.tex)"
+    },
+    "unexplained": [],
+    "required_present": {
+     "+5093": true,
+     "−1753": true,
+     "+1206": true,
+     "−1192": true
+    },
+    "drawn_only_absent_from_text": {
+     "914": true,
+     "1701": true,
+     "2459": true,
+     "3244": true,
+     "4144": true,
+     "3340": true,
+     "+14": true
+    },
+    "tick_labels": [
+     "0",
+     "20",
+     "40",
+     "68",
+     "0",
+     "500",
+     "1000",
+     "1500",
+     "2000",
+     "2500",
+     "R9",
+     "R10",
+     "R11",
+     "R12",
+     "6",
+     "8",
+     "10",
+     "R25",
+     "R28",
+     "R31",
+     "0",
+     "1000",
+     "2000",
+     "3000",
+     "4000",
+     "5000",
+     "R20",
+     "R22"
+    ]
+   },
+   "outputs": {
+    "pdf": {
+     "path": "figures/fig_hero_divergence_and_collapse.pdf",
+     "bytes": 34249,
+     "sha256": "d69e48fa8f329613a7213bedf87b8968e37ba5b008a52e8ae03abd479d8d5920",
+     "pdf_version": "1.4",
+     "pages": 1,
+     "mediabox_pt": [
+      0.0,
+      0.0,
+      468.0,
+      234.0
+     ],
+     "size_in": [
+      6.5,
+      3.25
+     ],
+     "object_subtypes": {
+      "CIDFontType2": 3,
+      "Form": 1,
+      "Type0": 3
+     },
+     "embedded_fonts": [
+      "Inter-Bold",
+      "Inter-Regular"
+     ],
+     "font_descriptors": 3,
+     "font_programs": {
+      "FontFile": 0,
+      "FontFile2": 3,
+      "FontFile3": 0
+     },
+     "flate_streams_inflated": 11,
+     "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+     "producer": "Matplotlib pdf backend v3.11.2",
+     "creation_or_mod_date": false,
+     "smask_objects": 0,
+     "translucent_alpha_ops": 0,
+     "non_inter_fonts": [],
+     "checks": "one page, one MediaBox; every font embedded as Inter TrueType (FontFile2 per FontDescriptor); no Type 3 or fallback fonts; no raster images; zero /SMask or translucent alpha (0<a<1); no creation/mod date",
+     "checks_passed": true,
+     "embedded_font_files": [
+      {
+       "file": "Inter-Bold.ttf",
+       "postscript_name": "Inter-Bold",
+       "sha256": "288316099b1e0a47a4716d159098005eef7c0066921f34e3200393dbdb01947f",
+       "glyphs": 3
+      },
+      {
+       "file": "Inter-Regular.ttf",
+       "postscript_name": "Inter-Regular",
+       "sha256": "40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82",
+       "glyphs": 59
+      }
+     ]
+    },
+    "png": {
+     "path": "figures/fig_hero_divergence_and_collapse.png",
+     "bytes": 465152,
+     "sha256": "8c36c74878a68b2122d4757a3045886ba74052097ab1582116dc40ad1b1a7267",
+     "pixels": [
+      3900,
+      1950
+     ],
+     "dpi": [
+      600,
+      600
+     ],
+     "bit_depth": 8,
+     "colour_type": 2,
+     "mode": "RGB",
+     "chunks": [
+      "IHDR",
+      "tEXt",
+      "pHYs",
+      "IDAT",
+      "IEND"
+     ],
+     "text_chunks": {
+      "Software": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+     },
+     "corner_pixels_white": true,
+     "non_white_border_pixels": 0,
+     "ink_margins_px": {
+      "left": 26,
+      "right": 33,
+      "top": 65,
+      "bottom": 35
+     },
+     "ink_margins_in": {
+      "left": 0.043,
+      "right": 0.055,
+      "top": 0.108,
+      "bottom": 0.058
+     },
+     "white_pixel_fraction": 0.8364,
+     "checks": "8-bit RGB (colour type 2), square pHYs dpi, white corners and border",
+     "checks_passed": true
+    }
+   },
+   "reproduction": {
+    "command": "python3 -B -W error::UserWarning make_fig_hero_divergence_and_collapse.py",
+    "rerun_by_generator": "child process, scratch output folder, run environment",
+    "script_report": "fig_hero_divergence_and_collapse: 67 labels audited, 13 manuscript snippets verified, 6.50 x 3.25 in, 600 dpi -> fig_hero_divergence_and_collapse.pdf, fig_hero_divergence_and_collapse.png",
+    "labels_audited": 67,
+    "manuscript_snippets_verified": 13,
+    "byte_identical_to_committed": {
+     "pdf": true,
+     "png": true
+    },
+    "other_stdout": [
+     "manuscript snippets verified: 13"
+    ],
+    "stderr": {
+     "unexpected_lines": [],
+     "known_notices": [],
+     "known_notice_cause": null
+    }
+   },
+   "drawn_text": {
+    "labels": 67,
+    "by_role": {
+     "axis label": 5,
+     "label": 34,
+     "tick": 28
+    },
+    "sizes_pt": {
+     "7.0": 58,
+     "8.0": 9
+    },
+    "min_size_pt": 7.0,
+    "inks": {
+     "#15171C": 31,
+     "#3A4150": 36
+    },
+    "ink_contrast_on_white": {
+     "#15171C": 17.93,
+     "#3A4150": 10.23
+    },
+    "fonts": {
+     "Inter": 67
+    },
+    "math_labels": 0,
+    "min_gap_to_figure_edge_in": 0.028,
+    "checks": "every drawn label >= 7 pt, in an accessible ink token, set in Inter, inside the figure",
+    "checks_passed": true,
+    "honesty_note": "consolidated in monograph tkhonesty box before Section 1",
+    "all_labels": [
+     [
+      "0",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "20",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "40",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "68",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "commit index (count)",
+      "axis label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "0",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "500",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "1000",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "1500",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "2000",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "2500",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "app/main.py size (lines)",
+      "axis label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "base b6f982c · 583",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R25–R31",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R31 dc9dab3 · 2506\n1288 forensic (51.4 %)",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "commits 56→68:\ng = 3.11×",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R32\n1386\n−1120\n8/8/7→8/9/9",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "899",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "949",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "989",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "verify 2665",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "2839",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "rocky 1382",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "1494",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R9",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R10",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R11",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R12",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "review round (index)",
+      "axis label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "6",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "8",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "10",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "floor (0–10)",
+      "axis label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "floor ≥ 9",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "7/8/7",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "8/7/6",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "7/8/7",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "7/7/?",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R25",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R28",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R31",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "0",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "1000",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "2000",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "3000",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "4000",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "5000",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "slice net change (lines)",
+      "axis label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "+5093",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R32\n−1753",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R20",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R22",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "+1206",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "−1192",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "lock",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "post",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "a",
+      "label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "passing pytest (count)",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "tool size (lines, R11→R12)",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "b",
+      "label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "Ep. 1",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Ep. 3",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "review round (index)",
+      "label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "c",
+      "label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "corpus-lock record",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "post-snapshot record",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "18:58 EST lock",
+      "label",
+      7.0,
+      "#3A4150"
+     ]
+    ]
+   },
+   "description": {
+    "run": "Run:  python3 -B figures/make_fig_hero_divergence_and_collapse.py",
+    "Panels (panel letters only; full descriptions live in the manuscript caption)": {
+     "a": "hand1/firmware-app: app/main.py size per commit k = 0..68 (base b6f982c through R31 dc9dab3) with the R25-R31 window shaded and post-snapshot R32 collapse (336cc74).",
+     "b": "robotics-builds/full R9-R12: pytest cases passing (R10-R12), verify_servos.py and rocky_brain.py sizes (R11 -> R12) and council floor.",
+     "c": "cumulative net lines before and after strict-API collapse: hand1 R25-R32 (app/main.py + audit tests) and tk1/sim-kinebench-ios R20-R22."
+    }
+   }
+  },
+  {
+   "number": 3,
+   "id": "fig_corpus_nonmonotonic_landscape",
+   "label": "fig:corpus_nonmonotonic_landscape",
+   "title": "Figure 3 (Section 4): campaign-wide convergence and regression landscape across the frozen 2026-12-08 18:58 EST corpus lock (12 multi-round slices, 192 triplets, 177 strict adjacent transitions).",
+   "pdf": "figures/fig_corpus_nonmonotonic_landscape.pdf",
+   "png": "figures/fig_corpus_nonmonotonic_landscape.png",
+   "size_in": [
+    6.5,
+    5.05
+   ],
+   "width_tier": "wide (6.50 in, \\tkwidegraphic)",
+   "dpi": 300,
+   "png_pixels": [
+    1950,
+    1515
+   ],
+   "script": "figures/make_fig_corpus_nonmonotonic_landscape.py",
+   "script_sha256": "f1cffc956e8caf8e9d214c52cfd77b0452c27c399c87e0532c0648431d4b41e5",
+   "data_provenance": {
+    "statement": null,
+    "figure_data": "figures/data/p02_figure_data.json",
+    "data_source_this_run": "rebuilt",
+    "fields_read": {
+     "ledger_lock": {
+      "ground_truth": "audit-ledger/council_scores.tsv, corpus lock (lines 1-594, sha256 d1805a10f70789bb...)",
+      "fields": [
+       "corpus.conditional[].hi",
+       "corpus.conditional[].k",
+       "corpus.conditional[].key",
+       "corpus.conditional[].lo",
+       "corpus.conditional[].n",
+       "corpus.conditional[].pct",
+       "corpus.per_slice[].k",
+       "corpus.per_slice[].n",
+       "corpus.per_slice[].pct",
+       "corpus.per_slice[].slice",
+       "corpus.per_slice[].wilson",
+       "corpus.quintiles[].n",
+       "corpus.quintiles[].se_mean",
+       "corpus.quintiles[].se_min",
+       "corpus.quintiles[].share999",
+       "corpus.quintiles[].tw_mean",
+       "corpus.quintiles[].tw_min",
+       "corpus.unconditional[].bothblind",
+       "corpus.unconditional[].label",
+       "corpus.unconditional[].strict"
+      ]
+     },
+     "manuscript_constants": {
+      "ground_truth": "sections/*.tex via _p02_extract_data.TEX",
+      "fields": [
+       "tex.dog1_window_esc",
+       "tex.dog1_window_pct",
+       "tex.n_bothblind",
+       "tex.n_strict"
+      ]
+     }
+    },
+    "manuscript_snippets_verified": 25,
+    "manuscript_snippets": [
+     [
+      "04_corpus_dynamics.tex",
+      "mean score rises steadily from \\num{7.74} to \\num{8.18}"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "peak at mid-campaign (\\num{8.33} in Quintile~3) and dip in Quintile~5 (\\num{8.27})"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "declines monotonically from \\tkqty{27.5}{\\percent} to \\tkqty{17.1}{\\percent}"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "$n = 40, 37, 37, 37, 41$ triplets"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "slice-equal minimum score rises from \\num{7.083} to \\num{7.465}"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "& 41.2 & 73/177 & 34.3 & 48.6 & 40.6 & 33.3 & 48.4 &"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "& 28.2 & 50/177 & 22.1 & 35.3 & 26.9 & 20.6 & 34.2 &"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "& 12.4 & 22/177 & 8.4 & 18.1 & 10.6 & 6.7 & 16.4 &"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "& 39.0 & 69/177 & 32.1 & 46.3 & 38.8 & 31.5 & 46.5 &"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "& 40.7 & 72/177 & 33.7 & 48.0 & 39.4 & 32.1 & 47.1 &"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "& 59.9 & 106/177 & 52.5 & 66.8 & 60.6 & 52.9 & 67.9 &"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "& 62.7 & 111/177 & 55.4 & 69.5 & 63.8 & 56.1 & 70.8 &"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "& 39.0 & 69/177 & 32.1 & 46.3 & 38.1 & 31.0 & 45.8 &"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "& 19.2 & 34/177 & 14.1 & 25.6 & 18.1 & 12.9 & 24.8 &"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "$P(\\underline{x}_{r+1} < 9 \\mid \\underline{x}_r \\ge 9)$"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "& 52.4 & 22/42 & 37.7 & 66.6 &"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "$P(\\text{Maj}_{r+1} > 0 \\mid \\text{Maj}_r = 0)$"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "& 53.3 & 24/45 & 39.1 & 67.1 &"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "$P(\\text{C+M}_{r+1} > 0 \\mid \\text{C+M}_r = 0)$"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "& 51.2 & 22/43 & 36.8 & 65.4 &"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "$P(\\text{Crit}_{r+1} > 0 \\mid \\text{Crit}_r = 0)$"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "& 7.9 & 12/151 & 4.6 & 13.4 &"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "adjacent Major/Minor escalation reached \\tkqty{58.6}{\\percent} (\\num{17}/\\num{29})"
+     ],
+     [
+      "04_corpus_dynamics.tex",
+      "escalation rose to \\tkqty{77.8}{\\percent} (\\num{7}/\\num{9})"
+     ],
+     [
+      "06_episode2_and_episode3.tex",
+      "\\tkqty{62.5}{\\percent} (\\num{5}/\\num{8}) adjacent Major/Minor escalation rate"
+     ]
+    ]
+   },
+   "visual_inspection": {
+    "status": "inspected at full resolution; no open defects",
+    "date": "2026-12-09",
+    "inspected_sha256": {
+     "png": "a10e18fd24443171d9d699265a560d3318a477f2ef7e4d57e518cd15f69789b2",
+     "pdf": "e83592f1e567615fea9398cdc5dc7904084e23ba80965eba4970d388b7d3b441"
+    },
+    "matches_current_files": true,
+    "defects_found_and_fixed": [
+     "Matched Table 2 floor notation in panel (c) using pure Inter subscripts with crisp vector underbars (zero STIXGeneral fallback), spaced 'n = ...' labels, and thin-space percent formatting across all panels (closes m017).",
+     "Dropped placeholder '(bin)' from 'progress quintile' (closes m018), replaced the 2-series bottom key with direct in-plot labels and leaders (closes m014), increased paired interval separation to 5.07 pt (closes m022), and enlarged the dog1 candidate box padding."
+    ]
+   },
+   "manuscript_usage": {
+    "section_file": "sections/04_corpus_dynamics.tex",
+    "environment": "figure",
+    "placement": "tbp",
+    "includegraphics": "\\tkwidegraphic{figures/fig_corpus_nonmonotonic_landscape.pdf}",
+    "label": "fig:corpus_nonmonotonic_landscape",
+    "lines": {
+     "begin": 84,
+     "includegraphics": 86,
+     "caption": 87,
+     "label": 88,
+     "end": 89
+    },
+    "referenced_at": [
+     "04_corpus_dynamics.tex:91",
+     "08_appendix.tex:149"
+    ],
+    "sections_manifest_entry_matches": true,
+    "checks": "one figure [tbp] environment in the expected section file, native-width inclusion (\\tkwidegraphic or width=\\linewidth), target figures/<stem>.pdf, label fig:<name>, one caption, referenced at least once outside the environment",
+    "checks_passed": true
+   },
+   "printed_values": {
+    "rule": "Every number, percentage, N/C/O score triplet or k/n fraction and commit SHA in the figure text is extracted after normalising TeX markup (on tick labels only SHAs and fractions count; tick numbers and percentages are axis scale). It is verbatim_in_manuscript when the same token occurs in a comment-stripped, normalised sections/*.tex file; otherwise it must have an exact derivation from the figure data (derived), or the generator fails. A verbatim occurrence is necessary, not sufficient: what each label means is pinned by the script's manuscript snippets and the extractor's assertions.",
+    "tokens_checked": 72,
+    "verbatim_in_manuscript": {
+     "0": [
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "1": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "02_related_work.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "3": [
+      "01_introduction.tex",
+      "02_related_work.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "9": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "10": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "02_related_work.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "42": [
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex"
+     ],
+     "43": [
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex"
+     ],
+     "45": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex"
+     ],
+     "1/2": [
+      "03_formal_theory.tex",
+      "07_discussion_limitations_conclusion.tex"
+     ],
+     "151": [
+      "04_corpus_dynamics.tex"
+     ],
+     "160": [
+      "04_corpus_dynamics.tex"
+     ],
+     "177": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex",
+      "07_discussion_limitations_conclusion.tex"
+     ],
+     "5/8": [
+      "06_episode2_and_episode3.tex"
+     ],
+     "7/9": [
+      "04_corpus_dynamics.tex",
+      "07_discussion_limitations_conclusion.tex"
+     ],
+     "7.74": [
+      "04_corpus_dynamics.tex"
+     ],
+     "7.9%": [
+      "04_corpus_dynamics.tex"
+     ],
+     "8.18": [
+      "04_corpus_dynamics.tex"
+     ],
+     "8.27": [
+      "04_corpus_dynamics.tex"
+     ],
+     "8.33": [
+      "04_corpus_dynamics.tex"
+     ],
+     "17.1%": [
+      "04_corpus_dynamics.tex"
+     ],
+     "17/29": [
+      "04_corpus_dynamics.tex",
+      "07_discussion_limitations_conclusion.tex"
+     ],
+     "19.2%": [
+      "04_corpus_dynamics.tex"
+     ],
+     "27.5%": [
+      "04_corpus_dynamics.tex"
+     ],
+     "28.2%": [
+      "04_corpus_dynamics.tex"
+     ],
+     "39.0%": [
+      "04_corpus_dynamics.tex"
+     ],
+     "41.2%": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex"
+     ],
+     "51.2%": [
+      "04_corpus_dynamics.tex"
+     ],
+     "52.4%": [
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex"
+     ],
+     "53.3%": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex"
+     ],
+     "58.6%": [
+      "04_corpus_dynamics.tex",
+      "07_discussion_limitations_conclusion.tex"
+     ],
+     "59.9%": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex"
+     ],
+     "62.5%": [
+      "06_episode2_and_episode3.tex"
+     ],
+     "9/9/9": [
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ]
+    },
+    "derived": {
+     "12.4%": "Table 2 adjacent regression rate (Drop from ≥9/9/9 to <9/9/9): 22/177 = 12.4% (stated in S-column of 04_corpus_dynamics.tex)",
+     "12/19": "tk1/sim-kinebench-ios adjacent Major/Minor escalation rate k/n = 12/19 = 63.16% (Wilson 95% CI 41.0-80.9%; 20 triplets, rounds 1-20), locked ledger",
+     "15/28": "glove1/firmware-app adjacent Major/Minor escalation rate k/n = 15/28 = 53.57% (Wilson 95% CI 35.8-70.5%; 30 triplets, rounds 2-32), locked ledger",
+     "16/28": "hand1/firmware-app adjacent Major/Minor escalation rate k/n = 16/28 = 57.14% (Wilson 95% CI 39.1-73.5%; 30 triplets, rounds 1-31), locked ledger",
+     "21.6%": "progress quintile Q4 share of triplets at >= 9/9/9: 8/37 = 21.62% (locked ledger)",
+     "24.3%": "progress quintile Q2 share of triplets at >= 9/9/9: 9/37 = 24.32% (locked ledger); progress quintile Q3 share of triplets at >= 9/9/9: 9/37 = 24.32% (locked ledger)",
+     "3/7": "dog1/cad-docs adjacent Major/Minor escalation rate k/n = 3/7 = 42.86% (Wilson 95% CI 15.8-75.0%; 8 triplets, rounds 2-9), locked ledger",
+     "40.7%": "Table 2 adjacent regression rate (Minor finding count increase): 72/177 = 40.7% (stated in S-column of 04_corpus_dynamics.tex)",
+     "42.9%": "dog1/cad-docs adjacent Major/Minor escalation rate k/n = 3/7 = 42.86% (Wilson 95% CI 15.8-75.0%; 8 triplets, rounds 2-9), locked ledger",
+     "50.0%": "site/site-full adjacent Major/Minor escalation rate k/n = 1/2 = 50.00% (Wilson 95% CI 9.5-90.5%; 3 triplets, rounds 1-3), locked ledger",
+     "52.9%": "tk1/power-bom-docs adjacent Major/Minor escalation rate k/n = 9/17 = 52.94% (Wilson 95% CI 31.0-73.8%; 19 triplets, rounds 2-21), locked ledger",
+     "53.6%": "glove1/firmware-app adjacent Major/Minor escalation rate k/n = 15/28 = 53.57% (Wilson 95% CI 35.8-70.5%; 30 triplets, rounds 2-32), locked ledger",
+     "57.1%": "hand1/firmware-app adjacent Major/Minor escalation rate k/n = 16/28 = 57.14% (Wilson 95% CI 39.1-73.5%; 30 triplets, rounds 1-31), locked ledger",
+     "6/9": "glove1/cad-docs adjacent Major/Minor escalation rate k/n = 6/9 = 66.67% (Wilson 95% CI 35.4-87.9%; 10 triplets, rounds 2-11), locked ledger",
+     "62.7%": "Table 2 adjacent regression rate (Any Critical, Major, or Minor increase): 111/177 = 62.7% (stated in S-column of 04_corpus_dynamics.tex)",
+     "63.2%": "tk1/sim-kinebench-ios adjacent Major/Minor escalation rate k/n = 12/19 = 63.16% (Wilson 95% CI 41.0-80.9%; 20 triplets, rounds 1-20), locked ledger",
+     "66.7%": "glove1/cad-docs adjacent Major/Minor escalation rate k/n = 6/9 = 66.67% (Wilson 95% CI 35.4-87.9%; 10 triplets, rounds 2-11), locked ledger",
+     "7.08": "progress quintile Q1 slice-equal-weighted minimum score = 7.0833 over n = 40 triplets, printed to 2 dp (recomputed from the locked ledger; 04_corpus_dynamics.tex states n = 40, 37, 37, 37, 41)",
+     "7.47": "progress quintile Q5 slice-equal-weighted minimum score = 7.4653 over n = 41 triplets, printed to 2 dp (recomputed from the locked ledger; 04_corpus_dynamics.tex states n = 40, 37, 37, 37, 41)",
+     "7.59": "progress quintile Q4 triplet-weighted minimum score = 7.5946 over n = 37 triplets, printed to 2 dp (recomputed from the locked ledger; 04_corpus_dynamics.tex states n = 40, 37, 37, 37, 41); progress quintile Q5 triplet-weighted minimum score = 7.5854 over n = 41 triplets, printed to 2 dp (recomputed from the locked ledger; 04_corpus_dynamics.tex states n = 40, 37, 37, 37, 41)",
+     "75.0%": "hand1/cad-guide adjacent Major/Minor escalation rate k/n = 9/12 = 75.00% (Wilson 95% CI 46.8-91.1%; 13 triplets, rounds 1-13), locked ledger",
+     "8/10": "tk1/cad-spec adjacent Major/Minor escalation rate k/n = 8/10 = 80.00% (Wilson 95% CI 49.0-94.3%; 11 triplets, rounds 1-11), locked ledger",
+     "80.0%": "tk1/cad-spec adjacent Major/Minor escalation rate k/n = 8/10 = 80.00% (Wilson 95% CI 49.0-94.3%; 11 triplets, rounds 1-11), locked ledger",
+     "9/12": "hand1/cad-guide adjacent Major/Minor escalation rate k/n = 9/12 = 75.00% (Wilson 95% CI 46.8-91.1%; 13 triplets, rounds 1-13), locked ledger",
+     "9/17": "tk1/power-bom-docs adjacent Major/Minor escalation rate k/n = 9/17 = 52.94% (Wilson 95% CI 31.0-73.8%; 19 triplets, rounds 2-21), locked ledger"
+    },
+    "unexplained": [],
+    "required_present": {
+     "pooled 59.9%": true,
+     "8.33 peak (Q3)": true
+    },
+    "drawn_only_absent_from_text": {},
+    "tick_labels": [
+     "Q1",
+     "Q2",
+     "Q3",
+     "Q4",
+     "Q5",
+     "7.0",
+     "7.5",
+     "8.0",
+     "8.5",
+     "Q1",
+     "Q2",
+     "Q3",
+     "Q4",
+     "Q5",
+     "0",
+     "50",
+     "100",
+     "0",
+     "50",
+     "100"
+    ],
+    "per_slice": [
+     {
+      "slice": "dog1/cad-docs",
+      "k": 3,
+      "n": 7,
+      "rate_pct": 42.86,
+      "wilson95_pct": [
+       15.82,
+       74.95
+      ],
+      "triplets": 8,
+      "rounds": [
+       2,
+       9
+      ],
+      "printed": {
+       "slice_name": true,
+       "rate": true,
+       "k_over_n": true
+      },
+      "rate_stated_for_this_slice_in": []
+     },
+     {
+      "slice": "dog1/firmware-pi-sim-app",
+      "k": 17,
+      "n": 29,
+      "rate_pct": 58.62,
+      "wilson95_pct": [
+       40.74,
+       74.49
+      ],
+      "triplets": 30,
+      "rounds": [
+       2,
+       31
+      ],
+      "printed": {
+       "slice_name": true,
+       "rate": true,
+       "k_over_n": true
+      },
+      "rate_stated_for_this_slice_in": [
+       "04_corpus_dynamics.tex",
+       "07_discussion_limitations_conclusion.tex"
+      ]
+     },
+     {
+      "slice": "glove1/cad-docs",
+      "k": 6,
+      "n": 9,
+      "rate_pct": 66.67,
+      "wilson95_pct": [
+       35.42,
+       87.94
+      ],
+      "triplets": 10,
+      "rounds": [
+       2,
+       11
+      ],
+      "printed": {
+       "slice_name": true,
+       "rate": true,
+       "k_over_n": true
+      },
+      "rate_stated_for_this_slice_in": []
+     },
+     {
+      "slice": "glove1/firmware-app",
+      "k": 15,
+      "n": 28,
+      "rate_pct": 53.57,
+      "wilson95_pct": [
+       35.81,
+       70.47
+      ],
+      "triplets": 30,
+      "rounds": [
+       2,
+       32
+      ],
+      "printed": {
+       "slice_name": true,
+       "rate": true,
+       "k_over_n": true
+      },
+      "rate_stated_for_this_slice_in": []
+     },
+     {
+      "slice": "hand1/cad-guide",
+      "k": 9,
+      "n": 12,
+      "rate_pct": 75.0,
+      "wilson95_pct": [
+       46.77,
+       91.11
+      ],
+      "triplets": 13,
+      "rounds": [
+       1,
+       13
+      ],
+      "printed": {
+       "slice_name": true,
+       "rate": true,
+       "k_over_n": true
+      },
+      "rate_stated_for_this_slice_in": []
+     },
+     {
+      "slice": "hand1/firmware-app",
+      "k": 16,
+      "n": 28,
+      "rate_pct": 57.14,
+      "wilson95_pct": [
+       39.07,
+       73.49
+      ],
+      "triplets": 30,
+      "rounds": [
+       1,
+       31
+      ],
+      "printed": {
+       "slice_name": true,
+       "rate": true,
+       "k_over_n": true
+      },
+      "rate_stated_for_this_slice_in": []
+     },
+     {
+      "slice": "robotics-builds/full",
+      "k": 5,
+      "n": 8,
+      "rate_pct": 62.5,
+      "wilson95_pct": [
+       30.57,
+       86.32
+      ],
+      "triplets": 9,
+      "rounds": [
+       3,
+       11
+      ],
+      "printed": {
+       "slice_name": true,
+       "rate": true,
+       "k_over_n": true
+      },
+      "rate_stated_for_this_slice_in": [
+       "06_episode2_and_episode3.tex"
+      ]
+     },
+     {
+      "slice": "site/site-full",
+      "k": 1,
+      "n": 2,
+      "rate_pct": 50.0,
+      "wilson95_pct": [
+       9.45,
+       90.55
+      ],
+      "triplets": 3,
+      "rounds": [
+       1,
+       3
+      ],
+      "printed": {
+       "slice_name": true,
+       "rate": true,
+       "k_over_n": true
+      },
+      "rate_stated_for_this_slice_in": []
+     },
+     {
+      "slice": "tk1/cad-spec",
+      "k": 8,
+      "n": 10,
+      "rate_pct": 80.0,
+      "wilson95_pct": [
+       49.02,
+       94.33
+      ],
+      "triplets": 11,
+      "rounds": [
+       1,
+       11
+      ],
+      "printed": {
+       "slice_name": true,
+       "rate": true,
+       "k_over_n": true
+      },
+      "rate_stated_for_this_slice_in": []
+     },
+     {
+      "slice": "tk1/control-skills",
+      "k": 5,
+      "n": 8,
+      "rate_pct": 62.5,
+      "wilson95_pct": [
+       30.57,
+       86.32
+      ],
+      "triplets": 9,
+      "rounds": [
+       1,
+       9
+      ],
+      "printed": {
+       "slice_name": true,
+       "rate": true,
+       "k_over_n": true
+      },
+      "rate_stated_for_this_slice_in": []
+     },
+     {
+      "slice": "tk1/power-bom-docs",
+      "k": 9,
+      "n": 17,
+      "rate_pct": 52.94,
+      "wilson95_pct": [
+       30.96,
+       73.83
+      ],
+      "triplets": 19,
+      "rounds": [
+       2,
+       21
+      ],
+      "printed": {
+       "slice_name": true,
+       "rate": true,
+       "k_over_n": true
+      },
+      "rate_stated_for_this_slice_in": []
+     },
+     {
+      "slice": "tk1/sim-kinebench-ios",
+      "k": 12,
+      "n": 19,
+      "rate_pct": 63.16,
+      "wilson95_pct": [
+       41.04,
+       80.85
+      ],
+      "triplets": 20,
+      "rounds": [
+       1,
+       20
+      ],
+      "printed": {
+       "slice_name": true,
+       "rate": true,
+       "k_over_n": true
+      },
+      "rate_stated_for_this_slice_in": []
+     }
+    ],
+    "per_slice_note": "Only the rates listed under rate_stated_for_this_slice_in are stated for that slice in the text; every other per-slice rate is derived from the locked ledger (k/n above). Rates that also occur verbatim for a different statistic or slice: tk1/control-skills."
+   },
+   "outputs": {
+    "pdf": {
+     "path": "figures/fig_corpus_nonmonotonic_landscape.pdf",
+     "bytes": 56632,
+     "sha256": "e83592f1e567615fea9398cdc5dc7904084e23ba80965eba4970d388b7d3b441",
+     "pdf_version": "1.4",
+     "pages": 1,
+     "mediabox_pt": [
+      0.0,
+      0.0,
+      468.0,
+      363.6
+     ],
+     "size_in": [
+      6.5,
+      5.05
+     ],
+     "object_subtypes": {
+      "CIDFontType2": 4,
+      "Form": 4,
+      "Type0": 4
+     },
+     "embedded_fonts": [
+      "Inter-Bold",
+      "Inter-Italic",
+      "Inter-Regular"
+     ],
+     "font_descriptors": 4,
+     "font_programs": {
+      "FontFile": 0,
+      "FontFile2": 4,
+      "FontFile3": 0
+     },
+     "flate_streams_inflated": 17,
+     "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+     "producer": "Matplotlib pdf backend v3.11.2",
+     "creation_or_mod_date": false,
+     "smask_objects": 0,
+     "translucent_alpha_ops": 0,
+     "non_inter_fonts": [],
+     "checks": "one page, one MediaBox; every font embedded as Inter TrueType (FontFile2 per FontDescriptor); no Type 3 or fallback fonts; no raster images; zero /SMask or translucent alpha (0<a<1); no creation/mod date",
+     "checks_passed": true,
+     "embedded_font_files": [
+      {
+       "file": "Inter-Bold.ttf",
+       "postscript_name": "Inter-Bold",
+       "sha256": "288316099b1e0a47a4716d159098005eef7c0066921f34e3200393dbdb01947f",
+       "glyphs": 33
+      },
+      {
+       "file": "Inter-Italic.ttf",
+       "postscript_name": "Inter-Italic",
+       "sha256": "bbc051dd204b5019a1aa0bc0ae2aa8a05ab13e7a3f979fa357631dc7feb6833a",
+       "glyphs": 17
+      },
+      {
+       "file": "Inter-Regular.ttf",
+       "postscript_name": "Inter-Regular",
+       "sha256": "40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82",
+       "glyphs": 71
+      }
+     ]
+    },
+    "png": {
+     "path": "figures/fig_corpus_nonmonotonic_landscape.png",
+     "bytes": 415149,
+     "sha256": "a10e18fd24443171d9d699265a560d3318a477f2ef7e4d57e518cd15f69789b2",
+     "pixels": [
+      1950,
+      1515
+     ],
+     "dpi": [
+      300,
+      300
+     ],
+     "bit_depth": 8,
+     "colour_type": 2,
+     "mode": "RGB",
+     "chunks": [
+      "IHDR",
+      "tEXt",
+      "pHYs",
+      "IDAT",
+      "IEND"
+     ],
+     "text_chunks": {
+      "Software": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+     },
+     "corner_pixels_white": true,
+     "non_white_border_pixels": 0,
+     "ink_margins_px": {
+      "left": 19,
+      "right": 8,
+      "top": 23,
+      "bottom": 17
+     },
+     "ink_margins_in": {
+      "left": 0.063,
+      "right": 0.027,
+      "top": 0.077,
+      "bottom": 0.057
+     },
+     "white_pixel_fraction": 0.899,
+     "checks": "8-bit RGB (colour type 2), square pHYs dpi, white corners and border",
+     "checks_passed": true
+    }
+   },
+   "reproduction": {
+    "command": "python3 -B -W error::UserWarning make_fig_corpus_nonmonotonic_landscape.py",
+    "rerun_by_generator": "child process, scratch output folder, run environment",
+    "script_report": "fig_corpus_nonmonotonic_landscape: 111 labels audited, 25 manuscript snippets verified, 6.50 x 5.05 in, 300 dpi -> fig_corpus_nonmonotonic_landscape.pdf, fig_corpus_nonmonotonic_landscape.png",
+    "labels_audited": 111,
+    "manuscript_snippets_verified": 25,
+    "byte_identical_to_committed": {
+     "pdf": true,
+     "png": true
+    },
+    "other_stdout": [],
+    "stderr": {
+     "unexpected_lines": [],
+     "known_notices": [],
+     "known_notice_cause": null
+    }
+   },
+   "drawn_text": {
+    "labels": 111,
+    "by_role": {
+     "axis label": 3,
+     "label": 88,
+     "tick": 20
+    },
+    "sizes_pt": {
+     "7.0": 102,
+     "8.0": 9
+    },
+    "min_size_pt": 7.0,
+    "inks": {
+     "#15171C": 58,
+     "#3A4150": 53
+    },
+    "ink_contrast_on_white": {
+     "#15171C": 17.93,
+     "#3A4150": 10.23
+    },
+    "fonts": {
+     "Inter": 111
+    },
+    "math_labels": 0,
+    "min_gap_to_figure_edge_in": 0.052,
+    "checks": "every drawn label >= 7 pt, in an accessible ink token, set in Inter, inside the figure",
+    "checks_passed": true,
+    "honesty_note": "consolidated in monograph tkhonesty box before Section 1",
+    "all_labels": [
+     [
+      "Q1",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "Q2",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "Q3",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "Q4",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "Q5",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "7.0",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "7.5",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "8.0",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "8.5",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "council score (0–10)",
+      "axis label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "triplet-weighted mean 8.27",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "slice-equal mean 8.18",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "triplet-weighted min 7.59",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "slice-equal min 7.47",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "7.74",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "7.08",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "8.33 peak (Q3)",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Q1",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "Q2",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "Q3",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "Q4",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "Q5",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "27.5 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "24.3 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "24.3 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "21.6 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "17.1 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "0",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "50",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "100",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "transition rate (%)",
+      "axis label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "0",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "50",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "100",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "escalation rate (%)",
+      "axis label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "progress quintile",
+      "label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "share ≥9/9/9 (%, triplet-weighted)",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "progress quintile",
+      "label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "a",
+      "label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "b",
+      "label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "Unconditional",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "Triplet mean score drop",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "41.2 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Triplet floor drop",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "28.2 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Drop from ≥9/9/9 to <9/9/9",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "12.4 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Major finding count increase",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "39.0 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Minor finding count increase",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "40.7 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Any Major or Minor increase",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "59.9 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Any Critical, Major, or Minor increase",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "62.7 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Net total defect count increase",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "39.0 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Worst severity tier escalation",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "19.2 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "strict adjacent (n = 177)",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "both-blind (n = 160)",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "Conditional (strict adjacent)",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "P(xᵣ₊₁ < 9 | xᵣ ≥ 9), n = 42",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "52.4 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "P(Majᵣ₊₁ > 0 | Majᵣ = 0), n = 45",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "53.3 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "P(C+Mᵣ₊₁ > 0 | C+Mᵣ = 0), n = 43",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "51.2 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "P(Critᵣ₊₁ > 0 | Critᵣ = 0), n = 151",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "7.9 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "c",
+      "label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "pooled 59.9 %",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "tk1/cad-spec",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "80.0 %",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "8/10",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "hand1/cad-guide",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "75.0 %",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "9/12",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "glove1/cad-docs",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "66.7 %",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "6/9",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "tk1/sim-kinebench-ios",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "63.2 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "12/19",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "robotics-builds/full",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "62.5 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "5/8",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "tk1/control-skills",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "62.5 %",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "5/8",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "dog1/firmware-pi-sim-app",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "58.6 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "17/29",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "hand1/firmware-app",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "57.1 %",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "16/28",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "glove1/firmware-app",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "53.6 %",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "15/28",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "tk1/power-bom-docs",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "52.9 %",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "9/17",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "site/site-full",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "50.0 %",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "1/2",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "dog1/cad-docs",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "42.9 %",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "3/7",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "confirmed divergence episodes (Ep. 1–3)",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "candidate (whole slice; R22–R31: 7/9)",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "d",
+      "label",
+      8.0,
+      "#15171C"
+     ]
+    ]
+   },
+   "description": {
+    "run": "Run:  python3 -B figures/make_fig_corpus_nonmonotonic_landscape.py",
+    "Panels (panel letters only; full descriptions live in the manuscript caption)": {
+     "a": "slice-equal vs. triplet-weighted mean and minimum council score over five normalized progress quintiles, plus >= 9/9/9 share per quintile.",
+     "b": "unconditional and conditional adjacent regression rates with Wilson 95% intervals (strict adjacent n = 177 and both-blind n = 160).",
+     "c": "all 12 multi-round slices ranked by adjacent Major/Minor escalation rate with Wilson 95% intervals."
+    }
+   }
+  },
+  {
+   "number": 4,
+   "id": "fig_hand1_r25_r32_anatomy",
+   "label": "fig:hand1_r25_r32_anatomy",
+   "title": "Figure 4 (Section 5): forensic anatomy of Episode 1 (hand1/firmware-app, Rounds 24-33). Pure Inter >= 7 pt (zero mathtext fallbacks), panel letters only, compact wide-tier height so the figure floats cleanly with prose.",
+   "pdf": "figures/fig_hand1_r25_r32_anatomy.pdf",
+   "png": "figures/fig_hand1_r25_r32_anatomy.png",
+   "size_in": [
+    6.5,
+    5.55
+   ],
+   "width_tier": "wide (6.50 in, \\tkwidegraphic)",
+   "dpi": 300,
+   "png_pixels": [
+    1950,
+    1665
+   ],
+   "script": "figures/make_fig_hand1_r25_r32_anatomy.py",
+   "script_sha256": "f8376c796de6bff0805bba3979f332671b56e433093aa4f59728550162fc584c",
+   "data_provenance": {
+    "statement": null,
+    "figure_data": "figures/data/p02_figure_data.json",
+    "data_source_this_run": "rebuilt",
+    "fields_read": {
+     "manuscript_constants": {
+      "ground_truth": "sections/*.tex via _p02_extract_data.TEX",
+      "fields": [
+       "tex.r31_forensic_block",
+       "tex.r31_marks.tkinter_create_patch",
+       "tex.r31_partition",
+       "tex.r32.app_diff",
+       "tex.r32.app_pct",
+       "tex.r32.clear_session",
+       "tex.r32.pre_last_line",
+       "tex.r32.snapshot_lines",
+       "tex.r33.app",
+       "tex.r33.delta",
+       "tex.r33.scores",
+       "tex.r33.sha",
+       "tex.table3"
+      ]
+     }
+    },
+    "manuscript_snippets_verified": 14,
+    "manuscript_snippets": [
+     [
+      "05_episode1_hand1.tex",
+      "\\emph{Private descriptor captures} (\\tkcode{:171}--\\tkcode{281})"
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "\\emph{Raw \\tkcode{ctypes} pointer readers} (\\tkcode{:284}--\\tkcode{292})"
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "\\emph{Six C-struct calibrations} (\\tkcode{:295}--\\tkcode{442})"
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "\\emph{Allowlisted BFS walker} (\\tkcode{_scan_tk_ref}, \\tkcode{:756}--\\tkcode{1121})"
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "\\emph{Whole-heap refcount liveness walk} (\\tkcode{_has_unaccounted_opaque_tk_pin}, \\tkcode{:1123}--\\tkcode{1317})"
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "scrubber \\tkcode{_scrub_sys_last_tk} (\\tkcode{:1366}--\\tkcode{1458})"
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "\\num{1288} lines of \\tkcode{app/main.py} (\\tkcode{:171}--\\tkcode{1458}, \\tkqty{51.4}{\\percent} of the entire GUI module)"
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "monkeypatch of \\tkcode{_tkinter.create} (\\tkcode{:2205}--\\tkcode{2224}, \\tkcode{:2390}--\\tkcode{2392})"
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "\\tkcode{app/main.py} shrank from \\num{2506} to \\num{1386} lines (\\num{-1120} net lines, \\tkqty{-44.7}{\\percent}; \\num{+101}/\\num{-1221})"
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "shrank from \\num{13786} to \\num{13153} lines"
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "from Tier~3 to Tier~1 in \\num{43} lines of pure Python"
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "at \\tkcode{app/main.py:1116}"
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "paired with a \\num{42}-line $O(1)$ teardown helper \\tkcode{_clear_session_sys_last(pre_last)} (\\tkcode{app/main.py:355}--\\tkcode{396})"
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "R33 & \\tkcode{ab2f52f} & 1678 & +292 & {---} & {---} & \\tkid{9/8/9}"
+     ]
+    ]
+   },
+   "visual_inspection": {
+    "status": "inspected at full resolution; no open defects",
+    "date": "2026-12-09",
+    "inspected_sha256": {
+     "png": "b789b449890a08bf63c4da6a332745d1e7a399846b0d0bf640ae5a4949391a69",
+     "pdf": "77384f4b5608fe255dcdc6b6b7a578e1d81dafe1b19c741a452d44e50489df5b"
+    },
+    "matches_current_files": true,
+    "defects_found_and_fixed": [
+     "Increased panel (b) audit-test bar heights from 17 pt to 22.8-32.0 pt (closes m020), widened score-strip bottom margin so the Opus 3 annotation clears the spine cleanly, and applied thin-space percent formatting (m017).",
+     "Replaced mathtext class headers with pure Inter Unicode, enlarged class-header boxes for crisp descender clearance, switched all chips and headers to sharp house corners, and unified the OPUS-R31-4 dagger caveat with Table 4."
+    ]
+   },
+   "manuscript_usage": {
+    "section_file": "sections/05_episode1_hand1.tex",
+    "environment": "figure",
+    "placement": "tbp",
+    "includegraphics": "\\tkwidegraphic{figures/fig_hand1_r25_r32_anatomy.pdf}",
+    "label": "fig:hand1_r25_r32_anatomy",
+    "lines": {
+     "begin": 68,
+     "includegraphics": 70,
+     "caption": 71,
+     "label": 72,
+     "end": 73
+    },
+    "referenced_at": [
+     "05_episode1_hand1.tex:66",
+     "05_episode1_hand1.tex:78",
+     "08_appendix.tex:149"
+    ],
+    "sections_manifest_entry_matches": true,
+    "checks": "one figure [tbp] environment in the expected section file, native-width inclusion (\\tkwidegraphic or width=\\linewidth), target figures/<stem>.pdf, label fig:<name>, one caption, referenced at least once outside the environment",
+    "checks_passed": true
+   },
+   "printed_values": {
+    "rule": "Every number, percentage, N/C/O score triplet or k/n fraction and commit SHA in the figure text is extracted after normalising TeX markup (on tick labels only SHAs and fractions count; tick numbers and percentages are axis scale). It is verbatim_in_manuscript when the same token occurs in a comment-stripped, normalised sections/*.tex file; otherwise it must have an exact derivation from the figure data (derived), or the generator fails. A verbatim occurrence is necessary, not sufficient: what each label means is pinned by the script's manuscript snippets and the extractor's assertions.",
+    "tokens_checked": 82,
+    "verbatim_in_manuscript": {
+     "0": [
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "1": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "02_related_work.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "2": [
+      "01_introduction.tex",
+      "02_related_work.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "3": [
+      "01_introduction.tex",
+      "02_related_work.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "4": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "08": [
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ],
+     "10": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "02_related_work.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "12": [
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "18": [
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "42": [
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex"
+     ],
+     "43": [
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex"
+     ],
+     "58": [
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "07_discussion_limitations_conclusion.tex"
+     ],
+     "171": [
+      "05_episode1_hand1.tex"
+     ],
+     "281": [
+      "05_episode1_hand1.tex"
+     ],
+     "284": [
+      "05_episode1_hand1.tex"
+     ],
+     "292": [
+      "05_episode1_hand1.tex"
+     ],
+     "295": [
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex"
+     ],
+     "355": [
+      "05_episode1_hand1.tex"
+     ],
+     "396": [
+      "05_episode1_hand1.tex"
+     ],
+     "442": [
+      "05_episode1_hand1.tex"
+     ],
+     "756": [
+      "05_episode1_hand1.tex"
+     ],
+     "1116": [
+      "05_episode1_hand1.tex"
+     ],
+     "1120": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ],
+     "1121": [
+      "05_episode1_hand1.tex"
+     ],
+     "1123": [
+      "05_episode1_hand1.tex"
+     ],
+     "1288": [
+      "01_introduction.tex",
+      "05_episode1_hand1.tex"
+     ],
+     "1317": [
+      "05_episode1_hand1.tex"
+     ],
+     "1366": [
+      "05_episode1_hand1.tex"
+     ],
+     "1386": [
+      "05_episode1_hand1.tex",
+      "08_appendix.tex"
+     ],
+     "1458": [
+      "05_episode1_hand1.tex"
+     ],
+     "2026": [
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ],
+     "2205": [
+      "05_episode1_hand1.tex"
+     ],
+     "2221": [
+      "01_introduction.tex",
+      "05_episode1_hand1.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "2224": [
+      "05_episode1_hand1.tex"
+     ],
+     "2390": [
+      "05_episode1_hand1.tex"
+     ],
+     "2392": [
+      "05_episode1_hand1.tex"
+     ],
+     "2506": [
+      "01_introduction.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ],
+     "9821": [
+      "05_episode1_hand1.tex"
+     ],
+     "10192": [
+      "01_introduction.tex",
+      "05_episode1_hand1.tex"
+     ],
+     "10880": [
+      "05_episode1_hand1.tex"
+     ],
+     "11571": [
+      "05_episode1_hand1.tex"
+     ],
+     "12238": [
+      "05_episode1_hand1.tex"
+     ],
+     "12722": [
+      "05_episode1_hand1.tex"
+     ],
+     "13153": [
+      "05_episode1_hand1.tex",
+      "08_appendix.tex"
+     ],
+     "13311": [
+      "05_episode1_hand1.tex"
+     ],
+     "13786": [
+      "01_introduction.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ],
+     "44.7%": [
+      "05_episode1_hand1.tex"
+     ],
+     "51.4%": [
+      "03_formal_theory.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex"
+     ],
+     "8/8/7": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex"
+     ],
+     "8/9/9": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ],
+     "0898ff5": [
+      "05_episode1_hand1.tex"
+     ],
+     "164408d": [
+      "05_episode1_hand1.tex"
+     ],
+     "2fa62c7": [
+      "05_episode1_hand1.tex",
+      "07_discussion_limitations_conclusion.tex"
+     ],
+     "336cc74": [
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ],
+     "5a4f290": [
+      "05_episode1_hand1.tex"
+     ],
+     "5d9e83b": [
+      "05_episode1_hand1.tex"
+     ],
+     "ab2f52f": [
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex"
+     ],
+     "b30d88a": [
+      "05_episode1_hand1.tex",
+      "07_discussion_limitations_conclusion.tex"
+     ],
+     "b6f982c": [
+      "01_introduction.tex",
+      "05_episode1_hand1.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "dc9dab3": [
+      "01_introduction.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ],
+     "f6936a3": [
+      "05_episode1_hand1.tex"
+     ]
+    },
+    "derived": {
+     "1318": "first line of :1318-1365, a stretch of R31's forensic block :171-1458 that no named segment covers (complement of the named segments of the manuscript's file map; the other uncovered lines are the short gaps 282-283, 293-294, 1122)",
+     "1365": "last line of :1318-1365, a stretch of R31's forensic block :171-1458 that no named segment covers (complement of the named segments of the manuscript's file map; the other uncovered lines are the short gaps 282-283, 293-294, 1122)",
+     "443": "first line of :443-755, a stretch of R31's forensic block :171-1458 that no named segment covers (complement of the named segments of the manuscript's file map; the other uncovered lines are the short gaps 282-283, 293-294, 1122)",
+     "755": "last line of :443-755, a stretch of R31's forensic block :171-1458 that no named segment covers (complement of the named segments of the manuscript's file map; the other uncovered lines are the short gaps 282-283, 293-294, 1122)"
+    },
+    "unexplained": [],
+    "required_present": {
+     ":443–755": true,
+     ":1318–1365": true
+    },
+    "drawn_only_absent_from_text": {},
+    "tick_labels": [
+     "4",
+     "6",
+     "8",
+     "10"
+    ],
+    "segment_complement": {
+     "unnamed_stretches": [
+      [
+       443,
+       755
+      ],
+      [
+       1318,
+       1365
+      ]
+     ],
+     "uncovered_gap_lines": [
+      [
+       282,
+       283
+      ],
+      [
+       293,
+       294
+      ],
+      [
+       1122,
+       1122
+      ]
+     ]
+    }
+   },
+   "outputs": {
+    "pdf": {
+     "path": "figures/fig_hand1_r25_r32_anatomy.pdf",
+     "bytes": 47913,
+     "sha256": "77384f4b5608fe255dcdc6b6b7a578e1d81dafe1b19c741a452d44e50489df5b",
+     "pdf_version": "1.4",
+     "pages": 1,
+     "mediabox_pt": [
+      0.0,
+      0.0,
+      468.0,
+      399.6
+     ],
+     "size_in": [
+      6.5,
+      5.55
+     ],
+     "object_subtypes": {
+      "CIDFontType2": 4,
+      "Type0": 4
+     },
+     "embedded_fonts": [
+      "Inter-Bold",
+      "Inter-Regular"
+     ],
+     "font_descriptors": 4,
+     "font_programs": {
+      "FontFile": 0,
+      "FontFile2": 4,
+      "FontFile3": 0
+     },
+     "flate_streams_inflated": 13,
+     "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+     "producer": "Matplotlib pdf backend v3.11.2",
+     "creation_or_mod_date": false,
+     "smask_objects": 0,
+     "translucent_alpha_ops": 0,
+     "non_inter_fonts": [],
+     "checks": "one page, one MediaBox; every font embedded as Inter TrueType (FontFile2 per FontDescriptor); no Type 3 or fallback fonts; no raster images; zero /SMask or translucent alpha (0<a<1); no creation/mod date",
+     "checks_passed": true,
+     "embedded_font_files": [
+      {
+       "file": "Inter-Bold.ttf",
+       "postscript_name": "Inter-Bold",
+       "sha256": "288316099b1e0a47a4716d159098005eef7c0066921f34e3200393dbdb01947f",
+       "glyphs": 41
+      },
+      {
+       "file": "Inter-Regular.ttf",
+       "postscript_name": "Inter-Regular",
+       "sha256": "40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82",
+       "glyphs": 73
+      }
+     ]
+    },
+    "png": {
+     "path": "figures/fig_hand1_r25_r32_anatomy.png",
+     "bytes": 431191,
+     "sha256": "b789b449890a08bf63c4da6a332745d1e7a399846b0d0bf640ae5a4949391a69",
+     "pixels": [
+      1950,
+      1665
+     ],
+     "dpi": [
+      300,
+      300
+     ],
+     "bit_depth": 8,
+     "colour_type": 2,
+     "mode": "RGB",
+     "chunks": [
+      "IHDR",
+      "tEXt",
+      "pHYs",
+      "IDAT",
+      "IEND"
+     ],
+     "text_chunks": {
+      "Software": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+     },
+     "corner_pixels_white": true,
+     "non_white_border_pixels": 0,
+     "ink_margins_px": {
+      "left": 18,
+      "right": 16,
+      "top": 23,
+      "bottom": 21
+     },
+     "ink_margins_in": {
+      "left": 0.06,
+      "right": 0.053,
+      "top": 0.077,
+      "bottom": 0.07
+     },
+     "white_pixel_fraction": 0.6491,
+     "checks": "8-bit RGB (colour type 2), square pHYs dpi, white corners and border",
+     "checks_passed": true
+    }
+   },
+   "reproduction": {
+    "command": "python3 -B -W error::UserWarning make_fig_hand1_r25_r32_anatomy.py",
+    "rerun_by_generator": "child process, scratch output folder, run environment",
+    "script_report": "fig_hand1_r25_r32_anatomy: 103 labels audited, 14 manuscript snippets verified, 6.50 x 5.55 in, 300 dpi -> fig_hand1_r25_r32_anatomy.pdf, fig_hand1_r25_r32_anatomy.png",
+    "labels_audited": 103,
+    "manuscript_snippets_verified": 14,
+    "byte_identical_to_committed": {
+     "pdf": true,
+     "png": true
+    },
+    "other_stdout": [
+     "manuscript snippets verified: 14; panel c bottom at 0.073 in"
+    ],
+    "stderr": {
+     "unexpected_lines": [],
+     "known_notices": [],
+     "known_notice_cause": null
+    }
+   },
+   "drawn_text": {
+    "labels": 103,
+    "by_role": {
+     "axis label": 1,
+     "label": 98,
+     "tick": 4
+    },
+    "sizes_pt": {
+     "7.0": 98,
+     "8.0": 5
+    },
+    "min_size_pt": 7.0,
+    "inks": {
+     "#15171C": 67,
+     "#3A4150": 20,
+     "#6A7282": 16
+    },
+    "ink_contrast_on_white": {
+     "#15171C": 17.93,
+     "#3A4150": 10.23,
+     "#6A7282": 4.84
+    },
+    "fonts": {
+     "Inter": 103
+    },
+    "math_labels": 0,
+    "min_gap_to_figure_edge_in": 0.032,
+    "checks": "every drawn label >= 7 pt, in an accessible ink token, set in Inter, inside the figure",
+    "checks_passed": true,
+    "honesty_note": "consolidated in monograph tkhonesty box before Section 1",
+    "all_labels": [
+     [
+      "2221",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "9821",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "10 192",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "10 880",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "11 571",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "12 238",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "12 722",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "13 311",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "13 786",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "13 153",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "n/a",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "4",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "6",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "8",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "10",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "score (0–10)",
+      "axis label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "n/a",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "Neon",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Carbon",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Opus",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Opus 3: stale-rebase artifact",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Neon 10: contested pass",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "8/8/7 trough",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "8/9/9 lift",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "a",
+      "label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "b",
+      "label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "c",
+      "label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "R31 dc9dab3",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "2506 lines",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Tier-3 heap forensics :171–1458 · 1288 lines (51.4 %)",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "core GUI logic",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "_tkinter.create monkeypatch :2205–2224, :2390–2392",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "private descriptor captures :171–281",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "raw ctypes pointer readers :284–292",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "six import-time C-struct calibrations :295–442",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "other forensic code :443–755",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "allowlisted BFS walker _scan_tk_ref :756–1121",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "heap walk _has_unaccounted_opaque_tk_pin :1123–1317",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "other forensic code :1318–1365",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "scrubber _scrub_sys_last_tk :1366–1458",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R32 336cc74",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "post-snapshot",
+      "label",
+      7.0,
+      "#6A7282"
+     ],
+     [
+      "pre_last :1116",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "_clear_session_sys_last :355–396",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "1386 lines (−1120; −44.7 %)",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "43-line O(1) identity snapshot (1 + 42 lines)",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Base",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "b6f982c",
+      "label",
+      7.0,
+      "#6A7282"
+     ],
+     [
+      "R24",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "5d9e83b",
+      "label",
+      7.0,
+      "#6A7282"
+     ],
+     [
+      "R25",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "164408d",
+      "label",
+      7.0,
+      "#6A7282"
+     ],
+     [
+      "R26",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "0898ff5",
+      "label",
+      7.0,
+      "#6A7282"
+     ],
+     [
+      "R27",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "5a4f290",
+      "label",
+      7.0,
+      "#6A7282"
+     ],
+     [
+      "R28",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "b30d88a",
+      "label",
+      7.0,
+      "#6A7282"
+     ],
+     [
+      "R29",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "2fa62c7",
+      "label",
+      7.0,
+      "#6A7282"
+     ],
+     [
+      "R30",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "f6936a3",
+      "label",
+      7.0,
+      "#6A7282"
+     ],
+     [
+      "R31",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "dc9dab3",
+      "label",
+      7.0,
+      "#6A7282"
+     ],
+     [
+      "R32",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "336cc74",
+      "label",
+      7.0,
+      "#6A7282"
+     ],
+     [
+      "R33",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "ab2f52f",
+      "label",
+      7.0,
+      "#6A7282"
+     ],
+     [
+      "review round and commit (index, SHA)",
+      "label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "audit test size (lines)",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R25–R31 window",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "corpus lock 2026-12-08 18:58 EST",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "post-snapshot",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "hollow markers: post-snapshot record",
+      "label",
+      7.0,
+      "#6A7282"
+     ],
+     [
+      "error decomposition of the Tier-3 heap scanner",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "False-neg. (FN)",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "opaque C-ABI bypass",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "False-pos. (FP)",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "caller state wiped",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "Guard fault (int)",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "memory corruption",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "Tier 4",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "prose falsification",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "Tier 1",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "architectural root cause",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "Opus",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "cross-family",
+      "label",
+      7.0,
+      "#6A7282"
+     ],
+     [
+      "Neon",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Gemini seat",
+      "label",
+      7.0,
+      "#6A7282"
+     ],
+     [
+      "Carbon",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Gemini seat",
+      "label",
+      7.0,
+      "#6A7282"
+     ],
+     [
+      "Major",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "Minor",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "partial cross-seat overlap",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "OPUS-R31-1",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "NEON-R31-1",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "CARBON-R31-1",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "OPUS-R31-2",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "NEON-R31-2",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "NEON-R31-3",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "CARBON-R31-2",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "OPUS-R31-4†",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "OPUS-R31-3",
+      "label",
+      7.0,
+      "#15171C"
+     ]
+    ]
+   },
+   "description": {
+    "run": "Run:  python3 -B figures/make_fig_hand1_r25_r32_anatomy.py"
+   }
+  },
+  {
+   "number": 5,
+   "id": "fig_cross_episode_phase_portrait",
+   "label": "fig:cross_episode_phase_portrait",
+   "title": "Figure 5 (Section 6): cross-episode phase portrait of autonomous repair trajectories. Redrawn at exact 4.60 in text-measure width (two-panel figure), pure Inter >= 7 pt (zero mathtext fallbacks), panel letters only.",
+   "pdf": "figures/fig_cross_episode_phase_portrait.pdf",
+   "png": "figures/fig_cross_episode_phase_portrait.png",
+   "size_in": [
+    4.6,
+    4.43
+   ],
+   "width_tier": "text (4.60 in, \\includegraphics[width=\\linewidth])",
+   "dpi": 300,
+   "png_pixels": [
+    1380,
+    1329
+   ],
+   "script": "figures/make_fig_cross_episode_phase_portrait.py",
+   "script_sha256": "f82f2e5532fda6509e4a66062b20f31aefef28c8dc759707353d98b3f566ef9b",
+   "data_provenance": {
+    "statement": null,
+    "figure_data": "figures/data/p02_figure_data.json",
+    "data_source_this_run": "rebuilt",
+    "fields_read": {
+     "ledger_lock": {
+      "ground_truth": "audit-ledger/council_scores.tsv, corpus lock (lines 1-594, sha256 d1805a10f70789bb...)",
+      "fields": [
+       "episodes.dog1_window.{22,23,24,25,26,27,28,29,30,31}"
+      ]
+     },
+     "post_snapshot_rows": {
+      "ground_truth": "audit-ledger/council_scores.tsv, rows after the corpus lock read by physical line number (raw-row sha256 in data_provenance)",
+      "fields": {
+       "episodes.post.tk1_r21_floor": {
+        "ledger_physical_lines": [
+         624,
+         625,
+         626
+        ],
+        "rows": [
+         "tk1/sim-kinebench-ios R21 96587d7 C=8",
+         "tk1/sim-kinebench-ios R21 96587d7 N=8",
+         "tk1/sim-kinebench-ios R21 96587d7 O=9"
+        ]
+       },
+       "episodes.post.tk1_r22_floor": {
+        "ledger_physical_lines": [
+         666,
+         672,
+         675
+        ],
+        "rows": [
+         "tk1/sim-kinebench-ios R22 930a3d4 N=9",
+         "tk1/sim-kinebench-ios R22 930a3d4 O=9",
+         "tk1/sim-kinebench-ios R22 930a3d4 C=10"
+        ]
+       }
+      }
+     },
+     "manuscript_constants": {
+      "ground_truth": "sections/*.tex via _p02_extract_data.TEX",
+      "fields": [
+       "tex.dog1_window",
+       "tex.r32.app_diff",
+       "tex.r32.diff_two_files",
+       "tex.r32.floor_from",
+       "tex.r32.floor_to",
+       "tex.r32.mean_from",
+       "tex.r32.mean_to",
+       "tex.robotics.r12_diff",
+       "tex.robotics.rounds.{9,10,11,12}",
+       "tex.table3",
+       "tex.tk1.r20",
+       "tex.tk1.r21",
+       "tex.tk1.r22",
+       "tex.tk1.r22_net"
+      ]
+     }
+    },
+    "manuscript_snippets_verified": 6,
+    "manuscript_snippets": [
+     [
+      "06_episode2_and_episode3.tex",
+      "beneath the floor ceiling $x_{\\mathrm{cap}} = 8$"
+     ],
+     [
+      "06_episode2_and_episode3.tex",
+      "(\\textup{\\texttt{hand1}} \\mbox{R25--R32}: \\num{-1753} slice net lines, \\num{-1120} in \\textup{\\texttt{app/main.py}}, floor \\num{7} $\\to$ \\num{8}, mean \\num{7.67} $\\to$ \\num{8.67})"
+     ],
+     [
+      "06_episode2_and_episode3.tex",
+      "(\\textup{\\texttt{tk1}} \\mbox{R20--R22} \\textup{\\texttt{930a3d4}}: \\num{-1192} slice net lines, floor \\num{8} $\\to$ \\num{9}, \\textup{\\texttt{9/10/9}})"
+     ],
+     [
+      "06_episode2_and_episode3.tex",
+      "diffstat \\tkcode{569a0af..177f532}: \\num{16} files, \\num{+1662}/\\num{-565} lines"
+     ],
+     [
+      "06_episode2_and_episode3.tex",
+      "(commit \\tkcode{96587d7}, \\mbox{2026-12-08} 19:34:28~EST, \\num{13} files, \\num{+1441}/\\num{-235} lines"
+     ],
+     [
+      "05_episode1_hand1.tex",
+      "records \\num{732} insertions and \\num{2485} deletions (\\num{-1753} slice net lines)"
+     ]
+    ]
+   },
+   "visual_inspection": {
+    "status": "inspected at full resolution; no open defects",
+    "date": "2026-12-09",
+    "inspected_sha256": {
+     "png": "e0dd023e06669c513c1f730bba3e303867256242286a623ae39602ab2d4ed294",
+     "pdf": "1d7483fa4e8fbb083fdc1ef79b0f3a71c0b567e50e5f9d5ea90751531fe28aac"
+    },
+    "matches_current_files": true,
+    "defects_found_and_fixed": [
+     "Expanded panel (a) band height (0.36 in/unit) and re-offset episode tracks so every label and slim knockout clears all data markers (>= 2.2 pt) and the dashed y = 8.5 ceiling rule (>= 2.1 pt), leaving the R12 square, R28-R32 markers, and ceiling rule 100% unbroken with a clear arrowhead gap at R32 (closes D002).",
+     "Removed the chart-title-like top banner and replaced it with a direct in-plot Ep. 3 R21->R22 annotation (closes m015), unified both panel y-labels to 'council floor (0-10)' (closes m019), and documented in-band offsets and y = 8.5 ceiling position in the caption (closes m016)."
+    ]
+   },
+   "manuscript_usage": {
+    "section_file": "sections/06_episode2_and_episode3.tex",
+    "environment": "figure",
+    "placement": "tbp",
+    "includegraphics": "\\includegraphics[width=\\textwidth]{figures/fig_cross_episode_phase_portrait.pdf}",
+    "label": "fig:cross_episode_phase_portrait",
+    "lines": {
+     "begin": 174,
+     "includegraphics": 176,
+     "caption": 177,
+     "label": 178,
+     "end": 179
+    },
+    "referenced_at": [
+     "06_episode2_and_episode3.tex:172",
+     "08_appendix.tex:149"
+    ],
+    "sections_manifest_entry_matches": true,
+    "checks": "one figure [tbp] environment in the expected section file, native-width inclusion (\\tkwidegraphic or width=\\linewidth), target figures/<stem>.pdf, label fig:<name>, one caption, referenced at least once outside the environment",
+    "checks_passed": true
+   },
+   "printed_values": {
+    "rule": "Every number, percentage, N/C/O score triplet or k/n fraction and commit SHA in the figure text is extracted after normalising TeX markup (on tick labels only SHAs and fractions count; tick numbers and percentages are axis scale). It is verbatim_in_manuscript when the same token occurs in a comment-stripped, normalised sections/*.tex file; otherwise it must have an exact derivation from the figure data (derived), or the generator fails. A verbatim occurrence is necessary, not sufficient: what each label means is pinned by the script's manuscript snippets and the extractor's assertions.",
+    "tokens_checked": 21,
+    "verbatim_in_manuscript": {
+     "0": [
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "1": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "02_related_work.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "2": [
+      "01_introduction.tex",
+      "02_related_work.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "3": [
+      "01_introduction.tex",
+      "02_related_work.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "7": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "8": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "9": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "10": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "02_related_work.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "1120": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ],
+     "1192": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "1753": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ],
+     "9/10/9": [
+      "00_meta_and_abstract.tex",
+      "01_introduction.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ],
+     "336cc74": [
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "05_episode1_hand1.tex",
+      "06_episode2_and_episode3.tex",
+      "08_appendix.tex"
+     ],
+     "930a3d4": [
+      "01_introduction.tex",
+      "03_formal_theory.tex",
+      "04_corpus_dynamics.tex",
+      "06_episode2_and_episode3.tex",
+      "07_discussion_limitations_conclusion.tex",
+      "08_appendix.tex"
+     ]
+    },
+    "derived": {},
+    "unexplained": [],
+    "required_present": {
+     "−1753": true,
+     "−1192": true
+    },
+    "drawn_only_absent_from_text": {
+     "5093": true,
+     "1206": true,
+     "1097": true,
+     "3340": true,
+     "+14": true,
+     "914": true,
+     "1701": true,
+     "2459": true,
+     "3244": true,
+     "4144": true
+    },
+    "tick_labels": [
+     "0",
+     "1000",
+     "2000",
+     "3000",
+     "4000",
+     "5000",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "R9",
+     "R10",
+     "R11",
+     "R12‡",
+     "R22",
+     "R24",
+     "R26",
+     "R28",
+     "R30",
+     "R31",
+     "6",
+     "7",
+     "8",
+     "9"
+    ]
+   },
+   "outputs": {
+    "pdf": {
+     "path": "figures/fig_cross_episode_phase_portrait.pdf",
+     "bytes": 35065,
+     "sha256": "1d7483fa4e8fbb083fdc1ef79b0f3a71c0b567e50e5f9d5ea90751531fe28aac",
+     "pdf_version": "1.4",
+     "pages": 1,
+     "mediabox_pt": [
+      0.0,
+      0.0,
+      331.2,
+      318.96
+     ],
+     "size_in": [
+      4.6,
+      4.43
+     ],
+     "object_subtypes": {
+      "CIDFontType2": 3,
+      "Type0": 3
+     },
+     "embedded_fonts": [
+      "Inter-Bold",
+      "Inter-Regular"
+     ],
+     "font_descriptors": 3,
+     "font_programs": {
+      "FontFile": 0,
+      "FontFile2": 3,
+      "FontFile3": 0
+     },
+     "flate_streams_inflated": 10,
+     "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+     "producer": "Matplotlib pdf backend v3.11.2",
+     "creation_or_mod_date": false,
+     "smask_objects": 0,
+     "translucent_alpha_ops": 0,
+     "non_inter_fonts": [],
+     "checks": "one page, one MediaBox; every font embedded as Inter TrueType (FontFile2 per FontDescriptor); no Type 3 or fallback fonts; no raster images; zero /SMask or translucent alpha (0<a<1); no creation/mod date",
+     "checks_passed": true,
+     "embedded_font_files": [
+      {
+       "file": "Inter-Bold.ttf",
+       "postscript_name": "Inter-Bold",
+       "sha256": "288316099b1e0a47a4716d159098005eef7c0066921f34e3200393dbdb01947f",
+       "glyphs": 22
+      },
+      {
+       "file": "Inter-Regular.ttf",
+       "postscript_name": "Inter-Regular",
+       "sha256": "40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82",
+       "glyphs": 54
+      }
+     ]
+    },
+    "png": {
+     "path": "figures/fig_cross_episode_phase_portrait.png",
+     "bytes": 217877,
+     "sha256": "e0dd023e06669c513c1f730bba3e303867256242286a623ae39602ab2d4ed294",
+     "pixels": [
+      1380,
+      1329
+     ],
+     "dpi": [
+      300,
+      300
+     ],
+     "bit_depth": 8,
+     "colour_type": 2,
+     "mode": "RGB",
+     "chunks": [
+      "IHDR",
+      "tEXt",
+      "pHYs",
+      "IDAT",
+      "IEND"
+     ],
+     "text_chunks": {
+      "Software": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+     },
+     "corner_pixels_white": true,
+     "non_white_border_pixels": 0,
+     "ink_margins_px": {
+      "left": 19,
+      "right": 19,
+      "top": 16,
+      "bottom": 13
+     },
+     "ink_margins_in": {
+      "left": 0.063,
+      "right": 0.063,
+      "top": 0.053,
+      "bottom": 0.043
+     },
+     "white_pixel_fraction": 0.919,
+     "checks": "8-bit RGB (colour type 2), square pHYs dpi, white corners and border",
+     "checks_passed": true
+    }
+   },
+   "reproduction": {
+    "command": "python3 -B -W error::UserWarning make_fig_cross_episode_phase_portrait.py",
+    "rerun_by_generator": "child process, scratch output folder, run environment",
+    "script_report": "fig_cross_episode_phase_portrait: 55 labels audited, 6 manuscript snippets verified, 4.60 x 4.43 in, 300 dpi -> fig_cross_episode_phase_portrait.pdf, fig_cross_episode_phase_portrait.png",
+    "labels_audited": 55,
+    "manuscript_snippets_verified": 6,
+    "byte_identical_to_committed": {
+     "pdf": true,
+     "png": true
+    },
+    "other_stdout": [
+     "manuscript snippets verified: 6; size 4.60 x 4.43 in"
+    ],
+    "stderr": {
+     "unexpected_lines": [],
+     "known_notices": [],
+     "known_notice_cause": null
+    }
+   },
+   "drawn_text": {
+    "labels": 55,
+    "by_role": {
+     "axis label": 2,
+     "label": 26,
+     "tick": 27
+    },
+    "sizes_pt": {
+     "7.0": 49,
+     "8.0": 6
+    },
+    "min_size_pt": 7.0,
+    "inks": {
+     "#15171C": 26,
+     "#3A4150": 28,
+     "#6A7282": 1
+    },
+    "ink_contrast_on_white": {
+     "#15171C": 17.93,
+     "#3A4150": 10.23,
+     "#6A7282": 4.84
+    },
+    "fonts": {
+     "Inter": 55
+    },
+    "math_labels": 0,
+    "min_gap_to_figure_edge_in": 0.02,
+    "checks": "every drawn label >= 7 pt, in an accessible ink token, set in Inter, inside the figure",
+    "checks_passed": true,
+    "honesty_note": "consolidated in monograph tkhonesty box before Section 1",
+    "all_labels": [
+     [
+      "0",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "1000",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "2000",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "3000",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "4000",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "5000",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "3",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "4",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "5",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "6",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "7",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "8",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "9",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "council floor (0–10)",
+      "axis label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "R9",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R10",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R11",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R12‡",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R22",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R24",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R26",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R28",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R30",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R31",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "6",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "7",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "8",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "9",
+      "tick",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "council floor (0–10)",
+      "axis label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "a",
+      "label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "b",
+      "label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "R25",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R26 (Opus 3: stale rebase)",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R27",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R28",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R30",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R32",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R29",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R31",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R20",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R21",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R22",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R11",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "R12‡",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Ep. 3 (tk1) R21 → R22 (930a3d4):\n−1192 slice lines; floor 8 → 9 (9/10/9)",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Ep. 1: hand1/firmware-app",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "Ep. 2\nrobotics-builds",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "floor ceiling = 8",
+      "label",
+      7.0,
+      "#3A4150"
+     ],
+     [
+      "R31 → R32 (336cc74): Tier-1 climb",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "slice −1753 (−1120 app); floor 7 → 8",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "cumulative slice net growth, module + tests (lines)",
+      "label",
+      8.0,
+      "#15171C"
+     ],
+     [
+      "hollow: post-snapshot · offset inside floor bands",
+      "label",
+      7.0,
+      "#6A7282"
+     ],
+     [
+      "Ep. 2 R9–R12",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "dog1 R22–R31: unverified candidate",
+      "label",
+      7.0,
+      "#15171C"
+     ],
+     [
+      "review round (index)",
+      "label",
+      8.0,
+      "#15171C"
+     ]
+    ]
+   },
+   "description": {
+    "run": "Run:  python3 -B figures/make_fig_cross_episode_phase_portrait.py"
+   }
+  }
+ ],
+ "native_tikz_figures": [
+  {
+   "number": 2,
+   "id": "fig_trust_hierarchy_mechanism",
+   "label": "fig:trust_hierarchy_mechanism",
+   "section_file": "sections/03_formal_theory.tex",
+   "renderer": "native inline TikZ (tk_series.sty tokens, opaque tints, zero opacity)",
+   "width_tier": "text (4.60 in)"
+  }
+ ],
+ "data_provenance": {
+  "figure_data": {
+   "path": "figures/data/p02_figure_data.json",
+   "sha256": "f5ccfa5a73108d50194b719ead174ecb33f5aad4d6cacf046a64383a82bcd23d",
+   "built_by": "figures/_p02_extract_data.py",
+   "rebuilt_from_ground_truth_equals_snapshot": true
+  },
+  "ground_truth_present": true,
+  "ground_truth": {
+   "council_ledger": {
+    "path": "audit-ledger/council_scores.tsv",
+    "corpus_lock": "2026-12-08 18:58:26 EST: physical lines 1-594 (header + 593 raw data lines)",
+    "excluded_malformed_lines": {
+     "278": "column-shifted tk1/power-bom-docs R10 Opus row (commit 4a86aa6)",
+     "296": "embedded-newline continuation of line 295 (glove1/firmware-app R17 Neon note)",
+     "299": "embedded-newline continuation of line 298 (glove1/firmware-app R17 Opus note)"
+    },
+    "sha256_of_lines_1_594": "d1805a10f70789bb920340bb5ffc7ed7ba37315c36a375654d94aa22418be235",
+    "sha256_recomputed_now_matches_snapshot": true,
+    "note": "the ledger keeps growing after the lock; only lines 1-594 and the individually listed post-snapshot rows are read"
+   },
+   "post_snapshot_rows_used": {
+    "613": {
+     "row": "hand1/firmware-app R32 336cc74 N=8",
+     "feeds": "episodes.post.hand1_r32",
+     "raw_row_sha256": "c9b076e556af6c04a1a139225e041683acc7c2848a49c0dff56f5610fcdb1df2",
+     "asserted_fields": "round 32, hand1/firmware-app, sha 336cc74, seat N, score 8, C/M/m/I 0/1/1/0"
+    },
+    "615": {
+     "row": "hand1/firmware-app R32 336cc74 O=9",
+     "feeds": "episodes.post.hand1_r32",
+     "raw_row_sha256": "836162011bc74f9c011257e10f0cefc4cb308d1902a5ff0eb5d1b32406e3fd63",
+     "asserted_fields": "round 32, hand1/firmware-app, sha 336cc74, seat O, score 9, C/M/m/I 0/0/1/0"
+    },
+    "617": {
+     "row": "hand1/firmware-app R32 336cc74 C=9",
+     "feeds": "episodes.post.hand1_r32",
+     "raw_row_sha256": "9b8e09a8f1ce9213f6438ea6bfb501080438f99ac5fb1d979c2a1136d346d335",
+     "asserted_fields": "round 32, hand1/firmware-app, sha 336cc74, seat C, score 9, C/M/m/I 0/0/1/0"
+    },
+    "642": {
+     "row": "hand1/firmware-app R33 ab2f52f N=9",
+     "feeds": "episodes.post.hand1_r33",
+     "raw_row_sha256": "4321aa02831f7dbba6de3d2670d34a40c5c3055654ad80c9e65a40817dcb6ff0",
+     "asserted_fields": "round 33, hand1/firmware-app, sha ab2f52f, seat N, score 9"
+    },
+    "643": {
+     "row": "hand1/firmware-app R33 ab2f52f O=9",
+     "feeds": "episodes.post.hand1_r33",
+     "raw_row_sha256": "f66717d8eb61163121b1a21ebf906148ab27b2d3f2ba961327ba22e7c2b1ee17",
+     "asserted_fields": "round 33, hand1/firmware-app, sha ab2f52f, seat O, score 9"
+    },
+    "646": {
+     "row": "hand1/firmware-app R33 ab2f52f C=8",
+     "feeds": "episodes.post.hand1_r33",
+     "raw_row_sha256": "df40b70ac4e8f6550202434fe0f9ab06bd8e9e50d712db6d33e3ca0cffc06261",
+     "asserted_fields": "round 33, hand1/firmware-app, sha ab2f52f, seat C, score 8"
+    },
+    "597": {
+     "row": "robotics-builds/full R12 177f532 N=7",
+     "feeds": "episodes.post.robotics_r12",
+     "raw_row_sha256": "2094a243e6cb9f555ad401e51c1209d4e0849a62cc9776d247c93f10183006f2",
+     "asserted_fields": "round 12, robotics-builds/full, sha 177f532, seat N, score 7, C/M/m/I 0/4/4/1"
+    },
+    "600": {
+     "row": "robotics-builds/full R12 177f532 C=7",
+     "feeds": "episodes.post.robotics_r12",
+     "raw_row_sha256": "d91f75b8c9e95d26262db0b7439a1eabb6c310312c5f21fe20440121fa957ab7",
+     "asserted_fields": "round 12, robotics-builds/full, sha 177f532, seat C, score 7, C/M/m/I 0/3/1/0"
+    },
+    "624": {
+     "row": "tk1/sim-kinebench-ios R21 96587d7 C=8",
+     "feeds": "episodes.post.tk1_r21_floor",
+     "raw_row_sha256": "0e2964bac0abd691cc7b4ab609a4c9146121eebdc8458ebe14bb44ffaee18e32",
+     "asserted_fields": "round 21, tk1/sim-kinebench-ios, sha 96587d7, seat C, score 8"
+    },
+    "625": {
+     "row": "tk1/sim-kinebench-ios R21 96587d7 N=8",
+     "feeds": "episodes.post.tk1_r21_floor",
+     "raw_row_sha256": "0bf8401bd1198b0a2d24ba0252a54d7b20a1d05cceb1c00e77b4a6427938fd61",
+     "asserted_fields": "round 21, tk1/sim-kinebench-ios, sha 96587d7, seat N, score 8"
+    },
+    "626": {
+     "row": "tk1/sim-kinebench-ios R21 96587d7 O=9",
+     "feeds": "episodes.post.tk1_r21_floor",
+     "raw_row_sha256": "fa3947ec092656a227660a1cf59a7c553a12d2f14a01138407e5e8ac5aff0795",
+     "asserted_fields": "round 21, tk1/sim-kinebench-ios, sha 96587d7, seat O, score 9"
+    },
+    "666": {
+     "row": "tk1/sim-kinebench-ios R22 930a3d4 N=9",
+     "feeds": "episodes.post.tk1_r22_floor",
+     "raw_row_sha256": "0692f665e543b73f9e270f926a7e5575309c4014d49782f3d289c1d2ba4fa152",
+     "asserted_fields": "round 22, tk1/sim-kinebench-ios, sha 930a3d4, seat N, score 9, C/M/m/I 0/0/1/0"
+    },
+    "672": {
+     "row": "tk1/sim-kinebench-ios R22 930a3d4 O=9",
+     "feeds": "episodes.post.tk1_r22_floor",
+     "raw_row_sha256": "f0a2c187da706d46793108d9f0f9252419b16127f329070c4592a2426caf3b76",
+     "asserted_fields": "round 22, tk1/sim-kinebench-ios, sha 930a3d4, seat O, score 9, C/M/m/I 0/0/1/0"
+    },
+    "675": {
+     "row": "tk1/sim-kinebench-ios R22 930a3d4 C=10",
+     "feeds": "episodes.post.tk1_r22_floor",
+     "raw_row_sha256": "60ef43b0a57acc1c35255deea7726e3dd94f36a71c1cdade610fd334fcc01e2c",
+     "asserted_fields": "round 22, tk1/sim-kinebench-ios, sha 930a3d4, seat C, score 10, C/M/m/I 0/0/0/0"
+    }
+   },
+   "post_snapshot_rows_not_plotted": {
+    "610": {
+     "reason": "robotics-builds/full R12 Opus row: the manuscript treats the Opus R12 report as an incomplete stub at audit freeze and excludes it from verdict totals",
+     "raw_row_sha256": "f5354a9246a6282119c30e64b1e027fd1492ad196febe409f92b111764baf4b6"
+    }
+   },
+   "hand1_trajectory": {
+    "path": "audit-ledger/hand1_trajectory_metrics.json",
+    "key": "hand1_firmware_app_trajectory",
+    "entries": 69,
+    "span": "k = 0 (base commit b6f982c) to k = 68 (dc9dab3, Table 3 R31); 05_episode1_hand1.tex calls this the 68-commit trajectory from base commit b6f982c",
+    "sha256_of_key_canonical_json": "27ffae16e761371f693b1a2da9f65e2ad4784b8c874db21b514925113a279bc9",
+    "override": "k = 0 test lines set to 2221 (Table 3 base; the JSON base entry carries 0 and no timestamp)"
+   },
+   "manuscript": {
+    "path": "sections/*.tex",
+    "constants": "_p02_extract_data.TEX: file maps, diffstats, gate counts, the R31 defect partition and tiers; each is asserted against the recomputation where the ground truth allows it"
+   }
+  },
+  "extractor_assertions": {
+   "total": 91,
+   "per_function": {
+    "read_ledger": 5,
+    "corpus_checks": 40,
+    "episode_checks": 24,
+    "hand1_trajectory": 19,
+    "build": 3
+   },
+   "covers": [
+    "ledger header, 12 fields per row, the three malformed lines, length beyond the lock",
+    "corpus: 590 reviews (N 200 / C 196 / O 194), 6 repos, 13 slice keys, 60 PASS_10 rows, no duplicates, 200 groups, 193 triplets, any/all-blind counts",
+    "Table 2 k values and rates, conditional k/n, per-slice k/n (sum k = 106), 12 slices and 192 triplets, quintile values to the stated decimals, Q3 peak, non-increasing >= 9/9/9 share",
+    "episodes: hand1 R24-R31 SHAs and triplets, robotics R3-R11 floors (none >= 9, no round with C+M = 0, 1 critical / 61 major), R9-R11 SHAs, triplets and defects, tk1 R20, dog1 R22-R31 window",
+    "post-snapshot rows field by field (hand1 R32/R33, robotics R12 with the Opus stub excluded, tk1 R21), equal to Table 3 and the text",
+    "hand1 trajectory: 69 entries (base + 68 commits), Table 3 anchors, growth statistics (1,700 of 1,923 net lines = 88.4% in the final 10.9 h of 27.6 h; growth factors 3.11x over k = 56-68 and 2.49x over R25-R31), R32 diffs, the 1,288-line forensic block at 51.4%",
+    "diffstats: robotics R12 1,662 - 565 = 1,097; tk1 R21 1,441 - 235 = 1,206"
+   ]
+  }
+ },
+ "house_style": {
+  "design_system": {
+   "path": "../../_design_system/tk_plot_style.py",
+   "version": "1.0",
+   "creator_tag": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+   "sha256": "4c72a6ba674114642667e663bc465a6c9e20aa9d0be706f7516d1955ee37d209",
+   "applied_by": "figures/_p02_common.py setup_style(): apply_tk_style(strict=True), TkStyleWarning fatal, pure Unicode Inter labels (no mathtext fallback), layout engine off"
+  },
+  "tokens": {
+   "widths_in": {
+    "text": 4.6,
+    "wide": 6.5
+   },
+   "dpi": {
+    "minimum": 300,
+    "hero": 600
+   },
+   "font_sizes_pt": {
+    "label": 8.0,
+    "tick": 7.0,
+    "legend": 7.0,
+    "panel": 8.0
+   },
+   "line_widths_pt": {
+    "data": 1.2,
+    "axis": 0.6,
+    "tick": 0.6,
+    "tick_length": 3.0,
+    "grid": 0.5,
+    "leader": 0.4,
+    "dot": 1.6,
+    "silhouette": 0.9,
+    "crease": 0.5
+   },
+   "grid_dash_pt": [
+    2.0,
+    2.0
+   ],
+   "cycle": [
+    "cobalt",
+    "vermilion",
+    "green",
+    "mauve",
+    "sky",
+    "amber",
+    "slate",
+    "ink"
+   ],
+   "dashes_pt": {
+    "cobalt": [],
+    "vermilion": [
+     4.0,
+     2.0
+    ],
+    "green": [
+     1.2,
+     1.6
+    ],
+    "mauve": [
+     4.0,
+     1.6,
+     1.2,
+     1.6
+    ],
+    "sky": [
+     7.0,
+     2.4
+    ],
+    "amber": [
+     4.0,
+     1.6,
+     1.2,
+     1.6,
+     1.2,
+     1.6
+    ],
+    "slate": [
+     1.2,
+     1.2
+    ],
+    "ink": [
+     2.0,
+     3.0
+    ]
+   },
+   "text_inks": {
+    "ink": "#15171C",
+    "slatedeep": "#3A4150",
+    "slate": "#6A7282",
+    "cobalt": "#2C5896",
+    "amberdeep": "#8C5E14"
+   }
+  },
+  "rcparams_in_force": {
+   "font.family": [
+    "sans-serif"
+   ],
+   "font.sans-serif": [
+    "Inter",
+    "Libertinus Sans",
+    "Source Sans 3",
+    "Helvetica Neue",
+    "Helvetica",
+    "Arial",
+    "DejaVu Sans"
+   ],
+   "font.size": 8.0,
+   "pdf.fonttype": 42,
+   "ps.fonttype": 42,
+   "svg.fonttype": "none",
+   "axes.labelsize": 8.0,
+   "axes.titlesize": 8.0,
+   "xtick.labelsize": 7.0,
+   "ytick.labelsize": 7.0,
+   "legend.fontsize": 7.0,
+   "axes.linewidth": 0.6,
+   "axes.edgecolor": "#3A4150",
+   "axes.labelcolor": "#15171C",
+   "axes.spines.top": false,
+   "axes.spines.right": false,
+   "axes.spines.left": true,
+   "axes.spines.bottom": true,
+   "axes.facecolor": "#FFFFFF",
+   "figure.facecolor": "#FFFFFF",
+   "savefig.facecolor": "#FFFFFF",
+   "savefig.transparent": false,
+   "savefig.bbox": null,
+   "axes.grid": true,
+   "grid.color": "#E2E6EC",
+   "grid.linestyle": [
+    0,
+    [
+     2.0,
+     2.0
+    ]
+   ],
+   "grid.linewidth": 0.5,
+   "xtick.color": "#3A4150",
+   "ytick.color": "#3A4150",
+   "xtick.major.width": 0.6,
+   "ytick.major.width": 0.6,
+   "lines.linewidth": 1.2,
+   "mathtext.fontset": "custom",
+   "mathtext.cal": "cursive",
+   "mathtext.fallback": "stixsans",
+   "figure.constrained_layout.use": false,
+   "svg.hashsalt": "p02",
+   "text.usetex": false
+  },
+  "rules": {
+   "font is Inter (TrueType, pdf.fonttype 42)": true,
+   "labels 8 pt, ticks 7 pt": true,
+   "axes 0.6 pt, no top/right spines": true,
+   "white figure and savefig background": true,
+   "grid #E2E6EC, dashed": true,
+   "no tight bounding box (savefig.bbox standard)": true,
+   "no layout engine (figures laid out in inches)": true
+  },
+  "text_contrast_on_white": {
+   "ink": 17.93,
+   "slatedeep": 10.23,
+   "slate": 4.84,
+   "cobalt": 7.13,
+   "amberdeep": 5.64
+  },
+  "episode_encoding": {
+   "hand1": {
+    "label": "Ep. 1",
+    "slice": "hand1/firmware-app",
+    "hue": "cobalt",
+    "hex": "#2C5896",
+    "dash_pt": [],
+    "marker": "o"
+   },
+   "robotics": {
+    "label": "Ep. 2",
+    "slice": "robotics-builds/full",
+    "hue": "vermilion",
+    "hex": "#C4572A",
+    "dash_pt": [
+     4.0,
+     2.0
+    ],
+    "marker": "s"
+   },
+   "tk1": {
+    "label": "Ep. 3",
+    "slice": "tk1/sim-kinebench-ios",
+    "hue": "green",
+    "hex": "#1F8A6C",
+    "dash_pt": [
+     1.2,
+     1.6
+    ],
+    "marker": "^"
+   },
+   "dog1": {
+    "label": "candidate",
+    "slice": "dog1/firmware-pi-sim-app",
+    "hue": "slate",
+    "hex": "#6A7282",
+    "dash_pt": [
+     1.2,
+     1.2
+    ],
+    "marker": "D"
+   }
+  },
+  "seat_encoding": {
+   "N": {
+    "name": "Neon",
+    "hex": "#2C5896",
+    "marker": "o"
+   },
+   "C": {
+    "name": "Carbon",
+    "hex": "#1F8A6C",
+    "marker": "s"
+   },
+   "O": {
+    "name": "Opus",
+    "hex": "#C4572A",
+    "marker": "^"
+   }
+  },
+  "colour_vision": {
+   "episode_hues": {
+    "hues": [
+     "cobalt",
+     "vermilion",
+     "green",
+     "slate"
+    ],
+    "min_delta_e2000": 13.5,
+    "closest_pair": [
+     "green",
+     "slate"
+    ],
+    "condition": "deutan"
+   },
+   "seat_hues": {
+    "hues": [
+     "cobalt",
+     "green",
+     "vermilion"
+    ],
+    "min_delta_e2000": 15.1,
+    "closest_pair": [
+     "cobalt",
+     "green"
+    ],
+    "condition": "tritan"
+   },
+   "note": "minimum CIEDE2000 distance over normal vision and simulated protanopia, deuteranopia and tritanopia; every series also differs in dash and marker"
+  },
+  "design_system_audit": {
+   "exit_code": 0,
+   "summary": "73 checks, 0 failed"
+  }
+ },
+ "environment": {
+  "python": "CPython 3.12.13",
+  "matplotlib": "3.11.2",
+  "numpy": "2.5.5",
+  "pillow": "13.0.0",
+  "platform": "Darwin 27.2.0 (arm64)",
+  "interpreter": "python3 -B",
+  "environment_variables": {
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "VECLIB_MAXIMUM_THREADS": "1",
+   "NUMEXPR_NUM_THREADS": "1",
+   "MPLBACKEND": "Agg"
+  },
+  "embedded_font_files": {
+   "Inter-Bold.ttf": {
+    "file": "Inter-Bold.ttf",
+    "postscript_name": "Inter-Bold",
+    "sha256": "288316099b1e0a47a4716d159098005eef7c0066921f34e3200393dbdb01947f",
+    "figures": [
+     "fig_hero_divergence_and_collapse",
+     "fig_corpus_nonmonotonic_landscape",
+     "fig_hand1_r25_r32_anatomy",
+     "fig_cross_episode_phase_portrait"
+    ]
+   },
+   "Inter-Italic.ttf": {
+    "file": "Inter-Italic.ttf",
+    "postscript_name": "Inter-Italic",
+    "sha256": "bbc051dd204b5019a1aa0bc0ae2aa8a05ab13e7a3f979fa357631dc7feb6833a",
+    "figures": [
+     "fig_corpus_nonmonotonic_landscape"
+    ]
+   },
+   "Inter-Regular.ttf": {
+    "file": "Inter-Regular.ttf",
+    "postscript_name": "Inter-Regular",
+    "sha256": "40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82",
+    "figures": [
+     "fig_hero_divergence_and_collapse",
+     "fig_corpus_nonmonotonic_landscape",
+     "fig_hand1_r25_r32_anatomy",
+     "fig_cross_episode_phase_portrait"
+    ]
+   }
+  },
+  "embedded_font_files_note": "exact Inter TrueType font files matplotlib subset into the PDFs, logged from the PDF backend during the generator's re-runs (zero fallback fonts)"
+ },
+ "inputs": {
+  "figures/_p02_common.py": {
+   "bytes": 18853,
+   "sha256": "366ba1d5cf71c0ee3c8524b32690cac64a7e4382d1300bfbcc73edf420607c75"
+  },
+  "figures/_p02_extract_data.py": {
+   "bytes": 34375,
+   "sha256": "02f65c799b0740b2032243b60fd13dc7b0b3ddbf4b145f1de290cffe0efc85df"
+  },
+  "figures/_p02_write_manifest.py": {
+   "bytes": 85720,
+   "sha256": "f7109ce0a946d0a1dceb2908856760f3c157791c078c1a56de0a258caf71e9a1"
+  },
+  "figures/make_fig_corpus_nonmonotonic_landscape.py": {
+   "bytes": 16180,
+   "sha256": "f1cffc956e8caf8e9d214c52cfd77b0452c27c399c87e0532c0648431d4b41e5"
+  },
+  "figures/make_fig_cross_episode_phase_portrait.py": {
+   "bytes": 14896,
+   "sha256": "f82f2e5532fda6509e4a66062b20f31aefef28c8dc759707353d98b3f566ef9b"
+  },
+  "figures/make_fig_hand1_r25_r32_anatomy.py": {
+   "bytes": 20729,
+   "sha256": "f8376c796de6bff0805bba3979f332671b56e433093aa4f59728550162fc584c"
+  },
+  "figures/make_fig_hero_divergence_and_collapse.py": {
+   "bytes": 15482,
+   "sha256": "9b71916df78a1460151a41723b8fa84128ade151fa49b320e495b64b07dffa2e"
+  },
+  "figures/data/p02_figure_data.json": {
+   "bytes": 22306,
+   "sha256": "f5ccfa5a73108d50194b719ead174ecb33f5aad4d6cacf046a64383a82bcd23d"
+  },
+  "sections/00_meta_and_abstract.tex": {
+   "bytes": 2802,
+   "sha256": "4e22b3127fbb9e69a79ca9dfb66a6dd1efca19ff5a35c7174d7ecc692e443a60"
+  },
+  "sections/01_introduction.tex": {
+   "bytes": 11929,
+   "sha256": "57c74750aa4bb53a850da3d1c1edc4be954d1d2a550117d7a8cceb98d7a41c48"
+  },
+  "sections/02_related_work.tex": {
+   "bytes": 7133,
+   "sha256": "4c9cb9201757588726d4c04cfd27150db7015c58408935aba60482895aa820f0"
+  },
+  "sections/03_formal_theory.tex": {
+   "bytes": 26733,
+   "sha256": "5f105528cd9bacba22d0bbc334c5829754468fc301e6bbb9b5af996c5d9abfcc"
+  },
+  "sections/04_corpus_dynamics.tex": {
+   "bytes": 20330,
+   "sha256": "d385a65419765dc94390384d380c35233fa17a5c14aed194622847989f24a03c"
+  },
+  "sections/05_episode1_hand1.tex": {
+   "bytes": 23678,
+   "sha256": "40634a663f48380717f94dde6eb928734d2254593c4ae1f586c5e5653ab68cb4"
+  },
+  "sections/06_episode2_and_episode3.tex": {
+   "bytes": 30742,
+   "sha256": "152af8ab0743f20326d910bb8dd288353ca280afa08a052d18c711b96703c21c"
+  },
+  "sections/07_discussion_limitations_conclusion.tex": {
+   "bytes": 12612,
+   "sha256": "ae1e9cd90d312170d160c5cbc447b5a01d3d2f1b0c7b7ab3e34cd0a5c478b3c4"
+  },
+  "sections/08_appendix.tex": {
+   "bytes": 18192,
+   "sha256": "7ebe440c41d39e6e9e022a2bd8e808cca43192588f95e6dfc6b9bfa49f8def38"
+  },
+  "sections/manifest.json": {
+   "bytes": 17670,
+   "sha256": "c963c828aacd1a1539ba2e1c9fcba40cc47e95031f43c2daa06a15c7abb916cc"
+  },
+  "../../_design_system/tk_plot_style.py": {
+   "bytes": 51008,
+   "sha256": "4c72a6ba674114642667e663bc465a6c9e20aa9d0be706f7516d1955ee37d209"
+  }
+ },
+ "leak_scan": {
+  "needles": "absolute user-home prefixes (the macOS and Linux home roots) and the local account name, in UTF-8 and UTF-16, case-insensitive; PDFs also scanned after inflating every stream",
+  "files_scanned": {
+   "figures/_p02_common.py": 0,
+   "figures/_p02_extract_data.py": 0,
+   "figures/_p02_write_manifest.py": 0,
+   "figures/data/p02_figure_data.json": 0,
+   "figures/fig_corpus_nonmonotonic_landscape.pdf": 0,
+   "figures/fig_corpus_nonmonotonic_landscape.png": 0,
+   "figures/fig_cross_episode_phase_portrait.pdf": 0,
+   "figures/fig_cross_episode_phase_portrait.png": 0,
+   "figures/fig_hand1_r25_r32_anatomy.pdf": 0,
+   "figures/fig_hand1_r25_r32_anatomy.png": 0,
+   "figures/fig_hero_divergence_and_collapse.pdf": 0,
+   "figures/fig_hero_divergence_and_collapse.png": 0,
+   "figures/make_fig_corpus_nonmonotonic_landscape.py": 0,
+   "figures/make_fig_cross_episode_phase_portrait.py": 0,
+   "figures/make_fig_hand1_r25_r32_anatomy.py": 0,
+   "figures/make_fig_hero_divergence_and_collapse.py": 0
+  },
+  "total_hits": 0,
+  "manifest_itself": "scanned before writing and re-read after writing: 0 hits",
+  "forbidden_layout_calls": {
+   "searched_for": "the savefig tight bounding-box keyword and the tight-layout call, in every script of the figures folder",
+   "hits_per_script": {
+    "figures/_p02_common.py": 0,
+    "figures/_p02_extract_data.py": 0,
+    "figures/_p02_write_manifest.py": 0,
+    "figures/make_fig_corpus_nonmonotonic_landscape.py": 0,
+    "figures/make_fig_cross_episode_phase_portrait.py": 0,
+    "figures/make_fig_hand1_r25_r32_anatomy.py": 0,
+    "figures/make_fig_hero_divergence_and_collapse.py": 0
+   }
+  },
+  "bytecode_caches_present": []
+ },
+ "visual_inspection": {
+  "date": "2026-12-09",
+  "method": "Each final PNG was opened at full resolution with the agent's image reader (read_file) and checked against the criteria below; during layout every draft was rendered and read the same way, with full-resolution inspection of dense regions. The PDF comes from the same drawn figure and the same save call; its page size, embedded fonts, zero /SMask opacity, and absence of raster content are read back from the file itself (outputs.pdf), and the script's label audit runs on the drawn text before either file is written.",
+  "criteria": [
+   "exact native width (6.50 in wide tier for Figs. 1, 3, 4; 4.60 in text tier for Fig. 5; Fig. 1 exact 2:1 aspect 6.50 x 3.25 in), no rescaling, nothing clipped",
+   "no overlapping labels, leaders or markers; every label legible at print size",
+   "pure Inter TrueType throughout (zero STIXGeneral/Cmsy10 fallback), 8 pt labels and 7 pt ticks/annotations (7 pt floor)",
+   "zero PDF /SMask objects and zero non-opaque alpha (all tints mixed cleanly with white)",
+   "text only in the accessible inks (ink, slatedeep, slate, cobalt, amberdeep)",
+   "direct labels sit next to the element they name; no boxed legends",
+   "each series keeps hue + dash + marker, so it survives greyscale and CVD",
+   "clear panel hierarchy: bold panel letters, ink titles, aligned panels",
+   "white background, muted dashed grid, 0.6 pt axes without top/right spines",
+   "hardware-honesty consolidated in monograph tkhonesty box; no redundant plot footers",
+   "every printed number, triplet and SHA matches the manuscript or its data"
+  ],
+  "defects_fixed_in_shared_code": [
+   "Replaced all translucent alpha fills with pre-blended opaque RGB tints (mix() helper) to guarantee zero PDF /SMask transparency groups.",
+   "Replaced matplotlib mathtext strings with pure Unicode Inter glyphs so embedded PDF fonts are 100% Inter TrueType with zero STIXGeneral/Cmsy10 fallbacks and zero sub-7 pt subscripts.",
+   "Removed repeated per-figure hardware-honesty footers; pre-fabrication disclosure is consolidated in the unedited tkhonesty callout box before Section 1.",
+   "Matched integer grouping to siunitx v3 (thin spaces for 5+ digits, ungrouped 4-digit numbers).",
+   "Dropped local font folder paths from figure_manifest.json to guarantee zero home-directory or workstation path leaks."
+  ]
+ }
+}
