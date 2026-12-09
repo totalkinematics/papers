@@ -78,10 +78,10 @@ LEDGER_COLUMNS = ("figure", "quantity", "value", "label", "anchor", "commit_sha"
 ROBOT_COMMIT = "14990fa59d98bf824002a00e6d40039211186d16"
 COMMITS = (   # short name, full SHA (`git show -s` at the pinned checkout), role in the paper
     ("14990fa5", ROBOT_COMMIT, "pinned commit for every figure; reviewed in R22"),
-    ("eaddb6e", "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d",
-     "reviewed in R21; source of the @eaddb6e ghosts"),
-    ("f493f1b", "f493f1b9287daa868661fd1c1d3e9565af401065", "reviewed in R20"),
-    ("baeb2e6", "baeb2e6676b839c7a34fcb11f4e69d295485bbc7", "reviewed in R19"),
+    ("eaddb6e1", "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d",
+     "reviewed in R21; source of the eaddb6e1 ghosts"),
+    ("f493f1b9", "f493f1b9287daa868661fd1c1d3e9565af401065", "reviewed in R20"),
+    ("baeb2e66", "baeb2e6676b839c7a34fcb11f4e69d295485bbc7", "reviewed in R19"),
 )
 REPO_PATH = re.compile(r"(?:^|[\s(,])(?:lowlevel|tests|docs|sysid)/")
 SHA_TAGS = re.compile(r"@([0-9a-f]{7,40}(?:,[0-9a-f]{7,40})*)")
@@ -102,46 +102,51 @@ METHOD = ("Each PNG was read at 300 dpi, whole and in zoomed crops, as a journal
 # that no longer matches is reported as stale and must be inspected again before use.
 INSPECTED = {
     "fig01_power_architecture": (
-        "dc0baa314b75b342be678dbfa4e49248bb4779c831cd1a21c64a449cda16f068",
-        "Whole view clean (R2): 5,000 mA·h, +2.0 V to +6.0 V, 5 V right-aligned cleanly, "
-        "dashed 55.2 V line stops above full-charge label; zero overlaps or edge crowding."),
+        "653224e9e808763e51fc51b265c3b50de0d82e119da2a8e0ad49dbcbb7d8724f",
+        "Whole view clean (R3): explicit italic derived-limit key added in Dump bands inset "
+        "(m013), 5,000 mA·h, +2.0 V to +6.0 V, 5 V right-aligned cleanly, dashed 55.2 V line "
+        "stops above full-charge label; zero overlaps or edge crowding."),
     "fig02_can_frame_layout": (
-        "8481979db83e2ed4ae3a19cc0062caf3a16fe4d2dbd153f7083cf9c48b381478",
-        "Whole view clean (R2): bare bold (a)/(b)/(c) panel labels (titles in caption), "
-        "bit-range labels clear tall ticks, increased box padding gives crisp air in all cells."),
+        "19dcefdeddf8744460bd1fcb6efa2b3187044e14b42614fce50f3b6fd065bfd6",
+        "Whole view clean (R3): expanded box heights and cell widths give >= 2.6 pt horizontal "
+        "and >= 3.5 pt vertical padding across all three panels (m013), bare bold (a)/(b)/(c) "
+        "labels, zero edge crowding or stroke crossings."),
     "fig03_monitor_state_machine": (
-        "77ccf12cf0e34892a49dd144c4a67430ed2dd10ab475a020542a525b808edbc5",
-        "Whole view clean (R2): horizontal arrow labels lifted for crisp clearance, key cites "
-        "Sec. 10, all 26 edges verified against merged longtable Table A1. Geometry audit passed."),
+        "80d864b51ebb3dcf92d2255a4bac96b37b302b17d90cfa296a0315791019a80c",
+        "Whole view clean (R3): Section 10 spelled out (m013), uniform 8-char eaddb6e1 hash "
+        "(m003), all 26 edges verified against xltabular Table A1. Geometry audit passed."),
     "fig04_prewrite_readback_timing": (
-        "e744f6c4e04e7e4812ead796b7c29ae269a03cff9f063d71c6a6bb5621337c5e",
-        "Whole view clean (R2): Inter math subscript |Q_p| <= 1, exact timed DBM BMC repair "
-        "summaries, snug top-aligned callout boxes without bottom void. Geometry audit passed."),
+        "eafcffec33de9c65c5f5287553bc906f5dc912b13fb1ffaf1daa1c4905b54f63",
+        "Whole view clean (R3): redundant bottom prose boxes removed (m012, eliminating the "
+        "4.9 pt |Q_p| subscript; min font size 7.00 pt), uniform 1-decimal x-ticks (0.0) and "
+        "8-char eaddb6e1 hash (m013, m003). Geometry audit passed."),
     "fig05_bench_confirm_windows": (
-        "3b413382c71ad063716017a6432130c704ec930f8dc6c124c307b3a0ed210dcf",
-        "Whole view clean (R2): bare bold (a)-(d) labels eliminate OOR tick collision, 1.2 pt "
-        "data traces and bound lines, centered x-axis title with generous clearance, panel (a) "
-        "polyline clipped to T_MAX so PDF bounds stay strictly inside [72, 540] pt."),
+        "7222c7a4d5cda35d8023a479ec56ba0dbce5c851e2b3cbd1dfec3a5ae6e1efc3",
+        "Whole view clean (R3): extended ylim gives >= 3.2 pt bracket-to-label and >= 3.6 pt "
+        "label-to-spine clearances (m011), inset units moved from tick labels to axis label "
+        "time (s), tightened panel notes (m012), clipped cleanly to [72, 540] pt."),
     "fig06_latch_hierarchy": (
         "ccc38c1916eb38850087e75405ce3eb609137068a869c0c7f175edf5bfc1e7f0",
         "Whole view clean (R2): increased leader jog clearance below tier rule, merged C7 "
         "note run removes stray spacing. Geometry audit passed."),
     "fig07_fault_coverage": (
-        "7303b5ef58de50d04b9fcaff8421817dfd73b654e15513e2dae83f66658b11b1",
-        "Whole view clean (R2): bare bold (a)-(c) labels, greyscale-safe hollow green vs solid "
-        "vermilion bars and upward/downward probe triangles, lifted ticks header, explicit unit."),
+        "57c6d7106f4e8dfcd96e607bceb5f134bd183a31de5e9fa4279d745fe93c1871",
+        "Whole view clean (R3): non-seeded suites F7/F12/F2/F11 separated cleanly below the "
+        "closed log seed axis (m010), n/a: no ticks keyed in KEY2, uniform 8-char commit "
+        "hashes (m003), tightened footer and notes (m012). Geometry audit passed."),
     "fig08_key_cycle_state_file": (
         "6914e0dfa6ce819ef3bcf6c699d8a33e84167e02e49cbb366adb0ac204735392",
         "Whole view clean: StateDirectory=tk1 and daemon state dir replace absolute host paths, "
         "16,384 bytes formatted, O5 marker clean. Geometry audit passed."),
     "fig09_verification_gates": (
-        "480b199f18e6c266d9c84eb24c411369aca62fed74c136e65a558ae7e438bb8c",
-        "Whole view clean (R2): hollow diamond distinguishes Run A 19/21 (2 survive) partial "
-        "mutation gate, uniform left-aligned value grid, 3-glyph key. Geometry audit passed."),
+        "5e4390c8b536fc36466f1da5a72da9e23c0058d84c4f3d9ba50219b4506de808",
+        "Whole view clean (R3): legend marker centers computed from outer half-widths for "
+        "uniform 4.5 pt marker-to-text gaps (m013), hollow diamond for Run A 19/21. Geometry passed."),
     "fig10_council_trajectory": (
-        "94823bef45628bae0fbc32e60ffd5ac8372f847770c8b1fa66e00ef65b812244",
-        "Whole view clean (R2): three stacked small-multiple strips (1.2 pt, distinct markers), "
-        "regular step-3 ticks, clean top leaders, hairline-separated claim strip. Geometry passed."),
+        "f15f43024c0d7198271592b76309da667d39183cf2ab896cb4c348214e92f801",
+        "Whole view clean (R3): Runs A/B/C on house TK_CYCLE (cobalt solid, vermilion dashed, "
+        "green dotted), distinct slate long-dashed 10/10 ceiling, even y-ticks [6, 8, 10] "
+        "(m009), uniform 8-char hashes (m003), tightened footer (m012). Geometry passed."),
 }
 
 
@@ -510,7 +515,7 @@ def build_manifest(entries, c):
         "paper": {k: paper.get(k) for k in ("volume", "slug", "working_title")},
         "generator": "figures/gen_figures.py",
         "command": "cd figures && P06_ROBOT_REPO=<robot checkout at 14990fa5> "
-                   "python -W error gen_figures.py",
+                   "P06_REPORTS_DIR=<audit-reports-dir> python -W error gen_figures.py --sidecars",
         "robot_commit": ROBOT_COMMIT,
         "commits": [dict(short=s, sha=f, role=r) for s, f, r in COMMITS],
         "style": {

@@ -6,28 +6,28 @@
 \label{sec:review_history}
 
 Across 66 commits above \texttt{167fc7ea} (54 files changed, $+19{,}438/{-}3{,}898$ lines), iterative adversarial auditing~\cite{tk2026p01} expanded \tkpath{lowlevel/powerboard.py} to 2,351 lines and \tkpath{tests/test_powerboard_clamp.py} to 7,930 lines.
-Table~\ref{tab:T4_findings_and_status} tracks the longitudinal status of power-monitor defects across commits \texttt{f493f1b}, \texttt{eaddb6e}, and \texttt{14990fa5}, assigning neutral issue identifiers \mbox{\texttt{O1}--\texttt{O6}} to the six items that remain open at \texttt{14990fa5} (Appendix~\ref{app:trajectory} archives the full 22-iteration score trajectory).
+Table~\ref{tab:T4_findings_and_status} tracks the longitudinal status of power-monitor defects across commits \texttt{f493f1b9}, \texttt{eaddb6e1}, and \texttt{14990fa5}, assigning neutral issue identifiers \mbox{\texttt{O1}--\texttt{O6}} to the six items that remain open at \texttt{14990fa5} (Appendix~\ref{app:trajectory} archives the full 22-iteration score trajectory).
 
 \begin{table*}[tbp]
   \centering
-  \caption{Six monitor issues (\texttt{O1}--\texttt{O6}) remain open at commit \texttt{14990fa5}, while eight earlier cache, rate-limiter, stall, and false-latch defects were closed across commits \texttt{eaddb6e} and \texttt{14990fa5}.}
+  \caption{Six monitor issues (\texttt{O1}--\texttt{O6}) remain open at commit \texttt{14990fa5}, while eight earlier cache, rate-limiter, stall, and false-latch defects were closed across commits \texttt{eaddb6e1} and \texttt{14990fa5}.}
   \label{tab:T4_findings_and_status}
   \begin{tkwidebox}%
   \small%
   \setlength{\tabcolsep}{4pt}%
   \begin{tabularx}{\tkwidewidth}{@{} l l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.85in} @{}}
     \toprule
-    \tklabel{ID} & \tklabel{Commit} & \tklabel{Severity} & \tklabel{Technical defect summary} & \tklabel{Status at 14990fa5} \\
+    \tklabel{ID} & \tklabel{Commit} & \tklabel{Severity} & \tklabel{Technical defect summary} & \tklabel{Current status} \\
     \midrule
-    \texttt{H1} & \texttt{f493f1b} & major & \texttt{\_written\_params} skips pre-write read on retry/confirm & Addressed at \texttt{eaddb6e}; residual skip became \texttt{H5} \\
-    \texttt{H2} & \texttt{f493f1b} & major & Split rate limiters overwrite unexpired written reads & Addressed at \texttt{eaddb6e}; verified by probes \\
-    \texttt{H3} & \texttt{f493f1b} & major & Cumulative $> \tkqty{49}{\volt}$ rule falsely latches on \tkqty{48}{\volt} tether & Addressed at \texttt{eaddb6e}; verified (0/46 bumps) \\
-    \texttt{H4} & \texttt{f493f1b} & minor & Transient OOR latch, stale docstrings, surviving mutants & Addressed at \texttt{eaddb6e} (OOR tracking, mutant suite) \\
+    \texttt{H1} & \texttt{f493f1b9} & major & \texttt{\_written\_params} skips pre-write read on retry/confirm & Addressed at \texttt{eaddb6e1}; residual skip became \texttt{H5} \\
+    \texttt{H2} & \texttt{f493f1b9} & major & Split rate limiters overwrite unexpired written reads & Addressed at \texttt{eaddb6e1}; verified by probes \\
+    \texttt{H3} & \texttt{f493f1b9} & major & Cumulative $> \tkqty{49}{\volt}$ rule falsely latches on \tkqty{48}{\volt} tether & Addressed at \texttt{eaddb6e1}; verified (0/46 bumps) \\
+    \texttt{H4} & \texttt{f493f1b9} & minor & Transient OOR latch, stale docstrings, surviving mutants & Addressed at \texttt{eaddb6e1} (OOR tracking, mutant suite) \\
     \midrule
-    \texttt{H5} & \texttt{eaddb6e} & major & Single-slot guard skips reads on $< \tkqty{1.0}{\second}$ handoffs (39/200) & Addressed by FIFO at \texttt{14990fa5}; \tfqueue{} stays open (\texttt{O1}) \\
-    \texttt{H6} & \texttt{eaddb6e} & minor & Out-of-range mutants \texttt{M08}, \texttt{M22}, \texttt{M13} survive & Killed at \texttt{14990fa5} (9/9, 22/22 mutant kills) \\
-    \texttt{H7} & \texttt{eaddb6e} & minor & \texttt{setup\_pending()} expires reads during $\ge \tkqty{1}{\second}$ stalls & Read-only at \texttt{14990fa5} (6,000-seed check) \\
-    \texttt{H8} & \texttt{eaddb6e} & minor & Hover timeout on intermittent OOR blames \texttt{VOLTS\_ORDER} & Revised at \texttt{14990fa5}; wording residual is \texttt{O2} \\
+    \texttt{H5} & \texttt{eaddb6e1} & major & Single-slot guard skips reads on $< \tkqty{1.0}{\second}$ handoffs (39/200) & Addressed by FIFO at \texttt{14990fa5}; \tfqueue{} stays open (\texttt{O1}) \\
+    \texttt{H6} & \texttt{eaddb6e1} & minor & Out-of-range mutants \texttt{M08}, \texttt{M22}, \texttt{M13} survive & Killed at \texttt{14990fa5} (9/9, 22/22 mutant kills) \\
+    \texttt{H7} & \texttt{eaddb6e1} & minor & \texttt{setup\_pending()} expires reads during $\ge \tkqty{1}{\second}$ stalls & Read-only at \texttt{14990fa5} (6,000-seed check) \\
+    \texttt{H8} & \texttt{eaddb6e1} & minor & Hover timeout on intermittent OOR blames \texttt{VOLTS\_ORDER} & Revised at \texttt{14990fa5}; wording residual is \texttt{O2} \\
     \midrule
     \texttt{O1} & \texttt{14990fa5} & blocking$^{\dagger}$ & \tfqueue{} loses \texttt{key\_cycle\_owed} and \texttt{readback\_lost} (drop+\texttt{ENOBUFS} or reordered) & Open; strict $|Q_p| \le 1$ serialization analyzed in Section~\ref{sec:fifo-fixes} \\
     \texttt{O2} & \texttt{14990fa5} & minor & Hover-timeout message mislabels zero-in-range bursts and masks later OOR & Open \\
@@ -41,13 +41,13 @@ Table~\ref{tab:T4_findings_and_status} tracks the longitudinal status of power-m
   \begin{tktablenotes}
     Historical rows \mbox{\texttt{H1}--\texttt{H8}} and open rows \mbox{\texttt{O1}--\texttt{O6}} index the longitudinal defect records archived in the companion audit corpus~\cite{tk2026p01}.
 
-    $^{\dagger}$\,Adjudicated in Section~\ref{sec:fifo-tf-loss} as blocking for online daemon supervision (\mbox{\texttt{C4}--\texttt{C9a}}) and pack energization; bare-board synchronous CLI checks (\mbox{\texttt{C1}--\texttt{C2}}) bypass \texttt{Monitor\allowbreak.\_reads}.
+    $^{\dagger}$\,Adjudicated in Section~\ref{sec:fifo-tf-loss} as blocking for online daemon supervision (\mbox{\texttt{C4}--\texttt{C9a}}) and pack use; bare-board synchronous CLI checks (\mbox{\texttt{C1}--\texttt{C2}}) bypass \texttt{Monitor.\_reads}.
   \end{tktablenotes}
 \end{table*}
 
-Two structural lessons emerge from this defect lineage, connecting Paper~06 to broader verification studies~\cite{tk2026p01, tk2026p02}.
+Two structural lessons emerge from this lineage, linking \mbox{Paper~06} to broader verification studies~\cite{tk2026p01, tk2026p02}.
 First, local point-patches on an already intricate state machine---moving from \texttt{\_written\_params} to single-slot \texttt{\_reads} to an unbounded FIFO deque---yielded diminishing returns until the underlying conservation law (Invariant~\ref{inv:conservation}) and its timed bounded model check (Table~\ref{tab:repair_bmc}) were formulated explicitly.
 That trajectory mirrors the local patch divergence trap documented in~\cite{tk2026p02}: adding flags to preserve a multi-entry queue leaves post-timeout stray-reply failures (including \texttt{[F,F,T]} and \texttt{[F,T]} in Regime~B) and false fault-free warnings open, whereas strict $|Q_p| \le 1$ serialization eliminates them at the root while collapsing the state space.
 Second, combining complementary verification techniques proved essential at every commit.
 Stochastic handoff fuzzing caught blind overwrites (\texttt{H5}) and quantified \tfqueue{} rates (\texttt{O1}), whereas deterministic mutation testing exposed control-loop stall expiry (\texttt{H7}) and unpinned edge guards (\texttt{O3}, \texttt{O4}).
-All six items \mbox{\texttt{O1}--\texttt{O6}} remain open at commit \texttt{14990fa5}.
+All six items \mbox{\texttt{O1}--\texttt{O6}} remain open at pinned commit \texttt{14990fa5}.

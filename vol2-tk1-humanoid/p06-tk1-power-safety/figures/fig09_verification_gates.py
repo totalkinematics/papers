@@ -52,7 +52,7 @@ META = {
     "design_height_in": 3.45,
     "height_note": "six gate rows, the open-issue row, the key and the footer need %.2f in at "
                    "7 pt; the 4:3 design height is 3.45 in" % H,
-    "tex": "sections/09_verification.tex:77-83 (figure, width=\\linewidth; caption :80-81)",
+    "tex": "sections/09_verification.tex:81-87 (figure, width=\\linewidth; caption :84-85)",
     "sources": [RA, RB, RC],
     "provenance": [
         ("lint, Seat A", "ruff check --no-cache .: All checks passed (0 errors)", "reviewer-gate",
@@ -154,14 +154,30 @@ def main():
     y = mid - 0.21
     c.line(ax, [x_lab, W - 0.04], [y, y], color=c.INK, lw=c.LW_AXIS)
 
-    # Key and notes (all three glyph classes on one balanced row).
+    # Key and notes: uniform marker-to-label edge clearance across all three legend items.
     yk = y - 0.17
-    c.gate(ax, x_lab + 0.04, yk + 0.028)
-    c.txt(ax, x_lab + 0.11, yk, "gate passed")
-    partial_gate(ax, 1.46, yk + 0.028)
-    c.txt(ax, 1.53, yk, "partial (survivors)")
-    c.finding(ax, 3.04, yk + 0.030)
-    c.txt(ax, 3.11, yk, "open issue (probe)")
+    gap_edge = 4.5 / 72.0               # exact 4.5 pt outer-stroke-to-text gap
+    # Outer visual half-widths (in): D ms=4.2 mew=0 (diagonal sqrt(2)/2*4.2=2.97 pt);
+    # hollow D ms=4.2 mew=1.0 (2.97 + 0.71 = 3.68 pt); triangle ms=5.0 mew=0.9 (2.5 + 0.45 = 2.95 pt).
+    leg_items = (
+        ("gate", 2.97 / 72.0, "gate passed"),
+        ("partial", 3.68 / 72.0, "partial (survivors)"),
+        ("finding", 2.95 / 72.0, "open issue (probe)"),
+    )
+    item_ws = [2.0 * hw + gap_edge + c.text_width(ax, lab) for _k, hw, lab in leg_items]
+    avail = (W - 0.06) - x_lab
+    inter_gap = (avail - sum(item_ws)) / (len(leg_items) - 1)
+    xx = x_lab
+    for (kind, hw, lab), iw in zip(leg_items, item_ws):
+        xm = xx + hw
+        if kind == "gate":
+            c.gate(ax, xm, yk + 0.028)
+        elif kind == "partial":
+            partial_gate(ax, xm, yk + 0.028)
+        else:
+            c.finding(ax, xm, yk + 0.030)
+        c.txt(ax, xm + hw + gap_edge, yk, lab)
+        xx += iw + inter_gap
     c.txt(ax, x_lab, yk - 0.16,
           "Run A survivors: TARGETS_LAST_ONLY (O4), HOVER_OOR_NOT_ARMED (O3).",
           color=c.SLATEDEEP)

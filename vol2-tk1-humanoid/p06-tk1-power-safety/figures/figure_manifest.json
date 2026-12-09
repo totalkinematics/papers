@@ -5,7 +5,7 @@
   "working_title": "Power, Actuation, and Safety Supervision for the tk1 Humanoid"
  },
  "generator": "figures/gen_figures.py",
- "command": "cd figures && P06_ROBOT_REPO=<robot checkout at 14990fa5> python -W error gen_figures.py",
+ "command": "cd figures && P06_ROBOT_REPO=<robot checkout at 14990fa5> P06_REPORTS_DIR=<audit-reports-dir> python -W error gen_figures.py --sidecars",
  "robot_commit": "14990fa59d98bf824002a00e6d40039211186d16",
  "commits": [
   {
@@ -14,17 +14,17 @@
    "role": "pinned commit for every figure; reviewed in R22"
   },
   {
-   "short": "eaddb6e",
+   "short": "eaddb6e1",
    "sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d",
-   "role": "reviewed in R21; source of the @eaddb6e ghosts"
+   "role": "reviewed in R21; source of the eaddb6e1 ghosts"
   },
   {
-   "short": "f493f1b",
+   "short": "f493f1b9",
    "sha": "f493f1b9287daa868661fd1c1d3e9565af401065",
    "role": "reviewed in R20"
   },
   {
-   "short": "baeb2e6",
+   "short": "baeb2e66",
    "sha": "baeb2e6676b839c7a34fcb11f4e69d295485bbc7",
    "role": "reviewed in R19"
   }
@@ -85,7 +85,7 @@
   "Sidecars: --sidecars writes figures/<stem>.provenance.json with the same T5 ledger rows as figure_manifest.json.",
   "Vendored data: figures/data/council_tk1_power_bom_docs_r01_r22.tsv holds all 64 longitudinal scores plotted in Figure 10 for archival self-containment.",
   "Print scale: all wide figures (6.5 in) are included via \\tkwidegraphic at 100 % scale; fig09 (4.6 in) is included at width=\\linewidth; fig10 (4.6 in) is included at width=\\linewidth.",
-  "Heights follow the content: fig01, fig02, fig03, fig04, fig05, fig06, fig07, fig08, fig09, fig10 are taller than the initial design heights, and each entry's height_note and flags document the geometry.",
+  "Heights follow the content: fig01, fig02, fig03, fig05, fig06, fig07, fig08, fig09, fig10 are taller than the initial design heights, and each entry's height_note and flags document the geometry.",
   "Print order: LaTeX numbers the floats fig01, fig02, fig03, fig04, fig05, fig08, fig06, fig07, fig09, fig10, so fig08 prints as Figure 6, fig06 prints as Figure 7, fig07 prints as Figure 8; the stems keep their original identifiers.",
   "Renders are deterministic: neither the PDFs nor the PNGs carry timestamps, so the same inputs and library versions reproduce every file byte for byte (sha256 under files)."
  ],
@@ -114,8 +114,8 @@
    },
    "files": {
     "pdf": {
-     "bytes": 53711,
-     "sha256": "b10ce9b232016351b7843182497bd443105e135859a706e9ffba2d723f92561e",
+     "bytes": 53856,
+     "sha256": "975ce5d2fd421b8ca7f39814b48912c5c74628ed291d7618a776c22548bc7b64",
      "pages": 1,
      "media_box_pt": [
       468.0,
@@ -131,8 +131,8 @@
      "type3_fonts": 0
     },
     "png": {
-     "bytes": 457418,
-     "sha256": "dc0baa314b75b342be678dbfa4e49248bb4779c831cd1a21c64a449cda16f068",
+     "bytes": 461892,
+     "sha256": "653224e9e808763e51fc51b265c3b50de0d82e119da2a8e0ad49dbcbb7d8724f",
      "mode": "RGB",
      "pixels": [
       1950,
@@ -482,8 +482,8 @@
    ],
    "visual_inspection": {
     "status": "current",
-    "inspected_png_sha256": "dc0baa314b75b342be678dbfa4e49248bb4779c831cd1a21c64a449cda16f068",
-    "result": "Whole view clean (R2): 5,000 mA·h, +2.0 V to +6.0 V, 5 V right-aligned cleanly, dashed 55.2 V line stops above full-charge label; zero overlaps or edge crowding."
+    "inspected_png_sha256": "653224e9e808763e51fc51b265c3b50de0d82e119da2a8e0ad49dbcbb7d8724f",
+    "result": "Whole view clean (R3): explicit italic derived-limit key added in Dump bands inset (m013), 5,000 mA·h, +2.0 V to +6.0 V, 5 V right-aligned cleanly, dashed 55.2 V line stops above full-charge label; zero overlaps or edge crowding."
    }
   },
   {
@@ -495,14 +495,14 @@
    "width_class": "wide",
    "size_in": [
     6.5,
-    5.02
+    5.26
    ],
    "dpi": 300,
    "design_height_in": 3.66,
-   "height_note": "three panels with the bursts, the sequence-ID callout and the decode table need 5.02 in at 7 pt; taller than the 16:9 design height",
+   "height_note": "three panels with the bursts, the sequence-ID callout and the decode table need 5.26 in at 7 pt; taller than the 16:9 design height",
    "latex": {
-    "include": "sections/03_board_protocol.tex:12",
-    "span": "sections/03_board_protocol.tex:10-16 (figure*, \\tkwidegraphic; caption :13-14)",
+    "include": "sections/03_board_protocol.tex:24",
+    "span": "sections/03_board_protocol.tex:22-28 (figure*, \\tkwidegraphic; caption :25-26)",
     "environment": "figure*",
     "options": "",
     "print_width_in": 6.5,
@@ -510,12 +510,12 @@
    },
    "files": {
     "pdf": {
-     "bytes": 60421,
-     "sha256": "44186386bba77b6c490654f8bbbb442346ae4fb424b54ffd54835872216f2cc7",
+     "bytes": 60438,
+     "sha256": "1f4e41b9d210296ebcf42df5fdbe2c64b942d7f70efe3e9a9242f985bd77c9fc",
      "pages": 1,
      "media_box_pt": [
       468.0,
-      361.44
+      378.72
      ],
      "fonts": [
       "Inter-Bold",
@@ -527,12 +527,12 @@
      "type3_fonts": 0
     },
     "png": {
-     "bytes": 574121,
-     "sha256": "8481979db83e2ed4ae3a19cc0062caf3a16fe4d2dbd153f7083cf9c48b381478",
+     "bytes": 584547,
+     "sha256": "19dcefdeddf8744460bd1fcb6efa2b3187044e14b42614fce50f3b6fd065bfd6",
      "mode": "RGB",
      "pixels": [
       1950,
-      1506
+      1578
      ],
      "dpi": [
       299.999,
@@ -548,7 +548,7 @@
     "file_checks": "passed"
    },
    "render_notes": [
-    "fig02 drawn; last baseline 0.10 in above the bottom of 5.02"
+    "fig02 drawn; last baseline 0.12 in above the bottom of 5.26"
    ],
    "sources": [
     "lowlevel/powerboard.py",
@@ -778,8 +778,8 @@
    ],
    "visual_inspection": {
     "status": "current",
-    "inspected_png_sha256": "8481979db83e2ed4ae3a19cc0062caf3a16fe4d2dbd153f7083cf9c48b381478",
-    "result": "Whole view clean (R2): bare bold (a)/(b)/(c) panel labels (titles in caption), bit-range labels clear tall ticks, increased box padding gives crisp air in all cells."
+    "inspected_png_sha256": "19dcefdeddf8744460bd1fcb6efa2b3187044e14b42614fce50f3b6fd065bfd6",
+    "result": "Whole view clean (R3): expanded box heights and cell widths give >= 2.6 pt horizontal and >= 3.5 pt vertical padding across all three panels (m013), bare bold (a)/(b)/(c) labels, zero edge crowding or stroke crossings."
    }
   },
   {
@@ -806,8 +806,8 @@
    },
    "files": {
     "pdf": {
-     "bytes": 49534,
-     "sha256": "4f9f73fea82a7c4db64d804d57a4252b735fc25c9882aa9391d7c00369b9df4f",
+     "bytes": 49068,
+     "sha256": "b64e5e93876cb4f2322aeb10df1c587f1ad36608c9ddc7b3a8be451ab83fcb83",
      "pages": 1,
      "media_box_pt": [
       468.0,
@@ -823,8 +823,8 @@
      "type3_fonts": 0
     },
     "png": {
-     "bytes": 398056,
-     "sha256": "77ccf12cf0e34892a49dd144c4a67430ed2dd10ab475a020542a525b808edbc5",
+     "bytes": 395076,
+     "sha256": "80d864b51ebb3dcf92d2255a4bac96b37b302b17d90cfa296a0315791019a80c",
      "mode": "RGB",
      "pixels": [
       1950,
@@ -1215,7 +1215,7 @@
     {
      "figure": "fig03_monitor_state_machine",
      "quantity": "Ghost 1 expired by query",
-     "value": "S6 -> L3 @eaddb6e",
+     "value": "S6 -> L3 (eaddb6e1)",
      "label": "committed-code",
      "anchor": "lowlevel/powerboard.py:1721-1736@eaddb6e (expire call :1725)",
      "commit_sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d"
@@ -1223,7 +1223,7 @@
     {
      "figure": "fig03_monitor_state_machine",
      "quantity": "Ghost 2 read skipped",
-     "value": "S5 @eaddb6e",
+     "value": "S5 (eaddb6e1)",
      "label": "committed-code",
      "anchor": "lowlevel/powerboard.py:2214-2215@eaddb6e",
      "commit_sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d"
@@ -1373,8 +1373,8 @@
    ],
    "visual_inspection": {
     "status": "current",
-    "inspected_png_sha256": "77ccf12cf0e34892a49dd144c4a67430ed2dd10ab475a020542a525b808edbc5",
-    "result": "Whole view clean (R2): horizontal arrow labels lifted for crisp clearance, key cites Sec. 10, all 26 edges verified against merged longtable Table A1. Geometry audit passed."
+    "inspected_png_sha256": "80d864b51ebb3dcf92d2255a4bac96b37b302b17d90cfa296a0315791019a80c",
+    "result": "Whole view clean (R3): Section 10 spelled out (m013), uniform 8-char eaddb6e1 hash (m003), all 26 edges verified against xltabular Table A1. Geometry audit passed."
    }
   },
   {
@@ -1386,14 +1386,14 @@
    "width_class": "wide",
    "size_in": [
     6.5,
-    5.2
+    3.92
    ],
    "dpi": 300,
    "design_height_in": 4.33,
-   "height_note": "taller than the 3:2 design height: eight lanes keep 0.12 in bars, two reply sub-rows and 7 pt text, and the two callouts sit under the time axis",
+   "height_note": "eight-lane multi-column timing diagram at 6.5 in wide tier (0.12 in bars, two reply sub-rows, end-state chips, and 7 pt Inter labels); repair comparison lives in Table 2 and Section 5.5",
    "latex": {
     "include": "sections/05_prewrite_readback_fifo.tex:13",
-    "span": "sections/05_prewrite_readback_fifo.tex:11-18 (figure*, \\tkwidegraphic; caption :14-16)",
+    "span": "sections/05_prewrite_readback_fifo.tex:11-17 (figure*, \\tkwidegraphic; caption :14-15)",
     "environment": "figure*",
     "options": "",
     "print_width_in": 6.5,
@@ -1401,12 +1401,12 @@
    },
    "files": {
     "pdf": {
-     "bytes": 61173,
-     "sha256": "fba9b486be0e8c1270012fee8116185724982ba498f350b2cf4a1af76458d631",
+     "bytes": 54663,
+     "sha256": "667f1dbfa948060c73a6ba9b52d466e07e8260b66f090fdd51ee9561992c6adc",
      "pages": 1,
      "media_box_pt": [
       468.0,
-      374.4
+      282.24
      ],
      "fonts": [
       "Inter-Bold",
@@ -1418,12 +1418,12 @@
      "type3_fonts": 0
     },
     "png": {
-     "bytes": 640039,
-     "sha256": "e744f6c4e04e7e4812ead796b7c29ae269a03cff9f063d71c6a6bb5621337c5e",
+     "bytes": 457506,
+     "sha256": "eafcffec33de9c65c5f5287553bc906f5dc912b13fb1ffaf1daa1c4905b54f63",
      "mode": "RGB",
      "pixels": [
       1950,
-      1560
+      1176
      ],
      "dpi": [
       299.999,
@@ -1439,7 +1439,7 @@
     "file_checks": "passed"
    },
    "render_notes": [
-    "fig04: H 5.20 in, callouts 3.16 + 3.08 in (hl=0.93 hr=1.24, quote 6 lines), 13 stall calls, 34 printed numbers with provenance; caption and section 05 carry all 25 checked strings; quote matches lowlevel/powerboard.py:2189-2192 at 14990fa5"
+    "fig04: H 3.92 in, 13 stall calls, 21 printed numbers with provenance; caption and section 05 carry all 25 checked strings; quote matches lowlevel/powerboard.py:2189-2192 at 14990fa5"
    ],
    "sources": [
     "lowlevel/powerboard.py@14990fa5",
@@ -1549,8 +1549,8 @@
     },
     {
      "figure": "fig04_prewrite_readback_timing",
-     "quantity": "bottom-left callout",
-     "value": "lowlevel/powerboard.py:2189–2192 quoted verbatim",
+     "quantity": "arrival-order assumption",
+     "value": "lowlevel/powerboard.py:2189–2192 quoted in Section 5.2",
      "label": "committed-code",
      "anchor": "lowlevel/powerboard.py:2189-2192",
      "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
@@ -1830,7 +1830,7 @@
     {
      "figure": "fig04_prewrite_readback_timing",
      "quantity": "Strict serialized (|Q_p| <= 1)",
-     "value": "0 viol. in Regimes A & B (142 disc. states, 1,639 Regime-A zones, 2,221 Regime-B zones; Sec. 5.5)",
+     "value": "0 viol. in Regimes A & B (142 disc. states, 1,639 Regime-A zones, 2,221 Regime-B zones; Section 5.5)",
      "label": "author-check",
      "anchor": "figures/verify_fifo_bmc.py; sections/05_prewrite_readback_fifo.tex (Table 2)",
      "commit_sha": null
@@ -1869,7 +1869,7 @@
     }
    ],
    "flags": [
-    "Height is set from the callouts (about 4.8 in) against the 4.33 in design height: eight lanes keep 0.12 in bars, two reply sub-rows and 7 pt text.",
+    "Compact 3.8 in height after removing bottom prose boxes (assumption quote moved to Section 5.2; repair comparison lives in Table 2). Wide 6.5 in tier is required for lane labels, 2.0 s timeline bars, and end-state chips at 7 pt Inter.",
     "Queue entries are drawn as lifeline bars instead of the plan's per-event chip rows, which collided at 7 pt; reply-window bands were dropped because no key or caption explains them.",
     "Per-event absolute times are replaced by one origin per lane (printed under the lane name) and a shared relative axis.",
     "Lane (b) is an author-check reconstruction of the eaddb6e path from the Round 21 Seat C V1B_DELAYED probe; eaddb6e already had _PendingRead.written.",
@@ -1890,8 +1890,8 @@
    ],
    "visual_inspection": {
     "status": "current",
-    "inspected_png_sha256": "e744f6c4e04e7e4812ead796b7c29ae269a03cff9f063d71c6a6bb5621337c5e",
-    "result": "Whole view clean (R2): Inter math subscript |Q_p| <= 1, exact timed DBM BMC repair summaries, snug top-aligned callout boxes without bottom void. Geometry audit passed."
+    "inspected_png_sha256": "eafcffec33de9c65c5f5287553bc906f5dc912b13fb1ffaf1daa1c4905b54f63",
+    "result": "Whole view clean (R3): redundant bottom prose boxes removed (m012, eliminating the 4.9 pt |Q_p| subscript; min font size 7.00 pt), uniform 1-decimal x-ticks (0.0) and 8-char eaddb6e1 hash (m013, m003). Geometry audit passed."
    }
   },
   {
@@ -1903,14 +1903,14 @@
    "width_class": "wide",
    "size_in": [
     6.5,
-    4.22
+    4.38
    ],
    "dpi": 300,
    "design_height_in": 3.66,
-   "height_note": "four stacked rows plus a notes column and the V5 inset need 4.22 in; taller than the 16:9 design height",
+   "height_note": "four stacked rows plus a notes column and the V5 inset need 4.38 in; taller than the 16:9 design height",
    "latex": {
-    "include": "sections/06_bench_confirmation.tex:13",
-    "span": "sections/06_bench_confirmation.tex:11-17 (figure*, \\tkwidegraphic; caption :14-15)",
+    "include": "sections/06_bench_confirmation.tex:52",
+    "span": "sections/06_bench_confirmation.tex:50-56 (figure*, \\tkwidegraphic; caption :53-54)",
     "environment": "figure*",
     "options": "",
     "print_width_in": 6.5,
@@ -1918,12 +1918,12 @@
    },
    "files": {
     "pdf": {
-     "bytes": 56443,
-     "sha256": "ff0945717537c1c3e7bfefa6f95c28737efaa1e8d4506fe36adad4a9d98d2aab",
+     "bytes": 57136,
+     "sha256": "8d5a635b5aa7861690faeed4feb775587f011eff5ac4a5fd76c23ddc637618e3",
      "pages": 1,
      "media_box_pt": [
       468.0,
-      303.84
+      315.36
      ],
      "fonts": [
       "Inter-Bold",
@@ -1935,12 +1935,12 @@
      "type3_fonts": 0
     },
     "png": {
-     "bytes": 415278,
-     "sha256": "3b413382c71ad063716017a6432130c704ec930f8dc6c124c307b3a0ed210dcf",
+     "bytes": 358909,
+     "sha256": "7222c7a4d5cda35d8023a479ec56ba0dbce5c851e2b3cbd1dfec3a5ae6e1efc3",
      "mode": "RGB",
      "pixels": [
       1950,
-      1266
+      1314
      ],
      "dpi": [
       299.999,
@@ -2186,8 +2186,8 @@
    ],
    "visual_inspection": {
     "status": "current",
-    "inspected_png_sha256": "3b413382c71ad063716017a6432130c704ec930f8dc6c124c307b3a0ed210dcf",
-    "result": "Whole view clean (R2): bare bold (a)-(d) labels eliminate OOR tick collision, 1.2 pt data traces and bound lines, centered x-axis title with generous clearance, panel (a) polyline clipped to T_MAX so PDF bounds stay strictly inside [72, 540] pt."
+    "inspected_png_sha256": "7222c7a4d5cda35d8023a479ec56ba0dbce5c851e2b3cbd1dfec3a5ae6e1efc3",
+    "result": "Whole view clean (R3): extended ylim gives >= 3.2 pt bracket-to-label and >= 3.6 pt label-to-spine clearances (m011), inset units moved from tick labels to axis label time (s), tightened panel notes (m012), clipped cleanly to [72, 540] pt."
    }
   },
   {
@@ -2844,14 +2844,14 @@
    "width_class": "wide",
    "size_in": [
     6.5,
-    4.77
+    4.93
    ],
    "dpi": 300,
    "design_height_in": 3.66,
    "height_note": "taller than the 3.66 in design height: the 12-campaign ledger with outcome lines, the 12 x 12 matrix with nine footnotes and the two-column inset need the room at 7 pt with no overlaps",
    "latex": {
-    "include": "sections/09_verification.tex:13",
-    "span": "sections/09_verification.tex:11-17 (figure*, \\tkwidegraphic; caption :14-15)",
+    "include": "sections/09_verification.tex:12",
+    "span": "sections/09_verification.tex:10-16 (figure*, \\tkwidegraphic; caption :13-14)",
     "environment": "figure*",
     "options": "",
     "print_width_in": 6.5,
@@ -2859,12 +2859,12 @@
    },
    "files": {
     "pdf": {
-     "bytes": 60951,
-     "sha256": "95b3677311854fc7981786b9210544943e2a9aa51851b45cbf41294eb8a62889",
+     "bytes": 62669,
+     "sha256": "0a83c97ba3579c1dee30d1f38301711e45c6154f37467b258c7a6e229dd28d31",
      "pages": 1,
      "media_box_pt": [
       468.0,
-      343.44
+      354.96
      ],
      "fonts": [
       "Inter-Bold",
@@ -2876,12 +2876,12 @@
      "type3_fonts": 0
     },
     "png": {
-     "bytes": 698842,
-     "sha256": "7303b5ef58de50d04b9fcaff8421817dfd73b654e15513e2dae83f66658b11b1",
+     "bytes": 689705,
+     "sha256": "57c6d7106f4e8dfcd96e607bceb5f134bd183a31de5e9fa4279d745fe93c1871",
      "mode": "RGB",
      "pixels": [
       1950,
-      1431
+      1479
      ],
      "dpi": [
       299.999,
@@ -2897,7 +2897,7 @@
     "file_checks": "passed"
    },
    "render_notes": [
-    "fig07: H 4.77 in, 12 campaigns + 1 sub-row, 12 x 12 matrix (row pitch 0.11), 36 guide stubs, 39 printed numbers with provenance; caption and section 09 carry all 20 checked strings; all 49 test anchors re-read at 14990fa5; C1 body (201 lines) identical at eaddb6e; all 58 report anchors re-read"
+    "fig07: H 4.93 in, 12 campaigns + 1 sub-row, 12 x 12 matrix (row pitch 0.11), 36 guide stubs, 39 printed numbers with provenance; caption and section 09 carry all 20 checked strings; all 49 test anchors re-read at 14990fa5; C1 body (201 lines) identical at eaddb6e; all 58 report anchors re-read"
    ],
    "sources": [
     "tests/test_powerboard_clamp.py@14990fa5",
@@ -2989,7 +2989,7 @@
     {
      "figure": "fig07_fault_coverage",
      "quantity": "C1 history",
-     "value": "test body identical at eaddb6e and 14990fa5 (git show)",
+     "value": "test body identical at eaddb6e1 and 14990fa5 (git show)",
      "label": "committed-test",
      "anchor": "tests/test_powerboard_clamp.py:6583-6779@eaddb6e,14990fa5; sections/09_verification.tex:24",
      "commit_sha": [
@@ -3016,7 +3016,7 @@
     {
      "figure": "fig07_fault_coverage",
      "quantity": "C3 seeds",
-     "value": "3,000-seed randomized state-machine fuzzer",
+     "value": "3,000-seed randomized state-machine fuzzer (f493f1b9)",
      "label": "reviewer-probe",
      "anchor": "council-r20-tk1-power-bom-docs-neon.md:19",
      "commit_sha": null
@@ -3032,7 +3032,7 @@
     {
      "figure": "fig07_fault_coverage",
      "quantity": "C4 seeds",
-     "value": "1,200 seeds per side, on f493f1b and on R19 (2,400 runs)",
+     "value": "1,200 seeds per side, on f493f1b9 and on R19 (2,400 runs)",
      "label": "reviewer-probe",
      "anchor": "council-r20-tk1-power-bom-docs-opus.md:26",
      "commit_sha": null
@@ -3040,7 +3040,7 @@
     {
      "figure": "fig07_fault_coverage",
      "quantity": "F4 outcome",
-     "value": "f493f1b never wrote 48.0 V onto a fitted pack; baeb2e6 did in 2 of 400 swap seeds",
+     "value": "f493f1b9 never wrote 48.0 V onto a fitted pack; baeb2e66 did in 2 of 400 swap seeds",
      "label": "reviewer-probe",
      "anchor": "council-r20-tk1-power-bom-docs-opus.md:38",
      "commit_sha": null
@@ -3407,15 +3407,15 @@
     }
    ],
    "flags": [
-    "Height 4.77 in, set by the content, against the 3.66 in design height. With the caption (about 2.20 in with its skip) the float needs about 6.97 in: within the 0.85 top fraction (about 7.05 in), so figure*[t] can place it.",
+    "Height 4.93 in, set by the content, against the 3.66 in design height. With the caption (about 2.20 in with its skip) the float needs about 7.13 in: more than the 0.85 top fraction (about 7.05 in), so figure*[t] cannot place it, but it fits a float page (text height about 8.3 in); use [p] or [tp].",
     "Campaign identifiers renamed F1-F12 (Table 4) to avoid collision with commissioning gates C1-C9a.",
     "F8 reads '(its stated check)' and F9 'same run as F8'.",
     "The figure draws 12 campaigns (F1-F12); F13 (mutation runs) is drawn in fig09."
    ],
    "visual_inspection": {
     "status": "current",
-    "inspected_png_sha256": "7303b5ef58de50d04b9fcaff8421817dfd73b654e15513e2dae83f66658b11b1",
-    "result": "Whole view clean (R2): bare bold (a)-(c) labels, greyscale-safe hollow green vs solid vermilion bars and upward/downward probe triangles, lifted ticks header, explicit unit."
+    "inspected_png_sha256": "57c6d7106f4e8dfcd96e607bceb5f134bd183a31de5e9fa4279d745fe93c1871",
+    "result": "Whole view clean (R3): non-seeded suites F7/F12/F2/F11 separated cleanly below the closed log seed axis (m010), n/a: no ticks keyed in KEY2, uniform 8-char commit hashes (m003), tightened footer and notes (m012). Geometry audit passed."
    }
   },
   {
@@ -3946,8 +3946,8 @@
    "design_height_in": 3.45,
    "height_note": "six gate rows, the open-issue row, the key and the footer need 3.62 in at 7 pt; the 4:3 design height is 3.45 in",
    "latex": {
-    "include": "sections/09_verification.tex:79",
-    "span": "sections/09_verification.tex:77-83 (figure, width=\\linewidth; caption :80-81)",
+    "include": "sections/09_verification.tex:83",
+    "span": "sections/09_verification.tex:81-87 (figure, width=\\linewidth; caption :84-85)",
     "environment": "figure",
     "options": "width=\\linewidth",
     "print_width_in": 4.6,
@@ -3955,8 +3955,8 @@
    },
    "files": {
     "pdf": {
-     "bytes": 45850,
-     "sha256": "b5c99dce273de55e55071aa0ac59fbf328b6872d79953602917106213b2f8f63",
+     "bytes": 45857,
+     "sha256": "61d06958eb4cf350275914b087fa8c0b03b5d85bca8e5fb543465dff5a6a6517",
      "pages": 1,
      "media_box_pt": [
       331.2,
@@ -3972,8 +3972,8 @@
      "type3_fonts": 0
     },
     "png": {
-     "bytes": 220484,
-     "sha256": "480b199f18e6c266d9c84eb24c411369aca62fed74c136e65a558ae7e438bb8c",
+     "bytes": 221560,
+     "sha256": "5e4390c8b536fc36466f1da5a72da9e23c0058d84c4f3d9ba50219b4506de808",
      "mode": "RGB",
      "pixels": [
       1380,
@@ -4171,8 +4171,8 @@
    ],
    "visual_inspection": {
     "status": "current",
-    "inspected_png_sha256": "480b199f18e6c266d9c84eb24c411369aca62fed74c136e65a558ae7e438bb8c",
-    "result": "Whole view clean (R2): hollow diamond distinguishes Run A 19/21 (2 survive) partial mutation gate, uniform left-aligned value grid, 3-glyph key. Geometry audit passed."
+    "inspected_png_sha256": "5e4390c8b536fc36466f1da5a72da9e23c0058d84c4f3d9ba50219b4506de808",
+    "result": "Whole view clean (R3): legend marker centers computed from outer half-widths for uniform 4.5 pt marker-to-text gaps (m013), hollow diamond for Run A 19/21. Geometry passed."
    }
   },
   {
@@ -4190,8 +4190,8 @@
    "design_height_in": 3.45,
    "height_note": "three stacked small-multiple strips plus docstring claim strip at 4.6 in house text width",
    "latex": {
-    "include": "sections/13_appendices.tex:122",
-    "span": "sections/13_appendices.tex:120-126 (figure, width=\\linewidth; caption :123-124)",
+    "include": "sections/13_appendices.tex:118",
+    "span": "sections/13_appendices.tex:116-122 (figure, width=\\linewidth; caption :119-120)",
     "environment": "figure",
     "options": "width=\\linewidth",
     "print_width_in": 4.6,
@@ -4199,8 +4199,8 @@
    },
    "files": {
     "pdf": {
-     "bytes": 41650,
-     "sha256": "8547c84a383d7d5b5fb4cb6e4634313e74d3e263eaefb22161d8454015e52290",
+     "bytes": 40595,
+     "sha256": "ce64127d46b6a111ebf19c44aa88f9689226a7943c5a9e43133e49398c7f31da",
      "pages": 1,
      "media_box_pt": [
       331.2,
@@ -4216,8 +4216,8 @@
      "type3_fonts": 0
     },
     "png": {
-     "bytes": 169481,
-     "sha256": "94823bef45628bae0fbc32e60ffd5ac8372f847770c8b1fa66e00ef65b812244",
+     "bytes": 162949,
+     "sha256": "f15f43024c0d7198271592b76309da667d39183cf2ab896cb4c348214e92f801",
      "mode": "RGB",
      "pixels": [
       1380,
@@ -4350,8 +4350,8 @@
    ],
    "visual_inspection": {
     "status": "current",
-    "inspected_png_sha256": "94823bef45628bae0fbc32e60ffd5ac8372f847770c8b1fa66e00ef65b812244",
-    "result": "Whole view clean (R2): three stacked small-multiple strips (1.2 pt, distinct markers), regular step-3 ticks, clean top leaders, hairline-separated claim strip. Geometry passed."
+    "inspected_png_sha256": "f15f43024c0d7198271592b76309da667d39183cf2ab896cb4c348214e92f801",
+    "result": "Whole view clean (R3): Runs A/B/C on house TK_CYCLE (cobalt solid, vermilion dashed, green dotted), distinct slate long-dashed 10/10 ceiling, even y-ticks [6, 8, 10] (m009), uniform 8-char hashes (m003), tightened footer (m012). Geometry passed."
    }
   }
  ]

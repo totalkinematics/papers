@@ -5,8 +5,8 @@ for the tk1 power-board pre-write read-back FIFO (Monitor._reads at commit 14990
 Reproduces Table 2 (sections/05_prewrite_readback_fifo.tex) and Figure 4 callout numbers
 with zero external dependencies.
 
-Exact Monitor.poll(now) semantics (lowlevel/powerboard.py at 14990fa5):
-  1. RX drain (:2002): all arrived replies are dispatched to _read_reply().
+Exact Monitor.poll() semantics (lowlevel/powerboard.py at 14990fa5):
+  1. RX drain (:1878-1882): all arrived replies are dispatched to _read_reply().
   2. Expiry (:2036): _expire_reads(now) pops head entries with now - sent_at >= 1.0 s.
   3. TX burst (:2084-2099): an if/elif dispatches at most one of _set_up_again(now) or
      _send_bench_baseline(now) per poll() tick.
@@ -324,7 +324,7 @@ def run_timed_bmc(
                 cq, cr, cd = compact_state(queue, rem, dbm)
                 enqueue((v_hw, cq, cr, oblig, owed, lost, bursts, must_adv_rx, cd), f"DROP({replies[idx]})")
 
-        # 4. Deliver an in-flight reply (RX drain :2002)
+        # 4. Deliver an in-flight reply (RX drain :1878-1882)
         if replies:
             d_dbm = dbm_delay(dbm, strict_pos=must_adv_rx)
             if d_dbm is not None:

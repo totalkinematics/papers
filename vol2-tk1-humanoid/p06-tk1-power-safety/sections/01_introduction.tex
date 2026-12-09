@@ -18,11 +18,11 @@ The \texttt{tk1} humanoid stands \tkqty{1.12}{\meter} tall with a \tkqty{21.88}{
 It pairs 22 RobStride brushless CAN actuators with four Feetech \texttt{STS3215} TTL servos under the series co-design framework~\cite{tk2026p04} and mechanical architecture~\cite{tk2026p05}.
 Its RobStride Power Board V1.3 ships with a factory total branch overcurrent trip (\texttt{Param.OVERCURRENT}, register \texttt{0x8001}) of \tkqty{80}{\ampere} summed across all four actuator branches (\tkpath{lowlevel/safety.py}:\penalty80{}83\nobreakdash--88).
 Yet the limb power trunks use 14~AWG conductors terminated in \texttt{XT30} connectors rated near \tkqty{15}{\ampere} continuous.
-A \tkqty{1}{\ohm} joint short on a \tkqty{48}{\volt} bus draws \tkqty{48}{\ampere} and dissipates $P = V^2/R = \tkqty{2.30}{\kilo\watt}$ into the fault.
+A \tkqty{1}{\ohm} joint short on a \tkqty{48}{\volt} bus draws \tkqty{48}{\ampere} and dissipates $P = V^2/R = \tkqty{2.304}{\kilo\watt}$ into the fault.
 Because \tkqty{48}{\ampere} lies below both the \tkqty{80}{\ampere} factory trip and the \tkqty{50}{\ampere} main pack fuse, neither protector opens (\tkpath{docs/build.md}:\penalty80{}728\nobreakdash--730).
 
-Equally, the board's regenerative discharge clamp (\texttt{Param.DISCHARGE\_VOLTAGE}, register \texttt{0x8003}) must match the active power source.
-The host sets \tkqty{50.4}{\volt} for two 6S LiPo packs in series and \tkqty{48.0}{\volt} for a tethered Mean Well \texttt{LRS-600-48} bench supply (\tkpath{lowlevel/powerboard.py}:\penalty80{}76).
+Equally, register \texttt{0x8003} (\texttt{Param.DISCHARGE\_VOLTAGE}), the board's regenerative discharge clamp, must match the active power source.
+The host programs \tkqty{50.4}{\volt} for two 6S LiPo packs in series and \tkqty{48.0}{\volt} for a tethered Mean Well \texttt{LRS-600-48} supply (\tkpath{lowlevel/powerboard.py}, line~76).
 Running a bench supply under the \tkqty{50.4}{\volt} pack clamp delays dumping until \tkqty{56.4}{\volt}, above the supply's lowest overvoltage trip of \tkqty{55.2}{\volt}.
 Conversely, running a full pack under the \tkqty{48.0}{\volt} bench clamp stops dumping at \tkqty{50.0}{\volt}, below the pack's \tkqty{50.4}{\volt} rest voltage.
 That drives the \tkqty{10}{\ohm} dump resistor continuously until thermal cutoff or fuse rupture (\tkpath{docs/build.md}:\penalty80{}998\nobreakdash--1007).
@@ -30,24 +30,24 @@ That drives the \tkqty{10}{\ohm} dump resistor continuously until thermal cutoff
 The host daemon must therefore rewrite \texttt{0x8001} (to \tkqty{20}{\ampere} on a stand or \tkqty{40}{\ampere} on legs or wheels) and \texttt{0x8003} at startup and after every brownout.
 Until physical bench commissioning settles whether register writes take effect immediately in RAM or only after power is reapplied, the software assumes both registers need a physical key cycle.
 Both \texttt{CLAMP\_NEEDS\_KEY\_CYCLE} and \texttt{TRIP\_NEEDS\_KEY\_CYCLE} default to \texttt{True} (\tkpath{lowlevel/powerboard.py}:\penalty80{}658\nobreakdash--660).
-Whenever the host modifies either register from a mismatching prior value, it incurs an \emph{obligation}.
-The supervisor must persist a \texttt{key\_cycle\_owed} record to disk and refuse \texttt{stand}, \texttt{walk}, \texttt{set\_velocity}, and \texttt{set\_arms} until the operator pulls the \texttt{XT90-S} loop key and acknowledges the cycle.
+Whenever the host writes a new value that mismatches what the board held, it incurs an \emph{obligation}.
+The supervisor must persist a \texttt{key\_cycle\_owed} record to disk and refuse \texttt{stand}, \texttt{walk}, \texttt{set\_velocity}, and \texttt{set\_arms} until the operator pulls the \texttt{XT90-S} key and acknowledges the power cycle.
 
 Runtime-assurance frameworks and formal robotics monitors~\cite{luckcuck2019formal, leveson2012safer} typically assume direct observability of the guarded protection state.
 The \texttt{tk1} power board violates that assumption in three orthogonal ways:
 \begin{enumerate}
   \item \textit{Sequence-ID-free framing:} CAN \texttt{READ\_PARAM} replies (\texttt{Type~7}) carry only a 16-bit register address and a 32-bit value, with no transaction or sequence number (\tkpath{lowlevel/powerboard.py}:\penalty80{}2189\nobreakdash--2192). Replies can be matched to outstanding reads only by arrival order~\cite{iso11898_1_2015, lamport1978time}.
   \item \textit{Unverified write activation timing:} A write whose pre-write read is skipped or misattributed overwrites the board's previous value in place, destroying the only software evidence that a key cycle is owed.
-  \item \textit{Unmeasured wire endianness:} The vendor manual specifies little-endian parameter frames but omits byte order for \texttt{STATUS} voltages, leaving \texttt{VOLTS\_ORDER} unmeasured until bench check \texttt{C2} (\tkpath{lowlevel/powerboard.py}:\penalty80{}35\nobreakdash--45).
+  \item \textit{Unmeasured wire endianness:} Although the vendor manual specifies little-endian parameter frames, it omits byte order for \texttt{STATUS} voltages, leaving \texttt{VOLTS\_ORDER} unmeasured until bench check \texttt{C2} (lines~35--45 of \tkpath{lowlevel/powerboard.py}).
 \end{enumerate}
 
 The motivating failure of this paper is an open attribution defect---the \tfqueue{} queue loss---uncovered at commit \texttt{14990fa5} (Section~\ref{sec:fifo-tf-loss}, lanes~(e) and~(e$'$)).
-Within a single \tkqty{1.0}{\second} read-reply timeout window, a bench baseline burst writes \texttt{0x8001}~=~\tkqty{20}{\ampere} over a reverted \tkqty{80}{\ampere} board whose pre-write read reply is dropped.
+Within a single \tkqty{1.0}{\second} read-reply timeout window, a bench baseline burst writes \texttt{0x8001}~= \tkqty{20}{\ampere} over a reverted \tkqty{80}{\ampere} board whose pre-write read reply is dropped.
 That leaves a written entry \tflag{} in the per-parameter FIFO queue.
 Exactly \tkqty{0.80}{\second} later, bench confirmation completes and re-setup sends a second \texttt{READ\_PARAM(0x8001)} followed by a socket \texttt{ENOBUFS} (\texttt{BusError}) before its write leaves the socket, appending unwritten entry \fflag{} to form queue \tfqueue{}.
 When the \tkqty{20.0}{\ampere} reply to the second read arrives at \tkqty{0.85}{\second}, the FIFO pops oldest entry \tflag{}, matches \tkqty{20.0}{\ampere} against the \tkqty{20.0}{\ampere} target, and clears \tflag{} cleanly.
 At \tkqty{1.80}{\second}, unwritten entry \fflag{} expires silently because unwritten entries never raise \texttt{readback\_lost}.
-The monitor finishes with \texttt{key\_cycle\_owed}~=~\texttt{None}, \texttt{readback\_lost}~=~\texttt{None}, no state file on disk, and \texttt{board\_block()}~=~\texttt{None}, even though \tkqty{80}{\ampere} was overwritten with \tkqty{20}{\ampere} while \texttt{TRIP\_NEEDS\_KEY\_CYCLE}~=~\texttt{True}.
+The monitor finishes with \texttt{key\_cycle\_owed}~= \texttt{None}, \texttt{readback\_lost}~= \texttt{None}, no state file on disk, and \texttt{board\_block()}~= \texttt{None}, even though \tkqty{80}{\ampere} was overwritten with \tkqty{20}{\ampere} while \texttt{TRIP\_NEEDS\_KEY\_CYCLE}~= \texttt{True}.
 A second variant causes the identical silent loss with \emph{zero} dropped frames when two replies arrive out of order.
 This defect persisted at a commit where every lint, deterministic generator, CAD B-rep parity, and pytest gate passed, and where targeted mutation campaigns killed 22/22 mutants.
 
@@ -60,18 +60,16 @@ Seed counts, tick totals, and mutation kill rates measure exploration volume rat
 This paper makes four engineering and methodological contributions:
 \begin{enumerate}
   \item \textit{Power and actuation supervision} (Sections~\ref{sec:system}--\ref{sec:monitor}, \ref{sec:bench}--\ref{sec:latches}): We specify the fail-closed-by-design dual-source electrical architecture, 29-bit CAN protocol, 10-state/4-latch online \texttt{Monitor}, bench confirmation windows, crash-hardened \texttt{key-cycle-owed} persistence in the daemon's systemd state directory (\texttt{StateDirectory=tk1}), and six-tier latch hierarchy with static boundary enforcement, explicitly scoping the single open \tfqueue{} fail-open boundary at \texttt{14990fa5}.
-  \item \textit{Formal analysis and timed model checking} (Section~\ref{sec:fifo}): We trace the pre-write FIFO \texttt{Monitor\allowbreak.\_reads} across commits \texttt{f493f1b}, \texttt{eaddb6e}, and \texttt{14990fa5}, formalize bookkeeping/diagnostic obligation conservation (Invariant~\ref{inv:conservation}), analyze the open \tfqueue{} traces, adjudicate operational severity across bench and pack sources, and prove via timed zone-automaton bounded model checking over $|Q_p| \le 4$ that monotonic physical time pushes multi-entry flag failures into the post-timeout stray-reply regime ($\mathrm{RTT} > \tkqty{1.0}{\second}$), where strict $|Q_p| \le 1$ serialization is uniquely violation-free across both bounded and unbounded RTT.
+  \item \textit{Formal analysis and timed model checking} (Section~\ref{sec:fifo}): We trace the pre-write FIFO \texttt{Monitor.\_reads} across commits \texttt{f493f1b9}, \texttt{eaddb6e1}, and \texttt{14990fa5}, formalize bookkeeping/diagnostic obligation conservation (Invariant~\ref{inv:conservation}), analyze the open \tfqueue{} traces, adjudicate operational severity across bench and pack sources, and prove via timed zone-automaton bounded model checking over $|Q_p| \le 4$ that monotonic physical time pushes multi-entry flag failures into the post-timeout stray-reply regime ($\mathrm{RTT} > \tkqty{1.0}{\second}$), where strict $|Q_p| \le 1$ serialization is uniquely violation-free across both bounded and unbounded RTT.
   \item \textit{Oracle-indexed verification ledger and ablation} (Sections~\ref{sec:verification}--\ref{sec:review_history}): We catalog 13 fault-injection and mutation campaigns alongside a controlled 1,800-seed same-generator ablation swapping only the oracle, separating exploration volume from oracle adequacy.
   \item \textit{Pre-hardware boundary and commissioning gate policy} (Section~\ref{sec:limitations}): We enumerate all nine unresolved physical unknowns, five strict \texttt{xfail} owner holds, and the commissioning gates (\mbox{\texttt{C1}--\texttt{C9a}}), explicitly defining which gates may run synchronously on \texttt{14990fa5} and which must wait for the \tfqueue{} fix.
 \end{enumerate}
 
 \paragraph{Evidence pin and branch provenance}
-All primary code, test, and documentation anchors are pinned to commit \texttt{14990fa5} on branch \tkpath{audit20261207/tk1-power-bom-docs-r22} (full 40-character SHA recorded in Appendix~\ref{app:evidence}).
-That commit sits 66 commits (0 merges, 54 files changed, $+19{,}438/{-}3{,}898$ lines) above baseline \texttt{167fc7ea}.
-Earlier commits are tagged explicitly as \texttt{@eaddb6e} (65 commits above baseline) or \texttt{@f493f1b}.
-Between \texttt{eaddb6e} and \texttt{14990fa5}, only two files changed: \tkpath{lowlevel/powerboard.py} ($+68/{-}47$ lines, reaching 2,351 lines) and \tkpath{tests/test_powerboard_clamp.py} ($+449/{-}19$ lines, reaching 7,930 lines; combined $+517/{-}66$ lines).
-Simulation and locomotion extensions developed on parallel branch \texttt{96587d73}~\cite{tk2026p07}, where \tkpath{lowlevel/safety.py} spans 1,006 lines with \texttt{check\_diverged} and \texttt{sensor\_age\_valid}.
-Every \tkpath{lowlevel/safety.py} anchor in this paper is pinned strictly to \texttt{14990fa5} (930 lines).
+All primary code, test, and document anchors pin to commit \texttt{14990fa5} (full 40-character SHA in Appendix~\ref{app:evidence}) on branch \tkpath{audit20261207/tk1-power-bom-docs-r22}, sitting 66 commits (0 merges, 54 files changed, $+19{,}438/{-}3{,}898$ lines) above baseline \texttt{167fc7ea}.
+Prior commits use 8-character hashes \texttt{eaddb6e1} (65 commits above baseline) and \texttt{f493f1b9} (64 above baseline).
+From \texttt{eaddb6e1} to \texttt{14990fa5}, only two files changed: \tkpath{lowlevel/powerboard.py} ($+68/{-}47$ lines, 2,351 total) and \tkpath{tests/test_powerboard_clamp.py} ($+449/{-}19$ lines, 7,930 total; combined $+517/{-}66$ lines).
+Parallel branch \texttt{96587d73}~\cite{tk2026p07} adds simulation and locomotion checks (\texttt{check\_diverged}, \texttt{sensor\_age\_valid}) in a 1,006-line \tkpath{lowlevel/safety.py}; every \tkpath{lowlevel/safety.py} anchor here pins strictly to \texttt{14990fa5} (930 lines).
 
 \paragraph{Provenance classes and hardware boundary}
 To separate design specifications, committed host tests, and independent probes, every reported value carries one of seven provenance classes.

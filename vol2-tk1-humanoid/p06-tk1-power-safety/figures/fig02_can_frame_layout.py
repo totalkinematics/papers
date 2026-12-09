@@ -42,7 +42,7 @@ SHA = "14990fa5"
 PB = "lowlevel/powerboard.py"
 T = "tests/test_powerboard_clamp.py"
 
-W, H = 6.5, 5.02
+W, H = 6.5, 5.26
 
 
 def Y(t):
@@ -105,7 +105,7 @@ META = {
     "design_height_in": 3.66,
     "height_note": "three panels with the bursts, the sequence-ID callout and the decode table "
                    "need %.2f in at 7 pt; taller than the 16:9 design height" % H,
-    "tex": "sections/03_board_protocol.tex:10-16 (figure*, \\tkwidegraphic; caption :13-14)",
+    "tex": "sections/03_board_protocol.tex:22-28 (figure*, \\tkwidegraphic; caption :25-26)",
     "sources": [PB, T, "lowlevel/safety.py", "docs/build.md"],
     "provenance": [
         ("POWER_ID, HOST_ID", "0xAA, 0xFD", "committed-code", PB + ":31-32"),
@@ -202,7 +202,7 @@ def panel_a(ax):
     for hi, lo in ((28, 24), (23, 16), (15, 8), (7, 0)):
         c.txt(ax, (bx(hi) + bx(lo) + U) / 2.0, Y(0.285), "%d\u2013%d" % (hi, lo),
               color=c.SLATEDEEP, ha="center")
-    top0, RH, PITCH = 0.38, 0.205, 0.255
+    top0, RH, PITCH = 0.38, 0.225, 0.275
     for k in range(30):  # one tick per bit on the first row, taller at field edges
         x = RLX0 + k * U
         tall = k in (0, 5, 13, 21, 29)
@@ -223,13 +223,13 @@ def panel_a(ax):
             cell(ax, bx(hi), bx(lo) + U, top, RH, text, kind)
 
     # Key for the grey fields.
-    yk = Y(1.26)
+    yk = Y(1.33)
     key_box(ax, AX, yk, "unread")
     c.txt(ax, AX + 0.17, yk, "grey outline: bits that no parser reads")
 
     # Frame types, coloured by direction.
     LP = 0.12
-    t0 = 1.45
+    t0 = 1.52
     x1, x2 = AX, 1.10
     key_box(ax, x1, Y(t0), "host")
     c.txt(ax, x1 + 0.17, Y(t0), "host \u2192 board", weight="bold")
@@ -261,8 +261,8 @@ def panel_a(ax):
 
 
 def panel_b(ax):
-    BX0 = 2.58
-    CX0, CW = 3.38, 0.38
+    BX0 = 2.48
+    CX0, CW = 3.24, 0.40
     XR = CX0 + 8 * CW
 
     def bx(i):
@@ -272,7 +272,7 @@ def panel_b(ax):
     c.txt(ax, CX0 - 0.05, Y(0.285), "byte", color=c.SLATEDEEP, ha="right")
     for i in range(8):
         c.txt(ax, bx(i) + CW / 2.0, Y(0.285), str(i), color=c.SLATEDEEP, ha="center")
-    top0, RH, PITCH = 0.38, 0.205, 0.255
+    top0, RH, PITCH = 0.38, 0.225, 0.275
     rows = (
         ("READ_PARAM", (((0, 1), "register", "host"), ((2, 7), "zero padding", "unread"))),
         ("WRITE_PARAM", (((0, 1), "register", "host"), ((2, 3), "padding", "unread"),
@@ -303,7 +303,7 @@ def panel_b(ax):
     tb = tn + 2 * LP + 0.16
     c.runs(ax, BX0, Y(tb), [("re-setup burst", dict(weight="bold")),
                             ("6 frames (:2289\u20132296)", dict(color=c.SLATEDEEP))], gap=0.06)
-    pad, gap = 0.035, 0.02
+    pad, gap = 0.048, 0.016
     widths = [c.text_width(ax, s) + 2 * pad for s in RESETUP]
     total = sum(widths) + gap * (len(widths) - 1)
     if BX0 + total > W - 0.06:
@@ -313,7 +313,7 @@ def panel_b(ax):
     for wdt in widths:
         xs.append(x)
         x += wdt + gap
-    BH = 0.205
+    BH = 0.225
     r1 = Y(tb + 0.05)
     r2 = r1 - BH - 0.05
     for k, s in enumerate(RESETUP):
@@ -330,12 +330,12 @@ def panel_b(ax):
 
     # Callout: no sequence ID on any reply.
     tc = tl + LP + 0.09
-    bh = 0.30
+    bh = 0.34
     c.rect(ax, BX0, Y(tc + bh), XR - BX0, bh, fc=c.PAPER, ec=c.INK, lw=c.LW_BOX)
-    c.runs(ax, BX0 + 0.07, Y(tc + 0.125), [("No sequence ID:", dict(weight="bold")),
-                                           ("a reply is matched to the oldest outstanding read",
-                                            {})], gap=0.05)
-    c.txt(ax, BX0 + 0.07, Y(tc + 0.245),
+    c.runs(ax, BX0 + 0.08, Y(tc + 0.14), [("No sequence ID:", dict(weight="bold")),
+                                          ("a reply is matched to the oldest outstanding read",
+                                           {})], gap=0.05)
+    c.txt(ax, BX0 + 0.08, Y(tc + 0.265),
           "of its register (per-register FIFO, :1653\u20131654; :2189\u20132192).")
     return tc + bh
 
@@ -343,7 +343,7 @@ def panel_b(ax):
 def panel_c(ax, t_top, r48, r386):
     AX = 0.06
     head(ax, AX, t_top, "(c)")
-    CX0, CW = 0.62, 0.32
+    CX0, CW = 0.58, 0.345
 
     def bx(i):
         return CX0 + i * CW
@@ -352,18 +352,18 @@ def panel_c(ax, t_top, r48, r386):
     c.txt(ax, CX0 - 0.05, Y(ti), "byte", color=c.SLATEDEEP, ha="right")
     for i in range(8):
         c.txt(ax, bx(i) + CW / 2.0, Y(ti), str(i), color=c.SLATEDEEP, ha="center")
-    RH = 0.205
+    RH = 0.225
     top = Y(ti + 0.065)
     c.txt(ax, AX, top - RH / 2.0, "STATUS", va="center")
     for (a, b), text in (((0, 1), "battery V"), ((2, 3), "motor-bus V"), ((4, 4), "temp."),
                          ((5, 7), "fault bits")):
         cell(ax, bx(a), bx(b) + CW, top, RH, text, "board")
-    xn = bx(8) + 0.20
+    xn = bx(8) + 0.12
     LP = 0.12
     notes = (
         "0\u20131, 2\u20133: volts \u00d7 100, read in VOLTS_ORDER = \"<H\" (:35)",
         "4: temperature;  5\u20137: fault word, little-endian:",
-        "bits 0\u201314 are the 15 FAULTS (:152\u2013168), bit 22 is motor power on",
+        "bits 0\u201314: 15 FAULTS (:152\u2013168); bit 22: motor power on",
     )
     for j, s in enumerate(notes):
         c.txt(ax, xn, top - RH / 2.0 + (1 - j) * LP, s, color=c.SLATEDEEP, va="center")
@@ -376,7 +376,7 @@ def panel_c(ax, t_top, r48, r386):
     for x, s in zip(cols, heads):
         c.txt(ax, x, Y(th), s, color=c.SLATEDEEP)
     c.line(ax, [AX, W - 0.06], [Y(th + 0.045)] * 2, color=c.INK, lw=c.LW_AXIS)
-    RP = 0.205
+    RP = 0.225
     for k, (volts, res, ok_word, hue) in enumerate(
             ((48.0, r48, "rejected: fails closed", c.GREEN),
              (38.6, r386, "accepted: silent misread", c.VERMILION))):
@@ -385,8 +385,8 @@ def panel_c(ax, t_top, r48, r386):
         c.txt(ax, cols[0], yc, "%.2f V" % volts, va="center")
         c.txt(ax, cols[1], yc, "%d = 0x%04X" % (raw, raw), va="center", style="italic")
         for j, byte in enumerate(wire):
-            cx = cols[2] + j * 0.25
-            cell(ax, cx, cx + 0.25, yc + 0.095, 0.19, "%02x" % byte, "board", style="italic")
+            cx = cols[2] + j * 0.26
+            cell(ax, cx, cx + 0.26, yc + 0.107, 0.214, "%02x" % byte, "board", style="italic")
         c.txt(ax, cols[3], yc, "%.2f V" % low_v, va="center", style="italic")
         c.txt(ax, cols[4], yc, "0x%04X = %s \u2192 %.2f V" % (hi_raw, format(hi_raw, ","), hi_v),
               va="center", style="italic")

@@ -396,15 +396,16 @@ def inset(ax, x0, y0, x1, y1, b):
     c.txt(ax, X(FULL_CHARGE["pack"]) + 0.15, ytk, "full charge (bench, pack)", color=c.SLATEDEEP)
     c.line(ax, [x55, x55], [yb - bh / 2.0 - 0.005, ylab + CAP], color=c.VERMILION, lw=LW_W,
            ls=(0, (3.0, 1.6)), z=3.5)
-    yz = ytk - 0.15
+    yz = ytk - 0.145
     room = x1 - xl - 0.04
     hz = ("Pack clamp on the tether: starts above the trip",
           "Bench clamp on a full pack: dump would not end")
     for k, s in enumerate(hz):
         fits(ax, s, room)
-        c.txt(ax, xl, yz - k * 0.118, s)
-    last = yz - 2 * 0.118
-    c.txt(ax, xl, last, "(build.md:998\u20131003)", color=c.SLATEDEEP)
+        c.txt(ax, xl, yz - k * 0.115, s)
+    last = yz - 2 * 0.115
+    c.runs(ax, xl, last, [("italic:", dict(color=c.SLATEDEEP, style="italic")),
+                          ("derived band ends (build.md:998\u20131003)", SD)], gap=0.035)
     if last - 0.03 < y0 + 0.02:
         raise c.P06FigureError("fig01: inset text runs into its frame (%.3f)" % last)
 

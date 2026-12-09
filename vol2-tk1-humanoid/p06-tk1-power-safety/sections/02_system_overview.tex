@@ -5,20 +5,20 @@
 \section{System overview}
 \label{sec:system}
 
-Figure~\ref{fig:fig01_power_architecture} shows the complete power-distribution and stop topology of \texttt{tk1} as designed at commit \texttt{14990fa5}.
+This section specifies the dual-source electrical topology, total-branch overcurrent limits, dual-lane Stop Category~1 architecture, and single-source build generators pinned at commit \texttt{14990fa5}.
 
 \begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/fig01_power_architecture.pdf}
   \caption{The \texttt{tk1} power architecture isolates mutually exclusive 12S pack and tethered bench inputs behind a shared \tkqty{50}{\ampere} main fuse, a positive-only \texttt{XT90-S} loop key, and dual stop lanes.
-  Hardware releases \texttt{FRM01} after \tkqty{0.3}{\second} to close \texttt{COM}--\texttt{NC} across the board e-stop; the inset contrasts dump bands against the \tkqty{55.2}{\volt} supply trip, and hollow triangles mark owner decisions \texttt{C5} and \texttt{C7}.}
+  Hardware releases \texttt{FRM01} after \tkqty{0.3}{\second} to close \texttt{COM}--\texttt{NC} across the board e-stop; the inset contrasts dump bands (italic endpoints are derived limits) against the \tkqty{55.2}{\volt} supply trip, and hollow triangles mark owner decisions \texttt{C5} and \texttt{C7}.}
   \label{fig:fig01_power_architecture}
 \end{figure*}
 
 \subsection{Two sources that must never meet}
 \label{sec:system-sources}
 
-The robot draws power from either \texttt{PowerSource\allowbreak.PACK} or \texttt{PowerSource\allowbreak.BENCH}, two mutually exclusive \tkqty{48}{\volt} sources (\tkpath{lowlevel/powerboard.py}:\penalty80{}69\nobreakdash--74).
+Figure~\ref{fig:fig01_power_architecture} shows both mutually exclusive \tkqty{48}{\volt} inputs, \texttt{PowerSource.PACK} and \texttt{PowerSource.BENCH} (lines~69--74 of \tkpath{lowlevel/powerboard.py}).
 The build guide forbids connecting both concurrently (\tkpath{docs/build.md}:\penalty80{}977).
 In untethered operation, two 6S \tkqty{5000}{\milli\ampere\hour} 40C LiPo packs in series deliver \tkqty{44.4}{\volt} nominal (\tkqty{50.4}{\volt} full charge at \tkqty{4.2}{\volt}/cell, \tkqty{222}{\watt\hour}).
 They feed the power board through a \tkqty{50}{\ampere} main fuse and a positive-only \texttt{XT90-S} anti-spark loop key on rear torso panel \texttt{T06}.
@@ -50,7 +50,7 @@ The two intervals in~\eqref{eq:dump-band-values} expose an asymmetric hazard (\t
 Because the bench clamp is unsafe on a battery pack, the host enforces a fail-closed bias.
 Whenever source identity cannot be confirmed, it writes the \tkqty{50.4}{\volt} pack clamp and raises a blocking \texttt{setup\_error}.
 
-Secondary low-voltage rails are segregated for single-fault isolation (\tkpath{docs/build.md}, \S7 and \mbox{\S11--12}):
+Secondary low-voltage rails are segregated across four converters for single-fault isolation (\tkpath{docs/build.md}, \S7 and \S11--12):
 \begin{itemize}
   \item \textit{Isolated stop rail} (\tkqty{5}{\volt}, \tkqty{2}{\ampere}): Feeds \emph{only} the hardware stop chain (\texttt{FS-iA6B} RC receiver, Flyingtech PWM relay, and \texttt{FRM01} timer relay, ${\approx}\,\tkqty{0.25}{\ampere}$ total) so a USB fault cannot collapse the stop relay.
   \item \textit{Unloaded auxiliary rail} (\tkqty{12}{\volt}, \tkqty{2}{\ampere}): Left unconnected because vendor documentation links internal dump-circuit biasing to the \tkqty{12}{\volt} output.
@@ -69,7 +69,7 @@ Table~\ref{tab:T1_power_constants} collects the governing electrical, monitor, a
   \setlength{\tabcolsep}{4pt}%
   \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.58in} >{\raggedright\arraybackslash}p{2.32in} l @{}}
     \toprule
-    \tklabel{Quantity} & \tklabel{Value} & \tklabel{Anchor (14990fa5)} & \tklabel{Tag} \\
+    \tklabel{Quantity} & \tklabel{Value} & \tklabel{Anchor} & \tklabel{Tag} \\
     \midrule
     Board / host CAN ID & \texttt{0xAA} / \texttt{0xFD} & \tkpath{lowlevel/powerboard.py}:\penalty80{}31\nobreakdash--32 & C \\
     Accepted battery range & \tkqtyrange{15.0}{70.0}{\volt} & \tkpath{powerboard.py}:\penalty80{}44; \tkpath{safety.py}:\penalty80{}67\nobreakdash--68 & C \\
@@ -106,7 +106,7 @@ Table~\ref{tab:T1_power_constants} collects the governing electrical, monitor, a
 \subsection{Branch protection is a total, not per branch}
 \label{sec:system-branches}
 
-Register \texttt{0x8001} configures what the vendor manual titles the \emph{Total Branch Circuit Overcurrent Protection Point}.
+Register \texttt{0x8001} sets the \emph{Total Branch Circuit Overcurrent Protection Point} defined in the vendor manual.
 It enforces one summed threshold across all four actuator branches rather than independent per-branch breakers, latching all four branches off until input power is reapplied (\tkpath{lowlevel/safety.py}:\penalty80{}83\nobreakdash--86).
 The supervisor programs \tkqty{20.0}{\ampere} for stand operation (10 top-half actuators) and \tkqty{40.0}{\ampere} for legs or wheels (up to 22 actuators), replacing the \tkqty{80.0}{\ampere} factory value.
 As noted in Section~\ref{sec:intro-obligation}, a \tkqty{1.0}{\ohm} fault across a 14~AWG trunk draws
@@ -126,18 +126,18 @@ Fuse coordination exposes two explicit open owner decisions pinned in the test s
     I_{\text{sc}} = \frac{\tkqty{50.4}{\volt}}{R_{\text{src}} + \tkqty{5}{\milli\ohm} + \tkqty{4.14}{\milli\ohm}} \in [\tkqty{1.12}{\kilo\ampere},\, \tkqty{1.86}{\kilo\ampere}],
     \label{eq:c5-fault-current}
   \end{equation}
-  exceeding the fuse's \tkqty{1}{\kilo\ampere} breaking rating. An unextinguished arc could sustain current below the \tkqty{50}{\ampere} Class~T fuse's rapid melt region while igniting the holder above the battery bay. A strict \texttt{xfail} in \tkpath{tests/test_neon_2026_12_hardware_power.py}:\penalty80{}71\nobreakdash--80 pins upgrading to a Littelfuse \texttt{KLKD005} ($\tkqty{10}{\milli\meter} \times \tkqty{38}{\milli\meter}$, \tkqty{600}{\volt}~DC / \tkqty{50}{\kilo\ampere}~DC interrupt in an \texttt{HEB-AA} or \texttt{LPSC0001ZXID} holder) before fitting packs at \texttt{C7}.
-  \item \textit{Inline MINI holder voltage rating} (owner decision~6): Three inline MINI holders (for the tether, dump, and servo feeds) currently list \texttt{0FHM0002ZXJ} (\tkqty{32}{\volt}~DC rating, under-rated for a \tkqtyrange{48.0}{56.4}{\volt} open circuit). The \tkqty{58}{\volt}~DC, \tkqty{30}{\ampere}, IP67 replacement \texttt{0FHM0002ZXJM} awaits owner approval (\tkpath{docs/build.md}:\penalty80{}958\nobreakdash--960).
+  exceeding the fuse's \tkqty{1}{\kilo\ampere} breaking rating. An unextinguished arc could sustain current below the \tkqty{50}{\ampere} Class~T fuse's rapid melt region while igniting the holder above the battery bay. A strict \texttt{xfail} test (\tkpath{tests/test_neon_2026_12_hardware_power.py}, lines~71--80) pins upgrading to a Littelfuse \texttt{KLKD005} ($\tkqty{10}{\milli\meter} \times \tkqty{38}{\milli\meter}$, \tkqty{600}{\volt}~DC / \tkqty{50}{\kilo\ampere}~DC interrupt in an \texttt{HEB-AA} or \texttt{LPSC0001ZXID} holder) before fitting packs at \texttt{C7}.
+  \item \textit{Inline MINI holders} (decision~6): Three inline holders (tether, dump, and servo feeds) currently list \texttt{0FHM0002ZXJ} (\tkqty{32}{\volt}~DC rating, under-rated for a \tkqtyrange{48.0}{56.4}{\volt} open circuit). The \tkqty{58}{\volt}~DC, \tkqty{30}{\ampere}, IP67 part \texttt{0FHM0002ZXJM} awaits owner approval (\tkpath{docs/build.md}, lines~958--960).
 \end{enumerate}
 
 \subsection{Two stop paths and Stop Category~1 mechanics}
 
 Low-gear-ratio quasi-direct-drive (QDD) actuators (\texttt{RS03}, \texttt{RS06}, \texttt{RS02}, \texttt{RS00}, \texttt{EL05}) are inherently backdrivable~\cite{wensing2017proprioceptive, katz2019minicheetah}.
 On a \tkqty{21.88}{\kilo\gram} humanoid holding level arms, an instantaneous bus cut---IEC~60204-1 Stop Category~0 in machinery terminology~\cite{iec60204_1_2016}---removes active phase damping and drops the structure freely.
-Simulations cited in \tkpath{lowlevel/safety.py}:\penalty80{}118\nobreakdash--119 show that cutting motor power immediately produces a \tkqty{2.96}{\meter\per\second} free drop, whereas \tkqty{2.0}{\second} of viscous damping lowers the arms at \tkqty{0.55}{\meter\per\second}.
+Simulations cited in \tkpath{lowlevel/safety.py} (lines~118--119) show that cutting motor power immediately causes a \tkqty{2.96}{\meter\per\second} free drop, whereas \tkqty{2.0}{\second} of viscous damping lowers the arms at \tkqty{0.55}{\meter\per\second}.
 Accordingly, \texttt{tk1} adopts a dual-lane architecture modeled on IEC~60204-1 Stop Category~1 (controlled braking before unconditional hardware power removal; cited strictly for vocabulary, with no compliance claimed):
 \begin{itemize}
-  \item \textit{Software lane:} E-stop contact \texttt{NC~1} (bridge \texttt{GPIO~4}), thermal cutoff~1 (\texttt{GPIO~6}), and RC channel~5 PWM (\texttt{GPIO~5}, \tkqtyrange{1700}{2200}{\micro\second} RUN band) are sampled by the \texttt{ESP32-C3 SuperMini} and \texttt{BNO085} IMU bridge at \tkqty{200}{\hertz} (\tkpath{docs/build.md}:\penalty80{}666\nobreakdash--668, 759). On any trigger, \texttt{SafeRobot} immediately commands pure viscous damping ($k_p = 0$, $k_d = k_{d,\text{damp}}$, $\tau_{\text{ff}} = 0$). On e-stop (\texttt{GPIO~4}) and RC stop (\texttt{GPIO~5}), software never transmits \texttt{motor\_power}~=~\texttt{False}; it relies on the hardware relay to cut power at \tkqty{0.3}{\second} and permanently latches \texttt{wiring\_fault} via \texttt{check\_stop\_path()} if \texttt{motor\_power\_on} stays \texttt{True} past \texttt{stop\_cut\_timeout}~=~\tkqty{0.6}{\second} (\tkpath{lowlevel/safety.py}:\penalty80{}100\nobreakdash--102, 688\nobreakdash--707). Software commands \texttt{motor\_power}~=~\texttt{False} over \texttt{can4} only on \texttt{RESISTOR\_HOT} (\tkqty{2.0}{\second} after cutoff~1 opens, \tkpath{lowlevel/safety.py}:\penalty80{}651\nobreakdash--678) and \texttt{battery\_cut} (\tkqty{60.0}{\second} below \tkqty{40.8}{\volt}, \tkpath{lowlevel/safety.py}:\penalty80{}606\nobreakdash--649).
+  \item \textit{Software lane:} The \texttt{ESP32-C3 SuperMini} and \texttt{BNO085} IMU bridge poll e-stop contact \texttt{NC~1} (\texttt{GPIO~4}), thermal cutoff~1 (\texttt{GPIO~6}), and RC channel~5 PWM (\texttt{GPIO~5}, \tkqtyrange{1700}{2200}{\micro\second} RUN band) at \tkqty{200}{\hertz} (\tkpath{docs/build.md}, lines~666--668, 759). On any trigger, \texttt{SafeRobot} immediately commands viscous damping ($k_p = 0$, $k_d = k_{d,\text{damp}}$, $\tau_{\text{ff}} = 0$). For e-stop (\texttt{GPIO~4}) and RC stop (\texttt{GPIO~5}), software never commands \texttt{motor\_power}~= \texttt{False}; instead it relies on the hardware relay to open at \tkqty{0.3}{\second} and permanently latches \texttt{wiring\_fault} via \texttt{check\_stop\_path()} if \texttt{motor\_power\_on} stays \texttt{True} past \texttt{stop\_cut\_timeout}~= \tkqty{0.6}{\second} (\tkpath{lowlevel/safety.py}, lines~100--102, 688--707). Software sends \texttt{motor\_power}~= \texttt{False} over \texttt{can4} only on \texttt{RESISTOR\_HOT} (\tkqty{2.0}{\second} after cutoff~1 opens, lines~651--678) and \texttt{battery\_cut} (\tkqty{60.0}{\second} below \tkqty{40.8}{\volt}, lines~606--649).
   \item \textit{Hardware lane:} E-stop contact \texttt{NC~2}, thermal cutoff~2, and the \mbox{\texttt{COM}--\texttt{NO}} contact of the Flyingtech PWM RC relay wire in series on the isolated \tkqty{5}{\volt} loop into an \texttt{FRM01} timer relay set to \emph{function~10} with off-delay \mbox{$T_1 = \tkqty{0.3}{\second}$} (\tkpath{docs/bom.md}:\penalty80{}61; \tkpath{docs/harness.md}:\penalty80{}86\nobreakdash--95). Opening any loop contact starts the \tkqty{0.3}{\second} damping window and then releases \texttt{FRM01} to \emph{close} its \mbox{\texttt{COM}--\texttt{NC}} contact across the board's \texttt{EM\_NO} e-stop terminal, cutting branch power unconditionally with zero software participation (\tkpath{docs/build.md}:\penalty80{}678, 686\nobreakdash--688). Wiring the RC relay \mbox{\texttt{COM}--\texttt{NO}} ensures that signal loss, transmitter power-off, or an unplugged receiver opens the hardware loop fail-safely.
 \end{itemize}
 
@@ -145,9 +145,9 @@ Two thermal cutoffs (SEKI \texttt{ST-22}, $\tkqty{100}{\celsius} \pm \tkqty{5}{\
 Because both cutoffs share identical nominal ratings and tolerances, hardware cutoff~2 (\tkqty{0.3}{\second} cut) may open ahead of software cutoff~1 (\tkqty{50}{\milli\second} packet qualification plus \tkqty{2.0}{\second} damped lowering).
 Selecting a lower-temperature cutoff~1 so software damping always precedes hardware cut is tracked as owner decision \texttt{C7} (\tkpath{docs/build.md}:\penalty80{}680\nobreakdash--683).
 
-Electrical design documents are generated automatically from single-source modules (\texttt{spec\allowbreak.robot} and \texttt{LIMITS}) so documentation never drifts from code:
+Electrical design documents are generated automatically from single-source modules (\texttt{spec.robot} and \texttt{LIMITS}) so documentation never drifts from code:
 \begin{itemize}
-  \item \textit{Harness and wiring:} \tkpath{tools/harness.py} defines 24 limb trunk segments totaling \tkqty{5325}{\milli\meter} of 14~AWG and 22~AWG cable, 22 actuator stubs, and 55 torso, servo, and bench leads. \tkpath{tools/wiring.py} renders a $\num{1600}\,\times\,\num{1190}$ schematic with automated cross-net T-junction checks.
-  \item \textit{Guard, hoist, and BOM:} The generator \tkpath{cad/bench.py} defines the PETG mains touch guard \texttt{X13} (volume \tkqty{84850.62}{\milli\meter\cubed}) over the \texttt{LRS-600-48}. \tkpath{tools/fixtures.py} specifies a \tkqty{2065}{\milli\meter} rolling hoist passing 27/27 pose-clearance checks. \tkpath{tools/bom.py} tracks 125 planned build lines across Orders~1, 2, and~4 totaling \$\num{9648.42} in sellers' prices (\$\num{13189.95} with duty, shipping, 7\% tax, and 15\% contingency; 137 lines with optional Order~3 wheels, \tkpath{docs/bom.md}).
+  \item \textit{Harness and wiring:} \tkpath{tools/harness.py} defines 24 limb trunk segments totaling \tkqty{5325}{\milli\meter} of 14~AWG and 22~AWG cable, 22 actuator stubs, and 55 torso, servo, and bench leads, while \tkpath{tools/wiring.py} renders a \mbox{$\num{1600}\times\num{1190}$} schematic with automated cross-net T-junction checks.
+  \item \textit{Guard, hoist, and BOM:} The generator \tkpath{cad/bench.py} defines the PETG mains touch guard \texttt{X13} (volume \tkqty{84850.62}{\milli\meter\cubed}) over the \texttt{LRS-600-48}. \tkpath{tools/fixtures.py} specifies a \tkqty{2065}{\milli\meter} rolling hoist passing 27/27 pose-clearance checks. \tkpath{tools/bom.py} tracks 125 planned build lines across Orders~1, 2, and~4 totaling \$\num{9648.42} in sellers' prices (\$\num{13189.95} with duty, shipping, \tkqty{7}{\percent} tax, and \tkqty{15}{\percent} contingency; 137 lines with optional Order~3 wheels, \tkpath{docs/bom.md}).
 \end{itemize}
 All seven generated outputs reproduce with a 0-byte diff against committed repository files.

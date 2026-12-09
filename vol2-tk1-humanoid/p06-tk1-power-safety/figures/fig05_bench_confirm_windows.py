@@ -42,11 +42,11 @@ SUPPLY_TRIP = 55.2                   # powerboard.py:82
 REGEN, CONFIRM = 0.8, 2.4            # powerboard.py:1517, :1523
 BOUND = round(CONFIRM + 0.15, 2)     # 5.0 + BENCH_CONFIRM_TIMEOUT + 0.15 (:6139, :7164)
 
-W, H = 6.5, 4.22
+W, H = 6.5, 4.38
 X0, PW, T_MAX = 0.50, 2.80, 4.0      # 0.70 in per second
 BX0, BW = 3.42, 0.35                 # row 2 break segment, 29.5-30.0 s at the same scale
 NX = 3.95                            # notes column
-PITCH = 0.95
+PITCH = 0.99
 LH = 0.118                           # 7 pt line pitch (in)
 
 T = "tests/test_powerboard_clamp.py"
@@ -56,9 +56,9 @@ META = {
     "width": "wide",
     "height_in": H,
     "design_height_in": 3.66,
-    "height_note": "four stacked rows plus a notes column and the V5 inset need 4.22 in; "
+    "height_note": "four stacked rows plus a notes column and the V5 inset need 4.38 in; "
                    "taller than the 16:9 design height",
-    "tex": "sections/06_bench_confirmation.tex:11-17 (figure*, \\tkwidegraphic; caption :14-15)",
+    "tex": "sections/06_bench_confirmation.tex:50-56 (figure*, \\tkwidegraphic; caption :53-54)",
     "sources": [T, PB, "lowlevel/safety.py", "council-r22-tk1-power-bom-docs-{opus,carbon,neon}.md"],
     "provenance": [
         ("braking (d, p) patterns", "46", "committed-test", T + ":7015-7016"),
@@ -248,13 +248,13 @@ WINDOW_FILL = c.blend(c.SLATE, 0.14)
 
 
 def vy(py0, ph, v):
-    return py0 + (v - 47.0) / 4.0 * ph
+    return py0 + (v - 46.3) / 4.7 * ph
 
 
 def style_panel(ax, xlim, xticks, show_xlabels):
     ax.patch.set_facecolor("none")
     ax.set_xlim(*xlim)
-    ax.set_ylim(47.0, 51.0)
+    ax.set_ylim(46.3, 51.0)
     ax.set_xticks(xticks)
     ax.tick_params(axis="x", labelbottom=show_xlabels)
     ax.grid(False, axis="y")
@@ -312,7 +312,7 @@ def main():
     panels = []
     for i, (num, frames, windowed) in enumerate(rows):
         yt = H - 0.04 - i * PITCH
-        py0, ph = yt - 0.855, 0.57
+        py0, ph = yt - 0.895, 0.61
         sy0, sh = yt - 0.265, 0.10
         panels.append((yt, py0, ph, sy0, sh))
 
@@ -353,11 +353,11 @@ def main():
             pa.axvline(BOUND, color=c.VERMILION, lw=c.LW_DATA, zorder=4)
             c.txt(pa, BOUND - 0.10, 49.60, "asserted: 50.4 V write by %.2f s" % BOUND, ha="right")
         if i == 1:
-            c.txt(pa, 0.08, 47.24, "BENCH_CONFIRM_TIMEOUT %.1f s" % CONFIRM)
+            c.txt(pa, 0.08, 46.78, "BENCH_CONFIRM_TIMEOUT %.1f s" % CONFIRM)
         if i == 0:
-            # Bracket under the first 0.70 s peak, on the panel so grid lines stay behind.
-            c.bracket_h(pa, 1.0, 1.7, 47.76, depth=0.12, up=True)
-            c.txt(pa, 1.0, 47.20, "%.2f s < BENCH_REGEN_WINDOW %.1f s"
+            # Bracket under the first 0.70 s peak with >= 3.5 pt clearance to label and spine.
+            c.bracket_h(pa, 1.0, 1.7, 47.62, depth=0.14, up=True)
+            c.txt(pa, 1.0, 46.76, "%.2f s < BENCH_REGEN_WINDOW %.1f s"
                   % (st["braking_drawn_peak_s"], REGEN))
 
     # Shared y label and centred x label.
@@ -387,26 +387,24 @@ def main():
     c.runs(ax, NX + 0.13, yt - 0.115, [("0/46 false latches", B),
                                        ("clamp_writes == [] (:7030)", R)], gap=0.05)
     note_lines(ax, 5.05, py0 + ph - 0.13, [
-        "Between peaks the bus reads",
-        "48.0 V ≤ 48.5 V, clearing",
-        "the cumulative high record",
-        "(:1538–1540).",
+        "48.0 V \u2264 48.5 V clears",
+        "cumulative high record",
+        "between peaks (:1538\u20131540)",
     ])
 
     # ---- Row 2: outcome, inset ---------------------------------------------
     yt, py0, ph, sy0, sh = panels[1]
     c.swatch(ax, NX, yt - 0.115 + 0.034, c.GREEN)
     c.runs(ax, NX + 0.13, yt - 0.115, [("exactly one 50.4 V write, by 2.55 s", B),
-                                       ("(:6138–6139)", R)], gap=0.05)
+                                       ("(:6138\u20136139)", R)], gap=0.05)
     run_frames = st["v5_longest_run_le_49_frames_first_2_4_s"]
     note_lines(ax, NX + 0.13, yt - 0.24, [
-        "setup_error set and stand blocked (:6140–6141)",
-        "inset, first 4.0 s: %d of %d frames up to 2.4 s"
+        "setup_error set; stand blocked (:6140\u20136141)",
+        "inset (0\u20134 s): %d/%d frames > 49.0 V up to 2.4 s"
         % (st["v5_frames_above_49_in_first_2_4_s"], st["v5_frames_in_first_2_4_s"]),
-        "read above 49.0 V; no run ≤ 49.0 V lasts 0.8 s",
     ])
     assert run_frames * 0.05 < REGEN
-    ix0, iw, iy0, ih = NX + 0.42, W - 0.14 - (NX + 0.42), py0 + 0.08, 0.25
+    ix0, iw, iy0, ih = NX + 0.42, W - 0.14 - (NX + 0.42), py0 + 0.20, 0.25
     ia = c.axes_in(fig, ix0, iy0, iw, ih)
     ia.patch.set_facecolor("none")
     ia.set_xlim(0.0, T_MAX)
@@ -414,28 +412,28 @@ def main():
     ia.set_yticks([48.98, 49.02])
     ia.set_yticklabels(["48.98", "49.02"])
     ia.set_xticks([0, 2, 4])
-    ia.set_xticklabels(["0 s", "2 s", "4 s"])
+    ia.set_xticklabels(["0", "2", "4"])
     ia.tick_params(axis="x", labelbottom=True, pad=1.5)
     ia.grid(False)
     ia.axvspan(0.0, CONFIRM, color=WINDOW_FILL, lw=0, zorder=0)
     ia.axhline(MAX_INPUT, color=c.SLATE, lw=0.5, ls=(0, (4.0, 2.0)), zorder=1.5)
     ia.axvline(BOUND, color=c.VERMILION, lw=c.LW_DATA, zorder=4)
     draw_trace(ia, [f for f in tr["v5"] if f[0] <= T_MAX + 0.05], T_MAX, lw=1.0)
+    c.txt(ax, ix0 + iw / 2.0, iy0 - 0.255, "time (s)", size=c.FS_TICK, color=c.SLATEDEEP, ha="center")
 
     # ---- Row 3 ---------------------------------------------------------------
     yt, py0, ph, sy0, sh = panels[2]
     c.swatch(ax, NX, yt - 0.115 + 0.034, c.GREEN)
     c.runs(ax, NX + 0.13, yt - 0.115, [("one 50.4 V write, by 2.55 s", B),
-                                       ("(:7163–7164)", R)], gap=0.05)
+                                       ("(:7163\u20137164)", R)], gap=0.05)
     ys_ = sy0 + sh / 2.0
     c.line(ax, [X0 + PW + 0.02, NX + 0.10], [ys_, ys_], color=c.SLATEDEEP, lw=c.LW_LEADER,
            ls=(0, (1.0, 1.5)), z=4)
     note_lines(ax, NX + 0.13, ys_ - 0.025, [
-        "OOR strip: %d frames at 0.0 V, outside 15–70 V" % st["c3_oor"],
-        "setup_error says “intermittently” (:7165)",
-        "and never names “VOLTS_ORDER”",
-        "O2: hover-timeout OOR wording, open",
-        "(template :1867–1874; also panel (d))",
+        "OOR strip: %d frames at 0.0 V (< 15 V)" % st["c3_oor"],
+        "setup_error: \u201cintermittently\u201d (:7165)",
+        "never names \u201cVOLTS_ORDER\u201d",
+        "O2: hover OOR wording (:1867\u20131874; also (d))",
     ])
     c.finding(ax, NX + 0.045, ys_ - 0.025 - 3 * LH + 0.03)
 
@@ -448,18 +446,16 @@ def main():
     c.line(ax, [X0 + PW + 0.02, NX + 0.10], [ys_, ys_], color=c.SLATEDEEP, lw=c.LW_LEADER,
            ls=(0, (1.0, 1.5)), z=4)
     note_lines(ax, NX + 0.13, ys_ - 0.025, [
-        "OOR strip: %d of %d frames at 0.0 V, %d at 48.0 V"
+        "OOR strip: %d/%d at 0.0 V; %d at 48.0 V"
         % (st["n_oor"], st["n_frames"], st["n_valid"]),
-        "setup_error names “intermittently”, “CAN” and",
-        "“outside 15 to 70 V”, never “VOLTS_ORDER”;",
-        "board_block == setup_error (:7920–7925)",
-        "O3: per-frame OOR arming (:1982–1983)",
-        "is not pinned by a committed test (also (c))",
+        "setup_error: \u201cintermittently\u201d, \u201cCAN\u201d;",
+        "board_block == setup_error (:7920\u20137925)",
+        "O3: per-frame OOR arming (:1982\u20131983)",
+        "unpinned by committed test (also (c))",
     ])
-    c.finding(ax, NX + 0.045, ys_ - 0.025 - 4 * LH + 0.03)
+    c.finding(ax, NX + 0.045, ys_ - 0.025 - 3 * LH + 0.03)
 
-    c.footer(ax, 0.06, 0.06, "Synthetic inputs from committed tests at %s, not measurements of an "
-                             "LRS-600-48 or a pack; a refusal is software policy." % SHA)
+    c.footer(ax, 0.06, 0.06, "Synthetic inputs from committed tests (%s); no physical PSU or pack." % SHA)
     c.save(fig, "fig05_bench_confirm_windows")
     return st
 

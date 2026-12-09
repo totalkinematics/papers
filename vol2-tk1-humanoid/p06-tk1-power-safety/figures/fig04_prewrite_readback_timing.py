@@ -75,14 +75,8 @@ QUOTE = ("Evaluate distinct written targets oldest-to-newest (ending on the late
          "earlier READ_PARAM was dropped on CAN (where replies carry no sequence ID), any overlapping "
          "write whose target differed from stored still records key_cycle_owed and state_file "
          "stays aligned with the newest written target.")
-BOX_L_TITLE = "Assumption (lowlevel/powerboard.py:2189\u20132192, verbatim):"
-BOX_R_TITLE = "Candidate repairs (none committed; Sec. 5.5)"
-FIXES = (("Cand. 1:", "loss_sensitive flag; 4/5,000 \u2192 0 on (e), fails (e\u2032) & Regime A (9 viol.)"),
-         ("Cand. 2:", "ambiguous flag; 0 viol. in Regime A, fails Regime B (12 benign warn)"),
-         ("Cand. 3:", "target inheritance; 6/2,000 \u2192 0 on (e\u2032), 0 in Regime A, fails Regime B"),
-         (r"$|Q_p|\:\leq\:1$:", "strict serialized: 0 viol. in Regimes A & B (142 disc., 1,639 zones)"))
-FOOTER = ("Times are simulated clock values from committed tests at 14990fa5 and independent probes; "
-          "no power board has been connected.")
+FOOTER = ("Simulated clock traces from committed tests (14990fa5) and independent probes; "
+          "no power board connected.")
 
 REG = []    # (printed string, counts for the number check)
 FIT = []    # layout problems found while drawing
@@ -279,7 +273,7 @@ def lane_a(ax, top):
 
 
 def lane_b(ax, top):
-    lane_label(ax, top, ("(b) skip @eaddb6e", "reconstruction", "t = 0 at 10.00 s"))
+    lane_label(ax, top, ("(b) skip (eaddb6e1)", "reconstruction", "t = 0 at 10.00 s"))
     bar(ax, "recon", True, X(0.0), X(0.85), top, 1, left="E0 T", right="20.0 A: agrees")
     reply(ax, top, 0.0, 0.85, 1, 1)
     brownout_label(ax, top, "brownout: 80.0 A")
@@ -350,7 +344,7 @@ def lane_e2(ax, top):
 def lane_f(ax, top):
     lane_label(ax, top, ("(f) stall", "committed test", "t = 0 at 8.50 s"))
     bar(ax, "committed", True, X(0.0), X(1.30), top, 2, left="E0 T",
-        right="@eaddb6e expired it here", right_at=X(1.0) - 0.04)
+        right="eaddb6e1 expired it here", right_at=X(1.0) - 0.04)
     y0 = lvl_y0(top, 2)
     c.line(ax, [X(1.0), X(1.0)], [y0 - 0.015, y0 + BH + 0.015], color=c.SLATE, lw=0.8,
            ls=GHOST_LS, z=4.5)
@@ -375,7 +369,7 @@ def axis(ax, y):
         c.line(ax, [X(t), X(t)], [y, y - (0.04 if major else 0.022)], color=c.SLATEDEEP,
                lw=c.LW_AXIS, z=2)
         if major:
-            T(ax, X(t), y - 0.145, "0" if i == 0 else "%.1f" % t, nums=False, size=c.FS_TICK,
+            T(ax, X(t), y - 0.145, "%.1f" % t, nums=False, size=c.FS_TICK,
               color=c.SLATEDEEP, ha="center")
     T(ax, X(1.0), y - 0.275, "time since the lane\u2019s first queue entry (s)", size=c.FS_LABEL,
       ha="center")
@@ -503,10 +497,9 @@ def margin_problems(fig, ax):
 
 
 NUM_RE = re.compile(r"(?<![\w.\-])(0x[0-9A-Fa-f]+|\d+(?:\.\d+)?)(?![\w.])")
-MUSTS = ("0.8 s", "1.0 s", "39/200", "O1", "2189\u20132192", "13 ", "20.0 A",
+MUSTS = ("0.8 s", "1.0 s", "39/200", "O1", "13 ", "20.0 A",
          "80.0 A", "48.0 V", "50.4 V", "ENOBUFS", "BusError", "[F,T]", "[T,T]", "[T,F]", "V1B",
-         "@eaddb6e", "14990fa5", "4/5,000", "6/2,000", "READ_REPLY_TIMEOUT", "2.0 s timeout",
-         "142 disc.", "1,639 zones")
+         "eaddb6e1", "14990fa5", "READ_REPLY_TIMEOUT", "2.0 s timeout")
 
 
 def printed_numbers():
@@ -569,9 +562,10 @@ META = {
     "width": "wide",
     "height_in": None,             # set by main() from the callout heights
     "design_height_in": 4.33,
-    "height_note": "taller than the 3:2 design height: eight lanes keep 0.12 in bars, two reply "
-                   "sub-rows and 7 pt text, and the two callouts sit under the time axis",
-    "tex": TEX + ":11-18 (figure*, \\tkwidegraphic; caption :14-16)",
+    "height_note": "eight-lane multi-column timing diagram at 6.5 in wide tier (0.12 in bars, "
+                   "two reply sub-rows, end-state chips, and 7 pt Inter labels); repair comparison "
+                   "lives in Table 2 and Section 5.5",
+    "tex": TEX + ":11-17 (figure*, \\tkwidegraphic; caption :14-15)",
     "sources": [PB + "@14990fa5", PB + "@eaddb6e", TPC + "@14990fa5", TEX,
                 REP % (22, "carbon"), REP % (22, "neon"), REP % (22, "opus"),
                 REP % (21, "neon"), REP % (21, "opus")],
@@ -594,7 +588,7 @@ META = {
         ("each reply pops the oldest entry", "queue.popleft()", "committed-code", PB + ":2183"),
         ("reply with no written entry left", "return without a record (discarded)",
          "committed-code", PB + ":2186-2188"),
-        ("bottom-left callout", "lowlevel/powerboard.py:2189\u20132192 quoted verbatim",
+        ("arrival-order assumption", "lowlevel/powerboard.py:2189\u20132192 quoted in Section 5.2",
          "committed-code", PB + ":2189-2192"),
         ("_expire_reads()", "pops head entries at READ_REPLY_TIMEOUT; an F entry sets nothing",
          "committed-code", PB + ":1701-1717"),
@@ -658,7 +652,7 @@ META = {
          "reviewer-probe", REP % (22, "neon") + ":47, :49-65; figures/verify_fifo_bmc.py"),
         ("Candidate 2 (ambiguous flag)", "0 viol. in Regime A, fails Regime B (9 viol., 12 benign warn)",
          "reviewer-probe", REP % (22, "opus") + ":55-108; figures/verify_fifo_bmc.py"),
-        ("Strict serialized (|Q_p| <= 1)", "0 viol. in Regimes A & B (142 disc. states, 1,639 Regime-A zones, 2,221 Regime-B zones; Sec. 5.5)",
+        ("Strict serialized (|Q_p| <= 1)", "0 viol. in Regimes A & B (142 disc. states, 1,639 Regime-A zones, 2,221 Regime-B zones; Section 5.5)",
          "author-check", "figures/verify_fifo_bmc.py; " + TEX + " (Table 2)"),
         ("R22-B-1, R22-C-1", "open findings (major): silent obligation loss", "reviewer-probe",
          REP % (22, "carbon") + ", " + REP % (22, "neon")),
@@ -670,8 +664,9 @@ META = {
          "author-check", TPC + ":7724-7729"),
     ],
     "flags": [
-        "Height is set from the callouts (about 4.8 in) against the 4.33 in design height: "
-        "eight lanes keep 0.12 in bars, two reply sub-rows and 7 pt text.",
+        "Compact 3.8 in height after removing bottom prose boxes (assumption quote moved to "
+        "Section 5.2; repair comparison lives in Table 2). Wide 6.5 in tier is required for "
+        "lane labels, 2.0 s timeline bars, and end-state chips at 7 pt Inter.",
         "Queue entries are drawn as lifeline bars instead of the plan's per-event chip rows, "
         "which collided at 7 pt; reply-window bands were dropped because no key or caption "
         "explains them.",
@@ -711,68 +706,52 @@ def main():
     del FIT[:]
     note_tex = verify_against_tex()
     note_quote = verify_quote()
-    rc_math = {
-        "mathtext.fontset": "custom",
-        "mathtext.rm": "Inter",
-        "mathtext.it": "Inter:italic",
-        "mathtext.bf": "Inter:bold",
-        "mathtext.cal": "Inter:italic",
-        "mathtext.tt": "Inter",
-        "mathtext.sf": "Inter",
-    }
-    with c.plt.rc_context(rc_math):
-        m_fig, m_ax = c.canvas("wide", 2.0)
-        wl, wr, hl, hr = balance(m_ax)
-        box_h = max(hl, hr)
-        c.plt.close(m_fig)
 
-        y_axis = BOX_Y0 + box_h + 0.34
-        lane_b_top = y_axis + 0.02 + 7 * LANE_H
-        lane_a_top = lane_b_top + HEAD_H + LANE_A_H
-        H = math.ceil((lane_a_top + 0.06) * 100.0 - 1e-6) / 100.0
-        META["height_in"] = H
+    y_axis = FOOTER_Y + 0.43
+    lane_b_top = y_axis + 0.02 + 7 * LANE_H
+    lane_a_top = lane_b_top + HEAD_H + LANE_A_H
+    H = math.ceil((lane_a_top + 0.06) * 100.0 - 1e-6) / 100.0
+    META["height_in"] = H
 
-        fig, ax = c.canvas("wide", H)
-        tops = [lane_b_top - i * LANE_H for i in range(7)]
-        for y in tops + [lane_b_top + HEAD_H]:
-            c.line(ax, [LX0, EX1], [y, y], color=c.GRID, lw=0.5, z=0.8)
-        for top in tops:
-            c.line(ax, [X_L, X_R], [floor_y(top), floor_y(top)], color=c.HAIR, lw=0.5, z=0.9)
+    fig, ax = c.canvas("wide", H)
+    tops = [lane_b_top - i * LANE_H for i in range(7)]
+    for y in tops + [lane_b_top + HEAD_H]:
+        c.line(ax, [LX0, EX1], [y, y], color=c.GRID, lw=0.5, z=0.8)
+    for top in tops:
+        c.line(ax, [X_L, X_R], [floor_y(top), floor_y(top)], color=c.HAIR, lw=0.5, z=0.9)
 
-        lane_a(ax, lane_a_top)
-        header(ax, lane_b_top)
-        lane_b(ax, tops[0])
-        lane_c(ax, tops[1])
-        lane_d(ax, tops[2])
-        lane_d2(ax, tops[3])
-        lane_e(ax, tops[4])
-        lane_e2(ax, tops[5])
-        n_calls = lane_f(ax, tops[6])
-        axis(ax, y_axis)
-        n_quote = callouts(ax, wl, wr, hl, hr)
-        REG.append((FOOTER, True))
-        if LX0 + c.text_width(ax, FOOTER, style="italic") > EX1 + 1e-9:
-            FIT.append("fig04: footer runs past %.2f in" % EX1)
-        c.footer(ax, LX0, FOOTER_Y, FOOTER)
+    lane_a(ax, lane_a_top)
+    header(ax, lane_b_top)
+    lane_b(ax, tops[0])
+    lane_c(ax, tops[1])
+    lane_d(ax, tops[2])
+    lane_d2(ax, tops[3])
+    lane_e(ax, tops[4])
+    lane_e2(ax, tops[5])
+    n_calls = lane_f(ax, tops[6])
+    axis(ax, y_axis)
+    REG.append((FOOTER, True))
+    if LX0 + c.text_width(ax, FOOTER, style="italic") > EX1 + 1e-9:
+        FIT.append("fig04: footer runs past %.2f in" % EX1)
+    c.footer(ax, LX0, FOOTER_Y, FOOTER)
 
-        # rules last, knocked out around every text they would cross
-        boxes = text_boxes(fig)
-        for top in tops[:2]:
-            vrule(ax, X(0.025), floor_y(top), top - 0.01, boxes, color=c.VERMILION, lw=0.7,
-                  ls=BROWNOUT_LS, z=1.3)
-        y_top = lane_b_top + 0.16
-        vrule(ax, X(0.8), y_axis, y_top, boxes, color=c.SLATE, lw=0.6, ls="-", z=1.2)
-        vrule(ax, X(1.0), y_axis, y_top, boxes, color=c.VERMILION, lw=0.7, ls=c.dash("vermilion"),
-              z=1.2)
+    # rules last, knocked out around every text they would cross
+    boxes = text_boxes(fig)
+    for top in tops[:2]:
+        vrule(ax, X(0.025), floor_y(top), top - 0.01, boxes, color=c.VERMILION, lw=0.7,
+              ls=BROWNOUT_LS, z=1.3)
+    y_top = lane_b_top + 0.16
+    vrule(ax, X(0.8), y_axis, y_top, boxes, color=c.SLATE, lw=0.6, ls="-", z=1.2)
+    vrule(ax, X(1.0), y_axis, y_top, boxes, color=c.VERMILION, lw=0.7, ls=c.dash("vermilion"),
+          z=1.2)
 
-        n_nums = self_check()
-        if FIT:
-            c.plt.close(fig)
-            raise c.P06FigureError("\n".join(FIT))
-        c.save(fig, STEM, geometry=True, extra_problems=margin_problems(fig, ax))
-    return ("fig04: H %.2f in, callouts %.2f + %.2f in (hl=%.2f hr=%.2f, quote %d lines), %d stall calls, %d printed "
-            "numbers with provenance; %s; %s" % (H, wl, wr, hl, hr, n_quote, n_calls, n_nums, note_tex,
-                                                  note_quote))
+    n_nums = self_check()
+    if FIT:
+        c.plt.close(fig)
+        raise c.P06FigureError("\n".join(FIT))
+    c.save(fig, STEM, geometry=True, extra_problems=margin_problems(fig, ax))
+    return ("fig04: H %.2f in, %d stall calls, %d printed numbers with provenance; %s; %s"
+            % (H, n_calls, n_nums, note_tex, note_quote))
 
 
 if __name__ == "__main__":

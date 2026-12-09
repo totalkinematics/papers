@@ -30,14 +30,14 @@
   "sections": [
     {
       "file": "00_meta_and_abstract.tex",
-      "word_count": 297,
+      "word_count": 276,
       "figures": [],
       "tables": [],
       "citations": []
     },
     {
       "file": "01_introduction.tex",
-      "word_count": 1649,
+      "word_count": 1332,
       "figures": [],
       "tables": [],
       "citations": [
@@ -55,13 +55,12 @@
         "seok2015cheetah",
         "tk2026p04",
         "tk2026p05",
-        "tk2026p07",
-        "wilson1927probable"
+        "tk2026p07"
       ]
     },
     {
       "file": "02_system_overview.tex",
-      "word_count": 3057,
+      "word_count": 2163,
       "figures": [
         "fig:fig01_power_architecture"
       ],
@@ -76,7 +75,7 @@
     },
     {
       "file": "03_board_protocol.tex",
-      "word_count": 2063,
+      "word_count": 1570,
       "figures": [
         "fig:fig02_can_frame_layout"
       ],
@@ -90,7 +89,7 @@
     },
     {
       "file": "04_monitor_state_machine.tex",
-      "word_count": 1702,
+      "word_count": 1254,
       "figures": [
         "fig:fig03_monitor_state_machine"
       ],
@@ -99,7 +98,7 @@
     },
     {
       "file": "05_prewrite_readback_fifo.tex",
-      "word_count": 3442,
+      "word_count": 3022,
       "figures": [
         "fig:fig04_prewrite_readback_timing"
       ],
@@ -110,7 +109,7 @@
     },
     {
       "file": "06_bench_confirmation.tex",
-      "word_count": 1647,
+      "word_count": 1236,
       "figures": [
         "fig:fig05_bench_confirm_windows"
       ],
@@ -121,7 +120,7 @@
     },
     {
       "file": "07_key_cycle_persistence.tex",
-      "word_count": 1073,
+      "word_count": 839,
       "figures": [
         "fig:fig08_key_cycle_state_file"
       ],
@@ -133,7 +132,7 @@
     },
     {
       "file": "08_latch_hierarchy.tex",
-      "word_count": 2322,
+      "word_count": 1680,
       "figures": [
         "fig:fig06_latch_hierarchy"
       ],
@@ -146,7 +145,7 @@
     },
     {
       "file": "09_verification.tex",
-      "word_count": 1994,
+      "word_count": 1640,
       "figures": [
         "fig:fig07_fault_coverage",
         "fig:fig09_verification_gates"
@@ -172,7 +171,7 @@
     },
     {
       "file": "10_review_history.tex",
-      "word_count": 738,
+      "word_count": 549,
       "figures": [],
       "tables": [
         "tab:T4_findings_and_status"
@@ -184,7 +183,7 @@
     },
     {
       "file": "11_related_work.tex",
-      "word_count": 820,
+      "word_count": 666,
       "figures": [],
       "tables": [],
       "citations": [
@@ -235,7 +234,7 @@
     },
     {
       "file": "12_limitations_and_conclusion.tex",
-      "word_count": 1937,
+      "word_count": 1494,
       "figures": [],
       "tables": [
         "tab:commissioning_gates"
@@ -247,21 +246,24 @@
     },
     {
       "file": "13_appendices.tex",
-      "word_count": 2531,
+      "word_count": 2213,
       "figures": [
         "fig:fig10_council_trajectory"
       ],
       "tables": [
         "tab:A1_monitor_edges",
         "tab:T5_evidence_ledger",
-        "tab:C1_limits"
+        "tab:C1_limits",
+        "tab:C2_limits_power",
+        "tab:C3_limits_runtime",
+        "tab:C4_limits_counts"
       ],
       "citations": [
         "tk2026p01"
       ]
     }
   ],
-  "total_word_count": 25272,
+  "total_word_count": 19934,
   "figures": {
     "defined": [
       "fig:fig01_power_architecture",
@@ -299,7 +301,10 @@
       "tab:commissioning_gates",
       "tab:A1_monitor_edges",
       "tab:T5_evidence_ledger",
-      "tab:C1_limits"
+      "tab:C1_limits",
+      "tab:C2_limits_power",
+      "tab:C3_limits_runtime",
+      "tab:C4_limits_counts"
     ],
     "expected_from_outline": [
       "tab:T1_power_constants",
@@ -376,7 +381,7 @@
   },
   "forensic_audit_checklist": {
     "P06-D01_committed_r22_sha_14990fa5": "Honored: cited committed SHA 14990fa59d98bf824002a00e6d40039211186d16 (66 commits above 167fc7ea; 2351/7930 line counts; +68/-47 and +449/-19 diffstat verified via git show), never uncommitted diff.",
-    "P06-D02_14990fa5_line_remapping": "Honored: all lowlevel/powerboard.py and tests/test_powerboard_clamp.py line anchors pinned to 14990fa5; prior commits tagged @eaddb6e or @f493f1b.",
+    "P06-D02_14990fa5_line_remapping": "Honored: all lowlevel/powerboard.py and tests/test_powerboard_clamp.py line anchors pinned to 14990fa5; prior commits denoted uniformly by 8-character hashes (eaddb6e1, f493f1b9).",
     "P06-D03_four_file_safety_boundary": "Honored: stated exact four-file non-test boundary {lowlevel/robot.py, lowlevel/safety.py, sysid/bench.py, sim/actuator.py} noting sim/actuator.py is simulated responder exempted at line 22.",
     "P06-D04_exact_quaternion_norms": "Honored: wrote exact squared norm | ||q||_2^2 - 1 | <= 0.05 in lowlevel/imu.py:93 vs unsquared Euclidean norm | ||q||_2 - 1 | < 0.1 in lowlevel/safety.py:243.",
     "P06-D05_systemd_timeout_45s": "Honored: cited TimeoutStopSec=45 from config/tk1-daemon.service:26 and explicitly noted the stale 15 s comment at lowlevel/daemon.py:55.",

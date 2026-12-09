@@ -35,7 +35,7 @@ DY = 0.04             # data y runs from -DY to H - DY (frees room under S4 for 
 PB = "lowlevel/powerboard.py"
 SAFETY = "lowlevel/safety.py"
 REP = "council-r%d-tk1-power-bom-docs-%s.md"
-OLD = "@eaddb6e"
+OLD = "eaddb6e1"
 
 LH = 0.118            # line pitch at 7 pt (inches)
 CAP = 0.0707          # Inter cap height at 7 pt (0.727 em)
@@ -62,7 +62,7 @@ A1 = (
     ("E10", "S4 -> S5", "bench confirmed", "---"),
     ("E11a", "S4a -> S4c", "out-of-range frame", "Open O3"),
     ("E11b", "S4 -> L1", "out of range 0.8 s", "---"),
-    ("E11c", "S4c -> L1", "hover 2.4 s", "Open O2; prev. @eaddb6e"),
+    ("E11c", "S4c -> L1", "hover 2.4 s", "Open O2; prev. eaddb6e1"),
     ("E11d", "any bench -> L1", "high 1.6 s / 3.2 s", "---"),
     ("E12", "S3 -> S5", "source = pack", "---"),
     ("E13", "S5 -> S6", "burst sent", "---"),
@@ -73,8 +73,8 @@ A1 = (
     ("E18", "S6 -> L3", "written read lost", "Open O1 ([T,F])"),
     ("E19", "L2 -> L4", "persist fails", "---"),
     ("L2 exit", "L2 -> S0", "boot ID / 5 s silence", "Open O5"),
-    ("Ghost 1", "S6 -> L3 @eaddb6e", "expired by query", "Replaced (H7)"),
-    ("Ghost 2", "S5 @eaddb6e", "read skipped", "Replaced (H5)"),
+    ("Ghost 1", "S6 -> L3 (eaddb6e1)", "expired by query", "Replaced (H7)"),
+    ("Ghost 2", "S5 (eaddb6e1)", "read skipped", "Replaced (H5)"),
 )
 # Line anchors from the A1 condition column (Ghost 1 has none in A1; ours is below).
 ANCHOR = {
@@ -86,7 +86,7 @@ ANCHOR = {
     "E11d": ":1790-1798, 1838-1853, 1984-1986", "E12": ":2082-2090", "E13": ":2289-2296",
     "E14": ":2255-2263, 2297-2306", "E15": ":2088, 2097", "E16": ":2177-2208",
     "E17": ":2157-2163, 2193-2207", "E18": ":1692-1718", "E19": ":2164-2169",
-    "L2 exit": ":948-1037, 1192-1309", "Ghost 2": ":2214-2215@eaddb6e",
+    "L2 exit": ":948-1037, 1192-1309", "Ghost 2": ":2214-2215 (eaddb6e1)",
 }
 GHOST1_ANCHOR = ":1721-1736@eaddb6e (expire call :1725)"
 
@@ -172,7 +172,7 @@ EDGES = [
     dict(id="E11c", paths=[("arrow", [(3.32, 0.73), (5.33, 0.73)], "S4c", "L1")],
          labels=[L(3.48, 0.785, "left", [("id", "E11c"), ("g", "hover 2.4 s"),
                                         ("f", "O2")]),
-                 L(3.48, 0.605, "left", [("gl", ""), ("n", "prev. @eaddb6e")])]),
+                 L(3.48, 0.605, "left", [("gl", ""), ("n", "prev. eaddb6e1")])]),
     dict(id="E11d", paths=[("arrow", [(4.27, 1.04), (5.33, 1.04)], None, "L1")],
          labels=[L(3.48, 1.005, "left", [("n", "any bench state")]),
                  L(5.27, 1.095, "right", [("id", "E11d"), ("g", "high 1.6 s / 3.2 s")])]),
@@ -208,11 +208,11 @@ EDGES = [
                    [("g", "boot ID / 5 s silence")])]),
     dict(id="Ghost 1", ghost=True,
          paths=[("arrow", [(4.02, 2.52), (4.02, 1.90), (5.33, 1.90)], "S6", "L3")],
-         labels=[L(4.08, 1.79, "left", [("gid", "Ghost 1"), ("gg", "@eaddb6e")],
+         labels=[L(4.08, 1.79, "left", [("gid", "Ghost 1"), ("gg", "eaddb6e1")],
                    [("gg", "expired by query")])]),
     dict(id="Ghost 2", ghost=True,
          paths=[("arrow", [(2.86, 2.96), (2.86, 3.12), (3.10, 3.12), (3.10, 2.96)], "S5", "S5")],
-         labels=[L(3.16, 3.18, "left", [("gid", "Ghost 2"), ("gg", "@eaddb6e")],
+         labels=[L(3.16, 3.18, "left", [("gid", "Ghost 2"), ("gg", "eaddb6e1")],
                    [("gg", "read skipped")])]),
 ]
 
@@ -221,7 +221,7 @@ KEY_ROWS = (
             ("half", "refuses only while a written read is queued"),
             ("block", "blocking latch (board_block)"))),
     (0.195, (("advisory", "advisory, never blocks"),
-            ("finding", "open issue (Sec. 10); O1 = [T,F]"),
+            ("finding", "open issue (Section 10); O1 = [T,F]"),
             ("ghost", "replaced at 14990fa5 (prior)"))),
 )
 FOOTER = ("S and L labels are the author's, not code identifiers; read from powerboard.py "
@@ -265,7 +265,7 @@ def self_check():
     notes = {e["id"]: [s for k, s in _edge_runs(e) if k == "n"] for e in EDGES}
     if "[T,F] origin" not in notes["E14"] or finds["E14"] != "[T,F] origin":
         raise c.P06FigureError("fig03: E14 must carry the '[T,F] origin' note")
-    if not any("prev. @eaddb6e" in s for s in notes["E11c"]):
+    if not any("prev. eaddb6e1" in s for s in notes["E11c"]):
         raise c.P06FigureError("fig03: E11c must carry the previous-behavior note")
     return len(ids)
 
@@ -302,7 +302,9 @@ def verify_against_a1():
         if start < 0:
             continue
         endfoot = text.find("\\endlastfoot", start)
-        endlt = text.find("\\end{longtable}", start)
+        endlt = text.find("\\end{xltabular}", start)
+        if endlt < 0:
+            endlt = text.find("\\end{longtable}", start)
         if endfoot >= 0 and endlt >= 0 and endfoot < endlt:
             body = text[endfoot + len("\\endlastfoot"):endlt]
         else:
@@ -581,7 +583,7 @@ META = {
           "lowlevel/control.py:493, :524; lowlevel/daemon.py:594, :620"),
          ("E11d origin", "any state while source = bench", "committed-code", PB + ":1789-1798")]
         + [("%s %s" % (eid, guard), ft, "committed-code",
-            PB + (ANCHOR[eid] if eid in ANCHOR else GHOST1_ANCHOR))
+            PB + (":2214-2215@eaddb6e" if eid == "Ghost 2" else (ANCHOR[eid] if eid in ANCHOR else GHOST1_ANCHOR)))
            for eid, ft, guard, _f in A1]
         + [("VERIFY_EVERY", "10.0 s", "committed-code", PB + ":1514"),
            ("QUERY_EVERY", "1.0 s", "committed-code", PB + ":1510"),

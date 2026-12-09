@@ -67,7 +67,7 @@ X_BAR, BAR_W, X_OUT, OUT_MAX = 0.285, 0.042, 0.355, 2.97
 MK_DY, SEED_DX = 0.035, 0.07       # marker centre above the baseline; marker to label
 TRI_MS, DOT_MS = 5.0, 4.0
 GROUP_DY, FIRST_DY, CAMP_DY, SUB_DY = 0.16, 0.125, LH + 0.035, 0.115
-KEY1_DY, KEY2_DY, KEY_GAP, KEY_W = 0.16, LH, 0.15, 3.24
+KEY1_DY, KEY2_DY, KEY_GAP, KEY_W = 0.15, LH, 0.085, 3.24
 KEY_MK_DX, KEY_BAR_DX, KEY_LAB_MK, KEY_LAB_BAR = 0.035, 0.035, 0.105, 0.085
 GUIDES = True
 GUIDE_LS = (0, (2.0, 1.8))
@@ -101,13 +101,13 @@ TITLE_A = "(a)"
 AXIS_TITLE = "seeds (count, log scale)"
 TITLE_B = "(b)"
 TITLE_C = "(c)"
-GROUPS = (("f493f1b", "iter. 20"), ("eaddb6e", "iter. 21"),
-          ("14990fa5", "iter. 22 & committed tests"))
+GROUPS = (("f493f1b9", "iter. 20"), ("eaddb6e1", "iter. 21"),
+          ("14990fa5", "iter. 22 & committed tests"),
+          ("Fixed-case suites", "non-seeded"))
 
-# One campaign per T3 row 1-12 (F1..F12). kind: commit (filled circle), probe (mauve triangle)
-# or old (slate triangle: a probe on older code). seeds places the marker on the log axis;
-# a text row (seeds None) prints desc beside the glyph instead. outs: (hue, options);
-# the first option that fits is drawn. Hue g: no finding; v: finding.
+# One campaign per T3 row 1-12 (F1..F12). Seeded campaigns sit in groups 0..2 under the log
+# seed axis; fixed-case (unseeded) suites sit in group 3 below a hairline divider, outside
+# the log-axis coordinate space.
 CAMPAIGNS = (
     dict(code="F3", group=0, kind="old", name="Probe C fuzzer", seeds=3000, label="3,000",
          ticks=EN,
@@ -116,8 +116,8 @@ CAMPAIGNS = (
                       "25/3,000 lost obligations")),)),
     dict(code="F4", group=0, kind="old", name="Probe A differential", seeds=1200,
          label="1,200 per side", ticks=EN,
-         outs=(("g", ("f493f1b never wrote 48.0 V onto a fitted pack",)),
-               ("v", ("baeb2e6 did in 2 of 400 swap seeds",)))),
+         outs=(("g", ("f493f1b9 never wrote 48.0 V onto a fitted pack",)),
+               ("v", ("baeb2e66 did in 2 of 400 swap seeds",)))),
     dict(code="F5", group=1, kind="old", name="Probe B chaos fuzzer", seeds=3100,
          label="3,100", ticks="1,178,000",
          outs=(("g", ("0 invariant violations (invariants not itemized)",)),)),
@@ -125,19 +125,10 @@ CAMPAIGNS = (
          label="200 BENCH + 200 12S pack", ticks=EN,
          outs=(("v", ("BENCH: 39/200 blind 80.0 A " + ARR + " 20.0 A overwrites",)),
                ("g", ("12S pack: 0/200 erroneous 48.0 V writes",)))),
-    dict(code="F7", group=1, kind="old", name="Probe A scenarios", seeds=None,
-         desc="14 scenarios (A" + EN + "N)", ticks=EN,
-         outs=(("g", ("all 14 fail closed; braking bumps 0/141 and 0/150",)),)),
     dict(code="F1", group=2, kind="commit", name="committed fuzzer", seeds=600, label="600",
          ticks="168,000", ticks_italic=True,
-         outs=(("g", ("passes all pytest gates; unchanged since eaddb6e",
-                      "passes; unchanged since eaddb6e")),)),
-    dict(code="F12", group=2, kind="commit", name="regression block", seeds=None,
-         desc="FIFO, stall and OOR cases", ticks="n/a",
-         outs=(("g", ("passes all pytest gates; no [T,F] case",
-                      "passes; no [T,F] case")),)),
-    dict(code="F2", group=2, kind="commit", name="braking-bump test", seeds=None,
-         desc="46 patterns", ticks=EN, outs=(("g", ("0/46 false latches",)),)),
+         outs=(("g", ("passes all pytest gates; unchanged since eaddb6e1",
+                      "passes; unchanged since eaddb6e1")),)),
     dict(code="F8", group=2, kind="probe", name="Probe C general", seeds=6000,
          label="6,000", ticks=EN,
          outs=(("g", ("0 setup_pending mutations (its stated check)",)),)),
@@ -150,14 +141,23 @@ CAMPAIGNS = (
          outs=(("g", ("0/8,500 wrote 48.0 V onto a " + GEQ + " 48.8 V pack",)),),
          sub=dict(name="bounded TX queue", seeds=5000, label="5,000", ticks=EN,
                   outs=(("v", ("4/5,000 silent losses (seeds 874, 2219, 3524, 3948)",)),))),
-    dict(code="F11", group=2, kind="probe", name="Probe A FIFO cases", seeds=None,
+    dict(code="F7", group=3, kind="old", name="Probe A scenarios", seeds=None,
+         desc="14 scenarios (A" + EN + "N), eaddb6e1", ticks=EN,
+         outs=(("g", ("all 14 fail closed; braking bumps 0/141 and 0/150",)),)),
+    dict(code="F12", group=3, kind="commit", name="regression block", seeds=None,
+         desc="FIFO, stall and OOR cases", ticks="n/a",
+         outs=(("g", ("passes all pytest gates; no [T,F] case",
+                      "passes; no [T,F] case")),)),
+    dict(code="F2", group=3, kind="commit", name="braking-bump test", seeds=None,
+         desc="46 patterns", ticks=EN, outs=(("g", ("0/46 false latches",)),)),
+    dict(code="F11", group=3, kind="probe", name="Probe A FIFO cases", seeds=None,
          desc="cases (a)" + EN + "(d)", ticks=EN,
          outs=(("v", ("case (c) loses both key_cycle_owed and readback_lost",)),)),
 )
 KEY1 = (("commit", "committed test"), ("probe", "independent probe"),
         ("old", "probe on older code"))
-KEY2 = (("g", "no finding"), ("v", "finding"), ("text", EN + ": not reported"),
-        ("italic", "italic", ": author-check"))
+KEY2 = (("g", "no finding"), ("v", "finding"), ("text", EN + ": unreported"),
+        ("text", "n/a: no ticks"), ("italic", "italic", ": author"))
 
 CODES = tuple("F%d" % k for k in range(1, 13))
 # Cells F1..F12: F names the class, r a narrower or broader form, * the author's reading,
@@ -200,11 +200,9 @@ INSET = (
 )
 SHARED = "both name brownouts, BusErrors, dropped or delayed replies"
 HYP = "Hypothesis: the two campaigns checked different properties."
-C_NOTE = "14990fa5 later gave each parameter its own pending-read FIFO."
-FOOT_LINE = ("At 14990fa5 the committed F1 and F12 both pass and neither reports the [T,F] "
-             "loss; F9, F10 and F11 found it.")
-FOOTER = ("Simulation only: every campaign ran against a simulated board, none on hardware; "
-          "independent probe scripts are not committed.")
+C_NOTE = "14990fa5: per-parameter pending-read FIFO."
+FOOT_LINE = "At 14990fa5, committed F1 & F12 pass; probes F9\u2013F11 expose [T,F]."
+FOOTER = "Simulated boards only (zero hardware); probe scripts uncommitted."
 BANNED = ("validated", "proven", "guaranteed", "safe", "measured", "unmeasured", "built",
           "assembled", "prototype", "deployed", "coverage", "delve", "showcase", "seamless",
           "robust", "Lane A", "Lane B", "pstack", "Opus", "Carbon", "Neon", "Fable")
@@ -358,7 +356,7 @@ def layout(M, slack_a=0.0, slack_c=0.0):
     A = {"groups": [], "rows": []}
     prev = TL_DY
     for gi in range(len(GROUPS)):
-        prev += GROUP_DY
+        prev += GROUP_DY + (0.07 if gi == 3 else 0.0)
         A["groups"].append(prev)
         first = True
         for cp in CAMPAIGNS:
@@ -447,8 +445,11 @@ def draw_a(ax, A, H, M):
     c.txt(ax, A_R, H - TITLE_DY, "ticks", color=SD, ha="right")
     for s, lab in TICKS:
         c.txt(ax, xlog(s), H - TL_DY, lab, color=SD, ha="center")
-    for (sha, lab), d in zip(GROUPS, A["groups"]):
+    for gi, ((sha, lab), d) in enumerate(zip(GROUPS, A["groups"])):
         yb = H - d
+        if gi == 3:
+            # Close the log-scaled seed axis above the fixed-case (non-seeded) sub-block.
+            c.line(ax, [LOG0 - 0.04, A_R], [yb + CAP + 0.095] * 2, color=c.SLATEDEEP, lw=c.LW_AXIS)
         end = c.runs(ax, X_L, yb, [(sha, {"weight": "bold"}), (lab, {"color": SD})], gap=0.06)
         c.line(ax, [end + 0.05, A_R], [yb + CAP / 2] * 2, color=c.HAIR, lw=0.6)
     for r in A["rows"]:
@@ -647,9 +648,14 @@ def structure_problems():
     if commit != {"F1", "F2", "F12"}:
         probs.append("fig07: committed campaigns are %s, not F1, F2 and F12" % sorted(commit))
     for cp in CAMPAIGNS:
-        if (cp["group"] < 2) != (cp["kind"] == "old"):
+        if cp["group"] < 2 and cp["kind"] != "old":
             probs.append("fig07: %s is drawn as %s in the %s group" % (
                 cp["code"], cp["kind"], GROUPS[cp["group"]][0]))
+        if cp["group"] == 2 and cp["kind"] == "old":
+            probs.append("fig07: %s is drawn as %s in the %s group" % (
+                cp["code"], cp["kind"], GROUPS[cp["group"]][0]))
+        if (cp["group"] == 3) != (cp.get("seeds") is None):
+            probs.append("fig07: %s group/seeds mismatch" % cp["code"])
     if len(CLASSES) != 12 or any(len(cells.split()) != len(CODES) for _l, cells, _n in CLASSES):
         probs.append("fig07: the matrix is not 12 classes by 12 campaigns")
     states = {st for _l, cells, _n in CLASSES for st in cells.split()}
@@ -700,8 +706,8 @@ def self_check():
     if missing:
         raise c.P06FigureError("fig07: printed numbers without provenance rows: %s" % missing)
     text = " ".join(all_printed())
-    for must in ("1,178,000", "168,000", "39/200", "3,100", "eaddb6e", "f493f1b", "14990fa5",
-                 "author-check", "[T,F]", "Hypothesis", "0x6004"):
+    for must in ("1,178,000", "168,000", "39/200", "3,100", "eaddb6e1", "f493f1b9", "14990fa5",
+                 "author", "[T,F]", "Hypothesis", "0x6004"):
         if must not in text:
             raise c.P06FigureError("fig07: the figure does not print %r" % must)
     for bad in BANNED:
@@ -717,7 +723,7 @@ def verify_against_tex():
     with open(path, encoding="utf-8") as fh:
         tex = fh.read()
     want = ("\\num{1178000}", "\\num{168000}", "3,100", "39/200", "F1", "F12", "F13",
-            "eaddb6e", "f493f1b", "14990fa5", "author-check", "25/3,000", "0/46",
+            "eaddb6e1", "f493f1b9", "14990fa5", "author-check", "25/3,000", "0/46",
             "6/2,000", "4/5,000", "0/8,500", "0/141", "0/150", "1,200/side",
             "874, 2219, 3524, 3948")
     absent = [w for w in want if w not in tex]
@@ -927,7 +933,7 @@ META = {
     "height_note": "taller than the 3.66 in design height: the 12-campaign ledger with outcome "
                    "lines, the 12 x 12 matrix with nine footnotes and the two-column inset need "
                    "the room at 7 pt with no overlaps",
-    "tex": TEX + ":11-17 (figure*, \\tkwidegraphic; caption :14-15)",
+    "tex": TEX + ":10-16 (figure*, \\tkwidegraphic; caption :13-14)",
     "sources": [TPC + "@14990fa5", TPC + "@eaddb6e", TEX, PLAN, R20A, R20C, R21A, R21B, R21C,
                 R22A, R22B, R22C],
     "provenance": [
@@ -949,20 +955,20 @@ META = {
          "author-check", TEX + ":24, :41; " + TPC + ":6659, :6689"),
         ("C1 outcome", "passes in every seat's pytest gate (799, 796 and 769 passed)",
          "reviewer-gate", TEX + ":41; " + R22A + ":36; " + R22B + ":15; " + R22C + ":13"),
-        ("C1 history", "test body identical at eaddb6e and 14990fa5 (git show)",
+        ("C1 history", "test body identical at eaddb6e1 and 14990fa5 (git show)",
          "committed-test", TPC + ":6583-6779@eaddb6e,14990fa5; " + TEX + ":24"),
         ("C1 scenarios", "10 named fault scenarios", "committed-test", TPC + ":6646-6657"),
         # C2
         ("C2", "46 periodic arm-braking patterns on a 48.0 V bench supply; 0/46 false latches",
          "committed-test", TPC + ":6965-6968"),
         # C3, C4
-        ("C3 seeds", "3,000-seed randomized state-machine fuzzer", "reviewer-probe",
+        ("C3 seeds", "3,000-seed randomized state-machine fuzzer (f493f1b9)", "reviewer-probe",
          R20C + ":19"),
         ("C3 outcome", "25/3,000 lost obligations (brownout during retry/confirmation)",
          "reviewer-probe", R20C + ":43"),
-        ("C4 seeds", "1,200 seeds per side, on f493f1b and on R19 (2,400 runs)",
+        ("C4 seeds", "1,200 seeds per side, on f493f1b9 and on R19 (2,400 runs)",
          "reviewer-probe", R20A + ":26"),
-        ("F4 outcome", "f493f1b never wrote 48.0 V onto a fitted pack; baeb2e6 did in 2 of 400 "
+        ("F4 outcome", "f493f1b9 never wrote 48.0 V onto a fitted pack; baeb2e66 did in 2 of 400 "
          "swap seeds", "reviewer-probe", R20A + ":38"),
         # C5, C6, C7
         ("C5", "3,100 seeds, 380 ticks each, 1,178,000 ticks; 0 invariant violations across "
@@ -1095,7 +1101,7 @@ def main():
     META["height_in"] = H
     META["flags"][0] = FLAG_HEIGHT.format(H=H, T=H + CAPTION_IN,
                                           fit=FIT_TOP if H + CAPTION_IN <= TOP_IN else FIT_PAGE)
-    c9_long = M["alts"]["F9"][0] == CAMPAIGNS[9]["outs"][0][1][0]
+    c9_long = M["alts"]["F9"][0] == next(cp for cp in CAMPAIGNS if cp["code"] == "F9")["outs"][0][1][0]
     META["flags"][META["flags"].index(FLAG_C9) if FLAG_C9 in META["flags"]
                   else META["flags"].index(FLAG_C9_SHORT)] = FLAG_C9 if c9_long else FLAG_C9_SHORT
     fit = ["fig07: %s is %.3f in (limit %s %.3f)" % (w, v, op, lim) for w, v, lim, op in M["rep"]

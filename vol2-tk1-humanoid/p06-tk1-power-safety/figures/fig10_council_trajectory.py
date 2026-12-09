@@ -25,7 +25,7 @@ META = {
     "design_height_in": 3.45,
     "height_note": "three stacked small-multiple strips plus docstring claim strip at 4.6 in "
                    "house text width",
-    "tex": "sections/13_appendices.tex:120-126 (figure, width=\\linewidth; caption :123-124)",
+    "tex": "sections/13_appendices.tex:116-122 (figure, width=\\linewidth; caption :119-120)",
     "sources": [TSV_REL, REP % (22, "{opus,carbon,neon}"),
                 REP % (21, "{carbon,neon}"), REP % (3, "{opus,carbon,neon}"), REP % (10, "opus"),
                 PB + "@eaddb6e", PB + "@14990fa5"],
@@ -91,7 +91,7 @@ def main():
 
     AX_X, AX_W = 0.50, 3.98
     X0, X1 = 0.35, 22.65
-    Y0, Y1 = 4.5, 10.6
+    Y0, Y1 = 5.4, 10.6
     SH, SG = 0.56, 0.20
     # Strip bottom y-positions (top-to-bottom: Run A, Run B, Run C).
     strip_y = (2.82, 2.06, 1.30)
@@ -109,9 +109,9 @@ def main():
 
     rounds = np.array([r[0] for r in rounds_data], dtype=float)
     runs = (
-        ("Run A", 2, "-", "o", 3.6, c.INK),
-        ("Run B", 3, (0, (4.0, 2.0)), "s", 3.3, c.COBALT),
-        ("Run C", 4, (0, (1.2, 1.6)), "^", 4.0, c.AMBERDEEP),
+        ("Run A", 2, c.dash("cobalt"), "o", 3.6, c.COBALT),
+        ("Run B", 3, c.dash("vermilion"), "s", 3.3, c.VERMILION),
+        ("Run C", 4, c.dash("green"), "^", 4.0, c.GREEN),
     )
     xticks = [1, 4, 7, 10, 13, 16, 19, 22]
 
@@ -120,13 +120,13 @@ def main():
         ax.patch.set_facecolor("none")
         ax.set_xlim(X0, X1)
         ax.set_ylim(Y0, Y1)
-        ax.axhline(10.0, color=c.GREEN, lw=0.8, ls=c.dash("green"), zorder=1)
+        ax.axhline(10.0, color=c.SLATE, lw=0.6, ls=(0, (6.0, 2.5)), zorder=1)
         pts = [(r[0], r[col]) for r in rounds_data if r[col] is not None]
         xs = np.array([p[0] for p in pts], dtype=float)
         ys = np.array([p[1] for p in pts], dtype=float)
         ax.plot(xs, ys, color=hue, lw=c.LW_DATA, ls=ls, marker=mk, ms=ms,
                 mfc=hue, mec=hue, mew=0.0, zorder=4, clip_on=False)
-        ax.set_yticks([5, 8, 10])
+        ax.set_yticks([6, 8, 10])
         ax.set_xticks(xticks)
         ax.tick_params(axis="x", labelsize=c.FS_TICK, pad=2.0, labelbottom=(idx == 2))
         ax.tick_params(axis="y", labelsize=c.FS_TICK, pad=2.0)
@@ -134,7 +134,7 @@ def main():
         # Bold per-strip identifier sits cleanly above the top spine (zero data overlap).
         c.txt(base, AX_X, y0 + SH + 0.035, label, size=c.FS_SMALL, weight="bold")
         if idx == 0:
-            c.txt(base, 2.35, y0 + SH + 0.035, "10/10 ceiling (dashed)",
+            c.txt(base, 2.35, y0 + SH + 0.035, "10/10 ceiling (long-dashed)",
                   size=c.FS_SMALL, color=c.SLATEDEEP, ha="center")
 
     # Shared axis titles.
@@ -145,11 +145,11 @@ def main():
           ha="center")
 
     # Non-overlapping key-iteration callouts above the top strip with clear leader lines.
-    c.txt(base, xin(3) - 0.04, 3.76, "iter. 3 \u00b7 55b916e", size=c.FS_SMALL, weight="bold")
+    c.txt(base, xin(3) - 0.04, 3.76, "iter. 3 \u00b7 55b916ef", size=c.FS_SMALL, weight="bold")
     c.txt(base, xin(3) - 0.04, 3.64, "all 3 runs at 10/10", size=c.FS_SMALL)
     c.line(base, [xin(3), xin(3)], [top_y + 0.02, 3.59], color=c.SLATEDEEP, lw=c.LW_LEADER)
 
-    c.txt(base, 3.44, 3.76, "iter. 21 \u00b7 eaddb6e", size=c.FS_SMALL, weight="bold", ha="right")
+    c.txt(base, 3.44, 3.76, "iter. 21 \u00b7 eaddb6e1", size=c.FS_SMALL, weight="bold", ha="right")
     c.txt(base, 3.44, 3.64, "B 10/10; F6 39/200", size=c.FS_SMALL, ha="right")
     c.line(base, [3.22, 3.22, xin(21), xin(21)], [3.59, 3.515, 3.515, top_y + 0.02],
            color=c.SLATEDEEP, lw=c.LW_LEADER)
@@ -164,7 +164,7 @@ def main():
     xr21, xr22 = xin(21), xin(22)
     rows = (
         (0.695, 0.580,
-         "@eaddb6e: \u201calways caught\u201d (:2208\u20132213)",
+         "eaddb6e1: \u201calways caught\u201d (:2208\u20132213)",
          "falsified by F6; replaced at 14990fa5", xr21, c.SLATE),
         (0.425, 0.310,
          "14990fa5: \u201ccan never lose obligations\u201d (:1552\u20131553)",
@@ -184,8 +184,7 @@ def main():
             lw=c.LW_LEADER, head_pt=2.5)
 
     c.footer(base, x_strip, 0.08,
-             "Scores reflect audit judgments across differing gate scopes; lines join iterations "
-             "for readability.")
+             "Differing clone gate scopes; connecting lines aid readability.")
     c.save(fig, META["stem"], geometry=True)
     return note
 
