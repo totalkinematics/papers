@@ -56,7 +56,7 @@ DASH = tk.TK_DASHES
 LW_DATA = tk.LINE_WIDTHS_PT["data"]
 LW_AXIS = tk.LINE_WIDTHS_PT["axis"]
 LW_LEADER = tk.LINE_WIDTHS_PT["leader"]
-LW_STRUCT = 0.8
+LW_STRUCT = LW_AXIS
 FS_LABEL = tk.FONT_SIZES_PT["label"]
 FS_TICK = tk.FONT_SIZES_PT["tick"]
 FS_NOTE = 7.0
@@ -713,7 +713,8 @@ def rich_text(cv, x, y, parts, *, base_size=FS_LABEL, sub_size=FS_TICK, color=IN
     below the 7.0 pt house floor and zero fallback fonts).  Coordinates (x, y)
     are in inches on the full-figure canvas `cv`.
     """
-    from matplotlib.font_manager import FontProperties
+    from matplotlib.font_manager import FontProperties, findfont
+    from matplotlib.ft2font import FT2Font, LoadFlags
 
     reg = cv.figure._p03
     contrast_ok(color, on, reg)
@@ -723,6 +724,7 @@ def rich_text(cv, x, y, parts, *, base_size=FS_LABEL, sub_size=FS_TICK, color=IN
     ux, uy = math.cos(theta), math.sin(theta)
     nx, ny = -uy, ux  # perpendicular "up" vector in inch coordinates
 
+    ft_cache = {}
     measured = []
     max_asc = 0.0
     max_desc = 0.0
@@ -741,16 +743,16 @@ def rich_text(cv, x, y, parts, *, base_size=FS_LABEL, sub_size=FS_TICK, color=IN
         sz = sub_size if kind in ("sub", "sub_i") else (part[2] if len(part) > 2 else base_size)
         style = "italic" if kind in ("i", "sub_i", "bar_i") else "normal"
         prop = FontProperties(family="Inter", style=style, weight="normal", size=sz)
-        w_px, h_px, d_px = rend.get_text_width_height_descent(text, prop, ismath=False)
-        # Measure trailing spaces accurately: strip trailing space and add exact single-space width
-        n_trail = len(text) - len(text.rstrip(" "))
-        if n_trail > 0:
-            core = text.rstrip(" ")
-            wc_px = rend.get_text_width_height_descent(core, prop, ismath=False)[0] if core else 0.0
-            w_sp = rend.get_text_width_height_descent("a b", prop, ismath=False)[0] - \
-                   rend.get_text_width_height_descent("ab", prop, ismath=False)[0]
-            w_px = wc_px + n_trail * w_sp
-        adv_in = w_px / dpi
+        # Measure exact unhinted TrueType advance at 72 dpi (matching Matplotlib's PDF backend)
+        # so interword gaps across part boundaries equal exactly one Inter word space.
+        if style not in ft_cache:
+            ft_cache[style] = FT2Font(findfont(prop))
+        ft = ft_cache[style]
+        ft.set_size(sz, 72.0)
+        ft.set_text(text, 0.0, flags=LoadFlags.NO_HINTING)
+        w_pt = ft.get_width_height()[0] / 64.0
+        _, h_px, d_px = rend.get_text_width_height_descent(text, prop, ismath=False)
+        adv_in = w_pt / 72.0
         if kind in ("sub", "sub_i"):
             y_off = -0.20 * (base_size / 72.0)
         else:
@@ -815,7 +817,8 @@ def rich_text(cv, x, y, parts, *, base_size=FS_LABEL, sub_size=FS_TICK, color=IN
                 cv.plot(
                     [x + x0_b * ux + bar_y * nx, x + x1_b * ux + bar_y * nx],
                     [y + x0_b * uy + bar_y * ny, y + x1_b * uy + bar_y * ny],
-                    color=color, lw=0.55, solid_capstyle="butt", zorder=zorder, gid="nocheck",
+                    color=color, lw=tk.LINE_WIDTHS_PT["grid"], solid_capstyle="butt",
+                    zorder=zorder, gid="nocheck",
                 )
         cur += adv_in
     return artists

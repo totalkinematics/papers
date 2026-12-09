@@ -7,7 +7,7 @@
 
 Table~\ref{tab:notation_provenance} defines every mathematical symbol and the five prose evidence classes used in this monograph.
 Each quantitative claim in \crefrange{sec:intro}{sec:limitations_conclusion} states its evidence class explicitly (workstation telemetry, campaign log audit, analytical model, public documentation, or unobservable quota) so readers separate measurements from analytical models.
-Memory quantities use IEC binary units (\tkunit{GiB}, \tkunit{MiB}, \tkunit{KiB}) uniformly across text, tables, and figures, leaving four-digit values ungrouped and grouping five or more digits with thin spaces.
+Memory quantities use IEC binary units (\tkunit{GiB}, \tkunit{MiB}, \tkunit{KiB}) uniformly across text, tables, and figures, keeping four-digit values ungrouped and grouping five or more digits by thin spaces.
 
 \begin{table}[tbp]
   \centering\small
@@ -49,9 +49,9 @@ Memory quantities use IEC binary units (\tkunit{GiB}, \tkunit{MiB}, \tkunit{KiB}
 On macOS, \texttt{ps} (\texttt{-eo rss}) outputs resident set size in binary kibibytes (\tkunit{KiB}).
 All memory figures in this monograph use $\mathrm{GiB} = \mathrm{KiB}/1\,048\,576$ and $\mathrm{MiB}$ per agent $= \mathrm{KiB}/(1024\,n)$ for $n$~agent processes.
 
-The peak Verification Lane cap in Eq.~\eqref{eq:verif_cap} is invariant to unit-base reading.
+The peak Verification Lane cap in Eq.~\eqref{eq:verif_cap} stays invariant to unit-base reading.
 Reading the top worker (2426.5) as binary \tkunit{MiB} (\tkqty{2.370}{GiB}), decimal \tkunit{MB} (\tkqty{2.260}{GiB}), or rounded \tkqty{2.43}{GiB} yields \mbox{$\min(5, \lfloor 8.40 / M_{\mathrm{peak}} \rfloor) = 3$} in all three cases (\mbox{$\lfloor 3.54 \rfloor = \lfloor 3.72 \rfloor = \lfloor 3.46 \rfloor = 3$}).
-Only logged telemetry is reported across all 13~logged slice keys (12~multi-round engineering slices plus 1~blind re-audit control across 6~repositories).
+Only logged telemetry is reported across all 13~slice keys (12~multi-round engineering slices plus 1~blind re-audit control across 6~repositories).
 Because $m_R$ is computed as $\mathrm{KiB}/(1024\,n)$, Table~\ref{tab:unit_reconciliation} serves as a binary-unit and rounding consistency check on the printed table figures rather than an independent measurement.
 It also documents $P_1$'s 3.9\,\% gap between the rounded \tkqty{2.10}{GiB} operator summary and the \tkqty{2.021}{GiB} binary product.
 
@@ -82,7 +82,8 @@ It also documents $P_1$'s 3.9\,\% gap between the rounded \tkqty{2.10}{GiB} oper
 
 \section{Campaign timeline and tail-outlier audit}\label{app:timeline}
 
-Table~\ref{tab:32h_timeline} provides the hour-by-hour dispatch and turnaround record across all 32~consecutive clock-hours of the locked campaign (625~seats launched, 212~sub-batches, 584~single-attempt completed reports ${\ge}\tkqty{2500}{B}$).
+Table~\ref{tab:32h_timeline} provides the hour-by-hour dispatch and turnaround record across all 32~consecutive clock-hours of the locked campaign (625~seats, 212~sub-batches, and 584~completed single-attempt reports ${\ge}\tkqty{2500}{B}$).
+Across those 32~hours, hairline rules partition the log into the four chronological windows of Table~\ref{tab:four_phase_natural_experiment}, confirming continuous logging across overnight saturation and daytime contention.
 
 \begin{table}[tbp]
   \centering\small
@@ -140,12 +141,14 @@ Table~\ref{tab:32h_timeline} provides the hour-by-hour dispatch and turnaround r
 \end{table}
 
 Hourly volume stayed steady across all four phases, peaking at 30~seats during \mbox{12-07} 13:00 and \mbox{12-08} 04:00~EST.
-After the initial 11:00 ramp at \tkqty{41.90}{\minute}, hourly medians stayed at or below \tkqty{37.68}{\minute} across Phases~1--3 with one ${\ge}\tkqty{2.0}{\hour}$ tail.
-Hairline rules divide Table~\ref{tab:32h_timeline} into the four windows of Table~\ref{tab:four_phase_natural_experiment}: Day-1 baseline (\mbox{12-07} 11:00 to \mbox{12-08} 00:00, \mbox{$n = 256$}), overnight Reasoning Lane saturation (\tkrange{01:00--03:00}, \mbox{$n = 47$}, zero tails despite the \mbox{130-agent} cliff), morning steady state (\tkrange{04:00--10:00}, \mbox{$n = 150$}, zero tails), and afternoon Verification Lane contention (\tkrange{11:00--18:00}, \mbox{$n = 131$}).
 
-Key transitions include a 16-seat blind-switch burst at 15:37:13~EST (\tkqty{3.52}{\second}) and a 9-seat \tkpath{tk1} burst (\tkqty{2.36}{\second}) alongside Priority\nobreakdash-1 shedding at 02:00~EST.
-Afternoon Phase-4 load pushed hourly median turnaround to \tkqty{58.01}{\minute} (15:00~EST) and single-seat turnaround to \tkqty{148.20}{\minute} (16:00~EST).
-During the final 18:00~EST hour, 5 of 9~seats finished before the 18:58:26~EST lock, with Snapshot~$S_2$ taken at 18:44:10~EST (105~s after the 18:42:25~EST final launch) during active Phase~4 work.
+After an initial \tkqty{41.90}{\minute} ramp at 11:00, hourly medians held at or below \tkqty{37.68}{\minute} across Phases~1--3 with one ${\ge}\tkqty{2.0}{\hour}$ tail.
+Hairline rules divide Table~\ref{tab:32h_timeline} into the four windows of Table~\ref{tab:four_phase_natural_experiment}: Day-1 baseline (\mbox{12-07} 11:00 to \mbox{12-08} 00:00, \mbox{$n = 256$}), overnight Reasoning Lane load (\tkrange{01:00--03:00}, \mbox{$n = 47$}, zero tails despite the \mbox{130-agent} cliff), morning steady state (\tkrange{04:00--10:00}, \mbox{$n = 150$}, zero tails), and afternoon $\mathcal{L}_V$ contention (\tkrange{11:00--18:00}, \mbox{$n = 131$}).
+
+Key events include a 16-seat blind-switch burst at 15:37:13~EST (\tkqty{3.52}{\second}) and a 9-seat \tkpath{tk1} burst (\tkqty{2.36}{\second}) with Priority\nobreakdash-1 shedding at 02:00~EST.
+Afternoon Phase-4 contention lifted hourly median turnaround to \tkqty{58.01}{\minute} (15:00~EST) and single-seat turnaround to \tkqty{148.20}{\minute} (16:00~EST).
+During the final 18:00~EST hour, 5 of 9~seats finished before the 18:58:26~EST lock while 4~boundary-hour skeletons completed post-lock (\tkrange{46.10--102.11}\,\tkunit{min}), with Snapshot~$S_2$ taken at 18:44:10~EST (\tkqty{105}{\second} after the final 18:42:25~EST launch) during active Phase~4 work.
+All 32~hourly rows sum to 625~seats, 212~sub-batches, and 584~completed reports across the four windows.
 
 \paragraph{Tail-outlier audit}
 Table~\ref{tab:tail_outliers} lists all seven ${\ge}\tkqty{2.0}{\hour}$ (${\ge}\tkqty{7200}{\second}$) runs, 6/7 (85.7\,\%) launching during Phase~4 contention (\tkrange{13:48--16:14}~EST).
@@ -175,10 +178,13 @@ Table~\ref{tab:tail_outliers} lists all seven ${\ge}\tkqty{2.0}{\hour}$ (${\ge}\
 
 Table~\ref{tab:xfail_inventory} lists the strict owner-decision holds enforcing the pre-fabrication boundary of \cref{sec:limitations} across repository trees and slice branches.
 Each tolerance, redesign, or BOM hold uses \texttt{@pytest.\allowbreak mark.\allowbreak xfail}\allowbreak\texttt{(strict=True)} so unexpected passes fail CI (\texttt{XPASS}).
+All 29~open holds sit inside three robot repositories (\tkpath{tk1}: 5~items via 4~decorators at \texttt{744e8cc}; \tkpath{glove1}: 10~items via 8~decorators at \texttt{3239eae}; \tkpath{dog1}: 14~items via 12~decorators at \texttt{27fecef}).
+The other three repositories pass with zero \texttt{xfail}s: \tkpath{hand1} (512/512 CAD and guide, 321/321 firmware and app), \tkpath{robotics-builds} (989/989 tests at \texttt{177f532}), and \tkpath{site} (HTML5, CSP, Playwright, WCAG, and honesty suites).
+Because strict markers fail immediately on unexpected \texttt{XPASS}, no held geometry or electrical requirement can silently close without explicit human sign-off and marker removal.
 
 \begin{table}[tbp]
   \centering\small
-  \caption{Strict-\texttt{xfail} markers record 29 open physical or owner-decision items confined to three of the six series repositories. Audited from locked repository trees and slice-audit branches (\texttt{744e8cc}, \texttt{3239eae}, \texttt{27fecef}).}
+  \caption{Strict-\texttt{xfail} markers record 29 open physical or owner-decision items across three of the six repositories (\texttt{744e8cc}, \texttt{3239eae}, \texttt{27fecef}).}
   \label{tab:xfail_inventory}
   \begin{threeparttable}
   \begin{tabularx}{\linewidth}{@{}L S[table-format=2.0\tnote{c}] S[table-format=2.0] l@{}}
@@ -187,33 +193,33 @@ Each tolerance, redesign, or BOM hold uses \texttt{@pytest.\allowbreak mark.\all
     \midrule
     \tkpath{tk1} (humanoid) & 5\tnote{b} & 4 & \citep{tk2026p05,tk2026p06,tk2026p07,tk2026p08} \\
     \multicolumn{4}{@{}>{\raggedright\arraybackslash\leftskip=1.2em}p{\linewidth}@{}}{%
-      RS02/RS06 STEP vs.\ drawing thread depth (2); L08/L09 M3 countersink (\tkqty{0.275}{\milli\metre}); P04 battery strap slots (\tkrange{45--48}\,\tkunit{\milli\metre}); MINI fuse \tkqty{1}{kA} vs.\ \tkrange{1.1--1.9}\,\tkunit{kA} fault current.} \\
-    \addlinespace[2pt]
+      RS02/RS06 thread depth (2); L08/L09 M3 countersink (\tkqty{0.275}{\milli\metre}); P04 strap slots (\tkrange{45--48}\,\tkunit{\milli\metre}); MINI fuse \tkqty{1}{kA} vs.\ \tkrange{1.1--1.9}\,\tkunit{kA} fault.} \\
+    \addlinespace[1pt]
     \tkpath{glove1} (glove) & 10\tnote{c} & 8 & \citep{tk2026p11,tk2026p12} \\
     \multicolumn{4}{@{}>{\raggedright\arraybackslash\leftskip=1.2em}p{\linewidth}@{}}{%
-      Cover post M3 wall; \tkqty{2.5}{\milli\metre} \texttt{link2} M2 wall; \mbox{RealSense} D405 (2) and Vive Tracker overhangs; carriage neck stall stress; rack curl clearance (2); XL330 cable reliefs; thumb yaw vs.\ firmware limit.} \\
-    \addlinespace[2pt]
+      Cover M3 wall; \tkqty{2.5}{\milli\metre} \texttt{link2} M2 wall; \mbox{RealSense} D405 (2) \& Vive overhangs; carriage stall; rack clearance (2); XL330 reliefs; thumb yaw.} \\
+    \addlinespace[1pt]
     \tkpath{dog1} (quadruped) & 14\tnote{c} & 12 & \citep{tk2026p13,tk2026p14} \\
     \multicolumn{4}{@{}>{\raggedright\arraybackslash\leftskip=1.2em}p{\linewidth}@{}}{%
-      Base (8): \tkqty{2200}{USD} cap (2), \tkqty{174}{\milli\metre} unfused lead, rope inner-rim crossing, small-drum wraps (3), trot+\tkqty{30}{\milli\metre} IK. Audit CAD (6): housing deadlock, 6801 landing load, \tkqty{0.858}{\milli\metre} capstan gap, unkeyed M4 hip slip, cantilevered drum load, M3 set-screw fatigue ($\mathrm{SF}=1.173$).} \\
-    \addlinespace[2pt]
+      Base (8): \tkqty{2200}{USD} cap (2), \tkqty{174}{\milli\metre} lead, rope crossing, drum wraps (3), trot+\tkqty{30}{\milli\metre} IK. Audit (6): housing, 6801 load, \tkqty{0.858}{\milli\metre} gap, M4 slip, drum, M3 screw ($\mathrm{SF}=1.173$).} \\
+    \addlinespace[1pt]
     \tkpath{hand1} (hand) & 0 & 0 & \citep{tk2026p09,tk2026p10} \\
     \multicolumn{4}{@{}>{\raggedright\arraybackslash\leftskip=1.2em}p{\linewidth}@{}}{%
-      512/512 CAD/guide and 321/321 firmware/app tests pass; servo, crimp, and PTFE checks deferred to Stage~0 bench.} \\
-    \addlinespace[2pt]
-    \tkpath{robotics-builds} (community) & 0 & 0 & \citep{tk2026p15} \\
+      512/512 CAD/guide \& 321/321 firmware/app pass; bench checks deferred.} \\
+    \addlinespace[1pt]
+    \tkpath{robotics-builds} & 0 & 0 & \citep{tk2026p15} \\
     \multicolumn{4}{@{}>{\raggedright\arraybackslash\leftskip=1.2em}p{\linewidth}@{}}{%
-      989/989 tests pass at \texttt{177f532} across 6~community platforms (106~BOM rows; pre-purchase planning, zero parts ordered).} \\
-    \addlinespace[2pt]
+      989/989 pass at \texttt{177f532} across 6~platforms (106~BOM rows; zero ordered).} \\
+    \addlinespace[1pt]
     \tkpath{site} (web) & 0 & 0 & \citep{tk2026p16} \\
     \multicolumn{4}{@{}>{\raggedright\arraybackslash\leftskip=1.2em}p{\linewidth}@{}}{%
-      HTML5, CSP, Playwright layout, WCAG, and hardware-honesty checks pass with zero \texttt{xfail}s.} \\
+      HTML5, CSP, Playwright, WCAG, and honesty suites pass (zero \texttt{xfail}s).} \\
     \bottomrule
   \end{tabularx}
   \begin{tablenotes}\footnotesize\raggedright
-    \item[a] Source \texttt{@pytest.mark.xfail}\allowbreak\texttt{(strict=True)} markers (decorators and \texttt{pytest.param}); parametrized suites expand into the item counts.
-    \item[b] Audited on \texttt{tk1/\allowbreak cad-spec} R12 (\texttt{744e8cc}); a sixth \texttt{@pytest.mark.slow} hip-roll torque \texttt{xfail} was removed by R12, staying active only on unmerged \texttt{tk1/\allowbreak power-bom-docs} R22 (\texttt{14990fa}).
-    \item[c] Slice branches: \texttt{audit20261207/\allowbreak glove1-cad-docs-r11} (\texttt{3239eae}: 10~items, 8~decorators) and \texttt{audit20261207/\allowbreak dog1-cad-docs-r10} (\texttt{27fecef}: 14~items, 12~decorators; \texttt{dog1} \texttt{main} at \texttt{1dbf578} carries 7~decorators prior to merging R6--R10 CAD audits).
+    \item[a] Source \texttt{@pytest.mark.xfail}\allowbreak\texttt{(strict=True)} markers; parametrized cases expand into item counts.
+    \item[b] Audited on \texttt{tk1/\allowbreak cad-spec} R12 (\texttt{744e8cc}); a sixth \texttt{@pytest.mark.slow} hip-roll \texttt{xfail} stays active only on unmerged \texttt{tk1/\allowbreak power-bom-docs} R22 (\texttt{14990fa}).
+    \item[c] Slice branches \texttt{glove1-cad-docs-r11} (\texttt{3239eae}: 10/8) and \texttt{dog1-cad-docs-r10} (\texttt{27fecef}: 14/12; \texttt{dog1} \texttt{main} \texttt{1dbf578} carries 7~decorators prior to R6--R10 merges).
   \end{tablenotes}
   \end{threeparttable}
 \end{table}
@@ -224,16 +230,21 @@ Table~\ref{tab:font_report} lists the five OpenType faces resolved by Tectonic.
 
 \begin{table}[tbp]
   \centering\small
-  \caption{All five house font families resolve directly from OpenType binaries with zero silent fallbacks.}
+  \caption{All five house font families resolve directly from OpenType binaries without silent fallback substitutions.}
   \label{tab:font_report}
   \tkfontreport
 \end{table}
 
-Figures~\ref{fig:rpm_littles_law_surface}--\ref{fig:campaign_latency_regimes} render as \tkqty{6.5}{in} PDFs and 600-dpi PNGs (\cref{inv:blas}):
+Figures~\ref{fig:rpm_littles_law_surface}--\ref{fig:campaign_latency_regimes} render as \tkqty{6.5}{in}-wide PDFs and 600-dpi PNGs (\cref{inv:blas}), while the helper script reproduces all \cref{sec:natural_experiment} bootstrap CIs (stream \texttt{20261208}), sign tests, and seat- or round-level \mbox{Mann--Whitney} statistics:
+\begin{trivlist}\item\relax
+\begin{minipage}{\linewidth}
 \begin{verbatim}
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
 MPLBACKEND=Agg python3 -B figures/gen_figures.py
+python3 -B figures/verify_phase_stats.py
 \end{verbatim}
-Use \texttt{--only} (\texttt{fig2\_rpm}, \texttt{fig3\_host}, or \texttt{fig4\_campaign}) to rebuild one plot and update \tkpath{figures/figure_manifest.json}.
-Figures~\ref{fig:two_lane_paperorchestra_hero} and~\ref{fig:paperorchestra_pipeline} compile natively from inline TikZ (\cref{sec:intro,sec:paperorchestra}), and the full monograph builds with \texttt{tectonic} \texttt{--print} \texttt{--keep-logs} \mbox{\texttt{--keep-intermediates}} \texttt{main.tex}.
+\end{minipage}
+\end{trivlist}
+\noindent Pass \texttt{--only} with one module (\texttt{fig2\_rpm}, \texttt{fig3\_host}, or \texttt{fig4\_campaign}) to rebuild a single plot and refresh the manifest (\texttt{figure\_manifest.json} under \texttt{figures/}).
+Both inline diagrams (Figures~\ref{fig:two_lane_paperorchestra_hero} and~\ref{fig:paperorchestra_pipeline}) compile natively via TikZ (\cref{sec:intro,sec:paperorchestra}), and the full monograph builds via \texttt{tectonic --print --keep-logs} with \mbox{\texttt{--keep-intermediates}} on \texttt{main.tex} from the paper root.

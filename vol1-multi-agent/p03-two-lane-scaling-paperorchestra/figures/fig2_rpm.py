@@ -87,7 +87,7 @@ def _panel_a(fig, cv):
         lines.append(_line(ax, ww, rpm / 60.0 * ww, c.COBALT, RPM_DASH[rpm], zorder=3))
     for rpm in c.RPM_LEVELS:
         ax.plot(c.W_TURN, c.SAFE_CAP[rpm], linestyle="none", marker="o", ms=3.6,
-                mfc=c.WHITE, mec=c.COBALT, mew=0.9, clip_on=False, zorder=5)
+                mfc=c.WHITE, mec=c.COBALT, mew=c.LW_AXIS, clip_on=False, zorder=5)
     tk.direct_label_lines(ax, lines, ["120 RPM", "100 RPM", "60 RPM"], pad_pt=6.0,
                           fontsize=c.FS_NOTE)
     ax.xaxis.set_major_locator(FixedLocator(c.W_TURN))
@@ -186,7 +186,7 @@ def _panel_b(fig, cv):
     procs = [s[1] for s in c.SWEEP]
     gib = [s[2] for s in c.SWEEP]
     bot.plot(procs, gib, linestyle="none", marker="s", ms=4.0, mfc=c.INK, mec=c.WHITE,
-             mew=0.75, zorder=6)
+             mew=c.LW_AXIS, zorder=6)
     bot.plot([c.SWARM_N], [c.SWARM_N * m_lo], linestyle="none", marker="o",
              ms=tk.LINE_WIDTHS_PT["dot"] * 1.6, mfc=c.INK, mec=c.INK, mew=0, clip_on=False,
              zorder=6)
@@ -237,7 +237,7 @@ def _margin_notes(fig, cv, bot):
                 [("bar_i", "W", c.FS_LABEL), ("sub", "wait"), ("t", " > ", c.FS_NOTE),
                  ("i", "\u03c4", c.FS_LABEL), ("sub", "TTL")],
                 base_size=c.FS_LABEL, sub_size=c.FS_TICK, color=c.SLATEDEEP)
-    for v, s in ((c.SWARM_N * c.LR_MIB[0] / 1024.0, "\u2248 60 GiB"),
+    for v, s in ((c.SWARM_N * c.LR_MIB[0] / 1024.0, "\u224860 GiB"),
                  (c.HOST_GIB, "host 24.0 GiB"),
                  (c.LR_GIB, "Reasoning 9.60 GiB")):
         c.txt(cv, xr + 0.06, _y_in(BB_BOX, (0.5, 200), v), s, va="center_baseline")

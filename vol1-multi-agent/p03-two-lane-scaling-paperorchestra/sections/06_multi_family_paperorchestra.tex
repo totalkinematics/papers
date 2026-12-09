@@ -49,8 +49,8 @@ Empirical profiles from Volume~I~\citep{tk2026p01} motivate each assignment:
   \begin{itemize}
     \item \emph{Volume~I discrepancy catch yield:} Caught 16 pre-drafting flaws, including a duplicate Agentless entry~\citep{xia2025agentless}, a split-key duplicate on LLM self-recognition~\citep{panickssery2024self}, a 2024 preprint superseded by \emph{Nature} (2026)~\citep{lu2024aiscientist}, and the Cohen's $\kappa_{\max}$ prevalence paradox~\citep{byrt1993bias,feinstein1990paradox}.
     It also flagged \tkunit{MB} versus \tkunit{MiB} host-memory mixing (Tables~\ref{tab:host_sweep} and~\ref{tab:host_snapshots}), unlogged BLAS anecdotes, slice-mix confounding (\cref{sec:natural_experiment}), and two \texttt{NUL} (\texttt{0x00}) bytes plus a shifted row in the raw score TSV.
-    \item \emph{Master bibliography audit (Citation-F1):} Checked 290~raw entries from 8~legacy \texttt{.bib} pools, 13~forensic audits, engineering standards, and 16~series cross-citations, removing 25~exact key collisions and 10~split-key duplicates.
-    The resulting \texttt{master\_\allowbreak references.bib} holds 255~entries with zero duplicates, pure 7-bit ASCII, zero fabricated authors, and stale preprints updated to IROS~2025, FSE~2025, and \emph{Nature}~2026.
+    \item \emph{Master bibliography audit (Citation-F1):} Checked 290~raw records across 8~legacy \texttt{.bib} pools, 13~forensic audits, engineering standards, and 16~series cross-citations, removing 25~exact key collisions and 10~split-key duplicates.
+    The resulting \texttt{master\_\allowbreak references.bib} holds 255~entries with zero duplicates, pure 7-bit ASCII, zero fabricated authors, and stale preprints updated to IROS~2025, FSE~2025, and \emph{Nature} (2026).
     \item \emph{Sidecar quarantine guards:} Applied 7~quarantine rules preventing contaminated sidecar JSON metadata (wrong microcontrollers, miscounted DOFs, misattributed sanitizers, and upstream documentation errors) from entering manuscript drafts.
   \end{itemize}
   \item \emph{Technical prose, mathematical synthesis, and pre-flight lints} (Gemini~4 Neon, \texttt{xhigh}): Neon led turnaround velocity (\tkqty{21.60}{\minute} median, $1.69\times$ faster than Opus, fastest in 81.9\,\% of rounds; Table~\ref{tab:seat_straggler_barrier}).
@@ -68,10 +68,10 @@ Immediately after Snapshot~$S_2$ (18:44:10~EST on 8~December 2026), when active 
       card/.style={draw=tkslatedeep, line width=0.5pt, rounded corners=2pt,
         fill=tkpaper, align=left, anchor=north west, inner sep=4pt,
         text width=1.36in, font=\tkfigticks, text=tkink},
-      lockcard/.style={draw=tkink, line width=0.7pt, rounded corners=2pt,
+      lockcard/.style={draw=tkink, line width=0.6pt, rounded corners=2pt,
         fill=tkpaper, align=center, anchor=west, inner sep=4.5pt,
         text width=1.00in, font=\tkfigticks, text=tkink},
-      flow/.style={draw=tkslatedeep, line width=0.7pt, -{Latex[length=4pt,width=2.6pt]}}]
+      flow/.style={draw=tkslatedeep, line width=0.6pt, -{Latex[length=4pt,width=2.6pt]}}]
     % Exact 6.50 in wide tier box; all paths and stroke half-widths stay strictly inside [0.02, 6.48] in
     \useasboundingbox (0,0) rectangle (6.50,3.20);
 
@@ -211,24 +211,26 @@ Opus checks typography, whitespace, and charts, while Carbon and Neon audit tabl
   \item \emph{Float locality and whitespace rhythm} ($v_2$): \texttt{[tbp]} placement on or right after the citing page, no blank-page holes, and measure-wide captions.
   \item \emph{Data-ink and visual accessibility} ($v_3$): unscaled exact-width vector plots, direct series labels without collisions, WCAG~2.1 contrast~\citep{w3c2018wcag21}, and colorblind-safe dash and marker encodings.
   \item \emph{Numeric, link, and citation parity} ($v_4$): zero unresolved cross-references, exact cross-table reconciliation (${<}0.2\,\%$ in binary memory tables), and full alignment with forensic audits.
-  \item \emph{Hardware honesty and anti-smell checks} ($v_5$): pre-fabrication disclosure in the honesty box and limitations section, digital-render labels on CAD plates, and zero UI or copy smells (extending our web portal audit discipline~\citep{tk2026p16}).
+  \item \emph{Hardware honesty and anti-smell checks} ($v_5$): pre-fabrication disclosure in the honesty box and limitations section, digital-render labels on CAD plates, and zero UI or copy smells (extending our web-portal audit protocol~\citep{tk2026p16}).
 \end{enumerate}
 
-Let
+At iteration~$k$, we write the aggregate lexicographic defect-count tuple across all $M$~pages and the log multiset $D_{\mathrm{log}}$ as
 \[
-  E\bigl(\mathcal{P}^{(k)}\bigr) = \bigl(e_{\mathrm{crit}}^{(k)},\, e_{\mathrm{maj}}^{(k)},\, e_{\mathrm{min}}^{(k)}\bigr)
+  E\bigl(\mathcal{P}^{(k)}\bigr) = \bigl(e_{\mathrm{crit}}^{(k)},\, e_{\mathrm{maj}}^{(k)},\, e_{\mathrm{min}}^{(k)}\bigr) \in \mathbb{N}^3.
 \]
-denote the aggregate lexicographic defect-count tuple across all $M$~pages and the log multiset $D_{\mathrm{log}}$ at iteration~$k$.
-A candidate refinement patch $\Delta^{(k)}$ yielding $\mathcal{P}^{(k+1)}$ is accepted if and only if it strictly lowers the lexicographic defect tuple without raising Critical defects or the TeX-log warning count:
+A candidate refinement patch $\Delta^{(k)}$ yielding $\mathcal{P}^{(k+1)}$ is accepted if and only if it strictly lowers the lexicographic tuple without inflating total defect count past a bounded tolerance $\tau \ge 0$ (nominally $\tau = 0$ against lower-severity multiplication) or raising TeX-log warnings:
 \begin{equation}\label{eq:hill_climb_gate}
 \begin{split}
   \mathrm{Accept}\bigl(\Delta^{(k)}\bigr)
-    &\iff E\bigl(\mathcal{P}^{(k+1)}\bigr) <_{\mathrm{lex}} E\bigl(\mathcal{P}^{(k)}\bigr)\\
+    &\iff E\bigl(\mathcal{P}^{(k+1)}\bigr) <_{\mathrm{lex}} E\bigl(\mathcal{P}^{(k)}\bigr) \\
+    &\qquad {}\wedge \bigl\lVert E\bigl(\mathcal{P}^{(k+1)}\bigr)\bigr\rVert_1
+       \le \bigl\lVert E\bigl(\mathcal{P}^{(k)}\bigr)\bigr\rVert_1 + \tau \\
     &\qquad {}\wedge \bigl\lvert D_{\mathrm{log}}^{(k+1)}\bigr\rvert
        \le \bigl\lvert D_{\mathrm{log}}^{(k)}\bigr\rvert
        \wedge k < K_{\max}.
 \end{split}
 \end{equation}
+Publication lock additionally couples Eq.~\eqref{eq:hill_climb_gate} to the series scorecard's min-axis cap ($\min_i s_i + 0.5 \ge 9.5$), curbing blind Major/Minor judge variance across iterations.
 Drawing on Paper~02's Local Patch Divergence Trap~\citep{tk2026p02}, Eq.~\eqref{eq:hill_climb_gate} caps micro-patching of stubborn layout defects.
 If a pagination or table collision persists for two consecutive iterations or reaches $K_{\max}$, the orchestrator halts local micro-edits and forbids font-shrinking hacks (such as \texttt{\textbackslash resizebox} or sub-\tkqty{8}{pt} tables).
 Instead, it triggers a \emph{structural layout reset}: splitting an overloaded table, re-rendering a figure at exact width, or moving an auxiliary table to an appendix.

@@ -58,9 +58,9 @@ BRACKET_Y = 4.695
 PHASE_Y, DESC_Y = 4.87, 4.755
 EVENT_LABEL_MIN = 141.0
 GUIDE_MIN = 120.0
-# Panels b and c.
-B_BOX = (0.55, 0.62, 1.90, 1.18)
-C_BOX = (4.05, 0.62, 2.33, 1.18)
+# Panels b and c (summary table columns omitted to avoid duplicating Table 8).
+B_BOX = (0.55, 0.62, 2.75, 1.18)
+C_BOX = (3.92, 0.62, 2.46, 1.18)
 B_XLIM = (0.0, 160.0)
 C_XLIM, C_YLIM = (1.0, 200.0), (-4.0, 104.0)
 XLABEL_TOP = 0.40
@@ -69,8 +69,6 @@ HEAD1_Y, HEAD2_Y = 1.98, 1.86
 LETTER_TOP, LETTER_LOW = 5.00, 2.16
 ROWS = {"Phase 1": 3.5, "Phase 2": 2.5, "Phase 3": 1.5, "Phase 4": 0.5}
 EMPH = ("Phase 2", "Phase 4")
-COL_MED, COL_P90, COL_TAILS = 2.88, 3.20, 3.42
-TAIL_HEAD_X = 2.08          # centre of the tail key and its title (over the 120-150 min tails)
 CURVES = {  # colour, marker, marker size, dashes (None = solid)
     "Neon": (c.COBALT, "o", 3.0, None),
     "Carbon": (c.GREEN, "s", 2.7, c.DASH["green"]),
@@ -235,22 +233,24 @@ def _panel_b(fig, cv):
         for xv in (p10, p90):
             ax.plot([xv, xv], [y - 0.12, y + 0.12], color=c.SLATEDEEP, lw=c.LW_DATA,
                     solid_capstyle="butt", zorder=3)
-        ax.add_patch(Rectangle((p25, y - 0.2), p75 - p25, 0.4, fc="none",
+        box_fc = {"Phase 2": c.mix(c.COBALT, 0.14),
+                  "Phase 4": c.mix(c.VERMILION, 0.14)}.get(name, c.WHITE)
+        ax.add_patch(Rectangle((p25, y - 0.2), p75 - p25, 0.4, fc=box_fc,
                                ec=c.INK if strong else c.SLATE,
                                lw=c.LW_DATA, zorder=4))
-        ax.plot([med, med], [y - 0.2, y + 0.2], color=c.INK, lw=1.6, solid_capstyle="butt",
+        ax.plot([med, med], [y - 0.2, y + 0.2], color=c.INK, lw=c.LW_DATA, solid_capstyle="butt",
                 zorder=5)
     for _slc, _rnd, seat, phase, minutes, _launch, _sec in c.TAILS:
         y = ROWS["Phase %d" % phase] + (0.17 if seat == "Opus" else -0.17)
         c.seat_marker(ax, minutes, y, seat, size=3.6, zorder=6)
-    # Header: slice classes, 2 h threshold, and summary table columns (direct labels replace legend).
+    # Header: slice classes and 2 h threshold (direct labels replace legend; numeric summary lives in Table 8).
     c.txt(cv, _xb(flo), HEAD1_Y, "firmware", ha="right")
     c.txt(cv, _xb(flo), HEAD2_Y, "%.2f%s%.2f" % (flo, c.EN, fhi), ha="right",
           color=c.SLATEDEEP)
     c.txt(cv, _xb(clo), HEAD1_Y, "CAD/control", ha="left")
     c.txt(cv, _xb(clo), HEAD2_Y, "%.2f%s%.2f" % (clo, c.EN, chi), ha="left",
           color=c.SLATEDEEP)
-    c.txt(cv, _xb(GUIDE_MIN), HEAD2_Y, "\u2265 2.0 h", ha="center", color=c.SLATEDEEP)
+    c.txt(cv, _xb(GUIDE_MIN), HEAD2_Y, "\u22652.0 h", ha="center", color=c.SLATEDEEP)
     # Direct seat labels on the tail markers themselves (zero mini-legend).
     c.txt(cv, _xb(126.5), _yb(3.67), "Opus", ha="left", va="center_baseline", box=ax.patch)
     ax.annotate(
@@ -259,15 +259,6 @@ def _panel_b(fig, cv):
         fontsize=c.FS_NOTE, color=c.INK,
         arrowprops=dict(arrowstyle="-", color=c.SLATEDEEP, lw=c.LW_LEADER, shrinkA=1.5, shrinkB=1.5),
     )
-    c.txt(cv, COL_MED, HEAD2_Y, "median", ha="right", color=c.SLATEDEEP)
-    c.txt(cv, COL_P90, HEAD2_Y, "p90", ha="right", color=c.SLATEDEEP)
-    c.txt(cv, COL_TAILS, HEAD2_Y, "tails", ha="center", color=c.SLATEDEEP)
-    for name, _d, _h0, _h1, _n, med, _mean, p90, _mx, tails in c.PHASES:
-        yy = _yb(ROWS[name])
-        w = "bold" if name in EMPH else "normal"
-        c.txt(cv, COL_MED, yy, "%.2f" % med, ha="right", va="center_baseline", weight=w)
-        c.txt(cv, COL_P90, yy, "%.2f" % p90, ha="right", va="center_baseline", weight=w)
-        c.txt(cv, COL_TAILS, yy, "%d" % tails, ha="center", va="center_baseline", weight=w)
     c.txt(cv, B_BOX[0] + 0.5 * B_BOX[2], NOTE_Y,
           "box p25%sp75 \u00b7 whiskers p10%sp90 \u00b7 bands: slice medians" % (c.EN, c.EN),
           ha="center", color=c.SLATEDEEP)
@@ -353,6 +344,6 @@ def build():
     _panel_a(fig, cv)
     _panel_b(fig, cv)
     _panel_c(fig, cv)
-    for x, y, s in ((0.06, LETTER_TOP, "a"), (0.06, LETTER_LOW, "b"), (3.62, LETTER_LOW, "c")):
+    for x, y, s in ((0.06, LETTER_TOP, "a"), (0.06, LETTER_LOW, "b"), (3.52, LETTER_LOW, "c")):
         c.txt(cv, x, y, s, size=c.FS_LABEL, weight="bold")
     return fig

@@ -22,7 +22,7 @@ With this convention, $N_{\mathrm{procs}} \times m_R / 1024$ reconciles total ag
 
 \begin{table}[tbp]
   \centering\small
-  \caption{Verification Lane compute workers consume \tkrange{$18.6\times$--$39.7\times$} more memory and ${>}28.7\times$ more CPU than Reasoning Lane agents on the 15-core, \tkqty{24.0}{GiB} Apple Silicon host. Workstation telemetry, harmonized to IEC binary units.}
+  \caption{Verification Lane compute workers use \tkrange{$18.6\times$--$39.7\times$} more memory and ${>}28.7\times$ more CPU than Reasoning Lane agents on the 15-core, \tkqty{24.0}{GiB} Apple Silicon host. Workstation telemetry, harmonized to IEC binary units.}
   \label{tab:host_asymmetry}
   \begin{tabularx}{\linewidth}{@{}P{0.27\linewidth} L L@{}}
     \toprule
@@ -70,6 +70,7 @@ Our sizing heuristics bound each pool independently:
 Here $f_V = 0.35$ and $f_R = 0.40$ are operator-chosen memory fractions reserving the remaining 25\,\% of unified RAM for the operating system, filesystem page cache, and compressed swap pools.
 The safety factor $f_L \in [0.65, 0.85]$ (nominal \mbox{$f_L = 0.80$}) keeps live agents below upstream request-rate saturation.
 We emphasize that Eqs.~\eqref{eq:verif_cap}--\eqref{eq:reason_cap} are \emph{operational sizing heuristics}, not fitted regression models.
+Scheduler implementations should evaluate these floor bounds in exact rational or integer-\tkunit{MiB}/\tkunit{KiB} arithmetic rather than IEEE-754 \texttt{binary64}, where non-dyadic ratios ($0.35 \times 24.0 / 1.40$ or $9.60 / 0.10$) under-floor by one worker.
 
 Total resident memory splits additively across operating-system overhead, compute arenas parameterized by inner BLAS threads $t_{\mathrm{BLAS}}$, and compressible LLM clients:
 \begin{equation}\label{eq:resident_mem}
@@ -92,7 +93,7 @@ Setting $P_{\mathrm{cores}} = 5$ and $R_{\mathrm{GiB}} = \tkqty{24.0}{GiB}$ with
   \]
   while our peak Python worker (\tkqty{2426.5}{MiB}, or \tkqty{2.37}{GiB}) caps this lane at $\min(5, \lfloor 3.54 \rfloor) = 3$ workers.
   That cap ($W_{\mathrm{compute}}^{\mathrm{cap}} = 3$) holds whether 2426.5 denotes binary \tkunit{MiB} (\tkqty{2.37}{GiB}), decimal \tkunit{MB} (\tkqty{2.26}{GiB}), or rounded \tkqty{2.43}{GiB}, as verified in \cref{app:unit_reconciliation}.
-  For mixed \tkrange{0.58--2.37}\,\tkunit{GiB} workloads at \mbox{$t_{\mathrm{BLAS}} = 1$}, we enforce an operational ceiling of \mbox{$W_{\mathrm{compute}} \le 4$--$6$} workers, allowing brief spillover onto the 10~Efficiency cores during I/O phases when \mbox{$W_{\mathrm{compute}} = 6 > P_{\mathrm{cores}}$}.
+  For mixed \tkrange{0.58--2.37}\,\tkunit{GiB} workloads at \mbox{$t_{\mathrm{BLAS}} = 1$}, we enforce an operational cap of \mbox{$W_{\mathrm{compute}} \le 4$--$6$} workers, permitting brief spillover onto the 10~Efficiency cores during I/O phases when \mbox{$W_{\mathrm{compute}} = 6 > P_{\mathrm{cores}}$}.
   \item \emph{Reasoning Lane memory versus quota binding:} The local RAM bound in Eq.~\eqref{eq:reason_cap} evaluates to $\lfloor 9.60 / 0.10 \rfloor = 96$ concurrent pure-LLM agents.
   For any upstream equilibrium $L^{\star} \le 120$ (so $\lfloor 0.80\,L^{\star} \rfloor \le 96$), \emph{upstream \tkunit{RPM} governance---not workstation RAM or CPU---is the binding constraint on Reasoning Lane concurrency}.
 \end{itemize}
@@ -110,13 +111,14 @@ Live sweeps against our enterprise inference gateway established two empirical f
 Let $\mathrm{RPM}_{\mathrm{cap}}$ denote the upstream per-user request ceiling (requests per minute), \smash[t]{$\overline{T}_{\mathrm{tok/req}}$} the mean useful tokens processed per request turn, and $W_{\mathrm{turn}}$ the mean wall-clock duration (seconds) of one request-response turn including streaming, reasoning, and batched local tools.
 Under an \tkunit{RPM}-bound gateway, maximum sustainable aggregate token throughput $\mathrm{TPS}_{\mathrm{eff}}$ (tokens per second) and Little's Law~\citep{little1961proof} steady-state equilibrium concurrency $L^{\star}$ satisfy
 \begin{equation}\label{eq:rpm_little}
-  \mathrm{TPS}_{\mathrm{eff}} = \frac{\mathrm{RPM}_{\mathrm{cap}} \cdot \overline{T}_{\mathrm{tok/req}}}{60},
-  \qquad
-  L^{\star} = \lambda_{\mathrm{cap}} \cdot W_{\mathrm{turn}} = \frac{\mathrm{RPM}_{\mathrm{cap}}}{60} \cdot W_{\mathrm{turn}},
+\begin{aligned}
+  \mathrm{TPS}_{\mathrm{eff}} &= \frac{\mathrm{RPM}_{\mathrm{cap}} \cdot \overline{T}_{\mathrm{tok/req}}}{60}, \\
+  L^{\star} &= \lambda_{\mathrm{cap}} \cdot W_{\mathrm{turn}} = \frac{\mathrm{RPM}_{\mathrm{cap}}}{60} \cdot W_{\mathrm{turn}},
+\end{aligned}
 \end{equation}
 where \mbox{$\lambda_{\mathrm{cap}} = \mathrm{RPM}_{\mathrm{cap}} / 60$} denotes the peak request rate in requests per second.
-Keeping Reasoning Lane concurrency within \mbox{$N \in [0.65\,L^{\star}, 0.85\,L^{\star}]$} sustains high utilization while absorbing arrival bursts without HTTP~429 cascades.
-Operationally, this yields a conservative \tkrange{55--75} operating envelope inside a \tkrange{45--80} policy band, where 45 acts as an advisory floor against under-use and 80 is the admission ceiling below the \mbox{${\sim}130$-process} cliff.
+Keeping Reasoning Lane concurrency within \mbox{$N \in [0.65\,L^{\star}, 0.85\,L^{\star}]$}---with staggered initial wave admission ($\le \lambda_{\mathrm{cap}}$ launches/s across one $W_{\mathrm{turn}}$ window, narrowing to \mbox{$f_L \le 0.75$--$0.80$} when turn-time dispersion reaches $\mathrm{CV} \ge 0.45$)---sustains high utilization while absorbing arrival bursts without HTTP~429 cascades.
+Operationally, this yields a conservative \tkrange{55--75} operating envelope inside a \tkrange{45--80} policy band, where 45 acts as an advisory floor against under-use and 80 caps admission well below the \mbox{${\sim}130$-process} HTTP~429 cliff.
 
 \paragraph{Convoy latency under over-provisioned swarms}
 Suppose an operator runs $N$ continuously active client-paced agents sharing one \tkunit{RPM} bucket.
@@ -137,7 +139,7 @@ Assume stationary request flow under a shared per-user ceiling $\mathrm{RPM}_{\m
 Raising live concurrent agents $N$ past equilibrium \mbox{$L^{\star} = (\mathrm{RPM}_{\mathrm{cap}}/60)\,W_{\mathrm{turn}}$} cannot raise aggregate token throughput (\mbox{$\mathrm{TPS}(N) \le \mathrm{TPS}_{\mathrm{eff}}$}).
 Instead, it multiplies per-task completion time by $N / L^{\star}$, scales resident memory as $N\, m_R(N)$, and triggers prompt-cache TTL eviction whenever \smash[t]{\mbox{$\overline{W}_{\mathrm{wait}}(N) > \tau_{\mathrm{TTL}}$}}.
 Conversely, a bounded pool of \mbox{$N_0 \le L^{\star}$} workers pulling from an unbounded FIFO or priority task queue achieves equivalent job throughput while keeping prompt caches hot.
-Under deterministic fluid pacing, this pool achieves \smash[t]{\mbox{$\overline{W}_{\mathrm{wait}}(N_0) = 0$}} (and \smash[t]{\mbox{$\overline{W}_{\mathrm{wait}} \approx 0$}} empirically under \mbox{$f_L \in [0.65, 0.85]$} to absorb arrival bursts).
+Under deterministic fluid pacing, this pool achieves \smash[t]{\mbox{$\overline{W}_{\mathrm{wait}}(N_0) = 0$}}; empirically, staggering initial launches ($\le \lambda_{\mathrm{cap}}$ launches/s) within \mbox{$f_L \in [0.65, 0.85]$} (\mbox{$f_L \le 0.75$--$0.80$} at high turn-time dispersion) keeps \smash[t]{\mbox{$\overline{W}_{\mathrm{wait}} \approx 0$}}.
 \end{proposition}
 
 \begin{proof}
@@ -146,19 +148,19 @@ Whenever \mbox{$N \ge L^{\star}$}, \mbox{$\lambda(N) = \lambda_{\mathrm{cap}}$} 
 If \smash[t]{${\overline{W}_{\mathrm{wait}}(N) > \tau_{\mathrm{TTL}}}$} forces full-prefix re-prefill, useful throughput drops further.
 By Little's Law~\citep{little1961proof}, all $N$ active loops have cycle time $N / \lambda_{\mathrm{cap}} = (N/L^{\star})\,W_{\mathrm{turn}}$, establishing Eqs.~\eqref{eq:convoy_delay} and~\eqref{eq:task_turnaround}.
 With a bounded pool $N_0 \le L^{\star}$ draining $Q \gg N_0$ queued tasks under deterministic fluid pacing, each admitted task runs unthrottled (\smash[t]{$\overline{W}_{\mathrm{wait}}(N_0) = 0$}), completes in $K W_{\mathrm{turn}}$, frees its slot at once, and caps resident memory at $N_0\, m_R(N_0)$.
-In practice, stochastic arrival bursts are absorbed by choosing $N_0 \in [0.65\,L^{\star}, 0.85\,L^{\star}]$ so \smash[t]{$\overline{W}_{\mathrm{wait}} \approx 0$}.
+In practice, staggering cold-start launches across one $W_{\mathrm{turn}}$ window prevents synchronized Turn-2 sliding-window bursts, while choosing $N_0 \in [0.65\,L^{\star}, 0.85\,L^{\star}]$ absorbs steady-state dispersion so \smash[t]{$\overline{W}_{\mathrm{wait}} \approx 0$}.
 \end{proof}
 
 Proposition~\ref{prop:queue_dominance} yields a simple operational law: \emph{scale the task queue to 1000+ items, never the live process count}.
 
 \begin{table}[tbp]
   \centering\small
-  \caption{Batching parallel tools with deep reasoning yields an analytical $50\times$ token-throughput gain and $6\times$ concurrency headroom at constant RPM. Evaluated at a \tkqty{100}{RPM} public reference (panel~a) and three ceilings on the \tkqty{24.0}{GiB} host (panel~b).}
+  \caption{Tool batching with deep reasoning yields an analytical $50\times$ token-throughput gain and $6\times$ concurrency headroom at constant RPM. Evaluated at a \tkqty{100}{RPM} public reference (panel~a) and three ceilings on the \tkqty{24.0}{GiB} host (panel~b).}
   \label{tab:rpm_batching_grid}
   \begin{threeparttable}
   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l S[table-format=5.0] S[table-format=5.0] S[table-format=2.0] S[table-format=3.1] S[table-format=2.0] @{}}
     \toprule
-    \multicolumn{6}{@{}l}{\emph{Panel a: batching and reasoning depth (100~RPM ref.\textup{\tnote{a}})}} \\
+    \multicolumn{6}{@{}l}{\emph{Panel a: batching and reasoning depth (\tkqty{100}{RPM} ref.\textup{\tnote{a}})}} \\
     \midrule
     Interaction pattern & {$\overline{T}_{\mathrm{tok/req}}$} & {$\mathrm{TPS}_{\mathrm{eff}}$} & {\makecell[r]{$W_{\mathrm{turn}}$\\(\tkunit{\second})}} & {$L^{\star}$} & {$\lfloor 0.80\,L^{\star}\rfloor$} \\
     \midrule
@@ -200,10 +202,8 @@ Figure~\ref{fig:rpm_littles_law_surface} visualizes this trade-off across turn d
 \begin{figure}[tbp]
   \centering
   \tkwidegraphic{figures/fig_rpm_littles_law_surface.pdf}
-  \caption{Beyond Little's Law equilibrium $L^{\star}$, adding live agents yields zero extra throughput while multiplying turnaround by $N/L^{\star}$ and exhausting host RAM.
-  (a)~Equilibrium $L^{\star} = (\mathrm{RPM}_{\mathrm{cap}}/60)\,W_{\mathrm{turn}}$ and safe caps $\lfloor 0.80\,L^{\star}\rfloor$ (hollow circles) across three illustrative ceilings against the 96-agent Reasoning Lane RAM cap, showing the $f_L \in [0.65, 0.85]$ wedge at \tkqty{100}{RPM}.
-  (b)~Normalized turnaround and throughput over $L^{\star} \in [75, 100]$ (\tkrange{$10.0\times$--$13.3\times$} convoy and symbolic \smash[t]{$\overline{W}_{\mathrm{wait}} > \tau_{\mathrm{TTL}}$} eviction at \mbox{$N = 1000$}); the shaded vertical band marks the \tkrange{55--75}-agent operating envelope.
-  (c)~Working set $N\,m_R$ with measured \tkrange{$P_1$--$P_5$} totals (\mbox{$P_1 = \tkqty{2.02}{GiB}$} harmonized).
+  \caption{Beyond equilibrium $L^{\star}$, adding live agents yields zero extra throughput while multiplying turnaround by $N/L^{\star}$ and exhausting host RAM.
+  Panels plot $L^{\star}$ and safe caps $\lfloor 0.80\,L^{\star}\rfloor$ against the 96-agent RAM limit with the $f_L \in [0.65, 0.85]$ wedge at \tkqty{100}{RPM}~(a), normalized turnaround and throughput over $L^{\star} \in [75, 100]$ with the \tkrange{55--75} envelope~(b), and working set $N\,m_R$ with harmonized \tkrange{$P_1$--$P_5$} totals~(c).
   Analytical model, public documentation, and workstation telemetry.}
   \label{fig:rpm_littles_law_surface}
 \end{figure}

@@ -33,10 +33,10 @@ Quality also degrades when one model family acts as both author and verifier wit
   \centering
   \tkwide{%
   \begin{tikzpicture}[x=1in,y=1in,
-      heroarrow/.style={draw=tkslatedeep, line width=0.7pt, -{Latex[length=4pt,width=2.6pt]}},
+      heroarrow/.style={draw=tkslatedeep, line width=0.6pt, -{Latex[length=4pt,width=2.6pt]}},
       heronode/.style={draw=tkslatedeep, line width=0.5pt, rounded corners=2pt,
         anchor=south west, inner sep=0pt},
-      herolock/.style={draw=tkink, line width=0.7pt, rounded corners=2pt,
+      herolock/.style={draw=tkink, line width=0.6pt, rounded corners=2pt,
         fill=tkpaper, anchor=south west, inner sep=0pt}]
     % Exact 6.50 in x 3.25 in hero canvas; all ink strictly inside [0.03, 6.47] x [0.03, 3.22]
     \useasboundingbox (0,0) rectangle (6.50,3.25);
@@ -119,7 +119,7 @@ Quality also degrades when one model family acts as both author and verifier wit
     % Policy band 45..80
     \pgfmathsetmacro{\plo}{2.34 + 45*1.70/140}
     \pgfmathsetmacro{\phi}{2.34 + 80*1.70/140}
-    \filldraw[fill=tkpaper, draw=tkcobalt, line width=0.7pt]
+    \filldraw[fill=tkpaper, draw=tkcobalt, line width=0.6pt]
       (\plo,2.455) rectangle (\phi,2.540);
     \node[anchor=east, font=\tkfigticks, text=tkink, inner sep=0pt]
       at ({\plo - 0.05},2.498) {policy};
@@ -128,7 +128,7 @@ Quality also degrades when one model family acts as both author and verifier wit
     % Operating envelope 55..75
     \pgfmathsetmacro{\elo}{2.34 + 55*1.70/140}
     \pgfmathsetmacro{\ehi}{2.34 + 75*1.70/140}
-    \filldraw[fill=tkcobalt, draw=tkcobalt, line width=0.7pt]
+    \filldraw[fill=tkcobalt, draw=tkcobalt, line width=0.6pt]
       (\elo,2.315) rectangle (\ehi,2.400);
     \node[anchor=east, font=\tkfigticks, text=tkink, inner sep=0pt]
       at ({\elo - 0.05},2.358) {envelope};
@@ -136,14 +136,14 @@ Quality also degrades when one model family acts as both author and verifier wit
       at ({\ehi + 0.05},2.358) {55--75};
     % HTTP 429 cliff at 130
     \pgfmathsetmacro{\cliff}{2.34 + 130*1.70/140}
-    \draw[draw=tkvermilion, line width=1.1pt, dash pattern=on 4pt off 2pt]
+    \draw[draw=tkvermilion, line width=1.2pt, dash pattern=on 4pt off 2pt]
       (\cliff,2.22) -- (\cliff,2.65);
     \node[anchor=east, font=\tkfigticks, text=tkink, inner sep=0pt]
       at (4.10,2.74) {HTTP 429 cliff \tkfigapprox\ 130};
     \node[anchor=north west, align=left, font=\tkfigticks, text=tkink, inner sep=0pt]
       at (2.28,1.80) {%
         review, research and drafting agents\\
-        ${<}\,0.1$~core, 61.1--130.6\,MiB each\\[4pt]
+        <0.1~core, 61.1--130.6\,MiB each\\[4pt]
         parallel tool batching\\
         deep reasoning budgets\\
         Priority-0/1 load shedding};
@@ -202,7 +202,7 @@ Quality also degrades when one model family acts as both author and verifier wit
         hill-climbing on page PNGs};
 
     % Publication lock terminal node
-    \filldraw[fill=tkpaper, draw=tkink, line width=0.7pt, rounded corners=2pt]
+    \filldraw[fill=tkpaper, draw=tkink, line width=0.6pt, rounded corners=2pt]
       (4.38,0.06) rectangle (5.44,0.28);
     \node[anchor=center, font=\tkfigticks\bfseries, text=tkink, inner sep=0pt]
       at (4.91,0.17) {publication lock};
@@ -227,9 +227,9 @@ Quality also degrades when one model family acts as both author and verifier wit
 Figure~\ref{fig:two_lane_paperorchestra_hero} outlines this unified architecture. This monograph makes five core contributions:
 \begin{enumerate}
   \item \emph{Two-lane capacity and shared-RPM bounds (\cref{sec:capacity_model}):} We derive parameterized sizing rules that separate Verification Lane ($\mathcal{L}_V$) compute caps from Reasoning Lane ($\mathcal{L}_R$) agent caps in IEC binary units (\tkunit{GiB}, \tkunit{MiB}, and \tkunit{KiB}). Pairing Little's Law~\citep{little1961proof} with shared-\tkunit{RPM} accounting yields an analytical $50\times$ token-throughput gain and proves, under stationary fluid flow, queue-depth dominance over client-paced swarms.
-  \item \emph{Mechanical workstation invariants (\cref{sec:invariants}):} We formalize four enforced host controls: single-thread numerical pinning, ephemeral clone isolation with bytecode suppression, a background-only macOS Tk harness obeying the Tcl/Tk~9 ordering rule, and Priority-0/1 load shedding. We also audit provider transport reliability across 1453 historical runs.
+  \item \emph{Mechanical workstation invariants (\cref{sec:invariants}):} We formalize four host controls: single-thread numerical pinning, ephemeral clone isolation with bytecode suppression, a background-only macOS Tk harness obeying the Tcl/Tk~9 ordering rule, and Priority-0/1 load shedding. We also audit provider transport reliability across 1453 historical runs.
   \item \emph{Empirical sweep and observational natural experiment (\cref{sec:empirical_eval}):} Across a five-point live sweep, two daytime snapshots ($S_1$ at 11:50:59 and $S_2$ at 18:44:10~EST), and 584 completed council reports over \tkqty{31.10}{\hour}, we contrast overnight Reasoning Lane saturation against afternoon Verification Lane contention while analyzing slice-mix confounding and the \tkqty{18.83}{\minute} intra-round straggler barrier.
-  \item \emph{Multi-family authoring (\cref{sec:paperorchestra}):} Extending PaperOrchestra~\citep{song2026paperorchestra}, we assign Claude Opus~5.5 (design), Gemini~4 Carbon (forensic auditing and Citation-F1 consolidation across \mbox{$290 \to 255$} master references), and Gemini~4 Neon (prose and mathematical synthesis) to disjoint $\mathcal{L}_R$ roles (40~initial, 48~post-snapshot tasks), decoupled from local $\mathcal{L}_V$ builds and rendering.
+  \item \emph{Multi-family authoring (\cref{sec:paperorchestra}):} Extending PaperOrchestra~\citep{song2026paperorchestra}, we assign Claude Opus~5.5 (design), Gemini~4 Carbon (forensic auditing and Citation-F1 consolidation across \mbox{$290 \to 255$} master references), and Gemini~4 Neon (prose and mathematical synthesis) to disjoint $\mathcal{L}_R$ roles (40~initial, 48~post-snapshot tasks), decoupled from local $\mathcal{L}_V$ builds and plate rendering.
   \item \emph{Blind page-PNG visual hill-climbing (\cref{sec:paperorchestra_hillclimb}):} We define a bounded multi-axis visual review loop on compiled page rasters enforcing typography, accessibility, numeric parity, and hardware honesty across all 16~monographs, with anti-divergence reset triggers from Paper~02~\citep{tk2026p02}.
 \end{enumerate}
 

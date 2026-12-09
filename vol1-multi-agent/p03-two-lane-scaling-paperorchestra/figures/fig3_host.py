@@ -88,7 +88,7 @@ def _panel_a(fig, cv):
     ax.xaxis.set_major_locator(FixedLocator([0, 1]))
     ax.xaxis.set_major_formatter(FixedFormatter([
         "Verification\n1.00" + c.EN + "2.87 cores",
-        "Reasoning\n< 0.1 core",
+        "Reasoning\n<0.1 core",
     ]))
     ax.tick_params(axis="x", length=0)
     ax.grid(False, axis="x")
@@ -165,7 +165,7 @@ def _panel_b(fig, cv):
         pts[sid] = (_xin(B_BOX, B_XLIM, n), _yin(B_BOX, B_YLIM, load, True))
     p4x, p4y = pts["P4"]
     ax.plot([130], [c.SWEEP[3][4]], linestyle="none", marker="o", ms=8.2, mfc="none",
-            mec=c.INK, mew=0.7, zorder=5, clip_on=False)
+            mec=c.INK, mew=c.LW_AXIS, zorder=5, clip_on=False)
     c.txt(cv, pts["P1"][0] - 0.06, pts["P1"][1], c.sub("P", 1), ha="right",
           va="center_baseline", box=ax.patch)
     c.txt(cv, pts["P2"][0], pts["P2"][1] + 0.055, c.sub("P", 2), ha="center", box=ax.patch)

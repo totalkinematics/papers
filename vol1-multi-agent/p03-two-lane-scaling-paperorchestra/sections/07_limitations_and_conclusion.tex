@@ -10,7 +10,7 @@ This section states those scope boundaries, distills an operational scaling play
 
 \subsection{Limitations and threats to validity}\label{sec:limitations}
 
-Five scope boundaries govern the external validity of our measurements and capacity bounds.
+Five scope boundaries govern external validity.
 
 \paragraph{Single-host snapshots and heuristic capacity rules}
 All workstation telemetry ($P_1$--$P_5$, $S_1, S_2$) and the sole observed HTTP~429 cliff at 130~agents derive from single point-in-time operational snapshots (without repeated trials or spread intervals) on one 15-core ($5\mathrm{P}+10\mathrm{E}$), \tkqty{24.0}{GiB} Apple Silicon macOS host.
@@ -19,7 +19,7 @@ Similarly, the \tkrange{55--75} Reasoning Lane operating envelope (\tkrange{45--
 Our operational Verification Lane cap of \tkrange{4--6} mixed \tkrange{0.58--2.37}\,\tkunit{GiB} workers intentionally exceeds the conservative peak-memory formula value of~3 (and briefly exceeds \mbox{$P_{\mathrm{cores}} = 5$} during I/O phases), confirming that Eq.~\eqref{eq:verif_cap} is a planning baseline rather than a hard kernel wall.
 
 \paragraph{Unobservable quota parameters}
-Client telemetry confirms a shared per-user \tkunit{RPM} metric across Gemini~4 Neon, Gemini~4 Carbon, and Claude Opus~5.5, zero \tkunit{TPM} or daily token-cap rejections, and rolling 1-minute HTTP~429 recovery without account locks.
+Our client telemetry confirms a shared per-user \tkunit{RPM} metric across Gemini~4 Neon, Gemini~4 Carbon, and Claude Opus~5.5, zero \tkunit{TPM} or daily token-cap rejections, and rolling 1-minute HTTP~429 recovery without account locks.
 However, four enterprise administration parameters remain unobservable from the client:
 \begin{enumerate}
   \item exact license edition mix and pooled credit balance;
@@ -31,13 +31,12 @@ Moreover, without administrative telemetry, a fixed-concurrency request-rate pro
 Every \tkqty{100}{RPM} evaluation in Table~\ref{tab:rpm_batching_grid} is therefore an illustrative public-baseline reference; $L^{\star}$ and $\mathrm{TPS}_{\mathrm{eff}}$ remain symbolic in production.
 
 \paragraph{Latency proxy and slice-mix confounding}
-Per-seat durations (\mbox{$N = 584$}) rely on the artifact proxy $\texttt{report\_mtime} \mkern4mu{-}\mkern4mu \texttt{launchedAt}$ for completed single-attempt reports (${\ge}\tkqty{2500}{B}$), omitting 9~skeletons and 16~retries.
+Per-seat durations (\mbox{$N = 584$}) use the proxy \texttt{report\_mtime} $-$ \texttt{launchedAt} on completed single-attempt reports (${\ge}\tkqty{2500}{B}$), omitting 9~skeletons and 16~retries.
 Censoring bounds keep the campaign median at or below \tkqty{30.97}{\minute} and leave Phase~4 conservative under lock truncation (\cref{sec:natural_experiment}).
 
-Direct comparison of Phase~2 (\tkqty{26.66}{\minute} median, \tkqty{40.29}{\minute} p90, \mbox{$n = 47$}) against Phase~4 (\tkqty{35.51}{\minute} median, \tkqty{70.23}{\minute} p90, \mbox{$n = 131$}) confounds clock time with slice composition.
-Even so, all 8/8 matched slices ran slower in Phase~4: pooled median rose to \tkqty{36.48}{\minute}, with a \tkrange{4.82--15.41}\,\tkunit{min} bootstrap 95\,\% CI and \mbox{Mann--Whitney} \mbox{$p = 1.65 \times 10^{-6}$}.
-Afternoon rounds ran more heavy CAD and control slices (\tkpath{dog1/cad-docs}, \tkpath{glove1/cad-docs}, \tkpath{tk1/cad-spec}, and \tkpath{tk1/control-skills}), producing 5/6 Phase-4 ${\ge}\tkqty{2.0}{\hour}$ tails.
-Phase~4's 74.3\,\% p90 jump therefore reflects observational evidence of compounding slice-mix shifts and local Verification Lane CPU load ($S_1, S_2$), rather than a randomized experiment.
+Comparing Phase~2 (\tkqty{26.66}{\minute} median, \tkqty{40.29}{\minute} p90, \mbox{$n = 47$}) against Phase~4 (\tkqty{35.51}{\minute} median, \tkqty{70.23}{\minute} p90, \mbox{$n = 131$}) confounds clock time with slice mix and round-number growth as regression and chaos suites expand.
+Even so, all 8/8 matched slices ran slower in Phase~4: pooled median rose to \tkqty{36.48}{\minute} (95\,\% CI \tkrange{4.82--15.41}\,\tkunit{min}; seat \mbox{Mann--Whitney} $p = 1.65 \times 10^{-6}$~\citep{mann1947test}, round-clustered $p = 1.68 \times 10^{-4}$).
+Heavy afternoon CAD and control rounds (\tkpath{dog1/cad-docs}, \tkpath{glove1/cad-docs}, \tkpath{tk1/cad-spec}, and \tkpath{tk1/control-skills}) produced 5/6 Phase-4 ${\ge}\tkqty{2.0}{\hour}$ tails, so the 74.3\,\% p90 jump reflects compounding slice mix, round growth, and Verification Lane CPU load ($S_1, S_2$) rather than a randomized experiment.
 
 \paragraph{PaperOrchestra scope and self-evaluation risk}
 Our PaperOrchestra workflow~\citep{song2026paperorchestra} uses the same three frontier families studied in Volume~I, carrying a known self-preference risk~\citep{panickssery2024self}.
@@ -53,10 +52,10 @@ Open physical and owner-decision holds stay tracked via strict-\texttt{xfail} ma
 
 Distilling \cref{sec:capacity_model,sec:invariants,sec:empirical_eval,sec:paperorchestra} yields five operational rules for running multi-agent engineering or publishing campaigns on one workstation:
 \begin{enumerate}
-  \item \emph{Partition Verification and Reasoning Lanes under separate semaphores.} Cap local CAD, simulation, sanitizer, and rendering workers via Eq.~\eqref{eq:verif_cap} at \tkrange{4--6} mixed pinned workers on a 15-core, \tkqty{24.0}{GiB} host, while keeping Reasoning Lane agents inside \tkrange{$0.65\,L^{\star}$--$0.85\,L^{\star}$} (\tkrange{55--75} target, \tkrange{45--80} policy band).
+  \item \emph{Partition Verification and Reasoning Lanes under separate semaphores.} Cap local CAD, simulation, sanitizer, and rendering workers via Eq.~\eqref{eq:verif_cap} at \tkrange{4--6} mixed pinned workers on a 15-core, \tkqty{24.0}{GiB} host while holding Reasoning Lane agents inside \tkrange{$0.65\,L^{\star}$--$0.85\,L^{\star}$} (\tkrange{55--75} target within the \tkrange{45--80} policy band).
   \item \emph{Enforce host isolation.} Pin all four thread caps in \cref{inv:blas} to~1, and run read-only probes in temporary clones with \texttt{python~-B} and an explicit \texttt{PYTHONPATH} (\cref{inv:isolation}). On macOS, apply the prohibited activation policy (value~2, \cref{inv:tk}) only after \texttt{\_tkloaded} is true, and reclaim scratch and completed worktrees between waves.
   \item \emph{Maximize tokens per request, not process count.} Require batched parallel tool calls and deep reasoning budgets (\texttt{xhigh}/\allowbreak\texttt{max}/\allowbreak\texttt{high}) to hold $W_{\mathrm{turn}}$ at \tkrange{48--60}\,\tkunit{s} (up to an analytical $50\times$ TPS gain at constant \tkunit{RPM}), and drain arbitrarily deep queues through a bounded worker pool rather than spawning client-paced mega-swarms (Proposition~\ref{prop:queue_dominance}).
-  \item \emph{Tier waves for load shedding and pipeline around stragglers.} Assign critical fixers and blind councils to Priority-0 and exploratory sweeps to Priority-1 (\cref{inv:shedding}), so the first HTTP~429 or \mbox{$\mathrm{load}_{1\mathrm{m}} > N_{\mathrm{cores}}$} event cancels Priority-1 threads immediately. Start fixer patches asynchronously once 2/3~seats land and fold late straggler findings incrementally to recover ${\sim}\tkqty{19}{\minute}$ per round without relaxing unanimous acceptance.
+  \item \emph{Tier waves for shedding and stragglers.} Assign fixers and blind councils to Priority-0 and speculative sweeps to Priority-1 (\cref{inv:shedding}), so any HTTP~429 or \mbox{$\mathrm{load}_{1\mathrm{m}} > N_{\mathrm{cores}}$} cancels Priority-1 threads immediately. Start fixer patches asynchronously once 2/3~seats land and fold late straggler findings incrementally, recovering ${\sim}\tkqty{19}{\minute}$ per round without relaxing the unanimous 3-seat gate.
   \item \emph{Decouple multi-family authoring from builds and audit visually.} Keep pure-LLM outlining, forensic Citation-F1 auditing, and drafting in the Reasoning Lane ($\mathcal{L}_R$), isolate plate rendering and Tectonic builds in the Verification Lane ($\mathcal{L}_V$), and close every monograph via bounded blind page-PNG hill-climbing with structural-reset escalation.
 \end{enumerate}
 
@@ -67,11 +66,7 @@ Verification Lane compute exhausts local cores and unified memory long before ag
 Sizing both lanes under independent semaphores (\cref{sec:capacity_model}), pinning numerical libraries to one thread and isolating clones (\cref{sec:invariants}), and shedding Priority-1 exploration at the first HTTP~429 (\cref{sec:empirical_eval}) kept one workstation productive across an entire multi-repository campaign.
 \cref{sec:paperorchestra} shows how the same architectural split governs automated multi-family monograph authoring at series scale.
 
-Four controlled follow-up studies would resolve our largest remaining uncertainties.
-First, randomized multi-host benchmarks across distinct core and memory budgets can test the portability of Eqs.~\eqref{eq:verif_cap}--\eqref{eq:reason_cap}.
-Second, slice-stratified trials under fixed synthetic quotas can decouple CAD workload mix from local CPU saturation.
-Third, automated per-turn token and round-trip telemetry can replace artifact-mtime proxies.
-Fourth, independent human evaluations of Wave~4 visual hill-climbing can test publication quality across Volumes~I--IV.
+Four controlled studies would close the largest remaining gaps: multi-host benchmarks testing Eqs.~\eqref{eq:verif_cap}--\eqref{eq:reason_cap} portability across core and RAM budgets; slice-stratified trials under fixed synthetic quotas decoupling CAD mix from CPU load; per-turn token and round-trip logging replacing artifact-mtime proxies; and independent human evaluations of Wave~4 visual hill-climbing across Volumes~I--IV.
 
 \section*{Ethics, LLM-use disclosure, and reproducibility}
 
@@ -79,11 +74,11 @@ This study involved no human subjects, crowd workers, or personal data; all anal
 To respect institutional security boundaries, private enterprise project identifiers, billing settings, and unobservable custom quota overrides are omitted.
 
 \paragraph{LLM-use disclosure}
-Frontier language models from the families studied in Volume~I---Claude Opus~5.5, Gemini~4 Carbon, and Gemini~4 Neon---took part in both the six-repository verification campaign and the cross-family PaperOrchestra~\citep{song2026paperorchestra} design, forensic auditing, and drafting pipeline of \cref{sec:paperorchestra}.
-Recognizing self-preference risks~\citep{panickssery2024self}, an independent family audited every table and equation against frozen JSON and TSV ledgers alongside deterministic Python syntax, unit-conversion, and automated bibliography checks.
+All three Volume~I families (Claude Opus~5.5, Gemini~4 Carbon, and Gemini~4 Neon) served in both the six-repository verification campaign and the cross-family design, forensic auditing, and drafting workflow of \cref{sec:paperorchestra}~\citep{song2026paperorchestra}.
+Recognizing self-preference risks~\citep{panickssery2024self}, an independent family audited every table and equation against frozen JSON and TSV ledgers with deterministic Python syntax, unit-conversion, and bibliography checks.
 
 \paragraph{Reproducibility}
 All locked metrics derive directly from the 8~December 2026 (18:58:26~EST) telemetry snapshot spanning 625~council dispatches, 584~completed reports, 188~complete triplets, 1453~provider ledger runs, 5~sweep points, 2~daytime contention snapshots, and 40~to 48~authoring tasks.
 Host snapshots ran macOS \texttt{ps~-eo~rss,pcpu,comm} and \texttt{sysctl~-n} \texttt{vm.loadavg} \texttt{vm.swapusage}.
-All 67~cited works resolve against our 255-entry master bibliography (\texttt{master\_\allowbreak references.bib}).
+All 68~cited works resolve against our 255-entry master bibliography (\texttt{master\_\allowbreak references.bib}).
 Exact hosted checkpoints, upstream quota dynamics, and live host load cannot be replayed externally; all offline derivations, unit conversions, figure scripts, and monograph builds reproduce via \cref{app:repro}.
