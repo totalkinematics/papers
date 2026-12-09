@@ -1,0 +1,60 @@
+% =============================================================================
+% Section 10: Limitations and Hardware Honesty
+% =============================================================================
+
+\section{Limitations and hardware honesty}
+\label{sec:limitations}
+
+This section catalogs what pre-fabrication software verification cannot establish before hardware exists, together with every active strict-\texttt{xfail} hold and open audit defect.
+
+\subsection{What the model cannot know yet}
+\label{sec:lim_unknowns}
+
+Pre-fabrication verification removes entire classes of geometric, kinematic, tolerance, and preload defects before metal is cut, yet cannot replace bench measurement.
+We list every epistemic boundary, modeling assumption, strict-\texttt{xfail} hold, and open pre-procurement defect transparently.
+
+\paragraph{Zero physical fabrication or empirical bench measurement}
+No physical \texttt{tk1} component, actuator, fastener, PCB, battery pack, or fixture has been ordered, machined, laser-cut, bent, 3D-printed, reamed, wired, weighed, or torqued.
+In \tkpath{tools/mass_table.csv}, the \tkpath{weighed_g} column is blank across all 91 data rows (lines~2\nobreakdash--92).
+Every mass, inertia tensor, clearance, clash volume, strip ratio, and friction margin reported here is computed from CAD solids, vendor documents, and analytical mechanics; no bolt preload has been measured via ultrasonic stretch or load cells, and five active strict-\texttt{xfail} gates (\cref{tab:strict_xfails}) block procurement on unresolved holds.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Five strict-\texttt{xfail} test gates hold back procurement and cutting on unresolved vendor-CAD mismatches, geometry trade-offs, and fuse ratings at commit \texttt{744e8cc}.
+  A sixth historical \texttt{xfail} (hip-roll over-adduction) was resolved prior to \texttt{744e8cc} by clamping the balancer to \tkqty{\pm 0.15}{\radian}.}
+  \label{tab:strict_xfails}
+  \small\renewcommand{\arraystretch}{1.12}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}c >{\raggedright\arraybackslash}p{0.80in} >{\raggedright\arraybackslash}p{1.25in} >{\raggedright\arraybackslash}p{0.84in} >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \# & Gate ID & Test module & Hardware & Holdback and resolution gate \\
+    \midrule
+    1 & \texttt{TKM-1} (\texttt{RS02}) & Actuator interfaces (lines~96\nobreakdash--125) & \texttt{A01} (\mbox{$\mathrm{M4}\tkby 16$}) & STEP depth \tkqty{6.0}{\milli\meter} vs.\ drawing \tkqty{7.0}{\milli\meter}; no stock screw fits \tkqty{6.0}{\milli\meter}. Measure Order-1 \texttt{RS02} at \texttt{C3} before Order~2 cuts \texttt{A01}. \\
+    2 & \texttt{TKM-1} (\texttt{RS06}) & Actuator interfaces (lines~96\nobreakdash--125) & \texttt{L06}/\texttt{L12} (\mbox{$\mathrm{M4}\tkby 12$}) & STEP depth \tkqty{4.7}{\milli\meter} vs.\ drawing \tkqty{6.0}{\milli\meter}; no stock screw fits \tkqty{4.7}{\milli\meter}. Measure Order-2 \texttt{RS06} at \texttt{C3} before Order~4 cuts legs. \\
+    3 & Owner \texttt{D8} & Hardware-CAD test suite & \texttt{L08}, \texttt{L09} & Eight M3 countersinks (\tkqty{6.9}{\milli\meter} rim, \tkqty{3.175}{\milli\meter} from edge) break out by \tkqty{0.275}{\milli\meter}; lengthening closes \tkqty{2.4}{\milli\meter} \tkpath{FOOT_GAP}. Held before Order~4. \\
+    4 & Owner \texttt{D7} & Hardware-CAD test suite & \texttt{P04} tray & Nine \mbox{4\tkby\tkqty{24}{\milli\meter}} strap slots sit beneath \tkqty{45}{\milli\meter} packs, and \tkqty{48}{\milli\meter} pack overhangs \tkqty{48.0}{\milli\meter} half-depth. Held before Order~2. \\
+    5 & Owner \texttt{C5} & Power-safety test suite & Servo fuse & \texttt{0997005.WXN} \tkqty{5}{\ampere} MINI fuse (\tkqty{1.0}{\kilo\ampere} DC in \tkqty{32}{\volt} holder) underrated for \tkqty{1.857}{\kilo\ampere} 12S short; \tkqty{600}{\volt}~DC / \tkqty{50}{\kilo\ampere}~DC \texttt{KLKD005} upgrade required before \texttt{C7}~\cite{tk2026p06}. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\paragraph{Unmeasured tribology, uncertified alloys, and analytical scope limits}
+All VDI~2230 checks rely on handbook nut-factor bounds ($K_{\mathrm{sock}} \in [0.14, 0.20]$, $K_{\mathrm{csk}} \in [0.175, 0.28]$), unmeasured dry aluminum faying friction ($\mu_f = 0.15$), and wrought \mbox{6061-T6} shear strength ($\tau_{\mathrm{Al}} = \tkqty{186.0}{\mega\pascal}$).
+RobStride does not specify the aluminum alloy or temper of its tapped housings and output flanges, and generic \tkqty{60}{\milli\meter}/\tkqty{70}{\milli\meter} M4 standoffs (\tkpath{bom/items.yaml}:111\nobreakdash--112) may be softer \mbox{6063-T5} or \mbox{2011-T3} rather than \mbox{6061-T6}.
+Our coded bolted-joint model audits static pure-torsion preload at dual $K$ bounds only; it omits ISO~6789 wrench calibration scatter ($\alpha_A$), uniform-pressure conical bearing integration ($D_{w,\mathrm{press}}$), cantilevered overturning bending on undowelled flanges (\texttt{A01}), VDI~2230 embedding relaxation ($F_Z$), Alexander nut-dilation and thread-bending knockdowns ($C_2, C_3$), high-cycle fatigue, impact shock, polymer creep~\cite{xie2020preloadcreep}, and 3D finite-element stresses.
+As quantified in \cref{sec:results_margins,sec:results_a01_window}, evaluating socket joints at the unified dry $\mu = 0.150$ bound ($K = 0.2124$) drops bench \texttt{X02}\,$\to$\,\texttt{RS03} to \tkqty{12.88}{\newton\meter} ($< \tkqty{13.0}{\newton\meter}$ stall), while unmodeled wrench scatter, embedding, and bending losses can induce peak-torque slip on \texttt{A01} at \tkqty{1.80}{\newton\meter} despite its $1.93\times$ static margin over the \tkqty{9.0}{\newton\meter} arm software limit.
+CAD inertias likewise assume uniform density in bought components and uniform mass scaling for the \tkqty{0.450}{\kilo\gram} \texttt{P02}/\texttt{L01} reserve, while MuJoCo uses primitive contact shapes and placeholder joint \texttt{armature}, \texttt{damping}, and \texttt{frictionloss} pending physical identification in commissioning step~\texttt{C4}~\cite{tk2026p07}.
+Because RobStride publishes no external bearing moment rating, \tkqty{40}{\newton\meter} (\texttt{RS03}) and \tkqty{20}{\newton\meter} (\texttt{RS02}) bending capacities remain unverified until bench proof test~\texttt{C4a}, alongside the five active strict-\texttt{xfail} procurement holds in \cref{tab:strict_xfails}.
+
+\paragraph{All five active strict-\textup{\texttt{xfail}} commissioning and owner-decision holds}
+Every unresolved vendor-geometry disagreement or owner hold is pinned with \texttt{@pytest.mark.xfail(strict=True)} so that silently clearing the condition raises a hard \texttt{XPASS} failure until retired explicitly (\cref{tab:strict_xfails}).
+Specifically, \texttt{TKM-1} (\tkpath{tests/test_actuator_interfaces.py}:96\nobreakdash--125) blocks Order~2 cutting of \texttt{A01} and Order~4 cutting of \texttt{L06}/\texttt{L12} until depth-gauge checks in step~\texttt{C3} settle whether real \texttt{RS02} and \texttt{RS06} bores match their drawings (\tkqty{7.0}{\milli\meter} / \tkqty{6.0}{\milli\meter}) or their shallower vendor STEP models (\tkqty{6.0}{\milli\meter} / \tkqty{4.7}{\milli\meter}).
+Owner Decision~\texttt{D8} holds back \texttt{L08}/\texttt{L09} until the \tkqty{0.275}{\milli\meter} end-countersink breakout is resolved against the \tkqty{2.4}{\milli\meter} rear-tab foot gap.
+Owner Decision~\texttt{D7} holds back battery tray \texttt{P04} until LiPo thickness and strap-slot routing are finalized.
+Owner Decision~\texttt{C5} forbids installing 12S LiPo packs before upgrading the \tkqty{1.0}{\kilo\ampere} MINI servo-feed fuse (\texttt{0997005.WXN} in a \tkqty{32}{\volt} holder on a \tkqty{48}{\volt} bus) against \qtyrange{1.1}{1.9}{\kilo\ampere} (\tkqty{1.857}{\kilo\ampere} worst-case) short-circuit current; companion power-safety analysis specifies a \tkqty{600}{\volt}~DC / \tkqty{50}{\kilo\ampere}~DC Littelfuse \texttt{KLKD005} fuse~\cite{tk2026p06} (noting that \tkpath{docs/build.md}:975 quotes a conservative \tkqty{10}{\kilo\ampere} distributor listing).
+Companion \texttt{tk1} subsystems maintain matching pre-hardware holds, including live \tkpath{VOLTS_ORDER} byte-order verification in step~\texttt{C2}~\cite{tk2026p06}, bench confirmation of \texttt{EL05} firmware torque clamping, zero paid external-model \texttt{KineBench} runs, and an iOS \texttt{TK1Face} app not yet executed on a physical iPhone~16~Pro~\cite{tk2026p08}.
+
+\paragraph{Open audit defects and non-unanimous convergence}
+Across twelve independent review rounds on the CAD codebase, no round passed unanimously.
+At commit \texttt{744e8cc}, all three independent review seats scored 8/10 with zero critical findings and left two major classes open (\cref{tab:T4_findings_and_status}): friction-only \texttt{L14} and \texttt{W03}\nobreakdash--\texttt{W07} adapters, and the \tkqty{\pm 0.20}{\milli\meter} \mbox{ISO~2768-1} class~m tolerance step above \tkqty{6.0}{\milli\meter}, alongside our two tightening-schedule refinements (\texttt{X02} on \texttt{RS03} at unified $\mu = 0.150$ and \texttt{A01} midpoint recentering).
+Four minor cleanup items stay open: eight unlogged fastener rows in \tkpath{docs/build.md}, non-finite helper input validation including \tkpath{counterbore_depth()}, DIN~582 parser asymmetry plus omitted M8 washer tolerance in \tkpath{eye_nut_screw()}, and stale torque or caster prose in \tkpath{bom/items.yaml} and \tkpath{sim/estimate.py}.
+Two physical cautions also remain tracked: \tkpath{left_hip_roll}'s \tkqty{96}{\percent} cyclic standstill load (\tkqty{12.48}{\newton\meter} of \tkqty{13.00}{\newton\meter}) requires thermal soak testing in~\texttt{C9}, and Pololu~2692 ball casters'~\tkqty{\approx 4.5}{\kilo\gram} rating must be verified or upgraded against the \tkqty{14.794}{\kilo\gram} wheeled mass before optional Order~3.

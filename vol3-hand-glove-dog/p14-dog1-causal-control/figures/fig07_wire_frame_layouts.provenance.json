@@ -1,0 +1,84 @@
+{
+  "figure": "fig07_wire_frame_layouts",
+  "width_in": 6.5,
+  "height_in": 4.1,
+  "png_px": [
+    1950,
+    1230
+  ],
+  "png_dpi": 300,
+  "text_audit": "148 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+  "pin": "3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a",
+  "repo": "dog1",
+  "script": "figures/fig07_wire_frame_layouts.py",
+  "kind": "schematic: byte layouts recorded from the pinned sources",
+  "data": [
+    "figures/data/fig11_fields.csv",
+    "figures/data/fig11_fields.json"
+  ],
+  "recorder": "figures/src/fig11_layouts.py",
+  "csv_sha256": "b5bfce38ebffb19dad606bba4b004750353231f7f9ccf88a2651bd32a32a24bc",
+  "pinned_blobs": {
+    "firmware/pi/dog1_pi/link.py": "73b2c1649dd00b55e5a31a09395b1a76f3fabbc9",
+    "firmware/include/link.h": "7d125efb103aba3f28e133d558f23c4c8cf07900",
+    "firmware/src/link.cpp": "251cd3bc6861a58edfcc1dfc40f05551d1793a66",
+    "firmware/pi/dog1_pi/server.py": "95a1838a0f971732f267fe894d224b8435e24efa",
+    "firmware/pi/dog1_pi/config.py": "000d68dd115be6a1875342ae6659b0a32f860ac5",
+    "firmware/src/main.cpp": "c5673248917accbc18b2ff1e4edc79c32fdb5a0d"
+  },
+  "checks": {
+    "caption_numbers": "type bytes, payload and CRC lengths, worst-case framed lengths, END/ESC, CRC poly/init/check, 64-byte cap, ESC 0x00 END trailer, bytes 37-39",
+    "body_numbers": "baud, flag bits, gait codes, status bits, ack flag bits and every byte range quoted in sections/09_appendix.tex",
+    "codec": {
+      "crc_check": "0x29B1",
+      "framed_worst_B": {
+        "Command": 74,
+        "Sync": 10,
+        "Telemetry": 86
+      },
+      "cap": {
+        "64_B_packet_decoded": true,
+        "65_B_packet_discarded": true
+      },
+      "annulment_split_points": {
+        "Command": {
+          "framed_B": 41,
+          "split_points": 40,
+          "splits_mid_escape": 3,
+          "partial_frames_dropped": 40,
+          "next_frame_decoded": 40
+        },
+        "Sync": {
+          "framed_B": 7,
+          "split_points": 6,
+          "splits_mid_escape": 1,
+          "partial_frames_dropped": 6,
+          "next_frame_decoded": 6
+        },
+        "Telemetry": {
+          "framed_B": 48,
+          "split_points": 47,
+          "splits_mid_escape": 4,
+          "partial_frames_dropped": 47,
+          "next_frame_decoded": 47
+        }
+      }
+    }
+  },
+  "encoding": {
+    "amber_frame": "wire sequence byte u of Command and Sync (byte 1; pure tkamber)",
+    "sky_frame": "Telemetry acknowledgement bytes 37-39 (pure tksky)",
+    "vermilion_dash": "link reset boundary and 64-byte packet cap (pure tkvermilion)",
+    "neutral Telemetry seq": "Teensy transmit counter (firmware/src/main.cpp:397)"
+  },
+  "sources": {
+    "trailer": "firmware/pi/dog1_pi/server.py:348",
+    "unstarted_frames_dropped": "firmware/pi/dog1_pi/server.py:352",
+    "wire_seq_never_0": "firmware/pi/dog1_pi/server.py:394",
+    "telemetry_seq_counter": "firmware/src/main.cpp:397",
+    "baud": "firmware/pi/dog1_pi/config.py:14",
+    "cap_comment": "firmware/include/link.h:46",
+    "crc16": "firmware/pi/dog1_pi/link.py:73",
+    "slip_decoder": "firmware/pi/dog1_pi/link.py:223"
+  }
+}

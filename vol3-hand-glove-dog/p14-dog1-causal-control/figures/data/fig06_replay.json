@@ -1,0 +1,78 @@
+{
+  "figure": "fig06_causal_ack_fuzz_trace",
+  "pin": "3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a",
+  "test": "tests/test_pi.py::test_r31_pi_bridge_unobserved_sticky_ack_tx_scrub_and_causal_fuzz",
+  "committed_lines": {
+    "test_def": 2620,
+    "alloc_first": 2637,
+    "alloc_last": 2675,
+    "fuzzer_first": 2778,
+    "fuzzer_last": 2921
+  },
+  "log_lines_added": 15,
+  "verbatim_check": "pass",
+  "pytest_exit_code": 0,
+  "equality_gate": {
+    "seeds": 160,
+    "final_rng_state_sha256_match": 160,
+    "method": "sha256(repr(random.Random.getstate())) at the end of each run, test run versus replay"
+  },
+  "assertions": {
+    "S0_allocations_checked": 192608,
+    "S1_published_ack_checks": 709,
+    "L1_liveness_checks": 160,
+    "violations": 0
+  },
+  "steps_total": 35200,
+  "event_totals_all_seeds": {
+    "telemetry": 2546,
+    "outage": 2385,
+    "takeover": 2094,
+    "reopen": 1761,
+    "reboot": 1450,
+    "uplink_drop": 15160
+  },
+  "traces": {
+    "0": {
+      "profile": "default",
+      "steps": 220,
+      "final_rng_state_sha256": "66170bf5cda58b63a8fd0ea2dd843fd9a7db72454006a68bf20bbd9c55a7362c",
+      "counts": {
+        "alloc": 210,
+        "S1": 0,
+        "L1": 1,
+        "telemetry": 12,
+        "outage": 26,
+        "takeover": 10,
+        "reopen": 9,
+        "reboot": 9,
+        "uplink_drop": 15
+      },
+      "csv": "figures/data/fig06_seed0.csv",
+      "csv_sha256": "e5a2b3e5f66f00e9d8581babad85cff8613662a9f41543c38a2c8134b2df6246"
+    },
+    "10000": {
+      "profile": "saturate",
+      "steps": 220,
+      "final_rng_state_sha256": "8e6e342e111a4728d9cf4f93b6ec0296518933e09b1b83235e9eb6b2215464db",
+      "counts": {
+        "alloc": 2284,
+        "S1": 0,
+        "L1": 1,
+        "telemetry": 7,
+        "outage": 14,
+        "takeover": 14,
+        "reopen": 10,
+        "reboot": 14,
+        "uplink_drop": 206
+      },
+      "csv": "figures/data/fig06_seed10000.csv",
+      "csv_sha256": "f4d2a443152003fd1825c6ff88813fc467d18d75b79a2638a1f1791652e0041c"
+    }
+  },
+  "time_axis": "seconds since the start of the run (fuzzer clock minus 100.0 s)",
+  "tools": {
+    "python": "3.12.13",
+    "pytest": "9.2.0"
+  }
+}

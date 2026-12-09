@@ -1,0 +1,100 @@
+% =============================================================================
+% Total Kinematics Technical Series — Volume II, Paper 08 of 16
+% Build: tectonic --print --keep-logs --keep-intermediates main.tex
+% =============================================================================
+\documentclass[11pt]{article}
+\PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
+\usepackage{tk_series}
+\AtBeginDocument{%
+  \microtypesetup{protrusion=false}%
+  \sbox0{{\bfseries x}{\small\bfseries x}}%
+  \def\blacksquare{\mdlgblksquare}%
+  \def\square{\mdlgwhtsquare}%
+}
+
+\sisetup{
+  group-digits=integer,
+  group-minimum-digits=4,
+  group-separator={,},
+  inter-unit-product=\ensuremath{\,{\cdot}\,}
+}
+\DeclareSIUnit\KiB{KiB}
+\DeclareSIUnit\MiB{MiB}
+\DeclareSIUnit\px{px}
+
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\/\do\.\do\_\do\-\do\=\do\(\do\)\do\@\do\,}
+\g@addto@macro\UrlBigBreaks{\do\_\do\-\do\=}
+\makeatother
+\mathchardef\UrlBreakPenalty=100
+\mathchardef\UrlBigBreakPenalty=100
+\def\UrlMuskip{0mu plus 0.5mu}
+
+\newcommand\tkbrk{\penalty80\hspace{0pt}}
+\ExplSyntaxOn
+\tl_new:N \l_tkcode_tl
+\cs_new_protected:Npn \tkcode_typeset:n #1
+  {
+    \begingroup
+    \upshape\ttfamily
+    \spaceskip=\fontdimen2\font plus 0.08em minus 0.04em\relax
+    \tl_set:Nx \l_tkcode_tl { \tl_to_str:n {#1} }
+    \regex_replace_all:nnN { ([A-Za-z0-9])_ } { \1\cO\_\c{tkbrk} } \l_tkcode_tl
+    \regex_replace_all:nnN { ([A-Za-z0-9])- } { \1-\c{tkbrk} } \l_tkcode_tl
+    \regex_replace_all:nnN { ([A-Za-z0-9])\.([A-Za-z_]) } { \1.\c{tkbrk}\2 } \l_tkcode_tl
+    \regex_replace_all:nnN { ([/=,(\[<:])([^ \t)]) } { \1\c{tkbrk}\2 } \l_tkcode_tl
+    \tl_use:N \l_tkcode_tl
+    \endgroup
+  }
+\NewDocumentCommand{\tkcode}{m}
+  {
+    \mode_if_math:TF
+      { \text { \tkcode_typeset:n {#1} } }
+      { \tkcode_typeset:n {#1} }
+  }
+\ExplSyntaxOff
+\hyphenation{MuJoCo SwiftUI KineBench RealSense}
+\doublehyphendemerits=100000
+\finalhyphendemerits=30000
+\brokenpenalty=10000
+
+\renewenvironment{figure*}[1][tbp]{\begin{figure}[#1]}{\end{figure}}
+\renewenvironment{table*}[1][tbp]{\begin{table}[#1]}{\end{table}}
+
+\tkpdfmeta{KineBench, Embodied Skills, MCP Control, and the Strict-Concurrency TK1Face iOS Companion}{Total Kinematics Technical Series Contributors}
+\tkseriesheader{Vol.~II}{Paper 08}{KineBench, Skills \& TK1Face iOS}
+
+\begin{document}
+
+\tktitleblock
+  {KineBench, Embodied Skills, MCP Control, and the Strict-Concurrency TK1Face iOS Companion}
+  {Pre-Fabrication Benchmark Parity, Fail-Closed Manipulation and Locomotion, Adversarial Data Defenses, and Swift Complete-Concurrency Companion Engineering for the tk1 Humanoid}
+  {Total Kinematics Technical Series Contributors}
+  {December 2026}
+  {https://github.com/totalkinematics/papers}
+  {Volume~II, Paper~08 of~16}
+
+\input{sections/00_meta_and_abstract}
+
+\begin{tkhonesty}
+\tkhardwarestatement
+\end{tkhonesty}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_methodology}
+\input{sections/04_experiments}
+\input{sections/05_conclusion}
+
+\clearpage
+\bibliographystyle{unsrtnat}
+\bibliography{../../_design_system/master_references,literature/p08_supplement}
+
+\clearpage
+\appendix
+\input{sections/06_appendix}
+
+\section*{Colophon and font audit}
+\tkfontreport
+
+\end{document}

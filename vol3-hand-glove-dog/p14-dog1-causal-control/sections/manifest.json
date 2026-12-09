@@ -1,0 +1,502 @@
+{
+  "paper_id": "p14-dog1-causal-control",
+  "series": "Total Kinematics Technical Series (Volume III, Paper 14)",
+  "title": "dog1 Causal Embedded/Pi Control, WebSocket Safety Latches, and MuJoCo Locomotion",
+  "master_bibliography": "_design_system/master_references.bib",
+  "hardware_honesty_verified": true,
+  "hardware_honesty_statement": "Firmware compiled and tested strictly on host workstations and in simulation; never flashed onto Teensy 4.1 silicon; zero dog1 hardware ordered, printed, machined, wired, or assembled.",
+  "section_files": [
+    "00_meta_and_abstract.tex",
+    "01_introduction.tex",
+    "02_related_work.tex",
+    "03_system_architecture.tex",
+    "04_causal_safety_mechanisms.tex",
+    "05_mujoco_locomotion.tex",
+    "06_adversarial_verification.tex",
+    "07_limitations_and_honesty.tex",
+    "08_conclusion.tex",
+    "09_appendix.tex"
+  ],
+  "sections": [
+    {
+      "file": "00_meta_and_abstract.tex",
+      "word_count": 605,
+      "prose_word_count_excl_tables": 605,
+      "citations": [],
+      "figures_defined": [],
+      "tables_defined": []
+    },
+    {
+      "file": "01_introduction.tex",
+      "word_count": 1515,
+      "prose_word_count_excl_tables": 1515,
+      "citations": [
+        "afzal2020challenges",
+        "bray2017rfc8259",
+        "claessen2000quickcheck",
+        "fette2011rfc6455",
+        "garcia2020robotics",
+        "grimminger2020solo",
+        "iso11898_1_2015",
+        "jia2011mutation",
+        "katz2019minicheetah",
+        "kau2019stanforddoggo",
+        "lamport1978time",
+        "leveson2012safer",
+        "monniaux2008pitfalls",
+        "romkey1988rfc1055",
+        "timperley2018crashing",
+        "tk2026p01",
+        "tk2026p04",
+        "tk2026p13",
+        "todorov2012mujoco"
+      ],
+      "figures_defined": [],
+      "tables_defined": []
+    },
+    {
+      "file": "02_related_work.tex",
+      "word_count": 996,
+      "prose_word_count_excl_tables": 996,
+      "citations": [
+        "afzal2020challenges",
+        "avizienis1985nversion",
+        "avizienis2004dependable",
+        "basiri2016chaos",
+        "bledt2018contact",
+        "bray2017rfc8259",
+        "chowdhury2018slforge",
+        "claessen2000quickcheck",
+        "darulova2014sound",
+        "dietz2015integer",
+        "fette2011rfc6455",
+        "garcia2020robotics",
+        "goel2025greatmodels",
+        "goldberg1991floating",
+        "grimminger2020solo",
+        "hwangbo2019legged",
+        "iec60204_1_2016",
+        "iso13849_1_2023",
+        "jia2011mutation",
+        "katz2019minicheetah",
+        "kau2019stanforddoggo",
+        "kenneally2016minitaur",
+        "knight1986experimental",
+        "koopman2010better",
+        "lamport1978time",
+        "leveson2012safer",
+        "luckcuck2019formal",
+        "mckeeman1998differential",
+        "monniaux2008pitfalls",
+        "ore2017dimensional",
+        "panickssery2024self",
+        "peng2018sim2real",
+        "petrovic2022practical",
+        "romkey1988rfc1055",
+        "rudin2022learning",
+        "seok2015cheetah",
+        "timperley2018crashing",
+        "tk2026p01",
+        "tk2026p02",
+        "tk2026p06",
+        "tk2026p13",
+        "tobin2017domain",
+        "todorov2012mujoco",
+        "tola2024urdf",
+        "townsend1988cable",
+        "wensing2017proprioceptive",
+        "werkmeister2007capstan"
+      ],
+      "figures_defined": [],
+      "tables_defined": []
+    },
+    {
+      "file": "03_system_architecture.tex",
+      "word_count": 3535,
+      "prose_word_count_excl_tables": 3252,
+      "citations": [
+        "bray2017rfc8259",
+        "dietz2015integer",
+        "fette2011rfc6455",
+        "iso11898_1_2015",
+        "ore2017dimensional",
+        "tk2026p10",
+        "tk2026p12",
+        "tk2026p16",
+        "tola2024urdf"
+      ],
+      "figures_defined": [
+        "fig:fig_four_tier_control_stack",
+        "fig:fig_can_bus_frame_budget"
+      ],
+      "tables_defined": [
+        "tab:T5_can_identifiers"
+      ]
+    },
+    {
+      "file": "04_causal_safety_mechanisms.tex",
+      "word_count": 4687,
+      "prose_word_count_excl_tables": 4487,
+      "citations": [
+        "darulova2014sound",
+        "goldberg1991floating",
+        "lamport1978time",
+        "mckeeman1998differential",
+        "monniaux2008pitfalls",
+        "romkey1988rfc1055"
+      ],
+      "figures_defined": [
+        "fig:fig_teensy_supervisor_state_machine",
+        "fig:fig_causal_ack_sequence_across_tiers",
+        "fig:fig_app_power_risk_latch_state_machine",
+        "fig:fig_wire_frame_byte_layouts"
+      ],
+      "tables_defined": [
+        "tab:supervisor_latches"
+      ]
+    },
+    {
+      "file": "05_mujoco_locomotion.tex",
+      "word_count": 2808,
+      "prose_word_count_excl_tables": 2475,
+      "citations": [
+        "bledt2018contact",
+        "hwangbo2019legged",
+        "peng2018sim2real",
+        "tk2026p13",
+        "todorov2012mujoco",
+        "townsend1988cable",
+        "werkmeister2007capstan"
+      ],
+      "figures_defined": [
+        "fig:fig_mujoco_trot_gait_diagram",
+        "fig:fig_mujoco_locomotion_check_trace"
+      ],
+      "tables_defined": [
+        "tab:T7_historical_locomotion"
+      ]
+    },
+    {
+      "file": "06_adversarial_verification.tex",
+      "word_count": 2659,
+      "prose_word_count_excl_tables": 1998,
+      "citations": [
+        "afzal2020challenges",
+        "basiri2016chaos",
+        "claessen2000quickcheck",
+        "jia2011mutation",
+        "petrovic2022practical",
+        "timperley2018crashing",
+        "tk2026p01",
+        "tk2026p16"
+      ],
+      "figures_defined": [
+        "fig:fig_causal_ack_fuzz_trace",
+        "fig:fig_adversarial_campaign_ledger",
+        "fig:fig_app_cosim_guard_matrix"
+      ],
+      "tables_defined": [
+        "tab:T4_campaign_ledger",
+        "tab:T3_mutation_analysis",
+        "tab:T1_build_test_gates"
+      ]
+    },
+    {
+      "file": "07_limitations_and_honesty.tex",
+      "word_count": 1342,
+      "prose_word_count_excl_tables": 781,
+      "citations": [
+        "afzal2020challenges",
+        "leveson2012safer",
+        "tk2026p10",
+        "tk2026p12",
+        "tk2026p13"
+      ],
+      "figures_defined": [],
+      "tables_defined": [
+        "tab:T9_unverified_hardware"
+      ]
+    },
+    {
+      "file": "08_conclusion.tex",
+      "word_count": 400,
+      "prose_word_count_excl_tables": 400,
+      "citations": [],
+      "figures_defined": [],
+      "tables_defined": []
+    },
+    {
+      "file": "09_appendix.tex",
+      "word_count": 2871,
+      "prose_word_count_excl_tables": 1440,
+      "citations": [
+        "bray2017rfc8259",
+        "romkey1988rfc1055"
+      ],
+      "figures_defined": [
+        "fig:fig_review_round_trajectory_r1_r32"
+      ],
+      "tables_defined": [
+        "tab:T2_parameters_anchors",
+        "tab:T6_evidence_ledger",
+        "tab:T8_review_record"
+      ]
+    }
+  ],
+  "total_word_count": 21418,
+  "total_prose_word_count_excl_tables": 17949,
+  "citations_used": [
+    "afzal2020challenges",
+    "avizienis1985nversion",
+    "avizienis2004dependable",
+    "basiri2016chaos",
+    "bledt2018contact",
+    "bray2017rfc8259",
+    "chowdhury2018slforge",
+    "claessen2000quickcheck",
+    "darulova2014sound",
+    "dietz2015integer",
+    "fette2011rfc6455",
+    "garcia2020robotics",
+    "goel2025greatmodels",
+    "goldberg1991floating",
+    "grimminger2020solo",
+    "hwangbo2019legged",
+    "iec60204_1_2016",
+    "iso11898_1_2015",
+    "iso13849_1_2023",
+    "jia2011mutation",
+    "katz2019minicheetah",
+    "kau2019stanforddoggo",
+    "kenneally2016minitaur",
+    "knight1986experimental",
+    "koopman2010better",
+    "lamport1978time",
+    "leveson2012safer",
+    "luckcuck2019formal",
+    "mckeeman1998differential",
+    "monniaux2008pitfalls",
+    "ore2017dimensional",
+    "panickssery2024self",
+    "peng2018sim2real",
+    "petrovic2022practical",
+    "romkey1988rfc1055",
+    "rudin2022learning",
+    "seok2015cheetah",
+    "timperley2018crashing",
+    "tk2026p01",
+    "tk2026p02",
+    "tk2026p04",
+    "tk2026p06",
+    "tk2026p10",
+    "tk2026p12",
+    "tk2026p13",
+    "tk2026p16",
+    "tobin2017domain",
+    "todorov2012mujoco",
+    "tola2024urdf",
+    "townsend1988cable",
+    "wensing2017proprioceptive",
+    "werkmeister2007capstan"
+  ],
+  "citation_summary": {
+    "unique_cited_keys": 52,
+    "missing_in_master_bib": 0,
+    "collapsed_aliases_used": 0,
+    "serebryany2012asan_excluded": true
+  },
+  "figures": [
+    {
+      "outline_figure_id": "fig_hero_dog1_stance",
+      "design_plan_slug": "dog1-stance-hero",
+      "label": "fig:fig_hero_dog1_stance",
+      "pdf_path": "figures/plates/dog1-stance-hero.png",
+      "environment": "tkteaser",
+      "conditional": false,
+      "section_file": "main.tex"
+    },
+    {
+      "outline_figure_id": "fig_four_tier_control_stack",
+      "design_plan_slug": "fig02_control_stack",
+      "label": "fig:fig_four_tier_control_stack",
+      "pdf_path": "figures/fig02_control_stack.pdf",
+      "environment": "figure",
+      "conditional": false,
+      "section_file": "03_system_architecture.tex"
+    },
+    {
+      "outline_figure_id": "fig_can_bus_frame_budget",
+      "design_plan_slug": "fig03_can_frame_budget",
+      "label": "fig:fig_can_bus_frame_budget",
+      "pdf_path": "figures/fig03_can_frame_budget.pdf",
+      "environment": "figure",
+      "conditional": false,
+      "section_file": "03_system_architecture.tex"
+    },
+    {
+      "outline_figure_id": "fig_teensy_supervisor_state_machine",
+      "design_plan_slug": "fig04_supervisor_statechart",
+      "label": "fig:fig_teensy_supervisor_state_machine",
+      "pdf_path": "figures/fig04_supervisor_statechart.pdf",
+      "environment": "figure",
+      "conditional": false,
+      "section_file": "04_causal_safety_mechanisms.tex"
+    },
+    {
+      "outline_figure_id": "fig_causal_ack_sequence_across_tiers",
+      "design_plan_slug": "fig05_causal_ack_sequence",
+      "label": "fig:fig_causal_ack_sequence_across_tiers",
+      "pdf_path": "figures/fig05_causal_ack_sequence.pdf",
+      "environment": "figure",
+      "conditional": false,
+      "section_file": "04_causal_safety_mechanisms.tex"
+    },
+    {
+      "outline_figure_id": "fig_app_power_risk_latch_state_machine",
+      "design_plan_slug": "fig06_app_power_risk_latches",
+      "label": "fig:fig_app_power_risk_latch_state_machine",
+      "pdf_path": "figures/fig06_app_power_risk_latches.pdf",
+      "environment": "figure",
+      "conditional": false,
+      "section_file": "04_causal_safety_mechanisms.tex"
+    },
+    {
+      "outline_figure_id": "fig_wire_frame_byte_layouts",
+      "design_plan_slug": "fig07_wire_frame_layouts",
+      "label": "fig:fig_wire_frame_byte_layouts",
+      "pdf_path": "figures/fig07_wire_frame_layouts.pdf",
+      "environment": "figure",
+      "conditional": false,
+      "section_file": "04_causal_safety_mechanisms.tex"
+    },
+    {
+      "outline_figure_id": "fig_mujoco_trot_gait_diagram",
+      "design_plan_slug": "fig08_trot_gait_analytic",
+      "label": "fig:fig_mujoco_trot_gait_diagram",
+      "pdf_path": "figures/fig08_trot_gait_analytic.pdf",
+      "environment": "figure",
+      "conditional": false,
+      "section_file": "05_mujoco_locomotion.tex"
+    },
+    {
+      "outline_figure_id": "fig_mujoco_locomotion_check_trace",
+      "design_plan_slug": "fig09_locomotion_check_trace",
+      "label": "fig:fig_mujoco_locomotion_check_trace",
+      "pdf_path": "figures/fig09_locomotion_check_trace.pdf",
+      "environment": "figure",
+      "conditional": false,
+      "section_file": "05_mujoco_locomotion.tex"
+    },
+    {
+      "outline_figure_id": "fig_causal_ack_fuzz_trace",
+      "design_plan_slug": "fig10_causal_ack_fuzz_trace",
+      "label": "fig:fig_causal_ack_fuzz_trace",
+      "pdf_path": "figures/fig10_causal_ack_fuzz_trace.pdf",
+      "environment": "figure",
+      "conditional": false,
+      "section_file": "06_adversarial_verification.tex"
+    },
+    {
+      "outline_figure_id": "fig_adversarial_campaign_ledger",
+      "design_plan_slug": "fig11_campaign_scale",
+      "label": "fig:fig_adversarial_campaign_ledger",
+      "pdf_path": "figures/fig11_campaign_scale.pdf",
+      "environment": "figure",
+      "conditional": false,
+      "section_file": "06_adversarial_verification.tex"
+    },
+    {
+      "outline_figure_id": "fig_app_cosim_guard_matrix",
+      "design_plan_slug": "fig12_cosim_guard_matrix",
+      "label": "fig:fig_app_cosim_guard_matrix",
+      "pdf_path": "figures/fig12_cosim_guard_matrix.pdf",
+      "environment": "figure",
+      "conditional": false,
+      "section_file": "06_adversarial_verification.tex"
+    },
+    {
+      "outline_figure_id": "fig_review_round_trajectory_r1_r32",
+      "design_plan_slug": "fig13_review_rounds",
+      "label": "fig:fig_review_round_trajectory_r1_r32",
+      "pdf_path": "figures/fig13_review_rounds.pdf",
+      "environment": "figure",
+      "conditional": false,
+      "section_file": "09_appendix.tex"
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "T5",
+      "label": "tab:T5_can_identifiers",
+      "section_file": "03_system_architecture.tex"
+    },
+    {
+      "table_id": "T_latches",
+      "label": "tab:supervisor_latches",
+      "section_file": "04_causal_safety_mechanisms.tex"
+    },
+    {
+      "table_id": "T7",
+      "label": "tab:T7_historical_locomotion",
+      "section_file": "05_mujoco_locomotion.tex"
+    },
+    {
+      "table_id": "T4",
+      "label": "tab:T4_campaign_ledger",
+      "section_file": "06_adversarial_verification.tex"
+    },
+    {
+      "table_id": "T3",
+      "label": "tab:T3_mutation_analysis",
+      "section_file": "06_adversarial_verification.tex"
+    },
+    {
+      "table_id": "T1",
+      "label": "tab:T1_build_test_gates",
+      "section_file": "06_adversarial_verification.tex"
+    },
+    {
+      "table_id": "T9",
+      "label": "tab:T9_unverified_hardware",
+      "section_file": "07_limitations_and_honesty.tex"
+    },
+    {
+      "table_id": "T2",
+      "label": "tab:T2_parameters_anchors",
+      "section_file": "09_appendix.tex"
+    },
+    {
+      "table_id": "T6",
+      "label": "tab:T6_evidence_ledger",
+      "section_file": "09_appendix.tex"
+    },
+    {
+      "table_id": "T8",
+      "label": "tab:T8_review_record",
+      "section_file": "09_appendix.tex"
+    }
+  ],
+  "forensic_audit_checklist": {
+    "D14-1_no_asan_ubsan_in_dog1": true,
+    "D14-1_serebryany2012asan_never_cited": true,
+    "D14-1_dietz2015integer_scoped_to_defensive_hygiene_only": true,
+    "D14-2_vl53l1x_short_mode_unified_no_false_branch_conflict": true,
+    "D14-3_synced_to_pinned_r32_metrics_136_1_137_and_62_2_64": true,
+    "D14-3_r32_two_open_browser_boundaries_and_three_minors_disclosed": true,
+    "D14-4_i2c0_mapped_explicitly_to_imxrt1062_lpi2c1_pins_18_19": true,
+    "D14-5_can_budget_1khz_loop_200hz_setpoints_3902_tx_1622_rx_600kbps_design_est": true,
+    "D14-6_mujoco_21_bodies_21_joints_nq27_nv26_nu12_18_mobilities_4_connect": true,
+    "D14-7_following_error_0p15_rad_100ms_1s_window_and_wiring_doc_conflict_noted": true,
+    "design_plan_no_audit_slip_values_500hz_0p20rad_95gt80_26of26_3p15m_517kbps": true,
+    "design_plan_no_idle_safe_identifier_used_viewerIdleSafe_and_idle_means_idle": true,
+    "design_plan_historical_locomotion_quarantined_in_T7_only": true,
+    "design_plan_cosim_supervisor_explicitly_javascript_model": true,
+    "design_plan_no_shas_no_reviewer_codenames_no_finding_ids_in_prose": true,
+    "zero_user_or_home_path_leaks": true,
+    "pure_7bit_ascii_latex": true
+  },
+  "automated_self_check": {
+    "errors": [],
+    "status": "PASS"
+  }
+}

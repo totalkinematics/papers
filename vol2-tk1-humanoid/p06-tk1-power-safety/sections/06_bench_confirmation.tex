@@ -1,0 +1,80 @@
+% =============================================================================
+% Section 6: Bench confirmation windows
+% =============================================================================
+
+\section{Bench confirmation windows}
+\label{sec:bench}
+
+This section specifies the static and temporal discriminators that prevent writing the \tkqty{48.0}{\volt} bench discharge clamp onto a fitted 12S battery pack.
+It then reviews four simulated verification traces (Figure~\ref{fig:fig05_bench_confirm_windows}), bounds regenerative energy during damped arm lowering, and states the supply trim requirement for commissioning gate \texttt{C1}.
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig05_bench_confirm_windows.pdf}
+  \caption{Four coupled timing windows reject pack-hover and intermittent out-of-range faults within \tkqty{2.55}{\second} while allowing 46 braking-bump patterns with zero false latches.
+  Panels plot (a)~braking bumps (\tkqty{0.7}{\second} peaks every \tkqty{0.75}{\second} from fresh steady monitoring), (b)~pack hover case \texttt{V5} ($\tkqty{49.00}{\volt} \pm \tkqty{0.02}{\volt}$ from \texttt{Random(42)}), (c)~alternating \tkqty{0.0}{\volt}/\tkqty{48.0}{\volt} case \texttt{3c}, and (d)~intermittent \tkqty{0.0}{\volt} Scenario~N following a silence restart, with out-of-range frames on top strips and open issues \texttt{O2} and \texttt{O3} annotated at right.}
+  \label{fig:fig05_bench_confirm_windows}
+\end{figure*}
+
+\subsection{Telling a bench supply from a fitted pack}
+
+Writing the \tkqty{48.0}{\volt} bench clamp onto a 12S LiPo pack creates a thermal hazard because the \tkqty{50.0}{\volt} dump-stop threshold sits below a full pack's \tkqty{50.4}{\volt} rest voltage (Section~\ref{sec:system-sources}).
+Conversely, an operator restarting the board under \texttt{PowerSource\allowbreak.BENCH} may have hot-swapped in a pack dipping into \tkqtyrange{48.6}{49.0}{\volt} under load, or may have a genuine \tkqty{48.0}{\volt} supply experiencing brief braking bumps to \tkqty{50.0}{\volt}.
+The monitor gates every \texttt{0x8003}~=~\tkqty{48.0}{\volt} write behind two layers: the static fail-closed rule \texttt{discharge\_setting()} (\tkpath{lowlevel/powerboard.py}:\penalty80{}365\nobreakdash--391; Table~\ref{tab:discharge_decision}) and a multi-window temporal discriminator inside \texttt{Monitor} (:1510\nobreakdash--1540, 1789\nobreakdash--1874, 1926\nobreakdash--2012).
+
+\begin{table*}[tbp]
+  \centering
+  \caption{Whenever a bench voltage cannot be verified inside \tkqtyrange{15.0}{49.0}{\volt}, the static decision function writes the safe \tkqty{50.4}{\volt} pack clamp and returns a blocking refusal.}
+  \label{tab:discharge_decision}
+  \begin{tkwidebox}%
+  \small%
+  \setlength{\tabcolsep}{5pt}%
+  \begin{tabularx}{\tkwidewidth}{@{} l l S[table-format=2.1] >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \tklabel{Source} & \tklabel{Reported voltage (\tkunit{\volt})} & {\tklabel{Clamp 0x8003 (\tkunit{\volt})}} & \tklabel{Refusal / diagnostic} \\
+    \midrule
+    \texttt{PACK}/\texttt{BENCH} & $< 15.0$ or $> 70.0$ & 50.4 & Refused: cites \texttt{VOLTS\_ORDER} and \texttt{C2} \texttt{power-raw} \\
+    \texttt{PACK} & \texttt{None} or \mbox{15.0--70.0} & 50.4 & \texttt{None} (accepted) \\
+    \texttt{BENCH} & \texttt{None} (no status) & 50.4 & Refused: cannot rule out fitted pack \\
+    \texttt{BENCH} & $(49.0,\, 70.0]$ & 50.4 & Refused: pack fitted or PSU $> \tkqty{48}{\volt}$ \\
+    \texttt{BENCH} & \mbox{15.0--49.0} & 48.0 & \texttt{None} (accepted) \\
+    \bottomrule
+  \end{tabularx}%
+  \end{tkwidebox}%
+\end{table*}
+
+During runtime bench confirmation (composite state \texttt{S4} in Figure~\ref{fig:fig03_monitor_state_machine}), \texttt{Monitor} evaluates status frames against four windows parameterized from \texttt{BENCH\_REGEN\_WINDOW} \mbox{$T_{\text{regen}} = \tkqty{0.8}{\second}$} (\tkpath{lowlevel/powerboard.py}:\penalty80{}1517\nobreakdash--1537).
+All window bounds below are verified under discrete \tkqtyrange{5}{50}{\milli\second} mock polling and instantaneous register updates; physical CAN and firmware latency margins remain bounded by measurements taken at \texttt{Arrival} and \texttt{C1}:
+\begin{enumerate}
+  \item \textit{Confirmation window} (\mbox{$T_{\text{regen}} = \tkqty{0.8}{\second}$}): Writing \tkqty{48.0}{\volt} requires unbroken fresh, in-range status frames with \mbox{$V_{\text{bat}} \le \tkqty{49.0}{\volt}$} for at least \tkqty{0.8}{\second}. Gaps $> \tkqty{0.40}{\second}$, out-of-range frames, $V_{\text{bat}} > \tkqty{49.0}{\volt}$, or restarts reset \texttt{\_confirm\_low\_since}. When \texttt{AUTO\_REPORT} is off, fast confirm queries poll every \mbox{$T_{\text{regen}}/5 = \tkqty{0.16}{\second}$} while frame age lies in \tkqtyrange{0.20}{0.40}{\second}, backing off to \tkqty{1.0}{\second} on silent buses.
+  \item \textit{Continuous overvoltage or sustained OOR latch} (\mbox{$T_{\text{regen}} = \tkqty{0.8}{\second}$}, edge \texttt{E11b}): Continuous readings \mbox{$V_{\text{bat}} > \tkqty{49.0}{\volt}$} or continuous out-of-range readings ($V_{\text{bat}} \notin [\tkqty{15.0}{\volt}, \tkqty{70.0}{\volt}]$) for $\ge \tkqty{0.8}{\second}$ latch \texttt{L1}: \tkqty{50.4}{\volt} clamp plus blocking \texttt{setup\_error}. Checking inside the per-frame loop prevents a same-batch \texttt{[OOR, 48.0~V]} pair from masking an expired window.
+  \item \textit{Rolling cumulative overvoltage latch} ($T_{\text{duty}} = \tkqty{1.6}{\second}$ in $T_{\text{win}} = \tkqty{3.2}{\second}$, edge \texttt{E11d}): To catch a walking 12S pack dipping briefly under \tkqty{49.0}{\volt} on stance pulses, consecutive high intervals ($0 < \Delta t \le \tkqty{0.40}{\second}$) accumulate in \texttt{\_high\_intervals} over $T_{\text{win}} = 4\,T_{\text{regen}} = \tkqty{3.2}{\second}$; reaching $T_{\text{duty}} = \tkqty{1.6}{\second}$ (50\% duty) latches \texttt{L1}. To avoid false latches on repetitive braking bumps, \texttt{\_high\_intervals} clears whenever (a)~$V_{\text{bat}} \le \tkqty{48.5}{\volt}$ (\texttt{BENCH\_SETTLED\_INPUT}), (b)~the bus stays $\le \tkqty{49.0}{\volt}$ for $\ge \tkqty{0.40}{\second}$, (c)~an OOR frame arrives, or (d)~a blind gap $> \tkqty{0.40}{\second}$ occurs.
+  \item \textit{Bounded hover timeout} ($T_{\text{confirm}} = \tkqty{2.4}{\second}$, edge \texttt{E11c}): Once any frame $> \tkqty{49.0}{\volt}$ or any OOR frame arrives during pending confirmation (arming \texttt{S4c}), every subsequent observed interval ($0 < \Delta t \le \tkqty{0.40}{\second}$) advances \texttt{\_confirm\_elapsed}. Reaching $3\,T_{\text{regen}} = \tkqty{2.4}{\second}$ without settling calls \texttt{\_latch\_bench\_hover\_timeout()} (:1855\nobreakdash--1874) and latches \tkqty{50.4}{\volt}.
+\end{enumerate}
+
+\subsection{Simulated verification traces and open confirmation minors}
+\label{sec:bench-evidence}
+
+Figure~\ref{fig:fig05_bench_confirm_windows} illustrates four committed test traces pinning these boundaries at \texttt{14990fa5}:
+\begin{itemize}
+  \item \textit{Braking bumps} (row~(a)): Sweeps 46 periodic patterns of \tkqty{50.0}{\volt} peaks of width $d \in [\tkqty{0.1}{\second}, \tkqty{0.7}{\second}]$ every $p \in [\tkqty{0.5}{\second}, \tkqty{3.0}{\second}]$ ($d < p$) on a \tkqty{48.0}{\volt} supply, yielding 0/46 false latches (\tkpath{tests/test_powerboard_clamp.py}:\penalty80{}6965\nobreakdash--6968).
+  \item \textit{Hover case \texttt{V5}} (row~(b)): Injects $\tkqty{49.00}{\volt} \pm \tkqty{0.02}{\volt}$ (\texttt{Random(42)}, 600 steps at \tkqty{0.05}{\second}), verifying immediate baseline writes at tick~0 (\texttt{0x8001}~=~\tkqty{20}{\ampere}, \texttt{0x6004}~=~$1$, \texttt{AUTO\_REPORT}~=~$1$) followed by \emph{exactly one} \tkqty{50.4}{\volt} refusal clamp by \mbox{$t = \tkqty{7.55}{\second}$} (\mbox{$x \le \tkqty{2.55}{\second}$}) and blocking \texttt{stand} (:6111\nobreakdash--6141).
+  \item \textit{Case \texttt{3c}} (row~(c)): Alternates \tkqty{0.0}{\volt} and \tkqty{48.0}{\volt} every \tkqty{0.05}{\second}, latching \tkqty{50.4}{\volt} within \tkqty{2.55}{\second} with an intermittent-telemetry diagnostic rather than blaming \texttt{VOLTS\_ORDER} (:7150\nobreakdash--7165).
+  \item \textit{Scenario~N} (row~(d)): Injects \tkqty{0.0}{\volt} every 60th \tkqty{5}{\milli\second} tick (14 out-of-range frames among 786/800 valid \tkqty{48.0}{\volt} frames), asserting the same fail-closed \tkqty{50.4}{\volt} refusal and \texttt{board\_block}~=~\texttt{setup\_error} (:7904\nobreakdash--7925).
+\end{itemize}
+Uncommitted probes corroborate these bounds across broader fault distributions.
+Across randomized runs, 0/8,500 seeds wrote \tkqty{48.0}{\volt} onto a pack $\ge \tkqty{48.8}{\volt}$ (\texttt{F10}), 0/200 wrote \tkqty{48.0}{\volt} onto a dipping 12S pack (\texttt{F6}), and 0/141 deterministic plus 0/150 randomized braking-bump trials falsely latched (\texttt{F7}).
+
+Two operational sensitivities merit explicit engineering bounds before tethered stand commissioning (\texttt{C7}).
+First, consider whether a \tkqty{2.0}{\second} damped lowering of both outstretched arms could hold bus voltage above \tkqty{49.0}{\volt} past \mbox{$T_{\text{regen}} = \tkqty{0.8}{\second}$} and trigger a false pack latch.
+From the committed robot inertia model (\tkpath{assets/tk1.xml}, author-check), each arm masses \tkqty{1.74}{\kilo\gram} with its center of mass \tkqty{0.149}{\meter} from the shoulder pitch axis.
+Both arms together mass \tkqty{3.48}{\kilo\gram} and store \mbox{$E_{\text{grav}} = \tkqty{5.10}{\joule}$} from horizontal to hanging (\tkqty{7.28}{\joule} with a \tkqty{0.5}{\kilo\gram} payload at \tkqty{0.445}{\meter} reach).
+Over \tkqty{2.0}{\second} of viscous damping, average mechanical power is at most \tkqty{2.55}{\watt} (\tkqty{3.64}{\watt} with payload)---strictly below the quiescent draw of the Intel N100 host, USB--CAN hub, IMU bridge, and ten energized stand actuators.
+Slow damped arm lowering therefore cannot sustain net bus regeneration above \tkqty{49.0}{\volt} for \tkqty{0.8}{\second}.
+Second, bench supply output trim \emph{is} directly sensitive: an \texttt{LRS-600-48} trimmed above \tkqty{48.5}{\volt} (for instance \tkqty{48.6}{\volt}, $+1.25\%$) defeats the \texttt{BENCH\_SETTLED\_INPUT}~=~\tkqty{48.5}{\volt} clearing rule and risks false \tkqty{50.4}{\volt} latches.
+Commissioning gate \texttt{C1} therefore requires verifying (and trimming via \texttt{X13} if needed) that unloaded bench output sits at $\le \tkqty{48.4}{\volt}$, preserving at least \tkqty{0.1}{\volt} margin below \tkqty{48.5}{\volt} and \tkqty{0.6}{\volt} below \tkqty{49.0}{\volt}.
+
+Two minor defects remain open on bench confirmation at \texttt{14990fa5}.
+Open issue \texttt{O2} notes that \texttt{\_latch\_bench\_hover\_timeout()}'s intermittent-OOR message mislabels bursts containing zero in-range frames and can mask later OOR glitches once \texttt{\_confirm\_peak\_high} is armed.
+Open issue \texttt{O3} notes that per-frame OOR hover arming (\tkpath{lowlevel/powerboard.py}:\penalty80{}1982\nobreakdash--1983) is unpinned by any committed test, allowing source mutant \texttt{HOVER\_OOR\_NOT\_ARMED} to survive.
+Neither minor alters the fail-closed \tkqty{50.4}{\volt} write action.

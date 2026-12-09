@@ -1,0 +1,177 @@
+% =============================================================================
+% Section 5: The pre-write read-back queue (FIFO)
+% =============================================================================
+
+\section{The pre-write read-back queue (FIFO)}
+\label{sec:fifo}
+
+Throughout this paper, \emph{FIFO} denotes the per-parameter read-back queue \texttt{Monitor\allowbreak.\_reads} (\tkpath{lowlevel/powerboard.py}:\penalty80{}1653), never Linux \texttt{SCHED\_FIFO} scheduling.
+Figure~\ref{fig:fig04_prewrite_readback_timing} places this mechanism's full trajectory on a shared simulated clock, from the blind overwrite at \texttt{@eaddb6e} through committed regression tests to the open \tfqueue{} obligation-loss traces at \texttt{14990fa5}.
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig04_prewrite_readback_timing.pdf}
+  \caption{The \texttt{14990fa5} FIFO eliminates \texttt{@eaddb6e}'s blind overwrites and stall expiries, yet loses written obligations on mixed \tfqueue{} queues under dropped-reply plus \texttt{ENOBUFS} or reordered-reply regimes.
+  Lanes (a)--(f) plot one register's queue oldest-entry-first (\tflag{}: write left socket; \fflag{}: write did not leave socket) against the \tkqty{0.8}{\second} bench confirmation window and \tkqty{1.0}{\second} reply timeout.
+  Bottom callouts quote the arrival-order assumption verbatim and compare candidate repairs.}
+  \label{fig:fig04_prewrite_readback_timing}
+\end{figure*}
+
+\subsection{Evolution across commits \texttt{f493f1b}, \texttt{eaddb6e}, and \texttt{14990fa5}}
+
+The read-back queue evolved across three successive commits, each closing one obligation-loss class while exposing a narrower edge case:
+\begin{enumerate}
+  \item \textit{Cache skip at \texttt{@f493f1b}:} A \texttt{\_written\_params} cache skipped pre-write reads during retry and bench confirmation, losing \texttt{key\_cycle\_owed} in 25 of 3,000 randomized probe seeds (campaign \texttt{F3} in Section~\ref{sec:verification}). Simultaneously, split rate limiters overwrote unexpired written entries.
+  \item \textit{Single-slot skip (\texttt{@eaddb6e}):} Deleting \texttt{\_written\_params} added the guard \texttt{if param in self\allowbreak.\_reads: return} (:2214\nobreakdash--2215 at \texttt{@eaddb6e}), paired with a docstring claiming overlapping writes were \emph{``always caught.''} Because both \texttt{\_send\_bench\_baseline()} and \texttt{\_set\_up\_again()} followed \texttt{\_prepare\_pre\_write\_read()} with a write of \texttt{0x8001}~=~\tkqty{20.0}{\ampere}, any handoff faster than \tkqty{1.0}{\second}---including the routine \tkqty{0.8}{\second} bench handoff without \texttt{BusError}s---skipped the second read and overwrote a post-brownout \tkqty{80.0}{\ampere} trip blind (Figure~\ref{fig:fig04_prewrite_readback_timing}, lane~(b)). A 200-seed bench handoff probe (\texttt{F6}) triggered this blind overwrite in 39 of 200 seeds (19.5\%) across four variants: dropped-read handoff (\texttt{V1}), delayed pre-brownout \tkqty{20.0}{\ampere} reply causing silent loss (\texttt{V1B}), \texttt{BusError} backoff (\texttt{V2}), and reverse handoff (\texttt{V2B}). In the same commit, calling \texttt{\_expire\_reads()} inside \texttt{setup\_pending()} expired queued factory replies during $\ge \tkqty{1.0}{\second}$ control-loop stalls.
+  \item \textit{Per-parameter FIFO at \texttt{14990fa5}:} This commit replaced the single-slot dictionary with per-parameter FIFO deques, made \texttt{setup\_pending()} read-only, revised intermittent out-of-range hover diagnostics, and killed all three surviving out-of-range mutants from \texttt{@eaddb6e}.
+\end{enumerate}
+
+\subsection{Queue mechanics and obligation conservation}
+
+At \texttt{14990fa5}, each queue slot is a mutable \texttt{\_PendingRead} dataclass storing \texttt{wanted} (float), \texttt{sent\_at} (float), and \texttt{written} (bool, default \texttt{False}) per parameter in \texttt{self.\_reads} (\tkpath{lowlevel/powerboard.py}:\penalty80{}1550\nobreakdash--1557, 1653).
+For register $p \in \{\texttt{0x8003}, \texttt{0x8001}\}$, let the queue state at host time $t$ be
+\begin{equation}
+  Q_p(t) = \bigl[(w_0, t_0, b_0),\, (w_1, t_1, b_1),\, \dots,\, (w_{k-1}, t_{k-1}, b_{k-1})\bigr],
+  \label{eq:fifo-state}
+\end{equation}
+ordered oldest-first ($t_0 \le t_1 \le \dots \le t_{k-1}$) with $b_i \in \{\fflag{}, \tflag{}\}$.
+Four rules govern transitions on~\eqref{eq:fifo-state}:
+\begin{enumerate}
+  \item \textit{Pre-write read:} Every pre-write call to \texttt{\_prepare\_pre\_write\_read()} sends \texttt{READ\_PARAM(p)}, appends $(w, t, \fflag{})$ to the right of $Q_p$, and returns its handle (:2229\nobreakdash--2239).
+  \item \textit{Post-send write promotion:} Only \emph{after} \texttt{self.bus\allowbreak.send()} sends \texttt{WRITE\_PARAM} without raising \texttt{BusError} does $b_i$ flip from \fflag{} to \tflag{} (lines~2252\nobreakdash--2253 and 2293\nobreakdash--2296 of \tkpath{lowlevel/powerboard.py}). Tag \tflag{} thus holds if and only if the write actually left the CAN socket.
+  \item \textit{Oldest-first pop with target scan:} On any \texttt{Type~7} reply $(p, v_{\text{stored}})$, \texttt{\_read\_reply()} executes $e_0 \leftarrow Q_p.\texttt{popleft}()$ and forms the written subset
+  \begin{equation}
+    W_p = \bigl[e \in (e_0,\, Q_p) \;\big|\; e.\texttt{written} = \tflag{}\bigr]
+    \label{eq:written-set}
+  \end{equation}
+  (\tkpath{lowlevel/powerboard.py}:\penalty80{}2177\nobreakdash--2208). If $W_p = \emptyset$, the reply is discarded (:2187\nobreakdash--2188). Otherwise, \texttt{\_read\_reply()} extracts distinct targets in $W_p$ (within \texttt{CLAMP\_TOLERANCE}~=~\texttt{0.05}) ordered oldest-to-newest and compares each against $v_{\text{stored}}$; any mismatch persists \texttt{key\_cycle\_owed} (:2193\nobreakdash--2207).
+  \item \textit{Left-edge timeout expiry:} Only \texttt{poll()}, after draining the CAN socket (:2002), invokes \texttt{\_expire\_reads(t)} (:2036) and pops head entries with \mbox{$t - t_0 \ge \tkqty{1.0}{\second}$} (\tkpath{lowlevel/powerboard.py}:\penalty80{}1701\nobreakdash--1738). An expired entry raises advisory \texttt{readback\_lost} if and only if $b_0 = \tflag{}$ and its \texttt{*\_NEEDS\_KEY\_CYCLE} flag is \texttt{True}; an expired $b_0 = \fflag{}$ entry drops silently. \texttt{setup\_pending()} never mutates $Q_p$ and returns pending whenever any entry has $b_i = \tflag{}$.
+\end{enumerate}
+
+This mechanism is designed to enforce a \emph{bookkeeping and diagnostic} conservation law:
+\begin{tkinvariant}[Bookkeeping obligation conservation]
+\label{inv:conservation}
+For every register $p \in \{\texttt{0x8003}, \texttt{0x8001}\}$ with its key-cycle flag set to \texttt{True}, and every entry $e \in Q_p$ whose \texttt{WRITE\_PARAM} leaves the socket ($e.\texttt{written} = \tflag{}$) overwriting physical register value $v_{\text{pre}}(e) \neq e.\texttt{wanted}$,
+\begin{equation}
+  \begin{split}
+    \bigl(\text{within } \texttt{READ\_REPLY\_TIMEOUT},\; &v_{\text{pre}}(e) \text{ is compared against } e.\texttt{wanted} \\
+    &\text{to latch } \texttt{key\_cycle\_owed}\bigr) \\
+    &\lor\; \bigl(\texttt{readback\_lost} \text{ is latched}\bigr).
+  \end{split}
+  \label{eq:conservation-invariant}
+\end{equation}
+\end{tkinvariant}
+Condition~\eqref{eq:conservation-invariant} in Invariant~\ref{inv:conservation} states a \emph{bookkeeping} guarantee (blocking latch or advisory warning) rather than unconditional motion lockout, because \texttt{readback\_lost} never activates \texttt{board\_block()} (Section~\ref{sec:monitor-blocking}).
+Without CAN sequence identifiers, an arriving reply can never prove $v_{\text{pre}}(e) = e.\texttt{wanted}$ if that reply might have been generated \emph{after} $e$'s write executed.
+
+\subsection{Regression tests and mutation survivors}
+
+Commit \texttt{14990fa5} adds a 335-line regression suite (lines~7592\nobreakdash--7926 of \tkpath{tests/test_powerboard_clamp.py}) pinning five trajectories in Figure~\ref{fig:fig04_prewrite_readback_timing}:
+\begin{itemize}
+  \item \textit{Delayed handoff \texttt{V1B}} (lane~(c)): Baseline reads and writes \texttt{0x8001}~=~\tkqty{20}{\ampere} at \tkqty{10.00}{\second} with its reply held until \tkqty{10.85}{\second} (:7711\nobreakdash--7745). A brownout resets the board to \tkqty{60.0}{\volt} and \tkqty{80.0}{\ampere}, and re-setup sends fresh reads at \tkqty{10.80}{\second} (asserting \texttt{oc\_read\_times == [10.0, 10.8]} at :7737). The \tkqty{20.0}{\ampere} reply pops \texttt{E0}; the \tkqty{80.0}{\ampere} reply at \tkqty{11.20}{\second} pops \texttt{E1} and latches \texttt{key\_cycle\_owed} for both registers.
+  \item \textit{Overlapping \texttt{[F,T]}} (lane~(d)): With \texttt{READ\_REPLY\_TIMEOUT} patched to \tkqty{2.0}{\second} (:7824\nobreakdash--7855), a dropped \tkqty{5.00}{\second} read plus \texttt{BusError} leaves \texttt{[F]}; the \tkqty{6.00}{\second} retry succeeds to form \texttt{[F,T]}. When the \tkqty{80}{\ampere} reply arrives at \tkqty{6.05}{\second}, popping \texttt{E0} (\fflag{}) still checks \texttt{E1} (\tflag{}) via~\eqref{eq:written-set} and latches \texttt{key\_cycle\_owed}.
+  \item \textit{Differing targets \texttt{[T,T]}} (lane~(d$'$)): Directly constructs a \texttt{0x8003} queue with \texttt{E0} wanting \tkqty{48.0}{\volt} and \texttt{E1} wanting \tkqty{50.4}{\volt} (:7857\nobreakdash--7872). One \tkqty{48.0}{\volt} reply evaluates both targets oldest-to-newest, latches \texttt{key\_cycle\_owed}, and aligns the persisted wanted clamp to \tkqty{50.4}{\volt}.
+  \item \textit{Control-loop stall} (lane~(f)): After re-setup at \tkqty{8.50}{\second}, 13 calls to \texttt{board\_block()} and \texttt{report()} execute from \tkqty{8.60}{\second} to \tkqty{9.80}{\second} without calling \texttt{poll()} (:7874\nobreakdash--7902). Because \texttt{setup\_pending()} is read-only, the queued factory \tkqty{60.0}{\volt} and \tkqty{80.0}{\ampere} replies survive until \texttt{poll()} drains them at \tkqty{9.80}{\second}.
+  \item \textit{Intermittent out-of-range} (Scenario~N): Pins hover-timeout refusal wording (:7904\nobreakdash--7925; Section~\ref{sec:bench}).
+\end{itemize}
+
+Independent targeted mutation runs at \texttt{14990fa5} killed 22/22, 9/9, and 19/21 mutants respectively.
+The two non-equivalent survivors were \texttt{HOVER\_OOR\_NOT\_ARMED} (Section~\ref{sec:bench}) and \texttt{TARGETS\_LAST\_ONLY}, which replaces the oldest-to-newest loop (:2193\nobreakdash--2207) with checking only the newest target (open issue \texttt{O4}).
+Critically, commit \texttt{14990fa5} contains \emph{zero} committed property tests asserting Invariant~\ref{inv:conservation} over the wire log and \emph{zero} strict \texttt{xfail} regressions reproducing \tfqueue{}.
+
+\subsection{The open \tfqueue{} obligation loss}
+\label{sec:fifo-tf-loss}
+
+Independent adversarial probes at commit \texttt{14990fa5} uncovered two reachable fault regimes where \tfqueue{} violates Invariant~\ref{inv:conservation} (Figure~\ref{fig:fig04_prewrite_readback_timing}, lanes~(e) and~(e$'$)).
+
+\paragraph{Dropped-reply plus \texttt{ENOBUFS} trace (lane~(e), production defaults)}
+Consider a restarted board holding its factory \tkqty{80.0}{\ampere} trip on \texttt{PowerSource\allowbreak.BENCH} (\texttt{silence}~=~\tkqty{3.0}{\second}, \texttt{READ\_REPLY\_TIMEOUT}~=~\tkqty{1.0}{\second}):
+\begin{enumerate}
+  \item At \mbox{$t = \tkqty{5.00}{\second}$}, \texttt{\_send\_bench\_baseline()} sends \texttt{READ 0x8001} and writes \texttt{0x8001}~=~\tkqty{20}{\ampere}. The write overwrites \tkqty{80}{\ampere} to \tkqty{20}{\ampere} and promotes \texttt{E0} to \tflag{}, leaving \mbox{$Q_{\texttt{0x8001}} = \texttt{[T]}$}, while \texttt{E0}'s \tkqty{80.0}{\ampere} reply drops on CAN.
+  \item At \mbox{$t = \tkqty{5.80}{\second}$} (\texttt{BENCH\_REGEN\_WINDOW}~=~\tkqty{0.80}{\second} later, inside the \tkqty{1.0}{\second} timeout), confirmation finishes and \texttt{\_set\_up\_again()} sends \texttt{READ 0x8003} and \texttt{READ 0x8001}, appending \texttt{E1} (\fflag{}) so \mbox{$Q_{\texttt{0x8001}} = \tfqueue$}. A transient SocketCAN \texttt{txqueuelen}~=~\texttt{10} saturation then raises \texttt{ENOBUFS} (\texttt{BusError}) before \texttt{WRITE} \texttt{0x8001} leaves the socket (failing on either \texttt{WRITE} \texttt{0x8003} or \texttt{0x8001} leaves \tfqueue).
+  \item At \mbox{$t = \tkqty{5.85}{\second}$}, the board answers \texttt{E1}'s read with its post-baseline value, \tkqty{20.0}{\ampere}. Lacking sequence IDs, \texttt{\_read\_reply()} pops oldest entry \texttt{E0} (\tflag{}), matches \tkqty{20.0}{\ampere} against wanted \tkqty{20.0}{\ampere}, and discharges \texttt{E0} cleanly, leaving \mbox{$Q_{\texttt{0x8001}} = \texttt{[F]}$}.
+  \item At \mbox{$t = \tkqty{6.80}{\second}$}, \texttt{E1} reaches \tkqty{1.0}{\second} age and expires inside \texttt{\_expire\_reads()}. Because \texttt{E1.written} is \fflag{}, expiry raises no \texttt{readback\_lost} warning. The subsequent retry reads and matches \tkqty{20.0}{\ampere}.
+\end{enumerate}
+The monitor finishes with \texttt{key\_cycle\_owed}~=~\texttt{None}, \texttt{readback\_lost}~=~\texttt{None}, no persisted state file, and \texttt{board\_block()}~=~\texttt{None}.
+A post-write \tkqty{20.0}{\ampere} reply has discharged a pre-write obligation over a real \tkqty{80}{\ampere}-to-\tkqty{20}{\ampere} overwrite without even an advisory trace.
+
+\paragraph{Zero-drop out-of-order variant \texorpdfstring{(lane~(e$'$))}{(lane (e'))}}
+If two replies arrive reordered, \tfqueue{} loses the obligation with \emph{zero dropped frames}.
+At \mbox{$t = \tkqty{5.85}{\second}$}, \texttt{E1}'s \tkqty{20.0}{\ampere} reply arrives first and pops \texttt{E0} (\tflag{}) cleanly.
+At \mbox{$t = \tkqty{5.90}{\second}$}, \texttt{E0}'s delayed \tkqty{80.0}{\ampere} reply arrives, pops \texttt{E1} (\fflag{}), finds $W_{\texttt{0x8001}} = \emptyset$ in~\eqref{eq:written-set}, and is silently discarded at \tkpath{lowlevel/powerboard.py}:\penalty80{}2187\nobreakdash--2188.
+
+\paragraph{Operational severity adjudication and commissioning gate policy}
+Independent audits agreed on the exact \tfqueue{} mechanism but split between minor and major severity depending on whether bench-supply current limits mitigate the hazard.
+We adjudicate \tfqueue{} directly from reachability and consequence bounds:
+\begin{itemize}
+  \item \textit{Reachability:} The $\tkqty{0.80}{\second} < \tkqty{1.0}{\second}$ overlap window opens deterministically on every bench confirmation after restart. Across randomized fault-injection runs with drops and \texttt{ENOBUFS}, silent \tfqueue{} loss fires in \tkqtyrange{0.06}{0.30}{\percent} of runs (1/1,547 seeds in our controlled ablation in Section~\ref{sec:verification-oracles}; 4/5,000 bounded-TX seeds in \texttt{F10}; 6/2,000 targeted handoff seeds in \texttt{F9}).
+  \item \textit{Consequence and \texttt{PACK} scope:} On \texttt{PowerSource\allowbreak.BENCH}, the \texttt{LRS-600-48} caps output at \tkqty{12.5}{\ampere} (\tkqty{18.75}{\ampere} OCP), strictly below the \tkqty{20}{\ampere} stand trip and below the \tkqty{48}{\ampere} trunk-heating fault in~\eqref{eq:trunk-fault}. On \texttt{PowerSource\allowbreak.PACK} behind the \tkqty{50}{\ampere} main fuse, an unlatched \tkqty{80}{\ampere}-to-\tkqty{20}{\ampere} cycle-only write carries severe thermal risk. At committed constants (\texttt{READ\_REPLY\_TIMEOUT} = \texttt{QUERY\_EVERY}~=~\tkqty{1.0}{\second}, enforced by \texttt{assert} at :1513), \texttt{PACK} already satisfies $|Q_p| \le 1$: \texttt{\_awaiting\_bench\_confirm()} (:1813\nobreakdash--1814) returns \texttt{False} unconditionally, so \texttt{\_set\_up\_again(now)} (:2090) is the sole caller of \texttt{\_prepare\_pre\_write\_read()}; it stamps \texttt{\_last\_setup} (:2269) with the same \texttt{now} stored in \texttt{sent\_at} (:2237), and \texttt{poll(now)} executes \texttt{\_expire\_reads(now)} (:2036) strictly before the \tkqty{1.0}{\second} retry gate (:2088). Thus on \texttt{PACK} at production constants, \texttt{14990fa5}'s exposure is strictly Regime-B post-timeout stray replies ($\mathrm{RTT} \ge \tkqty{1.0}{\second}$) plus fragility if \texttt{READ\_REPLY\_TIMEOUT} were ever raised above \texttt{QUERY\_EVERY} (as the committed \texttt{[F,T]} test at :7824 does), whereas live Regime-A \tfqueue{} lanes~(e) and~(e$'$) open on \texttt{PowerSource\allowbreak.BENCH}.
+  \item \textit{Binding gate ruling:} We classify \tfqueue{} as a \emph{blocking defect for online daemon supervision}. Bare-board characterization at \mbox{\texttt{C1}--\texttt{C2}} may run on \texttt{14990fa5} \emph{only} via synchronous CLI commands (\texttt{sysid.bench power-setup}, \texttt{power-clamp-test}, \texttt{power-overcurrent-test}), which bypass \texttt{Monitor\allowbreak.\_reads} and persist obligations before bus transmission, under the \tkqty{12.5}{\ampere} bench supply with no actuators attached. Running the online \texttt{Monitor} daemon at \mbox{\texttt{C4}--\texttt{C9a}} and any \texttt{PACK} energization (\mbox{\texttt{C7}--\texttt{C9a}}) must wait until strict $|Q_p| \le 1$ serialization closes both sources uniformly and is pinned by a committed conservation regression test (Section~\ref{sec:limitations}).
+\end{itemize}
+
+\subsection{Candidate repairs, timed bounded model checking, and the claim ladder}
+\label{sec:fifo-fixes}
+
+Three local queue-flag repairs were proposed to patch \tfqueue{} (none committed at \texttt{14990fa5}), alongside a structural serialization baseline:
+\begin{enumerate}
+  \item \textit{Candidate~1 (\texttt{loss\_sensitive} flag):} Mark any \fflag{} entry appended behind an older \tflag{} entry so that expiring that \fflag{} entry raises \texttt{readback\_lost}. While this drops silent losses on two-entry lane~(e) from 4/5,000 to 0/5,000, direct trace analysis shows it \emph{fails completely on lane~(e$'$)}: when \texttt{E1}'s \tkqty{20.0}{\ampere} reply pops \texttt{E0} (\tflag{}) and \texttt{E0}'s delayed \tkqty{80.0}{\ampere} reply pops \texttt{E1} (\fflag{}), \texttt{E1} never expires and $W_{\texttt{0x8001}} = \emptyset$, discarding \tkqty{80.0}{\ampere} silently. It also fails under pure drops at depth~3 when a third \fflag{} entry's reply pops the flagged \fflag{} entry.
+  \item \textit{Candidate~2 (\texttt{ambiguous} flag):} Taint any entry created behind an in-flight \tflag{} or tainted entry so that matching replies on mixed or tainted queues conservatively raise \texttt{readback\_lost}.
+  \item \textit{Candidate~3 (next-entry target inheritance):} When popping a \tflag{} entry ahead of a remaining queue entry, transfer its written target set onto the new head so a late \tkqty{80.0}{\ampere} reply in lane~(e$'$) still compares against \texttt{wanted} and unanswered expiry still raises \texttt{readback\_lost} (reducing targeted two-entry false cleans from 6/2,000 to 0/2,000).
+  \item \textit{Structural baseline ($|Q_p| \le 1$ serialization):} Defer sending a second \texttt{READ\_PARAM(p)}/\texttt{WRITE\_PARAM(p)} until the single in-flight read on register $p$ either receives its reply or hits \texttt{READ\_REPLY\_TIMEOUT}~=~\tkqty{1.0}{\second}. Because bench confirmation completes at \tkqty{0.80}{\second}, serializing adds at most \tkqty{0.20}{\second} worst-case delay on a dropped baseline reply and \tkqty{0.0}{\second} on any answered read. Raising \texttt{readback\_lost} on \emph{any} expired read (including \fflag{}) yields \emph{strict serialization}.
+\end{enumerate}
+
+\begin{table*}[tbp]
+  \centering
+  \caption{Timed zone-automaton bounded model checking shows that Candidates~2 and~3 eliminate Regime-A ($\mathrm{RTT} \le \tkqty{1.0}{\second}$) violations, whereas strict $|Q_p| \le 1$ serialization is uniquely violation-free across both Regimes~A and~B with zero benign warnings and a $17\times$--$100\times$ smaller zone space.}
+  \label{tab:repair_bmc}
+  \begin{tkwidebox}%
+  \small%
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}X S[table-format=5.0] S[table-format=5.0] S[table-format=2.0] S[table-format=1.0] S[table-format=1.0] S[table-format=2.0] S[table-format=2.0] @{}}
+    \toprule
+    \tklabel{Queue protocol} & {\tklabel{Disc.\ states}} & {\tklabel{Zones (A)}} & {\tklabel{Viol.\ (A)}} & {\tklabel{Drop (A)}} & {\tklabel{Reord.\ (A)}} & {\tklabel{Viol.\ (B)}} & {\tklabel{Benign warn}} \\
+    \midrule
+    Baseline (\texttt{14990fa5} FIFO) & 13612 & 25381 & 12 & 9 & 6 & 12 & 0 \\
+    Cand.~1 (\texttt{loss\_sensitive} flag) & 24292 & 27137 & 9 & 3 & 6 & 9 & 0 \\
+    Cand.~2 (\texttt{ambiguous} flag) & 21180 & 28384 & 0 & 0 & 0 & 9 & 12 \\
+    Cand.~3 (target inheritance) & 36436 & 30475 & 0 & 0 & 0 & 9 & 0 \\
+    Serialized ($|Q_p| \le 1$) & 142 & 2157 & 0 & 0 & 0 & 9 & 0 \\
+    Strict serialized ($|Q_p| \le 1$, \fflag{}-warn)$^{\dagger}$ & 142 & 1639 & 0 & 0 & 0 & 0 & 0 \\
+    \bottomrule
+  \end{tabularx}%
+  \end{tkwidebox}%
+  \begin{tktablenotes}
+    Author-check via \tkpath{figures/verify_fifo_bmc.py} (Floyd--Warshall DBM zones over $v_{\text{hw}} \in \{80, 20, 40\}\,\tkunit{\ampere}$, targets $w \in \{20, 40\}\,\tkunit{\ampere}$, 3-burst bound, exact \texttt{Monitor\allowbreak.poll()} RX$\to$expiry$\to$TX ordering). Columns report discrete queue/wire states ($|Q_p| \le 3$), timed zones in Regime~A ($\mathrm{RTT} \le \tkqty{1.0}{\second}$), violating terminal states in Regime~A (and pure-drop / pure-reorder subsets), violations in Regime~B (post-timeout stray replies $\mathrm{RTT} > \tkqty{1.0}{\second}$), and false \texttt{readback\_lost} warnings on fault-free traces. Extending Regime~A to 4 bursts ($|Q_p| \le 4$) confirms $\text{Viol.\ (A)} = 0$ across \num{534477} (Cand.~2), \num{607662} (Cand.~3), and \num{6045} (strict serialized) zones.
+
+    $^{\dagger}$\,Strict serialization raises \texttt{readback\_lost} when \emph{any} read (including \fflag{}) expires so a post-timeout stray reply can never silently discharge a subsequent \tflag{} write (\num{2221} timed zones in Regime~B, 0 violations).
+  \end{tktablenotes}
+\end{table*}
+
+Table~\ref{tab:repair_bmc} reports an exhaustive difference-bound-matrix (Floyd--Warshall timed zone-automaton) bounded model check across all six protocols (author-check; \tkpath{figures/verify_fifo_bmc.py}).
+Explicitly tracking monotonic physical clocks corrects a subtle clock-abstraction artifact that appears in untimed queue models.
+In an untimed queue model that ignores emission order after out-of-order pops, a three-burst \texttt{[F,F,T]} sequence appears to violate Candidates~2 and~3: bursts \texttt{\#1} and \texttt{\#2} (\fflag{}, \tkqty{20}{\ampere}) precede a brownout to \tkqty{80}{\ampere} and burst \texttt{\#3} (\tflag{}); \texttt{\#2}'s reply pops \texttt{\#1}, \texttt{\#3}'s \tkqty{80}{\ampere} reply drops, \texttt{\#2} expires silently, and \texttt{\#1}'s delayed \tkqty{20}{\ampere} reply pops \texttt{\#3} cleanly.
+In real monotonic physical time, however, burst \texttt{\#1} is transmitted at $t_1 < t_2$, and \texttt{Monitor\allowbreak.poll(now)} drains RX frames (:2002) strictly before \texttt{\_expire\_reads(now)} (:2036) and TX (:2090).
+Entry \texttt{\#2} therefore cannot expire until $t_{\text{exp}} \ge t_2 + \tkqty{1.0}{\second}$, and \texttt{\#1}'s delayed reply arriving on a later poll after \texttt{\#2} expires and \texttt{\#3} transmits must satisfy
+\begin{equation}
+  t_{r_1} > t_{\text{exp}} \ge t_2 + \tkqty{1.0}{\second} > t_1 + \tkqty{1.0}{\second}
+  \implies \mathrm{RTT}(\texttt{\#1}) = t_{r_1} - t_1 > \tkqty{1.0}{\second}
+  \label{eq:fft-regime-b}
+\end{equation}
+(and $> \tkqty{2.0}{\second}$ under \texttt{QUERY\_EVERY}~=~\tkqty{1.0}{\second}).
+Inequality~\eqref{eq:fft-regime-b} proves that \texttt{[F,F,T]} is unreachable in Regime~A ($\mathrm{RTT} \le \tkqty{1.0}{\second}$): our timed zone-automaton BMC confirms $\text{Viol.\ (A)} = 0$ for Candidates~2 and~3 up to $|Q_p| \le 4$ (\num{534477} and \num{607662} zones), whereas Baseline (\texttt{14990fa5}, 12 violations) and Candidate~1 (9 violations) fail in Regime~A.
+Both \texttt{[F,F,T]} and two-burst \texttt{[F,T]} post-expiry stray replies instead occur in \emph{Regime~B} ($\mathrm{RTT} > \tkqty{1.0}{\second}$), where Candidates~2 and~3 (9 violations each, plus 12 fault-free false warnings for Candidate~2) and naive $|Q_p| \le 1$ (9 violations) all fail.
+
+By contrast, $|Q_p| \le 1$ serialization admits an elementary inductive proof under bounded RTT (Regime~A):
+\emph{Base case:} Initially $Q_p = []$ and no unreturned reply exists on the wire.
+\emph{Inductive step:} Because no new burst starts while $|Q_p| = 1$, at most one read is ever in flight for register $p$. Under bounded RTT, the sole entry $e_0$ either receives its own exact reply $v_{\text{pre}}(e_0)$ within \tkqty{1.0}{\second} (drained before expiry in \texttt{poll()}) or expires unanswered at \tkqty{1.0}{\second}.
+In the first case, $v_{\text{pre}}(e_0)$ is compared directly against $e_0.\texttt{wanted}$ whenever $e_0.\texttt{written} = \tflag{}$; in the second, expiry latches \texttt{readback\_lost}.
+Thus Invariant~\ref{inv:conservation} holds for every trace length with zero multi-entry flag complexity.
+In Regime~B (unbounded RTT), a post-timeout stray reply to an already-expired \fflag{} entry can still land on a subsequent \tflag{} burst and discharge naive $|Q_p| \le 1$ (including on \texttt{PowerSource\allowbreak.PACK}).
+Raising \texttt{readback\_lost} on \emph{any} expired read (strict serialization) closes Regime~B completely (0 violations across \num{2221} Regime-B zones, 0 fault-free warnings) while collapsing the discrete queue state space by $149\times$--$256\times$ (142 vs.\ \num{21180}--\num{36436} states at $|Q_p| \le 3$) and the depth-4 timed zone space by $88\times$--$100\times$ (\num{6045} vs.\ \num{534477}--\num{607662} zones).
+
+Across commits \mbox{\texttt{f493f1b}--\texttt{14990fa5}}, a recurring pattern emerged that we term the \emph{docstring claim ladder} (Appendix~\ref{app:trajectory}):
+\begin{itemize}
+  \item At \texttt{@eaddb6e} (\tkpath{lowlevel/powerboard.py}:\penalty80{}2208\nobreakdash--2213\texttt{@eaddb6e}), the single-slot guard docstring declared post-brownout reversions \emph{``always caught,''} yet 39/200 bench probe seeds falsified it.
+  \item At \texttt{14990fa5} (\tkpath{lowlevel/powerboard.py}:\penalty80{}1552\nobreakdash--1553, 2230\nobreakdash--2235), the new FIFO docstrings claimed that retries \emph{``can never lose obligations or readback warnings''} and \emph{``never clobber''} prior entries---both immediately falsified by the \tfqueue{} traces.
+\end{itemize}
+This pattern yields a concrete discipline for safety-critical code: \emph{docstrings must specify the exact mechanism and fault assumptions implemented, never universal guarantees unproved under the full fault model.}

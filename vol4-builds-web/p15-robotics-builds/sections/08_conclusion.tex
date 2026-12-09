@@ -1,0 +1,27 @@
+% =============================================================================
+% Paper 15 (Volume IV): Hardware-Honest Automated Verification for 3D-Printable
+% Robotics Builds
+% File: sections/08_conclusion.tex
+% =============================================================================
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Many costly, hardware-destructive failures in open 3D-printable robots occur before any part ships.
+They arise from aggregate shopping carts blind to joint slots, free-text vendor listings hiding voltage and current traps, and unguarded spreadsheet checks of workspace, tension, stability, and rail headroom.
+Through \tkpath{robotics-builds} (pinned at \texttt{177f532}, covering \texttt{so-101}, \texttt{stringman}, \texttt{amazinghand}, \texttt{xlerobot}, \texttt{rocky-desk}, and \texttt{hexapods}), we showed that zero-dependency executable specifications turn prose build guides and BOM CSVs into auditable software invariants.
+
+Each of our four research questions yields a bounded finding anchored to its evidence class.
+On \texttt{so-101} (RQ1, \textsc{tv} + \textsc{sv}), count-only BOM checks admit all \num{7920} permutations in $[\sigma^\star]_{\symbfit{c}}$---including the leader \texttt{J1}/\texttt{J2} inversion in our initial draft \texttt{2c78dc5} against correct upstream \tkpath{so101.mdx}---whereas the per-slot joint invariant (\cref{inv:joint_manifest}) accepts exactly \num{1}.
+On vendor listings (RQ2, \textsc{tv} + \textsc{rr}), \num{39} fail-closed diagnostic codes in \tkpath{verify_servos.py} catch decimal commas, peak-current inflation, active USB-PD sink/trigger controllers, and kit bundles on all pinned vectors.
+At the same time, Round~12's bidirectional range and connector counterexamples confirm that typed BOM columns must supersede unbounded regex heuristics.
+Across five heterogeneous morphologies (RQ3, \textsc{tv} for guards and host C++17 semantics, \textsc{mo} for physical margins), standard-library guarded models convert kiwi-drive conditioning, 4-cable CDPR statics, 18-DOF hexapod gait stability and 21-family pre-flight checks, 8-DOF differential hand polytopes, and critically damped neck dynamics into deterministic pre-purchase verdicts.
+Finally, across twelve strictly blind three-seat cross-family audit rounds (RQ4, \textsc{rr}), structural invariants did not reopen through R12, whereas local regex and uncanonicalized float/\texttt{Fraction} patches exposed four concrete residual defects at \texttt{177f532} despite \num{989}/\num{989} green tests.
+
+\paragraph{Bring-up path and AI-use disclosure}
+Once procurement is authorized and physical hardware is ordered, every model prediction in \cref{fig:fig03_guarded_models_triptych,fig:fig04_preflight_matrix} becomes directly falsifiable at the bench.
+Planned bring-up checks begin with FDM fit testing of \texttt{so-101} \tkpath{Gauge_0.STL} (\tkqty{24.700}{\milli\metre}) and factory-sticker inspection of all twelve \texttt{STS3215} housings, alongside stud surveying, $2\times 30$~AWG loop-resistance measurement, and \tkqty{28}{\newton} drop-brake calibration for \texttt{stringman}.
+They continue with empirical calibration of $k_F, k_A$ and \tkqty{5.0}{\volt} multimeter sign-off for \texttt{amazinghand}, loaded rolling-resistance and waist E-stop cutover tests for \texttt{xlerobot}, flashing \tkpath{rocky_eyes.h} and the Day-3 JSON consumer on \texttt{ESP32-S3} silicon, and rail-current logging on \texttt{hexapods}.
+At that stage, the evidence-class ledger and hardware-honesty disclosure will be revised directly from measured bench records.
+\emph{AI-use disclosure.} Multi-family large language models were used for twelve strictly blind code-review rounds of \texttt{robotics-builds} and to assist manuscript drafting and editing.
+Every quantitative value, commit SHA, line reference, equation, and citation in this paper was verified directly against the committed repository at \texttt{177f532} and canonical bibliographic records, and the authors take full responsibility for all content.

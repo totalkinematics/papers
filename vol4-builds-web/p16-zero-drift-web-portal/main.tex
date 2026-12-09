@@ -1,0 +1,88 @@
+% =============================================================================
+% Total Kinematics Technical Series -- Volume IV, Paper 16 of 16
+% Build: tectonic --print --keep-logs --keep-intermediates main.tex
+% =============================================================================
+\documentclass[11pt]{article}
+
+\ExplSyntaxOn
+\msg_redirect_name:nnn {unicode-math} {mathtools-overbracket} {none}
+\msg_redirect_name:nnn {unicode-math} {mathtools-colon} {none}
+\ExplSyntaxOff
+
+\makeatletter
+\def\input@path{{../../_design_system/}}
+\let\tk@orig@pp\ProvidesPackage
+\def\ProvidesPackage#1{\def\@currpath{}\tk@orig@pp{#1}}
+\usepackage{tk_series}
+\let\ProvidesPackage\tk@orig@pp
+\usetikzlibrary{shapes.geometric}
+\g@addto@macro\UrlOrds{\do\:}%
+\g@addto@macro\url@ttstyle{%
+  \def\UrlBigBreaks{\do\/}%
+  \def\UrlBreaks{\do\_}%
+  \def\UrlOrds{\do\.\do\-\do\*\do\~\do\'\do\"\do\:\do\@\do\\\do\!\do\|\do\;\do\>\do\]\do\)\do\,\do\?\do\+\do\=\do\#}%
+  \binoppenalty=150\relax
+  \relpenalty=100\relax
+  \Urlmuskip=0mu\relax
+}
+\pretocmd{\bibitem}{\clubpenalty=10000\@clubpenalty=10000\widowpenalty=10000}{}{}
+\makeatother
+
+\AtBeginDocument{\microtypesetup{protrusion=false}\sbox0{{\bfseries x}{\small\bfseries x}}}
+\AtBeginEnvironment{table}{\microtypesetup{protrusion=false}}
+\sisetup{product-mode=phrase, product-phrase={\nobreak\,\ensuremath{\times}\,\nobreak}, product-units=single}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\DeclareSIUnit\px{px}
+\newcommand{\tkratio}[2]{\mbox{\num{#1}\,\textup{:}\,\num{#2}}}
+\newcommand{\creflastconjunction}{, and\nobreakspace}
+\newcommand{\doi}{doi:\nobreak\ \begingroup \urlstyle{rm}\Url}
+\hyphenation{CadQuery Open-CASCADE Cloudflare Astro Playwright Type-Script Java-Script MuJoCo WebGL Web-Assem-bly Swift-Shader Chromium Section Sections Equation Equations Table Tables Figure Figures Appendix Appendices Invariant Invariants}
+
+\renewenvironment{figure*}[1][tbp]{\begin{figure}[#1]}{\end{figure}}
+\renewenvironment{table*}[1][tbp]{\begin{table}[#1]}{\end{table}}
+
+\tkpdfmeta{Zero-Drift Multi-Robot Web Distribution and Deterministic UI-Smell Auditing}{Total Kinematics Technical Series Contributors}
+\tkseriesheader{Vol.~IV}{Paper 16}{Zero-Drift Web Portal \& UI-Smell Gate}
+
+\begin{document}
+
+\tktitleblock
+  {Zero-Drift Multi-Robot Web Distribution and Deterministic UI-Smell Auditing}
+  {Commit-Pinned Quantized CAD Streaming, Hash-Strict Static Security, Measured Provenance Drift, and Two-Tier Interface Verification}
+  {Total Kinematics Technical Series Contributors}
+  {December 2026}
+  {https://github.com/totalkinematics/papers}
+  {Volume~IV, Paper~16 of~16}
+
+\tkteaser[fig:hero]{figures/plates/tk1-portal-hero.png}{\tkwidewidth}{All four design-stage robots decoded at a common scale (\texttt{tk1}, \texttt{dog1}, \texttt{hand1} with its \texttt{wide: true} forearm-and-palm mesh highlighted in blue, and \texttt{glove1} with ghost hand). Digital render from \texttt{public/*/model.bin.gz} (\texttt{65bfe3f}; vendor RobStride/\mbox{SO-101} geometry). Not a photograph; no hardware has been ordered, printed, or assembled.}
+
+\begingroup
+\renewcommand\title[1]{}
+\renewcommand\author[1]{}
+\renewcommand\date[1]{}
+\input{sections/00_meta_and_abstract}
+\endgroup
+
+\begin{tkhonesty}
+\tkhardwarestatement[monograph]
+\end{tkhonesty}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_system_and_build_dag}
+\input{sections/04_zero_drift_mechanisms}
+\input{sections/05_measured_drift_gaps}
+\input{sections/06_deterministic_ui_smell_auditing}
+\input{sections/07_browser_verification}
+\input{sections/08_limitations_and_hardware_honesty}
+\input{sections/09_conclusion}
+
+\bibliographystyle{unsrtnat}
+\bibliography{../../_design_system/master_references}
+
+\clearpage
+\appendix
+\input{sections/10_appendix}
+
+\end{document}

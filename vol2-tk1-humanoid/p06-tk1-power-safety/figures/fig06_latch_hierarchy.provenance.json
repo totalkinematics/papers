@@ -1,0 +1,558 @@
+{
+ "figure": "fig06_latch_hierarchy",
+ "robot_commit": "14990fa59d98bf824002a00e6d40039211186d16",
+ "columns": [
+  "figure",
+  "quantity",
+  "value",
+  "label",
+  "anchor",
+  "commit_sha"
+ ],
+ "rows": [
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "L3 readback_lost",
+   "value": "pre-write read-back lost; advisory, never blocks",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1692-1718",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "L3 clears",
+   "value": "daemon restart (restart tk1-daemon)",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:1037-1043",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "[T,F] queue-loss finding (R22-A-1, R22-B-1, R22-C-1)",
+   "value": "open, all three seats",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-opus.md:55; council-r22-tk1-power-bom-docs-carbon.md:26; council-r22-tk1-power-bom-docs-neon.md:27",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "dump resistor hot",
+   "value": "RESISTOR_HOT refuses stand and wake until cutoff 1 closes",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:847-848",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "battery_low",
+   "value": "43.2 V: a pack below it refuses stand (blocked() via reset())",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:65, :588-592, :531-550",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "battery_low clears",
+   "value": "a reading at or above 43.2 V",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:588-592",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "L1 bench refusal",
+   "value": "bench confirm fails -> 50.4 V clamp (pack full charge) and setup_error",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1826-1838, :76",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "R22-A-2",
+   "value": "open",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-opus.md:121-129",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "R22-B-2 / R22-C-2",
+   "value": "open",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-carbon.md:76; council-r22-tk1-power-bom-docs-neon.md:67",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "L1 clears",
+   "value": "board silent for more than 3.0 s",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1887-1895; lowlevel/real.py:237-241",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "L2 key_cycle_owed",
+   "value": "a read-back reply differs from the written target",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2193-2207",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "L2 clears",
+   "value": "sysid.bench power-key-cycled, then the next daemon start",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1192-1309, :1649",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "R22-A-4",
+   "value": "open",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-opus.md:156",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "L4 sticky setup_error",
+   "value": "the Monitor's persist of L2 raised OSError",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2157-2169, :1682, :1769-1772",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "L4 clears",
+   "value": "daemon restart (no reset in code)",
+   "label": "author-check",
+   "anchor": "lowlevel/powerboard.py:1682, :1769-1772",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "board_block() refusals (L1, L2, L4)",
+   "value": "stand, walk, set_velocity, set_arms",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:819-833; lowlevel/control.py:493, :524; lowlevel/daemon.py:594, :620",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "watchdog-path stand checks",
+   "value": "checks 2, 11 and 14 (IMU bridge, battery report, 0x7028)",
+   "label": "author-check",
+   "anchor": "lowlevel/safety.py:845-846, :858-860, :879-925",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "temperature_trip",
+   "value": "110 C; a winding above it damps",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:47, :398",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "winding trip clears",
+   "value": "stand at or below 110 C (the trip is a strict >)",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:398, :531-550",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "cutoff 1 open",
+   "value": "10 packets = 50 ms at 200 per s, then damp",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:111-115, :769-770; docs/build.md:671-672",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "cutoff 1 damp clears",
+   "value": "cutoff 1 closes; stand",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:847-848, :531-550",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "battery_trip",
+   "value": "40.8 V; a pack below it damps",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:63, :380",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "battery damp clears",
+   "value": "stand at or above 43.2 V",
+   "label": "author-check",
+   "anchor": "lowlevel/safety.py:531-550, :588-592",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "L1, L2 and L4 damp a running robot",
+   "value": "board_fault = setup_error or owed",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:773-776",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "command, feedback and IMU timeouts",
+   "value": "0.050 s = 50 ms each",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:28, :40-41, :385, :389, :407",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "bridge_gyro_stale_periods",
+   "value": "3 periods of 5 ms; the bridge then goes silent and the IMU timeout damps",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:107-110",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "battery_timeout",
+   "value": "3.0 s without a battery report damps",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:71, :374-376",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "data faults clear",
+   "value": "fresh data; stand",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:531-550",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "resistor_cut_after",
+   "value": "2.0 s with cutoff 1 open, then power off",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:116-120, :650-675; docs/build.md:673-674",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "resistor cut clears",
+   "value": "cutoff 1 closes; power-clear; stand",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:673-674",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "battery_cut_after",
+   "value": "60 s after the first fresh reading below 40.8 V",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:91-96, :606-648",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "battery cut clears",
+   "value": "a fresh reading at or above 43.2 V; power-clear",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:606-626, :849-850",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "stop_cut_timeout",
+   "value": "0.6 s: stop pressed and power still on latches wiring_fault",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:100-102, :688-707",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "wiring_fault clears",
+   "value": "daemon restart",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:299-300, :704-705",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "FAULTS bits 1 and 2",
+   "value": "power-chip overtemperature (bit 1), board overtemperature (bit 2)",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:152-168",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "FAULTS on the host",
+   "value": "decoded only; the board's own action is not documented",
+   "label": "author-check",
+   "anchor": "lowlevel/powerboard.py:2339, :2345",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "branch_overcurrent_stand / branch_overcurrent_legs",
+   "value": "20 A / 40 A, a total over all four branches; all four latch off until power is reapplied",
+   "label": "docstring",
+   "anchor": "lowlevel/safety.py:81-90",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "DUMP_START / DUMP_STOP",
+   "value": "dump above clamp + 6 V (6.0); stop below clamp + 2 V (2.0)",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:78-81",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "dump resistor",
+   "value": "HS100 10 ohm",
+   "label": "plan-doc",
+   "anchor": "docs/bom.md:57",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "board's own cutoff",
+   "value": "20 V; its clear is not documented",
+   "label": "docstring",
+   "anchor": "lowlevel/safety.py:92-96",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "actuator's own fault",
+   "value": "135 to 145 C; its clear is not documented",
+   "label": "docstring",
+   "anchor": "lowlevel/safety.py:48",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "LRS-600-48 overvoltage trip",
+   "value": "55.2 to 64.8 V, latches; its clear is not documented",
+   "label": "docstring",
+   "anchor": "lowlevel/powerboard.py:82-83",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "fuses",
+   "value": "50 A pack Class T; 50 A MAXI and 20 A MINI (tether); 5 A servo-feed MINI; 3 A dump",
+   "label": "plan-doc",
+   "anchor": "docs/bom.md:147, :55, :148, :52",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "5 A servo-feed fuse",
+   "value": "breaks 1 kA; a short past it draws 1.1 to 1.9 kA (strict xfail)",
+   "label": "committed-test",
+   "anchor": "tests/test_neon_2026_12_hardware_power.py:71-80; docs/bom.md:148",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "owner decision (C5)",
+   "value": "the strict xfail on the 5 A fuse's interrupt rating",
+   "label": "committed-test",
+   "anchor": "tests/test_neon_2026_12_hardware_power.py:71-80",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "actuator_watchdog",
+   "value": "0.100 s = 100 ms at 0x7028; the actuator drops to reset; re-enabled on stand",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:30-33, :879-925",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "e-stop chain",
+   "value": "board 5 V -> e-stop NC 2 -> cutoff 2 (100 C) -> RC relay COM-NO -> FRM01 (T1 = 0.3 s) -> board e-stop terminal",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:675-678; docs/bom.md:54, :58, :60, :61",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "cutoffs 1 and 2",
+   "value": "one SEKI ST-22 100 C part, plus or minus 5 C",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:680-683; docs/bom.md:60",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "owner decision (C7)",
+   "value": "if cutoff 2 opens first, power is cut 0.3 s later with no damping",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:680-683",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "FRM01 off-delay relay",
+   "value": "function 10, T1 = 0.3 s",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:686-688; docs/bom.md:61",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "stop cut timing",
+   "value": "software expects power off within 0.6 s; the relay cuts after about 0.3 s",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:100-102",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "stand-check order (1 to 15)",
+   "value": "SafeRobot.reset() checks in source order; 5 to 10 are Supervisor.blocked() called at :852",
+   "label": "author-check",
+   "anchor": "lowlevel/safety.py:835-927, :570-595",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "check 1",
+   "value": "telemetry read failed (TELEMETRY_FAILED)",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:843-844",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "check 2",
+   "value": "IMU bridge silent (BRIDGE_SILENT)",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:845-846",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "check 3",
+   "value": "dump resistor hot (RESISTOR_HOT)",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:847-848",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "check 4",
+   "value": "battery cut latched",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:849-850",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "check 5",
+   "value": "wiring_fault",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:579-580",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "check 6",
+   "value": "volts not finite (not math.isfinite(battery.volts))",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:581-582",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "check 7",
+   "value": "setup_error (L1, L4)",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:583-584",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "check 8",
+   "value": "battery outside 15 to 70 V",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:67-68, :585-587",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "check 9",
+   "value": "below 43.2 V (battery_low)",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:588-592",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "check 10",
+   "value": "key_cycle_owed (L2)",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:593-594",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "check 11",
+   "value": "no battery report within 3.0 s (battery_missing)",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:858-860",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "check 12",
+   "value": "motor power off (the power board latched the stop)",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:861-875",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "check 13",
+   "value": "CAN bus fault",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:876-878",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "check 14",
+   "value": "0x7028 must read 100 ms",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:879-925",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "check 15",
+   "value": "joint, IMU or battery fault (Supervisor.reset())",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:927, :531-550",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig06_latch_hierarchy",
+   "quantity": "footer",
+   "value": "designed behavior at 14990fa5; none of it has run on hardware",
+   "label": "author-check",
+   "anchor": "sections/08_latch_hierarchy.tex:17",
+   "commit_sha": null
+  }
+ ]
+}

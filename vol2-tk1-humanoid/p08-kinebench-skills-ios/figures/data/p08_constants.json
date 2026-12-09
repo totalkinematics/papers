@@ -1,0 +1,3852 @@
+{
+ "generated_by": "figures/extract_p08_constants.py",
+ "generated_at": "2026-12-09T04:34:18-05:00",
+ "commits": {
+  "kb_r20": {
+   "sha": "a48b3d02649b2ea608e3700e3c405b91ffa68a55",
+   "label": "KineBench branch, Round 20 (reviewed)",
+   "date": "2026-12-08T17:32:16-05:00"
+  },
+  "kb_r21": {
+   "sha": "96587d73015638c4521bfad0fd30270375505a1e",
+   "label": "KineBench branch, Round 21 delta (review pending)",
+   "date": "2026-12-08T19:34:28-05:00"
+  },
+  "sk_r9": {
+   "sha": "edfd7ab4a28d765bc0c7517abd4be01f153b8705",
+   "label": "skills branch, Round 9 review base",
+   "date": "2026-12-08T14:17:45-05:00"
+  },
+  "sk_r10": {
+   "sha": "7197f8e30dba9a9de994a5909a53d2e870491f94",
+   "label": "skills branch, Round 10 delta",
+   "date": "2026-12-08T20:00:02-05:00"
+  }
+ },
+ "constants": {
+  "ios.LineServer.again": {
+   "value": "retry",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 88,
+   "source": "queue.asyncAfter(deadline: .now() + retry) { [weak self] in self?.listen() }"
+  },
+  "ios.LineServer.armSend": {
+   "value": "armSend",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 111,
+   "source": "private func armSend(_ connection: NWConnection) {"
+  },
+  "ios.LineServer.contentProcessed": {
+   "value": ".contentProcessed",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 214,
+   "source": "completion: .contentProcessed { [weak self] sendError in"
+  },
+  "ios.LineServer.evictStaleIdle": {
+   "value": "evictStaleIdle",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 138,
+   "source": "private func evictStaleIdle() -> Bool {"
+  },
+  "ios.LineServer.evict_when_full": {
+   "value": "if clients.count >= Self.maxConnections && !evictStaleIdle()",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 157,
+   "source": "if clients.count >= Self.maxConnections && !evictStaleIdle() {"
+  },
+  "ios.LineServer.finalMessage": {
+   "value": ".finalMessage",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 235,
+   "source": "transmit(nil, context: .finalMessage, isComplete: true, on: connection) { [weak self] _ in"
+  },
+  "ios.LineServer.idleTimeout": {
+   "value": 60,
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 56,
+   "source": "idleTimeout: TimeInterval = 60, sendTimeout: TimeInterval? = nil,"
+  },
+  "ios.LineServer.keepaliveCount": {
+   "value": 3,
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 41,
+   "source": "tcp.keepaliveCount = 3"
+  },
+  "ios.LineServer.keepaliveIdle": {
+   "value": 10,
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 39,
+   "source": "tcp.keepaliveIdle = 10"
+  },
+  "ios.LineServer.keepaliveInterval": {
+   "value": 5,
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 40,
+   "source": "tcp.keepaliveInterval = 5"
+  },
+  "ios.LineServer.maxConnections": {
+   "value": 4,
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 32,
+   "source": "static let maxConnections = 4"
+  },
+  "ios.LineServer.one_line": {
+   "value": "let reply = self.answer(line)",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 248,
+   "source": "let reply = self.answer(line)"
+  },
+  "ios.LineServer.oversize_drop": {
+   "value": "self.drop(connection)",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 189,
+   "source": "self.drop(connection)  // a request past Lines.requestMax"
+  },
+  "ios.LineServer.retry": {
+   "value": 2,
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 55,
+   "source": "service: NWListener.Service? = nil, retry: TimeInterval = 2,"
+  },
+  "ios.LineServer.sendTimeout_rule": {
+   "value": "sendTimeout ?? (idleTimeout > 0 ? min(idleTimeout, 10) : 10)",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 64,
+   "source": "self.sendTimeout = sendTimeout ?? (idleTimeout > 0 ? min(idleTimeout, 10) : 10)"
+  },
+  "ios.LineServer.unchanged": {
+   "value": true,
+   "commit": "96587d73",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": null,
+   "source": "identical text at a48b3d02 and 96587d73"
+  },
+  "ios.Lines.r21.accept": {
+   "value": "!inString && depth == 0",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Lines.swift",
+   "line": 55,
+   "source": "return !inString && depth == 0"
+  },
+  "ios.Lines.r21.byte_screen": {
+   "value": [
+    "0x00",
+    "0xFE",
+    "0xFF"
+   ],
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Lines.swift",
+   "line": 25,
+   "source": "if byte == 0x00 || byte == 0xFE || byte == 0xFF {"
+  },
+  "ios.Lines.r21.depth_limit": {
+   "value": "if depth > maxDepth",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Lines.swift",
+   "line": 43,
+   "source": "if depth > maxDepth {"
+  },
+  "ios.Lines.r21.escape": {
+   "value": "byte == 0x5C",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Lines.swift",
+   "line": 31,
+   "source": "} else if byte == 0x5C {  // '\\'"
+  },
+  "ios.Lines.r21.jsonMaxDepth": {
+   "value": 8,
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Lines.swift",
+   "line": 12,
+   "source": "static let jsonMaxDepth = 8"
+  },
+  "ios.Lines.r21.overflow_depth": {
+   "value": 470,
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Lines.swift",
+   "line": 10,
+   "source": "/// Foundation's recursive parser overflows a 512 KiB GCD worker stack around depth ~470 on nested objects"
+  },
+  "ios.Lines.r21.parse_order": {
+   "value": "guard withinJSONDepth(line, maxDepth: maxDepth) else { return nil }",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Lines.swift",
+   "line": 61,
+   "source": "guard withinJSONDepth(line, maxDepth: maxDepth) else { return nil }"
+  },
+  "ios.Lines.r21.requestMax": {
+   "value": "64 * 1024",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Lines.swift",
+   "line": 8,
+   "source": "static let requestMax = 64 * 1024"
+  },
+  "ios.Lines.r21.stack_kib": {
+   "value": 512,
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Lines.swift",
+   "line": 10,
+   "source": "/// Foundation's recursive parser overflows a 512 KiB GCD worker stack around depth ~470 on nested objects"
+  },
+  "ios.Lines.r21.underflow": {
+   "value": "if depth == 0",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Lines.swift",
+   "line": 47,
+   "source": "if depth == 0 {"
+  },
+  "ios.Lines.r21.withinJSONDepth": {
+   "value": "withinJSONDepth",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Lines.swift",
+   "line": 17,
+   "source": "static func withinJSONDepth(_ data: Data, maxDepth: Int = jsonMaxDepth) -> Bool {"
+  },
+  "ios.Lines.requestMax": {
+   "value": "64 * 1024",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/Lines.swift",
+   "line": 8,
+   "source": "static let requestMax = 64 * 1024"
+  },
+  "ios.RobotLink.port": {
+   "value": 8766,
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/RobotLink.swift",
+   "line": 15,
+   "source": "static let port: NWEndpoint.Port = 8766"
+  },
+  "ios.RobotLink.r21.service": {
+   "value": "_tk1face._tcp",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/RobotLink.swift",
+   "line": 47,
+   "source": "service: NWListener.Service(name: \"TK1 face\", type: \"_tk1face._tcp\"),"
+  },
+  "ios.RobotLink.r21.start_mainactor": {
+   "value": "@MainActor",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/RobotLink.swift",
+   "line": 42,
+   "source": "@MainActor"
+  },
+  "ios.RobotLink.service": {
+   "value": "_tk1face._tcp",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/RobotLink.swift",
+   "line": 31,
+   "source": "service: NWListener.Service(name: \"TK1 face\", type: \"_tk1face._tcp\"),"
+  },
+  "ios.RobotLink.start_mainactor": {
+   "value": "@MainActor",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/RobotLink.swift",
+   "line": 26,
+   "source": "@MainActor"
+  },
+  "ios.Sensors.lock": {
+   "value": "private let lock = NSLock()",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/Sensors.swift",
+   "line": 15,
+   "source": "private let lock = NSLock()"
+  },
+  "ios.Sensors.photoLock": {
+   "value": "private let photoLock = NSLock()",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/Sensors.swift",
+   "line": 17,
+   "source": "private let photoLock = NSLock()"
+  },
+  "ios.Sensors.r21.photoLock": {
+   "value": "private let photoLock = NSLock()",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Sensors.swift",
+   "line": 16,
+   "source": "private let photoLock = NSLock()"
+  },
+  "ios.SensorsController.lock": {
+   "value": "private let lock = NSLock()",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/SensorsState.swift",
+   "line": 193,
+   "source": "private let lock = NSLock()"
+  },
+  "ios.SensorsState.backoff_rule": {
+   "value": "min(Self.maxBackoff, pow(2.0, Double(failureCount - 1)))",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/SensorsState.swift",
+   "line": 153,
+   "source": "let delay = min(Self.maxBackoff, pow(2.0, Double(failureCount - 1)))"
+  },
+  "ios.SensorsState.frameMaxAge": {
+   "value": 0.2,
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/SensorsState.swift",
+   "line": 32,
+   "source": "static let frameMaxAge: TimeInterval = 0.2"
+  },
+  "ios.SensorsState.frameSkew": {
+   "value": 0.02,
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/SensorsState.swift",
+   "line": 34,
+   "source": "static let frameSkew: TimeInterval = 0.02"
+  },
+  "ios.SensorsState.maxBackoff": {
+   "value": 10.0,
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/SensorsState.swift",
+   "line": 30,
+   "source": "static let maxBackoff: TimeInterval = 10"
+  },
+  "ios.SensorsState.r21.maxBackoff": {
+   "value": 10.0,
+   "commit": "96587d73",
+   "path": "ios/TK1Face/SensorsState.swift",
+   "line": 30,
+   "source": "static let maxBackoff: TimeInterval = 10"
+  },
+  "ios.SensorsState.r21.relocalizeLimit": {
+   "value": 10.0,
+   "commit": "96587d73",
+   "path": "ios/TK1Face/SensorsState.swift",
+   "line": 26,
+   "source": "static let relocalizeLimit: TimeInterval = 10"
+  },
+  "ios.SensorsState.r21.resetWindow": {
+   "value": 0.25,
+   "commit": "96587d73",
+   "path": "ios/TK1Face/SensorsState.swift",
+   "line": 28,
+   "source": "static let resetWindow: TimeInterval = 0.25"
+  },
+  "ios.SensorsState.relocalizeLimit": {
+   "value": 10.0,
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/SensorsState.swift",
+   "line": 26,
+   "source": "static let relocalizeLimit: TimeInterval = 10"
+  },
+  "ios.SensorsState.resetWindow": {
+   "value": 0.25,
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/SensorsState.swift",
+   "line": 28,
+   "source": "static let resetWindow: TimeInterval = 0.25"
+  },
+  "ios.Wire.encode_fail": {
+   "value": "the phone could not encode its reply",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/Wire.swift",
+   "line": 13,
+   "source": "?? Data(#\"{\"id\":null,\"ok\":false,\"reason\":\"the phone could not encode its reply\"}\"#.utf8)"
+  },
+  "ios.Wire.nonfinite": {
+   "value": "the phone's reply held a number that is not finite",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/Wire.swift",
+   "line": 12,
+   "source": "?? encoded([\"id\": valid(id) ? id : NSNull(), \"ok\": false, \"reason\": \"the phone's reply held a number that is not finite\"])"
+  },
+  "ios.Wire.precheck": {
+   "value": "JSONSerialization.isValidJSONObject(object)",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/Wire.swift",
+   "line": 19,
+   "source": "guard JSONSerialization.isValidJSONObject(object) else { return nil }"
+  },
+  "ios.decl.Expression": {
+   "value": "enum Expression: String, CaseIterable, Sendable",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/Face.swift",
+   "line": 3,
+   "source": "enum Expression: String, CaseIterable, Sendable {"
+  },
+  "ios.decl.Expression.r21": {
+   "value": "enum Expression: String, CaseIterable, Sendable",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Face.swift",
+   "line": 3,
+   "source": "enum Expression: String, CaseIterable, Sendable {"
+  },
+  "ios.decl.Face": {
+   "value": "@MainActor @Observable final class Face",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/Face.swift",
+   "line": 7,
+   "source": "@MainActor"
+  },
+  "ios.decl.Face.r21": {
+   "value": "@MainActor @Observable final class Face",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Face.swift",
+   "line": 7,
+   "source": "@MainActor"
+  },
+  "ios.decl.LineServer": {
+   "value": "final class LineServer: @unchecked Sendable",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 10,
+   "source": "final class LineServer: @unchecked Sendable {"
+  },
+  "ios.decl.LineServer.r21": {
+   "value": "final class LineServer: @unchecked Sendable",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 10,
+   "source": "final class LineServer: @unchecked Sendable {"
+  },
+  "ios.decl.Lines": {
+   "value": "struct Lines: Sendable",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/Lines.swift",
+   "line": 4,
+   "source": "struct Lines: Sendable {"
+  },
+  "ios.decl.Lines.r21": {
+   "value": "struct Lines: Sendable",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Lines.swift",
+   "line": 4,
+   "source": "struct Lines: Sendable {"
+  },
+  "ios.decl.Pinhole": {
+   "value": "enum Pinhole",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/Pinhole.swift",
+   "line": 4,
+   "source": "enum Pinhole {"
+  },
+  "ios.decl.Pinhole.r21": {
+   "value": "enum Pinhole",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Pinhole.swift",
+   "line": 4,
+   "source": "enum Pinhole {"
+  },
+  "ios.decl.RobotLink": {
+   "value": "final class RobotLink: @unchecked Sendable",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/RobotLink.swift",
+   "line": 14,
+   "source": "final class RobotLink: @unchecked Sendable {"
+  },
+  "ios.decl.RobotLink.r21": {
+   "value": "final class RobotLink: @unchecked Sendable",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/RobotLink.swift",
+   "line": 14,
+   "source": "final class RobotLink: @unchecked Sendable {"
+  },
+  "ios.decl.RobotResponder": {
+   "value": "struct RobotResponder: Sendable",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/RobotProtocol.swift",
+   "line": 5,
+   "source": "struct RobotResponder: Sendable {"
+  },
+  "ios.decl.Sensors": {
+   "value": "final class Sensors: NSObject, ARSessionDelegate, @unchecked Sendable",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/Sensors.swift",
+   "line": 11,
+   "source": "final class Sensors: NSObject, ARSessionDelegate, @unchecked Sendable {"
+  },
+  "ios.decl.Sensors.r21": {
+   "value": "final class Sensors: NSObject, ARSessionDelegate, @unchecked Sendable",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Sensors.swift",
+   "line": 11,
+   "source": "final class Sensors: NSObject, ARSessionDelegate, @unchecked Sendable {"
+  },
+  "ios.decl.SensorsController": {
+   "value": "final class SensorsController<Frame>: @unchecked Sendable",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/SensorsState.swift",
+   "line": 192,
+   "source": "final class SensorsController<Frame>: @unchecked Sendable {"
+  },
+  "ios.decl.SensorsState": {
+   "value": "struct SensorsState: Sendable",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/SensorsState.swift",
+   "line": 5,
+   "source": "struct SensorsState: Sendable {"
+  },
+  "ios.decl.SensorsState.r21": {
+   "value": "struct SensorsState: Sendable",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/SensorsState.swift",
+   "line": 5,
+   "source": "struct SensorsState: Sendable {"
+  },
+  "ios.decl.Wire": {
+   "value": "enum Wire",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/Wire.swift",
+   "line": 9,
+   "source": "enum Wire {"
+  },
+  "ios.decl.Wire.r21": {
+   "value": "enum Wire",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/Wire.swift",
+   "line": 9,
+   "source": "enum Wire {"
+  },
+  "ios.harness.alive": {
+   "value": "assert app.poll() is None",
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": 7894,
+   "source": "assert app.poll() is None"
+  },
+  "ios.harness.caption_ok": {
+   "value": "assert r6 == {\"id\": 6, \"ok\": True}",
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": 7866,
+   "source": "assert r6 == {\"id\": 6, \"ok\": True}, r6"
+  },
+  "ios.harness.cases": {
+   "value": [
+    {
+     "name": "deep_obj_600",
+     "line": 7833,
+     "outcome": "refused",
+     "id": 1,
+     "bytes": 3629,
+     "depth": 601,
+     "nul_bytes": 0,
+     "open_braces": 601
+    },
+    {
+     "name": "deep_arr_600",
+     "line": 7840,
+     "outcome": "refused",
+     "id": 2,
+     "bytes": 1229,
+     "depth": 601,
+     "nul_bytes": 0,
+     "open_braces": 1
+    },
+    {
+     "name": "deep_obj_9",
+     "line": 7845,
+     "outcome": "refused",
+     "id": 3,
+     "bytes": 76,
+     "depth": 9,
+     "nul_bytes": 0,
+     "open_braces": 9
+    },
+    {
+     "name": "utf16_payload",
+     "line": 7850,
+     "outcome": "refused",
+     "id": 4,
+     "bytes": 7258,
+     "depth": 601,
+     "nul_bytes": 3629,
+     "open_braces": 601
+    },
+    {
+     "name": "depth_8",
+     "line": 7855,
+     "outcome": "accepted",
+     "id": 5,
+     "bytes": 70,
+     "depth": 8,
+     "nul_bytes": 0,
+     "open_braces": 8
+    },
+    {
+     "name": "tricky_caption",
+     "line": 7859,
+     "outcome": "accepted",
+     "id": 6,
+     "bytes": 619,
+     "depth": 0,
+     "nul_bytes": 0,
+     "open_braces": 600
+    }
+   ],
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": [
+    7833,
+    7840,
+    7845,
+    7850,
+    7855,
+    7859
+   ],
+   "source": "payloads evaluated from the test's string expressions (ast)"
+  },
+  "ios.harness.depth_8_ok": {
+   "value": "assert r5[\"ok\"] is True and r5[\"id\"] == 5",
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": 7857,
+   "source": "assert r5[\"ok\"] is True and r5[\"id\"] == 5, r5"
+  },
+  "ios.harness.gcd_queue": {
+   "value": "512 KiB",
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": 7733,
+   "source": "// Direct verification on the exact .userInitiated per-connection GCD queue configuration (512 KiB stack)"
+  },
+  "ios.harness.interrupted": {
+   "value": "the camera session is interrupted",
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": 7877,
+   "source": "assert ri == {\"id\": op_idx, \"ok\": False, \"reason\": \"the camera session is interrupted\"}, ri"
+  },
+  "ios.harness.loopback": {
+   "value": ".loopback",
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": 7753,
+   "source": "parameters.requiredInterfaceType = .loopback"
+  },
+  "ios.harness.new_conn": {
+   "value": "{\"op\":\"status\",\"id\":12}",
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": 7890,
+   "source": "r12 = json.loads(_rpc(fresh, b'{\"op\":\"status\",\"id\":12}'))"
+  },
+  "ios.harness.opt": {
+   "value": "-O",
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": 7784,
+   "source": "\"-O\","
+  },
+  "ios.harness.refused": {
+   "value": "the request is not a JSON object",
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": [
+    7837,
+    7842,
+    7847,
+    7852
+   ],
+   "source": "assert r1 == {\"id\": None, \"ok\": False, \"reason\": \"the request is not a JSON object\"}, r1"
+  },
+  "ios.harness.same_conn": {
+   "value": "{\"op\":\"pose\",\"id\":7}",
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": 7869,
+   "source": "r7 = json.loads(_rpc(conn, b'{\"op\":\"pose\",\"id\":7}'))"
+  },
+  "ios.harness.sigbus": {
+   "value": "SIGBUS rc=138",
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": 7832,
+   "source": "# 1. 600-deep nested JSON object (~3.6 KiB, previously SIGBUS rc=138 on 512 KiB GCD stack)"
+  },
+  "ios.harness.sources": {
+   "value": [
+    "LineServer.swift",
+    "Lines.swift",
+    "Wire.swift",
+    "Face.swift",
+    "RobotProtocol.swift",
+    "SensorsState.swift"
+   ],
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": [
+    7674,
+    7897
+   ],
+   "source": "str(ios / ...) arguments to xcrun swiftc"
+  },
+  "ios.harness.strict": {
+   "value": "-strict-concurrency=complete",
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": 7787,
+   "source": "\"-strict-concurrency=complete\","
+  },
+  "ios.harness.swift5": {
+   "value": "5",
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": 7786,
+   "source": "\"5\","
+  },
+  "ios.harness.test": {
+   "value": "test_r21_opus_r20_1_5_ios_json_depth_and_sensors_restart_and_interrupted_harness",
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": [
+    7674,
+    7897
+   ],
+   "source": "def test_r21_opus_r20_1_5_ios_json_depth_and_sensors_restart_and_interrupted_harness(tmp_path) -> None:"
+  },
+  "ios.harness.werror": {
+   "value": "-warnings-as-errors",
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": 7788,
+   "source": "\"-warnings-as-errors\","
+  },
+  "ios.harness.xcrun": {
+   "value": "pytest.skip(\"needs Xcode's swiftc\")",
+   "commit": "96587d73",
+   "path": "tests/test_audit_20261207_sim_kb_ios.py",
+   "line": 7690,
+   "source": "pytest.skip(\"needs Xcode's swiftc\")"
+  },
+  "ios.interrupted_gate": {
+   "value": [
+    "photo",
+    "depth",
+    "pose"
+   ],
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/RobotLink.swift",
+   "line": 57,
+   "source": "if [\"photo\", \"depth\", \"pose\"].contains(op) && sensors.isInterrupted {"
+  },
+  "ios.interrupted_gate.r21": {
+   "value": [
+    "photo",
+    "depth",
+    "pose"
+   ],
+   "commit": "96587d73",
+   "path": "ios/TK1Face/RobotProtocol.swift",
+   "line": 24,
+   "source": "if [\"photo\", \"depth\", \"pose\"].contains(op) && isInterrupted() {"
+  },
+  "ios.main_hops": {
+   "value": {
+    "sync": [
+     "face",
+     "battery"
+    ],
+    "async": [
+     "connected"
+    ]
+   },
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/RobotLink.swift",
+   "line": [
+    67,
+    84,
+    38
+   ],
+   "source": "DispatchQueue.main.sync {"
+  },
+  "ios.main_hops.r21": {
+   "value": {
+    "sync": [
+     "face",
+     "battery"
+    ],
+    "async": [
+     "connected"
+    ]
+   },
+   "commit": "96587d73",
+   "path": "ios/TK1Face/RobotLink.swift",
+   "line": [
+    25,
+    35,
+    54
+   ],
+   "source": "DispatchQueue.main.sync {"
+  },
+  "ios.not_object": {
+   "value": "guard let request = try? JSONSerialization.jsonObject(with: line) as? [String: Any] else",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/RobotLink.swift",
+   "line": 49,
+   "source": "guard let request = try? JSONSerialization.jsonObject(with: line) as? [String: Any] else {"
+  },
+  "ios.not_object.r21": {
+   "value": "guard let request = Lines.parseRequest(line) else",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/RobotProtocol.swift",
+   "line": 16,
+   "source": "guard let request = Lines.parseRequest(line) else {"
+  },
+  "ios.ops": {
+   "value": [
+    "face",
+    "photo",
+    "depth",
+    "pose",
+    "status"
+   ],
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/RobotLink.swift",
+   "line": [
+    62,
+    73,
+    76,
+    79,
+    82
+   ],
+   "source": "private func answer(_ line: Data) -> Data {"
+  },
+  "ios.ops.r21": {
+   "value": [
+    "face",
+    "photo",
+    "depth",
+    "pose",
+    "status"
+   ],
+   "commit": "96587d73",
+   "path": "ios/TK1Face/RobotProtocol.swift",
+   "line": [
+    29,
+    35,
+    38,
+    41,
+    44
+   ],
+   "source": "func answer(_ line: Data) -> Data {"
+  },
+  "ios.project.SWIFT_STRICT_CONCURRENCY": {
+   "value": "complete",
+   "commit": "a48b3d02",
+   "path": "ios/project.yml",
+   "line": 16,
+   "source": "SWIFT_STRICT_CONCURRENCY: complete"
+  },
+  "ios.project.SWIFT_STRICT_CONCURRENCY.r21": {
+   "value": "complete",
+   "commit": "96587d73",
+   "path": "ios/project.yml",
+   "line": 16,
+   "source": "SWIFT_STRICT_CONCURRENCY: complete"
+  },
+  "ios.project.SWIFT_VERSION": {
+   "value": "5",
+   "commit": "a48b3d02",
+   "path": "ios/project.yml",
+   "line": 15,
+   "source": "SWIFT_VERSION: \"5\""
+  },
+  "ios.project.SWIFT_VERSION.r21": {
+   "value": "5",
+   "commit": "96587d73",
+   "path": "ios/project.yml",
+   "line": 15,
+   "source": "SWIFT_VERSION: \"5\""
+  },
+  "ios.project.bonjour": {
+   "value": "_tk1face._tcp",
+   "commit": "a48b3d02",
+   "path": "ios/project.yml",
+   "line": 30,
+   "source": "NSBonjourServices: [_tk1face._tcp]"
+  },
+  "ios.queue.connection": {
+   "value": "line-server.connection",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 179,
+   "source": "work: DispatchQueue(label: \"line-server.connection\", qos: .userInitiated, autoreleaseFrequency: .workItem)"
+  },
+  "ios.queue.connection_qos": {
+   "value": ".userInitiated",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 179,
+   "source": "work: DispatchQueue(label: \"line-server.connection\", qos: .userInitiated, autoreleaseFrequency: .workItem)"
+  },
+  "ios.queue.server": {
+   "value": "line-server",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/LineServer.swift",
+   "line": 27,
+   "source": "private let queue = DispatchQueue(label: \"line-server\", autoreleaseFrequency: .workItem)"
+  },
+  "ios.reasons_mirror": {
+   "value": true,
+   "commit": "a48b3d02, 96587d73",
+   "path": "ios/TK1Face/{RobotLink,RobotProtocol,Wire}.swift",
+   "line": {
+    "a48b3d02": {
+     "the camera session is interrupted": [
+      "RobotLink.swift:58"
+     ],
+     "no camera frame yet": [
+      "RobotLink.swift:33",
+      "RobotLink.swift:74",
+      "RobotLink.swift:80"
+     ],
+     "no LiDAR depth yet": [
+      "RobotLink.swift:77"
+     ],
+     "the phone's reply held a number that is not finite": [
+      "Wire.swift:12"
+     ],
+     "the phone could not encode its reply": [
+      "Wire.swift:13"
+     ],
+     "the request is not a JSON object": [
+      "RobotLink.swift:50"
+     ],
+     "the app has no such expression": [
+      "RobotLink.swift:64"
+     ]
+    },
+    "96587d73": {
+     "the camera session is interrupted": [
+      "RobotProtocol.swift:25"
+     ],
+     "no camera frame yet": [
+      "RobotProtocol.swift:36",
+      "RobotProtocol.swift:42",
+      "RobotLink.swift:49"
+     ],
+     "no LiDAR depth yet": [
+      "RobotProtocol.swift:39"
+     ],
+     "the phone's reply held a number that is not finite": [
+      "Wire.swift:12"
+     ],
+     "the phone could not encode its reply": [
+      "Wire.swift:13"
+     ],
+     "the request is not a JSON object": [
+      "RobotProtocol.swift:17"
+     ],
+     "the app has no such expression": [
+      "RobotProtocol.swift:31"
+     ]
+    }
+   },
+   "source": "refuse(...) and \"reason\" literals == skills/phone.py REASONS + unknown op"
+  },
+  "ios.unknown_op": {
+   "value": "unknown op \\(op)",
+   "commit": "a48b3d02",
+   "path": "ios/TK1Face/RobotLink.swift",
+   "line": 88,
+   "source": "return refuse(\"unknown op \\(op)\")"
+  },
+  "ios.unknown_op.r21": {
+   "value": "unknown op \\(op)",
+   "commit": "96587d73",
+   "path": "ios/TK1Face/RobotProtocol.swift",
+   "line": 50,
+   "source": "return refuse(\"unknown op \\(op)\")"
+  },
+  "kb.agents.name.null": {
+   "value": "null",
+   "commit": "a48b3d02",
+   "path": "kinebench/agents.py",
+   "line": 63,
+   "source": "name = \"null\""
+  },
+  "kb.agents.name.oracle": {
+   "value": "oracle",
+   "commit": "a48b3d02",
+   "path": "kinebench/agents.py",
+   "line": 71,
+   "source": "name = \"oracle\""
+  },
+  "kb.agents.name.seer": {
+   "value": "seer",
+   "commit": "a48b3d02",
+   "path": "kinebench/agents.py",
+   "line": 90,
+   "source": "name = \"seer\""
+  },
+  "kb.agents.null_doc": {
+   "value": "does nothing",
+   "commit": "a48b3d02",
+   "path": "kinebench/agents.py",
+   "line": 4,
+   "source": "the task is possible. `null` does nothing, the floor. Model adapters run a plain tool loop: send the instruction"
+  },
+  "kb.agents.null_run": {
+   "value": "episode.call(\"finish\", {\"answer\": \"\"})",
+   "commit": "a48b3d02",
+   "path": "kinebench/agents.py",
+   "line": 66,
+   "source": "episode.call(\"finish\", {\"answer\": \"\"})"
+  },
+  "kb.agents.oracle_doc": {
+   "value": "reads the scene's ground truth and solves the task through the same tools",
+   "commit": "a48b3d02",
+   "path": "kinebench/agents.py",
+   "line": 3,
+   "source": "`oracle` reads the scene's ground truth and solves the task through the same tools, an upper bound that proves"
+  },
+  "kb.agents.oracle_run": {
+   "value": "episode.task.oracle(episode)",
+   "commit": "a48b3d02",
+   "path": "kinebench/agents.py",
+   "line": 74,
+   "source": "episode.task.oracle(episode)"
+  },
+  "kb.agents.seer_doc": {
+   "value": "A scripted baseline with no privileged knowledge",
+   "commit": "a48b3d02",
+   "path": "kinebench/agents.py",
+   "line": 82,
+   "source": "\"\"\"A scripted baseline with no privileged knowledge: it sees its way to the object, as a model would have to."
+  },
+  "kb.agents.seer_locate_calls": {
+   "value": 5,
+   "commit": "a48b3d02",
+   "path": "kinebench/agents.py",
+   "line": [
+    92,
+    131
+   ],
+   "source": "calls of the inner locate(u, v) in SeeingAgent.run"
+  },
+  "kb.agents.seer_scope": {
+   "value": "It handles pick-named; on other tasks it gives up",
+   "commit": "a48b3d02",
+   "path": "kinebench/agents.py",
+   "line": 86,
+   "source": "object is, how wide and how tall. Then it picks. It handles pick-named; on other tasks it gives up. If it can"
+  },
+  "kb.agents.seer_tools": {
+   "value": [
+    "finish",
+    "stand",
+    "point_head",
+    "look",
+    "locate",
+    "pick"
+   ],
+   "commit": "a48b3d02",
+   "path": "kinebench/agents.py",
+   "line": [
+    92,
+    131
+   ],
+   "source": "episode.call(<tool>, ...) in SeeingAgent.run, in order of first use"
+  },
+  "kb.agents.think_billing": {
+   "value": 2,
+   "commit": "a48b3d02",
+   "path": "kinebench/agents.py",
+   "line": [
+    223,
+    345
+   ],
+   "source": "episode.think(time.monotonic() - started)"
+  },
+  "kb.cli.make_names": {
+   "value": "(\"null\", \"oracle\", \"seer\")",
+   "commit": "a48b3d02",
+   "path": "kinebench/agents.py",
+   "line": 397,
+   "source": "if spec in (\"null\", \"oracle\", \"seer\"):"
+  },
+  "kb.cli.run_seeds": {
+   "value": "list(range(args.seeds))",
+   "commit": "a48b3d02",
+   "path": "kinebench/__main__.py",
+   "line": 449,
+   "source": "path = run(agent, task_ids, list(range(args.seeds)), args.out)"
+  },
+  "kb.cli.run_tasks_help": {
+   "value": "comma-separated task ids, or all",
+   "commit": "a48b3d02",
+   "path": "kinebench/__main__.py",
+   "line": 403,
+   "source": "go.add_argument(\"--tasks\", default=\"all\", help=\"comma-separated task ids, or all\")"
+  },
+  "kb.client.SteppingLink_doc": {
+   "value": "every status poll advances the simulation",
+   "commit": "a48b3d02",
+   "path": "lowlevel/client.py",
+   "line": 154,
+   "source": "\"\"\"Drives a simulated daemon's clock from the client side: every status poll advances the simulation."
+  },
+  "kb.client.TcpLink_stop": {
+   "value": "`stop` has its own",
+   "commit": "a48b3d02",
+   "path": "lowlevel/client.py",
+   "line": 118,
+   "source": "\"\"\"The daemon link, safe to share between threads. Ordinary calls share one connection; `stop` has its own, so it"
+  },
+  "kb.client.ticks_per_poll": {
+   "value": 25,
+   "commit": "a48b3d02",
+   "path": "lowlevel/client.py",
+   "line": 160,
+   "source": "def __init__(self, daemon: Any, ticks_per_poll: int = 25) -> None:"
+  },
+  "kb.daemon.HOST": {
+   "value": "127.0.0.1",
+   "commit": "a48b3d02",
+   "path": "lowlevel/daemon.py",
+   "line": 48,
+   "source": "HOST, PORT = \"127.0.0.1\", 8765"
+  },
+  "kb.daemon.PORT": {
+   "value": 8765,
+   "commit": "a48b3d02",
+   "path": "lowlevel/daemon.py",
+   "line": 48,
+   "source": "HOST, PORT = \"127.0.0.1\", 8765"
+  },
+  "kb.daemon.rpc": {
+   "value": "small JSON-lines RPC on localhost",
+   "commit": "a48b3d02",
+   "path": "lowlevel/daemon.py",
+   "line": 3,
+   "source": "It runs the control loop in a thread and answers a small JSON-lines RPC on localhost. Skills and the MCP"
+  },
+  "kb.docs.floor_ceiling": {
+   "value": "The floor and the ceiling: does nothing, and solves each task from the true positions",
+   "commit": "a48b3d02",
+   "path": "docs/kinebench.md",
+   "line": 98,
+   "source": "| `null`, `oracle` | Nothing. The floor and the ceiling: does nothing, and solves each task from the true positions |"
+  },
+  "kb.docs.grip_same": {
+   "value": "0 to 19",
+   "commit": "a48b3d02",
+   "path": "docs/kinebench.md",
+   "line": 121,
+   "source": "and null agents scored the same on seeds 0 to 19 of the four grip tasks, and `seer` on seeds 0 to 7 of `pick-named`."
+  },
+  "kb.docs.saferobot": {
+   "value": "Only the daemon touches hardware, and only `lowlevel.safety.SafeRobot` builds actuator commands.",
+   "commit": "a48b3d02",
+   "path": "docs/software.md",
+   "line": 11,
+   "source": "Only the daemon touches hardware, and only `lowlevel.safety.SafeRobot` builds actuator commands."
+  },
+  "kb.docs.seer_3_of_6": {
+   "value": "3 of 6",
+   "commit": "a48b3d02",
+   "path": "docs/kinebench.md",
+   "line": 99,
+   "source": "| `seer` | Nothing. A scripted baseline that knows only the instruction: tilts the head, finds the object by colour, `locate`s it and picks. 3 of 6 `pick-named` scenes, which shows the tools are enough for a model that sees as well |"
+  },
+  "kb.docs.seer_desc": {
+   "value": "A scripted baseline that knows only the instruction: tilts the head, finds the object by colour, `locate`s it and picks",
+   "commit": "a48b3d02",
+   "path": "docs/kinebench.md",
+   "line": 99,
+   "source": "| `seer` | Nothing. A scripted baseline that knows only the instruction: tilts the head, finds the object by colour, `locate`s it and picks. 3 of 6 `pick-named` scenes, which shows the tools are enough for a model that sees as well |"
+  },
+  "kb.docs.seer_same": {
+   "value": "0 to 7",
+   "commit": "a48b3d02",
+   "path": "docs/kinebench.md",
+   "line": 121,
+   "source": "and null agents scored the same on seeds 0 to 19 of the four grip tasks, and `seer` on seeds 0 to 7 of `pick-named`."
+  },
+  "kb.docs.sim_server": {
+   "value": "TK1_SIM=1 uv run python -m mcp_server.server",
+   "commit": "a48b3d02",
+   "path": "docs/software.md",
+   "line": 30,
+   "source": "TK1_SIM=1 uv run python -m mcp_server.server   # in a second terminal, or as an MCP client's server"
+  },
+  "kb.docs.stack": {
+   "value": "model ──MCP over SSH──> mcp_server ──> skills ──RPC on localhost──> lowlevel.daemon ──> safety supervisor ──> CAN, IMU, servos",
+   "commit": "a48b3d02",
+   "path": "docs/software.md",
+   "line": 8,
+   "source": "model ──MCP over SSH──> mcp_server ──> skills ──RPC on localhost──> lowlevel.daemon ──> safety supervisor ──> CAN, IMU, servos"
+  },
+  "kb.docs.stack_hw": {
+   "value": "CAN, IMU, servos",
+   "commit": "a48b3d02",
+   "path": "docs/software.md",
+   "line": 8,
+   "source": "model ──MCP over SSH──> mcp_server ──> skills ──RPC on localhost──> lowlevel.daemon ──> safety supervisor ──> CAN, IMU, servos"
+  },
+  "kb.docs.station": {
+   "value": "The station runs the MCP client",
+   "commit": "a48b3d02",
+   "path": "docs/software.md",
+   "line": 3,
+   "source": "Two machines. The robot's mini PC runs the daemon, the skills and the MCP server. The station runs the MCP client"
+  },
+  "kb.docs.validate_comment": {
+   "value": "oracle passes and null fails, on every task",
+   "commit": "a48b3d02",
+   "path": "docs/kinebench.md",
+   "line": 89,
+   "source": "uv run python -m kinebench validate                     # oracle passes and null fails, on every task"
+  },
+  "kb.episode.FINISH": {
+   "value": "finish",
+   "commit": "a48b3d02",
+   "path": "kinebench/episode.py",
+   "line": 38,
+   "source": "FINISH = {"
+  },
+  "kb.episode.FINISH_required": {
+   "value": [
+    "answer"
+   ],
+   "commit": "a48b3d02",
+   "path": "kinebench/episode.py",
+   "line": 38,
+   "source": "FINISH input_schema required ['answer'], properties ['answer']"
+  },
+  "kb.episode.HIDDEN": {
+   "value": [
+    "listen",
+    "say"
+   ],
+   "commit": "a48b3d02",
+   "path": "kinebench/episode.py",
+   "line": 36,
+   "source": "HIDDEN = {\"say\", \"listen\"}"
+  },
+  "kb.episode.SERVING": {
+   "value": "SERVING = threading.Lock()",
+   "commit": "a48b3d02",
+   "path": "kinebench/episode.py",
+   "line": 51,
+   "source": "SERVING = threading.Lock()"
+  },
+  "kb.episode.TIME_EPS": {
+   "value": 1e-06,
+   "commit": "a48b3d02",
+   "path": "kinebench/episode.py",
+   "line": 66,
+   "source": "TIME_EPS = 1e-6"
+  },
+  "kb.episode.attach": {
+   "value": "mcp.attach(self.robot)",
+   "commit": "a48b3d02",
+   "path": "kinebench/episode.py",
+   "line": 322,
+   "source": "mcp.attach(self.robot)"
+  },
+  "kb.episode.budget_link": {
+   "value": "_BudgetSteppingLink(SteppingLink)",
+   "commit": "a48b3d02",
+   "path": "kinebench/episode.py",
+   "line": 70,
+   "source": "class _BudgetSteppingLink(SteppingLink):"
+  },
+  "kb.episode.loc": {
+   "value": {
+    "kb_r20": 530,
+    "kb_r21": 536
+   },
+   "commit": "a48b3d02, 96587d73",
+   "path": "kinebench/episode.py",
+   "line": null,
+   "source": "line count"
+  },
+  "kb.episode.ranges": {
+   "value": {
+    "__post_init__": [
+     305,
+     314
+    ],
+    "_serve": [
+     316,
+     329
+    ],
+    "done": [
+     336,
+     345
+    ],
+    "tools": [
+     347,
+     355
+    ],
+    "think": [
+     357,
+     389
+    ],
+    "settle": [
+     391,
+     403
+    ],
+    "episode_time": [
+     406,
+     409
+    ],
+    "call": [
+     411,
+     444
+    ],
+    "stop": [
+     450,
+     462
+    ],
+    "record": [
+     464,
+     523
+    ],
+    "_BudgetSteppingLink": [
+     70,
+     117
+    ],
+    "call: finish intercepted": [
+     428,
+     432
+    ]
+   },
+   "commit": "a48b3d02",
+   "path": "kinebench/episode.py",
+   "line": null,
+   "source": "ast line ranges"
+  },
+  "kb.episode.record.robot_seconds": {
+   "value": "robot_seconds",
+   "commit": "a48b3d02",
+   "path": "kinebench/episode.py",
+   "line": 506,
+   "source": "\"robot_seconds\": _safe_round(self.episode_time, 2),"
+  },
+  "kb.episode.record.score": {
+   "value": "score",
+   "commit": "a48b3d02",
+   "path": "kinebench/episode.py",
+   "line": 501,
+   "source": "\"score\": score.score,"
+  },
+  "kb.episode.record.success": {
+   "value": "success",
+   "commit": "a48b3d02",
+   "path": "kinebench/episode.py",
+   "line": 500,
+   "source": "\"success\": score.success,"
+  },
+  "kb.episode.record.tool_calls": {
+   "value": "tool_calls",
+   "commit": "a48b3d02",
+   "path": "kinebench/episode.py",
+   "line": 505,
+   "source": "\"tool_calls\": len(self.calls),"
+  },
+  "kb.episode.robot_wiring": {
+   "value": "Robot(self._link, LinkCameras(self._link), SimPhone(self._link))",
+   "commit": "a48b3d02",
+   "path": "kinebench/episode.py",
+   "line": 312,
+   "source": "self.robot = Robot(self._link, LinkCameras(self._link), SimPhone(self._link))"
+  },
+  "kb.episode.stop_order": {
+   "value": [
+    "error",
+    "finish",
+    "time",
+    "calls",
+    "end_turn"
+   ],
+   "commit": "a48b3d02",
+   "path": "kinebench/episode.py",
+   "line": [
+    450,
+    462
+   ],
+   "source": "def stop(self, usage, error) -> str"
+  },
+  "kb.episode.ticks_per_poll": {
+   "value": 25,
+   "commit": "a48b3d02",
+   "path": "kinebench/episode.py",
+   "line": 73,
+   "source": "def __init__(self, daemon: Any, deadline: float, ticks_per_poll: int = 25) -> None:"
+  },
+  "kb.episode.tool_count": {
+   "value": 13,
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py + kinebench/episode.py",
+   "line": null,
+   "source": "len(list_tools()) - len(HIDDEN) + 1 (finish)"
+  },
+  "kb.hw.Hardware_protocol": {
+   "value": "Hardware",
+   "commit": "a48b3d02",
+   "path": "lowlevel/hardware.py",
+   "line": 47,
+   "source": "class Hardware(Protocol):"
+  },
+  "kb.hw.RealHardware_doc": {
+   "value": "`RealHardware` (lowlevel.real) opens SocketCAN and serial ports",
+   "commit": "a48b3d02",
+   "path": "lowlevel/hardware.py",
+   "line": 3,
+   "source": "`RealHardware` (lowlevel.real) opens SocketCAN and serial ports. `sim.world.SimRobot` implements the"
+  },
+  "kb.hw.SimRobot_same": {
+   "value": "same interface on MuJoCo",
+   "commit": "a48b3d02",
+   "path": "lowlevel/hardware.py",
+   "line": 4,
+   "source": "same interface on MuJoCo. Time is part of the interface: the simulated robot advances physics inside"
+  },
+  "kb.mcp.tools": {
+   "value": [
+    "get_status",
+    "stand",
+    "look",
+    "point_head",
+    "locate",
+    "walk_to",
+    "turn",
+    "pick",
+    "place",
+    "release",
+    "say",
+    "listen",
+    "show_face",
+    "stop"
+   ],
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": null,
+   "source": "@guarded_tool definitions"
+  },
+  "kb.phone.CAPTION_MAX": {
+   "value": 120,
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 35,
+   "source": "CAPTION_MAX = 120"
+  },
+  "kb.phone.FRAME_MAX_AGE": {
+   "value": 0.2,
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 416,
+   "source": "FRAME_MAX_AGE = 0.2"
+  },
+  "kb.phone.FRAME_SKEW": {
+   "value": 0.02,
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 440,
+   "source": "FRAME_SKEW = 0.02"
+  },
+  "kb.phone.LOCK_WAIT": {
+   "value": 0.1,
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 495,
+   "source": "LOCK_WAIT = 0.1"
+  },
+  "kb.phone.PHOTO_MAX_PIXELS": {
+   "value": "3840 * 2880",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 346,
+   "source": "PHOTO_MAX_PIXELS = 3840 * 2880"
+  },
+  "kb.phone.PHOTO_TIMEOUT": {
+   "value": 2.0,
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 465,
+   "source": "PHOTO_TIMEOUT = 2.0"
+  },
+  "kb.phone.PORT": {
+   "value": 8766,
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 31,
+   "source": "PORT = 8766"
+  },
+  "kb.phone.QUIET": {
+   "value": 10.0,
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 463,
+   "source": "QUIET = 10.0"
+  },
+  "kb.phone.REASONS": {
+   "value": [
+    "the camera session is interrupted",
+    "no camera frame yet",
+    "no LiDAR depth yet",
+    "the phone's reply held a number that is not finite",
+    "the phone could not encode its reply",
+    "the request is not a JSON object",
+    "the app has no such expression"
+   ],
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": [
+    448,
+    458
+   ],
+   "source": "REASONS = frozenset("
+  },
+  "kb.phone.REPLY_MAX": {
+   "value": "16 << 20",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 444,
+   "source": "REPLY_MAX = 16 << 20"
+  },
+  "kb.phone.SimPhone_doc": {
+   "value": "its rear camera on the head, rendered by the daemon, and a face that is remembered",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 713,
+   "source": "\"\"\"The simulated robot's phone: its rear camera on the head, rendered by the daemon, and a face that is remembered.\"\"\""
+  },
+  "kb.phone.b64_validate": {
+   "value": "validate=True",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": [
+    633,
+    650
+   ],
+   "source": "image = Image.open(io.BytesIO(base64.b64decode(raw_jpeg, validate=True)))  # reads the header: the size, no pixels"
+  },
+  "kb.phone.getaddrinfo": {
+   "value": "socket.getaddrinfo",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 556,
+   "source": "found = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)"
+  },
+  "kb.phone.host": {
+   "value": "tk1-face.local",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 502,
+   "source": "def __init__(self, host: str = \"tk1-face.local\", port: int = PORT, timeout: float = 0.5) -> None:"
+  },
+  "kb.phone.ids": {
+   "value": "itertools.count(1)",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 510,
+   "source": "self._ids = itertools.count(1)"
+  },
+  "kb.phone.jpeg_header": {
+   "value": "if image.size != (intrinsics.width, intrinsics.height)",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 634,
+   "source": "if image.size != (intrinsics.width, intrinsics.height):"
+  },
+  "kb.phone.no_age": {
+   "value": "carries no frame age",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": [
+    428,
+    434
+   ],
+   "source": "return f\"the phone's {what} carries no frame age: update the TK1Face app\""
+  },
+  "kb.phone.no_world": {
+   "value": "if not isinstance(world, str) or not world",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 677,
+   "source": "if not isinstance(world, str) or not world:"
+  },
+  "kb.phone.one_request": {
+   "value": "timeout=LOCK_WAIT",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 522,
+   "source": "if not self._lock.acquire(timeout=LOCK_WAIT):"
+  },
+  "kb.phone.protocol": {
+   "value": "answers one JSON line per request",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 3,
+   "source": "The phone runs ios/TK1Face, which listens on TCP port 8766 and answers one JSON line per request (see"
+  },
+  "kb.phone.reason_check": {
+   "value": "if not isinstance(reason, str) or (reason not in REASONS and reason != f\"unknown op {op}\")",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 545,
+   "source": "if not isinstance(reason, str) or (reason not in REASONS and reason != f\"unknown op {op}\"):"
+  },
+  "kb.phone.reason_replaced": {
+   "value": "the phone refused with a reason the TK1Face app does not send",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 547,
+   "source": "\"the phone refused with a reason the TK1Face app does not send, so it is not shown: update the app,\""
+  },
+  "kb.phone.reply_cap": {
+   "value": "if len(self._buffer) > REPLY_MAX",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 601,
+   "source": "if len(self._buffer) > REPLY_MAX:"
+  },
+  "kb.phone.reply_dict": {
+   "value": "if not isinstance(reply, dict)",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 610,
+   "source": "if not isinstance(reply, dict):  # a list or null raised AttributeError, past walk_to (Neon review 2026-12-02)"
+  },
+  "kb.phone.request_line": {
+   "value": "json.dumps({\"op\": op, \"id\": request_id, **params}) + \"\\n\"",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 595,
+   "source": "self._socket.sendall((json.dumps({\"op\": op, \"id\": request_id, **params}) + \"\\n\").encode())"
+  },
+  "kb.phone.session_pin": {
+   "value": "elif world != self._world",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 682,
+   "source": "elif world != self._world:  # its origin is in the old world"
+  },
+  "kb.phone.size_check": {
+   "value": "if width * height > PHOTO_MAX_PIXELS",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 364,
+   "source": "if width * height > PHOTO_MAX_PIXELS:"
+  },
+  "kb.phone.stale_age": {
+   "value": "if age > FRAME_MAX_AGE",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 437,
+   "source": "if age > FRAME_MAX_AGE:"
+  },
+  "kb.phone.stale_skew": {
+   "value": "if age < -FRAME_SKEW",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 435,
+   "source": "if age < -FRAME_SKEW:"
+  },
+  "kb.phone.strict_id": {
+   "value": "if type(reply_id) is not int or reply_id != request_id",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 613,
+   "source": "if type(reply_id) is not int or reply_id != request_id:  # bool is an int subclass: True == 1 (NEON-R12-5)"
+  },
+  "kb.phone.timeout": {
+   "value": 0.5,
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 502,
+   "source": "def __init__(self, host: str = \"tk1-face.local\", port: int = PORT, timeout: float = 0.5) -> None:"
+  },
+  "kb.phone.whole_deadline": {
+   "value": "The timeout is for the whole reply",
+   "commit": "a48b3d02",
+   "path": "skills/phone.py",
+   "line": 597,
+   "source": "# The timeout is for the whole reply: a peer that sent a byte at a time never ran out of a per-read one."
+  },
+  "kb.robot.MAX_TURN_deg": {
+   "value": 90.0,
+   "commit": "a48b3d02",
+   "path": "skills/robot.py",
+   "line": 55,
+   "source": "MAX_TURN = math.radians(90.0)"
+  },
+  "kb.robot.MAX_WALK_DISTANCE": {
+   "value": 2.0,
+   "commit": "a48b3d02",
+   "path": "skills/robot.py",
+   "line": 48,
+   "source": "MAX_WALK_DISTANCE = 2.0"
+  },
+  "kb.robot.width": {
+   "value": "0.01, 0.07",
+   "commit": "a48b3d02",
+   "path": "skills/robot.py",
+   "line": 169,
+   "source": "MIN_WIDTH, MAX_WIDTH = 0.01, 0.07"
+  },
+  "kb.server.Finite": {
+   "value": "Annotated[float, Field(allow_inf_nan=False)]",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 34,
+   "source": "Finite = Annotated[float, Field(allow_inf_nan=False)]"
+  },
+  "kb.server.Stride": {
+   "value": "ge=-MAX_WALK_DISTANCE, le=MAX_WALK_DISTANCE",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 36,
+   "source": "Stride = Annotated[float, Field(allow_inf_nan=False, ge=-MAX_WALK_DISTANCE, le=MAX_WALK_DISTANCE)]"
+  },
+  "kb.server.attach_doc": {
+   "value": "Serve an already connected robot, such as a simulated one in a KineBench episode.",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 76,
+   "source": "\"\"\"Serve an already connected robot, such as a simulated one in a KineBench episode.\"\"\""
+  },
+  "kb.server.busy_reply": {
+   "value": "is still running; call stop to end it",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 206,
+   "source": "return _report(tool, arguments, Outcome(False, f\"{_motion_name} is still running; call stop to end it\"))"
+  },
+  "kb.server.failed_form": {
+   "value": "Failed: <reason>",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 165,
+   "source": "tool body runs inside this instead: an exception is logged and comes back as \"Failed: <reason>\", the form a"
+  },
+  "kb.server.log_strict": {
+   "value": "allow_nan=False",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 127,
+   "source": "return json.dumps(_plain(value), allow_nan=False)"
+  },
+  "kb.server.look_default": {
+   "value": "depth",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 298,
+   "source": "def look(camera: str = \"depth\") -> Image:"
+  },
+  "kb.server.look_doc": {
+   "value": "the depth camera's colour view, the default",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 299,
+   "source": "\"\"\"A photo from 'depth' (the depth camera's colour view, the default), 'head' (the left eye), 'eye_right',"
+  },
+  "kb.server.look_jpeg": {
+   "value": "JPEG",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 309,
+   "source": "Pil.fromarray(frame).save(buffer, format=\"JPEG\", quality=85)"
+  },
+  "kb.server.look_size": {
+   "value": "640 wide by 480 high",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 302,
+   "source": "Pixel coordinates for `locate` refer to the 'depth' photo only, 640 wide by 480 high, origin at top left. A pixel"
+  },
+  "kb.server.motion_lock": {
+   "value": "One motion tool at a time: a second would interleave its commands with the first. stop never takes it.",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 197,
+   "source": "\"\"\"One motion tool at a time: a second would interleave its commands with the first. stop never takes it.\"\"\""
+  },
+  "kb.server.pick_params": {
+   "value": [
+    "x",
+    "y",
+    "z",
+    "width"
+   ],
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 380,
+   "source": "async def pick(x, y, z, width)"
+  },
+  "kb.server.pick_width": {
+   "value": "ge=MIN_WIDTH, le=MAX_WIDTH",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 381,
+   "source": "x: Finite, y: Finite, z: Finite, width: Annotated[float, Field(allow_inf_nan=False, ge=MIN_WIDTH, le=MAX_WIDTH)] = 0.05"
+  },
+  "kb.server.point_head_tilt": {
+   "value": "Tilt down to see a table in front of the robot",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 318,
+   "source": "Tilt down to see a table in front of the robot. `look` and `locate` account for where the head points."
+  },
+  "kb.server.real_phone": {
+   "value": "tk1-face.local",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 99,
+   "source": "phone = Phone(os.environ.get(\"TK1_PHONE\", \"tk1-face.local\"))"
+  },
+  "kb.server.schema_refusal_log": {
+   "value": "isinstance(error.__cause__, ValidationError)",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 52,
+   "source": "if isinstance(error.__cause__, ValidationError):"
+  },
+  "kb.server.sim_switch": {
+   "value": "TK1_SIM",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 88,
+   "source": "if os.environ.get(\"TK1_SIM\") == \"1\":"
+  },
+  "kb.server.stdio_ssh": {
+   "value": "as a stdio server over SSH from the station",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 4,
+   "source": "Then add it to any MCP client, Claude Code for one, as a stdio server over SSH from the station."
+  },
+  "kb.server.turn_bound": {
+   "value": "ge=-math.degrees(MAX_TURN), le=math.degrees(MAX_TURN)",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 372,
+   "source": "degrees: Annotated[float, Field(allow_inf_nan=False, ge=-math.degrees(MAX_TURN), le=math.degrees(MAX_TURN))],"
+  },
+  "kb.server.walk_to_heading": {
+   "value": "Finite",
+   "commit": "a48b3d02",
+   "path": "mcp_server/server.py",
+   "line": 335,
+   "source": "async def walk_to(forward: Stride, left: Stride = 0.0, heading_degrees: Finite = 0.0) -> str:"
+  },
+  "kb.spec.CONTROL_RATE_HZ": {
+   "value": 250.0,
+   "commit": "a48b3d02",
+   "path": "spec/robot.py",
+   "line": 477,
+   "source": "CONTROL_RATE_HZ = 250.0"
+  },
+  "kb.spec.LEGS": {
+   "value": "LEGS = Body(\"legs\", LEG_JOINTS, floating=True, base_height=DIMENSIONS.hip_height)",
+   "commit": "a48b3d02",
+   "path": "spec/robot.py",
+   "line": 376,
+   "source": "LEGS = Body(\"legs\", LEG_JOINTS, floating=True, base_height=DIMENSIONS.hip_height)"
+  },
+  "kb.spec.POLICY_RATE_HZ": {
+   "value": 50.0,
+   "commit": "a48b3d02",
+   "path": "spec/robot.py",
+   "line": 476,
+   "source": "POLICY_RATE_HZ = 50.0"
+  },
+  "kb.spec.STAND": {
+   "value": "STAND = Body(\"stand\", (), floating=False, base_height=DIMENSIONS.working_height)",
+   "commit": "a48b3d02",
+   "path": "spec/robot.py",
+   "line": 390,
+   "source": "STAND = Body(\"stand\", (), floating=False, base_height=DIMENSIONS.working_height)"
+  },
+  "kb.spec.STAND_doc": {
+   "value": "The top module alone on a pedestal stand, at the height it stands on its legs",
+   "commit": "a48b3d02",
+   "path": "spec/robot.py",
+   "line": 391,
+   "source": "\"\"\"The top module alone on a pedestal stand, at the height it stands on its legs.\"\"\""
+  },
+  "kb.spec.floating_doc": {
+   "value": "False when the lower module is fixed to the world",
+   "commit": "a48b3d02",
+   "path": "spec/robot.py",
+   "line": 367,
+   "source": "\"\"\"False when the lower module is fixed to the world.\"\"\""
+  },
+  "kb.speech.listen_engines": {
+   "value": "transcribes with whisper.cpp",
+   "commit": "a48b3d02",
+   "path": "skills/speech.py",
+   "line": 4,
+   "source": "transcribes with whisper.cpp. Install notes are in docs/software.md."
+  },
+  "kb.speech.say_engines": {
+   "value": "`say` uses Piper if a voice model is installed, else espeak-ng.",
+   "commit": "a48b3d02",
+   "path": "skills/speech.py",
+   "line": 3,
+   "source": "`say` uses Piper if a voice model is installed, else espeak-ng. `listen` records with arecord and"
+  },
+  "kb.tasks.BALL_MOVED": {
+   "value": 0.05,
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 677,
+   "source": "BALL_MOVED = 0.05"
+  },
+  "kb.tasks.BALL_RADIUS": {
+   "value": 0.06,
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 676,
+   "source": "BALL_RADIUS = 0.06"
+  },
+  "kb.tasks.COLOURS": {
+   "value": {
+    "red": [
+     0.85,
+     0.12,
+     0.12,
+     1.0
+    ],
+    "green": [
+     0.15,
+     0.65,
+     0.2,
+     1.0
+    ],
+    "blue": [
+     0.12,
+     0.3,
+     0.9,
+     1.0
+    ],
+    "yellow": [
+     0.95,
+     0.8,
+     0.1,
+     1.0
+    ],
+    "purple": [
+     0.55,
+     0.2,
+     0.75,
+     1.0
+    ]
+   },
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": [
+    46,
+    52
+   ],
+   "source": "COLOURS = {"
+  },
+  "kb.tasks.KINDS": {
+   "value": {
+    "block": {
+     "shape": "box",
+     "size": [
+      0.015,
+      0.015,
+      0.03
+     ],
+     "width": 0.03,
+     "line": 68
+    },
+    "bottle": {
+     "shape": "cylinder",
+     "size": [
+      0.02,
+      0.05
+     ],
+     "width": 0.04,
+     "line": 69
+    },
+    "can": {
+     "shape": "cylinder",
+     "size": [
+      0.025,
+      0.04
+     ],
+     "width": 0.05,
+     "line": 70
+    }
+   },
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": [
+    68,
+    69,
+    70
+   ],
+   "source": "Kind(name, shape, size, width) for BLOCK, BOTTLE, CAN"
+  },
+  "kb.tasks.KINDS_order": {
+   "value": "(BLOCK, BOTTLE, CAN)",
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 71,
+   "source": "KINDS = (BLOCK, BOTTLE, CAN)"
+  },
+  "kb.tasks.Kind.half_height": {
+   "value": "return self.size[-1]",
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 65,
+   "source": "return self.size[-1]"
+  },
+  "kb.tasks.Kind.width_doc": {
+   "value": "Width across the gripper jaws, metres",
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 61,
+   "source": "\"\"\"Width across the gripper jaws, metres.\"\"\""
+  },
+  "kb.tasks.Pad.half": {
+   "value": 0.035,
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 95,
+   "source": "half: float = 0.035"
+  },
+  "kb.tasks.Pad.thickness": {
+   "value": 0.004,
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 96,
+   "source": "thickness: float = 0.004"
+  },
+  "kb.tasks.REGION": {
+   "value": [
+    [
+     0.17,
+     0.33
+    ],
+    [
+     0.02,
+     0.25
+    ]
+   ],
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 148,
+   "source": "REGION = ((0.17, 0.33), (0.02, 0.25))"
+  },
+  "kb.tasks.REGION_doc": {
+   "value": "Where objects go on the table: x ahead of the robot and |y| to either side, metres",
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 149,
+   "source": "\"\"\"Where objects go on the table: x ahead of the robot and |y| to either side, metres.\"\"\""
+  },
+  "kb.tasks.SETTLE": {
+   "value": 1.0,
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 378,
+   "source": "SETTLE = 1.0"
+  },
+  "kb.tasks.SPACING": {
+   "value": 0.07,
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 150,
+   "source": "SPACING = 0.07"
+  },
+  "kb.tasks.STAND_MIN_HEIGHT": {
+   "value": 0.28,
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 384,
+   "source": "STAND_MIN_HEIGHT = 0.28"
+  },
+  "kb.tasks.STILL": {
+   "value": 0.02,
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 382,
+   "source": "STILL = 0.02"
+  },
+  "kb.tasks.TABLE_TOP": {
+   "value": 0.55,
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 34,
+   "source": "TABLE_TOP = 0.55"
+  },
+  "kb.tasks.TABLE_centre_xy": {
+   "value": "0.35, 0.0",
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 39,
+   "source": "(0.35, 0.0, TABLE_TOP / 2),"
+  },
+  "kb.tasks.TABLE_doc": {
+   "value": "A low table 0.15 m in front of the robot",
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 44,
+   "source": "\"\"\"A low table 0.15 m in front of the robot. 0.55 m puts things on it where the tk1's arms work best.\"\"\""
+  },
+  "kb.tasks.TABLE_half_xy": {
+   "value": "0.2, 0.35",
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 38,
+   "source": "(0.2, 0.35, TABLE_TOP / 2),"
+  },
+  "kb.tasks.TASKS": {
+   "value": [
+    {
+     "id": "pick-named",
+     "robot_seconds": 240.0,
+     "max_calls": 40,
+     "chance": 0.0,
+     "score": "_pick_named_score",
+     "settles": true,
+     "line": 828
+    },
+    {
+     "id": "place-on-pad",
+     "robot_seconds": 240.0,
+     "max_calls": 40,
+     "chance": 0.0,
+     "score": "_place_score",
+     "settles": true,
+     "line": 835
+    },
+    {
+     "id": "count",
+     "robot_seconds": 120.0,
+     "max_calls": 40,
+     "chance": 0.3333333333333333,
+     "score": "_count_score",
+     "settles": false,
+     "line": 842
+    },
+    {
+     "id": "nearest-hand",
+     "robot_seconds": 240.0,
+     "max_calls": 40,
+     "chance": 0.0,
+     "score": "_pick_named_score",
+     "settles": true,
+     "line": 851
+    },
+    {
+     "id": "sort-two",
+     "robot_seconds": 360.0,
+     "max_calls": 60,
+     "chance": 0.0,
+     "score": "_sort_score",
+     "settles": true,
+     "line": 858
+    },
+    {
+     "id": "walk-to-ball",
+     "robot_seconds": 240.0,
+     "max_calls": 40,
+     "chance": 0.0,
+     "score": "_walk_score",
+     "settles": true,
+     "line": 867
+    },
+    {
+     "id": "walk-and-pick",
+     "robot_seconds": 240.0,
+     "max_calls": 40,
+     "chance": 0.0,
+     "score": "_walk_and_pick_score",
+     "settles": true,
+     "line": 870
+    }
+   ],
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": null,
+   "source": "Task(...) entries in TASKS"
+  },
+  "kb.tasks.bodies": {
+   "value": {
+    "pick-named": {
+     "body": "STAND",
+     "line": 467,
+     "setup": "_pick_named_setup"
+    },
+    "place-on-pad": {
+     "body": "STAND",
+     "line": 519,
+     "setup": "_place_setup"
+    },
+    "count": {
+     "body": "STAND",
+     "line": 565,
+     "setup": "_count_setup"
+    },
+    "nearest-hand": {
+     "body": "STAND",
+     "line": 613,
+     "setup": "_nearest_setup"
+    },
+    "sort-two": {
+     "body": "STAND",
+     "line": 639,
+     "setup": "_sort_setup"
+    },
+    "walk-to-ball": {
+     "body": "LEGS",
+     "line": 687,
+     "setup": "_walk_setup"
+    },
+    "walk-and-pick": {
+     "body": "LEGS",
+     "line": 774,
+     "setup": "_walk_and_pick_setup"
+    }
+   },
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": [
+    467,
+    519,
+    565,
+    613,
+    639,
+    687,
+    774
+   ],
+   "source": "second argument of each setup's return Setup(...)"
+  },
+  "kb.tasks.count_max_digits": {
+   "value": 6,
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 576,
+   "source": "if len(numbers) == 1 and len(numbers[0].lstrip(\"-\")) <= 6 and int(numbers[0]) == wanted:"
+  },
+  "kb.tasks.count_wanted": {
+   "value": "1, 4",
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 556,
+   "source": "wanted = int(rng.integers(1, 4))"
+  },
+  "kb.tasks.defaults": {
+   "value": {
+    "robot_seconds": 240.0,
+    "max_calls": 40,
+    "chance": 0.0
+   },
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 136,
+   "source": "class Task defaults"
+  },
+  "kb.tasks.disturbed_moved": {
+   "value": 0.05,
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 432,
+   "source": "or moved > 0.05"
+  },
+  "kb.tasks.fall_tilt_deg": {
+   "value": 40.0,
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": [
+    700,
+    790
+   ],
+   "source": "and tilt <= math.radians(40.0)"
+  },
+  "kb.tasks.instructions": {
+   "value": {
+    "pick-named": {
+     "template": "f\"Pick up the {target.label} and hold it.\"",
+     "line": 466,
+     "setup": "_pick_named_setup"
+    },
+    "place-on-pad": {
+     "template": "f\"Put the {item.label} on the {pad.colour} square pad, standing up.\"",
+     "line": 518,
+     "setup": "_place_setup"
+    },
+    "count": {
+     "template": "f\"How many {colour} objects are on the table in front of you? Answer with finish, giving just the number.\"",
+     "line": 564,
+     "setup": "_count_setup"
+    },
+    "nearest-hand": {
+     "template": "f\"Pick up whichever object on the table is nearest your {side} hand, and hold it.\"",
+     "line": 612,
+     "setup": "_nearest_setup"
+    },
+    "sort-two": {
+     "template": "f\"Put each block on the pad of its own colour: the {a} block on the {a} pad and the {b} block on the {b} pad.\"",
+     "line": 638,
+     "setup": "_sort_setup"
+    },
+    "walk-to-ball": {
+     "template": "\"Walk over to the orange ball and stop within half a metre of it.\"",
+     "line": 687,
+     "setup": "_walk_setup"
+    },
+    "walk-and-pick": {
+     "template": "f\"Walk up to the table, pick up the {target.label} and hold it.\"",
+     "line": 773,
+     "setup": "_walk_and_pick_setup"
+    }
+   },
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": [
+    466,
+    518,
+    564,
+    612,
+    638,
+    687,
+    773
+   ],
+   "source": "first argument of each setup's return Setup(...)"
+  },
+  "kb.tasks.item_mass": {
+   "value": 0.15,
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 83,
+   "source": "return Prop(self.name, self.kind.shape, self.kind.size, centre, 0.15, COLOURS[self.colour])"
+  },
+  "kb.tasks.lift_margin": {
+   "value": 0.03,
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 365,
+   "source": "return bool(np.isfinite(pos).all() and pos[2] > TABLE_TOP + item.kind.half_height + 0.03)"
+  },
+  "kb.tasks.resting_tol": {
+   "value": 0.01,
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 411,
+   "source": "resting = abs(centre[2] - (pad.top + item.kind.half_height)) < 0.01"
+  },
+  "kb.tasks.spot_grid": {
+   "value": "on a 1 cm grid",
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 308,
+   "source": "\"\"\"A free spot on one side of the table, on a 1 cm grid, at least SPACING from the others, where `fits` holds.\"\"\""
+  },
+  "kb.tasks.spot_round": {
+   "value": "round(float(rng.uniform(*REGION[0])), 2)",
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 310,
+   "source": "x = round(float(rng.uniform(*REGION[0])), 2)"
+  },
+  "kb.tasks.spot_rule": {
+   "value": "math.dist((x, y), other) > SPACING",
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 312,
+   "source": "if all(math.dist((x, y), other) > SPACING for other in taken) and (fits is None or fits(x, y)):"
+  },
+  "kb.tasks.truth_keys": {
+   "value": {
+    "pick-named": {
+     "keys": [
+      "items",
+      "target"
+     ],
+     "line": 469,
+     "setup": "_pick_named_setup"
+    },
+    "place-on-pad": {
+     "keys": [
+      "item",
+      "pad"
+     ],
+     "line": 521,
+     "setup": "_place_setup"
+    },
+    "count": {
+     "keys": [
+      "items",
+      "answer"
+     ],
+     "line": 567,
+     "setup": "_count_setup"
+    },
+    "nearest-hand": {
+     "keys": [
+      "items",
+      "target"
+     ],
+     "line": 615,
+     "setup": "_nearest_setup"
+    },
+    "sort-two": {
+     "keys": [
+      "items",
+      "pads"
+     ],
+     "line": 641,
+     "setup": "_sort_setup"
+    },
+    "walk-to-ball": {
+     "keys": [
+      "ball"
+     ],
+     "line": 687,
+     "setup": "_walk_setup"
+    },
+    "walk-and-pick": {
+     "keys": [
+      "distance",
+      "items",
+      "target"
+     ],
+     "line": 776,
+     "setup": "_walk_and_pick_setup"
+    }
+   },
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": [
+    469,
+    521,
+    567,
+    615,
+    641,
+    687,
+    776
+   ],
+   "source": "keys of the truth dict, the fourth argument of each setup's return Setup(...)"
+  },
+  "kb.tasks.upright_deg": {
+   "value": 15.0,
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 374,
+   "source": "and float(xmat[8]) > math.cos(math.radians(15.0))"
+  },
+  "kb.tasks.walk_closeness": {
+   "value": "0.56) / 1.2",
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 720,
+   "source": "closeness = max(0.0, min(1.0, 1.0 - (gap - 0.56) / 1.2))"
+  },
+  "kb.tasks.walk_gap_stop": {
+   "value": 0.5,
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 723,
+   "source": "if gap >= 0.5 + BALL_RADIUS:"
+  },
+  "kb.tasks.walk_range": {
+   "value": "1.2, 1.7",
+   "commit": "a48b3d02",
+   "path": "kinebench/tasks.py",
+   "line": 683,
+   "source": "distance, bearing = float(rng.uniform(1.2, 1.7)), float(rng.uniform(-0.35, 0.35))"
+  },
+  "kb.tests.oracle_null_assert": {
+   "value": "assert score.success is should_pass",
+   "commit": "a48b3d02",
+   "path": "tests/test_kinebench.py",
+   "line": 32,
+   "source": "assert score.success is should_pass, f\"{agent.name}: {score.detail}\""
+  },
+  "kb.tests.oracle_null_param": {
+   "value": "@pytest.mark.parametrize(\"task_id\", list(TASKS))",
+   "commit": "a48b3d02",
+   "path": "tests/test_kinebench.py",
+   "line": 23,
+   "source": "@pytest.mark.parametrize(\"task_id\", list(TASKS))"
+  },
+  "kb.tests.oracle_null_seed": {
+   "value": 3,
+   "commit": "a48b3d02",
+   "path": "tests/test_kinebench.py",
+   "line": 26,
+   "source": "episode = Episode(TASKS[task_id], seed=3)"
+  },
+  "kb.tests.slow": {
+   "value": "slow",
+   "commit": "a48b3d02",
+   "path": "tests/test_kinebench.py",
+   "line": 20,
+   "source": "pytestmark = pytest.mark.slow"
+  },
+  "kb.validate.exit": {
+   "value": "return 1 if bad else 0",
+   "commit": "a48b3d02",
+   "path": "kinebench/__main__.py",
+   "line": 436,
+   "source": "return 1 if bad else 0"
+  },
+  "kb.validate.is_errored": {
+   "value": "return record.get(\"error\") is not None",
+   "commit": "a48b3d02",
+   "path": "kinebench/__main__.py",
+   "line": 319,
+   "source": "return record.get(\"error\") is not None"
+  },
+  "kb.validate.marks": {
+   "value": "'ok  ' if fine else 'BAD '",
+   "commit": "a48b3d02",
+   "path": "kinebench/__main__.py",
+   "line": 432,
+   "source": "f\"{'ok  ' if fine else 'BAD '} {task_id:14} seed {seed}: oracle {oracle['detail']}; null {null['detail']}\""
+  },
+  "kb.validate.null_call": {
+   "value": "run_one(agents.NullAgent(), task_id, seed)",
+   "commit": "a48b3d02",
+   "path": "kinebench/__main__.py",
+   "line": 429,
+   "source": "null = run_one(agents.NullAgent(), task_id, seed)"
+  },
+  "kb.validate.oracle_call": {
+   "value": "run_one(agents.OracleAgent(), task_id, seed)",
+   "commit": "a48b3d02",
+   "path": "kinebench/__main__.py",
+   "line": 428,
+   "source": "oracle = run_one(agents.OracleAgent(), task_id, seed)"
+  },
+  "kb.validate.rule": {
+   "value": "fine = (not _is_errored(oracle)) and (not _is_errored(null)) and oracle[\"success\"] and not null[\"success\"]",
+   "commit": "a48b3d02",
+   "path": "kinebench/__main__.py",
+   "line": 430,
+   "source": "fine = (not _is_errored(oracle)) and (not _is_errored(null)) and oracle[\"success\"] and not null[\"success\"]"
+  },
+  "kb.validate.seed_loop": {
+   "value": "for seed in range(args.seeds)",
+   "commit": "a48b3d02",
+   "path": "kinebench/__main__.py",
+   "line": 427,
+   "source": "for seed in range(args.seeds):"
+  },
+  "kb.validate.seeds_default": {
+   "value": 3,
+   "commit": "a48b3d02",
+   "path": "kinebench/__main__.py",
+   "line": 400,
+   "source": "validate.add_argument(\"--seeds\", type=int, default=3)"
+  },
+  "kb.vision.LinkCameras.NAMES": {
+   "value": [
+    "depth",
+    "head",
+    "eye_left",
+    "eye_right",
+    "phone_rear"
+   ],
+   "commit": "a48b3d02",
+   "path": "skills/vision.py",
+   "line": 173,
+   "source": "NAMES = (\"depth\", \"head\", \"eye_left\", \"eye_right\", \"phone_rear\")"
+  },
+  "kb.vision.LinkCameras.no_wrist": {
+   "value": "The cameras the simulated robot has. It has no wrist cameras, which the robot's `look` also offers.",
+   "commit": "a48b3d02",
+   "path": "skills/vision.py",
+   "line": 174,
+   "source": "\"\"\"The cameras the simulated robot has. It has no wrist cameras, which the robot's `look` also offers.\"\"\""
+  },
+  "kb.vision.LinkCameras_doc": {
+   "value": "Cameras rendered by a simulated robot, fetched over the daemon link",
+   "commit": "a48b3d02",
+   "path": "skills/vision.py",
+   "line": 171,
+   "source": "\"\"\"Cameras rendered by a simulated robot, fetched over the daemon link.\"\"\""
+  },
+  "kb.vision.RealCameras_doc": {
+   "value": "RealSense D435i through pyrealsense2, the stereo pair and wrist cameras through UVC",
+   "commit": "a48b3d02",
+   "path": "skills/vision.py",
+   "line": 264,
+   "source": "\"\"\"The robot's cameras: RealSense D435i through pyrealsense2, the stereo pair and wrist cameras through UVC.\"\"\""
+  },
+  "server.guards": {
+   "value": {
+    "a48b3d02": {
+     "Finite": 34,
+     "Stride": 36,
+     "_motion lock": 196,
+     "busy reply": 206,
+     "stop never takes it": 197,
+     "Failed: <reason>": 156,
+     "strict JSON log": 127,
+     "log never fails a tool": 106,
+     "schema refusals logged": 52
+    },
+    "96587d73": {
+     "Finite": 34,
+     "Stride": 36,
+     "_motion lock": 196,
+     "busy reply": 206,
+     "stop never takes it": 197,
+     "Failed: <reason>": 156,
+     "strict JSON log": 127,
+     "log never fails a tool": 106,
+     "schema refusals logged": 52
+    },
+    "edfd7ab4": {
+     "Finite": 43,
+     "Stride": 45,
+     "_motion lock": 231,
+     "busy reply": 241,
+     "stop never takes it": 232,
+     "Failed: <reason>": 191,
+     "strict JSON log": 162,
+     "log never fails a tool": 141,
+     "schema refusals logged": 62
+    },
+    "7197f8e3": {
+     "Finite": 43,
+     "Stride": 45,
+     "_motion lock": 235,
+     "busy reply": 245,
+     "stop never takes it": 236,
+     "Failed: <reason>": 195,
+     "strict JSON log": 166,
+     "log never fails a tool": 145,
+     "schema refusals logged": 62
+    }
+   },
+   "commit": "a48b3d02, 96587d73, edfd7ab4, 7197f8e3",
+   "path": "mcp_server/server.py",
+   "line": null,
+   "source": "each guard pattern matches once on every commit: Finite, Stride, _motion lock, busy reply, stop never takes it, Failed: <reason>, strict JSON log, log never fails a tool, schema refusals logged"
+  },
+  "sk.gate.arrival": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": [
+     4786,
+     5136
+    ],
+    "7197f8e3": [
+     5252,
+     5616
+    ]
+   },
+   "source": "if float(np.linalg.norm(reached - spot)) > GRASP_ARRIVAL:"
+  },
+  "sk.gate.behind_stop": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4170,
+    "7197f8e3": 4573
+   },
+   "source": "if along < -DRIFT:"
+  },
+  "sk.gate.brake_distance": {
+   "value": {
+    "R9": false,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": null,
+    "7197f8e3": 3019
+   },
+   "source": "def _brake_distance(stop_margin: float) -> float:"
+  },
+  "sk.gate.cancel_keeps_squeeze": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4990,
+    "7197f8e3": 5456
+   },
+   "source": "If cancelled early while still running (jaw opened < `JAW_MOVED`), restores the active closing squeeze so"
+  },
+  "sk.gate.collision_grid": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 799,
+    "7197f8e3": 825
+   },
+   "source": "# upper_arm_g0) sampled at <= 6 mm spacing so even MIN_WIDTH (1 cm) cylinders cannot slip between grid points"
+  },
+  "sk.gate.grasp_route": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 1558,
+    "7197f8e3": 1705
+   },
+   "source": "along `-hand_axis` and verifies every leg (`tuck -> high -> above -> grasp -> lifted -> carry`) against the full"
+  },
+  "sk.gate.grip_short": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4837,
+    "7197f8e3": 5303
+   },
+   "source": "if not grip_holds(contact, GRIP_CLOSED):"
+  },
+  "sk.gate.halt_stands": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 3900,
+    "7197f8e3": 4278
+   },
+   "source": "\"\"\"End a walk short of its goal standing still, as a finished one ends, so pick, place or a look can follow.\"\"\""
+  },
+  "sk.gate.hand_up_085": {
+   "value": {
+    "R9": true,
+    "R10": false
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": [
+     1572,
+     1838
+    ],
+    "7197f8e3": null
+   },
+   "source": "if float(_hand_up(side, cand)[2]) < 0.85:"
+  },
+  "sk.gate.jaw_travel": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4822,
+    "7197f8e3": 5288
+   },
+   "source": "if opened - contact < JAW_MOVED:"
+  },
+  "sk.gate.jaws_settle": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4805,
+    "7197f8e3": 5271
+   },
+   "source": "detail=\"the gripper gives no steady reading, so a grip cannot be checked. Check get_status\","
+  },
+  "sk.gate.jump_stop": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4186,
+    "7197f8e3": 4589
+   },
+   "source": "if jump > min(walk_reach(began, ended, read_at, read_until, top_coast, gait_forward), told) + JUMP:"
+  },
+  "sk.gate.level_look": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 3650,
+    "7197f8e3": 4020
+   },
+   "source": "self._look_from(self.status(), LEVEL_TILT, level_pan((ahead, aside)))"
+  },
+  "sk.gate.lift_arrival": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4932,
+    "7197f8e3": 5398
+   },
+   "source": "if float(np.linalg.norm(lifted_reached - np.array([x, y, z + LIFT]))) > GRASP_ARRIVAL:"
+  },
+  "sk.gate.lift_slip": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4909,
+    "7197f8e3": 5375
+   },
+   "source": "detail=\"it slipped out of the hand during the lift. Look again and retry.\","
+  },
+  "sk.gate.min_upright_cos": {
+   "value": {
+    "R9": false,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": null,
+    "7197f8e3": 1490
+   },
+   "source": "def _min_upright_cos(width: float, height: float | None, *, placing: bool = False) -> float:"
+  },
+  "sk.gate.no_floor_reading": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 3722,
+    "7197f8e3": 4092
+   },
+   "source": "distance; `ahead` is how much further the walk goes, `aside` how far left it goes meanwhile. Raises CameraUnavailable when the floor ahead is out of"
+  },
+  "sk.gate.off_goal_stop": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4242,
+    "7197f8e3": 4645
+   },
+   "source": "if settled and np.linalg.norm(remaining) > DRIFT:"
+  },
+  "sk.gate.open_and_let_go": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4986,
+    "7197f8e3": 5452
+   },
+   "source": "def _open_and_let_go(self, side: Side) -> Outcome | None:"
+  },
+  "sk.gate.overhead_check": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4018,
+    "7197f8e3": 4401
+   },
+   "source": "overhead = self._check_overhead(forward, left)"
+  },
+  "sk.gate.parked_pick_refusal": {
+   "value": {
+    "R9": false,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": null,
+    "7197f8e3": 5202
+   },
+   "source": "f\"cannot pick with the {side} arm while it is parked beside an object; \""
+  },
+  "sk.gate.past_stop": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4229,
+    "7197f8e3": 4632
+   },
+   "source": "if not settled and past > DRIFT:"
+  },
+  "sk.gate.per_tick_block": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4093,
+    "7197f8e3": 4495
+   },
+   "source": "return _stop_walk(f\"stopped: something is {blocked:.2f} m {edge}\", position)"
+  },
+  "sk.gate.pick_finite": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4719,
+    "7197f8e3": 5180
+   },
+   "source": "bad = _not_finite(x=x, y=y, z=z, width=width, **({\"height\": height} if height is not None else {}))"
+  },
+  "sk.gate.pick_hand_full": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4728,
+    "7197f8e3": 5189
+   },
+   "source": "False, f\"the {side} hand already holds something. place it, or release the {side} hand to drop it\""
+  },
+  "sk.gate.pick_height_gate": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4736,
+    "7197f8e3": 5197
+   },
+   "source": "False, f\"height must be {MIN_HEIGHT * 100:.0f} to {MAX_HEIGHT * 100:.0f} cm when provided\""
+  },
+  "sk.gate.pick_standing": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4724,
+    "7197f8e3": 5185
+   },
+   "source": "return Outcome(False, \"pick works only while standing still. Call stand first.\")"
+  },
+  "sk.gate.pick_width_gate": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4732,
+    "7197f8e3": 5193
+   },
+   "source": "False, f\"the gripper takes objects {MIN_WIDTH * 100:.0f} to {MAX_WIDTH * 100:.0f} cm wide\""
+  },
+  "sk.gate.place_empty": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 5087,
+    "7197f8e3": 5553
+   },
+   "source": "return Outcome(False, \"neither hand holds anything\" + (f\": {dropped}\" if dropped else \"\"))"
+  },
+  "sk.gate.place_not_reached": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 5148,
+    "7197f8e3": 5634
+   },
+   "source": "f\"the hand did not reach the spot (something under it may be in the way); \""
+  },
+  "sk.gate.place_parks": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 5161,
+    "7197f8e3": 5647
+   },
+   "source": "f\"released it at the spot, but the {side} arm cannot fold back without hitting it, so it stays \""
+  },
+  "sk.gate.place_retraction": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 1825,
+    "7197f8e3": 2059
+   },
+   "source": "detour consistency, and fail-closed post-release empty-retraction pre-check (using `MAX_HEIGHT` when `height` is"
+  },
+  "sk.gate.place_standing": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 5089,
+    "7197f8e3": 5555
+   },
+   "source": "return Outcome(False, \"place works only while standing still. Call stand first.\")"
+  },
+  "sk.gate.ray_carving": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 2456,
+    "7197f8e3": 2736
+   },
+   "source": "def _has_ray_carved_overhang("
+  },
+  "sk.gate.rpc_set_parked": {
+   "value": {
+    "R9": false,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "lowlevel/daemon.py",
+   "line": {
+    "edfd7ab4": null,
+    "7197f8e3": 784
+   },
+   "source": "def rpc_set_parked("
+  },
+  "sk.gate.sag_unstick_pose": {
+   "value": {
+    "R9": false,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": null,
+    "7197f8e3": 1968
+   },
+   "source": "def _sag_unstick_pose("
+  },
+  "sk.gate.set_parked_call": {
+   "value": {
+    "R9": false,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": null,
+    "7197f8e3": 3396
+   },
+   "source": "reply = self.link.call(\"set_parked\", **params)"
+  },
+  "sk.gate.squeeze": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4879,
+    "7197f8e3": 5345
+   },
+   "source": "target = max(GRIP_CLOSED, contact - GRIP_SQUEEZE)"
+  },
+  "sk.gate.support_test": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 2581,
+    "7197f8e3": 2861
+   },
+   "source": "\"\"\"Unified direct work-table support test shared by LEVEL_TILT, confirmation looks, and WATCH_TILT"
+  },
+  "sk.gate.timeout": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4227,
+    "7197f8e3": 4630
+   },
+   "source": "return _stop_walk(\"timed out before reaching the goal\", position)"
+  },
+  "sk.gate.torque_gate": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 219,
+    "7197f8e3": 219
+   },
+   "source": "math.isfinite(val) and abs(val) <= 0.92 * _HELD_TORQUE_LIMITS[name]"
+  },
+  "sk.gate.torso_sag_safe": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 1316,
+    "7197f8e3": 1470
+   },
+   "source": "def _torso_sag_safe(side: Side, pose: Mapping[str, float], tuck: Mapping[str, float]) -> bool:"
+  },
+  "sk.gate.travel_stop": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4130,
+    "7197f8e3": 4533
+   },
+   "source": "if commanded_travel > distance + TRAVEL_MARGIN:"
+  },
+  "sk.gate.walk_finite": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 3965,
+    "7197f8e3": 4344
+   },
+   "source": "bad = _not_finite(forward=forward, left=left, heading_degrees=heading_degrees)"
+  },
+  "sk.gate.walk_fold": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 3987,
+    "7197f8e3": 4366
+   },
+   "source": "self._fold_held_arms(before)  # a hand holding something walks with its arm folded to the body (R1L-1)"
+  },
+  "sk.gate.walk_parked_refusal": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4010,
+    "7197f8e3": 4394
+   },
+   "source": "f\"cannot stow {named} without hitting an object it is parked beside; {hint}\","
+  },
+  "sk.gate.walk_stands": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4319,
+    "7197f8e3": 4724
+   },
+   "source": "# R2-5, AR2-7: settle and stand here, so the next call never stands mid-step and the legs do not wait braced."
+  },
+  "sk.gate.watch_look": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4022,
+    "7197f8e3": 4405
+   },
+   "source": "self._look_from(self.status(), WATCH_TILT, watch_pan((forward, left)))"
+  },
+  "sk.gate.weighed": {
+   "value": {
+    "R9": true,
+    "R10": true
+   },
+   "commit": "edfd7ab4, 7197f8e3",
+   "path": "skills/robot.py",
+   "line": {
+    "edfd7ab4": 4913,
+    "7197f8e3": 5379
+   },
+   "source": "if isinstance(measured, (int, float)) and not isinstance(measured, bool) and float(measured) < MIN_WEIGHED_KG:"
+  },
+  "sk.r9_parity": {
+   "value": {
+    "sk10.robot.width": true,
+    "sk10.robot.height": true,
+    "sk10.server.walk_to_heading": true,
+    "sk10.server.fail_closed": false,
+    "sk10.robot.GRASP_ARRIVAL": true,
+    "sk10.robot.MIN_WEIGHED_KG": true,
+    "sk10.robot.GRIP_CLOSED": true,
+    "sk10.robot.GRIP_SQUEEZE": true,
+    "sk10.robot.JAW_MOVED": true,
+    "sk10.robot.LIFT": true,
+    "sk10.control.GRIP_REACHED": true,
+    "sk10.robot.SUSTAINED_MARGIN": true,
+    "sk10.robot.torque_fraction": true,
+    "sk10.robot.grid_mm": true,
+    "sk10.robot.reach": true,
+    "sk10.robot.pick_success": true,
+    "sk10.robot.place_success": true,
+    "sk10.robot.walk_success": true,
+    "sk10.robot.place_parks": true,
+    "sk10.robot.MAX_WALK_DISTANCE": true,
+    "sk10.robot.MAX_TURN_deg": true,
+    "sk10.robot.SIDE_STEP": true,
+    "sk10.robot.TRAVEL_MARGIN": true,
+    "sk10.robot.DRIFT": true,
+    "sk10.robot.JUMP": true,
+    "sk10.robot.OBSTACLE_DISTANCE": true,
+    "sk10.robot.STOP_MARGIN": true,
+    "sk10.robot.TOE_MARGIN": true,
+    "sk10.robot.WORK_HEIGHT": true,
+    "sk10.robot.WORK_TOP": true,
+    "sk10.robot.FACE_TOL": true,
+    "sk10.robot.COLUMN": true,
+    "sk10.robot.OBSTACLE_BAND": true,
+    "sk10.robot.OVERHEAD_BAND_low": true,
+    "sk10.robot.LEVEL_TILT": true,
+    "sk10.robot.WATCH_TILT": true,
+    "sk10.spec.depth_pitch": true,
+    "sk10.spec.neck_tilt_upper": true,
+    "sk10.robot.carve_az_step": true,
+    "sk10.robot.carve_run": true,
+    "sk10.robot.carve_doc": true
+   },
+   "commit": "edfd7ab4",
+   "path": "per key (see RULES)",
+   "line": {
+    "sk10.robot.width": 336,
+    "sk10.robot.height": 337,
+    "sk10.server.walk_to_heading": 381,
+    "sk10.server.fail_closed": null,
+    "sk10.robot.GRASP_ARRIVAL": 84,
+    "sk10.robot.MIN_WEIGHED_KG": 86,
+    "sk10.robot.GRIP_CLOSED": 153,
+    "sk10.robot.GRIP_SQUEEZE": 154,
+    "sk10.robot.JAW_MOVED": 157,
+    "sk10.robot.LIFT": 176,
+    "sk10.control.GRIP_REACHED": 91,
+    "sk10.robot.SUSTAINED_MARGIN": 202,
+    "sk10.robot.torque_fraction": 219,
+    "sk10.robot.grid_mm": 799,
+    "sk10.robot.reach": 4751,
+    "sk10.robot.pick_success": 4984,
+    "sk10.robot.place_success": 5165,
+    "sk10.robot.walk_success": 4327,
+    "sk10.robot.place_parks": 5161,
+    "sk10.robot.MAX_WALK_DISTANCE": 50,
+    "sk10.robot.MAX_TURN_deg": 57,
+    "sk10.robot.SIDE_STEP": 142,
+    "sk10.robot.TRAVEL_MARGIN": 51,
+    "sk10.robot.DRIFT": 138,
+    "sk10.robot.JUMP": 352,
+    "sk10.robot.OBSTACLE_DISTANCE": 58,
+    "sk10.robot.STOP_MARGIN": 62,
+    "sk10.robot.TOE_MARGIN": 63,
+    "sk10.robot.WORK_HEIGHT": 69,
+    "sk10.robot.WORK_TOP": 74,
+    "sk10.robot.FACE_TOL": 93,
+    "sk10.robot.COLUMN": 97,
+    "sk10.robot.OBSTACLE_BAND": 101,
+    "sk10.robot.OVERHEAD_BAND_low": 105,
+    "sk10.robot.LEVEL_TILT": 122,
+    "sk10.robot.WATCH_TILT": 119,
+    "sk10.spec.depth_pitch": 45,
+    "sk10.spec.neck_tilt_upper": 397,
+    "sk10.robot.carve_az_step": 2494,
+    "sk10.robot.carve_run": 2555,
+    "sk10.robot.carve_doc": 2466
+   },
+   "source": "the sk10.* RULES patterns re-run at the R9 base"
+  },
+  "sk10.control.GRIP_REACHED": {
+   "value": 0.01,
+   "commit": "7197f8e3",
+   "path": "lowlevel/control.py",
+   "line": 91,
+   "source": "GRIP_REACHED = 0.01"
+  },
+  "sk10.robot.COLUMN": {
+   "value": 0.05,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 97,
+   "source": "COLUMN = 0.05"
+  },
+  "sk10.robot.DRIFT": {
+   "value": 0.1,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 138,
+   "source": "DRIFT = 0.1"
+  },
+  "sk10.robot.FACE_TOL": {
+   "value": 0.012,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 93,
+   "source": "FACE_TOL = 0.012"
+  },
+  "sk10.robot.GRASP_ARRIVAL": {
+   "value": 0.025,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 84,
+   "source": "GRASP_ARRIVAL = 0.025"
+  },
+  "sk10.robot.GRIP_CLOSED": {
+   "value": 0.05,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 153,
+   "source": "GRIP_OPEN, GRIP_CLOSED = 1.35, 0.05"
+  },
+  "sk10.robot.GRIP_SQUEEZE": {
+   "value": 0.1,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 154,
+   "source": "GRIP_SQUEEZE = 0.1"
+  },
+  "sk10.robot.JAW_MOVED": {
+   "value": 0.1,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 157,
+   "source": "JAW_MOVED = 0.1"
+  },
+  "sk10.robot.JUMP": {
+   "value": 0.05,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 352,
+   "source": "JUMP = 0.05"
+  },
+  "sk10.robot.LEVEL_TILT": {
+   "value": "-DIMENSIONS.depth_pitch",
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 122,
+   "source": "LEVEL_TILT = -DIMENSIONS.depth_pitch"
+  },
+  "sk10.robot.LIFT": {
+   "value": 0.06,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 176,
+   "source": "LIFT = 0.06"
+  },
+  "sk10.robot.MAX_TURN_deg": {
+   "value": 90.0,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 57,
+   "source": "MAX_TURN = math.radians(90.0)"
+  },
+  "sk10.robot.MAX_WALK_DISTANCE": {
+   "value": 2.0,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 50,
+   "source": "MAX_WALK_DISTANCE = 2.0"
+  },
+  "sk10.robot.MIN_WEIGHED_KG": {
+   "value": -0.05,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 86,
+   "source": "MIN_WEIGHED_KG = -0.05"
+  },
+  "sk10.robot.OBSTACLE_BAND": {
+   "value": "0.03, 1.15",
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 101,
+   "source": "OBSTACLE_BAND = (0.03, 1.15)"
+  },
+  "sk10.robot.OBSTACLE_DISTANCE": {
+   "value": 0.4,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 58,
+   "source": "OBSTACLE_DISTANCE = 0.4"
+  },
+  "sk10.robot.OVERHEAD_BAND_low": {
+   "value": 0.63,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 105,
+   "source": "OVERHEAD_BAND = (0.63, OBSTACLE_BAND[1])"
+  },
+  "sk10.robot.SIDE_STEP": {
+   "value": 0.15,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 142,
+   "source": "SIDE_STEP = 0.15"
+  },
+  "sk10.robot.STOP_MARGIN": {
+   "value": 0.1,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 62,
+   "source": "STOP_MARGIN = 0.1"
+  },
+  "sk10.robot.SUSTAINED_MARGIN": {
+   "value": 1.3,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 202,
+   "source": "_SUSTAINED_MARGIN = 1.3"
+  },
+  "sk10.robot.TOE_MARGIN": {
+   "value": 0.02,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 63,
+   "source": "TOE_MARGIN = 0.02"
+  },
+  "sk10.robot.TRAVEL_MARGIN": {
+   "value": 0.3,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 51,
+   "source": "TRAVEL_MARGIN = 0.3"
+  },
+  "sk10.robot.WATCH_TILT": {
+   "value": "next(joint.upper for joint in SERVO_JOINTS if joint.name == \"neck_tilt\")",
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 119,
+   "source": "WATCH_TILT = next(joint.upper for joint in SERVO_JOINTS if joint.name == \"neck_tilt\")"
+  },
+  "sk10.robot.WORK_HEIGHT": {
+   "value": 0.45,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 69,
+   "source": "WORK_HEIGHT = 0.45"
+  },
+  "sk10.robot.WORK_TOP": {
+   "value": 0.62,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 74,
+   "source": "WORK_TOP = 0.62"
+  },
+  "sk10.robot.carve_az_step": {
+   "value": 0.005,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 2774,
+   "source": ""
+  },
+  "sk10.robot.carve_doc": {
+   "value": "In the gravity-levelled frame centered at the depth camera `cam_xyz`",
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 2746,
+   "source": ""
+  },
+  "sk10.robot.carve_run": {
+   "value": "run_bins >= 3 and run_pixels >= 40",
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 2835,
+   "source": "return run_bins >= 3 and run_pixels >= 40"
+  },
+  "sk10.robot.eff_h_fail_closed": {
+   "value": 9,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": [
+    1040,
+    1105,
+    1144,
+    1206,
+    1526,
+    1711,
+    2064,
+    4980,
+    5208
+   ],
+   "source": "eff_h = MAX_HEIGHT if height is None else float(height)"
+  },
+  "sk10.robot.grid_mm": {
+   "value": 6,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 825,
+   "source": "# upper_arm_g0) sampled at <= 6 mm spacing so even MIN_WIDTH (1 cm) cylinders cannot slip between grid points"
+  },
+  "sk10.robot.height": {
+   "value": "0.01, 0.50",
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 337,
+   "source": "MIN_HEIGHT, MAX_HEIGHT = 0.01, 0.50"
+  },
+  "sk10.robot.min_upright_cos": {
+   "value": [
+    "if height is None or height <= 2.5 * width:",
+    "return 0.70",
+    "max_deg = max(10.0, min(19.5, 24.5 - 0.85 * aspect))",
+    "max_deg = max(16.0, min(19.5, 24.5 - 0.60 * aspect))"
+   ],
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": [
+    1490,
+    1501
+   ],
+   "source": "def _min_upright_cos(width, height, *, placing=False)"
+  },
+  "sk10.robot.pick_success": {
+   "value": "holding it in the {side} hand, about {kg:.2f} kg",
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 5450,
+   "source": "return Outcome(True, f\"holding it in the {side} hand, about {kg:.2f} kg\", {\"hand\": side, \"kg\": kg})"
+  },
+  "sk10.robot.place_parks": {
+   "value": "released it at the spot, but the {side} arm cannot fold back without hitting it",
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 5647,
+   "source": "f\"released it at the spot, but the {side} arm cannot fold back without hitting it, so it stays \""
+  },
+  "sk10.robot.place_success": {
+   "value": "released it from the {side} hand",
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 5651,
+   "source": "return Outcome(True, f\"released it from the {side} hand\")"
+  },
+  "sk10.robot.reach": {
+   "value": "0.22 to 0.42",
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 5220,
+   "source": "\"that point is out of the arm's reach: it must be 0.22 to 0.42 m from the shoulder on that side, \""
+  },
+  "sk10.robot.torque_fraction": {
+   "value": 0.92,
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 219,
+   "source": "math.isfinite(val) and abs(val) <= 0.92 * _HELD_TORQUE_LIMITS[name]"
+  },
+  "sk10.robot.walk_success": {
+   "value": "walked {distance:.2f} m, measured {how}, and stands still",
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 4730,
+   "source": "return Outcome(True, f\"walked {distance:.2f} m, measured {how}, and stands still\", travelled)"
+  },
+  "sk10.robot.width": {
+   "value": "0.01, 0.05",
+   "commit": "7197f8e3",
+   "path": "skills/robot.py",
+   "line": 336,
+   "source": "MIN_WIDTH, MAX_WIDTH = 0.01, 0.05"
+  },
+  "sk10.server.fail_closed": {
+   "value": 0.5,
+   "commit": "7197f8e3",
+   "path": "mcp_server/server.py",
+   "line": 446,
+   "source": "omitting `height` fails closed to `MAX_HEIGHT` (0.50 m) across approach, post-place retraction, parked straight-back"
+  },
+  "sk10.server.pick_params": {
+   "value": [
+    "x",
+    "y",
+    "z",
+    "width",
+    "height"
+   ],
+   "commit": "7197f8e3",
+   "path": "mcp_server/server.py",
+   "line": 436,
+   "source": "async def pick(x, y, z, width, height)"
+  },
+  "sk10.server.place_params": {
+   "value": [
+    "x",
+    "y",
+    "z"
+   ],
+   "commit": "7197f8e3",
+   "path": "mcp_server/server.py",
+   "line": 459,
+   "source": "async def place(x, y, z)"
+  },
+  "sk10.server.walk_to_heading": {
+   "value": "Heading",
+   "commit": "7197f8e3",
+   "path": "mcp_server/server.py",
+   "line": 387,
+   "source": "async def walk_to(forward: Stride, left: Stride = 0.0, heading_degrees: Heading = 0.0) -> str:"
+  },
+  "sk10.server.walk_to_params": {
+   "value": [
+    "forward",
+    "left",
+    "heading_degrees"
+   ],
+   "commit": "7197f8e3",
+   "path": "mcp_server/server.py",
+   "line": 387,
+   "source": "async def walk_to(forward, left, heading_degrees)"
+  },
+  "sk10.spec.depth_pitch": {
+   "value": 0.4363,
+   "commit": "7197f8e3",
+   "path": "spec/robot.py",
+   "line": 45,
+   "source": "depth_pitch: float = 0.4363"
+  },
+  "sk10.spec.neck_tilt_upper": {
+   "value": 0.6,
+   "commit": "7197f8e3",
+   "path": "spec/robot.py",
+   "line": 397,
+   "source": "ServoJoint(\"neck_tilt\", 2, \"neck\", \"head\", (0.0, 0.0, DIMENSIONS.neck_to_tilt), Y, -0.6, 0.6),"
+  },
+  "sk9.robot.MAX_TURN_deg": {
+   "value": 90.0,
+   "commit": "edfd7ab4",
+   "path": "skills/robot.py",
+   "line": 57,
+   "source": "MAX_TURN = math.radians(90.0)"
+  },
+  "sk9.robot.MAX_WALK_DISTANCE": {
+   "value": 2.0,
+   "commit": "edfd7ab4",
+   "path": "skills/robot.py",
+   "line": 50,
+   "source": "MAX_WALK_DISTANCE = 2.0"
+  },
+  "sk9.robot.eff_h_fail_closed": {
+   "value": 0,
+   "commit": "edfd7ab4",
+   "path": "skills/robot.py",
+   "line": null,
+   "source": "pattern absent: eff_h = MAX_HEIGHT if height is None else float(height)"
+  },
+  "sk9.robot.hand_up_min": {
+   "value": 0.85,
+   "commit": "edfd7ab4",
+   "path": "skills/robot.py",
+   "line": [
+    1572,
+    1838
+   ],
+   "source": "if float(_hand_up(side, cand)[2]) < 0.85:"
+  },
+  "sk9.robot.height": {
+   "value": "0.01, 0.50",
+   "commit": "edfd7ab4",
+   "path": "skills/robot.py",
+   "line": 337,
+   "source": "MIN_HEIGHT, MAX_HEIGHT = 0.01, 0.50"
+  },
+  "sk9.robot.height_none_skips": {
+   "value": 4,
+   "commit": "edfd7ab4",
+   "path": "skills/robot.py",
+   "line": [
+    1007,
+    1044,
+    1104,
+    1785
+   ],
+   "source": "if height is None: return None (or transit_clear without the object check)"
+  },
+  "sk9.robot.width": {
+   "value": "0.01, 0.05",
+   "commit": "edfd7ab4",
+   "path": "skills/robot.py",
+   "line": 336,
+   "source": "MIN_WIDTH, MAX_WIDTH = 0.01, 0.05"
+  },
+  "sk9.server.Heading": {
+   "value": "ge=-math.degrees(MAX_TURN), le=math.degrees(MAX_TURN)",
+   "commit": "edfd7ab4",
+   "path": "mcp_server/server.py",
+   "line": 46,
+   "source": "Heading = Annotated[float, Field(allow_inf_nan=False, ge=-math.degrees(MAX_TURN), le=math.degrees(MAX_TURN))]"
+  },
+  "sk9.server.height_omitted": {
+   "value": "omit it to keep full stop margin",
+   "commit": "edfd7ab4",
+   "path": "mcp_server/server.py",
+   "line": 439,
+   "source": "checks carried-bottom clearance against work tables; omit it to keep full stop margin (expanded for carried"
+  },
+  "sk9.server.pick_height": {
+   "value": "| None = None",
+   "commit": "edfd7ab4",
+   "path": "mcp_server/server.py",
+   "line": 435,
+   "source": "height: Annotated[float, Field(allow_inf_nan=False, ge=MIN_HEIGHT, le=MAX_HEIGHT)] | None = None,"
+  },
+  "sk9.server.pick_params": {
+   "value": [
+    "x",
+    "y",
+    "z",
+    "width",
+    "height"
+   ],
+   "commit": "edfd7ab4",
+   "path": "mcp_server/server.py",
+   "line": 430,
+   "source": "async def pick(x, y, z, width, height)"
+  },
+  "sk9.server.pick_width": {
+   "value": "ge=MIN_WIDTH, le=MAX_WIDTH",
+   "commit": "edfd7ab4",
+   "path": "mcp_server/server.py",
+   "line": 434,
+   "source": "width: Annotated[float, Field(allow_inf_nan=False, ge=MIN_WIDTH, le=MAX_WIDTH)] = 0.05,"
+  },
+  "sk9.server.place_params": {
+   "value": [
+    "x",
+    "y",
+    "z"
+   ],
+   "commit": "edfd7ab4",
+   "path": "mcp_server/server.py",
+   "line": 451,
+   "source": "async def place(x, y, z)"
+  },
+  "sk9.server.walk_to_heading": {
+   "value": "Heading",
+   "commit": "edfd7ab4",
+   "path": "mcp_server/server.py",
+   "line": 381,
+   "source": "async def walk_to(forward: Stride, left: Stride = 0.0, heading_degrees: Heading = 0.0) -> str:"
+  },
+  "sk9.server.walk_to_params": {
+   "value": [
+    "forward",
+    "left",
+    "heading_degrees"
+   ],
+   "commit": "edfd7ab4",
+   "path": "mcp_server/server.py",
+   "line": 381,
+   "source": "async def walk_to(forward, left, heading_degrees)"
+  }
+ }
+}

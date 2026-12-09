@@ -1,0 +1,47 @@
+% =============================================================================
+% Section 7: Geometric Verification
+% =============================================================================
+
+\section{Geometric verification}
+\label{sec:geometry}
+
+This section documents two deterministic whole-assembly checks operating directly on generated \mbox{B-Rep} solids and CAD-derived link inertias.
+A bolted joint can satisfy every 1D tolerance stack and VDI~2230 preload equation while still colliding mid-stride, blocking wrench access behind an actuator housing, or exhausting continuous torque margin during single-leg stance.
+
+\subsection{Exact \mbox{B-Rep} clash sweep, bolt paths, and module interfaces}
+\label{sec:geom_clash}
+
+Real-time motion planners and simulators typically query collisions via Gilbert--Johnson--Keerthi (GJK) distance~\cite{gilbert1988gjk} in libraries such as FCL~\cite{pan2012fcl} over approximate convex decompositions~\cite{mamou2016vhacd,wei2022coacd}.
+Convex decomposition introduces mesh approximation error that can hide millimeter-scale flange interferences or raise false positives inside concave yokes.
+Because pre-fabrication auditing runs offline in CI, \tkpath{cad/check.py} evaluates \emph{exact \mbox{B-Rep} boolean intersection volumes} through OpenCASCADE (via CadQuery), accelerated by an axis-aligned bounding-box (AABB) broad-phase pre-filter.
+Any non-mating pair of solids whose exact boolean intersection exceeds \tkpath{CLASH_VOLUME_MM3}~$=$~\tkqty{2.0}{\milli\meter\cubed} (\tkpath{cad/check.py}:20) fails immediately.
+
+A single invocation (\texttt{python -m cad.check}) runs six complementary geometric audits:
+\begin{enumerate}
+  \item \emph{Static and swept-pose inter-link clashes:} tests all solid pairs across 138 kinematic configurations (line~145 of \tkpath{cad/check.py}): 2~baseline poses (\texttt{zero} and \texttt{default stance}), 91~single-joint samples (7~per joint across 11~left-side joints and 2~neck servos), 14~extreme bilateral poses, a $5\tkby 5$ head pan/tilt grid, and 6~arms-up head-clearance poses ($2 + 91 + 14 + 25 + 6 = 138$).
+  \item \emph{Actuator bolt-path and dowel-path ray probes} (lines~209\nobreakdash--324 of \tkpath{cad/check.py}): cylindrical probes undersized by \tkqty{0.3}{\milli\meter} (\tkpath{PROBE_UNDERSIZE}), spanning \tkqty{10}{\milli\meter} (\tkpath{BODY_SCREW_PATH}), \tkqty{9}{\milli\meter} (\tkpath{SCREW_PATH}), and \tkqty{-8}{\milli\meter} (\tkpath{REAR_SCREW_PATH}), traverse every actuator screw and dowel locus across the robot and lower modules, catching any omitted, blind-blocked, or misaligned bore (\cref{sec:sizing_guards}).
+  \item \emph{Zero-pin alignment probes:} five leg calibration-pin loci verify unobstructed passage of removable $\varnothing 4\,\mathrm{H7}$ zeroing pins.
+  \item \emph{Waist clearance} (\tkpath{waist_problems}): checks at least \tkqty{0.5}{\milli\meter} (\tkpath{WAIST_GAP}) across extreme \tkpath{hip_yaw}, \tkpath{hip_roll}, and \tkpath{hip_pitch} corners against the \texttt{P02} clinch nuts and worst-case projecting screw tips.
+  \item \emph{Hoist eye-nut clearance:} checks in \tkpath{hoist_eye_problems} and \tkpath{tests/test_hoist_eyes.py} enforce at least \tkqty{1.0}{\milli\meter} clearance (\tkpath{EYE_NUT_GAP}) over full neck pan/tilt travel against the DIN~582 M8 hoist eyes on \texttt{T02}, including the \tkqty{6.7}{\milli\meter} RealSense D435i USB-C cable keep-out.
+  \item \emph{Interchangeable lower-module interfaces} (\tkpath{module_problems}): checks internal assembly clearance and top-module \tkpath{default}/\tkpath{reach} poses atop \texttt{STAND} and \texttt{WHEELS}.
+\end{enumerate}
+
+At commit \texttt{b3ff6c8}, \tkpath{cad.check} completed with 138 poses checked and 0 problems in \tkqty{562}{\second}.
+At commit \texttt{744e8cc}, all three independent audit runs reproduced 138 poses checked and 0 problems on isolated checkouts (\tkqty{627}{\second} wall time in one timed run).
+As a positive sensitivity check recorded in \tkpath{docs/plan.md}, injecting a \tkqty{10}{\degree} angular error into a joint transform triggers an immediate clash failure.
+
+\subsection{Static torque and center-of-pressure feasibility on CAD inertias}
+\label{sec:geom_torque}
+
+Using CAD-derived link masses and centers of mass exported to \tkpath{assets/inertials.json} (\tkqty{21.773}{\kilo\gram} legged mass, including the \tkqty{0.450}{\kilo\gram} \texttt{P02}/\texttt{L01} reserve), \tkpath{tools/torque_check.py} tests static and quasi-static wrench feasibility across all 11 left/right joint pairs under three regimes:
+(i)~\emph{sustained hold} ($\le \text{stall}/1.3$),
+(ii)~\emph{cyclic single-support RMS} ($\le \min(\text{rated}/1.3,\, \text{stall})$, including a \tkqty{0.5}{\kilo\gram} left-hand payload on near and far stance legs), and
+(iii)~\emph{transient peak} ($\le \texttt{torque\_limit}/1.2$).
+Every stance configuration also checks positive vertical floor reaction ($F_z > 0$) and center-of-pressure (CoP) containment within the foot sole ($x_{\mathrm{CoP}} \in [-\tkqty{58}{\milli\meter}, +\tkqty{109}{\milli\meter}]$, $|y_{\mathrm{CoP}}| \le \tkqty{40}{\milli\meter}$).
+
+At both \texttt{b3ff6c8} and \texttt{744e8cc}, \tkpath{tools.torque_check} passes 11/11 joint pairs on CAD inertias (\tkqty{21.773}{\kilo\gram}).
+For example, \tkpath{left_shoulder_pitch} (\texttt{RS02}) uses \tkqty{3.36}{\newton\meter} of its \tkqty{4.62}{\newton\meter} held limit, \tkqty{0.42}{\newton\meter} of its \tkqty{4.62}{\newton\meter} cyclic limit, and \tkqty{4.72}{\newton\meter} of its \tkqty{7.50}{\newton\meter} transient limit, whereas \tkpath{left_knee} (\texttt{RS03}) uses \tkqty{22.66}{\newton\meter} of its \tkqty{50.00}{\newton\meter} transient limit.
+During single-support \tkqty{0.5}{\kilo\gram} carry, \tkpath{left_hip_roll} (\texttt{RS03}) is the tightest joint, drawing \qtyrange{12.47}{12.48}{\newton\meter} against its \tkqty{13.00}{\newton\meter} cyclic standstill limit (\tkqty{96}{\percent} utilization; line~165 of \tkpath{docs/plan.md}).
+Earlier, \tkpath{_balance()} commanded an unreachable \tkqty{+0.222}{\radian} hip-roll angle past the \tkqty{\pm 0.15}{\radian} mechanical stop, pushing demand to \tkqty{13.28}{\newton\meter} ($> \tkqty{13.00}{\newton\meter}$) and triggering a strict-\texttt{xfail} hold at \tkpath{tests/test_arm_poses.py}:68 (added in commit \texttt{18eb6ce9} and removed in commit \texttt{d896d583}; lines~56\nobreakdash--65 at \texttt{744e8cc}).
+Clamping \tkpath{_balance()} to the true \tkqty{\pm 0.15}{\radian} stop lowered demand to \qtyrange{12.47}{12.48}{\newton\meter} at commit \texttt{744e8cc}.
+At \tkqty{96}{\percent} continuous standstill load, thermal headroom remains minimal and stays gated behind physical soak testing in commissioning step~\texttt{C9}.

@@ -1,0 +1,19 @@
+% =============================================================================
+% Paper 14 (Volume III): dog1 Causal Embedded/Pi Control, WebSocket Safety
+% Latches, and MuJoCo Locomotion
+% File: sections/08_conclusion.tex
+% =============================================================================
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have presented the four-tier control, communication, and simulation architecture of \texttt{dog1}, demonstrating that end-to-end causal safety---from twelve \tkqty{1}{\mega\bit\per\second} CAN motor drives through a \tkqty{1}{\kilo\hertz} microcontroller supervisor and a sandboxed Pi~4 WebSocket bridge to a zero-build browser operator console---can be built around explicit sequence-space invariants, committed as executable property tests, and audited under sustained adversarial review. Treating stale telemetry as evidence of the past rather than confirmation of the present forced concrete mechanisms that wall-clock timers and local watchdogs miss: re-latching outage freshness, microcontroller acknowledgement holdback during pending arm transitions, wire-pop 8-bit sequence allocation with observation-gated \tkqty{2.0}{\second} quarantine and FIFO-preserving tail reuse, the formally proved 3-byte SLIP partial-write annulment trailer (\texttt{ESC~0x00~END}), and cross-language \texttt{binary32} quantization parity.
+
+Across \num{32} blind three-reviewer rounds, committed verification gates (\num{0} compiler warnings, \num{136}/\num{137} Python tests passing with one documented strict expected failure, \num{62}/\num{62} standalone and \num{64}/\num{64} live-server Node.js tests, \num{35200}-step property fuzzing, and a \num{120}-cell co-simulation matrix) combined with independent probes up to \num{3763795} wire frames eliminated dozens of timing, errata, and sequencing defects while exposing three open browser causal boundaries and a bridge backpressure eviction bound at commit~\texttt{3b88c5e}.
+
+Four engineering milestones govern the transition from pre-fabrication checks to physical hardware:
+(i)~closing the three browser causal boundaries (including the \texttt{syncAck === null} guard in \texttt{isRebootIdleFromArmed}), shielding plain stops from \texttt{Bridge.tx} queue eviction, and resolving the five cross-branch documentation conflicts;
+(ii)~committing a randomized byte-level SLIP/CRC fuzzer and AddressSanitizer/UndefinedBehaviorSanitizer host builds into continuous integration;
+(iii)~extending the committed MuJoCo suite with compliant capstan transmission models, motor torque-speed curves, \tkqty{200}{\hertz} CAN zero-order hold, and the distributed \tkqty{8.94}{\kilo\gram} CAD mass budget beyond the rigid-gear \tkqty{7.88}{\newton\meter} (\tkqty{8.27}{\newton\meter} ZOH) override checks; and
+(iv)~executing staged bench bring-up---single-drive commissioning, a 10-minute 12-node CAN3 soak, oscilloscope checks of \texttt{LPI2C1} and \texttt{SPI0} recovery, VL53L1X dark-floor trials, and per-joint/FSR calibration with flash persistence---before making any claim of physical safety.
+We close by restating our hardware-honesty boundary: no physical \texttt{dog1} hardware has been ordered, printed, machined, wired, flashed, or assembled yet.

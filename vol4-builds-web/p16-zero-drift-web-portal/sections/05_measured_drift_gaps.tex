@@ -1,0 +1,170 @@
+% =============================================================================
+% Section 5: Measured Drift Gaps and Pre-Release Remediation Guards
+% =============================================================================
+\section{Measured drift gaps and pre-release remediation guards}\label{sec:drift}
+
+Evaluating \cref{inv:zero_drift} against committed repository state at pinned commit \texttt{65bfe3f} exposes eleven drift gaps across five classes, reveals a latent Python-to-TypeScript schema bug, and defines two pre-release remediation guards (\texttt{C1} and \texttt{C2}) scheduled ahead of unified re-export.
+
+\subsection{Read-only audit protocol and evidence scope}\label{sec:audit_protocol}
+
+The audit inspects strictly committed repository files at \texttt{65bfe3f} without modifying assets or running offline exporters (analytical evidence):
+\begin{enumerate}
+  \item We parsed all 18~manifest and archive files under \tkpath{public/} plus \tkpath{src/data/kinebench.json} for byte sizes, decompressed lengths, RFC~1952 headers (magic, flags, \texttt{MTIME}, \texttt{OS}), and \texttt{source} fields.
+  \item We ran read-only \texttt{git rev-list} \texttt{--count} queries on local clones of the four upstream repositories to measure pin lag at the \mbox{December~8, 2026} snapshot.
+  \item We audited every line of the five exporters, \texttt{tkmodel.py}, \texttt{stage.ts}, \texttt{run.ts}, \texttt{csp.mjs}, \texttt{kinebench.mjs}, \texttt{checks.mjs}, and \tkpath{.github/workflows/ci.yml} for schema parity and CI reachability.
+\end{enumerate}
+A two-host re-export experiment---running all five exporters at identical commits on macOS and Linux and checking SHA-256 identity across all 28~files---requires OpenCASCADE and MuJoCo outside the static build environment.
+That experiment remains a queued post-integration release gate rather than a completed result.
+
+\subsection{Provenance drift and cross-volume upstream synchronization}\label{sec:drift_provenance}
+
+Four measured gaps fall into the provenance class (\cref{fig:fig_pin_staleness_snapshot}):
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_pin_staleness_snapshot.pdf}
+  \caption{Committed portal pins lag upstream heads by \mbox{22--30}~commits across three robots, while the recorded scene sits 154~commits behind the \texttt{tk1} model rendered beside it. Axis break spans 35 to 150~commits; fill encodes commit-format compliance (filled 40-char SHA, half-filled 7-char \texttt{tk1} pin, hollow \texttt{kinebench.json} with no source block).}
+  \label{fig:fig_pin_staleness_snapshot}
+\end{figure}
+
+\begin{enumerate}
+  \item \emph{Abbreviated \textup{\texttt{tk1}} commit and legacy label (Gap~G1):} Both \tkpath{public/tk1/model.json} and \texttt{motion.json} record the 7-character string \texttt{"167fc7e"} under the legacy label \texttt{"robot"} rather than a 40-character SHA.
+  One test case in \tkpath{scripts/test_tkmodel.py} passes that exact string to \texttt{Model()} and \texttt{write\_motion()} and asserts rejection, yet no test inspects the committed manifests themselves.
+  After an internal audit noted this finding, 13~subsequent commits hardened the exporters and unit tests without rebuilding frozen archives or adding a committed-manifest check.
+  \item \emph{Stale recorded scene pin (Gap~G2):} The committed \texttt{scene.json} in \tkpath{public/scene/} pins \texttt{robot} commit \texttt{314e369}, sitting \emph{154~commits older} than the \texttt{tk1} model pin (\texttt{167fc7e}) rendered beside it.
+  The hardened cross-artifact lock in \tkpath{scripts/export_scene.py} would refuse to write this pair today.
+  The current exporter also adds a post-walk head-centering call absent from the committed scene.
+  \item \emph{Unprovenanced 6-task benchmark snapshot (Gap~G3):} Committed \tkpath{src/data/kinebench.json} (\tkqty{5408}{\byte}) holds six seed-0 tasks and carries \emph{no} \texttt{source} block at all.
+  By contrast, \tkpath{scripts/kinebench.mjs} now mandates a 40-character commit and \tkpath{src/data/kinebench.ts} supports the seventh task (\texttt{walk-and-pick}).
+  \item \emph{Upstream staleness invisible to CI (Gap~G4):} At the December~8 snapshot, committed pins for \texttt{hand1} (\texttt{0ddae41}), \texttt{glove1} (\texttt{eeb437d}), and \texttt{dog1} (\texttt{55c53c0}) lagged upstream default-branch heads by 22, 26, and 30~commits respectively.
+  Meanwhile, \texttt{tk1} sat 0~commits behind its pre-audit build base \texttt{167fc7e}.
+  In particular, \texttt{dog1}'s pin \texttt{55c53c0} is the last common ancestor of two concurrent \texttt{dog1} audit branches (CAD/docs and firmware/sim/app), so neither branch's later fixes appear on the portal.
+\end{enumerate}
+
+\Cref{tab:upstream_sync} reconciles frozen pins at \texttt{65bfe3f} against the \mbox{December~8, 2026} upstream states audited in \mbox{Volumes~II--III}~\citep{tk2026p05,tk2026p06,tk2026p07,tk2026p08,tk2026p09,tk2026p10,tk2026p11,tk2026p12,tk2026p13,tk2026p14}.
+Freezing committed binaries at base \texttt{f5e4138} throughout the pre-export hardening sequence (\mbox{\texttt{e4da95b}--\texttt{65bfe3f}}) was intentional.
+That freeze keeps displayed BOM and mass cards aligned with frozen meshes until one unified post-integration re-export runs against merged branches while respecting \texttt{glove1}'s active hold.
+
+\begin{table*}[tbp]
+\centering
+\caption{Three of four upstream robot repositories have advanced \mbox{22--30}~commits past the frozen portal snapshot, while \texttt{glove1} remains blocked from printable release by its \tkqty{479}{\mega\pascal} carriage-stress hold. Cross-volume reconciliation between frozen pins at portal commit \texttt{65bfe3f} and verified \mbox{December~8, 2026} upstream states across \mbox{Volumes~II--III}.}
+\label{tab:upstream_sync}
+\small
+\tkwide{%
+\begin{tabularx}{\tkwidewidth}{@{}l >{\raggedright\arraybackslash}p{1.24in} >{\raggedright\arraybackslash}p{0.96in} >{\raggedright\arraybackslash}p{1.34in} L@{}}
+\toprule
+Platform & Frozen pin at \texttt{65bfe3f} & Displayed in \texttt{site.ts} & Latest upstream commit & Verified upstream state and re-export gate \\
+\midrule
+\texttt{tk1} & \texttt{robot@167fc7e} (7-ch); \texttt{scene} \texttt{314e369}; \texttt{kinebench} (no SHA) & \tkqty{1.12}{\meter}, \tkqty{21.8}{\kilo\gram} (CAD), 22+4 servos; 6~tasks & \texttt{744e8cc} (\texttt{cad-spec-r12}), \texttt{96587d7} (\texttt{sim-ios-r21}), \texttt{14990fa} (\texttt{power-r22}) & \tkqty{21.77}{\kilo\gram} CAD (\tkqty{21.88}{\kilo\gram} mass budget cap), \$\num{9816} / \$\num{13497} BOM, \tkqty{12.48}{\newton\meter} peak \texttt{hip\_roll}, 7~tasks (+\texttt{walk-and-pick}). Ready on merge; fix \texttt{run.ts} \texttt{'sphere'} before exporting ball tasks. \\
+\midrule
+\texttt{hand1} & \texttt{hand1@0ddae41} (22~behind) & 18~joints, 70~printable (CAD), \$529 BOM & \texttt{764b939} (\texttt{hand1-cad-guide-r14}) & 18~actuated DOFs (+5~coupled = 23~joints), 55~STLs / 70~printable parts (CAD, split CW/CCW \texttt{servo\_spool}), \$541.48 BOM. Ready on merge ($54 \to 55$~STLs, 70~prints, \$529 $\to$ \$541). \\
+\midrule
+\texttt{glove1} & \texttt{glove1@eeb437d} (26~behind) & 13~joints, bare tips, \tkqty{120}{\milli\second} (firmware) & \texttt{3239eae} (\texttt{glove1-cad-docs-r11}; \texttt{r12} at \texttt{9564dd1}) & 13~sensed and actuated DOFs (13~backdrivable XL330-M077-T servos), \tkqty{120}{\milli\second} target, \$676.77 BOM; active pre-print and powered-wear hold (\tkqty{479}{\mega\pascal} vs.\ \tkqty{50}{\mega\pascal} PETG yield). Hold printable release until redesign closes. \\
+\midrule
+\texttt{dog1} & \texttt{dog1@55c53c0} (30~behind; LCA) & 12~joints, \tkqty{7.5}{\kilo\gram} (CAD), \tkqty{0.43}{\meter\per\second} trot (sim) & \texttt{27fecef} (\texttt{dog1-cad-docs-r10}) & 12~joints (Dyneema capstan), \tkqty{8.94}{\kilo\gram} committed CAD mass (up from \tkqty{7.53}{\kilo\gram}), \tkqty{0.43}{\meter\per\second} trot, \$\num{2506.45} BOM. Ready on merge (\tkqty{7.5}{\kilo\gram} $\to$ \tkqty{8.9}{\kilo\gram}; re-verify trot/sink). \\
+\bottomrule
+\end{tabularx}}
+\end{table*}
+
+\subsection{Byte, copy, schema, and rolling-deploy integrity drift}\label{sec:drift_schema}
+
+Four further gaps concern archive headers, hand-typed copy, Python-to-TypeScript schema coupling, and runtime manifest-to-binary integrity.
+
+\paragraph{Pre-normalization archive headers (Gap~G5)}
+Inspecting RFC~1952 headers across all nine committed \texttt{.bin.gz} files confirms \mbox{\texttt{mtime=0}} and \mbox{\texttt{XFL=0x02}} on every file.
+Yet \emph{all nine carry \textup{\mbox{\texttt{OS=0x13}}}} (macOS/Darwin) instead of normalized \mbox{\texttt{OS=0x03}} (Unix).
+Because \texttt{Blob.write\_gzip()} header normalization landed after the last committed export, any fresh export differs from every committed archive at byte~9.
+
+\paragraph{Unbound hand-typed specification copy (Gap~G6)}
+Twelve headline values in \tkpath{src/data/site.ts} (three per robot) are authored manually with comment references to upstream docs, yet zero tests verify them.
+For example, \texttt{site.ts} reports \texttt{dog1}'s simulated trot speed as \tkqty{0.43}{\meter\per\second} (the 15-second README mean checked by \texttt{export\_dog1.py}), while the committed 4-stride clip in \tkpath{public/dog1/motion.json} scrolls at \tkqty{0.4417}{\meter\per\second}.
+Both figures are valid, yet no machine check binds which quantity the UI card reports.
+Likewise, no automated check flags upstream changes to \texttt{hand1}'s BOM (\$529 $\to$ \$541.48) or \texttt{dog1}'s CAD mass (\tkqty{7.5}{\kilo\gram} $\to$ \tkqty{8.94}{\kilo\gram}).
+
+\paragraph{Latent cross-language \textup{\texttt{'sphere'}} prop rendering bug (Gap~G7)}
+Line-by-line inspection across the Python exporter and TypeScript scene runner exposed a cross-language schema defect at \texttt{65bfe3f}:
+\begin{enumerate}
+  \item During pre-export hardening, \texttt{export\_scene.py} (lines~\mbox{389--390}) added serialization for spherical MuJoCo props:
+\begin{verbatim}
+{"shape": "sphere", "size": [round(2.0 * prop.size[0], 4)]}
+\end{verbatim}
+  Unlike \texttt{'cylinder'} (radius and height), \texttt{'sphere'} emits one diameter scalar, and the \texttt{"layout"} comment at lines~\mbox{458--459} of \texttt{export\_scene.py} still omits \texttt{'sphere'}.
+  \item On the client side, \tkpath{src/scripts/run.ts} was never updated:
+  \begin{itemize}
+    \item Lines~\mbox{12--13} restrict prop shapes strictly to \texttt{'cylinder'} or \texttt{'box'}.
+    \item Line~186 reads \texttt{thing.size[2]}, yielding \texttt{undefined} (and \texttt{NaN} in Z-offset arithmetic before trajectory override) on a single-element \texttt{'sphere'} array.
+    \item At lines~\mbox{291--298} of \texttt{run.ts}, \texttt{propGeometry()} relies on an open \texttt{else} branch rather than a full \texttt{switch}, falling back to \texttt{THREE.BoxGeometry} for every non-cylinder prop.
+    With \texttt{size} holding only a diameter, the second and third arguments evaluate to \texttt{undefined}, which Three.js defaults to \tkqty{1.0}{\meter}, silently drawing a \emph{$\text{diameter}\,{\times}\,\tkqty{1}{\meter}\,{\times}\,\tkqty{1}{\meter}$ box} instead of a sphere.
+  \end{itemize}
+\end{enumerate}
+Because committed \tkpath{public/scene/scene.json} replays \texttt{pick-named} (cylindrical bottles and boxes only), live visuals at \texttt{65bfe3f} are unaffected.
+The bug stays latent until a sphere-bearing task such as \texttt{walk-to-ball} is exported.
+We therefore make no claim of end-to-end \texttt{'sphere'} support at \texttt{65bfe3f}.
+Closing it requires an exhaustive discriminated \texttt{switch} with a compile-time \texttt{never} check, one radius/diameter convention, and a cross-language contract test linking \texttt{test\_tkmodel.py} to \texttt{checks.mjs}.
+
+\paragraph{Manifest-to-binary skew under rolling edge deploys (Gap~G8, Guard~\textup{\texttt{C2}})}
+The \texttt{tkmodel.py} serializer writes \texttt{"bytes"} (the uncompressed length of \texttt{model.bin}) into each \texttt{model.json}.
+Yet \texttt{stage.ts} (lines~\mbox{5--8}) omits \texttt{bytes} from its \texttt{Manifest} interface.
+As a result, \texttt{fetchModel()} (lines~\mbox{556--586}) retrieves \texttt{model.json} and \texttt{model.bin.gz} in parallel (lines~\mbox{569--570}, via \texttt{fetchJson} and \texttt{fetchBuffer}) without checking that \texttt{geometry.byteLength} matches \texttt{manifest.bytes}.
+During a rolling deploy from revision $C_1$ to $C_2$, a browser can pair \texttt{model.json} from $C_2$ with \texttt{model.bin.gz} from $C_1$.
+Because retries wrap each individual fetch rather than \texttt{new Model(manifest, geometry)}, mismatched offsets either raise an unretried \texttt{RangeError} or silently decode shifted coordinates whenever $C_1$'s buffer exceeds $C_2$'s offsets.
+Checking that \texttt{buf.byteLength} equals \texttt{manifest.bytes} also reinforces the magic-byte check (\texttt{stage.ts}, lines~\mbox{257--259}) with independent defense-in-depth.
+
+\subsection{Toolchain, supply-chain pinning, and audit-coverage drift}\label{sec:drift_toolchain}
+
+The final three gaps sit at the CI toolchain, checkout isolation, and external linter boundaries:
+\begin{enumerate}
+  \item \emph{Unpinned CI actions and Python packages (Gap~G9):} While \tkpath{public/_headers} pins browser scripts by SHA-256, \tkpath{.github/workflows/ci.yml} (lines~20, 21, 29, and~32) uses mutable major tags under \tkpath{actions/} (\texttt{checkout@v4}, \texttt{setup-node@v4}, and \texttt{setup-python@v5}) and unpinned \texttt{pip install} commands for \texttt{numpy} and \texttt{pytest}.
+  \item \emph{Sibling-repo brand check skipped in CI (Gap~G10):} Because CI clones the portal standalone, Test~16 (\cref{app:python_tests}) skips unconditionally in CI, leaving only the hardcoded SHA-256 pin active.
+  \item \emph{External UI-smell linter with CSS blind spot (Gap~G11):} The lexical linter (\tkpath{bin/lint-ui-smells.mjs}) lives outside the portal repository and has no \texttt{package.json} script or CI job.
+  It also cannot resolve custom stylesheet classes such as \texttt{.mono} in \tkpath{src/styles/global.css} (lines~\mbox{140--147}; \cref{sec:uismell}).
+\end{enumerate}
+
+Line~97 of \texttt{export\_robot.py} surfaced one nuance.
+That heuristic separates vendor from custom parts by checking whether \texttt{component.solid} and \texttt{component.clash\_solid} are distinct objects when picking \tkqty{0.4}{\milli\meter} versus \tkqty{0.2}{\milli\meter} chordal tolerance.
+In newer \texttt{tk1} revisions where custom brackets carry keep-out \texttt{clash\_solid} envelopes, that heuristic assigns coarse \tkqty{0.4}{\milli\meter} tessellation unless replaced by explicit vendor metadata.
+
+\subsection{Export-time versus committed-data invariants (\texttt{C1}/\texttt{C2})}\label{sec:code_vs_data}
+
+\Cref{tab:drift_catalog} sets all eleven gaps against \cref{inv:zero_drift}; they split sharply.
+Exactly \emph{four gaps}---G1~(abbreviated \texttt{tk1} commit), G2~(154-commit-stale scene), G3~(unprovenanced benchmark data), and G5~(\texttt{OS=0x13} headers)---share one root cause: exporter code already enforces clauses~M1, M2, and~M4, yet frozen artifacts predate that hardening and CI tests writers rather than committed bytes under \tkpath{public/}.
+The remaining \emph{seven gaps} (G4, \mbox{G6--G11}) sit outside automated reach.
+By contrast, every committed-data invariant wired into CI (such as \texttt{kinebench.ts} derivation, brand SHA-256 pins, and build-coupled CSP hashing) fails the build before drift can ship.
+
+\begin{table*}[tbp]
+\centering
+\caption{Four of eleven measured drift gaps share one cause---committed data predates active export-time code guards---while seven sit outside automated reach. Complete drift catalog at commit \texttt{65bfe3f} paired with scheduled pre-release remediations including Guards \texttt{C1} and \texttt{C2}.}
+\label{tab:drift_catalog}
+\small
+\tkwide{%
+\begin{tabularx}{\tkwidewidth}{@{}l l >{\hsize=1.00\hsize}L >{\hsize=0.65\hsize}L >{\hsize=1.35\hsize}L@{}}
+\toprule
+ID & Class & Measured gap at \texttt{65bfe3f} & Root cause & Scheduled pre-release remediation \\
+\midrule
+G1 & Provenance & \texttt{tk1} manifests record 7-char \texttt{"167fc7e"} + \texttt{"robot"} & Data predates code & Unified re-export + CI committed-manifest check (\texttt{C2}) \\
+G2 & Provenance & \texttt{scene.json} commit is 154~commits older than \texttt{tk1} & Data predates code & Re-export scene under commit lock + CI lock check (\texttt{C2}) \\
+G3 & Provenance & \texttt{kinebench.json} lacks \texttt{source}; 6 vs.\ 7~tasks & Data predates code & Re-ingest 7-task logs via \texttt{kinebench.mjs} + CI check \\
+G4 & Provenance & \texttt{hand1}/\texttt{glove1}/\texttt{dog1} pins 22/26/30 behind & Outside CI reach & Scheduled freshness audit + merge-gated re-export \\
+\midrule
+G5 & Byte determ. & All 9~\texttt{.bin.gz} archives carry \texttt{OS=0x13} & Data predates code & Re-export with \texttt{OS=0x03} + two-host byte-identity test \\
+G6 & Copy drift & 12~hand-typed values in \texttt{site.ts} unbound & No check reaches & Derive or verify \texttt{site.ts} facts on re-export \\
+G7 & Schema & \texttt{export\_scene.py} emits \texttt{'sphere'}; \texttt{run.ts} draws box & Untyped JSON edge & Exhaustive \texttt{switch} + \texttt{SphereGeometry} + contract test \\
+G8 & Integrity & \texttt{stage.ts} ignores \texttt{manifest.bytes}; deploy skew & No check reaches & Assert \texttt{byteLength === manifest.bytes} / hashed URLs (\texttt{C2}) \\
+\midrule
+G9 & Toolchain & Mutable Action tags and unpinned \texttt{pip install} & CI config boundary & Pin action commit SHAs + lock Python test versions \\
+G10 & Coverage & Brand sibling byte-equality test skips in CI & CI isolation & Retain SHA-256 pin; run sibling check in release script \\
+G11 & Audit scope & UI-smell linter outside CI; CSS class blind spot & External harness & Wire \texttt{lint-ui-smells} into CI; retain Tier~2 review \\
+\bottomrule
+\end{tabularx}}
+\end{table*}
+
+``Zero drift'' therefore names the predicate $\mathcal{Z}(P)$ enforced for \emph{new} exports and build-coupled outputs; we claim no zero drift for frozen artifacts listed in \cref{tab:drift_catalog}.
+Three remediation items are queued ahead of unified post-integration re-export:
+\begin{itemize}
+  \item \emph{Guard~\textup{\texttt{C1}} (dirty-tree rejection):} Extend \texttt{read\_commit\_sha()} in \tkpath{scripts/tkmodel.py} and \texttt{resolveCommit()} in \tkpath{scripts/kinebench.mjs} to reject non-empty \mbox{\texttt{git status --porcelain}} trees.
+  This turns clean-checkout export from a guideline into a code invariant.
+  \item \emph{Guard~\textup{\texttt{C2}} (atomic length, content addressing, and committed-asset CI contract):} Add \texttt{bytes} to the \texttt{Manifest} interface in \texttt{stage.ts} and verify that \texttt{geometry.byteLength} matches \texttt{manifest.bytes} (or adopt hashed \texttt{model.<sha8>.bin.gz} URLs).
+  Pair this with a CI validator checking all committed manifests and \texttt{.bin.gz} headers (\texttt{OS=0x03}) against clauses~M1, M2, and~M4.
+  \item \emph{Client \textup{\texttt{'sphere'}} exhaustive union fix:} Update \texttt{run.ts} (lines~\mbox{12--13}, 186, and~\mbox{291--298}) to render \texttt{'sphere'} props with \texttt{THREE.SphereGeometry}, align radius versus diameter with \texttt{export\_scene.py}, and replace the open \texttt{else} with a \texttt{never}-checked \texttt{switch}.
+  After upstream branches merge, update \texttt{site.ts} and \tkpath{public/og.png} while keeping \texttt{glove1} out of printable release under its \tkqty{479}{\mega\pascal} hold.
+\end{itemize}

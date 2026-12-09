@@ -1,0 +1,222 @@
+{
+ "figure": "fig02_can_frame_layout",
+ "robot_commit": "14990fa59d98bf824002a00e6d40039211186d16",
+ "columns": [
+  "figure",
+  "quantity",
+  "value",
+  "label",
+  "anchor",
+  "commit_sha"
+ ],
+ "rows": [
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "POWER_ID, HOST_ID",
+   "value": "0xAA, 0xFD",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:31-32",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "ON, OFF",
+   "value": "0xA1, 0xA0",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:34",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "VOLTS_ORDER",
+   "value": "\"<H\" (low byte first)",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:35-43",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "Type codes",
+   "value": "1 CONTROL, 2 QUERY, 3 STATUS, 4 BRANCH_CURRENTS, 5 VERSION, 6 AUTO_REPORT, 7 READ_PARAM, 8 WRITE_PARAM",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:131-139",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "types 4 and 5",
+   "value": "enum entries only: no builder, no parser",
+   "label": "author-check",
+   "anchor": "lowlevel/powerboard.py:131-139 (grep: no other use)",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "Param registers",
+   "value": "0x6004, 0x6006, 0x8001, 0x8003, 0x8004; floats 0x8001/0x8003/0x8004",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:142-149, :212",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "0x6004 meaning",
+   "value": "1 disables the board's RF remote",
+   "label": "docstring",
+   "anchor": "lowlevel/powerboard.py:143",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "0x8003 meaning",
+   "value": "pack full-charge voltage; dumps above +6 V, stops at +2 V",
+   "label": "docstring",
+   "anchor": "lowlevel/powerboard.py:148",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "0x8001 accepted range",
+   "value": "10.0-80.0 A",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:242",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "FAULTS",
+   "value": "15 names, bits 0-14",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:152-168",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "host request ID",
+   "value": "(type << 24) | 0xAA, payload padded to 8 bytes",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:181-182",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "CONTROL bytes",
+   "value": "0 12 V, 1 motor, 2 24 V, 3 restart, 4 clear faults",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:185-197",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "CONTROL docstring",
+   "value": "byte 3 restarts, byte 4 clears; which ends a latched stop is learnt at C1",
+   "label": "docstring",
+   "anchor": "lowlevel/powerboard.py:192",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "WRITE_PARAM / READ_PARAM payloads",
+   "value": "\"<H2x\" + \"<f\"/\"<I\"; \"<H\"",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:216-225",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "reply ID",
+   "value": "0x0700AAFD",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:246-252",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "reply decode",
+   "value": "type 7; echo (low byte 0xAA) rejected; register bytes 0-1; value from byte 4; ID bits 8-23 unread",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:255-268",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "reply matching",
+   "value": "per-register FIFO of in-flight reads; no sequence ID",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1653-1654, :2189-2192",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "re-setup burst",
+   "value": "R 0x8003, R 0x8001, W 0x8003, W 0x8001, W 0x6004 = 1, AUTO_REPORT",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2289-2296, :351-362",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "bench baseline burst",
+   "value": "R 0x8001, W 0x8001, W 0x6004 = 1, AUTO_REPORT; 0x8003 waits for bench confirmation",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2241-2266 (docstring :2242-2244)",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "STATUS layout",
+   "value": "volts bytes 0-1, 2-3 (/100); byte 4 temperature; fault word bytes 5-7 little-endian, bit 22 motor power; current = ID bits 8-23 / 100; ID bits 0-7 unread",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2327-2340",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "48.00 V read high first",
+   "value": "0xC012 = 49,170 -> 491.70 V, outside 15-70 V",
+   "label": "author-check",
+   "anchor": "lowlevel/powerboard.py:35, :44-45 (docstring gives 491.7 V)",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "38.60 V read high first",
+   "value": "0x140F = 5,135 -> 51.35 V, inside 15-70 V",
+   "label": "author-check",
+   "anchor": "lowlevel/powerboard.py:35, :41-43",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "valid status range",
+   "value": "15.0-70.0 V",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:67-68",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "C2 byte-order check",
+   "value": "settled from C1's raw log (c0 12 = low byte first)",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:793",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "0x8003 factory default (tests, build doc)",
+   "value": "58 V",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:259, :270, :299; docs/build.md:792",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig02_can_frame_layout",
+   "quantity": "0x8003 factory default (code comments, V1B)",
+   "value": "60.0 V",
+   "label": "docstring",
+   "anchor": "lowlevel/powerboard.py:2233-2234, :2287; tests/test_powerboard_clamp.py:7727, :7742",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  }
+ ]
+}

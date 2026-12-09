@@ -1,0 +1,431 @@
+{
+ "schema": "tk-figure/1",
+ "stem": "fig10_review_trajectory",
+ "type": "data figure: per-seat score lines and stacked finding counts (4.6 in, zero vector alpha)",
+ "honesty": "drawn from committed code, tests, documents and review records at robot commit 744e8cc; no tk1 hardware has been ordered, printed, machined, assembled or torqued",
+ "robot_commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+ "paths_relative_to": "repository root (papers repository for paper files, robot repository for robot files)",
+ "sources": [
+  {
+   "repo": "papers",
+   "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/data/council_tk1_cad-spec_r01-r12.tsv",
+   "sha256": "9ed132addc2ba1404d8a3ef24d4761f834ecf393a59f26fa3d3ba2745cf6c262",
+   "role": "frozen input: 36 rows, one per seat per round"
+  },
+  {
+   "repo": "papers",
+   "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/data/robot_facts_744e8cc.json",
+   "sha256": "bcd0a31c01fa9405c9db33649016fc1130a2ff503440650e0bc61be9936b0ace",
+   "role": "freeze record (source hash, filter, row counts)"
+  },
+  {
+   "repo": "papers",
+   "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/12_appendix.tex",
+   "sha256": "c177d277f7f4a339c1928b09016b762e8626f17f9a4a4df60d0b2f70b4883e57",
+   "role": "fig10 caption and text"
+  },
+  {
+   "repo": "papers",
+   "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/10_limitations_and_hardware_honesty.tex",
+   "sha256": "3fec2a9dd59d84940030105536e5b3cf5e31367341c7e9b6c620c23d910b6dc1",
+   "role": "R12 8/8/8, no unanimous pass"
+  }
+ ],
+ "printed_numbers": [
+  {
+   "text": "Pass threshold (10/10 all seats; max achieved: 9)",
+   "values": {
+    "pass_score": 10,
+    "highest_score": 9,
+    "reviews": 36,
+    "verdicts_needs_work": 36
+   },
+   "provenance": "reviewer-gate",
+   "anchor": "frozen council table: highest score 9, all 36 verdicts NEEDS_WORK"
+  },
+  {
+   "text": "Seat A: 3 in R2, R6, R7",
+   "values": {
+    "R2": 3,
+    "R6": 3,
+    "R7": 3
+   },
+   "provenance": "reviewer-gate",
+   "anchor": "frozen council table, seat A rows of rounds 2, 6, 7"
+  },
+  {
+   "text": "R11, R12: 8/8/8",
+   "values": {
+    "R11": {
+     "A": 8,
+     "B": 8,
+     "C": 8
+    },
+    "R12": {
+     "A": 8,
+     "B": 8,
+     "C": 8
+    }
+   },
+   "commits": {
+    "R11": "b3ff6c8",
+    "R12": "744e8cc"
+   },
+   "provenance": "reviewer-gate",
+   "anchor": "frozen council table, rounds 11 and 12"
+  },
+  {
+   "text": "1 critical in R6 (Seat A)",
+   "values": {
+    "round": 6,
+    "seat": "A",
+    "critical": 1
+   },
+   "provenance": "reviewer-gate",
+   "anchor": "frozen council table, round 6 seat A row (critical 1)"
+  },
+  {
+   "text": "tick labels: score 2-10; findings 0-12; rounds R1-R12",
+   "provenance": "axis",
+   "anchor": "axis ticks"
+  }
+ ],
+ "notes": [
+  "Set at 4.6 in text measure with (a)/(b) panel letters, line-tied seat key, direct bar labels on R2, and pre-blended opaque tint for major bars (zero vector alpha, F015/F027/F028).",
+  "Single critical finding after R4 occurred in R6 (Seat A, commit 749d0c8); R5 and R7-R12 have zero."
+ ],
+ "output": {
+  "width_in": 4.6,
+  "height_in": 3.35,
+  "dpi": 300,
+  "formats": [
+   "pdf",
+   "png"
+  ],
+  "files": [
+   "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig10_review_trajectory.pdf",
+   "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig10_review_trajectory.png"
+  ]
+ },
+ "command": "cd <papers repo> && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 TK_FONT_DIR=<folder with Inter .ttf> python vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/fig10_review_trajectory.py",
+ "tools": {
+  "python": "3.12.13",
+  "matplotlib": "3.11.2",
+  "numpy": "2.5.5",
+  "tk_plot_style": "1.0"
+ },
+ "plotted_data": [
+  {
+   "round": 1,
+   "commit": "39764f2",
+   "score": {
+    "A": 8,
+    "B": 7,
+    "C": 6
+   },
+   "critical": {
+    "A": 0,
+    "B": 0,
+    "C": 1
+   },
+   "major": {
+    "A": 1,
+    "B": 4,
+    "C": 0
+   },
+   "minor": {
+    "A": 2,
+    "B": 3,
+    "C": 1
+   },
+   "critical_sum": 1,
+   "major_sum": 5
+  },
+  {
+   "round": 2,
+   "commit": "5c1b4f3",
+   "score": {
+    "A": 3,
+    "B": 5,
+    "C": 5
+   },
+   "critical": {
+    "A": 3,
+    "B": 3,
+    "C": 1
+   },
+   "major": {
+    "A": 0,
+    "B": 3,
+    "C": 2
+   },
+   "minor": {
+    "A": 3,
+    "B": 3,
+    "C": 2
+   },
+   "critical_sum": 7,
+   "major_sum": 5
+  },
+  {
+   "round": 3,
+   "commit": "3875183",
+   "score": {
+    "A": 7,
+    "B": 6,
+    "C": 8
+   },
+   "critical": {
+    "A": 0,
+    "B": 2,
+    "C": 0
+   },
+   "major": {
+    "A": 2,
+    "B": 2,
+    "C": 1
+   },
+   "minor": {
+    "A": 5,
+    "B": 3,
+    "C": 3
+   },
+   "critical_sum": 2,
+   "major_sum": 5
+  },
+  {
+   "round": 4,
+   "commit": "aca7d0a",
+   "score": {
+    "A": 8,
+    "B": 5,
+    "C": 8
+   },
+   "critical": {
+    "A": 0,
+    "B": 3,
+    "C": 0
+   },
+   "major": {
+    "A": 0,
+    "B": 1,
+    "C": 2
+   },
+   "minor": {
+    "A": 3,
+    "B": 3,
+    "C": 1
+   },
+   "critical_sum": 3,
+   "major_sum": 3
+  },
+  {
+   "round": 5,
+   "commit": "59a7cc4",
+   "score": {
+    "A": 9,
+    "B": 7,
+    "C": 8
+   },
+   "critical": {
+    "A": 0,
+    "B": 0,
+    "C": 0
+   },
+   "major": {
+    "A": 0,
+    "B": 3,
+    "C": 1
+   },
+   "minor": {
+    "A": 2,
+    "B": 2,
+    "C": 1
+   },
+   "critical_sum": 0,
+   "major_sum": 4
+  },
+  {
+   "round": 6,
+   "commit": "749d0c8",
+   "score": {
+    "A": 3,
+    "B": 9,
+    "C": 9
+   },
+   "critical": {
+    "A": 1,
+    "B": 0,
+    "C": 0
+   },
+   "major": {
+    "A": 0,
+    "B": 0,
+    "C": 0
+   },
+   "minor": {
+    "A": 2,
+    "B": 4,
+    "C": 2
+   },
+   "critical_sum": 1,
+   "major_sum": 0
+  },
+  {
+   "round": 7,
+   "commit": "7faf13f",
+   "score": {
+    "A": 3,
+    "B": 9,
+    "C": 7
+   },
+   "critical": {
+    "A": 0,
+    "B": 0,
+    "C": 0
+   },
+   "major": {
+    "A": 1,
+    "B": 0,
+    "C": 3
+   },
+   "minor": {
+    "A": 1,
+    "B": 3,
+    "C": 2
+   },
+   "critical_sum": 0,
+   "major_sum": 4
+  },
+  {
+   "round": 8,
+   "commit": "ff02b63",
+   "score": {
+    "A": 8,
+    "B": 9,
+    "C": 9
+   },
+   "critical": {
+    "A": 0,
+    "B": 0,
+    "C": 0
+   },
+   "major": {
+    "A": 1,
+    "B": 0,
+    "C": 0
+   },
+   "minor": {
+    "A": 1,
+    "B": 2,
+    "C": 2
+   },
+   "critical_sum": 0,
+   "major_sum": 1
+  },
+  {
+   "round": 9,
+   "commit": "37a248f",
+   "score": {
+    "A": 9,
+    "B": 8,
+    "C": 9
+   },
+   "critical": {
+    "A": 0,
+    "B": 0,
+    "C": 0
+   },
+   "major": {
+    "A": 0,
+    "B": 1,
+    "C": 0
+   },
+   "minor": {
+    "A": 2,
+    "B": 4,
+    "C": 2
+   },
+   "critical_sum": 0,
+   "major_sum": 1
+  },
+  {
+   "round": 10,
+   "commit": "4f6c8ec",
+   "score": {
+    "A": 8,
+    "B": 9,
+    "C": 8
+   },
+   "critical": {
+    "A": 0,
+    "B": 0,
+    "C": 0
+   },
+   "major": {
+    "A": 1,
+    "B": 0,
+    "C": 1
+   },
+   "minor": {
+    "A": 2,
+    "B": 3,
+    "C": 2
+   },
+   "critical_sum": 0,
+   "major_sum": 2
+  },
+  {
+   "round": 11,
+   "commit": "b3ff6c8",
+   "score": {
+    "A": 8,
+    "B": 8,
+    "C": 8
+   },
+   "critical": {
+    "A": 0,
+    "B": 0,
+    "C": 0
+   },
+   "major": {
+    "A": 1,
+    "B": 1,
+    "C": 1
+   },
+   "minor": {
+    "A": 0,
+    "B": 3,
+    "C": 3
+   },
+   "critical_sum": 0,
+   "major_sum": 3
+  },
+  {
+   "round": 12,
+   "commit": "744e8cc",
+   "score": {
+    "A": 8,
+    "B": 8,
+    "C": 8
+   },
+   "critical": {
+    "A": 0,
+    "B": 0,
+    "C": 0
+   },
+   "major": {
+    "A": 1,
+    "B": 1,
+    "C": 1
+   },
+   "minor": {
+    "A": 2,
+    "B": 3,
+    "C": 2
+   },
+   "critical_sum": 0,
+   "major_sum": 3
+  }
+ ]
+}

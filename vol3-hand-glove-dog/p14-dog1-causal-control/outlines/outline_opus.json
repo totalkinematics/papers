@@ -1,0 +1,478 @@
+{
+  "plotting_plan": [
+    {
+      "figure_id": "fig_hero_dog1_four_tier_control_architecture",
+      "title": "The dog1 control stack: browser app, Pi 4 bridge, Teensy 4.1 supervisor and twelve CAN drives, with the same firmware compiled into a MuJoCo host library (design stage, never flashed)",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Hero plate, main text, full text width. Panel (a), left third: a 3/4 CAD render of dog1 from committed STL geometry with the electronics box highlighted (render only what the CAD contains; if the boards are not modelled, highlight the box and do not draw boards). Panel (b), right two thirds: a left-to-right four-tier block diagram from idea.md. Tier 1, browser app: zero-build ES modules, commands every 50 ms (20 Hz), keyboard and gamepad (deadzone 0.12), Escape disarms from any focus. Tier 2, Raspberry Pi 4 bridge: one WebSocket port (8765) with /control JSON and /video JPEG (<= 30 fps), a single driver plus passive viewers, 128-bit token compared in constant time, sandboxed system service; it never synthesizes commands. Tier 3, Teensy 4.1 (i.MX RT1062): 1 kHz loop, four-mode supervisor, 50 Hz telemetry, BNO086 IMU on SPI0 at 3 MHz, VL53L1X time-of-flight on I2C0 at 400 kHz sampled at 25 Hz. Tier 4: 12 XDrive Mini drives (ODrive firmware 0.5.1, CANSimple) with 200 Hz position setpoints and a 0.1 s on-drive watchdog. Link labels: WebSocket JSON; UART3 at 460,800 baud with SLIP framing and CRC-16; CAN at 1 Mbit/s. A lower side lane shows the simulation path: the Arduino-free firmware sources compiled into a host library (57 C ABI symbols bound via ctypes) driven by a MuJoCo model generated from the same parameter module, with the real bridge mounted over a socketpair so the unchanged app can drive it. Draw a dashed 'hardware boundary' around tiers 3 and 4. The caption must state that the firmware has been compiled and tested only on a host and in simulation, has never been flashed, and that no dog1 hardware has been ordered, printed or assembled.",
+      "aspect_ratio": "21:9"
+    },
+    {
+      "figure_id": "fig_can_bus_frame_budget",
+      "title": "CAN frame budget at 1 Mbit/s: 3,902 transmitted and 1,622 received frames per second by message class",
+      "plot_type": "plot",
+      "data_source": "idea.md",
+      "objective": "Main text, one column. Two horizontal stacked bars (Teensy TX, Teensy RX) in frames per second, one segment per message class, computed only from the committed rates for 12 drives: TX = 12 x 200 Set_Input_Pos + 12 x 100 encoder-estimate requests + 12 x 25 current requests + 2 bus-voltage requests (node 1 only) = 3,902; RX = 12 x 100 encoder replies + 12 x 25 current replies + 12 x 10 heartbeats + 2 bus-voltage replies = 1,622; total 5,524 frames/s. A text annotation gives the design-log bit-load estimate of about 600 kbit/s (60% of 1 Mbit/s), computed there with worst-case bit stuffing (about 130 bits per data frame, about 50 per remote frame) and labelled 'design estimate' because no bus capture exists. Event-driven safety frames (emergency stop repeated every 100 ms in Fault; alternating clear-errors and Idle requests every 50 ms in Idle) are listed in a footnote, not stacked. No measured utilisation may be drawn.",
+      "aspect_ratio": "3:2"
+    },
+    {
+      "figure_id": "fig_teensy_supervisor_state_machine",
+      "title": "The Teensy supervisor: four modes, nine fault codes and the latches that make arming, resuming and disarming edge-triggered",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Main text, full width. Statechart of Idle (0), Active (1), Holding (2) and Fault (3) with every committed transition from idea.md as a labelled edge: Idle -> Active on a fresh rising enable when drives report no error, every drive has been heard after the last fault clear (15 ms drain grace), the pose is inside the 1/0.9-dilated arming envelope and the IMU is fresh and level; Idle -> Fault when any of those checks fails on an arm request; Active -> Holding on a 300 ms command timeout (drives keep the last target); Active or Holding -> Idle on a latched disarm, checked before the timeout; Holding -> Active only on a rising resume edge; Active or Holding -> Fault on driver silence (200 ms), driver error, a drive leaving closed loop, tilt beyond 45 deg for 200 ms, IMU stale, or following error above 0.15 rad for 100 ms within a 1 s window; Fault -> Idle on a requested clear when drives are clearable. A global edge from every mode to Fault (TurnLost) for a heartbeat gap >= 1000 ms or a post-silence heartbeat without the watchdog bit, drawn heavier and labelled 'permanent until reboot'. Side table of latches (arm request, resume request, disarm requested, command timed out, clear requested, turn lost, awaiting clear, closed loop seen) with set and clear conditions, and an inset showing that enable and resume re-latch to true on any command outage so the first frame after an outage cannot arm or resume. Mark where the applied acknowledgement sequence advances (after the supervisor update and mode sync, only while no arm is pending).",
+      "aspect_ratio": "16:9"
+    },
+    {
+      "figure_id": "fig_causal_ack_sequence_across_tiers",
+      "title": "Causal acknowledgement across three links: client sequence, 8-bit wire sequence, applied sequence and the echo that confirms a command",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Main text, full width. Sequence diagram with four lifelines (app, bridge, Teensy, drives). Show from idea.md: (1) the app sends a command with a monotonic client sequence; (2) the bridge queues an unsequenced intent and allocates an 8-bit wire sequence in [1, 255] only when the frame leaves for the wire; (3) the Teensy stamps the received sequence on read and advances the applied sequence only after the supervisor update and mode sync, and only while no arm is pending; (4) 50 Hz telemetry echoes ack flags, command acknowledgement and sync acknowledgement in its last three bytes; (5) the bridge maps the 8-bit acknowledgement back to the client sequence, with in-flight windows capped at 254 and quarantined stale bytes expiring only after 2.0 s of observed telemetry; (6) the app treats Idle, Holding or Active as confirming an Arm, Resume or Disarm only when the acknowledgement is at least the command's sequence. A second row shows the side-effect-free Sync (0x02) barrier used after an unconfirmed Arm (retried every 250 ms), and a third row shows a link reset: unstarted energizing, clear-fault and sync frames are dropped from the transmit buffer and a partially written frame is annulled with the trailer ESC 0x00 END. Colour the three sequence spaces distinctly and keep greyscale legibility via line dashes.",
+      "aspect_ratio": "21:9"
+    },
+    {
+      "figure_id": "fig_app_power_risk_latch_state_machine",
+      "title": "Browser-side latches for a possibly powered robot: unconfirmed power risk, local disarm pending and the causal sync pause, with two open reconnect boundaries",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Main text, full width. Statechart of the app's arm state (off, arming, resuming, on) overlaid with its latches, from idea.md: the arm sequence (two low ticks, then enable; from Holding, two enable and two resume ticks without dropping enable); the 500 ms arm-confirmation deadline; the pause for causal sync (local disarm, Arm button locked, sync retried every 250 ms); the unconfirmed-power-risk latch set when an enabling frame leaves and carried across disconnect, reconnect and viewer demotion until a causal Idle or a Fault; the local-disarm-pending latch that keeps Arm disabled until a causal Idle; the background-disarm block that forbids automatic enable:false keepalives into a standing robot; telemetry staleness at 500 ms; clear-fault held for 5 command cycles. Show the viewer rule at the pinned commit as a guard: a lagging Idle clears the risk only if the previous mode was not Idle or the frame carries an acknowledgement or sync acknowledgement. Draw the two open boundaries (7.1) as hollow reddish-purple triangles on the affected edges: (i) reconnect immediately after an unconfirmed Arm from Idle accepting an unacknowledged lagging Idle as resolving the risk; (ii) a viewer Disarm during a lagging Idle not setting the local disarm-pending latch. Caption must say these two edges are open findings at the pinned commit.",
+      "aspect_ratio": "16:9"
+    },
+    {
+      "figure_id": "fig_causal_ack_fuzz_trace",
+      "title": "One seeded run of the committed causal-ack fuzzer: wire sequence, applied sequence and published acknowledgements under stalls, resets and reboots",
+      "plot_type": "plot",
+      "data_source": "experimental_log.md",
+      "objective": "Main text, full width, CONDITIONAL. Multi-lane timeline over simulated time for two seeds fixed before the run (the first seed of each profile: default seed 0 and saturate seed 10000), 220 steps each. Lanes: allocated 8-bit wire sequence (dots, 1..255), Teensy applied sequence (step line), acknowledgement published to the client (step line), quarantined bytes (count), shaded intervals for stalls over 2 s, downlink outages, driver takeovers, link reopens and reboots, and tick marks where the S0, S1 and L1 properties are checked. The committed test only asserts properties and logs nothing, so this figure requires an instrumented replay of the committed fuzzer at the pinned commit (same seeds, same step count, logging only). If that replay is absent, omit this figure and report the fuzzer design and verdict in text and in the campaign ledger; never synthesize a trace. Title it a causal-ack fuzz trace, not a byte-level wire fuzz trace.",
+      "aspect_ratio": "16:9"
+    },
+    {
+      "figure_id": "fig_adversarial_campaign_ledger",
+      "title": "Adversarial verification ledger: committed tests versus independent reviewer probes, scale and outcome",
+      "plot_type": "plot",
+      "data_source": "experimental_log.md",
+      "objective": "Main text, full width. Horizontal bar chart on a log x axis (number of steps, frames, seeds or grid points; unit printed per row), one row per campaign, each row tagged with its provenance letter (T committed test, R reviewer probe) and round. Rows: committed causal-ack fuzzer 35,200 steps (160 runs, T, pass); committed 120-cell co-simulation matrix (T, 0 uncommanded limp drops); committed C++/Python codec differential test, 4 packets and 1 bit flip (T); pinned round: 1,600 seeded causal fuzz runs (1,000 + 600, R, 0 violations), 152-split partial-write probe (R, 0 leaks), 17-frame all-split abort probe (R, 0 leaks), physical-UART fuzzer 360,000 steps (120 seeds x 3,000, R, 0 violations), closed-loop app-plus-supervisor fuzzer 15,000 steps (50 trials x 300, R, 2 open boundaries); previous round: bridge fuzz 3,763,795 wire frames over 3,000 seeds (R, 0 violations), SLIP resynchronisation 20,000 of 20,000 frames and 0 of 288 single-bit flips accepted (R); earlier rounds: a 300,000-step campaign with 0 defects and a probe with 2 of 400 failing seeds before a fix and 0 of 800 after (R), a 4.41-million-point app-versus-firmware joint-guard grid with 0 float32 mismatches (R). Bars bluish green where nothing was found, reddish purple with a hollow triangle where a defect was found. Caption: reviewer probes are not part of the committed suite and were run once each in isolated clones.",
+      "aspect_ratio": "16:9"
+    },
+    {
+      "figure_id": "fig_app_cosim_guard_matrix",
+      "title": "Closed-loop app and supervisor co-simulation: the 120-cell warm-start Arm, Disarm, re-Arm matrix",
+      "plot_type": "plot",
+      "data_source": "both",
+      "objective": "Main text, one column. Small-multiple heatmap: rows = uplink latency U in {10, 300} ms by downlink latency D in {300, 500, 700, 1000, 3000} ms (10 rows); columns = disarm time in {350, 400, 600} ms by re-arm offset in {50, 100, 200, 400} ms (12 columns); 120 cells, from idea.md. Cell fill encodes the committed assertions at the pinned commit (experimental_log.md): uncommanded limp drops, uncommanded enable:false into an armed robot, re-arm unlocked, robot left standing; all 120 cells pass. A narrow side strip records the history from experimental_log.md: a reviewer probe at an earlier commit found 104 of 120 cells dropping the robot limp, which the next commit closed. Do not draw per-cell historical results unless that log exists; the side strip shows only the aggregate count.",
+      "aspect_ratio": "4:3"
+    },
+    {
+      "figure_id": "fig_mujoco_trot_gait_diagram",
+      "title": "The firmware trot gait: diagonal footfall phases, stance sweep and cycloid swing with 40 mm lift",
+      "plot_type": "plot",
+      "data_source": "idea.md",
+      "objective": "Main text, one column. (a) Footfall phase diagram over two 0.5 s cycles: four rows (FL, FR, BL, BR), stance bars for duty 0.5, FL and BR at phase offset 0 and FR and BL at 0.5. (b) Side-view foot path relative to the neutral point (+-230, +-182.5, -280) mm for one leg: linear stance sweep and cycloid swing with 40 mm peak lift, drawn for the half-step at 500 mm/s and at the 600 mm/s cap, with the half-step bound 100 mm minus the balance shift shown as a dashed limit. Computed analytically from the committed gait equations and parameters (no simulation needed); caption must say it is the commanded trajectory, not a measured MuJoCo foot path.",
+      "aspect_ratio": "4:3"
+    },
+    {
+      "figure_id": "fig_mujoco_locomotion_check_trace",
+      "title": "MuJoCo locomotion check with the compiled firmware: distance, tilt, foot clearance and joint torque over 15 s",
+      "plot_type": "plot",
+      "data_source": "experimental_log.md",
+      "objective": "Main text, one column, CONDITIONAL on a new run. Four stacked time-series panels over the 15,000-step (15 s) check at a 500 mm/s command with heading hold: forward distance with the 5 m criterion, body tilt with the +-10 deg band, swing-foot clearance with the 150 mm line, and peak absolute joint torque with the 9.4176 N m force limit; foot-contact raster under the top panel. Requires a fresh run of the committed simulation at the pinned commit, ideally also with the model mass raised from 7.53 kg to the 8.94 kg CAD estimate, both labelled. Historical design-document values (432.18 mm/s, 2.5 deg, 190 mm, 7.1 N m) may appear only in a table marked historical and never in this figure. If no new run exists, omit the figure.",
+      "aspect_ratio": "4:3"
+    },
+    {
+      "figure_id": "fig_wire_frame_byte_layouts",
+      "title": "UART frame layouts: Command (0x01), Sync (0x02) and Telemetry (0x81) with SLIP framing, CRC-16 and the annulment trailer",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Appendix, full width. Byte-ruler diagrams, one row per message, little-endian fields from idea.md. Command, 34 B + 2 B CRC (<= 74 B framed): type, seq, flags (enable 0x01, clear fault 0x02, resume 0x04), gait (stand, trot, joint), vx, vy, wz (3 x int16), 12 joint targets (12 x int16, mrad). Sync, 2 B + 2 B CRC (<= 10 B framed): type, seq. Telemetry, 40 B + 2 B CRC (<= 86 B framed): type, seq, mode, fault, fault node, gait, status bits, roll and pitch (int16 mrad), range (uint16 mm), 12 joint angles (int16 mrad, -32768 = no reading), ack flags [37], command acknowledgement [38], sync acknowledgement [39]. Below: SLIP END 0xC0 and ESC 0xDB escapes, CRC-16/CCITT-FALSE (polynomial 0x1021, init 0xFFFF, check value 0x29B1 for '123456789') appended little-endian, maximum packet 64 B, and the annulment trailer ESC 0x00 END that both decoders discard.",
+      "aspect_ratio": "21:9"
+    },
+    {
+      "figure_id": "fig_review_round_trajectory_r1_r32",
+      "title": "Blind three-reviewer scores across 32 control-stack review rounds",
+      "plot_type": "plot",
+      "data_source": "experimental_log.md",
+      "objective": "Appendix, full width. Line plot of the three blind reviewer scores (out of 10) per round, reviewers A/B/C in a fixed order: R1 -/-/5 (one reviewer), R2 9/9/8, R3 9/10/10, R4 7/10/10, R5 9/8/8, R6 9/8/8, R7 9/10/10, R8 9/10/10, R9 9/9/9, R10 9/8/8, R11 9/9/9, R12 9/9/9, R13 9/9/10, R14 9/8/9, R15 8/8/9, R16 9/6/9, R17 9/10/8, R18 9/8/8, R19 9/10/9, R20 9/10/10, R21 8/10/10, R22 8/8/8, R23 8/7/7, R24 9/7/6, R25 9/8/8, R26 8/8/9, R27 7/6/7, R28 9/7/8, R29 8/8/7, R30 9/8/8, R31 8/7/8, R32 9/10/8. The round under review after the pinned commit is drawn as three hollow markers labelled 'in progress' with no score. Annotate R27 as the round that reviewed the first end-to-end causal acknowledgements. Distinguish reviewers by marker shape and dash for greyscale. Scores are review judgements, not measurements.",
+      "aspect_ratio": "16:9"
+    }
+  ],
+  "intro_related_work_plan": {
+    "introduction_strategy": {
+      "hook_hypothesis": "An operator always sees telemetry that is somewhat old; when a browser link lags, reconnects or changes hands, a stale 'Idle' frame can make a powered quadruped look safe, so robot safety has to be causal: an observation may confirm a command only if it is provably later than that command, on every link from the browser to the motor drives.",
+      "problem_gap_hypothesis": "Open legged platforms publish control rates, gaits and actuators but rarely specify or test the semantics of the operator link under lag, loss, reconnection, multiple clients and microcontroller reboots; classical link protocols guarantee delivery order, not that a displayed state is causally after the command it is taken to confirm; robotics software is mostly tested with scenario simulations rather than executable protocol properties and mutation analysis; and simulators usually run controller re-implementations instead of the production firmware.",
+      "search_directions": [
+        "quadruped robot embedded control architecture safety supervisor watchdog",
+        "causal ordering acknowledgement sequence number stale state operator interface robot",
+        "property-based testing fuzzing mutation analysis embedded robot protocol",
+        "software-in-the-loop simulation production firmware MuJoCo legged locomotion",
+        "WebSocket browser teleoperation robot latency safety"
+      ]
+    },
+    "related_work_strategy": {
+      "overview": "Position dog1 at the intersection of open legged control stacks with supervisory safety, causal ordering and acknowledgement protocols, executable testing methods (fuzzing, property-based, mutation and differential testing), and simulation-in-the-loop locomotion. The contribution is not a new protocol or controller but an end-to-end causal safety discipline carried through four tiers, committed as executable properties, attacked by blind reviewers, and reported together with the boundaries that are still open and the hardware that does not yet exist.",
+      "subsections": [
+        {
+          "subsection_title": "2.1 Open Legged Control Stacks and Safety Supervisors",
+          "methodology_cluster": "Open and research quadruped platforms; embedded and host control splits; watchdogs, e-stops and fault state machines",
+          "sota_investigation_mission": "Survey the control architectures of open and research quadrupeds (low-cost quasi-direct-drive platforms, modular torque-controlled architectures, small dynamic quadrupeds and robust research quadrupeds): their embedded and host split, bus rates, command watchdogs and fault handling.",
+          "limitation_hypothesis": "Platform papers describe control loops, actuators and gaits, but the operator link and its failure semantics (stale telemetry, reconnects, several clients, a rebooting microcontroller) are rarely specified or tested; safety is usually a watchdog plus an emergency stop.",
+          "limitation_search_queries": [
+            "open source quadruped robot control architecture communication watchdog",
+            "legged robot safety supervisor fault detection state machine",
+            "teleoperation link loss legged robot safe stop behaviour"
+          ],
+          "bridge_to_our_method": "dog1 publishes the full supervisor transition table, re-latching command freshness, edge-triggered arming and resuming, and a permanent turn-lost fault, and extends the same causal reasoning to the browser operator link."
+        },
+        {
+          "subsection_title": "2.2 Causal Ordering, Acknowledgement Protocols and Statecharts",
+          "methodology_cluster": "Logical clocks; sequence-numbered acknowledgement protocols and wraparound; statecharts; system-theoretic safety; WebSocket and serial framing",
+          "sota_investigation_mission": "Trace causal ordering (happened-before), sequence-numbered link protocols from the alternating-bit protocol onward, statecharts for reactive systems, and system-theoretic safety analysis, as the conceptual basis for 'an observation confirms a command only if it is provably later'; include serial framing and CRC selection for embedded links.",
+          "limitation_hypothesis": "Classical protocols guarantee delivery and ordering of data, not that a state shown to a human operator is causally after the command it appears to confirm; robot user interfaces commonly display the latest telemetry without such a check, across reconnects and operator changes.",
+          "limitation_search_queries": [
+            "acknowledgement sequence number wraparound aliasing embedded serial link",
+            "stale telemetry operator interface robot supervisory control safety",
+            "statecharts reactive embedded system safety verification"
+          ],
+          "bridge_to_our_method": "dog1 threads 8-bit wire sequence numbers, a side-effect-free sync barrier and acknowledgement holdback through every tier, quarantines stale acknowledgements on observed telemetry rather than wall-clock time, and makes the browser's latches depend on causal acknowledgements instead of timers."
+        },
+        {
+          "subsection_title": "2.3 Fuzzing, Property-Based, Mutation and Differential Testing",
+          "methodology_cluster": "Random and property-based testing; mutation analysis; differential testing; chaos experiments; testing practice in robotics",
+          "sota_investigation_mission": "Review random-input fuzzing, QuickCheck-style property-based testing including stateful models, mutation analysis as a measure of test adequacy, differential testing across independent implementations, chaos experiments in distributed systems, and empirical studies of how robotic systems are tested.",
+          "limitation_hypothesis": "Robot software is mostly tested with unit tests and scenario simulations; protocol properties such as 'no fabricated acknowledgement' and 'liveness after resets' are seldom stated as executable properties, and test adequacy is seldom measured by mutation.",
+          "limitation_search_queries": [
+            "property-based testing stateful protocol robotics",
+            "mutation testing adequacy safety-critical embedded software",
+            "fuzzing robot software communication middleware"
+          ],
+          "bridge_to_our_method": "dog1 commits a seeded property-based fuzzer with explicit safety and liveness properties, a 120-cell closed-loop co-simulation matrix and a C++/Python codec differential test, and uses mutation analysis and blind reviewer probes to find gaps, two of which remain open."
+        },
+        {
+          "subsection_title": "2.4 Simulation-in-the-Loop Locomotion with Shared Firmware",
+          "methodology_cluster": "Physics engines for legged robots; software-in-the-loop with production code; sim-to-real gaps for quadrupeds",
+          "sota_investigation_mission": "Cover MuJoCo and Gazebo, simulation-driven development of legged controllers, sim-to-real transfer for quadrupeds, and software-in-the-loop practice in which the code under simulation is the code that ships.",
+          "limitation_hypothesis": "Simulators commonly run controller re-implementations with idealised actuators; firmware-specific defects (timing, guards, fault latches) escape when the production firmware is not the code under simulation, and rigid transmissions overstate locomotion margins.",
+          "limitation_search_queries": [
+            "software in the loop simulation embedded firmware legged robot",
+            "MuJoCo quadruped simulation actuator model sim-to-real gap",
+            "cable transmission compliance simulation fidelity locomotion"
+          ],
+          "bridge_to_our_method": "dog1 compiles the firmware's Arduino-free sources into a host library driven by MuJoCo, generates the MJCF from the same parameter module, mounts the real bridge so the unchanged app can drive the simulation, and states the idealisations (rigid gear, perfect sensors, 7.53 kg versus 8.94 kg) that keep its locomotion results provisional."
+        }
+      ]
+    }
+  },
+  "section_plan": [
+    {
+      "section_title": "Abstract",
+      "subsections": [
+        {
+          "subsection_title": "Abstract Content",
+          "content_bullets": [
+            "Context (idea.md): dog1 is a design-stage 12-joint quadruped whose control stack spans a zero-build browser app (50 ms command period), a Raspberry Pi 4 WebSocket bridge, Teensy 4.1 firmware with a 1 kHz loop, and twelve ODrive-compatible drives on a 1 Mbit/s CAN bus.",
+            "Problem (idea.md): every tier can lag, drop, reconnect, reboot or change operator, and a stale 'Idle' frame can make a powered robot look safe; safety must therefore be causal, with every confirmation provably later than the command it confirms.",
+            "Method (idea.md): a four-mode supervisor with re-latching command freshness and a permanent turn-lost fault; end-to-end causal acknowledgements (8-bit wire sequence numbers, a side-effect-free sync barrier, acknowledgements held back while an arm is pending); browser latches that keep a possibly powered state visible across disconnects and viewer demotion; SLIP and CRC-16 framing with partial-write annulment; and a MuJoCo model that links the same compiled firmware.",
+            "Results (experimental_log.md): at the pinned commit the target build has 0 warnings and 136 of 137 software tests pass with one strict expected failure; a committed causal-ack fuzzer (160 seeded runs, 35,200 steps) and a 120-cell closed-loop co-simulation matrix find no fabricated or cross-epoch acknowledgement and no uncommanded limp drop; across 32 blind review rounds (9/10/8 at the pinned round), reviewer probes replayed up to 3,763,795 bridge wire frames without a violation, and one closed-loop probe exposed two reconnect boundaries that remain open.",
+            "Honesty (idea.md): the firmware has run only on a host and in simulation and has never been flashed; no dog1 hardware has been ordered, printed or assembled; locomotion numbers are historical design-document values until the simulation is re-run at the current mass."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "3. System Architecture",
+      "subsections": [
+        {
+          "subsection_title": "3.1 Four Tiers, Rates and Transports",
+          "content_bullets": [
+            "Browser app (idea.md): zero-build ES modules with no package install or bundler; commands every 50 ms (six per 300 ms watchdog window) while the client is the driver; physical-key map, gamepad deadzone 0.12 with a release-before-press latch, and Escape disarming from any focus.",
+            "Bridge (idea.md): one WebSocket port (8765) carrying /control JSON and /video JPEG (<= 30 fps, 1280x720 hardware MJPEG); UART3 at 460,800 baud; a single driver with passive viewers that are never auto-promoted; any client's plain stop takes over (0.5 s demotion grace); 16 KiB write-buffer backpressure and 5 s / 5 s / 2 s keepalives so a dead peer is reaped within 12 s; the bridge never synthesizes commands.",
+            "Teensy 4.1 (idea.md): 1 kHz loop; 50 Hz telemetry; BNO086 IMU on SPI0 at 3 MHz; VL53L1X time-of-flight on I2C0 at 400 kHz sampled at 25 Hz; per-pass caps of 64 CAN frames and 256 UART bytes so no source starves the loop.",
+            "Drives (idea.md): 12 XDrive Mini boards running ODrive firmware 0.5.1 (CANSimple); 200 Hz position setpoints, encoder estimates requested at 100 Hz, current at 25 Hz, heartbeats at 10 Hz, bus voltage at 2 Hz from node 1, and a 0.1 s on-drive watchdog.",
+            "Reference fig_hero_dog1_four_tier_control_architecture."
+          ],
+          "citation_hints": [
+            "Fette and Melnikov (The WebSocket Protocol)",
+            "Katz, Di Carlo and Kim (Mini Cheetah: A Platform for Pushing the Limits of Dynamic Quadruped Control)",
+            "Grimminger et al. (An Open Torque-Controlled Modular Robot Architecture for Legged Locomotion Research)",
+            "research paper or technical report introducing 'ODrive' (open-source brushless motor controller and its CANSimple protocol)",
+            "research paper or technical report introducing the 'i.MX RT1060' processor reference manual (NXP)"
+          ]
+        },
+        {
+          "subsection_title": "3.2 The CAN Tier: Frame Budget, Errata and Strict FIFO Transmit",
+          "content_bullets": [
+            "Budget (idea.md): the Teensy transmits 12 x 200 + 12 x 100 + 12 x 25 + 2 = 3,902 frames/s and receives 12 x 100 + 12 x 25 + 12 x 10 + 2 = 1,622 frames/s (5,524 frames/s); the design log estimates about 600 kbit/s (60% load) with worst-case bit stuffing (about 130 bits per data frame, about 50 per remote frame). No bus capture exists, so this is a design estimate. Reference fig_can_bus_frame_budget.",
+            "Ordering (idea.md): a transmit pacer (40 frames held, 28 reserved, drained at 5.0 frames/ms) feeds a 64-entry outbox and a single hardware mailbox used as a strict FIFO behind a 63-slot ring, so setpoints are never reordered on the bus.",
+            "Errata (idea.md): the driver works around two documented FlexCAN errata (ERR005829 and ERR009527) and masks the upper mailbox interrupts around the vendor interrupt handler; this is checked against the reference manual, disassembly and mock tests, not on silicon.",
+            "Safety frames (idea.md): on any fault the firmware aborts pending transmissions, empties the outbox and repeats an emergency stop every 100 ms; in Idle it alternates clear-errors (watchdog and e-stop bits only) and Idle requests every 50 ms, so real drive faults stay latched ('Idle means idle')."
+          ],
+          "citation_hints": [
+            "research paper or technical report introducing the 'CAN Specification Version 2.0' (Bosch)",
+            "Davis, Burns, Bril and Lukkien (Controller Area Network (CAN) schedulability analysis: Refuted, revisited and revised)",
+            "research paper or technical report introducing the 'i.MX RT1060' chip errata (NXP)"
+          ]
+        },
+        {
+          "subsection_title": "3.3 Single-Source Parameters and Generated Limits",
+          "content_bullets": [
+            "One Python parameter module generates the firmware header, the app's limits file and the MuJoCo model; both generators run with --check in the gates and fail on any drift (idea.md).",
+            "Firmware sources compile with -Wall -Wextra -Wdouble-promotion -Werror for both the Teensy target and the host library (idea.md).",
+            "Shared limits (idea.md): joint torque cap 1.09 x 9.6 x 0.9 = 9.4176 N m used by the firmware limits and the MuJoCo force range; joint slew 15 rad/s (1.0 rad/s while settling after an arm).",
+            "Reproducibility note (idea.md): the firmware header is generated by a pre-build script and is not committed, so in a fresh clone the header check must follow a build or an explicit generation step."
+          ],
+          "citation_hints": [
+            "Lamb and Zacchiroli (Reproducible Builds: Increasing the Integrity of Software Supply Chains)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "4. Causal Safety Mechanisms",
+      "subsections": [
+        {
+          "subsection_title": "4.1 A Four-Mode Supervisor with Re-Latching Freshness",
+          "content_bullets": [
+            "Modes Idle, Active, Holding and Fault; nine fault codes (none, driver silent, driver error, pose, tilt, following, turn lost, driver idle, IMU stale) (idea.md).",
+            "Freshness (idea.md): a 300 ms command watchdog; any outage re-latches enable and resume to true so neither boot nor the first frame after an outage can arm or resume; arming needs a rising enable in Idle; a timeout moves Active to Holding with drives holding the last target; Holding returns to Active only on a rising resume edge; a disarm is latched and visits Idle for at least one tick even inside a same-pass enable burst.",
+            "Arming guards (idea.md): pose inside the 1/0.9-dilated envelope, IMU fresh (50 ms) and level, every drive heard after a fault clear (15 ms drain grace), closed loop confirmed before targets move, and a 1 rad/s settling ramp.",
+            "Faults (idea.md): tilt above 45 deg for 200 ms; following error above 0.15 rad for 100 ms within a 1 s window; driver silence for 200 ms; a drive leaving closed loop; and turn lost (a heartbeat gap of at least 1 s, or a post-silence heartbeat without the watchdog bit, meaning the drive restarted and lost its multi-turn count), which is permanent until a reboot in the power-up pose. An IMU hang watchdog resets the sensor after 500 ms (three fast attempts, then 2.0 s retries).",
+            "Reference fig_teensy_supervisor_state_machine."
+          ],
+          "citation_hints": [
+            "Harel (Statecharts: A Visual Formalism for Complex Systems)",
+            "Leveson (Engineering a Safer World: Systems Thinking Applied to Safety)",
+            "Bledt et al. (MIT Cheetah 3: Design and Control of a Robust, Dynamic Quadruped Robot)"
+          ]
+        },
+        {
+          "subsection_title": "4.2 Causal Acknowledgements Across Three Links",
+          "content_bullets": [
+            "Definition (idea.md): telemetry confirms a command only if it echoes an acknowledgement at least as new as that command; a state frame without such an echo is evidence of the past, not of the command's effect.",
+            "Teensy (idea.md): the received sequence is stamped on read; the applied sequence advances only after the supervisor update and mode sync, and only while no arm is pending; acknowledgement flags are zero at boot so a reboot is unambiguous; Sync (0x02) never touches the supervisor, the command or the actuators.",
+            "Bridge (idea.md): 8-bit wire sequence numbers in [1, 255] are allocated only when a frame leaves for the wire; in-flight windows are capped at 254; stale bytes stay quarantined until 2.0 s of observed telemetry has passed, so sticky acknowledgements cannot expire during a stall; an overflow barrier prevents wraparound aliasing; acknowledgements are mapped back to monotonic client sequence numbers.",
+            "Resets and saturation (idea.md): on a driver change or link reopen, unstarted energizing, clear-fault and sync frames are dropped and only plain stops survive; when the sequence space is exhausted, the allocator reuses the newest queued number, preserving FIFO retirement.",
+            "Reference fig_causal_ack_sequence_across_tiers."
+          ],
+          "citation_hints": [
+            "Lamport (Time, Clocks, and the Ordering of Events in a Distributed System)",
+            "Bartlett, Scantlebury and Wilkinson (A Note on Reliable Full-Duplex Transmission over Half-Duplex Links)",
+            "Fette and Melnikov (The WebSocket Protocol)"
+          ]
+        },
+        {
+          "subsection_title": "4.3 Browser Latches for a Possibly Powered Robot",
+          "content_bullets": [
+            "Arm sequence (idea.md): two low ticks, then enable; from Holding, two enable ticks and two resume ticks without ever dropping enable.",
+            "Confirmation (idea.md): an Arm must be causally confirmed within 500 ms with fresh telemetry (< 500 ms old); otherwise the app disarms locally, locks the Arm button and sends sync probes every 250 ms until a causal barrier returns.",
+            "Latches (idea.md): the unconfirmed-power-risk latch is set when an enabling frame leaves and is carried across disconnect, reconnect and viewer demotion until a causal Idle or a Fault; local-disarm-pending keeps Arm disabled until a causal Idle; a background-disarm block forbids automatic enable:false keepalives that could drop a standing robot limp; clear-fault is held for 5 command cycles.",
+            "Viewer rule at the pinned commit (idea.md): a lagging Idle seen after demotion clears the risk only if the previous mode was not Idle or the frame carries an acknowledgement or sync acknowledgement; this causal predicate replaced an earlier 100 ms time-based debounce.",
+            "Two reconnect boundaries remain open (7.1) and are drawn as open markers in fig_app_power_risk_latch_state_machine."
+          ],
+          "citation_hints": [
+            "Sheridan (Telerobotics, Automation, and Human Supervisory Control)",
+            "Harel (Statecharts: A Visual Formalism for Complex Systems)",
+            "Leveson (Engineering a Safer World: Systems Thinking Applied to Safety)"
+          ]
+        },
+        {
+          "subsection_title": "4.4 Framing, CRC and Partial-Write Annulment",
+          "content_bullets": [
+            "Framing (idea.md): SLIP (END 0xC0, ESC 0xDB) with CRC-16/CCITT-FALSE (polynomial 0x1021, init 0xFFFF, appended little-endian; check value 0x29B1 for '123456789'); maximum packet 64 B; Command 34 B, Sync 2 B and Telemetry 40 B (at most 74, 10 and 86 B framed).",
+            "Telemetry ends with ack flags, command acknowledgement and sync acknowledgement; -32768 marks a missing reading so a silent drive is never shown as a valid angle (idea.md).",
+            "Annulment (idea.md): if a reset interrupts a frame mid-write, the bridge appends ESC 0x00 END, an invalid escape that both the C++ and the Python decoder discard at every possible split point.",
+            "Codec parity (experimental_log.md): a committed differential test encodes 4 packets containing embedded special bytes in C++ and Python, requires identical bytes, and rejects 1 CRC bit flip; it is deterministic, not randomized. Reference fig_wire_frame_byte_layouts (appendix)."
+          ],
+          "citation_hints": [
+            "Romkey (A Nonstandard for Transmission of IP Datagrams over Serial Lines: SLIP)",
+            "Koopman and Chakravarty (Cyclic Redundancy Code (CRC) Polynomial Selection for Embedded Networks)",
+            "Peterson and Brown (Cyclic Codes for Error Detection)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "5. Locomotion in MuJoCo with the Compiled Firmware",
+      "subsections": [
+        {
+          "subsection_title": "5.1 Host-Compiled Firmware and a Parametric MJCF",
+          "content_bullets": [
+            "Host library (idea.md): the Arduino-free firmware sources (kinematics, joints, link, gait, sensing, safety, transmit pacing) and a host shim are compiled with -Werror into a shared library and bound through 57 C ABI symbols via ctypes, so the simulator runs the target's C++.",
+            "Model (idea.md): MJCF generated from the parameter module (no committed XML); implicitfast integrator at 1 ms; position actuators kp 80 N m/rad and kv 1 N m s/rad, armature 0.003 kg m^2, force range +-9.4176 N m, no joint-range hard stops; closed five-bar legs via connect constraints (solref 0.004 1); foot spheres with friction 1.0 and solref 0.008 1.",
+            "Size and sensors (idea.md): 1 free joint, 12 actuated and 8 passive hinges (nq 27, nv 26, nu 12); IMU, a time-of-flight ray at (200, 0, 30) mm pitched -20 deg, four foot touch sensors and a 1280x720, 120 deg camera at (195, 0, 65) mm.",
+            "Mass (idea.md): the simulated robot is 7.53 kg, below the 8.94 kg CAD mass budget, a known mismatch (7.2).",
+            "The simulation server mounts the real bridge over a socketpair, so the unchanged app drives the simulated robot (idea.md)."
+          ],
+          "citation_hints": [
+            "Todorov, Erez and Tassa (MuJoCo: A physics engine for model-based control)",
+            "Koenig and Howard (Design and Use Paradigms for Gazebo, an Open-Source Multi-Robot Simulator)",
+            "Tan et al. (Sim-to-Real: Learning Agile Locomotion For Quadruped Robots)",
+            "Hwangbo et al. (Learning agile and dynamic motor skills for legged robots)"
+          ]
+        },
+        {
+          "subsection_title": "5.2 Trot Gait, Balance, Obstacle Stop and Contact",
+          "content_bullets": [
+            "Gait (idea.md): period 0.5 s, duty 0.5, diagonal pairs FL+BR (phase 0) and FR+BL (phase 0.5); neutral foot (+-230, +-182.5, -280) mm; linear stance sweep and cycloid swing with 40 mm lift. Reference fig_mujoco_trot_gait_diagram.",
+            "Limits (idea.md): planar speed <= 600 mm/s, |wz| <= 1 rad/s, 0.25 s command filter; the half-step is clamped to 100 mm minus the current balance shift.",
+            "Balance (idea.md): CoM shift X = 300 tan(pitch) and Y = 300 tan(roll) mm, clamped to +-30 mm per axis, 0.3 s filter, decaying to zero when the IMU is stale.",
+            "Obstacle stop (idea.md): forward velocity is blocked when the time-of-flight range falls below 633.2 mm with the body level (threshold adjusted for pitch), or when the reading is older than 200 ms, and for 500 ms after clearance.",
+            "Contact (idea.md): a foot counts as loaded when its FSR reads >= 400 or its estimated joint torque reaches >= 2 N m, with hysteresis (off below 200 and 1 N m)."
+          ],
+          "citation_hints": [
+            "Raibert (Legged Robots That Balance)",
+            "Bledt et al. (Contact Model Fusion for Event-Based Locomotion in Unstructured Terrains)",
+            "Kau et al. (Stanford Doggo: An Open-Source, Quasi-Direct-Drive Quadruped)"
+          ]
+        },
+        {
+          "subsection_title": "5.3 The Locomotion Check and the Stride-Reach Hold",
+          "content_bullets": [
+            "Check (idea.md): 15,000 steps of 1 ms at a 500 mm/s command with heading hold; pass requires >= 5 m, mean speed >= 0.4 m/s, tilt within +-10 deg, swing clearance > 150 mm and no fall.",
+            "Historical values only (experimental_log.md, design-document provenance): 432.18 mm/s, maximum tilt 2.5 deg, clearance 190 mm and peak torque 7.1 N m at 7.53 kg and 9.4 N m; 6.52 m at 0.435 m/s in an earlier configuration. None is reported as a result until the check is re-run at the pinned commit, preferably also at the CAD mass; fig_mujoco_locomotion_check_trace exists only if that run exists.",
+            "Model caveats (idea.md): rigid 9.6:1 gear without rope stretch or slip, no motor torque-speed curve or bus dynamics, targets every 1 ms rather than 200 Hz on a shared bus, perfect sensors; the pass is tuned to kp 80 (kp 320 fails the speed criterion).",
+            "Stride-reach hold (experimental_log.md): a strict expected failure records that a full 30 mm balance shift leaves about 10.6 mm of safe half-stride and that 28 of 48 trot cases leave the joint workspace; the joint guard then holds the last target, so the cost is uneven steps rather than an unsafe pose."
+          ],
+          "citation_hints": [
+            "Todorov, Erez and Tassa (MuJoCo: A physics engine for model-based control)",
+            "Tan et al. (Sim-to-Real: Learning Agile Locomotion For Quadruped Robots)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "6. Adversarial Verification",
+      "subsections": [
+        {
+          "subsection_title": "6.1 Property-Based Causal-Ack Fuzzing",
+          "content_bullets": [
+            "Committed fuzzer (experimental_log.md): 2 profiles (default, saturate) x 80 seeds x 220 steps = 35,200 steps against the real bridge class with a model Teensy; injected faults include 2.3 s and 6.5 s stalls, 8% uplink drops, 8% arm-pending holds up to 0.25 s, jitter up to 0.12 s, downlink outages of 0.5 to 7.0 s, driver takeovers, link reopens and Teensy reboots.",
+            "Properties (idea.md): S0, every wire sequence number lies in 1..255; S1, no cross-epoch and no fabricated acknowledgement; L1, both channels resolve within at most 3 probes after drain.",
+            "Malformed input (idea.md): malformed JSON (including 10^400 and 1,001-deep nesting), binary control frames, non-boolean flags and bad sync payloads are counted and rejected without closing the driver's socket.",
+            "The committed test logs only pass or fail; a per-step trace (fig_causal_ack_fuzz_trace) requires an instrumented replay with pre-chosen seeds."
+          ],
+          "citation_hints": [
+            "Claessen and Hughes (QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs)",
+            "Hughes (Experiences with QuickCheck: Testing the Hard Stuff and Staying Sane)",
+            "Miller, Fredriksen and So (An Empirical Study of the Reliability of UNIX Utilities)"
+          ]
+        },
+        {
+          "subsection_title": "6.2 Blind Reviewer Campaigns and Mutation Analysis",
+          "content_bullets": [
+            "Process (experimental_log.md): 32 completed rounds by three blind reviewers who each rebuilt the code in an isolated clone and ran their own probes; probes are not in the committed suite and carry R provenance.",
+            "Previous round (experimental_log.md): an independent reviewer probe fuzzed the bridge over 3,000 seeds (3,763,795 wire frames, 69,780 resets, 44,115 takeovers, 8,335 reboots) with 0 violations; SLIP resynchronised on 20,000 of 20,000 frames and accepted 0 of 288 single-bit flips.",
+            "Pinned round (experimental_log.md): 1,600 seeded causal fuzz runs, a 152-split partial-write probe and a 17-frame all-split abort probe found 0 leaks or violations; a physical-UART fuzzer ran 360,000 steps (120 seeds x 3,000) with 0 violations; a closed-loop app-plus-supervisor fuzzer (50 trials x 300 steps) found the two boundaries of 7.1.",
+            "Mutation (experimental_log.md): in the previous round, committed tests killed 10 of 16 bridge mutants (6 survivors listed in the appendix) and 7 of 10 app revert mutants; in the pinned round, reviewer probes killed 11 of 11 and 6 of 7 revert mutants; the survivor points to a test that passes with a null acknowledgement.",
+            "Reference fig_adversarial_campaign_ledger."
+          ],
+          "citation_hints": [
+            "DeMillo, Lipton and Sayward (Hints on Test Data Selection: Help for the Practicing Programmer)",
+            "Jia and Harman (An Analysis and Survey of the Development of Mutation Testing)",
+            "McKeeman (Differential Testing for Software)"
+          ]
+        },
+        {
+          "subsection_title": "6.3 Closed-Loop Co-Simulation of App and Supervisor",
+          "content_bullets": [
+            "Setup (idea.md): the app's real main module runs against a JavaScript model of the supervisor at 1 ms ticks with FIFO uplink and downlink queues; scenarios cover telemetry periods and batching, uplink and downlink stalls, and a 120-cell warm-start Arm -> Disarm -> re-Arm matrix (uplink latency {10, 300} ms x downlink latency {300, 500, 700, 1000, 3000} ms x disarm at {350, 400, 600} ms x re-arm offset {50, 100, 200, 400} ms).",
+            "Assertions (experimental_log.md): 0 uncommanded limp drops, 0 uncommanded enable:false into an armed robot, re-arm always unlocked after a causal Idle, and the robot left standing in all 120 cells.",
+            "History (experimental_log.md): a reviewer probe at an earlier commit found 104 of 120 cells dropping the robot limp; the next commit closed it and the matrix now guards it.",
+            "Fidelity limit: the supervisor here is a JavaScript model, not the compiled C++ (7.2). Reference fig_app_cosim_guard_matrix."
+          ],
+          "citation_hints": [
+            "Basiri et al. (Chaos Engineering)",
+            "Afzal et al. (A Study on Challenges of Testing Robotic Systems)"
+          ]
+        },
+        {
+          "subsection_title": "6.4 Build and Test Gates at the Pinned Commit",
+          "content_bullets": [
+            "Target build (experimental_log.md): 0 warnings under -Werror; 85,624 B code and 10,760 B data in flash; RAM1 25,632 B; RAM2 12,416 B.",
+            "Generators (experimental_log.md): the parameter and limits generators pass --check.",
+            "Python (experimental_log.md): 136 passed and 1 strict expected failure out of 137 collected (50 firmware, 25 bridge, 15 app, 14 simulation, 32 audit, 1 naming test).",
+            "JavaScript and lint (experimental_log.md): 62 Node tests passed with 2 environment-gated skips; the UI-smell lint reports 0 findings.",
+            "Parity probes (experimental_log.md, reviewer probes in earlier rounds): 0 float32 mismatches between the app and firmware joint guards over a 4.41-million-point grid; compiled tilt versus acos(R_22) within 1.331e-6 rad over 10,006 orientations and 1.965e-7 rad over 6,137."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "7. Limitations and Hardware Honesty",
+      "subsections": [
+        {
+          "subsection_title": "7.1 Open Findings at the Pinned Commit",
+          "content_bullets": [
+            "Two major boundaries (experimental_log.md): (i) after an Arm from Idle that was never confirmed, an immediate reconnect can accept a lagging Idle frame without an acknowledgement as resolving the power risk; (ii) a viewer's Disarm during a lagging Idle does not set the local disarm-pending latch.",
+            "Minor findings (experimental_log.md): a raw-bytes transmit path in the bridge is used only by tests and bypasses the scrubs; one test asserts with a null acknowledgement and lets a revert mutant survive; the review branch does not descend from its intended base and carries five documentation conflicts, including a bench-check step superseded on the base branch.",
+            "A follow-up commit targeting all four was under blind review when this outline was frozen; before submission the paper must re-pin to the latest commit that has passed review and rewrite this subsection from that round's findings (experimental_log.md)."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "7.2 Unverified Hardware and Assurance Boundaries",
+          "content_bullets": [
+            "No hardware (idea.md): the firmware has never been flashed or wired; no dog1 part has been ordered, printed or assembled; every result is host, simulation or review output.",
+            "Not verified (idea.md): joint and FSR calibration (default zeros, a +-15 deg power-up rule); no wireless e-stop (XT90-S loop key only); simulated mass 7.53 kg versus 8.94 kg CAD; a 10-minute, 12-node CAN soak; I2C timing on a scope; time-of-flight margin on dark floors; IMU reset spacing; the motor torque curve (9.4 versus 8.7 N m); Pi thermals and camera throughput (only a synthetic source and the virtual camera were tested); errata handling on silicon.",
+            "Assurance limits (idea.md): no sanitizer builds in this repository; the co-simulation uses a JavaScript supervisor model; reviewer probes are not committed and ran once; no byte-level randomized SLIP fuzzer is committed; locomotion runs on a rigid-gear model."
+          ],
+          "citation_hints": [
+            "Leveson (Engineering a Safer World: Systems Thinking Applied to Safety)",
+            "Afzal et al. (A Study on Challenges of Testing Robotic Systems)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "8. Conclusion",
+      "subsections": [
+        {
+          "subsection_title": "Conclusion Content",
+          "content_bullets": [
+            "Summarise from experimental_log.md: a four-tier quadruped control stack in which every confirmation is causal, from the drives to the browser, can be committed as executable properties (a seeded fuzzer, a 120-cell co-simulation matrix, codec parity) and attacked for 32 blind review rounds; doing so surfaced defects that time-based guards hid and still leaves two reconnect boundaries open.",
+            "Next steps from idea.md: re-pin after the follow-up review, commit a byte-level SLIP fuzzer and sanitizer builds, re-run locomotion at the CAD mass, then bench bring-up (single drive, CAN soak, calibration) before any claim of physical safety. Restate that no dog1 hardware exists yet."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "Appendix",
+      "subsections": [
+        {
+          "subsection_title": "A.1 Wire Formats and CAN Identifiers",
+          "content_bullets": [
+            "Byte layouts of Command, Sync and Telemetry with field offsets and units (fig_wire_frame_byte_layouts); WebSocket JSON message schemas; CANSimple identifiers (node << 5 | command): heartbeat 0x01, emergency stop 0x02, set axis state 0x07, encoder estimates 0x09, set input position 0x0C, current 0x14, bus voltage 0x17, clear errors 0x18 (idea.md)."
+          ],
+          "citation_hints": [
+            "Romkey (A Nonstandard for Transmission of IP Datagrams over Serial Lines: SLIP)",
+            "research paper or technical report introducing 'ODrive' (open-source brushless motor controller and its CANSimple protocol)"
+          ]
+        },
+        {
+          "subsection_title": "A.2 Parameters and Code Anchors",
+          "content_bullets": [
+            "Table of every timing, threshold and buffer constant cited in Sections 3 to 5 with its repository-relative file and line at the pinned commit and its provenance letter (idea.md)."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "A.3 Independent Review Record",
+          "content_bullets": [
+            "Blind three-reviewer scores R1 to R32, with the round after the pinned commit marked in progress (fig_review_round_trajectory_r1_r32); the findings that changed the method (end-to-end causal acknowledgements, the co-simulation matrix, telemetry-gated stale-acknowledgement expiry, partial-write annulment and FIFO sequence reuse); the six surviving bridge mutants of the previous round, described by behaviour (experimental_log.md)."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "A.4 Reproducibility",
+          "content_bullets": [
+            "Pinned commit (hash withheld for review); commands for the target build, both generator checks (after header generation in a fresh clone), the Python and Node suites and the locomotion check; which figures need instrumented or fresh runs (the fuzz trace and the locomotion trace) and how such runs are labelled."
+          ],
+          "citation_hints": []
+        }
+      ]
+    }
+  ]
+}

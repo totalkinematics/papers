@@ -1,0 +1,93 @@
+% Native TikZ architecture diagram: Two-tier UI-smell auditing (4.6 in wide)
+\begin{tikzpicture}[
+  x=1in, y=1in,
+  font=\tkfigticks,
+  line cap=butt, line join=round,
+  >=Triangle,
+  tkbox/.style={
+    draw=tkslatedeep, fill=tkpaper, line width=0.6pt,
+    rounded corners=2.4pt, inner sep=0pt, outer sep=0pt
+  },
+  tkgap/.style={
+    regular polygon, regular polygon sides=3,
+    draw=tkmauve, fill=tkpaper, line width=0.85pt,
+    inner sep=0pt, minimum size=4.8pt
+  },
+  tkarr/.style={draw=tkslatedeep, line width=0.75pt, -{Triangle[length=4.0pt,width=3.0pt]}},
+]
+\def\tktt{\fontsize{7.8}{9.2}\selectfont\ttfamily}
+\useasboundingbox (0,0) rectangle (4.6,4.08);
+
+% --- Tier 1 header ---
+\node[anchor=base west, inner sep=0pt, font=\tkfigfont, text=tkink] at (0.04,3.93)
+  {\textcolor{tkcobalt}{\bfseries Tier 1}\hspace{0.55em}Lexical and deterministic: one scanner, two entry points};
+
+% Entry points
+\node[anchor=base, inner sep=0pt, text=tkink] at (1.12,3.70)
+  {Developer or CI job, on touched diffs};
+\node[anchor=base, inner sep=0pt, text=tkink] at (3.48,3.70)
+  {Editor edits: {\tktt Edit}, {\tktt Write}, {\tktt MultiEdit}};
+\draw[tkarr] (1.12,3.63) -- (1.12,3.44);
+\draw[tkarr] (3.48,3.63) -- (3.48,3.44);
+
+% Tier 1a box (x=0.04..2.20, y=2.24..3.44)
+\draw[tkbox] (0.04,2.24) rectangle (2.20,3.44);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (0.10,3.365)
+  {\textcolor{tkink}{\bfseries Tier 1a: blocking CLI gate}\\[1.5pt]
+   {\tktt bin/lint-ui-smells.mjs}, 559 lines,\\[-0.5pt]
+   zero dependencies, {\tktt policy.json} defaults\\[3.5pt]
+   {\tktt --diff [base]}, {\tktt --staged}, {\tktt --lines <r>},\\[-0.5pt]
+   {\tktt --stdin-file <p>}, {\tktt --json}, {\tktt --warn-only}\\[3.5pt]
+   \textcolor{tkink}{\bfseries\tktt exit 0}\hspace{0.35em}clean, warnings only, {\tktt --warn-only}\\[-0.5pt]
+   \textcolor{tkink}{\bfseries\tktt exit 1}\hspace{0.35em}unsuppressed {\tktt error}-severity smell\\[-0.5pt]
+   \textcolor{tkink}{\bfseries\tktt exit 2}\hspace{0.35em}{\tktt --diff}/{\tktt --staged} git query failed};
+
+% Tier 1b box (x=2.40..4.56, y=2.24..3.44)
+\draw[tkbox] (2.40,2.24) rectangle (4.56,3.44);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (2.46,3.365)
+  {\textcolor{tkink}{\bfseries Tier 1b: advisory post-edit hook}\\[1.5pt]
+   {\tktt hooks/ui-smell-guard.py}, 256 lines\\[-0.5pt]
+   {\tktt find\_snippet\_line\_ranges()}, then runs\\[-0.5pt]
+   {\tktt lint-ui-smells.mjs --json --warn-only}\\[-0.5pt]
+   {\tktt --lines <ranges> <file>}\\[3.5pt]
+   5\,s subprocess inside 10\,s hook timeout\\[-0.5pt]
+   at most 6 findings; silent when clean\\[-0.5pt]
+   hardened Node lookup (stripped {\tktt PATH})\\[-0.5pt]
+   always exits {\tktt 0}; under 50\,ms typical};
+
+% Call arrow from Tier 1b to Tier 1a
+\draw[tkarr] (2.40,2.885) -- (2.20,2.885);
+
+% Harness note below Tier 1
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (0.04,2.145)
+  {\textcolor{tkink}{\bfseries 5 harness tests:} golden smelly and clean fixtures; bare suppressions rejected; line-scoped\\[-0.5pt]
+   composite rule; {\tktt --diff} from nested directories; hook under a stripped {\tktt PATH}.};
+
+% --- Blind-spot tint band (x=0.04..4.56, y=1.26..1.79) ---
+\fill[tktint, rounded corners=3.0pt] (0.04,1.26) rectangle (4.56,1.79);
+\node[tkgap] at (0.14,1.675) {};
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (0.24,1.735)
+  {\textcolor{tkink}{\bfseries Blind spot between tiers:} Rule~1 inspects markup utility classes, not CSS classes.\\[-0.5pt]
+   {\tktt src/styles/global.css:140}--{\tktt 147} bundles the eyebrow style into {\tktt .mono}: {\tktt var(--mono)},\\[-0.5pt]
+   {\tktt 11px}, {\tktt letter-spacing: 0.04em}, {\tktt uppercase}. Invisible to Tier~1; Tier~2 judges it.};
+
+% --- Tier 2 header + hand-off arrow ---
+\node[anchor=base west, inner sep=0pt, font=\tkfigfont, text=tkink] at (0.04,1.06)
+  {\textcolor{tkcobalt}{\bfseries Tier 2}\hspace{0.55em}Semantic review};
+\draw[tkarr] (4.06,1.26) -- (4.06,0.96);
+
+% Tier 2 box (x=0.04..4.56, y=0.25..0.96)
+\draw[tkbox] (0.04,0.25) rectangle (4.56,0.96);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (0.10,0.888)
+  {\textcolor{tkink}{\bfseries Independent semantic inspection} guided by the UI-craft audit checklist and blind\\[-0.5pt]
+   cross-family review panels.\\[2.0pt]
+   Resolves cross-file CSS aesthetics, decorative chrome, and hardware-honesty copy.\\[-0.5pt]
+   Removed before {\tktt ce3a042}: three decorative traffic-light dots in {\tktt \#intelligence};\\[-0.5pt]
+   surfaced by semantic reading: the four residual hardware-honesty over-claims.};
+
+% Footer
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (0.04,0.195)
+  {\textcolor{tkamberdeep}{\bfseries Neither tier runs in portal CI (G11).}\\[-0.5pt]
+   Scan at {\tktt 65bfe3f}: 0 smells in 14 UI files ({\tktt .astro}, {\tktt .css}); 0 suppressions in {\tktt src/}.};
+
+\end{tikzpicture}

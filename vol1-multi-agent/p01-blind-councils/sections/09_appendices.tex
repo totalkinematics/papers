@@ -1,0 +1,278 @@
+% =============================================================================
+% Section 9: Appendices (Notation, Cohorts, Complete Stats, Cases, Colophon)
+% =============================================================================
+
+\section{Cohort definitions, data-hygiene audit, and notation}
+\label{app:notation}
+\suppressfloats[t]
+
+This appendix reconciles the cohort partitions (\cref{tab:p01_cohorts}), documents the byte-level ledger audit at the \mbox{2026-12-08} 18:58:26 EST lock, and gathers all notation (\cref{tab:p01_notation}).
+Throughout the monograph, seats follow the fixed order Neon, Carbon, Opus ($\mathrm{N}, \mathrm{C}, \mathrm{O}$), score triples print as $\mathrm{N}/\mathrm{C}/\mathrm{O}$, and severity quadruples print as Critical/Major/Minor/Improvement.
+Note that the scalar \num{8.22} recurs as two distinct quantities in $\mathcal{T}_{B}$: the Opus and blind-triplet mean score (8.22 rubric points) and the mean strict defect count per blind triplet (8.22 defects/round).
+It therefore carries explicit units throughout all text and tables.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{The 193 complete identical-commit triplets partition cleanly into 174 strict blind triplets, 18 clean pre-blind triplets, and 1 hybrid round ($174 + 18 + 1 = 193$) at the \mbox{2026-12-08} 18:58 EST lock.}
+  \label{tab:p01_cohorts}
+  \tkwide{%
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}l *{3}{S[table-format=3.0]}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Cohort & {Triplets} & {\makecell{Unan.\\ 10/10}} & {\makecell{C/M\\ flagged}}
+      & Inclusion rule and boundary notes \\
+    \midrule
+    All complete ($\mathcal{T}_{\mathrm{all}}$) & 193 & 1 & 147 & All 3 seats present on identical commit SHA (0 SHA mismatches). \\
+    Canonical blind ($\mathcal{T}_{B}$) & 176 & 0 & 139 & Any seat ledger note contains substring \texttt{BLIND} (main-text cohort). \\
+    Strict blind ($\mathcal{T}_{S}$) & 174 & 0 & 137 & All 3 seats protocol-blind; drops \tkpath{hand1/cad-guide} R1 and hybrid \tkpath{dog1} R4. \\
+    Canonical pre-blind ($\mathcal{T}_{P}$) & 17 & 1 & 8 & $\mathcal{T}_{\mathrm{all}} \setminus \mathcal{T}_{B}$; all occur in early rounds $r \le 4$. \\
+    Clean pre-blind & 18 & 1 & 9 & Zero-of-three protocol-blind ($\mathcal{T}_{P}$ plus \tkpath{hand1/cad-guide} R1; excludes hybrid R4). \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+Seven incomplete rounds carry \mbox{1--2} valid seats in the locked ledger: R1 on \tkpath{dog1/firmware-pi-sim-app} (Neon), R1 on \tkpath{glove1/cad-docs} (Neon), and R1 (Neon, Carbon) plus R10 (Neon, Opus) on \tkpath{glove1/firmware-app}.
+The remaining three are R16 on \tkpath{hand1/firmware-app} (Neon, Carbon), plus R1 (Neon) and R10 (Neon, Carbon) on \tkpath{tk1/power-bom-docs}.
+For R10 of \mbox{\tkpath{tk1/power-bom-docs}}, Opus was excluded strictly due to a TSV column shift on line 278 despite a completed 21,204-byte blind report on disk for commit \texttt{4a86aa6} (9/10 \texttt{NEEDS\_WORK}, \texttt{0C/0M/1m/0i}).
+Additionally, byte-level inspection of the \mbox{2026-12-08} 18:58:26 EST ledger identified two raw \texttt{NUL} (\texttt{0x00}) bytes at offsets 118,012 (line 295, \tkpath{glove1/firmware-app} R17 Neon) and 118,746 (line 298, R17 Opus).
+Those bytes came from unescaped protocol resync strings splitting free-text notes across continuation lines (lines 296 and 299) without corrupting numeric columns.
+Cross-checking the three independent campaign instruments reconciles every count without gap: 593 raw TSV data lines minus 3 malformed exclusions yield 590 locked rows (200 Neon, 196 Carbon, 194 Opus).
+Archived report files total 606 on disk (including post-snapshot completions and the schema-shifted R10 report), and the dispatch ledger records 625 seat launches through the 18:58:26 EST lock (609 unique keys plus 16 retries, 2.56\%, and 0 raw dispatch errors).
+Every complete triplet in $\mathcal{T}_{\mathrm{all}}$ ($n = 193$) shares an identical commit hash across all three seats, confirming zero $I_{1}$ mismatches before any statistical test runs.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Mathematical symbols, operational definitions, and Section~3 source locations.}
+  \label{tab:p01_notation}
+  \tkwide{%
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}l >{\raggedright\arraybackslash}X l@{}}
+    \toprule
+    Symbol & Definition & First defined \\
+    \midrule
+    $\mathcal{M} = \{\mathrm{N}, \mathrm{C}, \mathrm{O}\}$ & Ordered seats: Gemini~4 Neon, Gemini~4 Carbon, Claude~Opus~5.5 & \S\ref{sec:protocol-invariants} \\
+    $s \in \mathcal{S}$, $|\mathcal{S}| = 13$ & Audited slice key (12 multi-round slices + 1 blind A/B control) & \S\ref{sec:protocol-invariants} \\
+    $t$, $r$ & Corpus round/triplet index ($t$); within-slice round ordinal ($r$) & \S\ref{sec:protocol-invariants} \\
+    $\sigma(t)$ & Exact git commit SHA reviewed in round $t$ (0 mismatches in 193) & \S\ref{sec:protocol-invariants} \\
+    $\mathcal{T}_{\mathrm{all}}, \mathcal{T}_{B}, \mathcal{T}_{S}, \mathcal{T}_{P}$ & Complete (193), blind (176), strict blind (174), pre-blind (17) triplets & \S\ref{sec:protocol-corpus} \\
+    $x_{m}(t) \in \{0,\dots,10\}$ & Integer score of seat $m$ on round $t$ (observed range 3--10) & \S\ref{sec:protocol-invariants} \\
+    $c^{\mathrm{cr}}_{m}, c^{\smash[b]{\mathrm{mj}}}_{m}, c^{\mathrm{mn}}_{m}, c^{\mathrm{im}}_{m}$ & Self-assigned Critical, Major, Minor, and Improvement counts & \S\ref{sec:protocol-invariants} \\
+    $p_{m}(t), h_{m}(t), d_{m}(t)$ & \texttt{PASS\_10} indicator, C/M flag indicator, strict defects ($\mathrm{Crit}+\mathrm{Maj}+\mathrm{Min}$) & \eqref{eq:indicators} \\
+    $U(t), H(t), \Delta(t)$ & Unanimous 10/10 gate, council C/M indicator, score spread & \eqref{eq:council-gate} \\
+    $\mathrm{CP}_{m}, \mathrm{CP}^{\mathrm{cm}}_{m}$ & Contested passes of seat $m$; contested passes opposed by sibling C/M & \eqref{eq:contested-pass} \\
+    $\mathrm{SB}_{m}, \mathrm{SH}_{m}$ & Sole-blocker rounds (only $m$ withholds 10); sole C/M flagger rounds & \eqref{eq:sole-roles} \\
+    $\gamma_{Y}(S)$ & Council-relative coverage of target union $\mathcal{T}_{Y}$ by subset $S \subseteq \mathcal{M}$ & \eqref{eq:coverage} \\
+    $\phi_{m}(v)$ & Exact three-player Shapley value of seat $m$ for set function $v$ & \eqref{eq:shapley} \\
+    $\mathrm{MAE}_{ab}, \kappa_{\mathrm{QW}}$ & Pairwise mean absolute error and quadratic-weighted kappa (Lin's CCC) & \eqref{eq:qwk} \\
+    $\kappa_{ab}, [\kappa_{\min}, \kappa_{\max}]$ & Binary Cohen's kappa and Byrt marginal feasibility bounds & \eqref{eq:cohen-kappa}--\eqref{eq:byrt-bounds} \\
+    $\mathrm{PABAK}, \kappa_{F}, \alpha_{K}, J_{ab}$ & Prevalence-adjusted bias-adjusted kappa, Fleiss' kappa, Krippendorff's alpha, Jaccard & \S\ref{sec:protocol-math} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\section{Multi-cohort statistical tables and trajectories}
+\label{app:stats}
+
+\Cref{tab:p01_omnibus_holm} lists every omnibus and pairwise test across all four pre-specified test families on $\mathcal{T}_{B}$ ($n = 176$).
+Each row pairs raw exact $p$-values with Holm--Bonferroni step-down adjusted $p$-values \citep{holm1979simple}, $K = 13$ slice-cluster companions, and $\mathcal{T}_{S}$ ($n = 174$) and $\mathcal{T}_{\mathrm{all}}$ ($n = 193$) sensitivity benchmarks.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Four of five omnibus tests, five of six McNemar contrasts ($p_{\mathrm{Holm}} \le 0.0014$), and two of three $\Delta\kappa_{\mathrm{QW}}$ contrasts ($p_{\mathrm{Holm}} \le 0.0304$) survive Holm correction on $\mathcal{T}_{B}$ ($n = 176$), whereas intra-Gemini \texttt{PASS\_10} ($p_{\mathrm{Holm}} = 0.839$), Neon--Opus $\Delta\kappa_{\mathrm{QW}}$ ($p_{\mathrm{Holm}} = 0.123$), and all scalar MAE contrasts do not.
+  Cluster $p$-values ($K = 13$) use $B = 10{,}000$ slice-block seat-label permutations with $(k+1)/(B+1)$ (Family~1), exact $2^{13}$ slice-cluster sign-flips (Families~2--3), and $B = 10{,}000$ slice-cluster bootstraps (Family~4; seed \texttt{20261208}).
+  Dashes (---) indicate exact binary contrasts with no scalar test statistic (Stat.\ column), the excluded cross-family control row ($p_{\mathrm{Holm}}$ column), or secondary cohort checks not tabulated in the sensitivity columns ($\mathcal{T}_{S}$, $\mathcal{T}_{\mathrm{all}}$).
+  All $p$-values use scientific notation below $10^{-3}$, four decimals on $[0.001, 0.1)$, and three decimals for $p \ge 0.1$.}
+  \label{tab:p01_omnibus_holm}
+  \tkwide{%
+  \setlength{\tabcolsep}{3.5pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}X r r r r r r@{}}
+    \toprule
+    Contrast / measure & {Stat.\ ($\mathcal{T}_{B}$)} & {Raw $p$}
+      & {$p_{\mathrm{Holm}}$} & {Clust.\ $p$} & {Raw ($\mathcal{T}_{S}$)}
+      & {Raw ($\mathcal{T}_{\mathrm{all}}$)} \\
+    \midrule
+    \multicolumn{7}{@{}l}{\emph{Family 1: three-seat omnibus Friedman and Cochran's $Q$ tests ($k = 5$; N/C/O totals)}} \\
+    Friedman scores ($\mathrm{N}/\mathrm{C}/\mathrm{O}$) & $\chi^{2}_{F} = 4.21$ & 0.122 & 0.122 & 0.493 & --- & 0.417 \\
+    Cochran's $Q$ \texttt{PASS\_10} (23/21/1) & $Q = 25.37$ & $3.10 \times 10^{-6}$ & $9.29 \times 10^{-6}$ & 0.0049 & --- & $2.18 \times 10^{-8}$ \\
+    Cochran's $Q$ C/M flag (92/118/57) & $Q = 55.66$ & $8.18 \times 10^{-13}$ & $3.27 \times 10^{-12}$ & $3.00 \times 10^{-4}$ & --- & $6.17 \times 10^{-12}$ \\
+    Friedman Major counts (178/206/69) & $\chi^{2}_{F} = 71.95$ & $2.38 \times 10^{-16}$ & $1.19 \times 10^{-15}$ & $1.00 \times 10^{-4}$ & --- & $6.12 \times 10^{-16}$ \\
+    Friedman strict defects (527/492/428) & $\chi^{2}_{F} = 19.28$ & $6.50 \times 10^{-5}$ & $1.30 \times 10^{-4}$ & 0.0315 & --- & $6.81 \times 10^{-4}$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\emph{Family 2: exact pairwise McNemar tests on \textup{\texttt{PASS\_10}} and C/M flags ($k = 6$)}} \\
+    \texttt{PASS\_10}: N vs.\ C (13 vs.\ 11) & --- & 0.839 & 0.839 & 0.969 & 0.839 & 0.557 \\
+    \texttt{PASS\_10}: N vs.\ O (23 vs.\ 1) & --- & $2.98 \times 10^{-6}$ & $1.49 \times 10^{-5}$ & 0.0625 & $5.72 \times 10^{-6}$ & $2.98 \times 10^{-8}$ \\
+    \texttt{PASS\_10}: C vs.\ O (21 vs.\ 1) & --- & $1.10 \times 10^{-5}$ & $3.29 \times 10^{-5}$ & 0.0078 & $2.10 \times 10^{-5}$ & $4.17 \times 10^{-7}$ \\
+    C/M flag: C $>$ N (41 vs.\ 15) & --- & $6.86 \times 10^{-4}$ & 0.0014 & 0.145 & --- & 0.0027 \\
+    C/M flag: N $>$ O (47 vs.\ 12) & --- & $5.13 \times 10^{-6}$ & $2.05 \times 10^{-5}$ & 0.0039 & --- & $4.82 \times 10^{-6}$ \\
+    C/M flag: C $>$ O (74 vs.\ 13) & --- & $1.59 \times 10^{-11}$ & $9.56 \times 10^{-11}$ & 0.0098 & --- & $9.18 \times 10^{-11}$ \\
+    \midrule
+    \multicolumn{7}{@{}l}{\emph{Family 3: exact $2^{N}$ paired sign-flip MAE tests (two-sided, $k = 3$; exact $2^{13}$ cluster $p$)}} \\
+    $(\mathrm{N}\text{--}\mathrm{O}) - (\mathrm{N}\text{--}\mathrm{C})$ & $+0.136$ & 0.177 & 0.177 & 0.328 & 0.210 & 0.169 \\
+    $(\mathrm{C}\text{--}\mathrm{O}) - (\mathrm{N}\text{--}\mathrm{C})$ & $+0.205$ & 0.0255 & 0.0765 & 0.112 & 0.0380 & 0.0252 \\
+    Pooled cross $-$ intra & $+0.170$ & 0.0516 & 0.103 & 0.147 & 0.0696 & 0.0490 \\
+    Control (excl.): $(\mathrm{C}\text{--}\mathrm{O}) - (\mathrm{N}\text{--}\mathrm{O})$ & $+0.068$ & 0.371 & --- & 0.545 & --- & --- \\
+    \midrule
+    \multicolumn{7}{@{}l}{\emph{Family 4: paired bootstrap contrasts on quadratic-weighted $\Delta\kappa_{\mathrm{QW}}$ (two-sided, $k = 3$)}} \\
+    $(\mathrm{N}\text{--}\mathrm{C}) - (\mathrm{N}\text{--}\mathrm{O})$ & $+0.133$ & 0.123 & 0.123 & 0.127 & --- & --- \\
+    $(\mathrm{N}\text{--}\mathrm{C}) - (\mathrm{C}\text{--}\mathrm{O})$ & $+0.203$ & 0.0056 & 0.0168 & 0.0140 & --- & 0.0016 \\
+    Intra $-$ pooled cross & $+0.168$ & 0.0152 & 0.0304 & 0.0320 & --- & 0.0118 \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+Four gate and severity omnibus tests (Cochran's $Q$ on \texttt{PASS\_10} and C/M flags; Friedman on Major counts and strict defects) survive Holm correction alongside five of six McNemar tests ($p_{\mathrm{Holm}} \le 0.0014$).
+Two of three round-level $\Delta\kappa_{\mathrm{QW}}$ tests (Carbon--Opus and pooled cross-family, $p_{\mathrm{Holm}} \le 0.0304$) also survive, whereas intra-Gemini \texttt{PASS\_10} ($p_{\mathrm{Holm}} = 0.839$), Neon--Opus $\Delta\kappa_{\mathrm{QW}}$ ($p_{\mathrm{Holm}} = 0.123$), and all scalar MAE tests do not.
+Under $K = 13$ slice-cluster inference, all four gate and severity omnibus tests (cluster $p \le 0.0315$) and Carbon vs.\ Opus \texttt{PASS\_10} (cluster $p = 0.0078$) stay below 0.05.
+Both cross-family C/M tests (cluster $p \le 0.0098$) and both Carbon--Opus and pooled $\Delta\kappa_{\mathrm{QW}}$ (cluster $p \le 0.0320$) likewise stay below 0.05.
+Neon vs.\ Opus \texttt{PASS\_10} hits the exact $2/2^{5} = 0.0625$ sign-flip floor across its five non-zero slices (all five favoring Neon), intra-Gemini C/M attenuates (cluster $p = 0.145$), and scalar MAE fails both round-level Holm ($p_{\mathrm{Holm}} \ge 0.0765$) and exact $2^{13}$ cluster tests (cluster $p \ge 0.112$).
+
+\Cref{tab:p01_per_slice} reports review counts, triplet counts, seat mean scores, within-triplet spreads, and 10/10 pass counts across all 13 slice keys.
+The three 30-triplet firmware slices (on \tkpath{dog1}, \tkpath{glove1}, and \tkpath{hand1}) supply 90 of the 193 complete triplets and 45 of the 60 individual 10/10 awards.
+Four slices drew zero 10/10 awards from any seat: three CAD or control slices plus the single-round blind control.
+Opus's only two locked 10/10 awards occurred on \tkpath{tk1/power-bom-docs} (pre-blind R3) and \tkpath{glove1/firmware-app} (blind R15), whereas Neon and Carbon reached 10/10 across six and nine slices respectively.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Per-slice review counts, triplet counts, seat mean scores, spreads, and 10/10 awards across all 13 logged slice keys (6 repositories, 590 locked reviews).
+  Seat means average all logged reviews per slice; spreads average within-triplet score ranges over complete triplets.}
+  \label{tab:p01_per_slice}
+  \tkwide{%
+  \setlength{\tabcolsep}{0pt}%
+  \begin{tabular*}{\tkwidewidth}{@{\extracolsep{\fill}}l
+      S[table-format=3.0] S[table-format=3.0] S[table-format=3.0] S[table-format=3.0]
+      S[table-format=1.2] S[table-format=1.2] S[table-format=1.2]
+      S[table-format=1.2] c@{}}
+    \toprule
+    Slice & {Revs} & {$\mathcal{T}_{\mathrm{all}}$} & {$\mathcal{T}_{B}$} & {$\mathcal{T}_{S}$}
+      & {\makecell{Mean\\ N}} & {\makecell{Mean\\ C}} & {\makecell{Mean\\ O}}
+      & {Spread} & {\makecell{10/10\\ N/C/O}} \\
+    \midrule
+    \tkpath{dog1/cad-docs} & 24 & 8 & 7 & 7 & 7.25 & 8.00 & 7.50 & 0.88 & 0/1/0 \\
+    \tkpath{dog1/firmware-pi-sim-app} & 91 & 30 & 28 & 27 & 8.45 & 8.43 & 8.63 & 1.17 & 7/8/0 \\
+    \tkpath{glove1/cad-docs} & 31 & 10 & 9 & 9 & 7.09 & 7.80 & 7.90 & 1.40 & 0/0/0 \\
+    \tkpath{glove1/firmware-app} & 94 & 30 & 27 & 27 & 9.09 & 8.71 & 8.97 & 0.93 & 8/6/1 \\
+    \tkpath{hand1/cad-guide} & 39 & 13 & 13 & 12 & 7.38 & 8.23 & 8.00 & 1.54 & 0/2/0 \\
+    \tkpath{hand1/firmware-app} & 92 & 30 & 27 & 27 & 9.00 & 8.42 & 8.47 & 1.40 & 11/4/0 \\
+    \tkpath{robotics-builds/full} & 27 & 9 & 9 & 9 & 7.56 & 7.78 & 7.22 & 1.00 & 0/1/0 \\
+    \tkpath{site/site-full} & 9 & 3 & 1 & 1 & 9.33 & 8.67 & 8.67 & 1.00 & 1/1/0 \\
+    \tkpath{tk1/cad-spec} & 33 & 11 & 10 & 10 & 7.45 & 7.73 & 6.73 & 2.36 & 0/0/0 \\
+    \tkpath{tk1/control-skills} & 27 & 9 & 8 & 8 & 6.78 & 7.33 & 5.67 & 2.00 & 0/0/0 \\
+    \tkpath{tk1/power-bom-docs} & 60 & 19 & 17 & 17 & 8.19 & 8.30 & 8.63 & 1.32 & 3/3/1 \\
+    \tkpath{tk1/power-bom-docs-blind} & 3 & 1 & 1 & 1 & 7.00 & 7.00 & 9.00 & 2.00 & 0/0/0 \\
+    \tkpath{tk1/sim-kinebench-ios} & 60 & 20 & 19 & 19 & 8.60 & 8.20 & 8.75 & 1.05 & 1/1/0 \\
+    \midrule
+    Total / overall & 590 & 193 & 176 & 174 & 8.27 & 8.25 & 8.24 & 1.30 & 31/27/2 \\
+    \bottomrule
+  \end{tabular*}}
+\end{table}
+
+\Cref{tab:p01_per_slice_defects} pairs those slice totals with severity counts, adjacent-round regression incidence, and blind pairwise MAEs.
+Across all slices, the widest cross-family spreads occur on \tkpath{tk1/cad-spec} (spread 2.36; N--O MAE 2.30) and \tkpath{tk1/control-skills} (spread 2.00; N--O MAE 1.75), where Opus issued six of its eight lower-tail hard vetoes (${\le 4}$).
+Every multi-round slice exhibits at least 42.9\% adjacent-round regression incidence (ranging from 42.9\% on \tkpath{dog1/cad-docs} up to 80.0\% on \tkpath{tk1/cad-spec}), confirming that non-monotonic fix rounds are not confined to a single repository.
+Critical findings concentrate in the early hardware-design slices (\tkpath{tk1/cad-spec} logged 14 Critical items and \tkpath{tk1/control-skills} logged 10 Critical and 62 Major items), whereas mature code slices such as \tkpath{glove1/firmware-app} (94 reviews) and \tkpath{tk1/sim-kinebench-ios} (60 reviews) recorded zero Critical items.
+Total locked counts sum to 54 Critical, 502 Major, 1,035 Minor, and 288 Improvement items across all 590 reviews.
+
+\begin{figure}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig_p01_per_slice_trajectories.pdf}
+  \caption{Long firmware slices diverge late instead of converging (\texttt{hand1/firmware-app} \mbox{R25--R31} and \texttt{dog1/firmware-pi-sim-app} \mbox{R22--R31}, shaded bands; $n = 192$ complete triplets across 12 multi-round slices).
+  Seat curves are dodged horizontally by \mbox{1.00--2.40 pt} (encoding-only) to separate tied integer scores, with thinner markers in the 30-round firmware panels.
+  The single-round blind control (\texttt{tk1/power-bom-docs-blind}, 7/7/9 on \texttt{55b916e}) is omitted.}
+  \label{fig:p01_per_slice_trajectories}
+\end{figure}
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Cross-family blind MAE exceeds intra-family MAE most sharply on complex robotics slices (\texttt{tk1/cad-spec}, \texttt{tk1/control-skills}, \texttt{dog1/firmware-pi-sim-app}, and \texttt{hand1/firmware-app}), while every multi-round slice shows at least 42.9\% adjacent regression incidence.
+  Pairwise MAEs cover canonical blind triplets ($\mathcal{T}_{B}$); adjacent regressions count strict $r \to r+1$ transitions with a Major or Minor count increase.}
+  \label{tab:p01_per_slice_defects}
+  \tkwide{%
+  \setlength{\tabcolsep}{0pt}%
+  \begin{tabular*}{\tkwidewidth}{@{\extracolsep{\fill}}l
+      r r S[table-format=2.1]
+      S[table-format=1.2] S[table-format=1.2] S[table-format=1.2]@{}}
+    \toprule
+    Slice & {C/M/m/I} & {\makecell{Adj.\ reg.\\ ($k/n$)}} & {\makecell{Reg.\\ (\%)}}
+      & {\makecell{MAE\\ N--C}} & {\makecell{MAE\\ N--O}} & {\makecell{MAE\\ C--O}} \\
+    \midrule
+    \tkpath{dog1/cad-docs} & 2/37/45/13 & 3/7 & 42.9 & 0.57 & 0.29 & 0.57 \\
+    \tkpath{dog1/firmware-pi-sim-app} & 6/63/111/27 & 17/29 & 58.6 & 0.54 & 0.86 & 0.96 \\
+    \tkpath{glove1/cad-docs} & 8/32/67/10 & 6/9 & 66.7 & 1.11 & 1.33 & 0.44 \\
+    \tkpath{glove1/firmware-app} & 0/25/133/40 & 15/28 & 53.6 & 0.78 & 0.44 & 0.63 \\
+    \tkpath{hand1/cad-guide} & 9/36/61/21 & 9/12 & 75.0 & 1.00 & 0.92 & 1.15 \\
+    \tkpath{hand1/firmware-app} & 2/49/128/43 & 16/28 & 57.1 & 0.74 & 1.04 & 1.19 \\
+    \tkpath{robotics-builds/full} & 1/61/107/23 & 5/8 & 62.5 & 0.67 & 0.56 & 0.78 \\
+    \tkpath{site/site-full} & 0/5/19/9 & 1/2 & 50.0 & 1.00 & 0.00 & 1.00 \\
+    \tkpath{tk1/cad-spec} & 14/33/77/34 & 8/10 & 80.0 & 1.00 & 2.30 & 1.50 \\
+    \tkpath{tk1/control-skills} & 10/62/68/25 & 5/8 & 62.5 & 0.62 & 1.75 & 1.62 \\
+    \tkpath{tk1/power-bom-docs} & 2/44/91/22 & 9/17 & 52.9 & 1.00 & 0.94 & 0.88 \\
+    \tkpath{tk1/power-bom-docs-blind} & 0/8/8/1 & --- & {---} & 0.00 & 2.00 & 2.00 \\
+    \tkpath{tk1/sim-kinebench-ios} & 0/47/120/20 & 12/19 & 63.2 & 0.63 & 0.42 & 0.95 \\
+    \midrule
+    Total / overall & 54/502/1,035/288 & 106/177 & 59.9 & 0.76 & 0.90 & 0.97 \\
+    \bottomrule
+  \end{tabular*}}
+\end{table}
+
+To illustrate the round-to-round volatility behind these summaries, \cref{fig:p01_per_slice_trajectories} plots every complete triplet trajectory across all 12 multi-round slices.
+Two shaded late-round bands mark sustained firmware divergence windows on \tkpath{hand1} (\mbox{R25--R31}, including Opus's R26 score of 3 and R31's 8/8/7 drop) and \tkpath{dog1} (\mbox{R22--R31}), where local patches oscillated instead of converging.
+Open markers highlight the 18 clean pre-blind triplets, including \mbox{\tkpath{hand1/cad-guide}} R1 (the dagger-marked keyword false positive).
+The \texttt{R4 hybrid} callout marks \tkpath{dog1} firmware R4 (10/10/7 on commit \texttt{1c56657}).
+Across all 12 panels, line breaks occur only at the three interior missing-seat rounds (\tkpath{tk1} power R10, \tkpath{hand1} firmware R16, and \tkpath{glove1} firmware R10), leaving every other trajectory contiguous.
+The widest cross-family spreads appear in the top row on \tkpath{tk1/cad-spec} (mean spread 2.36) and \texttt{tk1/control-\allowbreak skills} (mean spread 2.00), which together account for six of Opus's eight lower-tail scores of 4 or below.
+
+\section{Colophon and forensic finding register}
+\label{app:cases}
+\suppressfloats[t]
+
+This monograph is typeset with the Total Kinematics Technical Series design system (\tkpath{tk_series.sty}, v1.0) on US~Letter paper with a 4.6-inch text measure and a 6.5-inch wide tier.
+\Cref{tab:p01_font_report} records the five typefaces resolved by the XeTeX/Tectonic build engine for this PDF, and \cref{app:finding-register} collects the twelve flagship forensic findings from \cref{sec:cases}.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Resolved typefaces loaded by the build engine (\texttt{tk\_series.sty}, v1.0) across all five house font roles.}
+  \label{tab:p01_font_report}
+  \tkfontreport
+\end{table}
+
+\subsection{Forensic finding register}
+\label{app:finding-register}
+
+\Cref{tab:p01_finding_register} collects the twelve principal seat-scoped findings discussed in \cref{sec:cases}.
+Each row pairs the finding ID with its repository-relative source anchor, commit SHA, mechanism, and status along the three-tier ladder (\emph{reported}, \emph{fixer-closed}, and \emph{council-confirmed}).
+Five findings target \tkpath{tk1}, four target \tkpath{hand1}, two target \tkpath{glove1}, and one targets \tkpath{robotics-builds}, spanning Python CAD/simulation and verification tooling, Swift~6 networking, static HTML generation, and Markdown safety specifications.
+Every anchor and commit SHA matches the locked repository snapshots recorded at audit time; note that \texttt{OPUS-R31-4} (Minor) appears in the archived R31 report while the locked score ledger logged \texttt{0m} for that row, and all omnibus defect counts follow the locked score ledger verbatim.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Twelve flagship seat-scoped findings across \mbox{Cases~1--6} and the epilogue trace directly to repository-relative source anchors and git SHAs.}
+  \label{tab:p01_finding_register}
+  \tkwide{%
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}l l l l >{\raggedright\arraybackslash}X l@{}}
+    \toprule
+    Finding ID & Seat & Sev. & SHA & Repo-relative anchor and core mechanism & Status \\
+    \midrule
+    \texttt{OPUS-R20-1} & Opus & Maj & \texttt{a48b3d0} & \tkpath{ios/TK1Face/LineServer.swift}: 470-deep JSON overflows \tkqty{512}{\kibi\byte} GCD stack (\texttt{exit 138}). & reported \\
+    \texttt{NEON-R20-1} & Neon & Min & \texttt{a48b3d0} & \tkpath{skills/phone.py}:\mbox{204--224}: 41-list binary DAG bypasses depth cap, hangs \texttt{np.asarray}. & reported \\
+    \texttt{CARBON-R20-1} & Carbon & Min & \texttt{a48b3d0} & \tkpath{skills/phone.py}:\mbox{115--250}: \texttt{MaskedArray} stripping and \texttt{dtype=object} TOCTOU. & reported \\
+    \texttt{OPUS-R13-1} & Opus & Min & \texttt{f5c417b} & \tkpath{cad/_collision_hulls.py}: 524 triangles protrude $+$\tkqty{0.6033}{\milli\meter} outside hull union. & confirmed R14 \\
+    \texttt{NEON-R13-1} & Neon & Min & \texttt{f5c417b} & \tkpath{tools/guide/pages.py}:\mbox{749--756}: non-digit fork string blanks Stage~7 \texttt{p15} qty. & confirmed R14 \\
+    \texttt{NEON-R21-1} & Neon & Maj & \texttt{eaddb6e} & \tkpath{lowlevel/powerboard.py}:\mbox{2207--2276}: $<$~\tkqty{1}{\second} handoff overwrites \tkqty{80}{\ampere} with \tkqty{20}{\ampere} (39/200 seeds). & fixer-closed R22 \\
+    \texttt{OPUS-R21-1} & Opus & Min & \texttt{eaddb6e} & \tkpath{lowlevel/powerboard.py}:1725: premature expiry; beneficial mutant \texttt{M14} safer than HEAD. & fixer-closed R22 \\
+    \texttt{CARBON-R11-1} & Carbon & Maj & \texttt{3239eae} & \tkpath{cad/parameters.py}:\mbox{184--188}: flexed+abducted outer fingers pinch at 0.56/0.65/\tkqty{1.99}{\milli\meter}. & reported (R12) \\
+    \texttt{OPUS-R10-1} & Opus & Crit & \texttt{3008cc4} & \tkpath{builds/so-101/tools/verify_servos.py}:\mbox{69--71}: EU decimal comma passes \texttt{12,5V} / \texttt{2,5A}. & fixer-closed R11 \\
+    \texttt{OPUS-R31-2} & Opus & Maj & \texttt{dc9dab3} & \tkpath{app/main.py}:\mbox{284--292}: raw \texttt{ctypes} TOCTOU UAF/bus error (\texttt{exit 139/138}, stress harness). & fixer-closed R32 \\
+    \texttt{OPUS-R31-3} & Opus & Maj & \texttt{dc9dab3} & \tkpath{app/main.py}:\mbox{171--1458}: 1,288-LOC heap scanner undecidable; prescribes $O(1)$ snapshot. & fixer-closed R32 \\
+    \texttt{OPUS-R33-2} & Opus & Maj & \texttt{be72db4} & \tkpath{docs/safety.md}:71 (\tkpath{glove1}): 2-session \texttt{Bridge} snaps fingers \tkqty{-70.01}{\degree} to \tkqty{-80.05}{\degree} (11th block). & reported (epil.) \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}

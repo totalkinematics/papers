@@ -1,0 +1,391 @@
+{
+  "paper_id": "p06-tk1-power-safety",
+  "volume": "vol2-tk1-humanoid",
+  "title": "Power, Actuation, and Safety Supervision for the tk1 Humanoid",
+  "evidence_pin": {
+    "branch": "audit20261207/tk1-power-bom-docs-r22",
+    "sha": "14990fa59d98bf824002a00e6d40039211186d16",
+    "base_sha": "167fc7ea797dfa9ff0da4bd24c9c9eb73943a87b",
+    "commits_above_base": 66,
+    "diffstat_above_base": "54 files changed, 19438 insertions(+), 3898 deletions(-)",
+    "r22_commit_diffstat": "2 files changed, 517 insertions(+), 66 deletions(-); lowlevel/powerboard.py (+68/-47, 2351 lines), tests/test_powerboard_clamp.py (+449/-19, 7930 lines)"
+  },
+  "hardware_honesty": "Zero physical tk1 hardware ordered, fabricated, printed, wired, assembled, or energized; all results derive from static source verification, deterministic host tests, CadQuery B-rep checks, analytical models, and simulated CAN/serial harnesses.",
+  "section_files": [
+    "00_meta_and_abstract.tex",
+    "01_introduction.tex",
+    "02_system_overview.tex",
+    "03_board_protocol.tex",
+    "04_monitor_state_machine.tex",
+    "05_prewrite_readback_fifo.tex",
+    "06_bench_confirmation.tex",
+    "07_key_cycle_persistence.tex",
+    "08_latch_hierarchy.tex",
+    "09_verification.tex",
+    "10_review_history.tex",
+    "11_related_work.tex",
+    "12_limitations_and_conclusion.tex",
+    "13_appendices.tex"
+  ],
+  "sections": [
+    {
+      "file": "00_meta_and_abstract.tex",
+      "word_count": 297,
+      "figures": [],
+      "tables": [],
+      "citations": []
+    },
+    {
+      "file": "01_introduction.tex",
+      "word_count": 1649,
+      "figures": [],
+      "tables": [],
+      "citations": [
+        "claessen2000quickcheck",
+        "grimminger2020solo",
+        "iec60204_1_2016",
+        "iso11898_1_2015",
+        "iso13849_1_2023",
+        "jia2011mutation",
+        "katz2019minicheetah",
+        "lamport1978time",
+        "leveson2012safer",
+        "luckcuck2019formal",
+        "petrovic2022practical",
+        "seok2015cheetah",
+        "tk2026p04",
+        "tk2026p05",
+        "tk2026p07",
+        "wilson1927probable"
+      ]
+    },
+    {
+      "file": "02_system_overview.tex",
+      "word_count": 3057,
+      "figures": [
+        "fig:fig01_power_architecture"
+      ],
+      "tables": [
+        "tab:T1_power_constants"
+      ],
+      "citations": [
+        "iec60204_1_2016",
+        "katz2019minicheetah",
+        "wensing2017proprioceptive"
+      ]
+    },
+    {
+      "file": "03_board_protocol.tex",
+      "word_count": 2063,
+      "figures": [
+        "fig:fig02_can_frame_layout"
+      ],
+      "tables": [],
+      "citations": [
+        "goldberg1991floating",
+        "iso11898_1_2015",
+        "katz2019minicheetah",
+        "lamport1978time"
+      ]
+    },
+    {
+      "file": "04_monitor_state_machine.tex",
+      "word_count": 1702,
+      "figures": [
+        "fig:fig03_monitor_state_machine"
+      ],
+      "tables": [],
+      "citations": []
+    },
+    {
+      "file": "05_prewrite_readback_fifo.tex",
+      "word_count": 3442,
+      "figures": [
+        "fig:fig04_prewrite_readback_timing"
+      ],
+      "tables": [
+        "tab:repair_bmc"
+      ],
+      "citations": []
+    },
+    {
+      "file": "06_bench_confirmation.tex",
+      "word_count": 1647,
+      "figures": [
+        "fig:fig05_bench_confirm_windows"
+      ],
+      "tables": [
+        "tab:discharge_decision"
+      ],
+      "citations": []
+    },
+    {
+      "file": "07_key_cycle_persistence.tex",
+      "word_count": 1073,
+      "figures": [
+        "fig:fig08_key_cycle_state_file"
+      ],
+      "tables": [],
+      "citations": [
+        "bray2017rfc8259",
+        "goldberg1991floating"
+      ]
+    },
+    {
+      "file": "08_latch_hierarchy.tex",
+      "word_count": 2322,
+      "figures": [
+        "fig:fig06_latch_hierarchy"
+      ],
+      "tables": [],
+      "citations": [
+        "goldberg1991floating",
+        "koopman2010better",
+        "tk2026p08"
+      ]
+    },
+    {
+      "file": "09_verification.tex",
+      "word_count": 1994,
+      "figures": [
+        "fig:fig07_fault_coverage",
+        "fig:fig09_verification_gates"
+      ],
+      "tables": [
+        "tab:T3_campaign_ledger"
+      ],
+      "citations": [
+        "afzal2020challenges",
+        "basiri2016chaos",
+        "claessen2000quickcheck",
+        "jia2011mutation",
+        "mckeeman1998differential",
+        "petrovic2022practical",
+        "qi2015analysis",
+        "smith2015cure",
+        "timperley2018crashing",
+        "tk2026p01",
+        "tk2026p05",
+        "tk2026p07",
+        "wilson1927probable"
+      ]
+    },
+    {
+      "file": "10_review_history.tex",
+      "word_count": 738,
+      "figures": [],
+      "tables": [
+        "tab:T4_findings_and_status"
+      ],
+      "citations": [
+        "tk2026p01",
+        "tk2026p02"
+      ]
+    },
+    {
+      "file": "11_related_work.tex",
+      "word_count": 820,
+      "figures": [],
+      "tables": [],
+      "citations": [
+        "afzal2020challenges",
+        "avizienis1985nversion",
+        "avizienis2004dependable",
+        "basiri2016chaos",
+        "bonvoisin2020standardisation",
+        "bray2017rfc8259",
+        "chi2025berkeleyhumanoidlite",
+        "chowdhury2018slforge",
+        "claessen2000quickcheck",
+        "dinspec3105_1_2020",
+        "garcia2020robotics",
+        "goel2025greatmodels",
+        "goldberg1991floating",
+        "grimminger2020solo",
+        "iec60204_1_2016",
+        "iso11898_1_2015",
+        "iso13849_1_2023",
+        "isots15066_2016",
+        "jia2011mutation",
+        "katz2019minicheetah",
+        "kau2019stanforddoggo",
+        "kenneally2016minitaur",
+        "kim2025correlated",
+        "knight1986experimental",
+        "koopman2010better",
+        "lamport1978time",
+        "leveson2012safer",
+        "liao2025berkeleyhumanoid",
+        "luckcuck2019formal",
+        "mckeeman1998differential",
+        "monniaux2008pitfalls",
+        "ore2017dimensional",
+        "oshwa2012bestpractices",
+        "petrovic2022practical",
+        "qi2015analysis",
+        "radosavovic2024humanoid",
+        "seok2015cheetah",
+        "shi2025toddlerbot",
+        "smith2015cure",
+        "timperley2018crashing",
+        "tk2026p01",
+        "tk2026p02",
+        "wensing2017proprioceptive"
+      ]
+    },
+    {
+      "file": "12_limitations_and_conclusion.tex",
+      "word_count": 1937,
+      "figures": [],
+      "tables": [
+        "tab:commissioning_gates"
+      ],
+      "citations": [
+        "afzal2020challenges",
+        "tk2026p07"
+      ]
+    },
+    {
+      "file": "13_appendices.tex",
+      "word_count": 2531,
+      "figures": [
+        "fig:fig10_council_trajectory"
+      ],
+      "tables": [
+        "tab:A1_monitor_edges",
+        "tab:T5_evidence_ledger",
+        "tab:C1_limits"
+      ],
+      "citations": [
+        "tk2026p01"
+      ]
+    }
+  ],
+  "total_word_count": 25272,
+  "figures": {
+    "defined": [
+      "fig:fig01_power_architecture",
+      "fig:fig02_can_frame_layout",
+      "fig:fig03_monitor_state_machine",
+      "fig:fig04_prewrite_readback_timing",
+      "fig:fig05_bench_confirm_windows",
+      "fig:fig08_key_cycle_state_file",
+      "fig:fig06_latch_hierarchy",
+      "fig:fig07_fault_coverage",
+      "fig:fig09_verification_gates",
+      "fig:fig10_council_trajectory"
+    ],
+    "expected_from_outline": [
+      "fig:fig01_power_architecture",
+      "fig:fig02_can_frame_layout",
+      "fig:fig03_monitor_state_machine",
+      "fig:fig04_prewrite_readback_timing",
+      "fig:fig05_bench_confirm_windows",
+      "fig:fig06_latch_hierarchy",
+      "fig:fig07_fault_coverage",
+      "fig:fig08_key_cycle_state_file",
+      "fig:fig09_verification_gates",
+      "fig:fig10_council_trajectory"
+    ],
+    "parity_ok": true
+  },
+  "tables": {
+    "defined": [
+      "tab:T1_power_constants",
+      "tab:repair_bmc",
+      "tab:discharge_decision",
+      "tab:T3_campaign_ledger",
+      "tab:T4_findings_and_status",
+      "tab:commissioning_gates",
+      "tab:A1_monitor_edges",
+      "tab:T5_evidence_ledger",
+      "tab:C1_limits"
+    ],
+    "expected_from_outline": [
+      "tab:T1_power_constants",
+      "tab:T3_campaign_ledger",
+      "tab:T4_findings_and_status",
+      "tab:T5_evidence_ledger",
+      "tab:repair_bmc"
+    ],
+    "parity_ok": true
+  },
+  "citations": {
+    "bibliography": "_design_system/master_references.bib",
+    "unique_keys_used": [
+      "afzal2020challenges",
+      "avizienis1985nversion",
+      "avizienis2004dependable",
+      "basiri2016chaos",
+      "bonvoisin2020standardisation",
+      "bray2017rfc8259",
+      "chi2025berkeleyhumanoidlite",
+      "chowdhury2018slforge",
+      "claessen2000quickcheck",
+      "dinspec3105_1_2020",
+      "garcia2020robotics",
+      "goel2025greatmodels",
+      "goldberg1991floating",
+      "grimminger2020solo",
+      "iec60204_1_2016",
+      "iso11898_1_2015",
+      "iso13849_1_2023",
+      "isots15066_2016",
+      "jia2011mutation",
+      "katz2019minicheetah",
+      "kau2019stanforddoggo",
+      "kenneally2016minitaur",
+      "kim2025correlated",
+      "knight1986experimental",
+      "koopman2010better",
+      "lamport1978time",
+      "leveson2012safer",
+      "liao2025berkeleyhumanoid",
+      "luckcuck2019formal",
+      "mckeeman1998differential",
+      "monniaux2008pitfalls",
+      "ore2017dimensional",
+      "oshwa2012bestpractices",
+      "petrovic2022practical",
+      "qi2015analysis",
+      "radosavovic2024humanoid",
+      "seok2015cheetah",
+      "shi2025toddlerbot",
+      "smith2015cure",
+      "timperley2018crashing",
+      "tk2026p01",
+      "tk2026p02",
+      "tk2026p04",
+      "tk2026p05",
+      "tk2026p07",
+      "tk2026p08",
+      "wensing2017proprioceptive",
+      "wilson1927probable"
+    ],
+    "count": 48,
+    "missing_keys": []
+  },
+  "validation": {
+    "balanced_braces": true,
+    "balanced_environments": true,
+    "broken_refs": 0,
+    "raw_unescaped_underscores_or_percents": 0,
+    "non_ascii_chars": 0,
+    "path_or_username_leaks": 0,
+    "codename_or_jargon_leaks": 0
+  },
+  "forensic_audit_checklist": {
+    "P06-D01_committed_r22_sha_14990fa5": "Honored: cited committed SHA 14990fa59d98bf824002a00e6d40039211186d16 (66 commits above 167fc7ea; 2351/7930 line counts; +68/-47 and +449/-19 diffstat verified via git show), never uncommitted diff.",
+    "P06-D02_14990fa5_line_remapping": "Honored: all lowlevel/powerboard.py and tests/test_powerboard_clamp.py line anchors pinned to 14990fa5; prior commits tagged @eaddb6e or @f493f1b.",
+    "P06-D03_four_file_safety_boundary": "Honored: stated exact four-file non-test boundary {lowlevel/robot.py, lowlevel/safety.py, sysid/bench.py, sim/actuator.py} noting sim/actuator.py is simulated responder exempted at line 22.",
+    "P06-D04_exact_quaternion_norms": "Honored: wrote exact squared norm | ||q||_2^2 - 1 | <= 0.05 in lowlevel/imu.py:93 vs unsquared Euclidean norm | ||q||_2 - 1 | < 0.1 in lowlevel/safety.py:243.",
+    "P06-D05_systemd_timeout_45s": "Honored: cited TimeoutStopSec=45 from config/tk1-daemon.service:26 and explicitly noted the stale 15 s comment at lowlevel/daemon.py:55.",
+    "P06-D06_exact_commit_count_66": "Honored: used exact git rev-list count 66 commits (54 files, +19,438/-3,898).",
+    "P06-D07_branch_separation_r22_vs_sim": "Honored: pinned lowlevel/safety.py (930 lines) to 14990fa5 and noted parallel simulation branch 96587d73 (tk2026p07) without mixing anchors.",
+    "P06-D08_right_hip_roll_RL2_13_28_Nm": "Honored: kept right_hip_roll (RL2) as physically loaded stance actuator (13.28 N m cyclic vs 13.00 N m) while noting tools/torque_check.py bilateral summary key left_hip_roll.",
+    "P06-D09_set_zero_liveness_handshake": "Honored: included two-step pre-write liveness handshake (STOP reply + 0x7019 pre-read) and ZERO_GAP = 0.005 s.",
+    "bibtex_hygiene_and_canonical_keys": "Honored: 48 unique citekeys, 100% present verbatim in _design_system/master_references.bib, 0 deprecated aliases, 0 missing keys.",
+    "sanitized_systemd_path_convention": "Honored: used <service-user-home>/robot across prose and systemd references; zero host home-directory prefixes or workstation usernames anywhere.",
+    "quarantined_erroneous_audit_claims": "Honored: verified directly against commit 14990fa5 and excluded all ungrounded or mismatched claims flagged by the outline cautions (mislabeled power board/MCU, wrong FRM01 function, nonexistent cutoff/MOSFET/energy figures, nonexistent Monitor field names, untraceable gate counts, and mismatched BOM total)."
+  }
+}

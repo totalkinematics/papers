@@ -1,0 +1,213 @@
+{
+  "figure": "fig_tk1face_concurrency_protocol_depth_guard",
+  "tex": "sections/03_methodology.tex (figure*, \\tkwidegraphic)",
+  "size_in": [
+    6.5,
+    4.77
+  ],
+  "tier": "T2 (repository-documented) schematic of ios/TK1Face at a48b3d02 and 96587d73 (T1 iPhoneOS typechecked)",
+  "badges": [],
+  "command": "python3 -B make_fig_tk1face_concurrency_protocol_depth_guard.py",
+  "sources": [
+    {
+      "repo": "tk1 robot, KineBench/iOS branch",
+      "commit": "96587d73015638c4521bfad0fd30270375505a1e",
+      "paths": [
+        "ios/TK1Face/LineServer.swift",
+        "ios/TK1Face/Lines.swift",
+        "ios/TK1Face/Wire.swift",
+        "ios/TK1Face/RobotLink.swift",
+        "ios/TK1Face/RobotProtocol.swift",
+        "ios/TK1Face/Face.swift",
+        "ios/TK1Face/Sensors.swift",
+        "ios/TK1Face/SensorsState.swift",
+        "ios/project.yml",
+        "tests/test_audit_20261207_sim_kb_ios.py"
+      ],
+      "role": "Concurrency ownership (a) and allocation-free depth guard / loopback assertions (b)"
+    }
+  ],
+  "printed_values": [
+    {
+      "text": "Concurrency ownership under SWIFT_VERSION=5, SWIFT_STRICT_CONCURRENCY=complete",
+      "source": "ios/project.yml@a48b3d02:15; ios/project.yml@a48b3d02:16; ios/project.yml@96587d73:15; ios/project.yml@96587d73:16"
+    },
+    {
+      "text": "serial queue line-server",
+      "source": "ios/TK1Face/LineServer.swift@a48b3d02:27"
+    },
+    {
+      "text": "serial queue one per connection, .userInitiated",
+      "source": "ios/TK1Face/LineServer.swift@a48b3d02:179; ios/TK1Face/LineServer.swift@a48b3d02:179"
+    },
+    {
+      "text": "main actor",
+      "source": "ios/TK1Face/Face.swift@a48b3d02:7; ios/TK1Face/RobotLink.swift@a48b3d02:26"
+    },
+    {
+      "text": "guarded by NSLock",
+      "source": "ios/TK1Face/Sensors.swift@a48b3d02:15; ios/TK1Face/Sensors.swift@a48b3d02:17"
+    },
+    {
+      "text": "LineServer @unchecked Sendable",
+      "source": "ios/TK1Face/LineServer.swift@a48b3d02:10; ios/TK1Face/LineServer.swift@96587d73:10"
+    },
+    {
+      "text": "≤ 4 clients · keepalive 10/5/3 s · 10 s send deadline",
+      "source": "ios/TK1Face/LineServer.swift@a48b3d02:32; ios/TK1Face/LineServer.swift@a48b3d02:39; ios/TK1Face/LineServer.swift@a48b3d02:40; ios/TK1Face/LineServer.swift@a48b3d02:41; ios/TK1Face/LineServer.swift@a48b3d02:64"
+    },
+    {
+      "text": "evicts the stalest client idle ≥ 60 s when full · half-close drain",
+      "source": "ios/TK1Face/LineServer.swift@a48b3d02:56; ios/TK1Face/LineServer.swift@a48b3d02:138; ios/TK1Face/LineServer.swift@a48b3d02:157; ios/TK1Face/LineServer.swift@a48b3d02:235"
+    },
+    {
+      "text": "Lines Sendable struct",
+      "source": "ios/TK1Face/Lines.swift@a48b3d02:4; ios/TK1Face/Lines.swift@96587d73:4"
+    },
+    {
+      "text": "line > 64 KiB drops connection",
+      "source": "ios/TK1Face/Lines.swift@a48b3d02:8; ios/TK1Face/LineServer.swift@a48b3d02:189"
+    },
+    {
+      "text": "96587d73: parseRequest, panel b",
+      "source": "ios/TK1Face/RobotProtocol.swift@96587d73:16; ios/TK1Face/Lines.swift@96587d73:61"
+    },
+    {
+      "text": "Wire enum",
+      "source": "ios/TK1Face/Wire.swift@a48b3d02:9; ios/TK1Face/Wire.swift@96587d73:9"
+    },
+    {
+      "text": "isValidJSONObject",
+      "source": "ios/TK1Face/Wire.swift@a48b3d02:19"
+    },
+    {
+      "text": "or a fixed refusal",
+      "source": "ios/TK1Face/Wire.swift@a48b3d02:12; ios/TK1Face/Wire.swift@a48b3d02:13"
+    },
+    {
+      "text": "RobotLink @unchecked Sendable",
+      "source": "ios/TK1Face/RobotLink.swift@a48b3d02:14; ios/TK1Face/RobotLink.swift@96587d73:14"
+    },
+    {
+      "text": "answer: parse → interrupted gate → 5 ops",
+      "source": "ios/TK1Face/LineServer.swift@a48b3d02:248; ios/TK1Face/RobotLink.swift@a48b3d02:49; ios/TK1Face/RobotLink.swift@a48b3d02:57; ios/TK1Face/RobotLink.swift@a48b3d02:62, 73, 76, 79, 82"
+    },
+    {
+      "text": "96587d73: RobotResponder (Sendable)",
+      "source": "ios/TK1Face/RobotProtocol.swift@96587d73:5"
+    },
+    {
+      "text": "reply",
+      "source": "ios/TK1Face/LineServer.swift@a48b3d02:248; RobotLink.swift@a48b3d02 answer() returns Wire.line(reply, id:)"
+    },
+    {
+      "text": "work.async",
+      "source": "ios/TK1Face/LineServer.swift@a48b3d02:179; ios/TK1Face/LineServer.swift@a48b3d02:248"
+    },
+    {
+      "text": "queue.async: send",
+      "source": "ios/TK1Face/LineServer.swift@a48b3d02:27; ios/TK1Face/LineServer.swift@a48b3d02:111; ios/TK1Face/LineServer.swift@a48b3d02:214"
+    },
+    {
+      "text": "Face @MainActor @Observable: expression, caption, connected dot",
+      "source": "ios/TK1Face/Face.swift@a48b3d02:7; ios/TK1Face/Face.swift@96587d73:7"
+    },
+    {
+      "text": "main.async: connected",
+      "source": "ios/TK1Face/RobotLink.swift@a48b3d02:67, 84, 38"
+    },
+    {
+      "text": "main.sync: face op, battery",
+      "source": "ios/TK1Face/RobotLink.swift@a48b3d02:67, 84, 38"
+    },
+    {
+      "text": "photo depth pose status",
+      "source": "ios/TK1Face/RobotLink.swift@a48b3d02:62, 73, 76, 79, 82; ios/TK1Face/RobotLink.swift@a48b3d02:57"
+    },
+    {
+      "text": "Sensors @unchecked Sendable",
+      "source": "ios/TK1Face/Sensors.swift@a48b3d02:11; ios/TK1Face/Sensors.swift@96587d73:11"
+    },
+    {
+      "text": "96587d73: state & lock move to SensorsController<Frame>",
+      "source": "ios/TK1Face/SensorsState.swift@96587d73:192; ios/TK1Face/SensorsState.swift@96587d73:193; ios/TK1Face/Sensors.swift@96587d73:16"
+    },
+    {
+      "text": "lock: SensorsState, latest frame, world",
+      "source": "ios/TK1Face/Sensors.swift@a48b3d02:15; ios/TK1Face/SensorsState.swift@a48b3d02:5"
+    },
+    {
+      "text": "photoLock: one JPEG encode at a time",
+      "source": "ios/TK1Face/Sensors.swift@a48b3d02:17"
+    },
+    {
+      "text": "Depth guard before recursive JSONSerialization",
+      "source": "ios/TK1Face/Lines.swift@96587d73:61; ios/TK1Face/Lines.swift@96587d73:17"
+    },
+    {
+      "text": "line ≤ 64 KiB, else dropped",
+      "source": "ios/TK1Face/Lines.swift@96587d73:8; ios/TK1Face/LineServer.swift@a48b3d02:189"
+    },
+    {
+      "text": "96587d73: no 0x00 0xFE 0xFF byte",
+      "source": "ios/TK1Face/Lines.swift@96587d73:25"
+    },
+    {
+      "text": "96587d73: depth ≤ 8, string-aware",
+      "source": "ios/TK1Face/Lines.swift@96587d73:12; ios/TK1Face/Lines.swift@96587d73:43; ios/TK1Face/Lines.swift@96587d73:31; ios/TK1Face/Lines.swift@96587d73:55"
+    },
+    {
+      "text": "JSONSerialization",
+      "source": "ios/TK1Face/RobotLink.swift@a48b3d02:49; ios/TK1Face/Lines.swift@96587d73:61"
+    },
+    {
+      "text": "cast to [String: Any]",
+      "source": "ios/TK1Face/RobotLink.swift@a48b3d02:49; ios/TK1Face/RobotProtocol.swift@96587d73:16"
+    },
+    {
+      "text": "“the request is not a JSON object”",
+      "source": "ios/TK1Face/RobotLink.swift@a48b3d02:49; ios/TK1Face/RobotProtocol.swift@96587d73:16; tests/test_audit_20261207_sim_kb_ios.py@96587d73:7837, 7842, 7847, 7852"
+    },
+    {
+      "text": "a48b3d02 skipped both screens",
+      "source": "ios/TK1Face/RobotLink.swift@a48b3d02:49; ios/TK1Face/Lines.swift@a48b3d02:8"
+    },
+    {
+      "text": "600 nested objects (3,629 B) overflow the 512 KiB worker stack near depth ≈ 470 (SIGBUS), dropping robot odometry",
+      "source": "tests/test_audit_20261207_sim_kb_ios.py@96587d73:7833 (deep_obj_600)"
+    },
+    {
+      "text": "600 nested objects, 3,629 B",
+      "source": "tests/test_audit_20261207_sim_kb_ios.py@96587d73:7833 (deep_obj_600)"
+    },
+    {
+      "text": "600 nested arrays, 1,229 B",
+      "source": "tests/test_audit_20261207_sim_kb_ios.py@96587d73:7840 (deep_arr_600)"
+    },
+    {
+      "text": "depth-9 object",
+      "source": "tests/test_audit_20261207_sim_kb_ios.py@96587d73:7845 (deep_obj_9)"
+    },
+    {
+      "text": "same in UTF-16LE, 7,258 B",
+      "source": "tests/test_audit_20261207_sim_kb_ios.py@96587d73:7850 (utf16_payload)"
+    },
+    {
+      "text": "depth-8 object",
+      "source": "tests/test_audit_20261207_sim_kb_ios.py@96587d73:7855 (depth_8)"
+    },
+    {
+      "text": "caption with 600 { and \\\"",
+      "source": "tests/test_audit_20261207_sim_kb_ios.py@96587d73:7859 (tricky_caption)"
+    },
+    {
+      "text": "follow-up pose & status ok",
+      "source": "tests/test_audit_20261207_sim_kb_ios.py@96587d73:7869"
+    }
+  ],
+  "simplifications": [
+    "Wire protocol and 7-string refusal allowlist appear in Appendix D (eliminating duplication).",
+    "No nested boxes or padlock icons; commit 96587d73 additions shown inline in amber text."
+  ],
+  "discrepancies_with_tex": []
+}

@@ -1,0 +1,59 @@
+% =============================================================================
+% Section 2: Related Work
+% =============================================================================
+
+\section{Related work}
+\label{sec:related_work}
+
+This section positions \texttt{tk1} across bolted-joint standards, aluminum and polymer fastening, open-source humanoid platforms, programmatic CAD, and simulation parity.
+
+\subsection{Bolted-joint standards and torque-preload uncertainty}
+\label{sec:rw_standards}
+
+Systematic calculation of preloaded cylindrical bolted joints is codified in VDI~2230 Part~1~\cite{vdi2015vdi2230}, aerospace practice in \mbox{ECSS-E-HB-32-23A}~\cite{ecss2010fasteners}, and foundational design texts~\cite{bickford2008bolted,budynas2019shigley}.
+Motosh~\cite{motosh1976bolts} established the canonical split of tightening torque into elastic thread-pitch advance, thread-flank friction, and under-head bearing friction.
+Because torque-controlled assembly suffers wide scatter in thread friction $\mu_t$ and bearing friction $\mu_b$, VDI~2230 and Bickford~\cite{bickford2008bolted} emphasize that one nominal nut factor ($K \approx 0.20$) cannot bound both over-tightening and under-clamping, introducing tightening factors $\alpha_A$ and dual friction bounds.
+Crucially, both VDI~2230 and \mbox{ECSS-E-HB-32-23A} note that conical seats---such as ISO~10642 \tkqty{90}{\degree} countersunk heads---amplify normal seat force by $\csc(\lambda/2)$ relative to axial preload, raising under-head friction torque well above flat-collar sockets at the same $\mu_b$.
+Under cyclic transverse loading, Junker~\cite{junker1969loosening} showed that once faying friction is exceeded and transverse micro-slip starts, preloaded screws self-loosen rapidly regardless of axial reserve.
+General tolerances for untoleranced linear dimensions are governed by \mbox{ISO~2768-1}~\cite{iso2768_1_1989}, whose class~m band steps discontinuously from \tkqty{\pm 0.10}{\milli\meter} to \tkqty{\pm 0.20}{\milli\meter} above \tkqty{6.0}{\milli\meter}.
+
+Despite their rigor, industrial standards prescribe manual worksheets that rely on consistent human discipline across every fastener.
+Nothing in a standard stops a CAD script from applying a flat-collar $K = 0.20$ to a countersunk screw or reusing one scalar tolerance across an ISO~2768-1 band boundary.
+In \texttt{tk1}, these mechanics are encoded directly in software: $K$ is indexed by head geometry and bound, strip and clamp checks evaluate opposing friction extremes, and a generator-wide census audits every joint site automatically.
+
+\subsection{Threads in aluminum and fasteners in printed parts}
+\label{sec:rw_threads_polymers}
+
+When high-strength steel screws (property class 10.9 or 12.9) thread into tapped aluminum such as \mbox{6061-T6}, internal thread shear in the weaker host governs stripping well before bolt tensile yield.
+Alexander~\cite{alexander1977threaded} formulated the classical thread-stripping model linking internal shear area, nominal diameter, engagement length, and host shear strength, including radial nut dilation and thread bending.
+In additively manufactured polymers, knurled brass heat-set inserts supply reusable metallic threads; Kastner et al.~\cite{kastner2023inserts} characterized insert pull-out in fused-layer thermoplastics, showing strong sensitivity to boss geometry, wall thickness, and print orientation.
+Furthermore, bolted joints clamping polymer or composite stacks undergo viscoelastic creep and preload relaxation~\cite{xie2020preloadcreep}, making sustained friction-critical clamping unreliable in printed thermoplastics.
+
+Analytical strip equations are commonly evaluated at nominal engagement rather than across worst-case screw-length bands ($\pm\delta_{js15}$), incomplete thread points ($2P$), plate-thickness tolerances, and washer tolerances.
+Our pipeline propagates the full worst-case geometric stack at every site to compute minimum full-thread engagement $L_{\mathrm{full,min}}$, caps wet-bound preload at $0.70\times$ (robot) or $0.50\times$ (bench and \texttt{EL05}) of modeled aluminum strip capacity, forbids clamping primary actuator loads through polymer parts, and enforces dry assembly with low torque ceilings on all brass inserts.
+
+\subsection{Legged and humanoid hardware platforms}
+\label{sec:rw_humanoids}
+
+Modern dynamic legged robots draw heavily on the proprioceptive quasi-direct-drive (QDD) paradigm established by MIT Cheetah~\cite{seok2015cheetah,wensing2017proprioceptive} and Mini Cheetah~\cite{katz2019minicheetah}, and broadened by modular open platforms such as Solo~\cite{grimminger2020solo}.
+Recent open-source bipedal and humanoid platforms include 3D-printed educational robots such as Poppy~\cite{lapeyre2014poppy} and Open Duck Mini~\cite{pirrone2025duck}, compact loco-manipulation platforms such as ToddlerBot~\cite{shi2025toddlerbot}, planetary QDD humanoids such as Berkeley Humanoid~\cite{liao2025berkeleyhumanoid}, and low-reduction 3D-printed cycloidal QDD humanoids such as Berkeley Humanoid Lite~\cite{chi2025berkeleyhumanoidlite}, alongside open manipulation hardware such as SO-101~\cite{therobotstudio2024soarm100} and depth cameras such as Intel RealSense~\cite{keselman2017realsense}.
+Our companion overview~\cite{tk2026p04} situates \texttt{tk1} within a four-robot verification-first ecosystem.
+
+Across this literature, hardware papers emphasize actuator bandwidth, gear ratio, kinematic workspace, cost, and experimental control performance.
+Structural fastening, dowel load sharing, countersink clearances, and threadlocker selection are usually described qualitatively and validated only after hardware assembly.
+\texttt{tk1} addresses the complementary pre-fabrication stage: every bolted joint, dowel fit, and sheet-metal clearance is audited analytically and geometrically before purchasing parts, while unmeasured physical parameters are isolated behind explicit bench commissioning gates.
+
+\subsection{Code-CAD, exploded views, and simulation consistency}
+\label{sec:rw_cad_sim}
+
+Programmatic design pipelines compile functional or structural specifications into printable robot mechanisms~\cite{mehta2014cogeneration,megaro2015interactive}.
+In parallel, open-hardware standards and surveys---OSHWA best practices~\cite{oshwa2012bestpractices}, DIN~SPEC~3105-1~\cite{dinspec3105_1_2020}, community studies~\cite{bonvoisin2020standardisation}, and openness metrics~\cite{bonvoisin2018openometer}---advocate reproducible bills of materials, drawings, and versioned build artifacts.
+In technical illustration, Saito and Takahashi~\cite{saito1990comprehensible} introduced comprehensible hidden-line rendering, Agrawala et~al.~\cite{agrawala2003assembly} formalized cognitive assembly-instruction principles, and Li et~al.~\cite{li2008exploded} automated interactive exploded views.
+Yet parametric CAD scripts rarely pair part generation with automated mechanical-engineering assertions, and illustration pipelines optimize visual clarity rather than fastener verification.
+In \texttt{tk1}, the CAD codebase serves as an executable specification: instantiating a joint automatically sizes and checks its fasteners, and the rendered assembly plates (\cref{fig:hero} and \cref{sec:architecture}) project directly from the audited \mbox{B-Rep} assemblies.
+
+On the simulation side, physics engines such as MuJoCo~\cite{todorov2012mujoco} depend on accurate link masses, centers of mass, and inertia tensors.
+Empirical studies of robotics software~\cite{garcia2020robotics,afzal2020challenges}, physical-unit defects~\cite{ore2017dimensional}, and simulation-based testing of robot bugs~\cite{timperley2018crashing} highlight systemic modeling and verification hazards across robotics stacks, while an empirical audit of public URDF corpora~\cite{tola2024urdf} specifically documents widespread drift, invalid inertia matrices, and geometric mismatches between CAD sources and exported robot models.
+Real-time collision libraries such as FCL~\cite{pan2012fcl} rely on fast convex distance queries via GJK~\cite{gilbert1988gjk} over approximate convex decompositions~\cite{mamou2016vhacd,wei2022coacd}, trading exact boundary accuracy for speed.
+Offline pre-fabrication checks instead evaluate exact OpenCASCADE \mbox{B-Rep} boolean intersection volumes to catch submillimeter interferences with zero convex-decomposition error.
+\texttt{tk1} eliminates silent CAD-to-simulation drift by regenerating \tkpath{assets/tk1.xml} deterministically from CAD \mbox{B-Rep} inertials, enforcing exact-text CI parity, and binding policies to geometry through a canonical physics hash.

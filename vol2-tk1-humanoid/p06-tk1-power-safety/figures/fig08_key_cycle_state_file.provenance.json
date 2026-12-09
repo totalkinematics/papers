@@ -1,0 +1,422 @@
+{
+ "figure": "fig08_key_cycle_state_file",
+ "robot_commit": "14990fa59d98bf824002a00e6d40039211186d16",
+ "columns": [
+  "figure",
+  "quantity",
+  "value",
+  "label",
+  "anchor",
+  "commit_sha"
+ ],
+ "rows": [
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "state file path",
+   "value": "key-cycle-owed in systemd StateDirectory=tk1",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:46-47",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "state file contract",
+   "value": "persisted before WRITE_PARAM; cleared only by acknowledge_key_cycle()",
+   "label": "docstring",
+   "anchor": "lowlevel/powerboard.py:48-56",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "configure() reads the held 0x8003 and 0x8001",
+   "value": "validate=False",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1459-1462",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "configure() persists before the first frame",
+   "value": "record_key_cycle_owed() then bus.send",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1466-1482",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "clamp_test() persists before its 0x8003 write",
+   "value": "record :509, send :511, rollback :512-515",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:487-526",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "overcurrent_test() persists before its 0x8001 write",
+   "value": "record :552, send :554, rollback :555-558",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:533-569",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "OSError while persisting",
+   "value": "raised before any bus.send (no frame is sent)",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1477-1482, :1078-1080",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "BusError on the 0x8003 frame",
+   "value": "snapshot restored",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1481-1486",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "BusError on the 0x8001 frame",
+   "value": "snapshot restored, clamp re-recorded (trip undone, clamp kept)",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1487-1493",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "Monitor persists on a differing read-back reply",
+   "value": "_read_reply() -> _persist_record()",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2177-2208, :2157-2163",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "record_key_cycle_owed() on a rejected record",
+   "value": "raises OSError (refusing to overwrite)",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1078-1080",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "record_key_cycle_owed() merge",
+   "value": "clamp and trip entries merged",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1081-1083",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "entry fields",
+   "value": "wanted, reason; stored if known; boot_id if known and the flag is set",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1071-1075",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "CLAMP_NEEDS_KEY_CYCLE / TRIP_NEEDS_KEY_CYCLE",
+   "value": "True / True",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:658, :660",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "_write_state() steps",
+   "value": "mkstemp in daemon state dir, write, flush, fsync(fd), chmod 0644, os.replace",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:881-902 (mkstemp :891, fsync :895-897, chmod :898, replace :899)",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "file mode",
+   "value": "0644",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:898",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "parent state directory must exist (default path)",
+   "value": "raises otherwise",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:883-889",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "parent-directory fsync",
+   "value": "absent",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:881-902",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "'open durability gap'",
+   "value": "the paper's stated limitation",
+   "label": "plan-doc",
+   "anchor": "sections/07_key_cycle_persistence.tex:48",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "_MAX_STATE_BYTES",
+   "value": "16,384 bytes",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:751",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "_inspect_state() rejects symlinks",
+   "value": "O_NOFOLLOW -> ELOOP",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:765-770",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "_inspect_state() rejects non-regular files",
+   "value": "EOPNOTSUPP / ENXIO; S_ISREG",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:771-772, :791-792",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "_inspect_state() rejects files over the limit",
+   "value": "over 16,384 bytes",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:795-818",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "_inspect_state() rejects non-finite JSON values",
+   "value": "parse_constant=_reject_json_constant",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:820-821, :238",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "_inspect_state() rejects other keys",
+   "value": "keys must be a non-empty subset of clamp, trip",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:828",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "a rejected file still blocks",
+   "value": "load_key_cycle_owed() returns the error",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1090-1092",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "L2 key_cycle_owed loaded at Monitor start",
+   "value": "load_key_cycle_owed()",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1649",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "L2 set by the Monitor",
+   "value": "_persist_record()",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2158",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "L4 persist error",
+   "value": "the Monitor's record raised OSError",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2164-2169",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "L4 reset",
+   "value": "none in code (sticky setup_error)",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1682, :1769-1772",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "board_block()",
+   "value": "setup_error or key_cycle_owed",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:819-833",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "board_block() gates",
+   "value": "stand, walk, set_velocity, set_arms",
+   "label": "committed-code",
+   "anchor": "lowlevel/control.py:493, :524; lowlevel/daemon.py:594, :620",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "sysid.bench power-key-cycled",
+   "value": "runs acknowledge_key_cycle()",
+   "label": "committed-code",
+   "anchor": "sysid/bench.py:31-33, :1540-1590",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "24 V rail",
+   "value": "PC on the board's 24 V output; the key pull reboots it",
+   "label": "docstring",
+   "anchor": "lowlevel/powerboard.py:58-61",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "default path boot_id check",
+   "value": "refuse if the current boot_id equals a recorded one",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1291-1301",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "no boot_id: operator-confirmed",
+   "value": "boot ID unavailable, or the record had none",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1302-1307",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "--wait-cycle",
+   "value": "wall-powered PC (or PC powered ahead of the key)",
+   "label": "committed-code",
+   "anchor": "sysid/bench.py:1155-1161",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "KEY_CYCLE_MIN_SILENCE",
+   "value": "5.0 s",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:62",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "witness timeout",
+   "value": "120 s (120.0)",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:954, :1201",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "STATUS reply after the silence",
+   "value": "required",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1000-1015",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "--wait-cycle skips the boot_id check",
+   "value": "evidence is the witnessed silence",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1284-1285",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "R22-A-4",
+   "value": "any CAN outage of 5.0 s or more passes as a key pull (open)",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-opus.md:156",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "--reset-corrupt",
+   "value": "malformed regular file only",
+   "label": "committed-code",
+   "anchor": "sysid/bench.py:1162-1168; lowlevel/powerboard.py:1217-1223",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "--reset-corrupt with --wait-cycle",
+   "value": "witness, read registers, unlink",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1232-1236",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "--reset-corrupt without --wait-cycle",
+   "value": "fresh boot_id-stamped pending record",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1141-1189; sysid/bench.py:1540-1590",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "record unlinked",
+   "value": "after 0x8003 and 0x8001 read back finite, in range and at any recorded wanted value",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1103-1125, :1247-1283, :1308",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "CLAMP_TOLERANCE (wanted-value match)",
+   "value": "0.05",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:656",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "registers",
+   "value": "0x8003 discharge (clamp), 0x8001 overcurrent (trip)",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:146-147",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "next daemon start loads no L2",
+   "value": "restart procedure after power-key-cycled",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1649; docs/build.md:1008-1017",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "footer",
+   "value": "no state file written on the robot computer; power-loss behavior untested",
+   "label": "author-check",
+   "anchor": "sections/07_key_cycle_persistence.tex:14",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig08_key_cycle_state_file",
+   "quantity": "R13 Seat A on the directory fsync",
+   "value": "called the missing fsync harmless",
+   "label": "reviewer-gate",
+   "anchor": "council-r13-tk1-power-bom-docs-opus.md:207",
+   "commit_sha": null
+  }
+ ]
+}

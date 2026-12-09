@@ -1,0 +1,153 @@
+% =============================================================================
+% Section 7: Browser Verification, Accessibility, and Visual Craft
+% =============================================================================
+\section{Browser verification, accessibility, and visual craft}\label{sec:browser}
+
+Static builds and unit tests cannot observe GLSL shader execution, edge-injected CSP enforcement, WebGL recovery, responsive layout, motion controls, or rendered WCAG~2.1 contrast.
+To verify those live behaviors, a \num{1645}\nobreakdash-line Playwright harness in \tkpath{scripts/checks.mjs} executes 23~named checks against a local Cloudflare Workers Static Assets server.
+All browser-runtime claims in this section are scoped to Playwright~1.65.1's bundled Chromium engine with SwiftShader software WebGL; WebKit, Firefox, and hardware-GPU paths remain untested at \texttt{65bfe3f}.
+
+\subsection{Local edge emulation harness and shared failure semantics}\label{sec:browser_harness}
+
+Each browser run boots \texttt{wrangler dev} on \texttt{127.0.0.1:8788} serving \tkpath{dist/} so requests traverse Cloudflare's static-asset router and \tkpath{dist/_headers} parser.
+Check~1 (\texttt{headers}) sends direct HTTP requests across four routes and a preview host.
+Checks~\mbox{2--23} drive headless Playwright~1.65.1 (bundled Chromium~159.0.8154.6) with software WebGL (\texttt{SwiftShader}) at a default \numproduct{1440 x 900} viewport unless overridden.
+
+Three harness invariants prevent silent test weakening:
+\begin{enumerate}
+  \item \emph{Shared failure predicate across 22~browser checks:} Inside \texttt{open()}, listeners log \texttt{pageerror}, \texttt{console.error}, and pre-load \texttt{securitypolicyviolation} events in \texttt{page.problems}.
+  The wrapper \texttt{check()} asserts \texttt{page.problems} empty after each run.
+  Narrow exemptions cover only four injected-fault checks: \texttt{allow404} on \tkpath{/no-such-page} (Check~2), and \texttt{ignoreProblems} in Check~6 (\texttt{load-retried}), Check~9 (\texttt{dispose-aborts}), and Check~23 (\texttt{reveal-fallback}).
+  Check~3 (\texttt{no-silent-404}) acts as a self-test by fetching \texttt{/definitely-missing-asset-check} and asserting that a 404 console error \emph{is} logged.
+  \item \emph{Fail-closed filter matching:} Passing an unmatched \texttt{ONLY} filter aborts with exit~1 and prints \mbox{\texttt{FAIL ONLY: matched 0 check(s)}}, blocking misspelled filters from passing silently.
+  \item \emph{Pixel checks and anti-flake settling:} The harness decodes live PNGs via \texttt{sharp} (\texttt{0.34.5}) to check rendered WCAG~2.1 contrast with the exact \texttt{0.04045} sRGB cutoff.
+  It also inspects WebGL bright-pixel recovery after GPU reset and frozen Synchronized Multimedia Integration Language (SMIL) SVG pixels under \texttt{no-js}.
+  Its \texttt{settleDeck()} helper waits for reveal completion and two \texttt{requestAnimationFrame} ticks to avoid timing flake under CPU throttling.
+  During hardening, \texttt{kinebench-a11y} passed 5/5~consecutive repeats under $6\times$ CPU throttle.
+  Under the exact one-sided \tkqty{95}{\percent} zero-failure bound $1 - 0.05^{1/N}$, five clean repeats ($N=5$) upper-bound flake probability only at $0.451$, making this a development smoke check rather than a tight reliability bound ($N \ge 59$ repeats are needed to bound flake below \tkqty{5}{\percent}, since $1 - 0.05^{1/59} = 0.0495$).
+\end{enumerate}
+
+Two companion scripts assist visual inspection.
+The 73-line runner \tkpath{scripts/shots.mjs} captures 15~desktop (\numproduct{1440 x 900}, including reverse-scroll frames \texttt{13-up-hand1}, \texttt{14-up-intel-end}, and \texttt{15-up-tk1}) and 12~mobile (\numproduct{390 x 844}) views, plus a \texttt{REDUCED=1} freeze mode.
+Likewise, \tkpath{scripts/og.mjs} (31~lines) renders the \numproduct{1200 x 630} social card \tkpath{public/og.png} (\tkqty{217633}{\byte}) under SwiftShader and fails on any runtime or CSP error.
+
+\subsection{The 23-check coverage matrix}\label{sec:browser_matrix}
+
+\Cref{fig:fig_browser_check_matrix} maps all 23~checks across viewports, pixel ratios, motion modes, script states, and injected faults.
+\Cref{app:checks} lists every check with exact source line anchors (lines~\mbox{230--1594}).
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig_browser_check_matrix.pdf}
+  \caption{All 22~in-browser checks share one failure predicate (zero page errors, console errors, or CSP violations outside scoped fault hooks), and every named check exercises at least one condition. Check~1 runs HTTP-only; hollow rings mark the default \numproduct{1440 x 900} viewport, filled circles mark check-specific viewports or modes, and diamonds mark injected faults. Cells record static coverage at \texttt{65bfe3f}, not CI pass outcomes.}
+  \label{fig:fig_browser_check_matrix}
+\end{figure*}
+
+The suite divides into five functional groups:
+\begin{itemize}
+  \item \emph{Security and edge delivery (Checks~\mbox{1--4}):} Check~1 (\texttt{headers}) verifies HTTP status, seven security headers, immutable \tkpath{/_astro/*} caching, and preview \texttt{noindex} across four paths.
+  Check~2 (\texttt{csp}) verifies full loading of all four robots and \texttt{scene} under live CSP plus 404 metadata.
+  Check~3 (\texttt{no-silent-404}) is the harness self-test, and Check~4 (\texttt{cloudflare-beacon}) verifies local Cloudflare Web Analytics injection (\texttt{beacon.min.js} $\to$ \tkpath{/cdn-cgi/rum}) with zero CSP errors.
+  \item \emph{WebGL and faults (Checks~\mbox{5--10}, \mbox{15--16}):} Applying chaos testing~\citep{basiri2016chaos}, Check~5 (\texttt{context-restored}) triggers \texttt{WEBGL\_lose\_context} resets, asserting clear color ($\pm 2$~RGB) and \texttt{sharp} bright-pixel recovery of \mbox{$\ge$\,\tkqty{50}{\percent}}.
+  Check~6 (\texttt{load-retried}) aborts the initial \tkpath{/hand1/model.bin.gz} fetch to verify retry.
+  Check~7 (\texttt{drag-released}) verifies \texttt{.loader} hit-testing and drag release across \texttt{blur}, \texttt{pointercancel}, right-click, and zero-button (\mbox{\texttt{buttons: 0}}) input, while Check~8 (\texttt{pixel-ratio}) tests DPR~2 at \tkqty{2880}{\px} backing width.
+  Check~9 (\texttt{dispose-aborts}) injects \texttt{404}/\texttt{503} faults on \texttt{tk1} to confirm \texttt{.no-webgl} fallback with zero post-dispose retries for \tkqty{3.5}{\second}.
+  Check~10 (\texttt{reverse-scroll-plot}) exercises reverse scrolling at \numproduct{920 x 480} until draw-in reaches \num{105440}~vertices (asserted \mbox{$\ge$\,\num{100000}} and \tkqty{100}{\percent} drawn).
+  Check~15 (\texttt{fetch-parallel}) delays \texttt{.json} by \tkqty{800}{\milli\second} to confirm parallel \texttt{.bin.gz} fetches, and Check~16 (\texttt{shared-materials}) caps robot meshes at \mbox{$\le$\,\num{3}}~materials.
+  \item \emph{Responsive layout geometry (Checks~11, \mbox{17--18}):} Check~11 (\texttt{breakpoint}) checks widths of 899, 900, and \tkqty{901}{\px} to match \texttt{stage.narrow} and \texttt{view.offsetX} to the \tkqty{900}{\px} breakpoint.
+  Check~17 (\texttt{short-viewport}) checks short-desktop \numproduct{1440 x 600} header and console clearance, and Check~18 (\texttt{mobile-mission}) enforces mobile gaps \mbox{$\ge$\,\tkqty{16}{\px}} at \numproduct{390 x 844} and \numproduct{320 x 568}.
+  \item \emph{Motion and fallbacks (Checks~12, 14, \mbox{19--20}, \mbox{22--23}):} Under reduced motion, Check~12 (\texttt{reduced-\allowbreak motion-idle}) verifies zero idle WebGL frames over \tkqty{1.5}{\second}.
+  Live toggles in Check~14 (\texttt{reduced-\allowbreak motion-live}) switch between \texttt{no-preference} and \texttt{reduce}, keeping explicit pause intact and canceling mid-drag.
+  Check~19 (\texttt{console-\allowbreak reachable}) tests six viewport and mode cells on \texttt{\#intelligence}, verifying the \texttt{<div role="region"><ol>} layout and full \tkqty{42.45}{\second} scroll reach (formatted as \mbox{\texttt{t+42.5\,s}} via \texttt{toFixed(1)}).
+  Check~20 (\texttt{no-js-reduced}) queries Chrome DevTools Protocol (CDP) \texttt{getFullAXTree} for zero orphan \texttt{tabpanel} roles and verifies frozen Bloch-sphere pixels.
+  Check~22 (\texttt{motion-pause}) checks WCAG~2.1 SC~2.2.2 pause idling over \tkqty{1}{\second}.
+  Finally, Check~23 (\texttt{reveal-\allowbreak fallback}) aborts \tkpath{**/_astro/*.js} and tests print styles, confirming fail-open \texttt{opacity: 1} on \texttt{[data-reveal]} elements and \mbox{$\le$\,\tkqty{1}{\px}} horizontal overflow at \numproduct{320 x 568}.
+  \item \emph{Rendered contrast and APG carousel checks (Checks~13, 21):} Check~13 (\texttt{hero-\allowbreak scroll-cue}) checks CSS and \texttt{sharp}-rendered contrast \mbox{$\ge$\,\tkratio{3.0}{1}} on the reduced-motion cue.
+  Check~21 (\texttt{kinebench-\allowbreak a11y}) verifies WAI-ARIA Authoring Practices Guide (APG) carousel roles (\texttt{tablist/\allowbreak tab/\allowbreak tabpanel}), modifier-key ignoring, ARIA update before \texttt{focus()}, \mbox{$\ge$\,\tkqty{24}{\px}} tab targets, and a first-focusable \mbox{$\ge$\,\tkqty{44}{\px}} pause button.
+  It also checks sticky pause retention, word-count dwell scaling (\texttt{sort-two} \mbox{$\ge$\,\tkqty{8000}{\milli\second}}), \numproduct{390 x 844} touch dwell, and \mbox{$\ge$\,\tkratio{3.2}{1}} selected-tick contrast at $t=0$.
+\end{itemize}
+
+\subsection{Typography, motion, and alpha-composited contrast}\label{sec:contrast_motion}
+
+Commit \texttt{ce3a042} slimmed self-hosted font transfers, fixed HTML5 landmark nesting, and established exact WCAG~2.1 contrast proofs across opaque dark surfaces and translucent WebGL scrims.
+
+\paragraph{Self-hosted font slimming and valid HTML5 landmarks}
+To prevent external CDN leaks and cut transfer size, commit \texttt{ce3a042} replaced the two-axis Hubot Sans package (\texttt{standard.css}, Latin \texttt{.woff2} \tkqty{93100}{\byte}) with single-axis \texttt{wght.css} (\tkqty{48284}{\byte}; saving \tkqty{44816}{\byte} or \tkqty{48.1}{\percent}) and dropped unused IBM Plex Mono~500 subsets.
+It paired that face with Latin regular and italic subsets for Instrument Serif (\texttt{latin-400.css} and \texttt{latin-400-\allowbreak italic.css}) and Latin regular for IBM Plex Mono.
+Emitted \texttt{.woff2} files under \tkpath{dist/_astro/} dropped from 17 to~6: three Hubot Sans subsets (\texttt{latin}, \texttt{latin-ext}, \texttt{vietnamese}) plus Latin Instrument Serif (regular and italic) and IBM Plex Mono, with only two Latin faces preloaded.
+Placing the main module script inside \texttt{<Fragment slot="head">} keeps \tkpath{dist/index.html} ending cleanly with \texttt{</footer>}\allowbreak\texttt{</body>}\allowbreak\texttt{</html>}, and moving \texttt{[data-close]} inside \texttt{<main id="main">} leaves zero orphan top-level landmarks.
+
+\paragraph{Fail-open fallbacks and breakpoints}
+CSS hides staged reveal, console, and deck blocks \emph{only} after scripts set \texttt{.reveal-ready}, \texttt{.console-ready}, and \texttt{.deck-ready}.
+This ensures fail-open display under blocked scripts, \texttt{no-js}, or print.
+Live \texttt{matchMedia} listeners for reduced motion and the WCAG~2.1 SC~2.2.2 pause toggle (\texttt{[data-motion-toggle]}) share one controller in \texttt{main.ts}.
+That controller halts WebGL at zero idle frames, destroys Lenis smooth scrolling, pauses SMIL SVGs, freezes KineBench auto-advance, and disables hero drag.
+
+In \texttt{global.css} (lines~\mbox{252--265}), responsive rules clear sticky positioning and \texttt{min-height} locks on \texttt{.screen} and its inner \texttt{.wrap} for short landscape phones (height \mbox{$\le$\,\tkqty{440}{\px}}).
+For short desktop screens, line~219 of \texttt{Intelligence.astro} targets widths \mbox{$\ge$\,\tkqty{901}{\px}} and heights \mbox{$\le$\,\tkqty{760}{\px}}, whereas \texttt{Design.astro} defines no height query.
+One fallback trade-off remains: \texttt{html.no-webgl} and \texttt{html.no-js} keep \texttt{160svh} (\texttt{global.css}, line~196) and \texttt{240svh} (\texttt{Intelligence.astro}, line~54) scroll spacers when WebGL is absent, leaving extra vertical whitespace for future cleanup.
+
+\paragraph{WCAG~2.1 contrast proof: opaque tokens and worst-case translucent scrims}
+Evaluating WCAG~2.1 relative luminance~\citep{w3c2018wcag21} with the exact \texttt{0.04045} sRGB linearization cutoff proves that every opaque dark-surface token clears SC~1.4.3 (\mbox{$\ge$\,\tkratio{4.5}{1}} for text) and SC~1.4.11 (\mbox{$\ge$\,\tkratio{3.0}{1}} for non-text UI; analytical evidence, \cref{tab:contrast_tokens}).
+
+\begin{table*}[tbp]
+\centering
+\caption{Every opaque dark-surface token and both worst-case translucent WebGL scrims clear WCAG~2.1 AA contrast floors under the exact \texttt{0.04045} sRGB linearization cutoff. Analytic contrast ratios (to~1) across tokens in \texttt{src/styles/global.css}, the desktop card scrim (\texttt{Design.astro}:35, $\alpha = 0.92$), and the console scrim (\texttt{Intelligence.astro}:71, $\alpha = 0.94$) over solid bright \texttt{\#edebe5} wireframes.}
+\label{tab:contrast_tokens}
+\small
+\tkwide{%
+\begin{tabularx}{\tkwidewidth}{@{}>{\hsize=1.35\hsize}L l S[table-format=2.2] S[table-format=2.2] S[table-format=2.2] >{\hsize=0.65\hsize}L@{}}
+\toprule
+Token or UI element & Hex or alpha & {On \texttt{--bg}} & {On \texttt{--bg-2}} & {On \texttt{--bg-3}} & WCAG gate \\
+ & & {(\texttt{\#0b0b0c})} & {(\texttt{\#111113})} & {(\texttt{\#17171a})} & (ratio to 1) \\
+\midrule
+\texttt{--ink} (primary text) & \texttt{\#edebe5} & 16.50 & 15.82 & 15.01 & AAA text \\
+\texttt{--ink-2} (secondary copy) & \texttt{\#a3a09a} & 7.54 & 7.23 & 6.86 & AAA / AA text \\
+\texttt{--ink-3} (labels / muted copy) & \texttt{\#8a8780} & 5.49 & 5.26 & 4.99 & AA text (\mbox{$\ge$\,4.5}) \\
+\texttt{--signal} (accent / paused tick) & \texttt{\#ff5b2e} & 6.36 & 6.10 & 5.78 & AA text and UI \\
+Unselected tick / track / border & \texttt{\#6b6964} & {---} & 3.44 & {---} & AA non-text (\mbox{$\ge$\,3.0}) \\
+Selected KineBench tick ($t=0$, \tkqty{4}{\px}) & \texttt{\#bc4626} & {---} & 3.63 & {---} & AA non-text (\mbox{$\ge$\,3.0}) \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Worst-case alpha-composited scrims over solid \textup{\texttt{\#edebe5}} WebGL wireframes (muted \textup{\texttt{--ink-3}})}} \\
+\midrule
+\texttt{Design.astro}:35 desktop card (\mbox{$\alpha=0.92$}) & \texttt{rgb(11 11 12 / 0.92)} & \multicolumn{3}{l}{Effective bg \texttt{\#1d1d1d} $\to$ \num{4.70}} & AA text (\mbox{$\ge$\,4.5}) \\
+\texttt{Intelligence.astro}:71 console (\mbox{$\alpha=0.94$}) & \texttt{rgb(17 17 19 / 0.94)} & \multicolumn{3}{l}{Effective bg \texttt{\#1e1e20} $\to$ \num{4.64}} & AA text (\mbox{$\ge$\,4.5}) \\
+\bottomrule
+\end{tabularx}}
+\end{table*}
+
+Translucent scrims also overlay WebGL wireframes.
+In \texttt{Design.astro} (line~35), desktop viewports (\mbox{$>$\,\tkqty{900}{\px}}) apply a translucent card scrim, while mobile viewports (\mbox{$\le$\,\tkqty{900}{\px}}, \texttt{Design.astro} lines~\mbox{59--61} and \texttt{global.css} line~248) apply a bottom-up linear gradient from \texttt{var(--bg)} (\tkqty{80}{\percent}) to transparent whose top \tkqty{20}{\percent} fade is absorbed by \tkqty{56}{\px} of top padding so card body and fact copy remain over opaque \texttt{var(--bg)}.
+Across viewports, \texttt{Intelligence.astro} (line~71) applies a console scrim where \texttt{.bar}, \texttt{.args}, and \texttt{.res} use \texttt{--ink-2} (\tkratio{6.38}{1}) and \texttt{--ink-3} appears on \texttt{.res::before} and \texttt{.spin}.
+Over an adversarial solid bright \texttt{--ink} (\texttt{\#edebe5}, RGB $(237, 235, 229)$) wireframe stroke, alpha compositing $C_{\mathrm{eff}} = \alpha\, C_{\mathrm{scrim}} + (1 - \alpha)\, C_{\mathrm{ink}}$ gives:
+\begin{itemize}
+  \item \emph{Desktop card scrim (\textup{\texttt{Design.astro}} line~35, $\alpha = 0.92$):}
+  Over bright wireframes, \texttt{rgb(11 11 12 / 0.92)} composites to RGB $(29.08, 28.92, 29.36)$ (near \texttt{\#1d1d1d}, luminance $L = 0.012277$).
+  Against that floor, muted label ink \texttt{--ink-3} (\texttt{\#8a8780}, $L = 0.242897$) reaches \emph{\tkratio{4.70}{1}} ($4.703$, WCAG~2.1 AA pass).
+  \item \emph{Console scrim (\textup{\texttt{Intelligence.astro}} line~71, $\alpha = 0.94$):}
+  Over bright wireframes, \texttt{rgb(17 17 19 / 0.94)} composites to RGB $(30.20, 30.08, 31.60)$ (near \texttt{\#1e1e20}, luminance $L = 0.013138$), against which \texttt{--ink-3} reaches \emph{\tkratio{4.64}{1}} ($4.639$, WCAG~2.1 AA pass).
+\end{itemize}
+\Cref{tab:contrast_tokens} summarizes both the opaque token matrix and these exact composited bounds.
+One spatial limit remains in \texttt{Nav.astro} (lines~\mbox{68--78} and~123), where the unscrolled \texttt{.nav::before} layer keeps opacity~0 while \tkqty{13}{\px} links use \texttt{--ink-3} (\tkratio{5.49}{1} on \texttt{--bg}).
+Legibility relies spatially on the hero camera shift (\texttt{0.17}) keeping \texttt{tk1} clear of the top-right links unless the user drags it below them.
+Outside Checks~13 and~21 (pixel-verified with \texttt{sharp}), \cref{tab:contrast_tokens} values are analytic token proofs, and no human screen-reader study was run.
+
+\subsection{Verification pyramid and pass-state accounting}\label{sec:verification_pyramid}
+
+\Cref{fig:fig_verification_layers} displays the six-layer verification stack alongside the CI bracket and external UI-smell harness.
+At the base (Layer~1), offline exporter fidelity checks and payload caps run outside CI.
+Inside CI, Layer~2 runs 28~Python cases from 17~functions in \tkpath{scripts/test_tkmodel.py} (27~standalone plus 1~sibling skip, zero \texttt{xfail}), and Layer~3 runs 22~Node unit tests (13~CSP plus 9~KineBench, zero \texttt{xfail}).
+Layer~4 runs strict Astro/TypeScript checking across 30~files, Layer~5 runs the static build with SHA-256 CSP injection, and Layer~6 executes all 23~Playwright checks against \texttt{wrangler dev}.
+Beside the pyramid sit the external UI-smell linter and its 5~harness tests.
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/tikz/fig_verification_layers}
+  \caption{Continuous integration executes five verification layers across 11~workflow steps, while offline exporter checks and the external UI-smell linter sit outside its bracket. Layered test-definition counts at \texttt{65bfe3f} (28~Python cases, 22~Node tests, 30-file strict typecheck, build-coupled CSP hashing, and 23~Playwright checks); mutable action tags (G9) and external linter wiring (G11) remain open workflow gaps.}
+  \label{fig:fig_verification_layers}
+\end{figure}
+
+For strict evidence hygiene, we separate \emph{test-definition counts verified statically at \textup{\texttt{65bfe3f}}} from \emph{committed CI run logs}.
+Local execution at \texttt{65bfe3f} confirms \mbox{\texttt{astro check}} (0~errors across 30~files), \mbox{\texttt{npm test}} (22/22), \texttt{pytest} (27~passed, 1~skipped), and \texttt{lint-ui-smells} (0~findings across 14~files).
+Pre-export development logs record \texttt{checks.mjs} at 23/23, yet git holds no committed CI run log at \texttt{65bfe3f}.
+Archival of a SHA\nobreakdash-256-indexed JUnit/CI run artifact for the unified release commit is therefore required by the release protocol in \cref{app:review_repro}.

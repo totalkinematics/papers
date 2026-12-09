@@ -1,0 +1,411 @@
+% smoke_test.tex -- typographic specimen and zero-warning gate for tk_series.sty
+% Build in this directory:  tectonic smoke_test.tex
+% Expected: no errors, no warnings, no overfull or underfull boxes.
+% Content rule: only definitional quantities (page dimensions, type sizes,
+% colour metrics computed from the palette's own hex values, two textbook
+% kinematic relations). No research results.
+\documentclass[11pt]{article}
+\usepackage{tk_series}
+
+\tkpdfmeta{A Typographic Specimen for the Total Kinematics Technical Series}{Total Kinematics}
+\tkseriesheader{Design System}{Specimen 01}{Typographic specimen}
+
+% Specimen-only helpers
+\newcommand\cs[1]{\texttt{\textbackslash #1}}
+% \swatch{token}{hex}{contrast}{role}
+\newcommand\swatch[4]{%
+  \tikz[baseline=0pt]\filldraw[fill=#1, draw=tkhair, line width=0.4pt] (0,0) rectangle (14pt,7pt);%
+  & \texttt{#1} & \texttt{\##2} & #4 & #3\\}
+% \dataswatch{n}{token}{hex}{dash}{contrast}{text}{graphics}
+\newcommand\dataswatch[7]{%
+  #1 & \tikz[baseline={(0,-2.5pt)}]\draw[#2, line width=1.2pt, #4] (0,0) -- (24pt,0);%
+  & \texttt{#2} & \texttt{\##3} & #5 & #6 & #7\\}
+
+\begin{document}
+
+\tktitleblock
+  {A Typographic Specimen for the Total Kinematics Technical Series}
+  {Smoke test for the shared \LaTeX{} design system: type, grid, callouts, plots, and plates}
+  {Total Kinematics}
+  {December 2026}
+  {https://github.com/totalkinematics/papers}
+  {Specimen build; not a research paper}
+
+\tkteaserbox[fig:hero]{%
+\begin{tikzpicture}[font=\tkfigfont, line cap=round, line join=round]
+  % Panel a: reachable set of a planar two-link arm, l1 = 1, l2 = 0.6
+  \begin{scope}[x=0.55in, y=0.55in]
+    \fill[tkcobalt!9, even odd rule] (0,0) circle[radius=1.6] (0,0) circle[radius=0.4];
+    \draw[tkcobalt, line width=0.6pt] (0,0) circle[radius=1.6];
+    \draw[tkcobalt, line width=0.6pt, dash pattern=on 2pt off 1.5pt] (0,0) circle[radius=0.4];
+    \draw[tk construction] (0,0) -- (0.8,0);
+    \draw[tk construction] (0.8192,0.5736) -- (1.1468,0.8030);
+    \draw[tk leader] (0.62,0) arc[start angle=0, end angle=35, radius=0.62];
+    \node[tk label] at (0.8011,0.2526) {$\theta_1$};
+    \draw[tk leader] (1.0649,0.7457) arc[start angle=35, end angle=85, radius=0.30];
+    \node[tk label] at (1.1092,1.0759) {$\theta_2$};
+    \node[tk label] at (0.3538,0.5408) {$\ell_1$};
+    \node[tk label] at (0.5863,0.8951) {$\ell_2$};
+    \draw[tkink, line width=1.6pt] (0,0) -- (0.8192,0.5736) -- (0.8714,1.1713);
+    \filldraw[fill=white, draw=tkink, line width=0.8pt] (0,0) circle[radius=2pt];
+    \filldraw[fill=white, draw=tkink, line width=0.8pt] (0.8192,0.5736) circle[radius=2pt];
+    \fill[tkink] (0.8714,1.1713) circle[radius=1.6pt];
+    % direct labels on horizontal leaders
+    \draw[tk leader] (1.5035,0.5472) -- (1.95,0.5472);
+    \node[tk dot] at (1.5035,0.5472) {};
+    \node[tk label, anchor=west] at (1.95,0.5472) {outer limit $\ell_1+\ell_2$};
+    \draw[tk leader] (0.3759,-0.1368) -- (1.95,-0.1368);
+    \node[tk dot] at (0.3759,-0.1368) {};
+    \node[tk label, anchor=west] at (1.95,-0.1368) {inner limit $\lvert\ell_1-\ell_2\rvert$};
+    \draw[tk leader] (1.1329,-0.5283) -- (1.95,-0.5283);
+    \node[tk dot] at (1.1329,-0.5283) {};
+    \node[tk label, anchor=west] at (1.95,-0.5283) {reachable set};
+    % scale bar
+    \draw[tkink, line width=1.2pt, line cap=butt] (-1.6,-1.85) -- (-1.1,-1.85);
+    \node[tk label, anchor=west] at (-1.05,-1.85) {$0.5\,\ell_1$};
+  \end{scope}
+  % Panel b: the two inverse-kinematics solutions for the target (1.0, 0.7)
+  \begin{scope}[shift={(3.15in,-0.41in)}, x=1.3in, y=1.3in]
+    \draw[tkcobalt, line width=1.6pt] (0,0) -- (0.9950,0.1000) -- (1.0,0.7);
+    \draw[tkink, line width=1.6pt] (0,0) -- (0.4345,0.9007) -- (1.0,0.7);
+    \filldraw[fill=white, draw=tkink, line width=0.8pt] (0,0) circle[radius=2pt];
+    \filldraw[fill=white, draw=tkcobalt, line width=0.8pt] (0.9950,0.1000) circle[radius=2pt];
+    \filldraw[fill=white, draw=tkink, line width=0.8pt] (0.4345,0.9007) circle[radius=2pt];
+    \draw[tkvermilion, line width=0.8pt] (1.0,0.7) circle[radius=4pt];
+    \fill[tkvermilion] (1.0,0.7) circle[radius=1.2pt];
+    \node[tk label, anchor=south] at (0.4345,0.94) {elbow up};
+    \node[tk label, anchor=west, text=tkcobalt] at (1.05,0.10) {elbow down};
+    \node[tk label, anchor=west] at (1.07,0.7) {target $(1.0,\,0.7)$};
+    % scale bar
+    \draw[tkink, line width=1.2pt, line cap=butt] (0,-0.2) -- (0.5,-0.2);
+    \node[tk label, anchor=west] at (0.55,-0.2) {$0.5\,\ell_1$};
+  \end{scope}
+  \node[tk panel] at (-0.88in,0.95in) {a};
+  \node[tk panel] at (2.85in,0.95in) {b};
+\end{tikzpicture}}{Planar two-link arm with $\ell_1 = 1$ and $\ell_2 = 0.6$
+  (normalised). \textbf{a},~The reachable set is the annulus between radii
+  $\ell_1-\ell_2$ and $\ell_1+\ell_2$; the arm is drawn at joint angles
+  \ang{35} and \ang{50}. \textbf{b},~The two inverse-kinematics solutions for
+  the target $(1.0,\,0.7)$: elbow up at \ang{64.24} and \ang{-83.78}, elbow
+  down at \ang{5.74} and \ang{83.78}. In a series paper this slot holds the
+  rendered hero plate; a vector drawing stands in so that the specimen needs
+  no external files.}
+
+\begin{abstract}
+This specimen exercises every element of \tkpath{tk_series.sty}, the design
+system shared by the sixteen papers of the Total Kinematics Technical Series,
+published in four volumes. It reports no research results. Its only
+quantities are definitional: page dimensions, type sizes, colour metrics
+computed from the palette's own definitions, and two textbook kinematic
+relations. A clean build, with no warning of any kind, is the signal that the
+system is ready to carry a paper.
+\end{abstract}
+
+\begin{tkhonesty}
+\tkhardwarestatement[specimen]
+\end{tkhonesty}
+
+\section{Page and grid}\label{sec:page}
+
+The page is US Letter with a single centred column 4.6\,in wide, which leaves
+a margin of 1.95\,in on each side.\footnote{In metric terms the measure is
+\tkqty{116.84}{\milli\metre} and the wide tier is \tkqty{165.1}{\milli\metre}.}
+Set at 11\,pt on 15\,pt leading, the measure aims at the 45--75 characters
+that \citet{bringhurst2012} reports as widely regarded as satisfactory for a
+single-column page set in a serifed text face, near the 66-character line
+regarded as ideal. The margins are not idle. Section numbers and the abstract
+label hang into them, and plates, wide tables, the title block and the
+running head use them as a second, wider tier.
+
+\tkkeyfinding{4.6\,in for text, 6.5\,in for plates}{Captions stay on the text
+measure; wide elements extend 0.95\,in into each margin, which still leaves an
+inch of paper at each edge.}
+
+Vertically, the text block is rounded to a whole number of 15\,pt lines, so
+baselines fall on one grid from the top of the page to the bottom. Pages end
+ragged rather than with stretched vertical space. From the second page on, the
+running head spans the wide tier above a hairline, with the series, volume and
+paper on the left and a short title on the right; the folio sits centred below
+the text block.
+
+\section{Type}\label{sec:type}
+
+The series specifies Libertinus Serif for text, its Display cut for the title
+and key findings, Inter for all figure text, Inconsolata for code and paths
+such as \tkpath{figures/plates/}, and Libertinus Math for mathematics. Body
+text is pure black; colour is reserved for structure and data.
+\Cref{tab:scale} lists the full scale, and every size in it appears somewhere
+on these pages. Letter-spaced small capitals carry labels, running heads and
+theorem names, so that no label competes with a heading.
+
+Tectonic resolves fonts by file name from its bundle and falls back silently
+when a face is missing. \Cref{tab:fonts} therefore reports the faces this
+build actually loaded; an entry marked as a fallback is the first thing to
+check when a page looks wrong.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{The type scale. Sizes and leading are those defined in the
+    package; the two figure sizes match the Python module.}
+  \label{tab:scale}
+  \begin{tabular}{@{}llS[table-format=2.1]S[table-format=2.1]@{}}
+    \toprule
+    \tklabel{Role} & \tklabel{Face} & {\tklabel{Size (pt)}} & {\tklabel{Leading (pt)}}\\
+    \midrule
+    Title                & Display         & 28  & 32\\
+    Key finding          & Display         & 17  & 21\\
+    Subtitle             & Text italic     & 14  & 19\\
+    Section              & Text semibold   & 13  & 17\\
+    Body                 & Text            & 11  & 15\\
+    Abstract, callouts   & Text            & 10  & 13.5\\
+    Tables               & Text            & 10  & 13.5\\
+    Captions, footnotes  & Text            & 9   & 12\\
+    Labels, running head & Text small caps & 8.5 & 10\\
+    Figure labels        & Inter           & 8   & 9.5\\
+    Figure ticks         & Inter           & 7   & 8.5\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Faces resolved in this build. Under Tectonic each face is probed
+    by file name; a missing face is replaced and marked as a fallback.}
+  \label{tab:fonts}
+  \tkfontreport
+\end{table}
+
+\section{Colour}\label{sec:colour}
+
+Structure is drawn in cool neutrals with a single accent, cobalt
+(\cref{tab:palette}). The data cycle in \cref{tab:cycle} is adapted from the
+palette that \citet{okabe2008} designed for readers with colour-vision
+deficiencies, each hue muted to sit with the neutrals. Contrast against white
+follows WCAG~2.1 \citep{w3c2018}: 4.5:1 for small text and 3:1 for graphical
+objects. Among the data colours only cobalt, slate and ink clear 4.5:1, so the
+others never carry text. Sky reaches only 2.56:1; it appears as the fifth
+series, never alone, and its dash pattern carries its identity.
+
+Colour differences are measured with CIEDE2000 \citep{sharma2005}, for normal
+vision and for protanopia, deuteranopia and tritanopia simulated with the
+model of \citet{machado2009} at full severity. Across all four conditions, the
+closest pair among the first four series is 12.1 units apart (vermilion and
+mauve, under tritanopia). The minimum falls to 8.5 with six series and to 5.2
+with seven. Every series from the fifth onward therefore differs by dash
+pattern as well as hue, and papers keep plots to four series where they can.
+
+Continuous fields use two maps interpolated in CIELAB.
+\texttt{tk\_sequential} runs from white to deep cobalt, with lightness falling
+monotonically from 100 to 22. \texttt{tk\_diverging} runs from vermilion
+through white to cobalt with symmetric lightness, for signed quantities such
+as clearance and interference.
+
+\begin{table}[tbp]
+  \centering\small
+  \setlength\tabcolsep{4pt}
+  \caption{Structural and accent colours, with WCAG~2.1 contrast against
+    white computed from the hex values.}
+  \label{tab:palette}
+  \begin{tabular}{@{}clllS[table-format=2.2]@{}}
+    \toprule
+    & \tklabel{Token} & \tklabel{Hex} & \tklabel{Role} & {\tklabel{Contrast}}\\
+    \midrule
+    \swatch{tkink}{15171C}{17.93}{titles, figure ink, rules}
+    \swatch{tkslatedeep}{3A4150}{10.23}{subtitles, axes, ticks}
+    \swatch{tkslate}{6A7282}{4.84}{labels, running heads}
+    \swatch{tkhair}{C9CFD8}{1.57}{hairlines}
+    \swatch{tkgrid}{E2E6EC}{1.25}{plot grids}
+    \swatch{tktint}{F7F8FA}{1.06}{invariant panels}
+    \swatch{tkpaper}{FFFFFF}{1.00}{page}
+    \midrule
+    \swatch{tkcobalt}{2C5896}{7.13}{accent, links}
+    \swatch{tkamber}{C08A2E}{3.04}{honesty frame}
+    \swatch{tkamberdeep}{8C5E14}{5.64}{honesty label}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+  \centering\small
+  \setlength\tabcolsep{4pt}
+  \caption{The data cycle in order of use. Each series pairs a hue with a
+    dash pattern. The last two columns record whether the colour clears the
+    WCAG~2.1 thresholds for small text (4.5:1) and for graphics (3:1).}
+  \label{tab:cycle}
+  \begin{tabular}{@{}clllS[table-format=2.2]ll@{}}
+    \toprule
+    & \tklabel{Line} & \tklabel{Token} & \tklabel{Hex} & {\tklabel{Contrast}}
+      & \tklabel{Text} & \tklabel{Graphics}\\
+    \midrule
+    \dataswatch{1}{tkcobalt}{2C5896}{solid}{7.13}{yes}{yes}
+    \dataswatch{2}{tkvermilion}{C4572A}{dash pattern=on 4pt off 2pt}{4.43}{no}{yes}
+    \dataswatch{3}{tkgreen}{1F8A6C}{dash pattern=on 1.2pt off 1.6pt}{4.28}{no}{yes}
+    \dataswatch{4}{tkmauve}{B46A94}{dash pattern=on 4pt off 1.6pt on 1.2pt off 1.6pt}{3.87}{no}{yes}
+    \dataswatch{5}{tksky}{6AA9D2}{dash pattern=on 7pt off 2.4pt}{2.56}{no}{no}
+    \dataswatch{6}{tkamber}{C08A2E}{dash pattern=on 4pt off 1.6pt on 1.2pt off 1.6pt on 1.2pt off 1.6pt}{3.04}{no}{yes}
+    \dataswatch{7}{tkslate}{6A7282}{dash pattern=on 1.2pt off 1.2pt}{4.84}{yes}{yes}
+    \dataswatch{8}{tkink}{15171C}{dash pattern=on 2pt off 3pt}{17.93}{yes}{yes}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Callouts and mathematics}\label{sec:callouts}
+
+Three callouts carry the statements that recur across the series. The amber
+note that opens this specimen is reserved for hardware honesty. A key finding,
+like the one in \cref{sec:page}, states one result in a sentence. An invariant
+states a property that must hold everywhere in the code and the paper; it is
+numbered and can be cited, as \cref{inv:rotation} shows.
+
+\begin{tkinvariant}[Rotation matrices]
+\label{inv:rotation}
+Every rotation matrix $R$ in a kinematic chain satisfies $R^{\top}R = I$ and
+$\det R = 1$. Composing joint rotations preserves both properties, so a chain
+of rotations never leaves $\mathrm{SO}(3)$.
+\end{tkinvariant}
+
+The composition claim is the elementary group property of $\mathrm{SO}(3)$,
+stated here to show the theorem style.
+
+\begin{proposition}[Composition]\label{prop:compose}
+If $R_1, R_2 \in \mathrm{SO}(3)$, then $R_1R_2 \in \mathrm{SO}(3)$.
+\end{proposition}
+
+\begin{proof}
+$(R_1R_2)^{\top}(R_1R_2) = R_2^{\top}R_1^{\top}R_1R_2 = R_2^{\top}R_2 = I$,
+and $\det(R_1R_2) = \det R_1 \det R_2 = 1$.
+\end{proof}
+
+Definitions use the same small-capital head with an upright body.
+
+\begin{definition}[Minimum-jerk profile]\label{def:minjerk}
+For a rest-to-rest movement of duration $T$, the minimum-jerk position profile
+in normalised time $\tau = t/T \in [0,1]$ is
+\begin{equation}\label{eq:minjerk}
+  s(\tau) = 10\tau^{3} - 15\tau^{4} + 6\tau^{5},
+\end{equation}
+the quintic that minimises integrated squared jerk with zero velocity and
+acceleration at both ends \citep{flash1985}.
+\end{definition}
+
+Differentiating \cref{eq:minjerk} gives
+\begin{align}
+  s'(\tau)  &= 30\tau^{2}(1-\tau)^{2}, \label{eq:vel}\\
+  s''(\tau) &= 60\tau(1-\tau)(1-2\tau). \label{eq:acc}
+\end{align}
+Velocity vanishes at both ends and peaks at $s'(1/2) = 15/8$; acceleration
+vanishes at both ends and at the midpoint. \Cref{fig:minjerk} plots
+\cref{eq:minjerk,eq:vel}.
+
+\section{Data graphics}\label{sec:graphics}
+
+Data figures follow two rules that \citet{tufte2001} argues for: grids are
+muted, and lines are labelled on the graphic itself rather than in a legend.
+\Cref{fig:minjerk} is set with the \texttt{tk} pgfplots style defined by the
+package. Papers produce their data figures with \tkpath{tk_plot_style.py},
+which applies the same palette and dash patterns, 0.6\,pt axes without top or
+right spines, a dashed grid in the grid colour, Inter at 7 and 8\,pt, and an
+exact width of 4.6 or 6.5\,in, so that no figure is ever rescaled. Tick
+numerals in this pgfplots figure are set in the maths face; in figures from
+the Python module they are set in Inter.
+
+\begin{figure}[tbp]
+  \tkwide{%
+  \begin{tikzpicture}
+    \begin{axis}[tk, scale only axis, width=3.4in, height=1.9in,
+        xmin=0, xmax=1, ymin=0, ymax=2,
+        xtick={0,0.25,0.5,0.75,1},
+        ytick={0,0.5,1,1.5,1.875},
+        yticklabels={$0$,$0.5$,$1$,$1.5$,$15/8$},
+        xlabel={normalised time $\tau = t/T$},
+        clip=false]
+      \addplot+[domain=0:1, samples=101] {10*x^3 - 15*x^4 + 6*x^5};
+      \addplot+[domain=0:1, samples=101] {30*x^2*(1-x)^2};
+      \node[tk dot] at (axis cs:0.5,1.875) {};
+      \node[tk label, anchor=west] at (axis cs:1.02,1) {position $s$};
+      \node[tk label, anchor=east] at (axis cs:0.30,1.6875) {velocity $s'$};
+    \end{axis}
+  \end{tikzpicture}}
+  \caption{Minimum-jerk profile for a rest-to-rest movement in normalised time
+    $\tau = t/T$: position $s(\tau) = 10\tau^{3}-15\tau^{4}+6\tau^{5}$ and
+    velocity $s'(\tau) = 30\tau^{2}(1-\tau)^{2}$, which touches the grid line
+    at its peak of $15/8$ at $\tau = 1/2$. Both series are labelled directly,
+    and the second also differs by dash pattern, so the plot survives
+    greyscale printing.}
+  \label{fig:minjerk}
+\end{figure}
+
+\section{Plates}\label{sec:plates}
+
+Rendered plates show real geometry from the series repositories: CAD exports,
+STL meshes and simulation frames. They follow the companion plate
+specification, \tkpath{cad_plate_spec.md}: a white ground, orthographic
+cameras for technical views, a fixed three-light rig, tone ramps tied to this
+palette, and no retouching. Each plate is one of five kinds:
+\begin{itemize}
+  \item a hero plate at 2:1 across the wide tier, the slot that
+    \cref{fig:hero} occupies here;
+  \item a line-art plate with silhouette and crease edges;
+  \item an exploded or cutaway assembly;
+  \item a clearance or field map in \texttt{tk\_diverging} or
+    \texttt{tk\_sequential};
+  \item a simulation filmstrip or an orthographic contact sheet.
+\end{itemize}
+Before a plate enters a paper, it passes four checks:
+\begin{enumerate}
+  \item its source file and commit are recorded beside it;
+  \item it has at least 300 pixels per inch at its printed size;
+  \item its caption calls it a digital render;
+  \item it implies no physical build, consistent with the honesty note above.
+\end{enumerate}
+
+\begin{thebibliography}{7}
+
+\bibitem[Bringhurst(2012)]{bringhurst2012}
+Robert Bringhurst.
+\newblock \emph{The Elements of Typographic Style}.
+\newblock Hartley \& Marks, version 4.0, 2012.
+
+\bibitem[Flash and Hogan(1985)]{flash1985}
+Tamar Flash and Neville Hogan.
+\newblock The coordination of arm movements: an experimentally confirmed
+  mathematical model.
+\newblock \emph{Journal of Neuroscience}, 5(7):1688--1703, 1985.
+\newblock \url{https://doi.org/10.1523/JNEUROSCI.05-07-01688.1985}.
+
+\bibitem[Machado et~al.(2009)]{machado2009}
+Gustavo M. Machado, Manuel M. Oliveira, and Leandro A. F. Fernandes.
+\newblock A physiologically-based model for simulation of color vision
+  deficiency.
+\newblock \emph{IEEE Transactions on Visualization and Computer Graphics},
+  15(6):1291--1298, 2009.
+\newblock \url{https://doi.org/10.1109/TVCG.2009.113}.
+
+\bibitem[Okabe and Ito(2008)]{okabe2008}
+Masataka Okabe and Kei Ito.
+\newblock Color Universal Design ({CUD}): How to make figures and
+  presentations that are friendly to colorblind people.
+\newblock J*Fly, 2008.
+\newblock \url{https://jfly.uni-koeln.de/color/}.
+
+\bibitem[Sharma et~al.(2005)]{sharma2005}
+Gaurav Sharma, Wencheng Wu, and Edul N. Dalal.
+\newblock The {CIEDE2000} color-difference formula: Implementation notes,
+  supplementary test data, and mathematical observations.
+\newblock \emph{Color Research and Application}, 30(1):21--30, 2005.
+\newblock \url{https://doi.org/10.1002/col.20070}.
+
+\bibitem[Tufte(2001)]{tufte2001}
+Edward R. Tufte.
+\newblock \emph{The Visual Display of Quantitative Information}.
+\newblock Graphics Press, Cheshire, CT, 2nd edition, 2001.
+
+\bibitem[{W3C}(2018)]{w3c2018}
+{W3C}.
+\newblock Web Content Accessibility Guidelines ({WCAG}) 2.1.
+\newblock W3C Recommendation, 5 June 2018.
+\newblock \url{https://www.w3.org/TR/WCAG21/}.
+
+\end{thebibliography}
+
+\end{document}

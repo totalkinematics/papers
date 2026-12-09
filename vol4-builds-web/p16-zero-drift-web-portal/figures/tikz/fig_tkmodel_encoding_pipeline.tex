@@ -1,0 +1,208 @@
+% Native TikZ pipeline diagram: tkmodel encoding and browser decoding (6.5 in wide)
+\begin{tikzpicture}[
+  x=1in, y=1in,
+  font=\tkfigticks,
+  line cap=butt, line join=round,
+  >=Triangle,
+  tkbox/.style={
+    draw=tkslatedeep, fill=tkpaper, line width=0.6pt,
+    rounded corners=2.4pt, inner sep=0pt, outer sep=0pt
+  },
+  tkgap/.style={
+    regular polygon, regular polygon sides=3,
+    draw=tkmauve, fill=tkpaper, line width=0.85pt,
+    inner sep=0pt, minimum size=4.8pt
+  },
+  tkarr/.style={draw=tkslatedeep, line width=0.75pt, -{Triangle[length=4.0pt,width=3.0pt]}},
+]
+\def\tktt{\fontsize{7.8}{9.2}\selectfont\ttfamily}
+\sisetup{mode=text}
+\useasboundingbox (0,0) rectangle (6.5,4.44);
+
+% Encoder header + gap key
+\node[anchor=base west, inner sep=0pt, font=\tkfigfont\bfseries, text=tkink] at (0.04,4.29) {Encoder};
+\node[anchor=base west, inner sep=0pt, text=tkslate] at (0.64,4.29)
+  {{\tktt scripts/tkmodel.py} (460 lines), run by the offline exporters};
+\node[tkgap] at (4.82,4.32) {};
+\node[anchor=base west, inner sep=0pt, text=tkslatedeep] at (4.88,4.29)
+  {measured drift gap (\cref{sec:drift})};
+
+% --- Encoder row (y=2.84..4.20, h=1.36) ---
+% Col 0 (x=0.04..1.30): E1 top (3.60..4.20), E2 bottom (2.84..3.53)
+\draw[tkbox] (0.04,3.60) rectangle (1.30,4.20);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (0.100,4.125)
+  {\textcolor{tkcobalt}{\bfseries 1}\hspace{0.35em}\textcolor{tkink}{\bfseries Tessellated faces}\\[1pt]
+   OpenCASCADE B-Rep;\\[-0.5pt]
+   chord 0.2\,/\,0.4\,/\,0.6\,mm\\[-0.5pt]
+   by class, angle 0.35\,rad};
+
+\draw[tkbox] (0.04,2.84) rectangle (1.30,3.53);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (0.100,3.455)
+  {\textcolor{tkcobalt}{\bfseries 2}\hspace{0.35em}\textcolor{tkink}{\bfseries Drawing edges}\\[0.5pt]
+   B-Rep edges, not mesh;\\[-0.5pt]
+   seams, edges < 0.4/1.5/\\[-0.5pt]
+   2.5\,mm dropped; curves:\\[-0.5pt]
+   step 3\,mm (4--64 pts)};
+
+% Col 1 (x=1.40..2.59): E3
+\draw[tkbox] (1.40,2.84) rectangle (2.59,4.20);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (1.460,4.130)
+  {\textcolor{tkcobalt}{\bfseries 3}\hspace{0.35em}\textcolor{tkink}{\bfseries 16-bit quantization}\\[1pt]
+   box [lo, hi] per mesh,\\[-0.5pt]
+   vertices \& line ends;\\[-0.5pt]
+   \textit{s} = max(hi − lo, 1\,nm)\\[-0.5pt]
+   \textit{u} = (\textit{p} − lo)/\textit{s}\\[-0.5pt]
+   \textit{q} = round(65\,535\,\textit{u})\\[-0.5pt]
+   error ≤\,\textit{s}\,/\,131\,070\\[-0.5pt]
+   vertex 6\,B, not 12\,B};
+
+% Col 2 (x=2.69..3.88): E4
+\draw[tkbox] (2.69,2.84) rectangle (3.88,4.20);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (2.750,4.130)
+  {\textcolor{tkcobalt}{\bfseries 4}\hspace{0.35em}\textcolor{tkink}{\bfseries Stride-3 delta}\\[1pt]
+   each value minus the\\[-0.5pt]
+   value 3 slots earlier,\\[-0.5pt]
+   mod 2\textsuperscript{16} or 2\textsuperscript{32};\\[-0.5pt]
+   first row minus 0;\\[-0.5pt]
+   positions, line ends,\\[-0.5pt]
+   and index triples};
+
+% Col 3 (x=3.98..5.17): E5
+\draw[tkbox] (3.98,2.84) rectangle (5.17,4.20);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (4.040,4.130)
+  {\textcolor{tkcobalt}{\bfseries 5}\hspace{0.35em}\textcolor{tkink}{\bfseries Index width}\\[1pt]
+   {\tktt Uint16} up to \num{65535}\\[-0.5pt]
+   vertices, else {\tktt Uint32};\\[-0.5pt]
+   {\tktt 0xFFFF} is the WebGL2\\[-0.5pt]
+   restart index; {\tktt hand1}:\\[-0.5pt]
+   one mesh of \num{78046}\\[-0.5pt]
+   vertices};
+
+% Col 4 (x=5.27..6.46): E6
+\draw[tkbox] (5.27,2.84) rectangle (6.46,4.20);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (5.330,4.130)
+  {\textcolor{tkcobalt}{\bfseries 6}\hspace{0.35em}\textcolor{tkink}{\bfseries Pack and gzip}\\[1pt]
+   little-endian, 4-byte\\[-0.5pt]
+   aligned chunks; a blob\\[-0.5pt]
+   starting {\tktt 1f 8b} gets\\[-0.5pt]
+   4 zero bytes first;\\[-0.5pt]
+   gzip level 9, {\tktt mtime 0},\\[-0.5pt]
+   {\tktt OS} byte~9 set to {\tktt 0x03}};
+
+% Encoder arrows
+\draw[tkarr] (1.30,3.90) -- (1.40,3.90);
+\draw[tkarr] (1.30,3.185) -- (1.40,3.185);
+\draw[tkarr] (2.59,3.52) -- (2.69,3.52);
+\draw[tkarr] (3.88,3.52) -- (3.98,3.52);
+\draw[tkarr] (5.17,3.52) -- (5.27,3.52);
+
+% --- Middle band: Worked example inset (x=0.04..5.17, y=1.34..2.77) + Artifact (x=5.27..6.46, y=1.42..2.64) ---
+\fill[tktint, rounded corners=3.2pt] (0.04,1.34) rectangle (5.17,2.77);
+
+\node[anchor=north west, inner sep=0pt, text=tkink] at (0.125,2.695)
+  {\textbf{Worked example}\hspace{0.7em}\textcolor{tkslate}{illustrative values; box [0,\,0.5]\,m on each axis, so lo\,=\,0 and \textit{s}\,=\,0.5\,m}};
+
+% Table inside worked example
+\node[anchor=north west, inner sep=0pt] at (0.125,2.505) {%
+  \tkfigticks
+  \setlength{\tabcolsep}{4.5pt}%
+  \renewcommand{\arraystretch}{1.05}%
+  \begin{tabular}{@{}l rrr c rrr c rrr@{}}
+   & \multicolumn{3}{c}{\textcolor{tkink}{\textit{p} (m)}} &
+   & \multicolumn{3}{c}{\textcolor{tkink}{\textit{q} = round(65\,535\,\textit{p}/\textit{s})}} &
+   & \multicolumn{3}{c}{\textcolor{tkink}{Δ\textit{q} stored by step 4}} \\
+   & \textcolor{tkslate}{\textit{x}} & \textcolor{tkslate}{\textit{y}} & \textcolor{tkslate}{\textit{z}} &
+   & \textcolor{tkslate}{\textit{x}} & \textcolor{tkslate}{\textit{y}} & \textcolor{tkslate}{\textit{z}} &
+   & \textcolor{tkslate}{\textit{x}} & \textcolor{tkslate}{\textit{y}} & \textcolor{tkslate}{\textit{z}} \\
+  \arrayrulecolor{tkhair}\midrule\arrayrulecolor{black}
+  \textcolor{tkslatedeep}{vertex \textit{j}\,−\,1} & \textcolor{tkink}{0.4213} & \textcolor{tkink}{0.0871} & \textcolor{tkink}{0.3302} &
+   & \textcolor{tkink}{55\,220} & \textcolor{tkink}{11\,416} & \textcolor{tkink}{43\,279} &
+   & & & \\
+  \textcolor{tkslatedeep}{vertex \textit{j}} & \textcolor{tkink}{0.1187} & \textcolor{tkink}{0.0934} & \textcolor{tkink}{0.3305} &
+   & \textcolor{tkink}{15\,558} & \textcolor{tkink}{12\,242} & \textcolor{tkink}{43\,319} &
+   & \textcolor{tkink}{\bfseries 25\,874} & \textcolor{tkink}{\bfseries 826} & \textcolor{tkink}{\bfseries 40} \\
+  \end{tabular}%
+};
+
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (0.125,1.815)
+  {Encoder step~4 wraps \textit{x}: 15\,558 − 55\,220 = −39\,662 is stored as −39\,662 + 65\,536 = 25\,874.\\[-0.5pt]
+   Decoder step~4 adds it back: (55\,220 + 25\,874) mod 65\,536 = 15\,558, bit-exact.\\[-0.5pt]
+   Decoder step~5 restores \textit{p}; its largest error here is 2.78\,μm, under the bound \textit{s}\,/\,131\,070 ≈ 3.815\,μm (≤\,3.82\,μm).};
+
+% Artifact box at the turn of the U (x=5.27..6.46, y=1.38..2.62)
+\draw[tkbox] (5.27,1.38) rectangle (6.46,2.62);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (5.330,2.545)
+  {\textcolor{tkink}{\bfseries\tktt public/<robot>/}\\[1pt]
+   {\tktt model.json}: {\tktt low}, {\tktt span},\\[-0.5pt]
+   {\tktt wide} per mesh; links\\[-0.5pt]
+   with 4\,×\,4 instance\\[-0.5pt]
+   matrices, 7~decimals.\\[-0.5pt]
+   {\tktt model.bin.gz}: payload.\\[-0.5pt]
+   All 9~archives in git\\[-0.5pt]
+   still carry {\tktt OS=0x13}.};
+\node[tkgap] at (6.205,2.505) {};
+\node[anchor=west, inner sep=0pt, text=tkink] at (6.255,2.505) {G5};
+
+% Vertical turn arrows
+\draw[tkarr] (5.865,2.84) -- (5.865,2.62);
+\draw[tkarr] (5.865,1.38) -- (5.865,1.02);
+
+% --- Decoder header + row (y=0.04..1.02, h=0.98) ---
+\node[anchor=base west, inner sep=0pt, font=\tkfigfont\bfseries, text=tkink] at (0.04,1.12) {Decoder};
+\node[anchor=base west, inner sep=0pt, text=tkslate] at (0.64,1.12)
+  {{\tktt src/scripts/stage.ts} (858 lines) in the browser; each stage sits under the encoder stage it undoes};
+
+% Col 0: D7
+\draw[tkbox] (0.04,0.04) rectangle (1.30,1.02);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (0.100,0.945)
+  {\textcolor{tkcobalt}{\bfseries 7}\hspace{0.35em}\textcolor{tkink}{\bfseries Hidden-line render}\\[1pt]
+   {\tktt FACES}: {\tktt ShaderMaterial},\\[-0.5pt]
+   polygon offset (1,\,1)\\[-0.5pt]
+   {\tktt LINES}: opacity 0.82,\\[-0.5pt]
+   {\tktt LineBasicMaterial};\\[-0.5pt]
+   ≤\,3 materials per robot};
+
+% Col 1: D5-6
+\draw[tkbox] (1.40,0.04) rectangle (2.59,1.02);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (1.460,0.945)
+  {\textcolor{tkcobalt}{\bfseries 5--6}\hspace{0.35em}\textcolor{tkink}{\bfseries Dequantize}\\[1pt]
+   {\tktt metres()}: lo + \textit{s}\,\textit{q}\,/\,\textit{G},\\[-0.5pt]
+   \textit{G} = 65\,535; lo, \textit{s} from\\[-0.5pt]
+   mesh {\tktt low} and {\tktt span};\\[-0.5pt]
+   Z-up rotated to Y-up};
+
+% Col 2: D4
+\draw[tkbox] (2.69,0.04) rectangle (3.88,1.02);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (2.750,0.945)
+  {\textcolor{tkcobalt}{\bfseries 4}\hspace{0.35em}\textcolor{tkink}{\bfseries Prefix sums}\\[1pt]
+   {\tktt sums()}: running sums\\[-0.5pt]
+   mod 2\textsuperscript{16} or 2\textsuperscript{32} in\\[-0.5pt]
+   {\tktt Uint16}/{\tktt Uint32Array},\\[-0.5pt]
+   bit-exact};
+
+% Col 3: D3
+\draw[tkbox] (3.98,0.04) rectangle (5.17,1.02);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (4.040,0.945)
+  {\textcolor{tkcobalt}{\bfseries 3}\hspace{0.35em}\textcolor{tkink}{\bfseries Slice typed arrays}\\[1pt]
+   positions, line ends:\\[-0.5pt]
+   {\tktt Uint16Array}; indices:\\[-0.5pt]
+   {\tktt Uint16Array} or\\[-0.5pt]
+   {\tktt Uint32Array} by {\tktt wide}};
+
+% Col 4: D1-2
+\draw[tkbox] (5.27,0.04) rectangle (6.46,1.02);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (5.330,0.945)
+  {\textcolor{tkcobalt}{\bfseries 1--2}\hspace{0.35em}\textcolor{tkink}{\bfseries\tktt fetchModel()}\\[1pt]
+   JSON + {\tktt fetchBuffer()},\\[-0.5pt]
+   ≤\,4 tries at 1\,/\,2\,/\,4\,s;\\[-0.5pt]
+   if {\tktt out[0..1] == 1f 8b}:\\[-0.5pt]
+   {\tktt DecompressionStream}\\[-0.5pt]
+   {\tktt ('gzip')}, else as is};
+
+% Decoder arrows (right to left)
+\draw[tkarr] (5.27,0.53) -- (5.17,0.53);
+\draw[tkarr] (3.98,0.53) -- (3.88,0.53);
+\draw[tkarr] (2.69,0.53) -- (2.59,0.53);
+\draw[tkarr] (1.40,0.53) -- (1.30,0.53);
+
+\end{tikzpicture}

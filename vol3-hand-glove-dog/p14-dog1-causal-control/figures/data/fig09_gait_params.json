@@ -1,0 +1,62 @@
+{
+  "pin": "3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a",
+  "repo": "dog1",
+  "values_from": "text of firmware/include/dog1_params.h as firmware/gen_params.py render() generates it from the pinned cad/parameters.py (the header is not committed)",
+  "blob_sha256": {
+    "cad/parameters.py": "6cdbf157f8043390d0e0d1a0744231ed3d5a8d1224449bc8db7153fab7abf838",
+    "firmware/gen_params.py": "e3287baab5751105f4ede8e125a9da982ec665b879f51800caa350e8d8716554",
+    "firmware/src/gait.cpp": "e1db38b3d7f74474012a629015bb591030a14866682c8775f6292f5826920e23"
+  },
+  "gait_cpp_formulas": {
+    "phase_offset": {
+      "line": 12,
+      "text": "float phaseOffset(Leg leg) { return (leg == Leg::FL || leg == Leg::BR) ? 0.0f : 0.5f; }"
+    },
+    "half_stance_time": {
+      "line": 95,
+      "text": "const float half_t = 0.5f * param::GAIT_PERIOD_S * duty;"
+    },
+    "half_step": {
+      "line": 99,
+      "text": "float sx = (vx_ - wz_ * n.y) * half_t;"
+    },
+    "shift_clamp": {
+      "line": 104,
+      "text": "const float lim = fmaxf(0.0f, param::GAIT_STEP_HALF_MAX - sqrtf(shift_x * shift_x + shift_y * shift_y));"
+    },
+    "stance_sweep": {
+      "line": 116,
+      "text": "const float d = 1.0f - 2.0f * (p / duty);"
+    },
+    "swing_phase": {
+      "line": 120,
+      "text": "const float u = (p - duty) / (1.0f - duty);"
+    },
+    "swing_cycloid": {
+      "line": 121,
+      "text": "const float d = 2.0f * (u - sinf(kTwoPi * u) / kTwoPi) - 1.0f;"
+    },
+    "swing_lift": {
+      "line": 124,
+      "text": "dz = param::GAIT_STEP_HEIGHT * 0.5f * (1.0f - cosf(kTwoPi * u));"
+    },
+    "neutral_x": {
+      "line": 23,
+      "text": "return {sx * (0.5f * param::BODY_LENGTH + param::GAIT_FOOT_NEUTRAL_OFFSET_X),"
+    },
+    "neutral_y": {
+      "line": 24,
+      "text": "sy * (param::ABAD_AXIS_Y + param::FOOT_ABAD_OFFSET),"
+    },
+    "neutral_z": {
+      "line": 25,
+      "text": "-param::STANDING_HEIGHT_NOM + param::FOOT_BALL_RADIUS};"
+    },
+    "speed_cap": {
+      "line": 46,
+      "text": "const float vmax = param::GAIT_SPEED_MAX_MM_S;"
+    }
+  },
+  "csv": "fig09_gait_params.csv",
+  "csv_sha256": "6d6440a3ec1256d963195d335a9f9ea508b3a326eec10b98eaa828d3ba659ea3"
+}

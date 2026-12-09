@@ -1,0 +1,47 @@
+% =============================================================================
+% Section 1: Introduction
+% =============================================================================
+
+\section{Introduction}
+\label{sec:intro}
+
+This section motivates executable fastener auditing through a concrete failure caught on \texttt{tk1}'s shoulder joint and outlines our four core contributions.
+
+\subsection{Fasteners as the weakest verified link}
+\label{sec:intro_weakest_link}
+
+Dynamic legged robots often encounter a compact structural bottleneck: an actuator output flange with no geometric room for shear dowels, leaving small countersunk screws to react peak motor torque by friction alone.
+On \texttt{tk1} (\cref{fig:hero}), the shoulder-pitch bracket \texttt{A01} (paired with spacer \texttt{A10} against a RobStride \texttt{RS02} actuator) is such a joint (\tkpath{cad/arm.py}:103\nobreakdash--145).
+Because \texttt{A01}'s outer face must stay flush to clear torso side plate \texttt{T01}, the flange uses six ISO~10642 \mbox{$\mathrm{M4}\tkby 16$} \tkqty{90}{\degree} countersunk flat-head screws on a \tkqty{24.0}{\milli\meter} pitch circle with zero dowel pins.
+Countersunk cones on that bolt circle leave no material for precision dowel bores, so clamping friction alone must transmit all \tkqty{17.0}{\newton\meter} of peak \texttt{RS02} torque across the aluminum joint face.
+
+During iterative mechanical auditing on \texttt{tk1}, the shared M4 actuator-output tightening torque was reduced to \tkqty{1.3}{\newton\meter} to preserve thread-strip margin in shallow aluminum tapped flanges.
+Bracket \texttt{A01} passed the repository's automated slip assertion because that assertion evaluated dry clamping force with the flat-collar socket-head nut factor $K_{\mathrm{clamp}} = 0.20$:
+\begin{equation}
+\begin{split}
+  F_{\mathrm{flat}} &= \frac{\tkqty{1.3}{\newton\meter}}{0.20 \times \tkqty{0.004}{\meter}} = \tkqty{1625}{\newton},\\
+  T_{\mathrm{fric,flat}} &= 6 \times 0.15 \times \tkqty{1625}{\newton} \times \tkqty{0.012}{\meter} = \tkqty{17.55}{\newton\meter} > \tkqty{17.0}{\newton\meter}.
+\end{split}
+\label{eq:a01_flat_fallacy}
+\end{equation}
+Independent adversarial review~\cite{tk2026p01} exposed the modeling flaw behind Eq.~\eqref{eq:a01_flat_fallacy} in \cref{sec:results_a01_window}.
+An ISO~10642 flat head does not bear on a perpendicular collar; it wedges into a \tkqty{90}{\degree} cone ($\alpha = \tkqty{45}{\degree}$), amplifying normal bearing reaction by $\csc(\tkqty{45}{\degree}) = \sqrt{2} \approx 1.414$ over a larger mean bearing diameter than an ISO~4762 socket head~\cite{vdi2015vdi2230,ecss2010fasteners}.
+At identical thread and bearing friction ($\mu \in [0.14, 0.15]$), the conical nut factor rises by \qtyrange{29}{33}{\percent}, reaching $K_{\mathrm{clamp,csk}} = 0.283$ at the upper ISO~10642 head-diameter limit.
+Evaluated at the adopted dry countersunk bound $K_{\mathrm{clamp,csk}} = 0.28$, a \tkqty{1.3}{\newton\meter} torque delivers only \tkqty{1161}{\newton} per screw and \tkqty{12.54}{\newton\meter} of dry friction capacity.
+That \tkqty{26.2}{\percent} shortfall below the \tkqty{17.0}{\newton\meter} peak was masked by a passing unit test using the wrong head-geometry constant.
+Closing the defect required head-geometry-aware nut factors inside the CAD generator, a dedicated tightening torque (\tkpath{A01_OUTPUT_TORQUE}~$=$~\tkqty{1.8}{\newton\meter}, delivering \tkqty{17.36}{\newton\meter} dry capacity at $0.606\times$ wet strip utilization), and a full generator census check.
+
+This defect reflects a broader gap in open-source robotics.
+Humanoid and legged hardware papers report actuator torque density, link kinematics, and locomotion policies in detail~\cite{seok2015cheetah,katz2019minicheetah,liao2025berkeleyhumanoid,chi2025berkeleyhumanoidlite,shi2025toddlerbot}, yet rarely publish per-joint fastener preload, thread-strip, or slip analyses.
+Tightening torques are often copied from steel-on-steel charts or checked once by hand on a few primary joints.
+Governing standards such as VDI~2230 Part~1~\cite{vdi2015vdi2230} and \mbox{ECSS-E-HB-32-23A}~\cite{ecss2010fasteners} codify conical-head and dual-bound friction physics, yet provide no automated mechanism to enforce them across evolving CAD interfaces or keep simulation descriptions synchronized with mechanical edits.
+To our knowledge, no prior open-source humanoid embeds head-geometry-aware, dual-bound VDI~2230 nut factors inside its programmatic CAD generator, audits every site against worst-case tolerance stacks in CI, pairs those audits with exact \mbox{B-Rep} swept-pose clash detection, and enforces exact-text parity with its MuJoCo model.
+
+\paragraph{Contributions}
+Focusing on the mechanical, fastening, geometric, and simulation layers of \texttt{tk1} (alongside the four-robot overview~\cite{tk2026p04} and companion power-safety, locomotion, and skills studies~\cite{tk2026p06,tk2026p07,tk2026p08}), this work delivers four main contributions:
+\begin{enumerate}
+  \item \emph{Modular architecture and tolerance-aware code-CAD.} \Cref{sec:architecture,sec:sizing} document a 26-DOF, \tkqty{21.773}{\kilo\gram} humanoid (\cref{fig:hero}) comprising 56 custom part IDs (88 pieces), 45 bought-component groups (92 items), and 60 fastener rows (730 planned pieces across four procurement orders; 534 fitted on the legged robot, \tkqty{792.4}{\gram}). Fastener length sizing, bench-reamed IT7 pilots (\tkpath{REAM_STOCK}~$=$~\tkqty{0.2}{\milli\meter}), sheet-metal bend unfolding, and vendor countersink geometry are encoded as fail-loud helpers raising \tkpath{ValueError} on any clearance or thread-engagement violation.
+  \item \emph{Dual-bound VDI~2230 preload model with conical nut factors.} \Cref{sec:preload} derives the exact ISO~724 and VDI~2230 conical under-head friction amplification and implements four strictly ordered nut-factor constants ($0.14 < 0.175 < 0.20 < 0.28$) inside \tkpath{nut_factor()}, separating wet strip checks ($K_{\min}$) from dry clamp checks ($K_{\max}$) alongside a locking-chemistry partition (Loctite~243, 222, 603, or dry) and brass heat-set insert torque caps.
+  \item \emph{Multi-layer census, \mbox{B-Rep} geometric, and CAD-to-MJCF parity verification.} \Cref{sec:census,sec:geometry,sec:sim_parity} build a five-layer verification stack uniting construction-time guards, wrapped fastener censuses, torque-guide checks, exact OpenCASCADE \mbox{B-Rep} clash sweeps across 138 poses, static torque and CoP sweeps, and dual-gate CAD-to-MJCF parity with a canonical physics \mbox{SHA-256} hash.
+  \item \emph{Transparent reporting of audit findings and pre-hardware unknowns.} \Cref{sec:results,sec:limitations} report resolved defects alongside every open pre-procurement blocker at commit \texttt{744e8cc}---including two open major findings and five active strict-\texttt{xfail} commissioning gates---while cataloguing all unmeasured tribological, alloy, and bearing assumptions.
+\end{enumerate}

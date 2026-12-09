@@ -1,0 +1,963 @@
+{
+  "pin": "3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a",
+  "repo": "dog1",
+  "constants_from": "text of firmware/include/dog1_params.h as firmware/gen_params.py render() generates it from the pinned cad/parameters.py (the header is not committed)",
+  "constants": {
+    "CONTROL_RATE_HZ": {
+      "value": 1000,
+      "type": "uint32_t",
+      "generated_header_line": 45,
+      "parameters_py_line": 50
+    },
+    "COMMAND_TIMEOUT_MS": {
+      "value": 300,
+      "type": "uint32_t",
+      "generated_header_line": 50,
+      "parameters_py_line": 55
+    },
+    "DRIVER_FEEDBACK_TIMEOUT_MS": {
+      "value": 200,
+      "type": "uint32_t",
+      "generated_header_line": 51,
+      "parameters_py_line": 56
+    },
+    "DRIVER_RESTART_GAP_MS": {
+      "value": 1000,
+      "type": "uint32_t",
+      "generated_header_line": 52,
+      "parameters_py_line": 57
+    },
+    "ARM_POSE_SCALE": {
+      "value": 0.9,
+      "type": "float",
+      "generated_header_line": 36,
+      "parameters_py_line": 66
+    },
+    "TILT_FAULT_DEG": {
+      "value": 45.0,
+      "type": "float",
+      "generated_header_line": 37,
+      "parameters_py_line": 67
+    },
+    "TILT_FAULT_MS": {
+      "value": 200,
+      "type": "uint32_t",
+      "generated_header_line": 38,
+      "parameters_py_line": 68
+    },
+    "FOLLOW_ERROR_MAX_RAD": {
+      "value": 0.15,
+      "type": "float",
+      "generated_header_line": 39,
+      "parameters_py_line": 69
+    },
+    "FOLLOW_ERROR_MS": {
+      "value": 100,
+      "type": "uint32_t",
+      "generated_header_line": 40,
+      "parameters_py_line": 70
+    },
+    "FOLLOW_ERROR_WINDOW_MS": {
+      "value": 1000,
+      "type": "uint32_t",
+      "generated_header_line": 41,
+      "parameters_py_line": 71
+    },
+    "FOLLOW_STALL_RAD_S": {
+      "value": 1.0,
+      "type": "float",
+      "generated_header_line": 42,
+      "parameters_py_line": 72
+    },
+    "IMU_STALE_MS": {
+      "value": 50,
+      "type": "uint32_t",
+      "generated_header_line": 63,
+      "parameters_py_line": 104
+    }
+  },
+  "app_command_period_ms": {
+    "value": 50,
+    "file": "cad/parameters.py",
+    "parameters_py_line": 86,
+    "what": "browser app command period; spaces the frames in the outage inset"
+  },
+  "code_constants": {
+    "kClearDrainMs": {
+      "value": "15",
+      "file": "firmware/include/safety.h",
+      "line": 137,
+      "what": "post-clear CAN drain before heartbeats count (ms)"
+    },
+    "kAxisClosedLoop": {
+      "value": "8",
+      "file": "firmware/include/safety.h",
+      "line": 30,
+      "what": "heartbeat axis state for closed loop"
+    },
+    "kWatchdogExpired": {
+      "value": "0x800",
+      "file": "firmware/src/joints.cpp",
+      "line": 12,
+      "what": "drive watchdog error bit expected after a silence"
+    },
+    "kClosedLoopAfterUs": {
+      "value": "4000",
+      "file": "firmware/src/main.cpp",
+      "line": 60,
+      "what": "earliest closed-loop request after the arming targets (us)"
+    },
+    "kNodeCount": {
+      "value": "12",
+      "file": "firmware/include/joints.h",
+      "what": "drives (kLegCount x kJointsPerLeg)",
+      "parts": [
+        {
+          "value": "4",
+          "file": "firmware/include/kinematics.h",
+          "line": 16,
+          "what": "legs"
+        },
+        {
+          "value": "3",
+          "file": "firmware/include/joints.h",
+          "line": 12,
+          "what": "joints per leg"
+        }
+      ]
+    }
+  },
+  "modes": {
+    "Idle": 0,
+    "Active": 1,
+    "Holding": 2,
+    "Fault": 3
+  },
+  "fault_codes": {
+    "None": 0,
+    "DriverSilent": 1,
+    "DriverError": 2,
+    "Pose": 3,
+    "Tilt": 4,
+    "Following": 5,
+    "TurnLost": 6,
+    "DriverIdle": 7,
+    "ImuStale": 8
+  },
+  "fault_codes_anchor": {
+    "file": "firmware/include/safety.h",
+    "lines": [
+      26,
+      27
+    ],
+    "what": "",
+    "first": "enum class FaultCode : uint8_t { None = 0, DriverSilent = 1, DriverError = 2, Pose = 3, Tilt = 4, Following = 5,",
+    "last": "TurnLost = 6, DriverIdle = 7, ImuStale = 8 };"
+  },
+  "boot": {
+    "mode": {
+      "file": "firmware/include/safety.h",
+      "lines": [
+        90,
+        90
+      ],
+      "what": "boots in Idle",
+      "first": "Mode mode_ = Mode::Idle;",
+      "last": "Mode mode_ = Mode::Idle;"
+    },
+    "enable_memory": {
+      "file": "firmware/include/safety.h",
+      "lines": [
+        100,
+        100
+      ],
+      "what": "stored enable starts high",
+      "first": "bool enable_ = true;",
+      "last": "bool enable_ = true;"
+    },
+    "resume_memory": {
+      "file": "firmware/include/safety.h",
+      "lines": [
+        102,
+        102
+      ],
+      "what": "stored resume starts high",
+      "first": "bool resume_ = true;  // starts high and re-latches on command timeout so a lone resume bit never leaves Holding",
+      "last": "bool resume_ = true;  // starts high and re-latches on command timeout so a lone resume bit never leaves Holding"
+    }
+  },
+  "edges": [
+    {
+      "n": 1,
+      "from": "Idle",
+      "to": "Active",
+      "kind": "arm",
+      "anchors": [
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            45,
+            47
+          ],
+          "what": "trigger: rising enable in Idle",
+          "first": "} else if (mode_ == Mode::Idle && !enable_) {",
+          "last": "}"
+        },
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            228,
+            249
+          ],
+          "what": "arm in update(): guards, then Active",
+          "first": "if (!(enable_ && arm_request_)) break;",
+          "last": "}"
+        },
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            232,
+            232
+          ],
+          "what": "wait until every drive is heard after a clear",
+          "first": "if (drivers == FaultCode::None && !heardSinceClear()) break;",
+          "last": "if (drivers == FaultCode::None && !heardSinceClear()) break;"
+        },
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            116,
+            126
+          ],
+          "what": "drives fresh and error free",
+          "first": "FaultCode Supervisor::checkDrivers(uint32_t now_ms, uint8_t& node, bool with_errors) const {",
+          "last": "}"
+        },
+        {
+          "file": "firmware/src/joints.cpp",
+          "lines": [
+            156,
+            159
+          ],
+          "what": "pose scaled by ARM_POSE_SCALE inside the envelope",
+          "first": "bool armPoseAllowed(Leg leg, const LegJoints& q) {",
+          "last": "}"
+        },
+        {
+          "file": "firmware/src/sensing.cpp",
+          "lines": [
+            75,
+            75
+          ],
+          "what": "IMU fresh only within IMU_STALE_MS; otherwise the tilt is unknown (NaN)",
+          "first": "return ready && seen && (now_ms - last_ms) < param::IMU_STALE_MS;",
+          "last": "return ready && seen && (now_ms - last_ms) < param::IMU_STALE_MS;"
+        },
+        {
+          "file": "firmware/src/main.cpp",
+          "lines": [
+            433,
+            440
+          ],
+          "what": "entry action: capture and send targets, closed loop afterwards",
+          "first": "if (from == Mode::Idle) {",
+          "last": "gClosedLoopAtUs = now_us + kClosedLoopAfterUs;"
+        },
+        {
+          "file": "firmware/src/main.cpp",
+          "lines": [
+            628,
+            632
+          ],
+          "what": "closed-loop request once the targets left",
+          "first": "if (gClosedLoopPending && (gMode == Mode::Active || gMode == Mode::Holding) &&",
+          "last": "setAllAxes(od::kClosedLoop);"
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "from": "Idle",
+      "to": "Fault",
+      "kind": "arm refused",
+      "anchors": [
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            234,
+            241
+          ],
+          "what": "refused arm: drives, pose, unknown tilt, tilt",
+          "first": "if (drivers != FaultCode::None) {",
+          "last": "enterFault(FaultCode::Tilt, 0);      // already tipped: refuse before energising anything"
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "from": "Active",
+      "to": "Holding",
+      "kind": "outage",
+      "anchors": [
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            272,
+            280
+          ],
+          "what": "outage or latched timeout: re-latch enable and resume, hold",
+          "first": "} else if (!fresh || command_timed_out_) {",
+          "last": "}"
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "from": "Holding",
+      "to": "Active",
+      "kind": "resume",
+      "anchors": [
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            51,
+            53
+          ],
+          "what": "trigger: rising resume while enabled, no disarm pending",
+          "first": "if (mode_ == Mode::Holding && !disarm_requested_ && enable && resume && !resume_) {",
+          "last": "}"
+        },
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            307,
+            311
+          ],
+          "what": "resume in update()",
+          "first": "} else if (resume_request_) {",
+          "last": "}"
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "from": "armed",
+      "to": "Idle",
+      "kind": "disarm",
+      "anchors": [
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            39,
+            44
+          ],
+          "what": "trigger: enable low latches a disarm while armed",
+          "first": "if (!enable) {",
+          "last": "}"
+        },
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            262,
+            271
+          ],
+          "what": "Active: disarm, checked before the timeout branch",
+          "first": "} else if (disarm_requested_ || (!enable_ && fresh)) {",
+          "last": "mode_ = Mode::Idle;"
+        },
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            293,
+            301
+          ],
+          "what": "Holding: disarm",
+          "first": "} else if (disarm_requested_ || (!enable_ && fresh)) {",
+          "last": "mode_ = Mode::Idle;"
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "from": "armed",
+      "to": "Fault",
+      "kind": "runtime fault",
+      "anchors": [
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            254,
+            261
+          ],
+          "what": "Active: drives, closed loop, tilt, following",
+          "first": "if (drivers != FaultCode::None) {",
+          "last": "enterFault(FaultCode::Following, follow_node_);"
+        },
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            285,
+            292
+          ],
+          "what": "Holding: the same checks",
+          "first": "if (drivers != FaultCode::None) {",
+          "last": "enterFault(FaultCode::Following, follow_node_);"
+        },
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            85,
+            96
+          ],
+          "what": "drive out of closed loop",
+          "first": "FaultCode Supervisor::checkClosedLoop(uint8_t& node) const {",
+          "last": "}"
+        },
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            151,
+            185
+          ],
+          "what": "shared not-level timer; following error summed over the window",
+          "first": "void Supervisor::onMotion(uint32_t now_ms, float tilt_rad, float follow_err_rad, uint8_t follow_node) {",
+          "last": "}"
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "from": "Fault",
+      "to": "Idle",
+      "kind": "clear",
+      "anchors": [
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            128,
+            134
+          ],
+          "what": "clear request latched only if the turn is kept",
+          "first": "void Supervisor::requestClearFault(uint32_t now_ms) {",
+          "last": "}"
+        },
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            322,
+            340
+          ],
+          "what": "clear in update(): every drive answers; awaiting-clear starts",
+          "first": "if (clear_requested_) {",
+          "last": "}"
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "from": "any",
+      "to": "Fault",
+      "kind": "turn lost",
+      "anchors": [
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            187,
+            191
+          ],
+          "what": "permanent latch, then Fault",
+          "first": "void Supervisor::onTurnLost(uint8_t node) {",
+          "last": "}"
+        },
+        {
+          "file": "firmware/src/safety.cpp",
+          "lines": [
+            198,
+            208
+          ],
+          "what": "enterFault",
+          "first": "void Supervisor::enterFault(FaultCode code, uint8_t node) {",
+          "last": "}"
+        },
+        {
+          "file": "firmware/src/main.cpp",
+          "lines": [
+            241,
+            241
+          ],
+          "what": "called from heartbeat handling in any mode",
+          "first": "if (!gJoint[indexOf(node)].onHeartbeat(err, rx_ms)) gSupervisor.onTurnLost(node);",
+          "last": "if (!gJoint[indexOf(node)].onHeartbeat(err, rx_ms)) gSupervisor.onTurnLost(node);"
+        },
+        {
+          "file": "firmware/src/main.cpp",
+          "lines": [
+            249,
+            249
+          ],
+          "what": "called from encoder handling in any mode",
+          "first": "if (!gJoint[indexOf(node)].onReading(pos, vel, rx_ms)) gSupervisor.onTurnLost(node);",
+          "last": "if (!gJoint[indexOf(node)].onReading(pos, vel, rx_ms)) gSupervisor.onTurnLost(node);"
+        },
+        {
+          "file": "firmware/src/joints.cpp",
+          "lines": [
+            99,
+            99
+          ],
+          "what": "heartbeat gap of DRIVER_RESTART_GAP_MS or more",
+          "first": "if (beat_seen_ && now_ms - beat_ms_ >= param::DRIVER_RESTART_GAP_MS) lost_ = true;",
+          "last": "if (beat_seen_ && now_ms - beat_ms_ >= param::DRIVER_RESTART_GAP_MS) lost_ = true;"
+        },
+        {
+          "file": "firmware/src/joints.cpp",
+          "lines": [
+            105,
+            105
+          ],
+          "what": "post-silence heartbeat without the watchdog bit",
+          "first": "if (!(axis_error & kWatchdogExpired)) lost_ = true;",
+          "last": "if (!(axis_error & kWatchdogExpired)) lost_ = true;"
+        }
+      ]
+    }
+  ],
+  "relatch_on_outage": [
+    {
+      "file": "firmware/src/safety.cpp",
+      "lines": [
+        21,
+        25
+      ],
+      "what": "first command after an outage re-latches",
+      "first": "if (!was_fresh) {",
+      "last": "resume_ = true;"
+    },
+    {
+      "file": "firmware/src/safety.cpp",
+      "lines": [
+        222,
+        226
+      ],
+      "what": "Idle, no fresh commands",
+      "first": "if (!fresh) {",
+      "last": "break;"
+    },
+    {
+      "file": "firmware/src/safety.cpp",
+      "lines": [
+        302,
+        306
+      ],
+      "what": "Holding, no fresh commands",
+      "first": "} else if (!fresh) {",
+      "last": "resume_request_ = false;"
+    }
+  ],
+  "command_timed_out_set": {
+    "file": "firmware/src/safety.cpp",
+    "lines": [
+      29,
+      31
+    ],
+    "what": "outage seen first by a frame while Active",
+    "first": "if (mode_ == Mode::Active) {",
+    "last": "}"
+  },
+  "latches": [
+    {
+      "latch": "arm request",
+      "member": "arm_request_",
+      "declared": [
+        "firmware/include/safety.h",
+        101
+      ],
+      "set_line": [
+        "firmware/src/safety.cpp",
+        46
+      ],
+      "set_text": "arm_request_ = true;  // rising edge arms strictly from Idle (D22, CARBON-R27-4)",
+      "cleared_lines": [
+        "firmware/src/safety.cpp",
+        [
+          22,
+          40,
+          202,
+          225,
+          233,
+          252,
+          265,
+          277,
+          283,
+          295,
+          305,
+          308,
+          320,
+          331
+        ]
+      ]
+    },
+    {
+      "latch": "resume request",
+      "member": "resume_request_",
+      "declared": [
+        "firmware/include/safety.h",
+        103
+      ],
+      "set_line": [
+        "firmware/src/safety.cpp",
+        52
+      ],
+      "set_text": "resume_request_ = true;",
+      "cleared_lines": [
+        "firmware/src/safety.cpp",
+        [
+          23,
+          41,
+          203,
+          219,
+          253,
+          266,
+          278,
+          296,
+          306,
+          309,
+          314,
+          332
+        ]
+      ]
+    },
+    {
+      "latch": "disarm request",
+      "member": "disarm_requested_",
+      "declared": [
+        "firmware/include/safety.h",
+        104
+      ],
+      "set_line": [
+        "firmware/src/safety.cpp",
+        43
+      ],
+      "set_text": "disarm_requested_ = true;",
+      "cleared_lines": [
+        "firmware/src/safety.cpp",
+        [
+          204,
+          220,
+          263,
+          273,
+          294,
+          315
+        ]
+      ]
+    },
+    {
+      "latch": "command timed out",
+      "member": "command_timed_out_",
+      "declared": [
+        "firmware/include/safety.h",
+        105
+      ],
+      "set_line": [
+        "firmware/src/safety.cpp",
+        30
+      ],
+      "set_text": "command_timed_out_ = true;",
+      "cleared_lines": [
+        "firmware/src/safety.cpp",
+        [
+          34,
+          205,
+          221,
+          264,
+          274,
+          284,
+          316
+        ]
+      ]
+    },
+    {
+      "latch": "clear request",
+      "member": "clear_requested_",
+      "declared": [
+        "firmware/include/safety.h",
+        94
+      ],
+      "set_line": [
+        "firmware/src/safety.cpp",
+        133
+      ],
+      "set_text": "if (mode_ == Mode::Fault && !turn_lost_) clear_requested_ = true;",
+      "cleared_lines": [
+        "firmware/src/safety.cpp",
+        [
+          206,
+          323
+        ]
+      ]
+    },
+    {
+      "latch": "turn lost",
+      "member": "turn_lost_",
+      "declared": [
+        "firmware/include/safety.h",
+        93
+      ],
+      "set_line": [
+        "firmware/src/safety.cpp",
+        189
+      ],
+      "set_text": "turn_lost_ = true;",
+      "cleared_lines": [
+        "firmware/src/safety.cpp",
+        []
+      ]
+    },
+    {
+      "latch": "awaiting clear",
+      "member": "awaiting_clear_",
+      "declared": [
+        "firmware/include/safety.h",
+        139
+      ],
+      "set_line": [
+        "firmware/src/safety.cpp",
+        334
+      ],
+      "set_text": "awaiting_clear_ = true;",
+      "cleared_lines": [
+        "firmware/src/safety.cpp",
+        [
+          64,
+          207
+        ]
+      ]
+    },
+    {
+      "latch": "closed loop seen",
+      "member": "closed_loop_seen_",
+      "declared": [
+        "firmware/include/safety.h",
+        133
+      ],
+      "set_line": [
+        "firmware/src/safety.cpp",
+        70
+      ],
+      "set_text": "if ((mode_ == Mode::Active || mode_ == Mode::Holding) && axis_state == kAxisClosedLoop) closed_loop_seen_[i] = true;",
+      "cleared_lines": [
+        "firmware/src/safety.cpp",
+        [
+          245
+        ]
+      ]
+    }
+  ],
+  "enter_fault": {
+    "anchor": {
+      "file": "firmware/src/safety.cpp",
+      "lines": [
+        198,
+        208
+      ],
+      "what": "",
+      "first": "void Supervisor::enterFault(FaultCode code, uint8_t node) {",
+      "last": "}"
+    },
+    "clears": [
+      "arm_request_",
+      "awaiting_clear_",
+      "clear_requested_",
+      "command_timed_out_",
+      "disarm_requested_",
+      "resume_request_"
+    ],
+    "keeps": [
+      "turn_lost_",
+      "closed_loop_seen_"
+    ]
+  },
+  "awaiting_clear_drain": {
+    "file": "firmware/src/safety.cpp",
+    "lines": [
+      63,
+      64
+    ],
+    "what": "awaiting clear ends on a heartbeat kClearDrainMs after the clear",
+    "first": "if (awaiting_clear_ && static_cast<int32_t>(now_ms - clear_ms_) >= static_cast<int32_t>(kClearDrainMs))",
+    "last": "awaiting_clear_ = false;"
+  },
+  "tick": {
+    "can_frames_read": {
+      "file": "firmware/src/main.cpp",
+      "lines": [
+        595,
+        595
+      ],
+      "what": "",
+      "first": "for (uint16_t n = 0; n < kCanReadsPerPass && dog1::canhw::read(f); ++n) handleFrame(f, nowMs);",
+      "last": "for (uint16_t n = 0; n < kCanReadsPerPass && dog1::canhw::read(f); ++n) handleFrame(f, nowMs);"
+    },
+    "mode_sync_after_frames": {
+      "file": "firmware/src/main.cpp",
+      "lines": [
+        597,
+        597
+      ],
+      "what": "",
+      "first": "syncMode(nowMs);",
+      "last": "syncMode(nowMs);"
+    },
+    "link_read": {
+      "file": "firmware/src/main.cpp",
+      "lines": [
+        598,
+        598
+      ],
+      "what": "",
+      "first": "readLink(nowMs);",
+      "last": "readLink(nowMs);"
+    },
+    "u_stamped": {
+      "file": "firmware/src/main.cpp",
+      "lines": [
+        280,
+        280
+      ],
+      "what": "wire seq u stamped as the frame is read",
+      "first": "gRxCmdSeq = c.seq;",
+      "last": "gRxCmdSeq = c.seq;"
+    },
+    "on_command": {
+      "file": "firmware/src/main.cpp",
+      "lines": [
+        282,
+        282
+      ],
+      "what": "",
+      "first": "gSupervisor.onCommand(now_ms, (c.flags & lk::kFlagEnable) != 0, (c.flags & lk::kFlagResume) != 0);",
+      "last": "gSupervisor.onCommand(now_ms, (c.flags & lk::kFlagEnable) != 0, (c.flags & lk::kFlagResume) != 0);"
+    },
+    "clear_request": {
+      "file": "firmware/src/main.cpp",
+      "lines": [
+        283,
+        283
+      ],
+      "what": "",
+      "first": "if (c.flags & lk::kFlagClearFault) gSupervisor.requestClearFault(now_ms);",
+      "last": "if (c.flags & lk::kFlagClearFault) gSupervisor.requestClearFault(now_ms);"
+    },
+    "sync_stamped": {
+      "file": "firmware/src/main.cpp",
+      "lines": [
+        286,
+        286
+      ],
+      "what": "",
+      "first": "gRxSyncSeq = s.seq;",
+      "last": "gRxSyncSeq = s.seq;"
+    },
+    "tick_gate": {
+      "file": "firmware/src/main.cpp",
+      "lines": [
+        600,
+        600
+      ],
+      "what": "control tick at CONTROL_RATE_HZ",
+      "first": "if (nowUs - lastCtrl >= kCtrlPeriodUs) {",
+      "last": "if (nowUs - lastCtrl >= kCtrlPeriodUs) {"
+    },
+    "update": {
+      "file": "firmware/src/main.cpp",
+      "lines": [
+        606,
+        606
+      ],
+      "what": "",
+      "first": "(void)gSupervisor.update(nowMs);",
+      "last": "(void)gSupervisor.update(nowMs);"
+    },
+    "mode_sync": {
+      "file": "firmware/src/main.cpp",
+      "lines": [
+        607,
+        607
+      ],
+      "what": "",
+      "first": "syncMode(nowMs);",
+      "last": "syncMode(nowMs);"
+    },
+    "applied_ack": {
+      "file": "firmware/src/main.cpp",
+      "lines": [
+        608,
+        617
+      ],
+      "what": "applied seq promoted only while no arm request is pending",
+      "first": "if (!gSupervisor.armPending()) {",
+      "last": "}"
+    },
+    "applied_cmd": {
+      "file": "firmware/src/main.cpp",
+      "lines": [
+        610,
+        610
+      ],
+      "what": "",
+      "first": "gAppliedCmdSeq = gRxCmdSeq;",
+      "last": "gAppliedCmdSeq = gRxCmdSeq;"
+    },
+    "applied_sync": {
+      "file": "firmware/src/main.cpp",
+      "lines": [
+        614,
+        614
+      ],
+      "what": "",
+      "first": "gAppliedSyncSeq = gRxSyncSeq;",
+      "last": "gAppliedSyncSeq = gRxSyncSeq;"
+    },
+    "control": {
+      "file": "firmware/src/main.cpp",
+      "lines": [
+        619,
+        619
+      ],
+      "what": "",
+      "first": "if (gMode == Mode::Active) controlTick(nowMs);",
+      "last": "if (gMode == Mode::Active) controlTick(nowMs);"
+    },
+    "arm_pending": {
+      "file": "firmware/include/safety.h",
+      "lines": [
+        78,
+        78
+      ],
+      "what": "",
+      "first": "bool armPending() const { return mode_ == Mode::Idle && enable_ && arm_request_; }",
+      "last": "bool armPending() const { return mode_ == Mode::Idle && enable_ && arm_request_; }"
+    }
+  },
+  "tick_order": [
+    "can_frames_read",
+    "mode_sync_after_frames",
+    "link_read",
+    "tick_gate",
+    "update",
+    "mode_sync",
+    "applied_ack",
+    "control"
+  ],
+  "blob_sha256": {
+    "firmware/src/safety.cpp": "aebf472b9dd7967b45a06e5c5ce3a7587fc7af2b6cd9f348365549854b7d7ea1",
+    "firmware/include/safety.h": "4d1e9f6d3ea8c37780d7d13afda332662530b8a5c68d89f53de1fd058de604f3",
+    "firmware/src/main.cpp": "8506c6e8f4bc6719f3a9788a64d726a8ab505175a580153089217561018bdd83",
+    "firmware/src/joints.cpp": "94c3db002b9d83b9c57a33af3a8a49e5f515ce243e089cb88760ed176794d09f",
+    "firmware/include/joints.h": "c09c2ab3744b69f63b56f6976b8fc1ca57293fbed0ca53edb036169c38692b46",
+    "firmware/include/kinematics.h": "28dbd5298e08787ed22387426b4732dc7e804b1426dc9a5ca11aa1ea512b4060",
+    "firmware/src/sensing.cpp": "63030ec5e62c70a217e0b0c1eee21c79648f28147701a304c3dda5b3047655ab",
+    "cad/parameters.py": "6cdbf157f8043390d0e0d1a0744231ed3d5a8d1224449bc8db7153fab7abf838",
+    "firmware/gen_params.py": "e3287baab5751105f4ede8e125a9da982ec665b879f51800caa350e8d8716554"
+  }
+}

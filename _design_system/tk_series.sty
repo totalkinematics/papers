@@ -1,0 +1,840 @@
+%% tk_series.sty
+%% Total Kinematics Technical Series: shared LaTeX design system, v1.0.
+%% Target engine: Tectonic 0.17 (XeTeX). Also runs under XeLaTeX, LuaLaTeX
+%% and, with Latin Modern fallbacks, pdfLaTeX.
+%%
+%% =====================================================================
+%% 1. USAGE
+%% =====================================================================
+%%   \documentclass[11pt]{article}
+%%   \usepackage{tk_series}             % options: print, authoryear, notheorems
+%%   \tkpdfmeta{Full Paper Title}{Author One, Author Two}
+%%   \tkseriesheader{Vol. I}{Paper 01}{Short Running Title}
+%%   \begin{document}
+%%   \tktitleblock{Title}{Subtitle}{Authors}{Date}{https://repo.url}{Commit note}
+%%   \tkteaser[fig:hero]{figures/plates/tk1-hero-iso}{\tkwidewidth}{Caption.}
+%%   \begin{abstract} ... \end{abstract}
+%%   \begin{tkhonesty}\tkhardwarestatement\end{tkhonesty}
+%%   \section{Introduction} ...
+%%   \end{document}
+%%
+%% Build:  tectonic paper.tex
+%%
+%% Options
+%%   print       hide link colour (hyperref hidelinks) for offset printing
+%%   authoryear  natbib author-year citations instead of numeric
+%%   notheorems  do not define theorem/lemma/proposition/corollary/
+%%               definition/remark
+%%
+%% Public interface
+%%   \tkseriesheader{vol}{paper}{short}   running head (pages 2 onward)
+%%   \tktitleblock{title}{subtitle}{authors}{date}{repo url}{commit note}
+%%                                        blank subtitle, repo or note: omitted
+%%   \tkpdfmeta{title}{authors}           PDF metadata (preamble only)
+%%   abstract, tkabstract                 abstract with hanging label
+%%   \tkteaser[label]{image}{width}{caption}   in-flow wide teaser figure
+%%   \tkteaserbox[label]{content}{caption}     same, for TikZ or any box
+%%   \tkwide{content}                     centre content on the 6.5in tier
+%%   \tkwidegraphic[opts]{image}          \includegraphics at \tkwidewidth
+%%   tkplate (env, [tbp])                 figure float for rendered plates
+%%   tkwidebox (env)                      centred box that may overhang
+%%   tkinvariant[title] (env)             numbered invariant; \cref-able
+%%   tkhonesty[label] (env)               amber hairline honesty note
+%%   \tkhardwarestatement[noun]           the series hardware statement
+%%   \tkkeyfinding{headline}{detail}      display-face key finding
+%%   \tklabel{text}                       small-caps label (table heads)
+%%   \tkpath{path}                        breakable monospaced file path
+%%   \tkqty, \tkunit                      siunitx \qty/\unit (v3) or \SI/\si
+%%   \tkfontreport                        table of the faces actually loaded
+%%   \tkplaceholder{w}{h}{label}          drafts only; emits a warning
+%%   lengths \tkwidewidth \tkoutset \tkhang
+%%   figure fonts \tkfigfont \tkfigticks \tkfiglabel
+%%   TikZ styles: tk leader, tk dot, tk label, tk hairline,
+%%                tk construction, tk panel
+%%   pgfplots: style "tk" and cycle list "tk"
+%%
+%% =====================================================================
+%% 2. AUTHOR RULES (each prevents a known warning or a visual defect)
+%% =====================================================================
+%%   * Load tk_series first; load extra packages after it.
+%%   * Never reload xcolor, hyperref, natbib or geometry with options.
+%%     Adjust the page with \geometry{...} and links with \hypersetup{...}.
+%%   * Do not load amssymb, bm or physics. unicode-math supplies the AMS
+%%     symbols; use \symbf / \symbfit (\boldsymbol and \bm map to \symbfit).
+%%   * Maths in a heading needs \texorpdfstring{$...$}{plain text}.
+%%   * No \thanks. No [h] or [H] floats: use [t], [tbp] or \tkteaser.
+%%   * No \cite, \ref, \cref or \tkpath inside captions or \tkkeyfinding.
+%%   * The URL argument of \tktitleblock must not contain %, # or ~.
+%%   * Keep the running title to 40 characters or fewer.
+%%   * Break long displays with multline or split, never by shrinking.
+%%   * Set tables in \small (10/13.5), like the abstract and callouts.
+%%     Never go smaller, and never use \fontsize to make a table fit.
+%%   * Figures from tk_plot_style.py are exactly 4.6in (text) or 6.5in
+%%     (wide) wide; include them at that width, never rescaled.
+%%   * Never set \hfuzz, \hbadness or \vbadness to hide box warnings.
+%%
+%% =====================================================================
+%% 3. PAGE GEOMETRY AND ITS RATIONALE
+%% =====================================================================
+%%   Paper        US Letter, 8.5in x 11in.
+%%   Measure      4.6in (116.84mm, about 332pt) for text, captions and
+%%                callouts. Body text is 11/15. Bringhurst (The Elements
+%%                of Typographic Style, 4th ed., 2012, sec. 2.1.2) gives
+%%                45 to 75 characters as the satisfactory range for a
+%%                single-column serif page and 66 as the ideal; the
+%%                measure is chosen to sit inside that range. Check the
+%%                count on real pages rather than trusting this note.
+%%   Margins      hcentering gives 1.95in on each side. That room serves
+%%                two purposes: hanging section numbers and labels, and
+%%                the wide tier.
+%%   Wide tier    \tkwidewidth = 6.5in (165.1mm): the measure plus a
+%%                0.95in outset on each side, leaving 1in of paper at
+%%                each edge. Hero plates, wide tables, the running head
+%%                and the title block use it. Captions stay on 4.6in.
+%%   Vertical     top 1.25in, bottom 1.3in, head 24pt high plus 20pt
+%%                gap, folio 36pt below the text block. heightrounded
+%%                makes the text block a whole number of 15pt lines plus
+%%                \topskip, so baselines sit on one grid. \raggedbottom:
+%%                vertical glue is never stretched to fill a page.
+%%   Floats       generous separations (22pt text/float) and liberal
+%%                fractions so plates stay near their first mention.
+%%
+%% =====================================================================
+%% 4. PALETTE (identical hex values in tk_plot_style.py)
+%% =====================================================================
+%%   WCAG 2.1 contrast against white, computed from the hex values.
+%%   Small text needs 4.5:1 (SC 1.4.3); graphics need 3:1 (SC 1.4.11).
+%%   Body text is pure black, never a palette colour.
+%%
+%%   token        hex      contrast  role
+%%   tkink        15171C   17.93     titles, figure ink, heavy rules
+%%   tkslatedeep  3A4150   10.23     subtitles, axes, tick labels
+%%   tkslate      6A7282    4.84     labels, running heads, folios
+%%   tkhair       C9CFD8    1.57     hairlines (never text)
+%%   tkgrid       E2E6EC    1.25     plot grids (never text)
+%%   tktint       F7F8FA    1.06     invariant panel fill
+%%   tkpaper      FFFFFF    1.00     page
+%%   tkcobalt     2C5896    7.13     accent, links, series 1
+%%   tkvermilion  C4572A    4.43     series 2; interference
+%%   tkgreen      1F8A6C    4.28     series 3
+%%   tkmauve      B46A94    3.87     series 4
+%%   tksky        6AA9D2    2.56     series 5 (below 3:1: never alone)
+%%   tkamber      C08A2E    3.04     series 6; honesty frame
+%%   tkamberdeep  8C5E14    5.64     honesty label text
+%%
+%%   Series 2 to 6 must never carry small text. The data cycle is adapted
+%%   from Okabe and Ito (Color Universal Design, 2008), each hue muted.
+%%   From series 5 onward the dash pattern, not the hue, carries identity.
+%%
+%% =====================================================================
+%% 5. TECTONIC NOTES
+%% =====================================================================
+%%   Fonts are loaded by file name from the Tectonic bundle. Each face is
+%%   probed first; a missing face falls back silently (an Info line in
+%%   the log, never a warning), so check \tkfontreport and the log.
+%%     text     Libertinus Serif     (fallback: Latin Modern Roman)
+%%     display  Libertinus Serif Display (fallback: the text face)
+%%     sans     Inter                (fallback: Libertinus Sans, then LM Sans)
+%%     mono     Inconsolata zi4      (fallback: Libertinus Mono, then LM Mono)
+%%     maths    Libertinus Math      (fallback: Latin Modern Math)
+%%   microtype runs with protrusion only under XeTeX, which has no font
+%%   expansion. pgfplots tick numerals are set in the maths face; data
+%%   figures for the series come from tk_plot_style.py (Inter).
+%%
+%% ---------------------------------------------------------------------
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{tk_series}[2026/12/08 v1.0 Total Kinematics Technical Series design system]
+
+%% ---------------------------------------------------------------------
+%% Options
+%% ---------------------------------------------------------------------
+\newif\iftk@print      \tk@printfalse
+\newif\iftk@authoryear \tk@authoryearfalse
+\newif\iftk@theorems   \tk@theoremstrue
+\DeclareOption{print}{\tk@printtrue}
+\DeclareOption{authoryear}{\tk@authoryeartrue}
+\DeclareOption{notheorems}{\tk@theoremsfalse}
+\DeclareOption*{\PackageWarning{tk_series}{Unknown option `\CurrentOption' ignored}}
+\ProcessOptions\relax
+
+\newif\iftk@unicode \tk@unicodefalse
+\ifdefined\XeTeXrevision \tk@unicodetrue \fi
+\ifdefined\directlua \tk@unicodetrue \fi
+
+%% ---------------------------------------------------------------------
+%% Type scale (size/leading in pt). Defined before geometry so that
+%% heightrounded sees the 15pt body leading.
+%% ---------------------------------------------------------------------
+\renewcommand\normalsize{%
+  \@setfontsize\normalsize{11}{15}%
+  \abovedisplayskip 8\p@ \@plus3\p@ \@minus4\p@
+  \abovedisplayshortskip \z@ \@plus3\p@
+  \belowdisplayshortskip 5\p@ \@plus2\p@ \@minus2\p@
+  \belowdisplayskip \abovedisplayskip
+  \let\@listi\@listI}
+\DeclareRobustCommand\small{%
+  \@setfontsize\small{10}{13.5}%
+  \abovedisplayskip 6\p@ \@plus2\p@ \@minus3\p@
+  \abovedisplayshortskip \z@ \@plus2\p@
+  \belowdisplayshortskip 4\p@ \@plus2\p@ \@minus2\p@
+  \def\@listi{\leftmargin\leftmargini
+    \topsep 4\p@ \@plus2\p@ \@minus2\p@
+    \parsep \z@ \itemsep 2\p@ \@plus\p@}%
+  \belowdisplayskip \abovedisplayskip}
+\DeclareRobustCommand\footnotesize{%
+  \@setfontsize\footnotesize{9}{12}%
+  \abovedisplayskip 5\p@ \@plus2\p@ \@minus2\p@
+  \abovedisplayshortskip \z@ \@plus1\p@
+  \belowdisplayshortskip 3\p@ \@plus1\p@ \@minus1\p@
+  \def\@listi{\leftmargin\leftmargini
+    \topsep 3\p@ \@plus1\p@ \@minus1\p@
+    \parsep \z@ \itemsep 1.5\p@ \@plus\p@}%
+  \belowdisplayskip \abovedisplayskip}
+\DeclareRobustCommand\scriptsize{\@setfontsize\scriptsize{7.5}{9.5}}
+\DeclareRobustCommand\tiny{\@setfontsize\tiny{6}{7.5}}
+\DeclareRobustCommand\large{\@setfontsize\large{13}{17}}
+\DeclareRobustCommand\Large{\@setfontsize\Large{16}{20}}
+\DeclareRobustCommand\LARGE{\@setfontsize\LARGE{20}{24}}
+\DeclareRobustCommand\huge{\@setfontsize\huge{25}{29}}
+\DeclareRobustCommand\Huge{\@setfontsize\Huge{30}{34}}
+
+%% ---------------------------------------------------------------------
+%% Mathematics packages (before unicode-math)
+%% ---------------------------------------------------------------------
+\RequirePackage{amsmath}
+\RequirePackage{mathtools}
+\RequirePackage{amsthm}
+
+%% ---------------------------------------------------------------------
+%% Fonts
+%% ---------------------------------------------------------------------
+\newif\iftk@fontsok
+% \tk@checkfonts{a.otf,b.otf,...}: true when every listed file loads.
+\def\tk@checkfonts#1{%
+  \global\tk@fontsoktrue
+  \@for\tk@f:=#1\do{%
+    \expandafter\IfFontExistsTF\expandafter{\tk@f}{}{\global\tk@fontsokfalse}}}
+
+\iftk@unicode
+  \RequirePackage{fontspec}
+  % Text face
+  \tk@checkfonts{LibertinusSerif-Regular.otf,LibertinusSerif-Italic.otf,%
+    LibertinusSerif-Semibold.otf,LibertinusSerif-SemiboldItalic.otf}%
+  \iftk@fontsok
+    \setmainfont{LibertinusSerif}[
+      Extension=.otf,
+      UprightFont=*-Regular,
+      ItalicFont=*-Italic,
+      BoldFont=*-Semibold,
+      BoldItalicFont=*-SemiboldItalic,
+      Ligatures=TeX,
+      SmallCapsFeatures={LetterSpace=5}]
+    \def\tk@fontname@main{Libertinus Serif}
+  \else
+    \def\tk@fontname@main{Latin Modern Roman (fallback)}
+    \PackageInfo{tk_series}{Libertinus Serif not found; text uses Latin Modern Roman}
+  \fi
+  % Display face (title, key findings)
+  \tk@checkfonts{LibertinusSerifDisplay-Regular.otf,LibertinusSerif-Italic.otf,%
+    LibertinusSerif-Semibold.otf,LibertinusSerif-SemiboldItalic.otf}%
+  \iftk@fontsok
+    \newfontfamily\tk@displayfamily{LibertinusSerifDisplay}[
+      Extension=.otf,
+      UprightFont=*-Regular,
+      ItalicFont=LibertinusSerif-Italic,
+      BoldFont=LibertinusSerif-Semibold,
+      BoldItalicFont=LibertinusSerif-SemiboldItalic,
+      Ligatures=TeX]
+    \def\tk@fontname@display{Libertinus Serif Display}
+  \else
+    \def\tk@displayfamily{\rmfamily}
+    \def\tk@fontname@display{text face (fallback)}
+    \PackageInfo{tk_series}{Libertinus Serif Display not found; display uses the text face}
+  \fi
+  % Sans face (figure text)
+  \tk@checkfonts{Inter-Regular.otf,Inter-Italic.otf,Inter-Bold.otf,Inter-BoldItalic.otf}%
+  \iftk@fontsok
+    \tk@checkfonts{Inter-SemiBold.otf,Inter-SemiBoldItalic.otf}%
+    \iftk@fontsok
+      \setsansfont{Inter}[
+        Extension=.otf,
+        UprightFont=*-Regular,
+        ItalicFont=*-Italic,
+        BoldFont=*-SemiBold,
+        BoldItalicFont=*-SemiBoldItalic]
+    \else
+      \setsansfont{Inter}[
+        Extension=.otf,
+        UprightFont=*-Regular,
+        ItalicFont=*-Italic,
+        BoldFont=*-Bold,
+        BoldItalicFont=*-BoldItalic]
+    \fi
+    \def\tk@fontname@sans{Inter}
+  \else
+    \tk@checkfonts{LibertinusSans-Regular.otf,LibertinusSans-Italic.otf,LibertinusSans-Bold.otf}%
+    \iftk@fontsok
+      \setsansfont{LibertinusSans}[
+        Extension=.otf,
+        UprightFont=*-Regular,
+        ItalicFont=*-Italic,
+        BoldFont=*-Bold,
+        BoldItalicFont=*-Bold,
+        BoldItalicFeatures={FakeSlant=0.2}]
+      \def\tk@fontname@sans{Libertinus Sans (fallback)}
+      \PackageInfo{tk_series}{Inter not found; sans uses Libertinus Sans}
+    \else
+      \def\tk@fontname@sans{Latin Modern Sans (fallback)}
+      \PackageInfo{tk_series}{Inter and Libertinus Sans not found; sans uses Latin Modern Sans}
+    \fi
+  \fi
+  % Monospaced face (code, paths)
+  \tk@checkfonts{Inconsolatazi4-Regular.otf,Inconsolatazi4-Bold.otf}%
+  \iftk@fontsok
+    \setmonofont{Inconsolatazi4}[
+      Extension=.otf,
+      UprightFont=*-Regular,
+      BoldFont=*-Bold,
+      AutoFakeSlant=0.15,
+      Scale=MatchLowercase]
+    \def\tk@fontname@mono{Inconsolata (zi4)}
+  \else
+    \tk@checkfonts{LibertinusMono-Regular.otf}%
+    \iftk@fontsok
+      \setmonofont{LibertinusMono-Regular.otf}[
+        AutoFakeSlant=0.15,
+        AutoFakeBold=1.5,
+        Scale=MatchLowercase]
+      \def\tk@fontname@mono{Libertinus Mono (fallback)}
+      \PackageInfo{tk_series}{Inconsolata not found; mono uses Libertinus Mono}
+    \else
+      \def\tk@fontname@mono{Latin Modern Mono (fallback)}
+      \PackageInfo{tk_series}{Inconsolata and Libertinus Mono not found; mono uses Latin Modern Mono}
+    \fi
+  \fi
+  % Mathematics
+  \RequirePackage{unicode-math}
+  \IfFontExistsTF{LibertinusMath-Regular.otf}{%
+    \setmathfont{LibertinusMath-Regular.otf}%
+    \setmathfont{LibertinusMath-Regular.otf}[version=bold,FakeBold=2]%
+    \def\tk@fontname@math{Libertinus Math}}{%
+    \def\tk@fontname@math{Latin Modern Math (fallback)}%
+    \PackageInfo{tk_series}{Libertinus Math not found; maths uses Latin Modern Math}}
+  % unicode-math provides the AMS symbols; mark amssymb/amsfonts as loaded
+  % so that a stray \usepackage{amssymb} cannot clash with it.
+  \@ifpackageloaded{amssymb}{}{%
+    \@namedef{ver@amssymb.sty}{2013/01/14 v3.01 (marked loaded by tk_series)}%
+    \@namedef{opt@amssymb.sty}{}%
+    \@namedef{ver@amsfonts.sty}{2013/01/14 v3.01 (marked loaded by tk_series)}%
+    \@namedef{opt@amsfonts.sty}{}%
+    \PackageInfo{tk_series}{amssymb and amsfonts marked as loaded; unicode-math supplies their symbols}}
+  \AtBeginDocument{%
+    \DeclareRobustCommand\boldsymbol[1]{\symbfit{#1}}%
+    \providecommand\bm[1]{\symbfit{#1}}}
+\else
+  % pdfLaTeX fallback: Latin Modern throughout.
+  \RequirePackage[T1]{fontenc}
+  \RequirePackage{lmodern}
+  \RequirePackage{amssymb}
+  % Scalable AMS symbol fonts, so non-standard sizes never substitute.
+  \DeclareFontFamily{U}{msa}{}
+  \DeclareFontShape{U}{msa}{m}{n}{<-6>msam5<6-8>msam7<8->msam10}{}
+  \DeclareFontFamily{U}{msb}{}
+  \DeclareFontShape{U}{msb}{m}{n}{<-6>msbm5<6-8>msbm7<8->msbm10}{}
+  \IfFileExists{zi4.sty}{\RequirePackage[varqu,scaled=0.95]{zi4}}{}
+  \providecommand\symbf[1]{\mathbf{#1}}
+  \providecommand\symbfit[1]{\boldsymbol{#1}}
+  \providecommand\symup[1]{\mathrm{#1}}
+  \def\tk@displayfamily{\rmfamily}
+  \def\tk@fontname@main{Latin Modern Roman (pdfTeX)}
+  \def\tk@fontname@display{text face (pdfTeX)}
+  \def\tk@fontname@sans{Latin Modern Sans (pdfTeX)}
+  \def\tk@fontname@mono{Inconsolata or Latin Modern Mono (pdfTeX)}
+  \def\tk@fontname@math{Latin Modern (pdfTeX)}
+\fi
+
+\normalsize
+\setlength\topskip{11\p@}
+\setlength\maxdepth{.5\topskip}
+\setlength\footnotesep{8.4\p@}
+\setlength{\skip\footins}{14\p@ \@plus4\p@ \@minus2\p@}
+
+%% ---------------------------------------------------------------------
+%% Page geometry (rationale in section 3 of the header)
+%% ---------------------------------------------------------------------
+\RequirePackage[letterpaper,%
+  textwidth=4.6in,hcentering,%
+  top=1.25in,bottom=1.3in,%
+  headheight=24pt,headsep=20pt,footskip=36pt,%
+  heightrounded,%
+  marginparwidth=1.5in,marginparsep=0.2in]{geometry}
+
+\newlength\tkoutset
+\setlength\tkoutset{0.95in}
+\newlength\tkwidewidth
+\setlength\tkwidewidth{\dimexpr\textwidth+2\tkoutset\relax}
+\newlength\tkhang
+\setlength\tkhang{12\p@}
+\AtBeginDocument{\setlength\tkwidewidth{\dimexpr\textwidth+2\tkoutset\relax}}
+\raggedbottom
+
+%% ---------------------------------------------------------------------
+%% Micro-typography (before hyperref). XeTeX has no font expansion.
+%% ---------------------------------------------------------------------
+\ifdefined\XeTeXrevision
+  \RequirePackage[protrusion=true,expansion=false]{microtype}
+\else
+  \RequirePackage[protrusion=true,expansion=true]{microtype}
+\fi
+
+%% ---------------------------------------------------------------------
+%% Colour
+%% ---------------------------------------------------------------------
+\@ifpackageloaded{xcolor}{}{\PassOptionsToPackage{table}{xcolor}}
+\RequirePackage{xcolor}
+\definecolor{tkink}{HTML}{15171C}
+\definecolor{tkslatedeep}{HTML}{3A4150}
+\definecolor{tkslate}{HTML}{6A7282}
+\definecolor{tkhair}{HTML}{C9CFD8}
+\definecolor{tkgrid}{HTML}{E2E6EC}
+\definecolor{tktint}{HTML}{F7F8FA}
+\definecolor{tkpaper}{HTML}{FFFFFF}
+\definecolor{tkcobalt}{HTML}{2C5896}
+\definecolor{tkamber}{HTML}{C08A2E}
+\definecolor{tkamberdeep}{HTML}{8C5E14}
+\definecolor{tkvermilion}{HTML}{C4572A}
+\definecolor{tkgreen}{HTML}{1F8A6C}
+\definecolor{tksky}{HTML}{6AA9D2}
+\definecolor{tkmauve}{HTML}{B46A94}
+
+%% ---------------------------------------------------------------------
+%% Graphics, tables, units
+%% ---------------------------------------------------------------------
+\RequirePackage{graphicx}
+\graphicspath{{./}{figures/}{../figures/}}
+\RequirePackage{booktabs}
+\setlength\heavyrulewidth{0.6\p@}
+\setlength\lightrulewidth{0.4\p@}
+\setlength\cmidrulewidth{0.4\p@}
+\RequirePackage{array}
+\RequirePackage{tabularx}
+\RequirePackage{multirow}
+\RequirePackage{siunitx}
+\sisetup{per-mode=symbol,inter-unit-product=\ensuremath{{}\cdot{}}}
+\@ifundefined{qty}%
+  {\newcommand\tkqty{\SI}\newcommand\tkunit{\si}}%
+  {\newcommand\tkqty{\qty}\newcommand\tkunit{\unit}}
+
+%% ---------------------------------------------------------------------
+%% Drawing
+%% ---------------------------------------------------------------------
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins}
+
+%% ---------------------------------------------------------------------
+%% Layout packages
+%% ---------------------------------------------------------------------
+\RequirePackage{float}
+\RequirePackage{caption}
+\RequirePackage{subcaption}
+\RequirePackage{placeins}
+\RequirePackage{enumitem}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+
+%% ---------------------------------------------------------------------
+%% Citations, links, cross-references
+%% ---------------------------------------------------------------------
+\iftk@authoryear
+  \RequirePackage[authoryear,round]{natbib}
+\else
+  \RequirePackage[numbers,sort&compress,square]{natbib}
+\fi
+\RequirePackage{url}
+\PassOptionsToPackage{bookmarks=true,bookmarksnumbered=true,bookmarksopen=true,%
+  bookmarksdepth=2,pdfdisplaydoctitle=true}{hyperref}
+\RequirePackage{hyperref}
+\iftk@print
+  \hypersetup{hidelinks}
+\else
+  \hypersetup{colorlinks=true,linkcolor=tkcobalt,citecolor=tkcobalt,%
+    urlcolor=tkcobalt,filecolor=tkcobalt}
+\fi
+\urlstyle{same}
+\DeclareUrlCommand\tkpath{\urlstyle{tt}}
+\RequirePackage[capitalise,noabbrev,nameinlink]{cleveref}
+\crefname{tkinvariant}{Invariant}{Invariants}
+\Crefname{tkinvariant}{Invariant}{Invariants}
+\crefname{subfigure}{Figure}{Figures}
+\Crefname{subfigure}{Figure}{Figures}
+\crefname{definition}{Definition}{Definitions}
+\Crefname{definition}{Definition}{Definitions}
+
+%% ---------------------------------------------------------------------
+%% Theorem-like environments: small-caps heads, no bold shouting
+%% ---------------------------------------------------------------------
+\newtheoremstyle{tkplain}%
+  {8\p@ \@plus2\p@ \@minus\p@}{8\p@ \@plus2\p@ \@minus\p@}%
+  {\itshape}{0pt}{\scshape}{.}{0.5em}%
+  {\thmname{\MakeLowercase{#1}}\thmnumber{ #2}\thmnote{ {\normalfont(#3)}}}
+\newtheoremstyle{tkdefinition}%
+  {8\p@ \@plus2\p@ \@minus\p@}{8\p@ \@plus2\p@ \@minus\p@}%
+  {\normalfont}{0pt}{\scshape}{.}{0.5em}%
+  {\thmname{\MakeLowercase{#1}}\thmnumber{ #2}\thmnote{ {\normalfont(#3)}}}
+\newtheoremstyle{tkremark}%
+  {6\p@ \@plus2\p@ \@minus\p@}{6\p@ \@plus2\p@ \@minus\p@}%
+  {\normalfont}{0pt}{\itshape}{.}{0.5em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\iftk@theorems
+  \theoremstyle{tkplain}
+  \@ifundefined{theorem}{\newtheorem{theorem}{Theorem}}{}
+  \@ifundefined{lemma}{\newtheorem{lemma}[theorem]{Lemma}}{}
+  \@ifundefined{proposition}{\newtheorem{proposition}[theorem]{Proposition}}{}
+  \@ifundefined{corollary}{\newtheorem{corollary}[theorem]{Corollary}}{}
+  \theoremstyle{tkdefinition}
+  \@ifundefined{definition}{\newtheorem{definition}{Definition}}{}
+  \theoremstyle{tkremark}
+  \@ifundefined{remark}{\newtheorem{remark}{Remark}}{}
+  \theoremstyle{plain}
+\fi
+
+%% ---------------------------------------------------------------------
+%% Running head and folio
+%% ---------------------------------------------------------------------
+\def\tk@vol{}
+\def\tk@paper{}
+\def\tk@short{}
+\def\tk@dot{\hspace{0.6em}\textperiodcentered\hspace{0.6em}}
+\def\tk@headfont{\normalfont\fontsize{8.5}{10}\selectfont\scshape\color{tkslate}}
+\protected\def\tk@headleft{%
+  \MakeLowercase{Total Kinematics}%
+  \ifx\tk@vol\@empty\else\tk@dot\MakeLowercase{\tk@vol}\fi
+  \ifx\tk@paper\@empty\else\tk@dot\MakeLowercase{\tk@paper}\fi}
+\protected\def\tk@headright{\MakeLowercase{\tk@short}}
+% The head spans the wide tier and carries a hairline rule beneath it.
+\protected\def\tk@headline{%
+  \makebox[\headwidth][c]{\parbox[b]{\tkwidewidth}{%
+    \tk@headfont
+    \hbox to\hsize{\strut\tk@headleft\hfil\tk@headright}%
+    \nointerlineskip\vskip5\p@
+    {\color{tkhair}\hrule\@height0.4\p@\@depth\z@}}}}
+\protected\def\tk@folio{{\normalfont\fontsize{8.5}{10}\selectfont\color{tkslate}\thepage}}
+\fancypagestyle{tk}{%
+  \fancyhf{}%
+  \fancyhead[C]{\tk@headline}%
+  \fancyfoot[C]{\tk@folio}%
+  \renewcommand\headrulewidth{0pt}%
+  \renewcommand\footrulewidth{0pt}}
+\fancypagestyle{tkfirst}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\tk@folio}%
+  \renewcommand\headrulewidth{0pt}%
+  \renewcommand\footrulewidth{0pt}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\tk@folio}%
+  \renewcommand\headrulewidth{0pt}%
+  \renewcommand\footrulewidth{0pt}}
+\newcommand\tkseriesheader[3]{%
+  \gdef\tk@vol{#1}\gdef\tk@paper{#2}\gdef\tk@short{#3}%
+  \pagestyle{tk}}
+\def\tk@volpaper{%
+  \ifx\tk@vol\@empty\else\MakeLowercase{\tk@vol}\fi
+  \ifx\tk@vol\@empty\else\ifx\tk@paper\@empty\else\tk@dot\fi\fi
+  \ifx\tk@paper\@empty\else\MakeLowercase{\tk@paper}\fi}
+\AtBeginDocument{\setlength\headwidth{\textwidth}}
+
+%% ---------------------------------------------------------------------
+%% Labels and helpers
+%% ---------------------------------------------------------------------
+\def\tk@labelfont{\normalfont\fontsize{8.5}{10}\selectfont\scshape\color{tkslate}}
+\def\tk@label#1{\leavevmode{\tk@labelfont\MakeLowercase{#1}}}
+\def\tk@calloutlabel#1#2{\leavevmode{\tk@labelfont\color{#1}\MakeLowercase{#2}}}
+\newcommand\tklabel[1]{\tk@label{#1}}
+\long\def\tk@ifblank#1{%
+  \if\relax\detokenize{#1}\relax
+    \expandafter\@firstoftwo
+  \else
+    \expandafter\@secondoftwo
+  \fi}
+
+%% ---------------------------------------------------------------------
+%% Title block: masthead, display title, subtitle, four-cell byline.
+%% Spans the wide tier; suppresses top floats on page one.
+%% ---------------------------------------------------------------------
+\newif\iftk@firstcell
+\newdimen\tk@gutter
+\tk@gutter=14\p@
+\newcommand\tk@cell[3]{%
+  \tk@ifblank{#3}{}{%
+    \iftk@firstcell\global\tk@firstcellfalse\else\hspace{\tk@gutter}\fi
+    \begin{minipage}[t]{#1\dimexpr\linewidth-3\tk@gutter\relax}%
+      \raggedright\tk@label{#2}\par\vskip3\p@
+      {\small\leavevmode\color{tkink}#3\par}%
+    \end{minipage}}}
+\newcommand\tktitleblock[6]{%
+  \par\thispagestyle{tkfirst}\global\@topnum\z@
+  \begingroup
+  \def\and{\unskip,\ }%
+  \noindent\makebox[\linewidth][c]{\begin{minipage}[t]{\tkwidewidth}%
+    \raggedright
+    \hbox to\linewidth{\tk@labelfont\strut
+      \MakeLowercase{Total Kinematics}\tk@dot\MakeLowercase{Technical Series}%
+      \hfil\tk@volpaper}%
+    \nointerlineskip\vskip6\p@
+    {\color{tkink}\hrule\@height0.4\p@\@depth\z@}%
+    \vskip40\p@
+    {\hsize=0.86\hsize \linewidth=\hsize
+      \tk@displayfamily\fontsize{28}{32}\selectfont
+      \hyphenpenalty\@M \exhyphenpenalty\@M
+      \noindent\color{tkink}#1\par}%
+    \tk@ifblank{#2}{}{%
+      \vskip11\p@
+      {\hsize=0.86\hsize \linewidth=\hsize
+        \fontsize{14}{19}\selectfont\itshape
+        \noindent\color{tkslatedeep}#2\par}}%
+    \vskip22\p@
+    {\color{tkhair}\hrule\@height0.4\p@\@depth\z@}%
+    \nointerlineskip\vskip9\p@
+    \hbox to\linewidth{\global\tk@firstcelltrue
+      \tk@cell{0.30}{Authors}{#3}%
+      \tk@cell{0.17}{Published}{#4}%
+      \tk@ifblank{#5}{}{\tk@cell{0.30}{Repository}{\url{#5}}}%
+      \tk@cell{0.23}{Revision}{#6}%
+      \hss}%
+    \nointerlineskip\vskip10\p@
+    {\color{tkhair}\hrule\@height0.4\p@\@depth\z@}%
+  \end{minipage}}\par
+  \endgroup
+  \vskip22\p@}
+\renewcommand\maketitle{\tktitleblock{\@title}{}{\@author}{\@date}{}{}}
+\newcommand\tkpdfmeta[2]{\hypersetup{pdftitle={#1},pdfauthor={#2}}}
+\@onlypreamble\tkpdfmeta
+
+%% ---------------------------------------------------------------------
+%% Abstract: 10/13.5 on the measure, label hanging in the margin
+%% ---------------------------------------------------------------------
+\def\tk@needspace#1{\par\penalty-100\relax
+  \begingroup\setlength\dimen@{#1}%
+  \dimen@ii\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii
+    \ifdim\dimen@ii>\z@\vfil\fi
+    \penalty-\@M
+  \fi\endgroup}
+\renewenvironment{abstract}{%
+  \par\addvspace{22\p@}%
+  \tk@needspace{9\baselineskip}%
+  \small\noindent\llap{\tk@label{Abstract}\hspace{\tkhang}}\ignorespaces}%
+  {\par\addvspace{24\p@}}
+\let\tkabstract\abstract
+\let\endtkabstract\endabstract
+
+%% ---------------------------------------------------------------------
+%% Key finding: short cobalt rule, display-face headline, slate detail
+%% ---------------------------------------------------------------------
+\newcommand\tkkeyfinding[2]{%
+  \par\addvspace{14\p@}%
+  \noindent\begin{minipage}{\linewidth}\raggedright
+    \noindent{\color{tkcobalt}\rule{1.6em}{0.8\p@}}\par
+    \nointerlineskip\vskip7\p@
+    {\tk@displayfamily\fontsize{17}{21}\selectfont\noindent\color{tkink}#1\par}%
+    \tk@ifblank{#2}{}{\vskip3\p@{\small\noindent\color{tkslatedeep}#2\par}}%
+  \end{minipage}\par
+  \addvspace{14\p@}}
+
+%% ---------------------------------------------------------------------
+%% Callouts. tkinvariant: 1.5pt cobalt left rule on the tint, numbered.
+%% tkhonesty: 0.5pt amber hairline frame on white.
+%% ---------------------------------------------------------------------
+\newcounter{tkinvariant}
+\newtcolorbox{tkinvariant}[1][]{%
+  enhanced, sharp corners, frame hidden, boxrule=0pt, boxsep=0pt,
+  colback=tktint,
+  left=12pt, right=12pt, top=9pt, bottom=9pt,
+  before skip=12pt plus 2pt, after skip=12pt plus 2pt,
+  fontupper=\small,
+  overlay={\fill[tkcobalt] (frame.south west) rectangle ([xshift=1.5pt]frame.north west);},
+  before upper={\refstepcounter{tkinvariant}%
+    \tk@calloutlabel{tkcobalt}{Invariant~\thetkinvariant}%
+    \tk@ifblank{#1}{}{\quad\textit{#1}}\par\vspace{3pt}}}
+\newtcolorbox{tkhonesty}[1][Hardware honesty]{%
+  enhanced, sharp corners, boxrule=0.5pt, boxsep=0pt,
+  colframe=tkamber, colback=tkpaper,
+  left=12pt, right=12pt, top=9pt, bottom=9pt,
+  before skip=12pt plus 2pt, after skip=12pt plus 2pt,
+  fontupper=\small,
+  before upper={\tk@calloutlabel{tkamberdeep}{#1}\par\vspace{3pt}}}
+\newcommand\tkhardwarestatement[1][paper]{As of this revision, no physical
+  robot hardware in the Total Kinematics series has been ordered, printed,
+  or assembled. Every result in this #1 comes from software---CAD geometry,
+  analytical models, simulation, and automated tests---or from cited vendor
+  and literature sources; none has been measured on a physical robot.}
+
+%% ---------------------------------------------------------------------
+%% Wide elements and teasers
+%% ---------------------------------------------------------------------
+\newcommand\tkwide[1]{\par\noindent\makebox[\linewidth][c]{#1}\par}
+\newcommand\tkwidegraphic[2][]{\tkwide{\includegraphics[width=\tkwidewidth,#1]{#2}}}
+% \tkteaserbox[label]{content}{caption}: in-flow figure; content centred on
+% the wide tier, caption on the measure.
+\newcommand\tkteaserbox[3][]{%
+  \par\addvspace{16\p@}%
+  \noindent\begin{minipage}{\linewidth}%
+    \captionsetup{type=figure}%
+    \tkwide{#2}%
+    \caption{#3}%
+    \tk@ifblank{#1}{}{\label{#1}}%
+  \end{minipage}\par
+  \suppressfloats[t]%
+  \addvspace{20\p@}}
+% \tkteaser[label]{image path}{width}{caption}
+\newcommand\tkteaser[4][]{\tkteaserbox[#1]{\includegraphics[width=#3]{#2}}{#4}}
+\newenvironment{tkplate}[1][tbp]{\begin{figure}[#1]}{\end{figure}}
+\newenvironment{tkwidebox}%
+  {\par\noindent\hbox to\linewidth\bgroup\hss\ignorespaces}%
+  {\unskip\hss\egroup\par}
+\newcommand\tkplaceholder[3]{%
+  \PackageWarning{tk_series}{Placeholder `#3' in use; replace it before release}%
+  \begin{tikzpicture}%
+    \draw[tk hairline] (0,0) rectangle (#1,#2);%
+    \node[tk label, text=tkslate] at ($(0,0)!0.5!(#1,#2)$) {#3};%
+  \end{tikzpicture}}
+
+%% ---------------------------------------------------------------------
+%% Font report: what this build actually resolved
+%% ---------------------------------------------------------------------
+\newcommand\tkfontreport{%
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \tklabel{Role} & \tklabel{Resolved face}\\
+    \midrule
+    Text & \tk@fontname@main\\
+    Display & {\tk@displayfamily\tk@fontname@display}\\
+    Figures (sans) & {\sffamily\tk@fontname@sans}\\
+    Code (mono) & {\ttfamily\tk@fontname@mono}\\
+    Mathematics & \tk@fontname@math\\
+    \bottomrule
+  \end{tabular}}
+
+%% ---------------------------------------------------------------------
+%% Sectioning: numbers hang in the margin, semibold titles, no rules
+%% ---------------------------------------------------------------------
+\titleformat{\section}[hang]%
+  {\normalfont\fontsize{13}{17}\selectfont\bfseries\filright}%
+  {\llap{\mdseries\color{tkslate}\thesection\hspace{\tkhang}}}{0pt}{}
+\titlespacing*{\section}{0pt}{26pt plus 6pt minus 4pt}{10pt plus 2pt}
+\titleformat{\subsection}[hang]%
+  {\normalfont\normalsize\bfseries\filright}%
+  {\llap{\mdseries\color{tkslate}\thesubsection\hspace{\tkhang}}}{0pt}{}
+\titlespacing*{\subsection}{0pt}{18pt plus 4pt minus 2pt}{6pt plus 2pt}
+\titleformat{\subsubsection}[runin]%
+  {\normalfont\normalsize\bfseries}{\thesubsubsection}{0.5em}{}[.]
+\titlespacing*{\subsubsection}{0pt}{12pt plus 3pt minus 2pt}{0.6em}
+\titleformat{\paragraph}[runin]%
+  {\normalfont\normalsize\itshape}{\theparagraph}{0.5em}{}[.]
+\titlespacing*{\paragraph}{0pt}{10pt plus 2pt minus 2pt}{0.6em}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+
+%% ---------------------------------------------------------------------
+%% Captions: small-caps slate label, justified 9/12 text on the measure
+%% ---------------------------------------------------------------------
+\DeclareCaptionFont{tkslate}{\color{tkslate}}
+\DeclareCaptionLabelFormat{tksc}{\textsc{\MakeLowercase{#1}}~#2}
+\captionsetup{font=footnotesize,labelfont=tkslate,labelformat=tksc,%
+  labelsep=quad,justification=justified,singlelinecheck=false,skip=8pt}
+\captionsetup[table]{position=top,skip=6pt}
+\captionsetup[sub]{font=footnotesize,labelfont=bf,labelformat=simple,%
+  labelsep=space,justification=raggedright,singlelinecheck=false,skip=4pt}
+
+%% ---------------------------------------------------------------------
+%% Footnotes, lists, paragraphs
+%% ---------------------------------------------------------------------
+\renewcommand\footnoterule{%
+  \kern-3\p@{\color{tkhair}\hrule\@width1in\@height0.4\p@}\kern2.6\p@}
+\setlist{itemsep=2pt,parsep=0pt,topsep=6pt plus 2pt minus 1pt,partopsep=0pt}
+\setlist[itemize]{label=\textcolor{tkslate}{\textbullet},leftmargin=1.4em}
+\setlist[enumerate]{leftmargin=1.6em}
+\frenchspacing
+\setlength\parindent{1.2em}
+\setlength\parskip{0pt}
+\clubpenalty=10000
+\@clubpenalty\clubpenalty
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=5000
+\pretolerance=150
+\tolerance=700
+\emergencystretch=1.5em
+\tracinglostchars=2
+
+%% ---------------------------------------------------------------------
+%% Floats
+%% ---------------------------------------------------------------------
+\renewcommand\topfraction{.85}
+\renewcommand\bottomfraction{.4}
+\renewcommand\textfraction{.12}
+\renewcommand\floatpagefraction{.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\setlength\textfloatsep{22pt plus 4pt minus 4pt}
+\setlength\floatsep{18pt plus 4pt minus 2pt}
+\setlength\intextsep{18pt plus 4pt minus 2pt}
+
+%% ---------------------------------------------------------------------
+%% Bibliography
+%% ---------------------------------------------------------------------
+\def\bibfont{\footnotesize\raggedright}
+\setlength\bibsep{3pt plus 1pt}
+\AtBeginDocument{\def\bibnumfmt#1{\textcolor{tkslate}{[#1]}}}
+
+%% ---------------------------------------------------------------------
+%% Figure typography, TikZ styles, pgfplots style
+%% ---------------------------------------------------------------------
+\newcommand\tkfigfont{\sffamily\fontsize{8}{9.5}\selectfont}
+\newcommand\tkfigticks{\sffamily\fontsize{7}{8.5}\selectfont}
+\newcommand\tkfiglabel{\tkfigfont}
+\tikzset{
+  tk leader/.style={draw=tkslatedeep, line width=0.4pt},
+  tk dot/.style={circle, fill=tkink, inner sep=0pt, minimum size=1.6pt},
+  tk label/.style={font=\tkfiglabel, text=tkink, inner sep=1.5pt},
+  tk hairline/.style={draw=tkhair, line width=0.4pt},
+  tk construction/.style={draw=tkslate, line width=0.4pt, dash pattern=on 1.5pt off 1.5pt},
+  tk panel/.style={font=\tkfigfont\bfseries, inner sep=0pt, anchor=north west}}
+\pgfplotscreateplotcyclelist{tk}{%
+  tkcobalt,solid\\%
+  tkvermilion,dash pattern=on 4pt off 2pt\\%
+  tkgreen,dash pattern=on 1.2pt off 1.6pt\\%
+  tkmauve,dash pattern=on 4pt off 1.6pt on 1.2pt off 1.6pt\\%
+  tksky,dash pattern=on 7pt off 2.4pt\\%
+  tkamber,dash pattern=on 4pt off 1.6pt on 1.2pt off 1.6pt on 1.2pt off 1.6pt\\%
+  tkslate,dash pattern=on 1.2pt off 1.2pt\\%
+  tkink,dash pattern=on 2pt off 3pt\\%
+}
+\pgfplotsset{tk/.style={
+  axis lines=left,
+  axis line style={-, draw=tkslatedeep, line width=0.6pt},
+  tick style={draw=tkslatedeep, line width=0.6pt},
+  tick align=outside,
+  major tick length=3pt,
+  minor tick num=0,
+  ymajorgrids,
+  major grid style={draw=tkgrid, line width=0.5pt, dash pattern=on 2pt off 2pt},
+  tick label style={font=\tkfigticks, text=tkslatedeep},
+  label style={font=\tkfiglabel, text=tkink},
+  legend style={draw=none, fill=none, font=\tkfigticks},
+  legend cell align=left,
+  every axis plot/.append style={line width=1.2pt},
+  cycle list name=tk,
+  no markers,
+  scaled ticks=false,
+  enlargelimits=false,
+  /pgf/number format/1000 sep={\,}}}
+
+\pagestyle{tk}
+\endinput

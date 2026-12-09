@@ -1,0 +1,141 @@
+% =============================================================================
+% Section 3: System Architecture and Multi-Repository Build DAG
+% =============================================================================
+\section{System architecture and multi-repository build DAG}\label{sec:system}
+
+The static portal \texttt{totalkinematics.tech} aggregates four upstream robot repositories through a five-column build DAG with zero backend services, zero third-party telemetry, and an explicit boundary around continuous integration (CI).
+Its architecture prioritizes deterministic static outputs, bounded client resources, and a strict separation between offline exporters and automated CI checks.
+
+\subsection{Four design-stage robots, one static portal}\label{sec:four_robots}
+
+The portal aggregates four custom open-architecture platforms from the Total Kinematics portfolio~\citep{tk2026p04} (\cref{fig:hero}).
+Each platform lives in its own Git repository with parametric CadQuery CAD, kinematics, simulation models, and test suites:
+\begin{itemize}
+  \item \emph{\textup{\texttt{tk1}} (modular humanoid~\textup{\citep{tk2026p05,tk2026p06,tk2026p07,tk2026p08}}):} a \tkqty{1.12}{\meter}-tall, \tkqty{21.8}{\kilo\gram} (CAD) modular humanoid with 22~quasi-direct-drive actuators and 4~servos.
+  It pairs with a trained ONNX locomotion policy and the KineBench embodied tool-use suite.
+  \item \emph{\textup{\texttt{hand1}} (tendon-driven hand and forearm~\textup{\citep{tk2026p09,tk2026p10}}):} an anthropomorphic forearm and hand with 18~independently actuated joints plus 5~coupled four-bar joints.
+  Both the frozen portal snapshot (54~unique STLs) and upstream \texttt{hand1-cad-\allowbreak guide-r14} (55~unique STLs after splitting clockwise and counterclockwise servo spools) total 70~printable parts (CAD).
+  \item \emph{\textup{\texttt{glove1}} (exoskeleton teleoperation glove~\textup{\citep{tk2026p11,tk2026p12}}):} a 13-DOF bare-fingertip exoskeleton glove designed to teleoperate \texttt{hand1}.
+  It targets a \tkqty{120}{\milli\second} analytical firmware release budget and remains held out of fabrication under a structural carriage-stress hold.
+  \item \emph{\textup{\texttt{dog1}} (rope-driven quadruped):} a 12-DOF Dyneema capstan quadruped with a \tkqty{0.43}{\meter\per\second} simulated trot~\citep{tk2026p13,tk2026p14}.
+  The frozen pin records \tkqty{7.5}{\kilo\gram} CAD mass; upstream branch \texttt{dog1-cad-\allowbreak docs-r10} records \tkqty{8.94}{\kilo\gram}.
+\end{itemize}
+Every robot section labels its platform ``in design and simulation.''
+The mission statement also tells visitors that every model, walk, and benchmark trace comes from CAD and physics simulation rather than physical hardware.
+\Cref{tab:stack_and_trajectory} lists the pinned software stack of \texttt{totalkinematics.tech} at commit \texttt{65bfe3f}.
+
+\begin{table*}[tbp]
+\centering
+\caption{The static portal pins every runtime, rendering, font, typecheck, and browser-verification package in \texttt{package.json} with zero external font or telemetry CDNs. Pinned dependency stack of \texttt{totalkinematics.tech} at commit \texttt{65bfe3f}.}
+\label{tab:stack_and_trajectory}
+\small
+\tkwide{%
+\begin{tabularx}{\tkwidewidth}{@{}l l l L@{}}
+\toprule
+Layer & Package or config & Pinned version or value & Engineering role \\
+\midrule
+Runtime & Node.js (\texttt{.node-version}) & \texttt{24} (\texttt{>=22.23.4}, \texttt{v24.22.1}) & Static build, Node tests, Wrangler, Playwright \\
+Framework & \texttt{astro} & \texttt{7.4.12} & Static SSG (\texttt{index.html}, \texttt{404.html}), inline styles \texttt{auto} \\
+3D engine & \texttt{three} / \texttt{@types/three} & \texttt{0.187.0} & Hidden-line WebGL2 renderer (\texttt{stage.ts}, \texttt{run.ts}) \\
+Motion & \texttt{gsap}, \texttt{lenis} & \texttt{3.15.1}, \texttt{1.3.27} & Closing mark and smooth scroll (off on pause/reduce) \\
+Fonts & \texttt{@fontsource*} (3~families) & \texttt{5.3.0} & Zero font CDNs; 6~\texttt{.woff2} files in \tkpath{dist/_astro/} \\
+Types & \texttt{@astrojs/check}, \texttt{typescript} & \texttt{0.9.12}, \texttt{6.0.3} & \texttt{astro check} extending \tkpath{astro/tsconfigs/strict} \\
+Testing & \texttt{playwright}, \texttt{sharp} & \texttt{1.65.1}, \texttt{0.34.5} & 23-check E2E/contrast/CSP matrix, shots, OG card \\
+Edge host & \texttt{wrangler} & \texttt{4.163.0} & Local Cloudflare Workers Static Assets server and deploy \\
+\bottomrule
+\end{tabularx}}
+\end{table*}
+
+The main page (\tkpath{src/pages/index.astro}) defines nine landmarks inside \texttt{<main id="main">}.
+These landmarks cover the hero, mission statement, and specification card for \texttt{tk1} (\texttt{\#top}, \texttt{\#mission}, \texttt{\#tk1}), followed by the \texttt{\#intelligence} replay.
+Next come the KineBench deck (\texttt{\#kinebench}), design cards for \texttt{\#hand1}, \texttt{\#glove1}, and \texttt{\#dog1}, a research summary (\texttt{\#research}), and a closing mark (\texttt{[data-close]}).
+The replay section steps through a \tkqty{42.45}{\second} simulated \texttt{pick-named} MCP episode across 850~frames at \tkqty{20}{\hertz}.
+Its console lists 15~rows: 1~user prompt and 14~tool calls across \texttt{stand}, \texttt{look}, \texttt{locate}, \texttt{walk\_to}, \texttt{point\_head}, \texttt{pick}, and \texttt{show\_face}.
+The replay also streams 3~emulated depth-camera clouds totaling \num{69560}~points and 5~locate markers.
+The KineBench deck compares an oracle agent against a null baseline across six committed tasks, with build-time support for a seventh task (\texttt{walk-and-pick}).
+A second route, \tkpath{src/pages/404.astro}, renders a dedicated \texttt{noindex} error page omitting canonical and social-card tags.
+
+The \tkpath{scripts/} directory holds 15~files across Python and JavaScript.
+Its Python files include the 460-line library \texttt{tkmodel.py}, 407-line tests (\texttt{test\_tkmodel.py}), and an 86-line previewer (\texttt{preview\_model.py}), plus five offline exporters (252 to 754~lines): \texttt{export\_robot.py}, \texttt{export\_hand1.py}, \texttt{export\_glove1.py}, \texttt{export\_dog1.py}, and \texttt{export\_scene.py}.
+Its JavaScript files comprise the 231-line CSP build hook \texttt{csp.mjs} (158~test lines in \texttt{csp.test.mjs}) and the 200-line KineBench CLI \texttt{kinebench.mjs} (549~test lines in \texttt{kinebench.test.mjs}).
+It further holds the \num{1645}-line Playwright harness (\texttt{checks.mjs}), a 73-line screenshot runner (\texttt{shots.mjs}), and a 31-line Open Graph card generator (\texttt{og.mjs}).
+All committed static assets under \tkpath{public/} total 28~files and \tkqty{4075063}{\byte}.
+\Cref{tab:hardening_trajectory} tracks verification expansion across 35~hardening commits from production \texttt{main} (\texttt{44df4e4}) through pre-export base \texttt{f5e4138} to \texttt{65bfe3f}.
+Over that span, Playwright checks grew from 10 to~23, Node unit tests grew from 7 to~22, Python test cases grew from 6 to~28 (3 to~17 test functions), and emitted self-hosted fonts fell from 17 to~6.
+
+\begin{table*}[tbp]
+\centering
+\caption{Verification coverage expanded monotonically across 35~hardening commits while emitted self-hosted font files dropped from 17 to~6 (\tkqty{-48.1}{\percent} on Latin Hubot Sans). Gate counts from production \texttt{main} (\texttt{44df4e4}) to \texttt{65bfe3f}; test counts reflect static definitions, and final pass states come from pre-export verification runs because no CI log artifact is committed.}
+\label{tab:hardening_trajectory}
+\small
+\tkwide{%
+\begin{tabularx}{\tkwidewidth}{@{}L l l L@{}}
+\toprule
+Verification gate or metric & \texttt{main} (\texttt{44df4e4}) & Pre-export base (\texttt{f5e4138}) & Final hardened (\texttt{65bfe3f}) \\
+\midrule
+Playwright checks (\texttt{checks.mjs}) & 10 & $14 \to 17 \to 18 \to 21$ & 23~checks (lines~\mbox{230--1594}) \\
+Node unit tests (\texttt{npm test}) & 7 (7+0) & $12 \to 15 \to 16 \to 18$ & 22~tests (13~CSP + 9~KineBench) \\
+Python cases / funcs (\texttt{test\_tkmodel.py}) & 6 / 3 & $12\to 13\to 13\to 24$ / $9\to 10\to 10\to 13$ & 28 / 17 (27~standalone + 1~skip) \\
+Astro check (\texttt{npm run check}) & 0~errors & 0~errors & 0~errors, 0~warnings, 0~hints (30~files) \\
+Emitted \texttt{.woff2} files & 17 & 17 & 6 (\texttt{Hubot Sans} \tkqty{-44816}{\byte} / \tkqty{-48.1}{\percent}) \\
+Inline \texttt{<script>} CSP hashes & 1 & 1 & 1 (\texttt{sha256-oRW4\ldots 3k0c=}) \\
+UI-smell linter (\tkpath{src/}, 14~files) & Not run & Not run & 0~findings reported (outside portal CI) \\
+CI \texttt{wrangler dev} + \texttt{checks.mjs} & No & Yes (21~checks) & Yes (23~checks, \tkqty{60}{\second} poll, log dump) \\
+\bottomrule
+\end{tabularx}}
+\end{table*}
+
+\subsection{The four-repository build DAG and lazy WebGL2 runtime}\label{sec:build_dag}
+
+Five sequential stages transform four independent robot repositories into the live browser portal (\cref{fig:fig_hero_four_repo_build_dag}).
+Edge styles encode governance semantics directly: solid edges mark automated gated steps, dashed edges mark manual developer steps (offline exports, brand SVG copies, and edge deploys), and dotted edges mark hand-typed specification values in \tkpath{src/data/site.ts} with no automated upstream check.
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwide{\input{figures/tikz/fig_hero_four_repo_build_dag}}
+  \caption{Continuous integration encloses only committed artifacts and portal build checks (Columns~\mbox{3--4}), leaving offline exporters, upstream freshness queries, UI-smell linting, and edge deployment outside the automated gate. Five-column build DAG from four pinned robot repositories to \texttt{totalkinematics.tech}: solid arrows mark automated gated steps, dashed arrows mark manual steps, and dotted arrows mark 12~hand-typed specification values; cobalt gate letters denote 40-character commit enforcement (C), CAD-to-simulation fidelity assertions (F), triangle/byte budgets (B), and the cross-artifact commit lock (L); hollow triangles mark the measured drift gaps catalogued later in this study.}
+  \label{fig:fig_hero_four_repo_build_dag}
+\end{figure*}
+
+In Columns~1 and~2, each offline exporter runs inside its robot repository's Python environment (CadQuery, OpenCASCADE, and MuJoCo) and imports \texttt{tkmodel.py}.
+Each script reads CAD solids and simulation clips at a pinned commit, checks fidelity and payload caps, and writes four files per robot (\texttt{model.json}, \texttt{model.bin.gz}, \texttt{motion.json}, and \texttt{motion.bin.gz}) into \tkpath{public/<robot>/}.
+In parallel, \texttt{export\_\allowbreak scene.py} replays a \texttt{pick-named} episode via \texttt{tk1}'s MCP interface in MuJoCo, writing \texttt{scene.json} and \texttt{scene.bin.gz} under \tkpath{public/scene/} locked to \texttt{tk1}'s model manifest.
+
+Three non-CAD inputs feed Column~3.
+The Node CLI \texttt{kinebench.mjs} converts upstream \texttt{oracle} and \texttt{null} JSONL logs into \texttt{kinebench.json}, from which Astro re-derives task cards in \texttt{kinebench.ts} (both under \tkpath{src/data/}).
+Six brand SVGs under \tkpath{public/brand/} are copied manually from \texttt{tk1} and pinned by SHA-256 in \texttt{test\_tkmodel.py}, while twelve specification facts (three per robot) are authored by hand in \tkpath{src/data/site.ts}.
+
+In Column~4, the portal runs strict typechecks (\mbox{\texttt{npm run check}}), 22~Node tests (\mbox{\texttt{npm test}}), and static generation (\mbox{\texttt{npm run build}}).
+Static generation triggers the \texttt{astro:build:done} CSP hook to write \tkpath{dist/_headers}.
+The pipeline then executes 28~Python test cases (\mbox{\texttt{pytest scripts -q}}) and all 23~Playwright checks against a local \texttt{wrangler dev} static-asset server.
+Edge deployment via \texttt{wrangler.jsonc} remains a manual step; the host serves pure static assets with \texttt{not\_found\_handling} set to \texttt{"404-page"} and zero custom Worker JavaScript.
+
+In Column~5, the WebGL2 runtime spans 858~lines in \tkpath{src/scripts/stage.ts}, 298~lines in \tkpath{src/scripts/run.ts}, and \tkpath{src/scripts/main.ts}, balancing initial load speed with smooth scrolling.
+The hero \texttt{tk1} loads eagerly with \texttt{fetchpriority="low"} on \tkpath{/tk1/*} so fonts and stylesheets claim early bandwidth.
+The remaining robots and recorded \texttt{scene} load lazily through an \texttt{IntersectionObserver} with a \tkqty{200}{\percent} root margin (two viewport heights ahead).
+Each manifest-and-binary pair fetches in parallel via \texttt{Promise.all} with up to four attempts under exponential backoff (\tkqty{1}{\second}, \tkqty{2}{\second}, and \tkqty{4}{\second}) for network \texttt{TypeError} and HTTP~\texttt{5xx} errors.
+Per-load child \texttt{AbortController} handles link to \texttt{Stage.abort}, canceling active \texttt{ReadableStream} readers and pending timers on \texttt{pagehide} without console \texttt{AbortError} logs.
+
+Each robot renders via a two-pass hidden-line graph bounded to at most three Three.js materials per model.
+An opaque depth pass (\texttt{FACES}, a double-sided \texttt{ShaderMaterial} with polygon offset factor and units set to \texttt{1}) hides back-facing edges behind a dark tint.
+A \texttt{LineSegments} pass (\texttt{LINES}, opacity \texttt{0.82}, or \texttt{0.246} for \texttt{glove1}'s translucent wearer hand) draws B-Rep curves over a dual-scale (\tkqty{0.1}{\meter} / \tkqty{0.5}{\meter}) scrolling floor grid.
+The floor scrolls at each platform's simulated walk speed (\tkqty{0.276}{\meter\per\second} for \texttt{tk1}, \tkqty{0.4417}{\meter\per\second} for \texttt{dog1}).
+
+\subsection{The continuous-integration boundary}\label{sec:ci_boundary}
+
+A central architectural lesson of this study is the exact boundary of continuous integration (shaded in \cref{fig:fig_hero_four_repo_build_dag}).
+The 71-line workflow \tkpath{.github/workflows/ci.yml} runs on every push to \texttt{main} and every pull request under read-only \texttt{contents: read} permissions, with branch concurrency cancellation and a 15-minute job timeout.
+The workflow runs eleven steps: three setup actions and eight shell commands.
+First, CI installs Node~24 via \mbox{\texttt{npm ci}} and executes \mbox{\texttt{npm run check}}, \mbox{\texttt{npm test}} (22~Node tests), and \mbox{\texttt{npm run build}}.
+Next, CI installs Python~3.12, \texttt{numpy}, and \texttt{pytest} to run \mbox{\texttt{pytest scripts -q}} (28~cases, needing neither CadQuery nor MuJoCo).
+Finally, CI installs Playwright Chromium, boots \texttt{wrangler dev} on loopback \texttt{127.0.0.1:8788} with a 60-second readiness poll (\mbox{120\,$\times$\,\tkqty{0.5}{\second}}) and exit-trap log dump, and runs all 23~browser checks (\texttt{node} \tkpath{scripts/checks.mjs}) under a 10-minute step timeout.
+
+Four operational activities remain strictly outside the CI boundary:
+\begin{enumerate}
+  \item \emph{Offline CAD and physics exporters:} The five exporters in \tkpath{scripts/} require OpenCASCADE, CadQuery, MuJoCo, and local checkouts of all four robot repositories, so CI never regenerates binary assets.
+  \item \emph{Upstream freshness queries:} CI clones the portal standalone and never inspects upstream default-branch heads in \texttt{tk1}, \texttt{hand1}, \texttt{glove1}, or \texttt{dog1}.
+  \item \emph{External UI-smell linting:} The lexical linter \tkpath{bin/lint-ui-smells.mjs} lives in the shared developer harness outside the portal repository and has no CI job.
+  \item \emph{Edge deployment:} Publishing \tkpath{dist/} to Cloudflare Workers Static Assets remains a manual release step.
+\end{enumerate}
+Consequently, export-time invariants protect \emph{future} exports, whereas only committed-data invariants inspecting \tkpath{public/} and \tkpath{src/data/} protect the bytes currently shipped.
+\Cref{sec:mechanisms} specifies all eight zero-drift mechanisms across this boundary, and \cref{sec:drift} measures every gap where committed data still escapes them.

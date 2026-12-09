@@ -1,0 +1,107 @@
+% =============================================================================
+% Section 8: Multi-tier latch hierarchy and runtime supervision
+% =============================================================================
+
+\section{Multi-tier latch hierarchy and runtime supervision}
+\label{sec:latches}
+
+The power monitor runs inside the safety supervisor in \tkpath{lowlevel/safety.py} (930 lines at \texttt{14990fa5}), mapped across six protection tiers in Figure~\ref{fig:fig06_latch_hierarchy}.
+All 40 limits reside in the frozen dataclass \texttt{LIMITS}~=~\texttt{Limits()} (:27\nobreakdash--160, Appendix~\ref{app:limits}), verified immutable at import (\texttt{FrozenInstanceError}) and unreachable from any RPC or MCP endpoint (\tkpath{lowlevel/daemon.py}:\penalty80{}3\nobreakdash--5;~\cite{tk2026p08}).
+
+% Wide-tier justification (m021): four-column by six-tier protection matrix plus six-chip hardware chain and 15-check stand strip require 6.5 in to keep 7 pt Inter legible.
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig06_latch_hierarchy.pdf}
+  \caption{Six protection tiers span thermal, battery, and watchdog domains from software refusal down to the hardware e-stop chain, while the bottom strip orders all 15 stand-refusal checks in \texttt{SafeRobot.reset()}.
+  Double borders denote blocking monitor latches (\texttt{L1}, \texttt{L2}, \texttt{L4}), the dashed border marks advisory \texttt{L3}, leaders link racing software timers to hardware components, and hollow triangles mark owner decisions \texttt{C5}/\texttt{C7} and open issues.}
+  \label{fig:fig06_latch_hierarchy}
+\end{figure*}
+
+\subsection{Protection tiers, mathematical invariants, and static boundaries}
+
+Figure~\ref{fig:fig06_latch_hierarchy} groups every protective mechanism across thermal, battery\slash power, and watchdog\slash timing domains into six escalating authority tiers, with exact limit anchors in Appendix~\ref{app:limits} and provenance links in Appendix~\ref{app:evidence}.
+Four analytical subsystems inside \texttt{SafeRobot} and \texttt{ControlLoop} complement the power monitor.
+
+\paragraph{Standstill thermal overload integrator and dump-resistor thermal path}
+A hard software winding trip at \mbox{$T_{\text{trip}} = \tkqty{110.0}{\celsius}$} sits safely below vendor hardware trips (\tkqty{135}{\celsius} on \texttt{RS06}/\texttt{RS02}/\texttt{EL05}; \tkqty{145}{\celsius} on \texttt{RS03}/\texttt{RS00}).
+Below that ceiling, each joint integrates a normalized thermal overload allowance $u_j \in [0, 1]$ (\tkpath{lowlevel/safety.py}:\penalty80{}53\nobreakdash--62, 254\nobreakdash--276, 335\nobreakdash--359, 449\nobreakdash--461).
+When torque $\tau_j$ exceeds standstill rating $\tau_{\text{stall},j}$ (\texttt{RS03} \tkqty{13}{\newton\meter}, \texttt{RS06} \tkqty{8}{\newton\meter}, \texttt{RS02} \tkqty{6}{\newton\meter}, \texttt{RS00} \tkqty{3.6}{\newton\meter}, \texttt{EL05} \tkqty{1.1}{\newton\meter}), \texttt{allowed\_seconds()} performs log--log interpolation over the vendor stall curve and returns the shortest curve duration for any non-finite torque.
+Over a clamped tick $\Delta t \in [\tkqty{0}{\second}, \tkqty{0.1}{\second}]$, the integrator updates via
+\begin{equation}
+  \Delta u_j =
+  \begin{cases}
+    \dfrac{\Delta t}{t_{\text{allowed},j}(|\tau_j|)}, & |\tau_j| > \tau_{\text{stall},j}, \\[10pt]
+    -\max\!\left(0,\, 1 - \left(\dfrac{\tau_j}{\tau_{\text{stall},j}}\right)^{\!2}\right) \dfrac{\Delta t}{T_{\text{cool}}}, & |\tau_j| \le \tau_{\text{stall},j},
+  \end{cases}
+  \label{eq:thermal-integrator}
+\end{equation}
+with \mbox{$T_{\text{cool}} = \tkqty{600.0}{\second}$}.
+The quadratic cooling term in~\eqref{eq:thermal-integrator} reflects $I^2 R$ heating: a joint held near its stall rating barely recovers thermal margin.
+A two-tier gate refuses new walks above \texttt{overload\_walk}~=~\texttt{0.5} (reporting standing cooldown seconds via \texttt{walk\_rest()}) and trips active joints to \texttt{Mode.DAMPING} at \texttt{overload\_trip}~=~\texttt{0.8}.
+In simulated \tkqty{600}{\second} continuous walking (\tkqty{21.76}{\kilo\gram} policy, knee RMS \tkqtyrange{6.7}{7.5}{\newton\meter}, ankle pitch RMS \tkqtyrange{3.5}{4.1}{\newton\meter}), $u_j$ stays at 0.00 (\tkpath{docs/build.md}:\penalty80{}798, 888\nobreakdash--891).
+Physical thermal equilibrium on the machined \texttt{L03}/\texttt{L08} brackets (\tkqty{74}{\centi\meter\squared} versus the vendor \tkqty{202}{\centi\meter\squared} test plate) awaits \texttt{C4b}.
+
+On the dump resistor, software cutoff~1 requires 10 consecutive open bridge packets (\texttt{resistor\_hot\_packets}~=~\texttt{10}, \tkqty{50}{\milli\second} at \tkqty{200}{\hertz}) to reject switching noise on the \tkqty{600}{\milli\meter} lead beside a \tkqty{5}{\ampere} switched resistor; before the first closed packet at boot, an open packet trips immediately.
+On \texttt{RESISTOR\_HOT}, \texttt{SafeRobot} damps immediately and holds motor power on for \texttt{resistor\_cut\_after}~=~\tkqty{2.0}{\second} so level arms lower at \tkqty{0.55}{\meter\per\second} instead of dropping at \tkqty{2.96}{\meter\per\second}.
+Those two seconds add at most $E = (\tkqty{56.4}{\volt})^2 / (\tkqty{10}{\ohm}) \times \tkqty{2.0}{\second} = \tkqty{0.64}{\kilo\joule}$ (${\approx}\,\tkqty{2}{\kelvin}$ rise on the resistor and \texttt{T01} plate; :116\nobreakdash--120) before commanding \texttt{motor\_power}~=~\texttt{False} and retrying every \tkqty{2.0}{\second}.
+\texttt{RESISTOR\_HOT} is excluded from \texttt{check\_stop\_path()} so the \tkqty{2.0}{\second} damped lowering window never latches a false \texttt{wiring\_fault}.
+
+\paragraph{Coupled impedance clamping, arm stall detection, and battery cut}
+All actuator commands pass through \texttt{Supervisor\allowbreak.\_clamp()} (\tkpath{lowlevel/safety.py}:\penalty80{}463\nobreakdash--529), rejecting any non-finite fields~\cite{goldberg1991floating} and clamping position \tkqty{0.02}{\radian} inside each joint's travel bounds (tripping past \texttt{overtravel}~=~\tkqty{0.10}{\radian}).
+It also caps gains at $3.0\times$ defaults, bounds velocity to $0.9\,\omega_{\text{no-load}}$, and enforces the coupled three-stage torque envelope:
+\begin{equation}
+  \begin{gathered}
+    |\tau_{\text{ff}}| \le \tau_{\max}, \qquad
+    \bigl|k_p(q^* - q) + \tau_{\text{ff}}\bigr| \le \tau_{\max}, \\
+    \bigl|k_p(q^* - q) + \tau_{\text{ff}} + k_d \dot{q}^*\bigr| \le \tau_{\max}.
+  \end{gathered}
+  \label{eq:coupled-clamp}
+\end{equation}
+Upon any trip violating~\eqref{eq:coupled-clamp} or another guard, \texttt{SafeRobot} commands pure damping with actuator-specific gains (\texttt{DAMPING\_KD}: \texttt{RS03} 5.0, \texttt{RS06} 3.0, \texttt{RS02} 2.0, \texttt{RS00} 1.5, \texttt{EL05} 0.8; wheels use \texttt{COAST\_KD}~=~\texttt{0.05}).
+Arm joints add obstacle-stall protection (\tkpath{lowlevel/safety.py}:\penalty80{}136\nobreakdash--148, 246\nobreakdash--248, 416\nobreakdash--447).
+When a joint trails its target past \mbox{$\Delta q_{\text{lag}} = 0.5\,\tau_{\text{limit}}/k_p$} (\tkqty{0.15}{\radian} shoulder, \tkqty{0.125}{\radian} elbow), target advancement freezes.
+If \mbox{$|\dot{q}| < \tkqty{0.2}{\radian\per\second}$} persists past \tkqty{0.5}{\second} (or \mbox{$|\dot{q}| > \tkqty{4.5}{\radian\per\second}$}), the supervisor trips, cutting obstacle push duration from \tkqty{125}{\second} to \tkqty{0.5}{\second}.
+Additional guards enforce \texttt{max\_tilt}~=~\tkqty{45.0}{\degree}, \texttt{imu\_trim\_max}~=~\tkqty{2.0}{\degree}, and \texttt{Legs.BAD\_ACTION\_LIMIT}~=~\texttt{2} consecutive non-finite ONNX outputs.
+Finally, \texttt{SafeRobot\allowbreak.command()} isolates exceptions per channel (:755\nobreakdash--809), and servo stop-freeze preserves active gripper holds (\tkpath{lowlevel/control.py}:\penalty80{}394\nobreakdash--426).
+
+Battery protection combines a \tkqty{43.2}{\volt} (\tkqty{3.6}{\volt}/cell) non-latching stand floor with a \tkqty{40.8}{\volt} (\tkqty{3.4}{\volt}/cell) damping trip and \tkqty{60.0}{\second} motor-power cut countdown (\tkpath{lowlevel/safety.py}:\penalty80{}63\nobreakdash--66, 91\nobreakdash--99).
+Because removing load lets a depleted pack rebound \tkqtyrange{0.5}{1.5}{\volt} above \tkqty{40.8}{\volt}, only a fresh in-range reading $\ge \tkqty{43.2}{\volt}$ clears the countdown or latched \texttt{battery\_cut}.
+Notably, \texttt{battery\_low} (\tkqty{43.2}{\volt}) refuses \texttt{stand} via \texttt{SafeRobot\allowbreak.reset()} and holds \texttt{battery\_cut}, whereas \texttt{ControlLoop\allowbreak.walk()} (\tkpath{lowlevel/control.py}:\penalty80{}521\nobreakdash--542) does not re-check \texttt{battery\_low}.
+
+\paragraph{Watchdogs and static boundary}
+Three \tkqty{50}{\milli\second} software timeouts (\texttt{command\_timeout}, \texttt{feedback\_timeout}, \texttt{imu\_timeout}) sit at half the actuator CAN watchdog (\texttt{0x7028}, \texttt{actuator\_watchdog}~=~\tkqty{100}{\milli\second}, 2,000 ticks), read back before every \texttt{stand} within \tkqty{1e-4}{\second} and rejecting $\le 0$ (:28\nobreakdash--39, 879\nobreakdash--925;~\cite{koopman2010better}).
+If the daemon stalls, software damps at \tkqty{50}{\milli\second}; if the process freezes (\texttt{kill -STOP} test at \texttt{C7}/\texttt{C9}), hardware drops every actuator to \texttt{RESET} at \tkqty{100}{\milli\second} (pass bound \texttt{frozen\_daemon\_limp}~=~\tkqty{0.15}{\second}).
+After a bus brownout, \texttt{RobotIO\allowbreak.reenable()} clears \emph{only} a sole \texttt{\{"undervoltage"\}} fault once motor power reads on, leaving compound or overtemperature faults latched (in \tkpath{lowlevel/robot.py}, :170\nobreakdash--220).
+
+Higher-level watchdogs enforce \texttt{overload\_missed}~=~\texttt{5} missed \tkqty{4}{\milli\second} ticks per second, \texttt{VELOCITY\_HOLD}~=~\tkqty{0.5}{\second} deadman auto-zeroing, and \texttt{STAND\_DOWN\_SECONDS}~=~\tkqty{2.0}{\second} damped shutdown.
+A walk-to-stand stillness gate requires \tkqty{1.0}{\second} of zero command plus lower joints $< \tkqty{1.0}{\radian\per\second}$ for \tkqty{0.04}{\second}, failing with \texttt{NOT\_STILL} after \tkqty{3.0}{\second}.
+Service unit \tkpath{config/tk1-daemon.service}:\penalty80{}26 sets \texttt{TimeoutStopSec=45} to govern \tkqty{6}{\second} stand-down plus \tkqty{2}{\second} join and log flush (a stale comment at \tkpath{lowlevel/daemon.py}:\penalty80{}55 still cites \tkqty{15}{\second}).
+Root-owned \tkpath{/run/tk1-walk-armed} caps walk arming at \tkqty{60}{\minute} and voids its token on every start, trip, or disarm.
+The real-time layer (\tkpath{lowlevel/realtime.py}) pins background threads (including OpenBLAS pools in \tkpath{/proc/self/task}) to cores~0\nobreakdash--2, locks memory with two-step \texttt{mlockall}, and elevates the control thread to \texttt{SCHED\_FIFO} priority~40 on core~3.
+It also lowers Python's switch interval to \tkqty{0.5}{\milli\second}, freezes GC, and refuses startup (\texttt{SchedulingRefused}) if any step fails.
+All three \texttt{systemd} services omit \texttt{[Install]} (manual start only) and resolve paths relative to \tkpath{<service-user-home>/robot}.
+
+Four static mediation rules in \tkpath{tests/test_safety_boundary.py}:\penalty80{}1\nobreakdash--64 enforce safety boundaries across all seven non-test trees (\tkpath{lowlevel/}, \tkpath{skills/}, \tkpath{mcp_server/}, \tkpath{sysid/}, \tkpath{tools/}, \tkpath{sim/}, and \tkpath{kinebench/}):
+\begin{itemize}
+  \item Only four source modules may reference \texttt{RobotIO}, \texttt{\_io}, or \texttt{rs.control(}: \tkpath{lowlevel/robot.py}, \tkpath{lowlevel/safety.py}, \tkpath{sysid/bench.py}, and simulated responder \tkpath{sim/actuator.py} (exempted at line~22).
+  \item Only \tkpath{lowlevel/robot.py}, \tkpath{lowlevel/real.py}, and \tkpath{sim/world.py} may touch \texttt{.buses}.
+  \item Only \tkpath{lowlevel/robot.py}, \tkpath{sysid/bench.py}, and \tkpath{sim/actuator.py} may import \texttt{robstride}.
+  \item Only \tkpath{lowlevel/powerboard.py} may reference \texttt{DISCHARGE\_VOLTAGE} or \texttt{\_setup\_frames}.
+\end{itemize}
+
+\paragraph{Stand-refusal order}
+First, \texttt{ControlLoop\allowbreak.stand()} checks the outer \texttt{board\_block()} gate (\tkpath{lowlevel/control.py}, line~493) before entering \texttt{SafeRobot\allowbreak.reset()}.
+By direct source inspection (author-check), \texttt{SafeRobot\allowbreak.reset()} (:835\nobreakdash--927, matching Figure~\ref{fig:fig06_latch_hierarchy}) runs fifteen checks in strict order: four direct latches---\texttt{TELEMETRY\_FAILED} (:844), \texttt{BRIDGE\_SILENT} (:846), \texttt{RESISTOR\_HOT} (:848), and \texttt{battery\_cut} (:850)---followed by six checks inside \texttt{Supervisor\allowbreak.blocked()} (:852), covering \texttt{wiring\_fault}, non-finite voltage, \texttt{setup\_error}, bus voltage outside \tkqtyrange{15}{70}{\volt}, pack voltage below \tkqty{43.2}{\volt}, and \texttt{key\_cycle\_owed} (:579\nobreakdash--594).
+The final five checks test \texttt{battery\_missing} (:858), motor power off (:863), \texttt{bus\_faults} (:876), \texttt{0x7028} watchdog read-back (:879\nobreakdash--925), and \texttt{Supervisor\allowbreak.reset()} for e-stop, joint, IMU, and battery faults (:927).
+Advisory \texttt{readback\_lost} does not appear anywhere in this chain.
+
+\subsection{Races and unconfirmed device behavior}
+
+Placing every tier on one map exposes five physical interactions that mock-board testing alone cannot resolve (all timing margins below assume nominal relay and CAN timings until measured at \texttt{C1}):
+\begin{enumerate}
+  \item \textit{Cutoff~1 versus cutoff~2 race} (owner decision \texttt{C7}): Because both \texttt{ST-22} thermostats share a $\tkqty{100}{\celsius} \pm \tkqty{5}{\celsius}$ band (\tkpath{docs/build.md}:\penalty80{}680\nobreakdash--683), cutoff~2 can open ahead of cutoff~1, causing an undamped \tkqty{0.3}{\second} hardware cut instead of \tkqty{2.0}{\second} software damping.
+  \item \textit{Stop cross-check margin:} Software expects \texttt{motor\_power\_on}~=~\texttt{False} within \tkqty{0.6}{\second} against a nominal \tkqty{0.3}{\second} \texttt{FRM01} delay (\tkpath{docs/bom.md}:\penalty80{}61). Actual relay spread (pass band \tkqtyrange{0.25}{0.45}{\second} via 240~fps LED video at \texttt{C1}) and CAN status latency remain unmeasured.
+  \item \textit{Unconfirmed supply latch recovery:} The \texttt{LRS-600-48}'s overvoltage latch spans \tkqtyrange{55.2}{64.8}{\volt} (\tkpath{lowlevel/powerboard.py}:\penalty80{}82\nobreakdash--83), and its reset cycle (${\approx}\,\tkqty{4}{\minute}$ off per datasheet note~9) and overcurrent knee under braking pulses are unmeasured.
+  \item \textit{Servo-feed interrupt gap} (strict \texttt{xfail} \texttt{C5}): Per~\eqref{eq:c5-fault-current}, the BOM's \tkqty{5}{\ampere} MINI fuse (\tkqty{1}{\kilo\ampere}) is under-rated for a bolted 12S pack fault (\tkqtyrange{1.12}{1.86}{\kilo\ampere}) and remains a pre-pack gate.
+  \item \textit{Decode-only board \texttt{FAULTS} bits~0\nobreakdash--14:} \texttt{Monitor} decodes all 15 board fault bits (\tkpath{lowlevel/powerboard.py}:\penalty80{}152\nobreakdash--168, 2339)---including power-chip and board overtemperature (bits~1\nobreakdash--2) and \texttt{current sensor fault} (bit~13, which could blind \texttt{0x8001} protection)---yet neither \texttt{Supervisor\allowbreak.\_fault()} nor \texttt{SafeRobot\allowbreak.reset()} trips on any bit while bit~22 (\texttt{motor\_power\_on}) stays \texttt{1} (author-check). Because the vendor manual leaves bit-level latching, clearing, and power-on spurious behavior undocumented, gating motion prior to hardware characterization risks unrecoverable false lockouts. Commissioning gates \mbox{\texttt{C1}--\texttt{C2}} therefore log idle and faulted \texttt{FAULTS} words so confirmed non-spurious severe bits (especially bit~13 and bits~1\nobreakdash--2) can be wired into \texttt{Supervisor\allowbreak.\_fault()} before \texttt{C7} pack energization.
+\end{enumerate}

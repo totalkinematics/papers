@@ -1,0 +1,57 @@
+% =============================================================================
+% Section 6: Census Verification of Every Fastener Site
+% =============================================================================
+
+\section{Census verification of every fastener site}
+\label{sec:census}
+
+This section describes the five-layer verification stack that ensures every part file honors \texttt{tk1}'s fastener sizing, preload, and documentation invariants.
+Encoding VDI~2230 helpers in a library fails if an individual bracket bypasses them, overrides a nut factor, or lets assembly instructions diverge from code.
+\Cref{tab:verification_stack} summarizes the five layers, ordered from cheapest construction-time guards at Layer~1 to independent engineering specification review at Layer~5.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Five verification layers guard \texttt{tk1}'s CAD and specification codebase from build-time exceptions to independent engineering review at commit \texttt{744e8cc}, mapping each open finding to the automated layer where its fix belongs.}
+  \label{tab:verification_stack}
+  \small
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}c >{\raggedright\arraybackslash}p{0.92in} >{\raggedright\arraybackslash}p{1.45in} >{\raggedright\arraybackslash}p{1.65in} >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Layer & Stage (trigger) & Checked artifacts & Verified counts (commit) & Encoded / open targets \\
+    \midrule
+    1 & Construction guards (build) & \tkpath{flat_head}, \tkpath{socket_head}, \tkpath{output_screw}; \mbox{$\mathrm{M3}\tkby 10$} witness & 7/7 mutants in one suite inside 32/32 combined two-suite total (\texttt{b3ff6c8}) & Through-hole guard encoded; open: helper non-finite guards \\
+    \addlinespace[3pt]
+    2 & Census tests (\texttt{pytest} CI) & Generator-wrapped output and housing screws; \texttt{A01} window & \texttt{b3ff6c8}: 748 pass (51-file); \texttt{744e8cc}: 795 (59-file), 703 + 1 skip (44-file), 16-file pass (0 fail); all 5 strict \texttt{xfail} & Conical nut factors and lock matrix encoded; open: generic \tkpath{torque_limit} and \mbox{ISO~2768-1} bands \\
+    \addlinespace[3pt]
+    3 & Geometry and torque (CI) & Exact \mbox{B-Rep} clash (138 poses); bolt, pin, waist, eye probes; static CoP & 138 poses, 0 problems (\tkqty{562}{\second} \texttt{b3ff6c8}; \tkqty{627}{\second} \texttt{744e8cc}); 11/11 joints at \tkqty{21.773}{\kilo\gram} & Exact \mbox{B-Rep} and static wrench gates clear \\
+    \addlinespace[3pt]
+    4 & Generator parity (CI) & Regenerated CSVs, inertials, MJCF, BOM, renders, \tkpath{docs/build.md} text & 195 exported files, 0 geometric diffs across all 85 STEP and 40 DXF outputs (\texttt{b3ff6c8}, \texttt{744e8cc}) & Caster-shim fix encoded; open: 8 undocumented \tkpath{fasteners.csv} rows \\
+    \addlinespace[3pt]
+    5 & Engineering review (per revision) & Three independent seats auditing code, CAD, and docs & 12 CAD rounds (36 seat reviews), 0 unanimous passes; \texttt{744e8cc}: all three seats at 8/10 (0 critical, 1 major each) & Surfaces undowelled \texttt{RS00} slip, \mbox{ISO~2768-1} step, and doc/helper gaps for Layers~1\nobreakdash--4 \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\subsection{Wrapping the generator}
+\label{sec:census_wrapping}
+
+Static joint lists inside test files go stale as soon as a new bracket is added.
+Instead, the audit suite (\tkpath{tests/test_audit_20261207_cad.py}) instruments the CAD generator directly across three census checks:
+\begin{enumerate}
+  \item \emph{Actuator-output census} (lines~2870\nobreakdash--2961): wraps \tkpath{output_screw()} in \tkpath{cad/lib/build.py}, builds every robot, wheel, stand, and bench subassembly via \tkpath{cad.assembly.everything()}, records each call signature, and asserts at least 20 unique sites. Every captured site is then audited for worst-case engagement ($\ge 2.5P$ default; $\ge \tkqty{0.5}{\milli\meter}$ on \texttt{EL05}) and wet strip ratio ($F_{\max}(K_{\mathrm{strip}}) / F_{\mathrm{strip}} \le \rho_{\max}$).
+  \item \emph{Shoulder-pitch \textup{\texttt{A01}} guards} (lines~2963\nobreakdash--2995): because the undowelled joint \texttt{A01}+\texttt{A10} on \texttt{RS02} carries no pins, targeted checks enforce three simultaneous bounds at $K_{\mathrm{strip,csk}} = 0.175$ and $K_{\mathrm{clamp,csk}} = 0.28$: wet strip ratio at most $0.70$, dry hold above \tkqty{17.0}{\newton\meter} (\texttt{RS02} peak), and dry hold at least $1.5\times$ the \tkqty{9.0}{\newton\meter} \tkpath{ARM_TORQUE_LIMIT["RS02"]} cap (\tkqty{13.5}{\newton\meter}; actual \tkqty{17.36}{\newton\meter}, or $1.93\times$).
+  \item \emph{Countersunk housing census} (lines~3162\nobreakdash--3251): audits every ISO~10642 actuator housing on the robot and bench fixtures using wet $K_{\mathrm{strip,csk}}$ at $0.175$ ($\le 0.70$ robot, $\le 0.50$ bench) and dry $K_{\mathrm{clamp,csk}}$ at $0.28$, asserting dry friction exceeds peak torque on every robot housing (and rated torque on bench \texttt{RS00} ring \texttt{X08}, \tkqty{9.37}{\newton\meter} $> \tkqty{5.0}{\newton\meter}$).
+\end{enumerate}
+A key lesson emerged during auditing (\cref{sec:results_margins}): line~2989 currently checks \texttt{RS00} output friction only against $2 \times \tkqty{3.6}{\newton\meter} = \tkqty{7.2}{\newton\meter}$ (twice standstill torque), rather than comparing each undowelled friction-only interface generically against the joint's own software \tkpath{torque_limit}.
+That missing generic check allowed the undowelled \texttt{L14} foot and \texttt{W03}\nobreakdash--\texttt{W07} wheel adapters to pass Layer~2 while failing independent Layer~5 review (\cref{sec:results_margins}).
+
+\subsection{Documentation parity, property boundaries, and mutation evidence}
+\label{sec:census_parity_mutation}
+
+The suite in \tkpath{tests/test_audit_20261207_cad.py} also checks assembly documentation, parsing \tkpath{docs/build.md} at lines~2889\nobreakdash--2894 (covering \tkpath{cad/lib/build.py} and \tkpath{cad/bench.py} prose) and lines~3420\nobreakdash--3475 (covering \tkpath{cad/wheels.py} and \tkpath{cad/waist.py} prose) to verify verbatim agreement between manual torque tables and Python constants while flagging eight non-actuator rows and \tkpath{bom/items.yaml} prose where coverage must expand.
+
+To verify that census guards genuinely detect subtle regressions rather than passing trivially, property-style boundary witnesses~\cite{claessen2000quickcheck} and systematic mutation tests~\cite{jia2011mutation,petrovic2022practical} were run at commit \texttt{b3ff6c8}:
+\begin{itemize}
+  \item \emph{Guard mutation kill rate (commit \textup{\texttt{b3ff6c8}}):} an isolated mutation suite injected 7 targeted regressions into the fastener guards---swapping \texttt{EL05} strip and clamp nut factors, dropping forced \texttt{EL05} \tkpath{sort_length}, loosening the \tkpath{FIXED} exact allowlist to prefix matching, dropping sorted-length equality, zeroing the socket head-diameter floor, omitting \tkpath{WASHER_TOL} in \tkpath{socket_head_on_washers}, and dropping the \tkpath{torque_nm} finiteness guard; the test suite killed 7/7 mutants (\tkqty{100}{\percent}). Across two independent revert-style mutation suites on the same commit ($7 + 25$), 32/32 combined mutants were killed.
+  \item \emph{Qualified \textup{\texttt{pytest}} pass counts (commit \textup{\texttt{744e8cc}}):} three independent runs verified isolated checkouts with zero unexpected failures, hitting the same five active strict-\texttt{xfail} gates (\cref{sec:limitations}). A 59-file CAD, spec, BOM, and guide slice recorded 795 passed and 5 strict \texttt{xfail}; a 44-file slice recorded 703 passed, 5 strict \texttt{xfail}, and 1 skipped; and a 16-file targeted slice passed with 0 failures and 5 strict \texttt{xfail} (compared against 748 passed and 5 strict \texttt{xfail} across 51 files at commit \texttt{b3ff6c8}).
+\end{itemize}
+Every count above is anchored to its commit SHA and selection scope in \cref{app:evidence_ledger}.

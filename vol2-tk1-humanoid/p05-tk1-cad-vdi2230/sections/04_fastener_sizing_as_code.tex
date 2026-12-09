@@ -1,0 +1,93 @@
+% =============================================================================
+% Section 4: Fastener Sizing as Code
+% =============================================================================
+
+\section{Fastener sizing as code}
+\label{sec:sizing}
+
+This section shows how \texttt{tk1} replaces hard-coded screw lengths with fail-loud Python sizing helpers in \tkpath{cad/lib/build.py} that evaluate worst-case dimensional stacks and raise \tkpath{ValueError} whenever no stock metric length satisfies all geometric and preload invariants.
+Manual fastener bills of materials fail routinely at tolerance extremes: a screw sized at nominal plate thickness can bottom out in a blind tapped hole when an oversized bolt meets a thin laser-cut plate, or strip shallow aluminum threads when an undersized bolt meets a thick plate and thick washer.
+
+\subsection{Length selection under worst-case tolerance stacks}
+\label{sec:sizing_stacks}
+
+Every threaded joint enforces four simultaneous tolerance sources:
+(i)~stock screw-length half-band $\pm\delta_{js15}(L)$ per ISO~4759-1 grade~A (\tkqty{0.24}{\milli\meter} for $L \le \tkqty{6}{\milli\meter}$, \tkqty{0.29}{\milli\meter} for~$\le \tkqty{10}{\milli\meter}$, \tkqty{0.35}{\milli\meter} for~$\le \tkqty{18}{\milli\meter}$, \tkqty{0.42}{\milli\meter} for~$\le \tkqty{30}{\milli\meter}$, \tkqty{0.50}{\milli\meter} for~$\le \tkqty{50}{\milli\meter}$, and \tkqty{0.60}{\milli\meter} for~$\le \tkqty{80}{\milli\meter}$);
+(ii)~incomplete point allowance \tkpath{POINT_PITCHES} of~2 ($2P$) per ISO~4753, plus bottoming-tap chamfer \tkpath{TAP_POINT_PITCHES} of~3 ($3P$, DIN~2197 Form~C, giving \tkpath{full_thread}$(d, h_{\mathrm{drill}}) = h_{\mathrm{drill}} - 3P$);
+(iii)~plate thickness tolerances $\pm\delta_{\mathrm{plate}}$, from ASTM~B209 for rolled/laser sheet (\tkqty{\pm 0.012}{in} or \tkqty{\pm 0.305}{\milli\meter} on \tkqty{0.250}{in} plate, \tkqty{\pm 0.006}{in} or \tkqty{\pm 0.152}{\milli\meter} on \tkqty{0.160}{in}, \tkqty{\pm 0.005}{in} or \tkqty{\pm 0.127}{\milli\meter} on \tkqty{0.125}{in}) and \mbox{ISO~2768-1} class~m~\cite{iso2768_1_1989} for machined features (currently coded as scalar \tkpath{ISO_2768_M_TOL} at \tkqty{0.10}{\milli\meter}, line~150 of \tkpath{cad/lib/build.py}, whose step to \tkqty{\pm 0.20}{\milli\meter} above \tkqty{6.0}{\milli\meter} is analyzed in \cref{sec:results_margins}); and
+(iv)~DIN~125 / ISO~7089 washer thickness tolerance $\pm\delta_w$ (\tkpath{WASHER_TOL}: \tkqty{\pm 0.05}{\milli\meter} for M2/M3, \tkqty{\pm 0.10}{\milli\meter} for M4/M5, \tkqty{\pm 0.20}{\milli\meter} for M6/M8).
+
+\paragraph{Socket-head screws (\textup{\texttt{screw\_fit}})}
+For a nominal grip stack $g$ with $w \in \{0,1\}$ flat washers of height $h_w$, define effective grip $g_{\mathrm{eff}} = g + w\,h_w$ and stack tolerance $\delta_{\mathrm{eff}} = \delta_{\mathrm{stack}} + w\,\delta_w$.
+Nominal engagement $e_{\mathrm{nom}} = L - g_{\mathrm{eff}}$ must lie between $\alpha_D\,d$ ($\alpha_D = 1.0$ default, $0.5$ on shallow \texttt{EL05} flanges) and $h_{\mathrm{thread}} - \tkqty{0.6}{\milli\meter}$ (\tkpath{BOTTOM_CLEARANCE}).
+At worst-case extremes, \eqref{eq:socket_bottom} keeps the longest screw on the thinnest stack at least \tkqty{0.2}{\milli\meter} (\tkpath{MIN_BOTTOM_GAP}) clear of the blind thread bottom, while \eqref{eq:socket_full} preserves at least $n_{P,\min} = 2.5$ full pitches (or the strip-governed minimum $L_{\mathrm{full,req}}$, \cref{sec:preload_bounds}) on the shortest screw and thickest stack:
+\begin{align}
+  e_{\mathrm{deep}} &= (L - g_{\mathrm{eff}}) + \delta_{js15}(L) + \delta_{\mathrm{eff}} \le h_{\mathrm{thread}} - \tkqty{0.2}{\milli\meter}, \label{eq:socket_bottom} \\
+  L_{\mathrm{full,min}} &= (L - \delta_{\mathrm{short}}) - (g_{\mathrm{eff}} + \delta_{\mathrm{eff}}) - 2P \ge \max(n_{P,\min} P,\; L_{\mathrm{full,req}}), \label{eq:socket_full}
+\end{align}
+where $\delta_{\mathrm{short}} = \delta_{js15}(L)$ for unsorted stock and $\delta_{\mathrm{short}} = 0$ only on joints designated as caliper-sorted during assembly (\texttt{EL05} \mbox{$\mathrm{M4}\tkby 8$}, bench \texttt{RS06} \mbox{$\mathrm{M4}\tkby 18$}, and \texttt{C4a} lever \mbox{$\mathrm{M4}\tkby 20/25$}).
+
+\paragraph{Countersunk flat-head screws (\textup{\texttt{flat\_head}}) and vendor cone resizing}
+Flat-head reach is subtler because a screw at the minimum legal ISO~10642 head diameter ($d_{k,\min}$) seats deeper in a \tkqty{90}{\degree} cone than a maximum head ($d_{k,\mathrm{theo}}$), pushing the threaded tip farther into a blind bore.
+SendCutSend's countersinking service plunges a fixed \tkqty{90}{\degree} cutter per nominal thread (\tkpath{VENDOR_CONES} at lines~112\nobreakdash--137 of \tkpath{cad/lib/build.py}) rather than cutting full ISO~10642 diameters.
+For M3, the vendor cone (\tkqty{6.00}{\milli\meter} rim, \tkqty{1.35}{\milli\meter} deep) versus the ISO~10642 rim $D_{\mathrm{csk}} = \tkqty{6.90}{\milli\meter}$ ($d_{k,\mathrm{theo}} = \tkqty{6.72}{\milli\meter}$, $d_{k,\min} = \tkqty{5.54}{\milli\meter}$) leaves nominal M3 heads \tkqty{0.36}{\milli\meter} proud (\tkpath{head_seat} $= \tkqty{-0.36}{\milli\meter}$, half of $D_{\mathrm{cone}} - d_{k,\mathrm{theo}}$).
+For M4, the vendor cone (\tkqty{8.00}{\milli\meter} rim, \tkqty{1.93}{\milli\meter} deep) versus $D_{\mathrm{csk}} = \tkqty{9.20}{\milli\meter}$ ($d_{k,\mathrm{theo}} = \tkqty{8.96}{\milli\meter}$, $d_{k,\min} = \tkqty{7.53}{\milli\meter}$) leaves M4 heads \tkqty{0.48}{\milli\meter} proud.
+Modeling \tkpath{VENDOR_CONES} and \tkpath{VENDOR_CONE_MINOR} exposes two manufacturing effects:
+\begin{enumerate}
+  \item \emph{Minor-bore re-reaming:} SendCutSend's M4 countersink cutter narrows the laser-cut clearance hole beneath it from \tkqty{4.50}{\milli\meter} down to \tkqty{4.04}{\milli\meter} (\tkpath{VENDOR_CONE_MINOR["M4"]}). Over an M4 screw ($d_{\max} \approx \tkqty{3.98}{\milli\meter}$), that leaves just \tkqty{0.03}{\milli\meter} radial clearance per side---tighter than laser positional tolerance (\tkqty{\pm 0.13}{\milli\meter}), which would bind an eight-bolt circle unless reamed.
+  \item \emph{Intentional M3-in-M4 sinking:} plunging an M4 vendor cone (\tkqty{8.00}{\milli\meter} rim) for an M3 flat head ($d_{k,\mathrm{theo}} = \tkqty{6.72}{\milli\meter}$) on bench rings \texttt{X07} and \texttt{X09} deliberately sinks the M3 head by \tkqty{+0.64}{\milli\meter} (\tkpath{head_seat} equal to $(8.00 - 6.72)/2$) below flush, ensuring flat clamping against bench plate \texttt{X01} (lines~149\nobreakdash--151 of \tkpath{cad/bench.py}).
+\end{enumerate}
+Defining seated grip $g_s = t_{\mathrm{plate}} - \texttt{head\_seat}$ (or $g_s = t_{\mathrm{plate}}$ for full ISO~10642 cones) and minimum-head sink $\delta_{\mathrm{sink}} = (D_{\mathrm{csk}} - d_{k,\min})/2$ (ISO) or $(d_{k,\mathrm{theo}} - d_{k,\min})/2$ (vendor cone), \tkpath{flat_head()} checks worst-case blind reach via \eqref{eq:flat_bottom} and full-thread engagement on both blind and \tkpath{through=True} holes via \eqref{eq:flat_full} (extended to through-tapped holes after independent audit):
+\begin{align}
+  r_{\max} &= L + \delta_{js15}(L) - (g_s - \delta_{\mathrm{plate}}) + \delta_{\mathrm{sink}} \le h_{\mathrm{thread}} - \tkqty{0.2}{\milli\meter}, \label{eq:flat_bottom} \\
+  L_{\mathrm{full,min}} &= L - \delta_{js15}(L) - (g_s + \delta_{\mathrm{plate}}) - 2P \ge n_{P,\min}\,P. \label{eq:flat_full}
+\end{align}
+Here \eqref{eq:flat_bottom} applies to blind tapped holes while \eqref{eq:flat_full} applies to both blind and through-tapped holes.
+
+\paragraph{Clinch nuts, dowels, and an audited washer-tolerance omission}
+For \texttt{PEM S-M4-0} clinch nuts (barrel projection \qtyrange{1.75}{2.25}{\milli\meter} and clinched shank $A_{\min} = \tkqty{0.69}{\milli\meter}$), the waist helper \tkpath{worst_case_engagement()} (lines~105\nobreakdash--116 of \tkpath{cad/waist.py}, invoked by \tkpath{tab_screw()} at lines~119\nobreakdash--147) enforces both worst-case tip projection past the barrel and minimum full thread engagement:
+\begin{align}
+  \begin{split}
+    \mathrm{tip}_{\min} &= L - g_{\mathrm{stack}} - t_{\mathrm{plate}} - \delta_{js15}(L) \\
+                        &\quad - (\delta_{\mathrm{tab}} + \delta_{\mathrm{plate}} + w\,\delta_w) \ge T_{\max} = \tkqty{2.25}{\milli\meter},
+  \end{split} \label{eq:clinch_tip} \\
+  L_{\mathrm{full,clinch}} &= \min\bigl(A_{\min} + T_{\min},\; A_{\min} + \mathrm{tip}_{\min} - 2P\bigr) \ge 2.5P = \tkqty{1.75}{\milli\meter}. \label{eq:clinch_full}
+\end{align}
+
+For ISO~2338 dowels (\tkpath{DOWEL_LENGTH_TOL} of \tkqty{\pm 0.5}{\milli\meter}), \tkpath{dowel()} in \tkpath{cad/lib/build.py}:1571\nobreakdash--1620 (default \tkpath{max_proud} $= \tkqty{0.0}{\milli\meter}$ at line~1579) enforces three engagement contracts (in millimeters):
+\begin{equation}
+\begin{aligned}
+  \text{open single-part:} \quad & L - 0.5 \ge h_{\mathrm{pin}} + 2.0, \\
+                                 & L + 0.5 \le h_{\mathrm{pin}} + t_{\mathrm{part}}, \\
+  \text{two-part torque:}  \quad & L - 0.5 \ge h_{\mathrm{pin}} + t_{\mathrm{sp}} + \delta_{\mathrm{sp}} + 3.0, \\
+                                 & L + 0.5 \le h_{\mathrm{pin}} + t_{\mathrm{part}} + \texttt{max\_proud}, \\
+  \text{capped adapter:}   \quad & L + 0.5 \le h_{\mathrm{pin}} + t_{\mathrm{part}} - 0.40.
+\end{aligned}
+\label{eq:dowel_contracts}
+\end{equation}
+In \eqref{eq:dowel_contracts}, the two-part torque contract guarantees at least \tkqty{2.2}{\milli\meter} of cylindrical wall past pin chamfers (leg-yoke callers at lines~357, 585, and~595 of \tkpath{cad/leg.py} pass \tkpath{max_proud} $= \tkqty{1.0}{\milli\meter}$), while the capped-adapter bound keeps the dowel \tkqty{0.40}{\milli\meter} recessed so it cannot jack an outer plate off its seat.
+For the two overhead DIN~582 M8 hoist eyes mounted on \texttt{T01}+\texttt{T02}, \tkpath{eye_nut_screw()} called with \texttt{"M8"} and \tkqty{5.207}{\milli\meter} (lines~732\nobreakdash--767 of \tkpath{cad/lib/build.py}) enforces at least $0.70D$ full thread and at most \tkqty{2.00}{\milli\meter} protrusion above the eye collar.
+Auditing lines~749\nobreakdash--753 uncovered a minor omission: \tkpath{eye_nut_screw()} sums $\delta_{js15}(L) + \delta_{\mathrm{stack}} = 0.35 + 0.48 = \tkqty{0.83}{\milli\meter}$ without adding M8 washer tolerance (\tkqty{0.20}{\milli\meter} in \tkpath{WASHER_TOL}).
+Recomputing with \tkqty{\pm 0.20}{\milli\meter} included still leaves $L_{\mathrm{full,min}} = \tkqty{5.663}{\milli\meter} \ge \tkqty{5.60}{\milli\meter}$ ($0.70D$, \tkqty{+0.063}{\milli\meter} margin) and maximum protrusion \tkqty{1.723}{\milli\meter} $\le \tkqty{2.00}{\milli\meter}$, confirming that the \mbox{$\mathrm{M8}\tkby 16$} hex bolt remains safe pending guard alignment.
+
+\subsection{Guards that fail loudly}
+\label{sec:sizing_guards}
+
+Sizing helpers never silently clamp or return a marginal stock length: \tkpath{flat_head}, \tkpath{socket_head}, and \tkpath{output_screw} raise \tkpath{ValueError} immediately when no standard length clears every bound.
+A discriminating boundary witness at \tkpath{tests/test_audit_20261207_cad.py}:3257\nobreakdash--3260 isolates the $2.5P$ rule: calling \tkpath{flat_head()} on \texttt{"M3"} (\tkqty{6.9}{\milli\meter} grip, \tkqty{5.5}{\milli\meter} depth) returns \mbox{$\mathrm{M3}\tkby 10$} at \tkpath{plate_tol}~$=$~\tkqty{0.50}{\milli\meter} ($L_{\mathrm{full,min}} = 2.62P \ge 2.5P$), whereas nudging \tkpath{plate_tol} by \tkqty{0.10}{\milli\meter} to \tkqty{0.60}{\milli\meter} drops engagement to $2.42P < 2.5P$ and triggers \tkpath{ValueError}.
+In an independent fuzz probe at commit \texttt{b3ff6c8}, passing zero, negative, \texttt{NaN}, and infinite depth, head-diameter, and torque arguments into \tkpath{output_screw()} was rejected across every tested case by \tkpath{_check_finite}, \tkpath{_check_thread}, and \tkpath{_check_socket_head_dia}.
+
+\paragraph{Sequential single-cutter OCCT boolean invariant}
+A second fail-loud invariant blocks a silent CAD-kernel defect encountered earlier in development (\tkpath{cad/lib/build.py}:830\nobreakdash--845).
+When multiple overlapping cylindrical and conical cutters were merged into one OpenCASCADE \tkpath{cq.Compound} and subtracted in a single \tkpath{.cut()} call, the kernel silently dropped two of six output screw holes on gripper adapter \texttt{A07} (\tkpath{cad/arm.py}:440) while returning a watertight \mbox{B-Rep} solid without error.
+Our generator prevents this failure through two complementary guards: (1)~\tkpath{b.cut()} subtracts cutters sequentially one solid at a time (avoiding OpenCASCADE compound-cutter drops), cleans the result with \tkpath{.clean()}, and asserts $0.02\,V_{\mathrm{before}} < V_{\mathrm{after}} \le V_{\mathrm{before}} + 10^{-6}$ once on the final solid to reject boolean collapse or volume inflation; and (2)~\tkpath{cad/check.py}:209\nobreakdash--324 fires \tkqty{0.3}{\milli\meter}-undersized cylindrical ray-probes through every assembled screw and dowel locus across all 138 poses to verify individual hole presence.
+
+\paragraph{Remaining helper-validation gaps}
+Edge-case auditing at commit \texttt{744e8cc} showed that fail-loud validation is still incomplete across four secondary helpers, echoing classic IEEE-754 non-finite arithmetic traps~\cite{goldberg1991floating,monniaux2008pitfalls}:
+\begin{enumerate}
+  \item \emph{Non-finite counterbore loop:} lines~994\nobreakdash--1006 of \tkpath{cad/lib/build.py} define \tkpath{counterbore_depth()}, which takes thread size, material thickness, thread depth, and $1.0D$ default engagement. It loops while remaining wall $\texttt{material} - \texttt{depth}$ is at least $d/2$, advancing \texttt{depth} in \tkqty{0.5}{\milli\meter} steps (via \tkpath{COUNTERBORE_STEP}) around a \texttt{try/except} call to \tkpath{screw_fit()} catching \tkpath{ValueError}. Passing $\texttt{material} = \infty$ (\tkpath{math.inf}) raises \tkpath{ValueError}, the handler swallows it, and IEEE-754 evaluates $\infty - \texttt{depth} \ge d/2$ as \texttt{True} forever, hanging the call.
+  \item \emph{Negative fixed-pin depth:} calling \tkpath{fixed_pin_hole_depth()} on \texttt{RS03} returns \tkqty{-6.2}{\milli\meter} rather than rejecting non-fixed-pin actuators.
+  \item \emph{Silent \textup{\texttt{NaN}} and invalid bolt standard:} \tkpath{plate_tol()} (lines~58\nobreakdash--60 of \tkpath{cad/waist.py}) falls through to \tkqty{0.3048}{\milli\meter} on \texttt{NaN}, while \tkpath{through_bolt()} on M6 with \texttt{head="pan"} emits \texttt{"ISO 7045 M6"} (ISO~7045 ends at M5), crashing the mass parser.
+  \item \emph{Dual-parser asymmetry:} in \tkpath{cad/lib/fastener_mass.py}, the fallback parser \tkpath{_parse_spec_mass()} accepts socket or flat heads paired with DIN~582 eye nuts that the typed parser \tkpath{_structured_mass()} rejects.
+\end{enumerate}
+None of these gaps affects nominal builds of \texttt{tk1}'s 56 parts, and all four are tracked in \cref{sec:results_a01_window} for cleanup ahead of Order~1.

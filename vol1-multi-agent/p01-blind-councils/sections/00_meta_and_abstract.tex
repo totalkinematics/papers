@@ -1,0 +1,22 @@
+% =============================================================================
+% Volume I, Paper 01: Strictly Blind Cross-Family Adversarial Councils
+% File: 00_meta_and_abstract.tex
+% Corpus Lock: 2026-12-08 18:58:26 EST (N = 590 unique reviews; 193 complete
+%   triplets; 176 canonical blind triplets; 174 strict protocol-blind triplets)
+%   with post-snapshot verification epilogue through 19:35 EST (N = 601).
+% =============================================================================
+
+\title{Strictly Blind Cross-Family Adversarial Councils: Error Orthogonality, Cooperative Blocker Attribution, and Anchoring Suppression in Autonomous Multi-Repository Engineering}
+
+\begin{abstract}
+Language-model reviewers from one model family share correlated blind spots when gating commits.
+We evaluate a strictly blind, three-seat council crossing two vendor families---Gemini~4 Neon, Gemini~4 Carbon, and Claude~Opus~5.5---across six pre-fabrication repositories.
+Using archived review logs and git histories (13 slices, 590 reviews, 176 canonical blind triplets), we audit calibration, disagreement, and merge-gate behavior.
+Seat mean scores span only 0.07 points (\mbox{8.19--8.26}), yet ceiling passes diverge sharply (23, 21, and 1 of 176 \texttt{PASS\_10} awards; $p_{\mathrm{Holm}} = 9.29 \times 10^{-6}$).
+Cross-family pairs agree less on ordinal scores than the intra-family pair ($\Delta\kappa_{\mathrm{QW}} = +0.168$, slice-cluster $p = 0.0320$), and Carbon--Opus shares only 30.8\% of attainable Critical/Major $\kappa_{\max}$.
+Exact Shapley attribution separates seat roles: Opus leads gate stringency ($\phi = 39.2\%$), Carbon leads Critical/Major breadth (50.5\%), and Neon leads Critical-only detection (47.3\%).
+In matched early rounds ($r \le 4$), blind review coincided with lower any-seat 10/10 rates (8.3\% vs.\ 47.1\%, Fisher $p = 0.0083$) and more than double the strict defects per round.
+Yet 59.9\% of 177 adjacent fix transitions were followed by higher Major or Minor counts.
+Because seats couple model family with reasoning budget in a 2:1 vendor ratio and Neon authored most fixes, these observational results evaluate deployed seat configurations rather than isolated model families.
+\par\noindent\emph{Keywords:} blind multi-agent code review, cross-family LLM councils, inter-rater reliability, Byrt prevalence paradox, Shapley value attribution, anchoring bias, autonomous software verification.
+\end{abstract}

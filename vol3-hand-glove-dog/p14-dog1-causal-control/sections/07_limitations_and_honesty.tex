@@ -1,0 +1,85 @@
+% =============================================================================
+% Paper 14 (Volume III): dog1 Causal Embedded/Pi Control, WebSocket Safety
+% Latches, and MuJoCo Locomotion
+% File: sections/07_limitations_and_honesty.tex
+% =============================================================================
+
+\section{Limitations and hardware honesty}
+\label{sec:limitations}
+
+Transparent systems engineering requires separating what automated verification has established from both the software edge cases that remain open and the physical reality that has not yet been built~\cite{leveson2012safer,afzal2020challenges}.
+
+\subsection{Open findings at the pinned commit}
+\label{sec:open_findings}
+
+At commit~\texttt{3b88c5e} (blind review round~R32), all three independent reviewers reported zero defects in the Teensy~4.1 C++ firmware, drive and sensor drivers, and MuJoCo host library. However, three open browser causal boundaries, one bridge backpressure eviction bound, and three minor items remain open at commit~\texttt{3b88c5e}.
+
+\paragraph{Three open major browser boundaries and one bridge backpressure bound}
+Boundaries~\textbf{(1)} and~\textbf{(2)} were surfaced by an independent R32 \num{15000}-step closed-loop app-plus-supervisor fuzzer, while boundary~\textbf{(3)} and the bridge eviction bound~\textbf{(4)} were identified by code-level causal auditing against commit~\texttt{3b88c5e}; the three browser boundaries are marked by hollow mauve triangles in \cref{fig:fig_app_power_risk_latch_state_machine}:
+\begin{enumerate}
+  \item \emph{Reconnect immediately after an unconfirmed \textup{\texttt{Arm}} from \textup{\texttt{Idle}}~\textup{\textbf{(1)}}:} If the operator clicks \texttt{Connect} immediately after transmitting \texttt{enable:true} from \texttt{Idle} before \texttt{Active} telemetry returns, the newly established socket does not automatically arm \texttt{pauseForCausalSync()} (and for a viewer socket, the initial previous mode is undefined so \texttt{prevMode~!==~"idle"} holds). A lagging unacknowledged pre-Arm \texttt{Idle} frame can therefore clear the power-risk banner and permit a subsequent \texttt{enable:false} keepalive into a potentially energized robot.
+  \item \emph{Viewer \textup{\texttt{Disarm}} during a lagging \textup{\texttt{Idle}}~\textup{\textbf{(2)}}:} If a passive viewer triggers \texttt{Disarm} while its own delayed view still reports \texttt{Idle} during an active driver's arming sequence, the browser emits the single unsequenced takeover stop without setting \texttt{localDisarmPending~=~true}, forfeiting sequenced \tkqty{20}{\hertz} disarm retries if that initial serial frame drops.
+  \item \emph{False brownout disarm in \textup{\texttt{isRebootIdleFromArmed}}~\textup{\textbf{(3)}}:} At \tkpath{app/src/main.js}:616\nobreakdash--618, the driver-ack latch \texttt{state.sawDriverAck} sets whenever either \texttt{ack} or \texttt{syncAck} is non-null. By contrast, \texttt{isRebootIdleFromArmed} at \tkpath{main.js}:383\nobreakdash--390 checks that the mode is \texttt{"idle"}, that \texttt{ack} is \texttt{null}, and that \texttt{hadDriverAck} is set, yet omits checking that \texttt{syncAck} is also \texttt{null}. If a driver first observes \texttt{Holding} with \texttt{ack} equal to \texttt{null} and \texttt{sync\_ack} equal to \num{1}, an unsequenced plain stop (for instance, from a demoted client inside the \tkqty{0.5}{\second} \texttt{DEMOTED\_GRACE\_S} window at \tkpath{server.py}:1028) drops Teensy to \texttt{Idle}, and the driver clicks \texttt{Arm} (sending \texttt{seq:~1} and \texttt{enable:~true}), Teensy genuinely arms into \texttt{Active}. When the lagging \texttt{Idle} frame with \texttt{ack} equal to \texttt{null} and \texttt{sync\_ack} equal to \num{1} arrives, \texttt{isRebootIdleFromArmed} fires despite \texttt{sync\_ack} proving no reboot occurred, clearing \texttt{unconfirmedPowerRisk}, unlocking \texttt{\#arm}, and emitting \texttt{enable:~false} (\texttt{seq:~2}) \tkqty{50}{\milli\second} later to collapse the robot limp. Adding the guard \texttt{\&\&~syncAck~===~null} closes this boundary.
+  \item \emph{Bridge deque eviction of plain stops under UART backpressure:} Although \texttt{tx\_buf} pins an already-popped stop across resets, the outbound deque \texttt{Bridge.tx} (\texttt{TX\_MAX = 32}, \tkpath{server.py}:46\nobreakdash--47, 753\nobreakdash--755) keys \texttt{Sync} frames separately (\texttt{\_SYNC\_TX\_KEY = -1}) from \texttt{Command} flag keys \num{0}\nobreakdash--\num{7}. Under transient POSIX \texttt{BlockingIOError} stalls on \tkpath{/dev/ttyAMA3}, queuing a plain stop (\texttt{flags == 0}) followed by \num{32} non-collapsing entries calls \texttt{self.tx.popleft()} and evicts the unpopped stop before \texttt{\_flush()} writes it, preventing \texttt{disarm\_requested\_} in \texttt{Supervisor} from latching when the burst ends with \texttt{enable = true}.
+\end{enumerate}
+
+\paragraph{Three minor findings and snapshot scope}
+Three minor items were also logged at commit~\texttt{3b88c5e}:
+(i)~the Pi bridge retains a legacy raw-\texttt{bytes} branch in \texttt{Bridge.tx} (\tkpath{server.py}:168, 383\nobreakdash--384, 811\nobreakdash--814) exercised only by unit tests that bypasses structured intent scrubbing;
+(ii)~one browser guard test (\tkpath{app/test/main_guards.test.mjs}:4821) checks pre-takeover \texttt{Idle} handling with \texttt{\{ack:~null\}} instead of a non-null prior acknowledgement, letting mutant~G survive (\cref{tab:T3_mutation_analysis}); and
+(iii)~the control-stack branch diverges from the latest base branch with five documentation merge conflicts across \tkpath{README.md}, \tkpath{docs/calibration.md}, \tkpath{docs/decisions.md}, \tkpath{docs/perception.md}, and \tkpath{docs/safety.md}, plus a superseded bench step in \tkpath{docs/wiring.md}:297 advising operators to hold a joint at current limit, which trips the \tkqty{100}{\milli\second} \texttt{Following} fault (\cref{sec:supervisor}).
+
+All open items above remain unpatched in the verified commit~\texttt{3b88c5e} state and are tracked for closure in subsequent development (\cref{app:review_record}).
+
+\subsection{Unverified hardware and assurance boundaries}
+\label{sec:unverified_hardware}
+
+Software verification establishes protocol and logic soundness within the host and simulation envelope, but leaves twelve hardware, calibration, and build-assurance boundaries unmeasured on physical silicon or mechanics. We summarize these boundaries in \cref{tab:T9_unverified_hardware} and separate them from our methodological software bounds below.
+
+\paragraph{Zero physical hardware built or tested}
+We reiterate unambiguously that \emph{the \textup{\texttt{dog1}} firmware has never been flashed or wired onto a Teensy~4.1, and no \textup{\texttt{dog1}} mechanical part, motor drive, battery, cable, or sensor has been ordered, 3D-printed, machined, or assembled}. \Cref{tab:T9_unverified_hardware} itemizes the twelve physical hardware and build-assurance gaps that remain unverified at commit~\texttt{3b88c5e}, together with their repository documentation anchors.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Unverified hardware, bench bring-up dependencies, and software assurance boundaries at commit~\texttt{3b88c5e}. Provenance codes distinguish committed code (\texttt{C}), repository documentation (\texttt{D}), design-log entries (\texttt{P}), and tests (\texttt{T}); every physical boundary requires bench verification before untethered operation.}
+  \label{tab:T9_unverified_hardware}
+  \begin{tkwidebox}%
+  \small
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.38in} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}p{1.48in} @{}}
+    \toprule
+    Boundary or item & Risk and verification requirement & Prov. & Repo anchor \\
+    \midrule
+    Joint/FSR default calibration & Boots with identity zeros (\texttt{zero\_turns = 0}, \texttt{gFsrZero = 0}), no flash \texttt{CAL\_VALID} interlock; relies on $\pm\tkqty{15}{\degree}$ power-up rule & \texttt{D} & \tkpath{docs/calibration.md} \\
+    \addlinespace[1.5pt]
+    No wireless hardware e-stop & Remote stops traverse Wi-Fi $\to$ Pi~4 $\to$ UART3 $\to$ Teensy $\to$ CAN3; sole hardware cutoff is XT90-S key (plus \tkqty{0.1}{\second} drive watchdogs) & \texttt{D} & \tkpath{docs/safety.md} \\
+    \addlinespace[1.5pt]
+    Mass discrepancy (\num{7.53} vs \tkqty{8.94}{\kilo\gram}) & CAD mass is $+\tkqty{18.7}{\percent}$ heavier; \tkqty{1}{\kilo\hertz} override peaks at \tkqty{7.88}{\newton\meter} (\tkqty{91.0}{\percent} of \tkqty{8.66}{\newton\meter} $K_{\mathrm{t}}$), \tkqty{200}{\hertz} ZOH hits \tkqty{8.27}{\newton\meter} (\tkqty{95.5}{\percent}; saturates at \tkqty{600}{\milli\meter\per\second}), linear scaling $\approx\tkqty{8.43}{\newton\meter}$ (\tkqty{97.3}{\percent}) & \texttt{P} & \tkpath{sim/model.py}:90\nobreakdash--101 \\
+    \addlinespace[1.5pt]
+    No 10-min 12-node CAN3 soak & Bus load ($\approx\tkqty{600}{\kilo\bit\per\second}$ est.), transceiver slew, and zero-drop RX/TX are unmeasured on a 12-drive harness & \texttt{D} & \tkpath{docs/calibration.md} \\
+    \addlinespace[1.5pt]
+    No \texttt{LPI2C1} scope check & \tkqty{501.3}{\micro\second} \texttt{PINLOW}, \texttt{BBF}/\texttt{SDF} timing, and $\le\tkqty{99}{\micro\second}$ explicit-wait 9-clock open-drain waveforms checked only in mocks/disassembly & \texttt{D} & \tkpath{docs/calibration.md} \\
+    \addlinespace[1.5pt]
+    VL53L1X dark-floor margin & \texttt{Short} mode (\tkqty{33}{\milli\second} budget, $8\times 8$ SPAD ROI) unmeasured on dark carpet or sunlight (\num{0.73}\nobreakdash--\tkqty{0.97}{\meter} slant) & \texttt{D} & \tkpath{docs/perception.md} \\
+    \addlinespace[1.5pt]
+    BNO086 reset on silicon & Mid-run open-drain \texttt{RST} pulse timing and silent-hang retries (\tkqty{500}{\milli\second}/\tkqty{2.0}{\second}) untested on real silicon & \texttt{D} & \tkpath{docs/calibration.md} \\
+    \addlinespace[1.5pt]
+    Motor $K_{\mathrm{t}}$ curve & Vendor peak (\tkqty{9.4176}{\newton\meter}) vs $K_{\mathrm{t}}$ (\tkqty{8.66}{\newton\meter} at \tkqty{20.6}{\ampere}) and thermal derating unmeasured on MAD~5008 $+$ XDrive Mini & \texttt{D} & \tkpath{docs/calibration.md} \\
+    \addlinespace[1.5pt]
+    Pi~4 thermal and RSS load & Sustained \tkqty{30}{\fps} V4L2 M2M MJPEG encoding plus WebSocket bridging unmeasured inside enclosed e-box & \texttt{D} & \tkpath{docs/calibration.md} \\
+    \addlinespace[1.5pt]
+    Synthetic/virtual camera only & \texttt{/video} path verified solely on synthetic JPEGs and MuJoCo offscreen renders, never a physical CSI camera & \texttt{T} & \tkpath{sim/virtual_camera.py} \\
+    \addlinespace[1.5pt]
+    Silicon errata on target & FlexCAN3 \texttt{ERR005829}, \texttt{ERR009527}, and \texttt{IMASK1[15:8]} mitigations verified by manual, disassembly, and mocks only & \texttt{C} & \tkpath{firmware/lib/can_hw/src/can_hw.cpp} \\
+    \addlinespace[1.5pt]
+    Zero sanitizer builds in \texttt{dog1} & Neither ASan nor UBSan runs in \texttt{dog1} CI (unlike companion Vol.~III repos~\cite{tk2026p10,tk2026p12}); host C++ uses \texttt{-Werror} only & \texttt{C} & \tkpath{sim/firmware_lib.py}:31 \\
+    \bottomrule
+  \end{tabularx}%
+  \end{tkwidebox}
+\end{table}
+
+\paragraph{Software assurance boundaries}
+Four methodological limits bound our software evidence:
+(i)~the \num{120}-cell co-simulation matrix (\cref{sec:cosim}) evaluates \tkpath{main.js} against a 3-mode JavaScript supervisor model (\texttt{SimSupervisor}) that omits \texttt{Mode::Fault}, post-clear \texttt{armPending()} holdback, and the 8-bit \texttt{Bridge} translator rather than the compiled C++ firmware;
+(ii)~the largest adversarial stress campaigns (including the \num{3763795}-frame bridge fuzz, \num{20000}-frame SLIP resynchronization probe, and \num{360000}-step UART byte-stream fuzzer) were one-shot reviewer probes run in isolated clones rather than committed regression tests;
+(iii)~no randomized byte-level SLIP/CRC fuzzer or automated mutation runner is currently committed in the repository; and
+(iv)~the committed MuJoCo physics model assumes rigid $9.6\,{:}\,1$ gear transmissions and noiseless sensors at \tkqty{7.53}{\kilo\gram}, omitting capstan rope compliance, creep, slip, motor torque-speed limits, and the distributed \tkqty{8.94}{\kilo\gram} CAD inertia budget~\cite{tk2026p13}.

@@ -1,0 +1,19 @@
+% =============================================================================
+% Section 9: Conclusion
+% =============================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+Publishing a multi-robot portfolio on the open web without silent drift demands the same verification discipline applied to controllers and physics pipelines.
+Auditing \texttt{totalkinematics.tech} at commit \texttt{65bfe3f} isolates one operational rule: \emph{export-time invariants} in offline tools cannot protect committed bytes until \emph{committed-data invariants} check \cref{inv:zero_drift} on every CI run.
+
+Whenever build pipelines verify committed bytes directly (KineBench copy derivation, brand \mbox{SHA-256} pinning, and HTML5 state-machine CSP hashing), drift aborts compilation before reaching the edge.
+Where checks stop at offline writers or unmonitored cross-language edges, eleven concrete gaps survived at \texttt{65bfe3f}, spanning four frozen-data lags (G1--G3, G5) and seven coverage boundaries (G4, \mbox{G6--G11}).
+
+For the next unified post-integration release, enforcing $\mathcal{Z}(P)$ turns release sign-off from manual spot-checking into five concrete merge gates:
+\begin{enumerate}
+  \item add dirty-tree git rejection (\texttt{C1}) in \tkpath{scripts/tkmodel.py} and \tkpath{scripts/kinebench.mjs};
+  \item verify \texttt{geometry.byteLength === manifest.bytes} (or adopt hashed asset URLs) alongside a CI validator over committed manifests and gzip headers (\texttt{C2});
+  \item add an exhaustive \texttt{switch} and \texttt{THREE.SphereGeometry} contract test to \tkpath{src/scripts/run.ts};
+  \item pin GitHub Action commit SHAs and run one unified re-export across merged upstream heads on macOS and Linux to verify \mbox{SHA-256} byte identity across hosts, archive a hashed CI log, close the four copy honesty gaps (\cref{sec:hardware_honesty}), and keep \texttt{glove1} under its \tkqty{479}{\mega\pascal} hold; and
+  \item close the final audit boundary (Gap~G11) by wiring the linter \tkpath{bin/lint-ui-smells.mjs} into portal CI while preserving Tier~2 semantic review for custom stylesheets and hardware-honesty claims.
+\end{enumerate}

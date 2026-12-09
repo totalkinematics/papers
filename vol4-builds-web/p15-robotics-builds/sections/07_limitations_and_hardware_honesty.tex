@@ -1,0 +1,50 @@
+% =============================================================================
+% Paper 15 (Volume IV): Hardware-Honest Automated Verification for 3D-Printable
+% Robotics Builds
+% File: sections/07_limitations_and_hardware_honesty.tex
+% =============================================================================
+
+\section{Limitations, hardware honesty, and engineering lessons}
+\label{sec:limitations}
+
+This section defines the strict empirical boundary of our pre-procurement verification results and synthesizes five reusable design practices for open-hardware platform maintainers.
+
+\subsection{Limitations and scope honesty}
+\label{sec:limits_list}
+
+\emph{No robot hardware has been ordered, printed, assembled, powered, or flashed, and no model in this paper has been compared with a physical measurement. The optional second-hand \textup{\texttt{amazinghand}} configuration (\num{13} rows in \textup{\texttt{bom\_pair.csv}}) is likewise not ordered.}
+Every boundary of our empirical claims is enumerated below as limitations \texttt{L1}--\texttt{L11}, following the evidence-class discipline introduced in \cref{sec:arch_evidence}:
+
+\begin{enumerate}[label=L\arabic*., widest=L11., leftmargin=*]
+  \item \emph{Pre-procurement hardware boundary (\textsc{sv}).} All \num{106} BOM rows across the seven committed CSV files show \num{0} ordered, shipped, or received units (\num{99} \tkpath{not_ordered} and \num{7} \tkpath{reused_from_so101}); zero \texttt{.stl} or \texttt{.step} meshes reside in \tkpath{robotics-builds}. This does not establish that any platform can be printed within FDM tolerances, assembled without interference, powered without thermal fault, or operated to specification.
+  \item \emph{Unvalidated physical models and datasheet assumptions (\textsc{mo}).} The models for \texttt{stringman}, \texttt{hexapods}, \texttt{xlerobot}, and \texttt{amazinghand} rely solely on datasheet ratings and nominal budgets. These inputs include an unsurveyed \qtyproduct{4.27 x 3.66 x 2.44}{\metre} room, an estimated \tkqty{2.0}{\kilo\gram} hexapod mass, and an assumed \tkqty{0.25}{\ampere}/servo \texttt{MG996R} standing current. They also assume \tkqty{11}{\kgf\centi\metre} nominal stall torque (which varies widely across servo clones), uncalibrated hand gains \mbox{$k_F = k_A = 1.0$}, and zero friction, slip, or elasticity. None of these outputs establishes physical margins or capacities on real hardware.
+  \item \emph{Finite regression vectors and regex boundary limits (\textsc{tv} + \textsc{rr}).} Pinned strings in \tkpath{test_so101.py} test known failure modes rather than a statistical marketplace sample. Round~12 explicitly demonstrated both false negatives (\texttt{"6A-8A peak"}, \texttt{"5A (DC barrel jack)"}) and false positives (\texttt{"5V @ 5A DC Barrel Jack"}, \texttt{"1A-2A AC input"}) at \texttt{177f532}. This does not establish marketplace precision or recall, and fail-closed parsers will reject unseen legitimate phrasings.
+  \item \emph{Machine-dependent timing and Python~3.14 disk-I/O flake (\textsc{tv} + \textsc{rr}).} The \tkqty{50}{\milli\second} checks in \tkpath{test_so101.py} and \tkpath{test_rocky.py} rely on wall-clock timers sensitive to host load. Under heavy local macOS CPython~3.14 load, \tkpath{test_so101.py} (line~3383) took \tkqty{72.34}{\milli\second} because temp-file disk I/O sits inside \tkpath{perf_counter()}, though unloaded runs passed. Both the \num{512}-character field cap and Rocky's guard bound tested inputs rather than proving worst-case linear time or complete ReDoS immunity~\cite{davis2018redos}.
+  \item \emph{Host-only C++17 firmware and semantic-only parity (\textsc{tv} + \textsc{uv}).} The header \tkpath{rocky_eyes.h} has been compiled and tested solely on host machines and never flashed onto an \texttt{ESP32-S3}. Its Day-3 on-device \tkpath{rocky.head.v1} JSON consumer sketch remains unimplemented, and no test checks bit-for-bit Python-versus-C++ outputs across an FFI boundary. This does not establish on-device FreeRTOS/Wi-Fi timing, PWM jitter, or cross-language numerical equivalence.
+  \item \emph{Test counts are not coverage or mutation proof (\textsc{sv}).} Reporting \num{351} test functions and \num{989} \texttt{pytest} cases quantifies regression volume, not branch coverage or fault-detection power; CI runs neither coverage nor mutation gates. This does not establish correctness of untested branches, as demonstrated by the four Round~12 counterexamples in \cref{sec:r12_residuals}.
+  \item \emph{Blind LLM audits are not human peer review (\textsc{rr}).} All twelve audit rounds were executed by automated model councils rather than independent human robotics engineers. At Round~12 (\texttt{177f532}), two completed seats returned \texttt{7/10} (\tkpath{NEEDS_WORK}) while the third seat remained incomplete and is excluded from completed-pass tallies. This does not substitute for human design review or physical safety sign-off.
+  \item \emph{Static price and lead-time snapshots (\textsc{sv}).} All BOM totals (\$\num{2313.30} deduplicated, \$\num{2694.06} standalone, \$\num{380.76} carry-over savings) reflect unverified US-retail snapshots excluding shipping, tax, and tariffs as of December~8, 2026 (only Seeed SKUs \texttt{101090141} and \texttt{101090142} were directly verified). This does not establish future procurement cost or vendor stock reliability.
+  \item \emph{Single repository, single maintainer, no human-builder study (\textsc{uv}).} All six specifications reside in one repository maintained by one author group with no external user study. We make zero claim about the empirical frequency of cart errors in community guides or whether these scripts reduce failures for novice builders~\cite{afzal2020challenges,timperley2018crashing}.
+  \item \emph{CI platform scope (\textsc{sv}).} Automated CI targets a single Linux runner image (\tkpath{ubuntu-latest}, \cpyrange{}). Local verification exercised macOS CPython~3.11, 3.12, and~3.14 (with CPython~3.13 absent locally); Windows and non-CPython interpreters are untested.
+  \item \emph{Portfolio exclusions and zero MuJoCo simulation (\textsc{sv}).} The external note \tkpath{TOTAL_KINEMATICS_PORTFOLIO.md} (in \tkpath{study/}) lists four custom robots (\texttt{tk1}, \texttt{hand1}, \texttt{glove1}, \texttt{dog1}) solely as a frozen unvalidated study-ledger snapshot (\cref{app:portfolio_sync}); post-audit metrics belong to Volumes~II--III~\cite{tk2026p04} and Paper~16~\cite{tk2026p16}. No MuJoCo or rigid-body physics engine is invoked anywhere in \texttt{robotics-builds}.
+\end{enumerate}
+
+\paragraph{Explicit falsifiers}
+Three concrete tests would falsify our main claims.
+First, an exhaustive scan over $[\sigma^\star]_{\symbfit{c}}$ where \tkpath{validate_manifest} accepts more than \num{1} of the \num{7920} layouts would falsify \texttt{C1}.
+Second, any pinned regression vector in \tkpath{test_so101.py} returning a verdict other than its specification under CI at \texttt{177f532} would falsify \texttt{C3} or \texttt{C5}.
+Third, \texttt{C6}--\texttt{C9} would be falsified if any guard accepts a degenerate omni layout ($|D|<0.25$), if any saturated wheel speed exceeds \tkqty{40}{\rpm}, or if an exact on-edge hexapod hull returns a nonzero margin.
+Once hardware is built, a physical bench measurement contradicting a model output strictly inside its frictionless and static assumptions would likewise falsify \texttt{C6}--\texttt{C9}.
+
+\subsection{Engineering lessons for open-hardware platform authors}
+\label{sec:lessons}
+
+Synthesizing twelve rounds of empirical verification yields five practices that open-hardware maintainers can adopt alongside existing documentation standards~\cite{oshwa2012bestpractices,bonvoisin2020standardisation} (noting honestly per \texttt{L9} that measuring builder-level failure reduction requires a future user study):
+
+\begin{enumerate}
+  \item \emph{Specify joints, not aggregate counts.} Whenever an open robot mixes visually identical actuator shells across distinct gear ratios or voltages, publish a machine-readable per-slot manifest schema binding joint ID, axis name, variant code, gear ratio, and supply voltage (\cref{sec:joint_invariants}).
+  \item \emph{Replace free-text electrical regexes with typed BOM schema columns.} Treat vendor titles as advisory labels and validate explicit columns (\tkpath{v_out_v}, \tkpath{i_cont_a}, \tkpath{connector_type}, \tkpath{cc_pulldown_kohm}, \tkpath{active_ic}) alongside closed positive allowlists and forbidden-variant fallbacks, avoiding the R5--R12 regex-oscillation trap (\cref{sec:listing_predicates,sec:r12_residuals}).
+  \item \emph{Parse and canonicalize exact types rather than validating and discarding.} When a model relies on exact \texttt{Fraction} or \texttt{Decimal} arithmetic to prevent topological splits near boundaries, coerce and freeze inputs inside the constructor using \tkpath{object.__setattr__} and \texttt{MappingProxyType}, and enforce commuting normalization before clause splitting (\cref{sec:r12_residuals}).
+  \item \emph{Guard every model with scale-free invariants and simultaneous polytope projection.} Normalize Jacobians before conditioning checks, clamp post-multiply outputs by construction, fall back to exact rational predicates near zero-margin geometry~\cite{shewchuk1997adaptive}, and project infeasible targets directly onto the full intersection polytope $\mathcal{A} \cap \mathcal{B}$ rather than composing oblique sequential clamps (\cref{sec:guarded_models}).
+  \item \emph{Ship zero-dependency executable specifications paired with a claim ledger.} Keeping pre-purchase validators within the Python standard library lets any builder run them offline before checkout, while tagging every result (\textsc{tv}, \textsc{sv}, \textsc{mo}, \textsc{rr}, \textsc{uv}) and stating hardware status verbatim prevents computational planning from being mistaken for bench validation (\cref{tab:claim_ledger}).
+\end{enumerate}

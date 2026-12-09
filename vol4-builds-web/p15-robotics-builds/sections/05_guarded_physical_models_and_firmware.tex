@@ -1,0 +1,281 @@
+% =============================================================================
+% Paper 15 (Volume IV): Hardware-Honest Automated Verification for 3D-Printable
+% Robotics Builds
+% File: sections/05_guarded_physical_models_and_firmware.tex
+% =============================================================================
+
+\section{Guarded physical models and host-compiled firmware}
+\label{sec:guarded_models}
+
+Across the five non-\texttt{so-101} platforms, pre-procurement errors stem from physical, geometric, and electrical sizing traps rather than servo SKU mixes alone: singular wheel layouts, slack or over-tensioned cable spans, unstable hexapod gaits and undersized UBEC rails, coupled finger-servo over-travel, and microcontroller stall slams.
+To turn classical mechanics and electrical rules into deterministic pre-purchase checks (RQ3), each build ships a dependency-free model that follows one uniform contract.
+Every model validates its configuration and inputs fail-closed, rejects non-finite or degenerate arguments, emits a typed verdict, and states explicitly what physics it omits.
+\Cref{tab:check_families} summarizes all nine check families across the repository; we next detail the governing equations and guards of each platform.
+
+\begin{table*}
+  \centering
+  \small
+  \caption{Summary of all nine verification check families in \texttt{robotics-builds} at commit \texttt{177f532}, mapping each to its verdicts, fail-closed guards, governing equations, and primary evidence class.}
+  \label{tab:check_families}
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.05in}
+      >{\raggedright\arraybackslash}p{1.65in}
+      >{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}p{0.78in}
+      l@{}}
+    \toprule
+    \tklabel{Family} & \tklabel{Verdicts / exceptions} & \tklabel{Fail-closed guard} & \tklabel{Eqs.} & \tklabel{Class} \\
+    \midrule
+    Slot manifest (\texttt{so-101}) & \tkpath{WRONG_JOINT_VARIANT}, \tkpath{WRONG_GEAR_RATIO} & Slot-wise $\sigma(j)=\sigma^\star(j)$; voltage, gear, ID, and joint-name equality & \eqref{eq:count_invariance} & \textsc{tv} \\
+    PSU listing (\texttt{so-101}) & \tkpath{WRONG_PSU_VOLTAGE}, \tkpath{INSUFFICIENT_PSU_CURRENT} & $\min \mathcal{I}(\mathtt{x}) \ge \tkqty{5}{\ampere}$, $\mathcal{U}(\mathtt{x})\subseteq[4.75,5.25]\,\mathrm{V}$, $|\mathtt{x}|\le 512$ & \eqref{eq:psu_predicate} & \textsc{tv} \\
+    USB-C and bundles (\texttt{so-101}) & \tkpath{FORBIDDEN_VARIANT}, \tkpath{MISCATEGORIZED_ROW} & Closed positive passive-cable allowlist $Q$; PD sink ICs and \texttt{C013}/\texttt{C047} rejected & --- & \textsc{tv} \\
+    Omni base (\texttt{xlerobot}) & \texttt{ValueError}, \tkpath{SaturationResult} & $|D|\ge 0.25$, $\kappa_1(\tilde{\symbf{J}})\le 100$, post-multiply bounded saturation & \eqref{eq:omni_ik}--\eqref{eq:omni_sat} & \textsc{tv} + \textsc{mo} \\
+    Cable robot (\texttt{stringman}) & \texttt{ok}, \texttt{slack}, \tkpath{over_limit}, \texttt{unreachable} & Minimax taut window $[\tkqty{1.5}{\newton},\tkqty{28}{\newton}]$, 2-var LP vertex enumeration, \texttt{frexp}/\texttt{ldexp} & \eqref{eq:cdpr_statics}--\eqref{eq:cdpr_capacity} & \textsc{mo} + \textsc{tv} \\
+    Hexapod (\texttt{hexapods}) & \texttt{PASS}, \texttt{WARN}, \texttt{FAIL} & Exact \texttt{Fraction} margin fallback, $\rho\ge\tkqty{10}{\milli\metre}$, $\delta_{\mathrm{knee}}=\tkqty{8}{\degree}$, 21 pre-flight families & \eqref{eq:hex_margin}--\eqref{eq:hex_leg} & \textsc{mo} + \textsc{tv} \\
+    Hand bridge (\texttt{amazinghand}) & \tkpath{ServoVariantError}, \tkpath{RailVoltageError}, \tkpath{BusCollisionError} & \texttt{C001} only, \qtyrange{4.0}{7.4}{\volt}, exact \texttt{Fraction} Sutherland--Hodgman polytope projection & \eqref{eq:hand_map} & \textsc{tv} \\
+    Desk head (\texttt{rocky-desk}) & Clamped finite outputs, \tkpath{ROCKY_CPP_OK} & $\Delta t \le \tkqty{0.05}{\second}$ stall clamp, slew limits, \mbox{\texttt{NaN}~$\to$~\tkqty{1500}{\micro\second}}, host C++17 strict compile & \eqref{eq:rocky_step} & \textsc{tv} (host) \\
+    Repo governance & Exit 0 or non-zero across 9 checks & \texttt{schema}, \texttt{price}, \texttt{trap}, \texttt{build}, \texttt{refs}, \texttt{link}, \texttt{html}, \texttt{leak}, \texttt{sync}; AST \tkpath{_safe_repr} & --- & \textsc{tv} + \textsc{sv} \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+\subsection{Holonomic three-wheel omni kinematics and split power (\texttt{xlerobot})}
+\label{sec:model_xlerobot}
+
+The \texttt{xlerobot} platform~\cite{wang2025xlerobot} mounts the carried-over \texttt{so-101} dual-arm pair onto a full-size IKEA RASKOG steel cart (\qtyproduct{35 x 45 x 77}{\centi\metre}, rejecting the narrower RASHULT frame).
+It uses a three-wheel \tkqty{120}{\degree} kiwi base with wheel radius $r_w = \tkqty{0.050}{\metre}$, base radius $r_b = \tkqty{0.185}{\metre}$, azimuths $\gamma_i \in \{0, 2\pi/3, 4\pi/3\}\,\mathrm{rad}$, and speed cap $\omega_{\max} = \tkqty{40}{\rpm} \approx \tkqty{4.189}{\radian\per\second}$.
+Following Campion et~al.~\cite{campion1996structural} and Lynch and Park~\cite{lynch2017modernrobotics}, \tkpath{omni_kinematics.py} (inside \tkpath{builds/xlerobot/tools/}, \num{1369}~LOC; also hosting \tkpath{estimate_power_budget}) maps planar chassis twist $\symbfit{\xi} = (v_x, v_y, \Omega)^\top$ to wheel speeds $\symbfit{\omega} = (\omega_1, \omega_2, \omega_3)^\top$ via
+\begin{equation}
+  \symbfit{\omega} = \symbf{J}\symbfit{\xi},
+  \qquad
+  \omega_i = \frac{1}{r_w}\bigl(-\sin\gamma_i\,v_x + \cos\gamma_i\,v_y + r_b\,\Omega\bigr),
+  \quad i \in \{1,2,3\}.
+  \label{eq:omni_ik}
+\end{equation}
+
+\paragraph{Scale-free conditioning guard and bounded saturation}
+Because raw $\det\symbf{J}$ depends on arbitrary wheel and base units, \texttt{OmniBaseGeometry} factors $\symbf{J}$ through the dimensionless Jacobian $\tilde{\symbf{J}}$ whose $i$-th row is $(-\sin\gamma_i, \cos\gamma_i, 1)$.
+At construction time, the geometry guard evaluates the period-safe dimensionless determinant $D$ and the 1-norm condition number $\kappa_1(\tilde{\symbf{J}})$:
+\begin{align}
+  D &= \det\tilde{\symbf{J}} = \sin(\gamma_2-\gamma_1) + \sin(\gamma_3-\gamma_2) + \sin(\gamma_1-\gamma_3) = \frac{r_w^3}{r_b}\det\symbf{J}, \nonumber\\
+  \kappa_1(\tilde{\symbf{J}}) &= \|\tilde{\symbf{J}}\|_1\,\|\tilde{\symbf{J}}^{-1}\|_1, \nonumber\\
+  \text{accept} &\iff |D| \ge D_{\min} = 0.25 \;\wedge\; \kappa_1(\tilde{\symbf{J}}) \le \kappa_{\max} = 100.
+  \label{eq:omni_guard}
+\end{align}
+For the symmetric layout in \cref{eq:omni_guard}, $D = 3\sqrt{3}/2 \approx 2.598$.
+With $\gamma_1 = 0$ and $\gamma_3 = 4\pi/3$ fixed, $D(\gamma_2) = \sqrt{3}/2 + \sqrt{3}\cos(\gamma_2 - 2\pi/3)$, vanishing when wheels coincide ($\gamma_2 \in \{0, 4\pi/3\}$; \cref{fig:fig03_guarded_models_triptych}a).
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig03_guarded_models_triptych.pdf}
+  \caption{Guards reject degenerate configurations before issuing verdicts across three analytical models, evidence class \textsc{mo}. (a)~For \texttt{xlerobot} with wheels~1 and~3 at \tkqty{0}{\degree} and \tkqty{240}{\degree}, the constructor rejects azimuths inside the shaded $|D| < 0.25$ band and peaks at the symmetric \tkqty{120}{\degree} layout. (b)~In the nominal \qtyproduct{4.27 x 3.66 x 2.44}{\metre} \texttt{stringman} room (bare \tkqty{0.638}{\kilo\gram} gripper), taut cells peak at mid-height while lower levels turn slack and upper levels near the anchor plane hit tension limits. (c)~All three \texttt{hexapods} gaits keep positive margins over the cycle, rising monotonically with duty factor from \texttt{tripod} to \texttt{wave}.}
+  \label{fig:fig03_guarded_models_triptych}
+\end{figure*}%
+Forward kinematics inverts $\tilde{\symbf{J}}$ first and rescales via $\symbf{J}^{-1} = \operatorname{diag}(r_w, r_w, r_w/r_b)\tilde{\symbf{J}}^{-1}$, preventing unit-induced ill-conditioning~\cite{higham2002accuracy}.
+When any commanded wheel exceeds $\omega_{\max}$, \tkpath{saturate_wheel_speeds} applies uniform direction- and curvature-preserving scaling followed by an explicit post-multiply clamp introduced in commit \texttt{177f532}:
+\begin{equation}
+  \lambda = \min\biggl(1,\; \frac{\omega_{\max}}{\|\symbfit{\omega}\|_\infty}\biggr),
+  \qquad
+  \omega'_i = \operatorname{sgn}(\omega_i)\,\min\bigl(\lambda|\omega_i|,\; \omega_{\max}\bigr).
+  \label{eq:omni_sat}
+\end{equation}
+Prior to \texttt{177f532}, bare multiplication $\omega_i (\omega_{\max}/\|\symbfit{\omega}\|_\infty)$ could exceed $\omega_{\max}$ by one ULP (e.g., \tkqty{10.000000000000002}{\radian\per\second} versus \tkqty{10.0}{\radian\per\second} on \numrange{69}{82} of \num{100000} random twists)~\cite{goldberg1991floating}.
+The outer $\min$ in \cref{eq:omni_sat} makes $|\omega'_i| \le \omega_{\max}$ hold by construction (\textsc{tv}).
+\texttt{OmniOdometry} integrates planar motion via the exact $\mathrm{SE}(2)$ exponential map rather than Euler steps, eliminating integration drift on curved arcs.
+
+\paragraph{Split-branch \lfp{} power architecture and unmodeled physics}
+The function \tkpath{estimate_power_budget} (\tkpath{omni_kinematics.py}, line~822) models a 4S \tkqty{12.8}{\volt} \tkqty{12}{\ampere\hour} \lfp{} battery (\tkqty{153.6}{\watt\hour} nameplate, \tkqty{138.2}{\watt\hour} usable at \tkqty{90}{\percent} depth of discharge, \tkqty{20}{\ampere} BMS, \tkqty{14.6}{\volt} charge voltage) feeding a $\ge\tkqty{30}{\ampere}$ master disconnect ahead of two independently fused branches.
+The first is a \tkqty{15}{\ampere}-fused switched servo branch ($\ge 14$~AWG) through a \tkqty{12}{\volt}/\tkqty{40}{\ampere} automotive SPST contactor whose $\approx\tkqty{1.92}{\watt}$ coil is interrupted by a waist-height NC E-stop~\cite{iec60204_1_2016} with an anti-parallel \texttt{1N4007} flyback diode.
+It supplies two $\ge\tkqty{15}{\volt}$-input \tkqty{7.4}{\volt}/\tkqty{10}{\ampere} bucks: Buck~\#1A (arms, \tkqty{5.60}{\ampere} typical peak) and Buck~\#1B (base and head, \tkqty{6.15}{\ampere} typical peak), totaling \tkqty{11.75}{\ampere} combined or \tkqty{7.72}{\ampere} battery-side.
+The second is a \tkqty{5}{\ampere}-fused unswitched logic branch ($\ge 18$~AWG) feeding separate \tkqty{5}{\volt}/\tkqty{5}{\ampere} bucks for the Raspberry Pi~5 and powered USB~3.0 hub, protecting consumer hubs from the \tkqty{14.6}{\volt} charge voltage.
+Combined typical peak draw is \tkqty{9.61}{\ampere} ($<\tkqty{20}{\ampere}$ BMS).
+A hard 9-servo stall reference reaches $\approx\tkqty{24.3}{\ampere}$ at \tkqty{7.4}{\volt} ($\approx\tkqty{17.85}{\ampere}$ battery-side), exceeding both Buck~\#1A and the \tkqty{15}{\ampere} servo fuse and mandating \texttt{STS3215} EEPROM torque and current caps.
+Modeled runtimes (\textsc{mo}) with Pi~5 versus Laptop-on-Shelf mode are \tkqty{4.83}{\hour}/\tkqty{6.14}{\hour} (\tkpath{idle_standby}), \tkqty{2.38}{\hour}/\tkqty{2.82}{\hour} (\tkpath{chore_teleop}), and \tkqty{1.66}{\hour}/\tkqty{1.92}{\hour} (\tkpath{heavy_navigation}).
+\emph{Explicit omissions.} The kinematic guard rejects near-singular wheel layouts at configuration time; it does not eliminate physical singularities or model wheel slip, roller friction, carpet traction, or cart mass (\qtyrange{10}{15}{\kilo\gram}).
+
+\subsection{Room-scale four-cable CDPR statics and power-line budget (\texttt{stringman})}
+\label{sec:model_stringman}
+
+The Neufangled Stringman Arpeggio~\cite{neufangled2025stringman} suspends a \tkqty{0.638}{\kilo\gram} gripper from four ceiling corners; the gripper carries a Pi Zero~2~W, wide-angle camera, ToF rangefinder, FSR, and two \texttt{STS3215-C001} servos on a \tkqty{7.5}{\volt} HAT rail.
+Opposite corners $\mathrm{A}$ and $\mathrm{C}$ host motorized \texttt{DM-H6215} winches, while corners $\mathrm{B}$ and $\mathrm{D}$ route lines through passive eyelets.
+Three lines use low-stretch braided fishing line, while the fourth carries a \tkqty{24}{\volt} FEP-coated $2\times 30$~AWG twisted power cable through a slip ring.
+Following Pott~\cite{pott2018cable}, the module \tkpath{room_calculator.py} (in \tkpath{builds/stringman/tools/}, \num{2124}~LOC) builds the $3\times 4$ structure matrix $\symbf{A}$ of unit vectors $\symbfit{u}_k$ from hub position $\symbfit{p} = (p_x, p_y, z)^\top$ to ceiling exit points $\symbfit{a}_k$.
+It solves the underdetermined static equilibrium $\symbf{A}\symbfit{T} = \symbfit{w}$ with $\symbfit{w} = (0,0,W)^\top$ and $W = (m_g + m_p)g$ ($g = \tkqty{9.80665}{\metre\per\second\squared}$) over the one-dimensional nullspace $\symbfit{n} \in \ker(\symbf{A})$, computed from signed $3\times 3$ minors and normalized with $n_1 > 0$:
+\begin{align}
+  \symbf{A} &= \bigl[\symbfit{u}_{\mathrm{A}}\;\symbfit{u}_{\mathrm{B}}\;\symbfit{u}_{\mathrm{C}}\;\symbfit{u}_{\mathrm{D}}\bigr], \qquad
+  \symbf{A}\symbfit{T} = \symbfit{w}, \qquad
+  \symbfit{T}(\alpha) = \symbfit{T}_p + \alpha\symbfit{n}, \nonumber\\
+  \symbfit{T}_p &= \symbf{A}^\top(\symbf{A}\symbf{A}^\top)^{-1}\symbfit{w}, \qquad
+  \alpha^\star = \operatorname*{arg\,min}_{\alpha \in [\alpha_{\mathrm{lo}},\,\alpha_{\mathrm{hi}}]} \max_{k \in \{\mathrm{A},\mathrm{B},\mathrm{C},\mathrm{D}\}} T_k(\alpha),
+  \label{eq:cdpr_statics}
+\end{align}
+where $[\alpha_{\mathrm{lo}}, \alpha_{\mathrm{hi}}]$ is the exact interval satisfying $T_{\min} \le T_k(\alpha) \le T_{\mathrm{lim}}$ for all four lines ($T_{\min} = \tkqty{1.5}{\newton}$ taut floor, $T_{\mathrm{lim}} = \tkqty{28.0}{\newton}$ all-motor relaxed tension brake).
+One iterative-refinement step drives equilibrium residuals to \mbox{$\|\symbf{A}\symbfit{T} - \symbfit{w}\|_2 \le \tkqty{1.34e-14}{\newton}$} (\tkqty{1.339e-14}{\newton} across the $24\times 24\times 12$ bare-gripper reference grid, matching \tkpath{STRINGMAN-BUILD.md}, line~307, and well inside the $<\tkqty{1e-9}{\newton}$ test contract; \mbox{\textsc{mo}~+~\textsc{tv}}).
+The piecewise-linear convex minimax problem \cref{eq:cdpr_statics} attains its optimum either at an interval endpoint or at a pairwise tension intersection $T_k(\alpha) = T_\ell(\alpha)$, all of which are enumerated exactly.
+Each cell is partitioned into four typed verdicts (\cref{fig:fig03_guarded_models_triptych}b): \texttt{ok} (taut feasible within $[T_{\min}, T_{\mathrm{lim}}]$), \texttt{slack} (non-negative solution within $T_{\mathrm{lim}}$, none meeting $T_{\min}$), \tkpath{over_limit} (every non-negative solution exceeds $T_{\mathrm{lim}}$), or \texttt{unreachable} (no non-negative tension balances gravity).
+
+To compute maximum supportable weight $W_{\max}(\symbfit{p})$ directly without binary search, \tkpath{max_supported_weight_n} solves the exact two-variable linear program in $(W, \alpha)$ via vertex enumeration of all constraint pairs using the unit-weight particular solution $\symbfit{s} = \symbfit{T}_p / W$:
+\begin{equation}
+  \begin{aligned}
+    W_{\max}(\symbfit{p}) &= \max_{W,\,\alpha}\; W \\
+    \text{subject to}\quad & T_{\min} \le W s_k + \alpha n_k \le T_{\mathrm{lim}}, \qquad k \in \{\mathrm{A},\mathrm{B},\mathrm{C},\mathrm{D}\}.
+  \end{aligned}
+  \label{eq:cdpr_capacity}
+\end{equation}
+Along the center axis (zenith angle $\theta_c$), \cref{eq:cdpr_capacity} reduces to $m_{\mathrm{cap}} = 4 T_{\mathrm{lim}} \cos\theta_c / g - m_g$.
+Exact vertex enumeration resolves sub-millimeter \mbox{$(<\tkqty{1}{\milli\metre})$} feasible bands even as $T_{\min}$ approaches $T_{\mathrm{lim}}$ (e.g., $T_{\min} = \tkqty{27.95}{\newton}$ versus $T_{\mathrm{lim}} = \tkqty{28.0}{\newton}$).
+For constant-power DC delivery over the twisted $2\times 30$~AWG power line ($V(V_s - V)/R = P$), \tkpath{power_line_budget} computes $P_{\max} = V_s^2 / (4R)$ and the quadratic discriminant using \texttt{frexp} and \texttt{ldexp} exponent scaling in Python's \texttt{math} module.
+That scaling prevents IEEE-754 overflow and underflow across extreme voltages and resistances (verified across \num{20000} stress cases in blind review).
+
+\paragraph{Explicit omissions}
+The static model assumes massless, inextensible cables, frictionless eyelets, a point hub, and zero structural wall deflection.
+By the capstan equation~\cite{townsend1988cable}, passive corner-eyelet friction acts bidirectionally: on pay-in or lifting it boosts motor tension (\mbox{$T_{\mathrm{motor}} = T_{\mathrm{span}}\exp(\mu \theta_{\mathrm{wrap}})$}), making frictionless $T_k$ a lower bound on motor and brake load (and an upper bound on payload capacity), whereas on pay-out or holding it can mask span slack ($T_{\mathrm{span}} < T_{\min}$) behind higher drum tension.
+The nominal reference room (\qtyproduct{4.27 x 3.66 x 2.44}{\metre}, anchor plane \tkqty{2.31}{\metre}) has not been physically surveyed.
+
+\subsection{18-DOF hexapod kinematics and 21-family pre-flight}
+\label{sec:model_hexapods}
+
+At \num{3931}~LOC, \texttt{hexapod\_sim.py} (in \tkpath{builds/hexapods/tools/}) is our largest build tool.
+It models an 18-DOF \texttt{MG996R} hexapod on a \mbox{\qtyproduct{240 x 160}{\milli\metre}} PETG chassis with six 3-DOF legs (coxa \mbox{$L_c = \tkqty{50}{\milli\metre}$}, femur \mbox{$L_f = \tkqty{85}{\milli\metre}$}, tibia \mbox{$L_t = \tkqty{125}{\milli\metre}$}), a budget mass of $m_h = \tkqty{2.0}{\kilo\gram}$, and nominal stall torque $\tau_{\mathrm{stall}} = \tkqty{11}{\kgf\centi\metre} \approx \tkqty{1.08}{\newton\metre}$ at \tkqty{6}{\volt}.
+
+\paragraph{Exact-rational support margin and leg singularities}
+For stance-foot ground projections $\mathcal{F}$ with counter-clockwise convex-hull edges $\mathcal{E}$ and ground-projected center of mass $\symbfit{r}_{\mathrm{cm}}$, the McGhee--Frank static stability margin~\cite{mcghee1968stability} is the minimum signed distance from $\symbfit{r}_{\mathrm{cm}}$ to any hull edge:
+\begin{equation}
+  S(\mathcal{F}, \symbfit{r}_{\mathrm{cm}}) = \min_{(\symbfit{h},\symbfit{h}') \in \mathcal{E}} \frac{(\symbfit{h}' - \symbfit{h}) \times (\symbfit{r}_{\mathrm{cm}} - \symbfit{h})}{\|\symbfit{h}' - \symbfit{h}\|},
+  \label{eq:hex_margin}
+\end{equation}
+returning $-\infty$ whenever fewer than three non-collinear feet contact the ground and \texttt{NaN} on any non-finite input (treated fail-closed by callers).
+During Round~11 at \texttt{569a0af}, blind testing revealed that normalizing each edge unit vector before evaluating the cross product flipped the sign of $S$ on \num{3106} of \num{20000} exact dyadic on-edge points and underflowed to \texttt{NaN} on far-from-origin small-edge hulls ($\approx 10^{300}$).
+Inspired by Shewchuk's adaptive-precision geometric predicates~\cite{shewchuk1997adaptive}, commit \texttt{177f532} refactored \tkpath{convex_hull} and \tkpath{stability_margin} (\tkpath{hexapod_sim.py}, lines 1073--1215) to shift coordinates before cross-multiplying, divide last, and fall back to exact \tkpath{fractions.Fraction} arithmetic (\tkpath{_exact_fraction_signed_dist}) on near-zero cancellation or extreme-scale overflow.
+This returns exact $0.0$ for on-edge centers of mass and finite signed margins at $10^{300}$ coordinates (\textsc{tv}).
+
+For each 3-DOF leg in the knee-up branch ($\theta_t < 0$), analytical inverse kinematics round-trips below \tkqty{e-12}{\milli\metre}, while the leg Jacobian determinant and static joint torques satisfy
+\begin{align}
+  \det\symbf{J}_{\mathrm{leg}} &= -\rho\,L_f L_t \sin\theta_t,
+  \qquad
+  \rho = L_c + L_f\cos\theta_f + L_t\cos(\theta_f + \theta_t), \nonumber\\
+  \tau_f &= F_i\,|\rho - L_c|,
+  \qquad
+  \tau_t = F_i\,|L_t\cos(\theta_f + \theta_t)|,
+  \qquad
+  U = \frac{\tau}{\tau_{\mathrm{stall}}}.
+  \label{eq:hex_leg}
+\end{align}
+Guards reject any pose with radial reach $\rho < \rho_{\min} = \tkqty{10}{\milli\metre}$ or knee singularity clearance $|\sin\theta_t| < \sin\delta_{\mathrm{knee}}$ ($\delta_{\mathrm{knee}} = \tkqty{8}{\degree}$).
+Vertical ground reaction $F_i$ is statically determinate for three stance feet and estimated via the minimum-norm non-negative solution for four to six feet; torque utilization $U$ triggers \texttt{WARN} at $U \ge 0.50$ and \texttt{FAIL} at $U \ge 0.90$.
+On uneven ground or with uncalibrated foot-height tolerances (\texttt{L2} in \cref{sec:limits_list}), early touchdown can unload redundant feet in 4- or 5-foot phases; across feasible asymmetric 3-foot stance subsets ($S > 0$), worst-case femur utilization reaches \tkqty{61.53}{\percent} in \texttt{ripple} and \tkqty{59.08}{\percent} in \texttt{wave}---above symmetric \texttt{tripod} (\tkqty{52.81}{\percent}) while remaining within the \texttt{WARN} band ($<\tkqty{90}{\percent}$).
+Gait phase scheduling (\texttt{tripod} $\beta = 1/2$, \texttt{ripple} $\beta = 2/3$, \texttt{wave} $\beta = 5/6$; \cref{fig:fig03_guarded_models_triptych}c) uses exact rational \texttt{Fraction} event times, exact left/right contact limits ($\varepsilon = 10^{-12}$), and golden-section refinement inside each sub-interval.
+Consequently, \tkpath{simulate_gait} is invariant to the CLI \texttt{--steps} resolution (\texttt{steps=1} and \texttt{steps=120} agree to within $1.04 \times 10^{-10}$).
+
+\paragraph{21-family electrical pre-flight and finding-multiplicity reconciliation}
+Eighteen \texttt{MG996R} servos can draw $\approx\tkqty{45}{\ampere}$ under simultaneous stall, while a fully charged 2S LiPo (\tkqty{8.4}{\volt}) exceeds their \tkqty{7.2}{\volt} absolute rating.
+The pre-flight checker \tkpath{preflight} (in \tkpath{hexapod_sim.py}, lines~\mbox{3098--3365}) therefore implements \num{21} distinct electrical and mechanical check families covering rail coverage, voltages, standing/continuous/burst/startup/all-stall currents, wire drop and ampacity, logic isolation, battery C-rating/headroom/runtime, main fuse and ampacity, and ATmega328P GPIO pin and package limits.
+Total emitted findings differ from \num{21}---yielding \num{20} findings (\texttt{10 FAIL, 5 WARN, 5 PASS}) on \tkpath{naive_design} and \num{33} findings (\texttt{0 FAIL, 2 WARN, 31 PASS}) on \tkpath{recommended_design} (\cref{fig:fig04_preflight_matrix})---because of deterministic instantiation multiplicity (\cref{app:preflight_21}):
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig04_preflight_matrix.pdf}
+  \caption{The recommended hexapod power design clears pre-flight with \num{0} \texttt{FAIL} and \num{2} \texttt{WARN}, against \num{10} \texttt{FAIL} and \num{5} \texttt{WARN} for the naive single-rail design (\textsc{mo}). All \num{21} check families are grouped by subsystem across one shared rail (\num{20} findings) versus three rails (\num{33} findings).}
+  \label{fig:fig04_preflight_matrix}
+\end{figure}
+
+\begin{itemize}
+  \item \emph{11 per-rail families} execute inside the rail loop (\num{8} servo/wire families plus \num{3} conditional checks---\tkpath{logic.voltage}, \tkpath{rail.input_voltage}, and \tkpath{logic.isolation}), iterating over \num{1} shared rail in \tkpath{naive_design} versus \num{2} side servo rails plus \num{1} dedicated logic rail in \tkpath{recommended_design};
+  \item \emph{8 global design families} include \num{7} unconditional power, battery, and main singletons alongside conditional \tkpath{logic.rail} (emitted only if no rail feeds logic); and
+  \item \emph{2 MCU GPIO families} pair per-load \tkpath{gpio.pin} instantiation with the singleton \tkpath{gpio.total} package check.
+\end{itemize}
+On \tkpath{naive_design} (one shared \tkqty{6}{\volt} \tkqty{3}{\ampere}/\tkqty{5}{\ampere} UBEC, 22~AWG \tkqty{0.5}{\metre} harness, unfused 18~AWG main, \tkqty{300}{\milli\ampere} D13 LED, and simultaneous 18-servo attach), pre-flight flags five severe hazards.
+It reports a \tkqty{2.388}{\volt} (\tkqty{39.8}{\percent}) harness brownout to \tkqty{3.61}{\volt}, a \tkqty{45.10}{\ampere} startup surge, \tkqty{6.0}{\volt} logic over-voltage, a \tkqty{300}{\milli\ampere} versus \tkqty{20}{\milli\ampere} (\tkqty{40}{\milli\ampere} absolute max) MCU pin violation, and a \tkqty{40.6}{\ampere} versus \tkqty{27.5}{\ampere} pack overload.
+By contrast, \tkpath{recommended_design} uses dual side \tkqty{6}{\volt} $\ge\tkqty{10}{\ampere}$/\tkqty{20}{\ampere} UBECs over 14~AWG \tkqty{0.3}{\metre} power leads with \tkqty{2200}{\micro\farad} bulk capacitors, an isolated \tkqty{5}{\volt}/\tkqty{3}{\ampere} logic UBEC, a 2S \tkqty{5000}{\milli\ampere\hour} 50C LiPo with a \tkqty{30}{\ampere} ATC fuse and 12~AWG main, and 3-servo staggered attach.
+Pre-flight returns \texttt{0 FAIL, 2 WARN, 31 PASS} (\tkqty{0.088}{\volt} or \tkqty{1.5}{\percent} harness drop, \tkqty{11.46}{\ampere} walking pack draw, \tkqty{20.94}{\minute} modeled walking runtime, and \tkqty{7.3}{\milli\ampere} total GPIO draw).
+The two intentional \texttt{WARN}s (\tkpath{rail.all_stall}: \tkqty{22.50}{\ampere} fault versus \tkqty{20}{\ampere} UBEC burst per side) flag firmware idle-sit and current-sensing requirements.
+\emph{Explicit omissions.} The model is strictly static (zero inertial swing dynamics, foot-impact slip, or clone gear backlash), treats the \tkqty{2.0}{\kilo\gram} mass as a budget estimate, and labels the \tkqty{0.25}{\ampere}/servo standing current as an unmeasured assumption.
+
+\subsection{8-DOF hand bridge and exact polytope clipping}
+\label{sec:model_amazinghand}
+
+Pollen Robotics' AmazingHand~\cite{pollen2025amazinghand} actuates four 2-DOF parallel-linkage fingers via eight \tkpath{SCS0009-C001} single-axis serial servos (10-bit ticks \numrange{0}{1023} over \tkqty{300}{\degree}, center tick \num{512}, safe travel $\pm\tkqty{105}{\degree}$) with left or right palm handedness $\eta \in \{+1, -1\}$.
+At \num{1580}~LOC, \tkpath{so101_hand_bridge.py} (under \tkpath{builds/amazinghand/tools/}) pairs a fail-closed bus validator with coupled differential kinematics.
+The bus validator enforces three typed exceptions:
+\begin{itemize}
+  \item \texttt{ServoVariantError} on dual-axis \texttt{C013} servos;
+  \item \texttt{RailVoltageError} outside $[\tkqty{4.0}{\volt}, \tkqty{7.4}{\volt}]$, blocking \tkqty{12}{\volt} rails; and
+  \item \texttt{BusCollisionError} on overlapping IDs or mixed big-endian SCS and little-endian STS UART buses unless unlocked for sequential bench checks.
+\end{itemize}
+The coupled differential map satisfies
+\begin{equation}
+  \begin{bmatrix} q_1 \\ q_2 \end{bmatrix}
+  = \begin{bmatrix} k_F & \eta k_A \\ -k_F & \eta k_A \end{bmatrix}
+    \begin{bmatrix} q_F \\ q_A \end{bmatrix},
+  \qquad
+  q_F = \frac{q_1 - q_2}{2 k_F},
+  \quad
+  q_A = \eta\,\frac{q_1 + q_2}{2 k_A},
+  \label{eq:hand_map}
+\end{equation}
+with default bounds in \texttt{DifferentialKinematicsParams} ($q_F \in [-\tkqty{15}{\degree}, \tkqty{95}{\degree}]$, $q_A \in [-\tkqty{25}{\degree}, \tkqty{25}{\degree}]$, and $|q_1|, |q_2| \le \tkqty{105}{\degree}$) and uncalibrated nominal transmission gains $k_F = k_A = 1.0$.
+Inside the unclamped workspace, forward and inverse maps round-trip within the test suite's \num{e-9}~degrees tolerance (\textsc{tv}; docstring bound $<\num{e-12}$~degrees).
+At commit \texttt{569a0af}, a fixed $10^{-12}$ half-plane clipping tolerance accepted disjoint tiny-gain configurations and drifted by up to \tkqty{204.8}{\degree} under extreme gain anisotropy ($>10^{16}$).
+Commit \texttt{177f532} replaced floating-point Sutherland--Hodgman clipping~\cite{sutherland1974clipping} with exact zero-tolerance \texttt{Fraction} helpers (\tkpath{_clip_polygon_axis_exact}, \tkpath{_feasible_uv_polygon_exact}, and \tkpath{_project_pose_exact}, lines~\mbox{280--451}), eliminating servo- or joint-limit violations across IEEE-754 boundaries (\textsc{tv}).
+Command packets serialize authentic big-endian Feetech SCS \texttt{0x2A} Goal Position frames with \texttt{(\textasciitilde{}sum(body)) \& 0xFF} checksums through a pluggable \texttt{SimulatedSCSBus} adapter.
+\emph{Explicit omissions.} Nominal gains \mbox{$k_F = k_A = 1.0$} remain uncalibrated pending bench checks, while non-linear rod-end linkage geometry and TPE~83A shell compliance are omitted; \cref{sec:r12_residuals} also exposes a Round~12 sequential box-before-polytope projection gap in \tkpath{finger_to_servos}.
+
+\subsection{Host-compiled C++17 firmware and contract parity}
+\label{sec:model_rocky}
+
+Inside \tkpath{builds/rocky-desk/}, the stack pairs the Python voice-intent router \tkpath{host/rocky_brain.py} (\num{1494}~LOC) with the Arduino-free C++17 firmware header \tkpath{firmware/rocky_eyes.h} (\num{723}~LOC; contract summarized in \cref{tab:rocky_contract_parity}).
+The host router parses seven canonical intents plus safe \texttt{UNKNOWN}, enforces sleep gating, emits RFC~8259~\cite{bray2017rfc8259} \tkpath{rocky.head.v1} JSON frames, and models monthly voice-loop cost at \$\num{2.27}/mo cloud (\tkqty{71}{\percent} TTS) versus \$\num{0.00}/mo local at \num{30} interactions/day.
+The firmware targets an \tkpath{ESP32-S3-DevKitC-1} \texttt{N16R8} whose GPIO map strictly avoids Octal PSRAM pins (GPIO~35--37), native USB (GPIO~19--20), and boot strapping pins (GPIO~0, 3, 45, and~46).
+
+\begin{table*}
+  \centering
+  \small
+  \caption{Verified \emph{semantic contract parity} between C++17 firmware (\texttt{rocky\_eyes.h}) and Python host (\texttt{rocky\_brain.py}) at \texttt{177f532} (\textsc{tv} on host; \emph{not} bit-exact FFI parity and never flashed to ESP32-S3). The first six surfaces match semantically (mock-safe in Python); the last row marks the unimplemented transport boundary.}
+  \label{tab:rocky_contract_parity}
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.22in}
+      >{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{Contract surface} & \tklabel{C++17 firmware} & \tklabel{Python host} \\
+    \midrule
+    Pan and tilt bounds & \tkpath{kPanMinDeg}/\tkpath{kPanMaxDeg} $= {-60}/{+60}$, \tkpath{kTiltMinDeg}/\tkpath{kTiltMaxDeg} $= {-25}/{+35}$ & \tkpath{PAN_MIN_DEG}/\tkpath{PAN_MAX_DEG} $= {-60}/{+60}$, \tkpath{TILT_MIN_DEG}/\tkpath{TILT_MAX_DEG} $= {-25}/{+35}$ \\
+    \addlinespace[3pt]
+    Expressive state enum & \texttt{IDLE}, \texttt{LISTENING}, \texttt{THINKING}, \texttt{SPEAKING}, \texttt{SLEEPING}, \texttt{CURIOUS} & Identical 6-member \texttt{EyeState} string enum \\
+    \addlinespace[3pt]
+    Default and sleep poses & \tkpath{look_left(-45)}, \tkpath{look_right(45)}, \tkpath{look_up(25)}, \tkpath{look_down(-20)}, \tkpath{go_to_sleep()} (\tkpath{kSleepPanDeg=0}, \tkpath{kSleepTiltDeg=-20}) & \tkpath{DEFAULT_LOOK_PAN_DEG=45}, \tkpath{DEFAULT_LOOK_UP_DEG=25}, \tkpath{DEFAULT_LOOK_DOWN_DEG=-20}, \tkpath{SLEEP_TILT_DEG=-20} (\tkpath{Intent.SLEEP}) \\
+    \addlinespace[3pt]
+    Asymmetric gaze norm & \texttt{pan/60}, \texttt{tilt/(tilt>=0 ? 35 : 25)} clamped \texttt{[-1,1]} & \texttt{pan/60}, \texttt{tilt/(35 if tilt>=0 else 25)} clamped \texttt{[-1,1]} \\
+    \addlinespace[3pt]
+    Sleep gating & \tkpath{look_*}/\texttt{center} no-op while \texttt{SLEEPING}; blinks suppressed & \tkpath{sleeping_gated=True} blocks motion and \tkpath{on_thinking} until \texttt{WAKE} \\
+    \addlinespace[3pt]
+    Non-finite and stall safety & \texttt{NaN}~$\to$~\tkqty{0}{\degree}/\tkqty{1500}{\micro\second}; $\pm\infty$~$\to$~limits; $\Delta t \le \tkqty{0.05}{\second}$ clamp & \texttt{NaN}/\texttt{bool}~$\to$~$0.0$; $\pm\infty$~$\to$~limits; strict \texttt{int}/\texttt{float} mock-safe checks \\
+    \addlinespace[3pt]
+    On-device JSON transport & Planned Day-3 ESP32-S3 serial/WS consumer (unimplemented boundary) & Emits \tkpath{rocky.head.v1} JSON frames to stdout \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+Each neck axis advances in double precision: \texttt{pan} spans $[-\tkqty{60}{\degree}, +\tkqty{60}{\degree}]$ with \mbox{$\omega_n = \tkqty{10}{\radian\per\second}$} and \mbox{$\dot{e}_{\max} = \tkqty{180}{\degree\per\second}$}, while \texttt{tilt} spans $[-\tkqty{25}{\degree}, +\tkqty{35}{\degree}]$ with \mbox{$\omega_n = \tkqty{9}{\radian\per\second}$} and \mbox{$\dot{e}_{\max} = \tkqty{140}{\degree\per\second}$}.
+For $\omega_n t < 30$, the controller uses the exact critically damped ($\zeta = 1.0$) closed form, snapping to equilibrium \mbox{$e(t) = 0$}, \mbox{$\dot{e}(t) = 0$} for $\omega_n t \ge 30$ prior to slew clamping:
+\begin{align}
+  e(t) &= \bigl(e_0 + (\dot{e}_0 + \omega_n e_0)\,t\bigr)\exp(-\omega_n t), \nonumber\\
+  \dot{e}(t) &= \bigl(\dot{e}_0 - (\dot{e}_0 + \omega_n e_0)\,\omega_n t\bigr)\exp(-\omega_n t),
+  \label{eq:rocky_step}
+\end{align}
+where commit \texttt{177f532} added a hard per-step time clamp $t = \min(\Delta t, \Delta t_{\max})$ with $\Delta t_{\max} = \texttt{kMaxUpdateDtSec} = \tkqty{0.05}{\second}$ (\tkpath{rocky_eyes.h}, lines 28 and~182).
+That clamp bounds post-Wi-Fi/TLS-stall integration jumps to $\le \tkqty{9.0}{\degree}$ on pan instead of an unthrottled \tkqty{90}{\degree} mechanical slam against \texttt{MG90S} gears.
+Per-step displacement is then slew-clamped to $\dot{e}_{\max} t$, and servo pulse widths map fail-safe via $t_{\mathrm{pw}} = \operatorname{clamp}_{[500,2500]}(1500 + (1000/90)\,q)\,\tkunit{\micro\second}$ with \texttt{NaN} mapped to \tkqty{1500}{\micro\second} center and $\pm\infty$ mapped to saturated endpoints.
+An accompanying \texttt{EyeAnimator} drives \tkqty{18}{\radian\per\second} pupil saccades leading head turns on a double-precision uptime clock (immune to \texttt{float32} ULP stalls beyond \tkqty{200000}{\second}) and deterministic \texttt{xorshift32} blinks suppressed while \texttt{SLEEPING}.
+
+\paragraph{Semantic contract parity}
+To remain free of third-party Python bindings, the repository does \emph{not} wrap \tkpath{rocky_eyes.h} in \texttt{ctypes} or \texttt{pybind11} and makes \emph{no} claim of bit-exact cross-language FFI replay.
+Instead, CI enforces two host-side C++17 checks:
+\begin{itemize}
+  \item A syntax gate runs \texttt{g++} with \texttt{-std=c++17}, \texttt{-Wall}, \texttt{-Wextra}, \texttt{-Werror}, \texttt{-Wpedantic}, and \texttt{-fsyntax-only}.
+  \item A \num{303}-line C++ harness (\tkpath{CPP_HARNESS}, lines~\mbox{544--847} of \tkpath{test_rocky.py} in \tkpath{builds/rocky-desk/tests/}) builds and executes under CI when \tkpath{ROCKY_REQUIRE_CPP=1} is set, turning a missing host compiler into a hard CI failure.
+\end{itemize}
+In blind audits, seats also built \tkpath{CPP_HARNESS} and \num{200000}-input fuzzers with ASan and UBSan~\cite{serebryany2012asan,dietz2015integer} at \texttt{-O0} and \texttt{-O2}.
+Those builds enabled strict warning and sanitizer flags (\texttt{-Wconversion}, \texttt{-Wshadow}, \texttt{-Wdouble-promotion}, \texttt{-Wfloat-equal}, and \texttt{-fno-sanitize-recover=all}) and passed with zero warnings or faults (\textsc{rr}).
+\Cref{tab:rocky_contract_parity} summarizes the verified \emph{semantic contract parity} between \tkpath{rocky_eyes.h} and \tkpath{rocky_brain.py}, while noting explicitly that the Day-3 on-device ESP32-S3 JSON consumer sketch is unimplemented and \tkpath{rocky_eyes.h} has never been flashed to physical silicon.

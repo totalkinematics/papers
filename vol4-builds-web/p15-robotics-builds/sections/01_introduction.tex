@@ -1,0 +1,82 @@
+% =============================================================================
+% Paper 15 (Volume IV): Hardware-Honest Automated Verification for 3D-Printable
+% Robotics Builds
+% File: sections/01_introduction.tex
+% =============================================================================
+
+\section{Introduction}
+\label{sec:introduction}
+
+Open-source 3D-printable robots and frameworks such as LeRobot~\cite{cadene2026lerobot} and the \mbox{SO-ARM100}/\allowbreak\mbox{SO-101} arm family~\cite{therobotstudio2024soarm100} have lowered the nominal parts cost of research testbeds to a few hundred dollars.
+This reduction echoes broader economic gains documented across open-source scientific hardware~\cite{pearce2012building,pearce2020economic}.
+Yet for any builder assembling a multi-actuator open robot from distributed marketplaces, the most expensive mistakes often occur \emph{before the first parcel ships}.
+Builders may order a \tkqty{12}{\volt} servo into a \tkqty{7.4}{\volt} bus, or buy a wall adapter marketed by its surge rating rather than continuous output current.
+They may also substitute an active \tkqty{20}{\volt} USB Power Delivery (PD) trigger cable for a passive data lead, or assign the wrong gear-ratio variant to a gravity-loaded joint.
+Once parts arrive, such defects cost multi-week overseas lead times, stripped self-tapping thermoplastic bosses during teardown, or instantaneous electrical destruction on first power-up.
+
+An episode from our own repository history illustrates how silently these pre-procurement errors arise.
+The \texttt{so-101} leader--follower rig uses twelve identical \tkqty{24.7}{\milli\metre} \tkqty{7.4}{\volt} Feetech \texttt{STS3215} bus servos drawn from three gear reductions: seven \texttt{C001} ($1/345$), two \texttt{C044} ($1/191$), and three \texttt{C046} ($1/147$)~\cite{therobotstudio2024soarm100}.
+The upstream \tkpath{SO-ARM100} guide (\tkpath{TheRobotStudio}) gives aggregate purchase counts, whereas \tkpath{so101.mdx} (in \tkpath{huggingface/lerobot}, under \tkpath{docs/source/}) lists per-axis gear ratios.
+Crucially, upstream \tkpath{so101.mdx} is \emph{mechanically correct}.
+It places the mid-reduction $1/191$ (\texttt{C044}) servo on leader joint \texttt{J1} (\tkpath{shoulder_pan}), which turns about a vertical axis with zero static gravitational torque.
+It reserves the high-reduction $1/345$ (\texttt{C001}) servo for leader joint \texttt{J2} (\tkpath{shoulder_lift}), which holds the full cantilevered gravitational moment of the upper arm, forearm, and handle during unpowered human backdriving.
+When merging the two upstream tables by hand, however, informal builder notes---and our repository's initial commit \texttt{2c78dc5}---assumed gear reduction fell monotonically from base to wrist and inverted leader \texttt{J1} and \texttt{J2}.
+Placing $1/345$ on \texttt{J1} raises reflected rotor inertia by $(345/191)^2 \approx 3.26\times$ on horizontal sweeps.
+Placing $1/191$ on \texttt{J2} leaves just $191/345 \approx \tkqty{55.4}{\percent}$ of canonical reduction ($\approx\tkqty{10.8}{\kgf\centi\metre}$ versus $\approx\tkqty{19.5}{\kgf\centi\metre}$ stall torque at \tkqty{7.4}{\volt}), risking gravitational sag whenever the leader arm is released.
+Because the inverted assignment keeps the exact $7/2/3$ aggregate counts (\cref{fig:fig01_teaser_count_blind_spot}), \emph{every} count-only BOM check passes it.
+
+\begin{figure}
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig01_teaser_count_blind_spot.pdf}
+  \caption{Count-level BOM checks accept joint-slot permutations that joint-level invariants reject (\textsc{tv}). Canonical \texttt{so-101} follower slots \mbox{\texttt{F1}--\texttt{F6}} and leader slots \mbox{\texttt{L1}--\texttt{L6}} (top) share exact $7/2/3$ totals with our initial draft \texttt{2c78dc5} (bottom), whose leader \texttt{J1}/\texttt{J2} inversion fails four slot checks. Among \num{7920} count-equivalent layouts, only~\num{1} passes.}
+  \label{fig:fig01_teaser_count_blind_spot}
+\end{figure}
+Any permutation of the twelve slots leaves the count vector unchanged, creating $12!/(7!\,2!\,3!) = \num{7920}$ count-equivalent assignments of which only one is canonical.
+Auditing our initial guide and validator against primary-source \tkpath{so101.mdx} during Round~1 blind review caught and fixed our swap in commit \texttt{6a45460} (merged in \texttt{562df17}) before ordering any parts.
+
+This failure exposes four structural gaps in current open-hardware and robotics-verification practice:
+\begin{enumerate}
+  \item \emph{Documentation standards do not verify procurement instances.} Standards such as OSHWA Best Practices~1.0~\cite{oshwa2012bestpractices}, DIN SPEC~\mbox{3105-1}~\cite{dinspec3105_1_2020}, and openness metrics~\cite{bonvoisin2018openometer,bonvoisin2020standardisation} specify how designers publish schematics, CAD files, and BOM tables. They offer no executable check that a builder's actual cart, power-supply listing, or joint manifest meets the design's electrical and mechanical limits.
+  \item \emph{Robotics testing targets running code rather than pre-purchase artifacts.} Empirical studies of robotics testing~\cite{afzal2020challenges,garcia2020robotics} and surveys of formal verification~\cite{luckcuck2019formal} focus on perception, planning, and control code used in simulation or on assembled platforms, leaving the transition from prose build guide to hardware purchase largely unverified.
+  \item \emph{Free-text marketplace listings behave as adversarial inputs.} Real vendor titles mix European decimal commas (\texttt{12,5V}, \texttt{2,5A}), peak, surge, OCP, and AC-input ratings, connector dimensions (\texttt{.55cm}), multi-part kit bundles, and active USB-PD sink/trigger controller SKUs (\texttt{CH224K-20V}, \texttt{HUSB238-20V}) alongside passive E-Marked data cables. Naive keyword matching oscillates between catastrophic fail-open acceptance and frustrating false rejection of valid components.
+  \item \emph{Pre-purchase analytical models lack numerical guards and evidence discipline.} Static tension solvers, stability-margin calculators, inverse kinematics, and power-rail budgets written as ad-hoc scripts silently absorb \texttt{NaN}/\texttt{Inf} inputs, suffer floating-point cancellation on hull boundaries, or present unvalidated datasheet calculations with language that implies bench measurement.
+\end{enumerate}
+
+We address these four gaps through \tkpath{robotics-builds}, a monorepo of executable build specifications with zero third-party runtime dependencies covering six open-source 3D-printable robotics morphologies.
+The platforms are \texttt{so-101} (dual 6-DOF leader--follower arms), \texttt{stringman} (room-scale 4-cable cable-driven parallel robot), \texttt{amazinghand} (8-DOF four-finger differential hand), \texttt{xlerobot} (bimanual holonomic mobile manipulator), \texttt{rocky-desk} (2-DOF expressive AI desk head with host-compiled C++17 firmware), and \texttt{hexapods} (18-DOF walking hexapod with electrical pre-flight auditing).
+\Cref{fig:fig02_preprocurement_pipeline} summarizes the pipeline and marks its explicit boundary before physical fabrication.
+
+We organize our empirical investigation around four research questions:
+\begin{itemize}
+  \item \emph{RQ1 (joint-assignment blind spot):} How large is the class of count-equivalent servo permutations invisible to aggregate BOM checks on \texttt{so-101}, and how does a per-slot executable invariant close that gap?
+  \item \emph{RQ2 (adversarial vendor-listing predicates):} Can fail-closed electrical predicates over free-text BOM listings separate safe \tkqty{5}{\volt}/\tkqty{5}{\ampere} power supplies, passive USB-C data cables, and valid driver boards from over-voltage, under-current, and active PD-trigger hazards, and where do string-level heuristics hit context-free limits?
+  \item \emph{RQ3 (guarded physical models and host firmware):} Can standard-library-only analytical models with explicit singularity, finite-number, and exact-rational guards convert platform mechanics and rail sizing into deterministic pre-purchase verdicts across five robot classes, while keeping unmodeled physics explicit?
+  \item \emph{RQ4 (longitudinal cross-family adversarial auditing):} What defects escape a green \num{989}-case test suite when audited blindly by independent model families across twelve rounds, and which defect classes remain closed under structural invariants versus oscillating under local regex or floating-point patches?
+\end{itemize}
+
+\begin{figure*}[tbp]
+  \centering
+  \begin{tkwidebox}%
+  \input{figures/tikz/fig02_preprocurement_pipeline}%
+  \end{tkwidebox}
+  \caption{Six upstream designs pass through four dependency-free verification layers before any part is ordered (\textsc{sv}). Machine-readable BOMs, joint manifests, and parameter tables feed joint invariants, listing predicates, guarded physical models, and nine repository-integrity gates run in CI across \cpyrange{}, emitting typed verdicts and a three-wave order plan ahead of the uncrossed hardware boundary.}
+  \label{fig:fig02_preprocurement_pipeline}
+\end{figure*}
+
+This work makes five contributions to the Total Kinematics Technical Series, complementing Volume~I's blind auditing~\cite{tk2026p01,tk2026p02}, Volumes~II--III's custom robot studies~\cite{tk2026p04}, and Paper~16's web pipeline~\cite{tk2026p16}:
+\begin{enumerate}
+  \item \emph{Zero-dependency monorepo for six platforms (\cref{sec:architecture}).} We present an MIT-licensed monorepo at pinned commit \texttt{177f532} with zero third-party runtime dependencies. It totals \num{13337}~LOC across six Python build tools, \num{3166}~LOC of governance modules, \num{723}~LOC of C++17 firmware, \num{320}~LOC of shell setup scripts, and \num{12728}~LOC across seven \texttt{pytest} suites (\num{351} test functions, \num{989} cases).
+  \item \emph{Count-blind BOM gap and listing taxonomy (\cref{sec:joint_and_listings}).} We prove the \num{7920}-to-\num{1} count-invariance gap on \texttt{so-101}, trace the primary-source \texttt{J1}/\texttt{J2} audit attribution without blaming upstream \tkpath{so101.mdx}, enumerate all \num{39} unique \texttt{ValidationIssue} diagnostic codes, and formalize eight electrical and parser hazard families (\texttt{H1}--\texttt{H8}).
+  \item \emph{Five guarded models and host C++17 tests (\cref{sec:guarded_models}).} We document exact equations, scale-free conditioning guards, exact \texttt{Fraction} geometric fallbacks, 21-family electrical pre-flight multiplicity rules, and host C++17 contract testing under \tkpath{ROCKY_REQUIRE_CPP=1} across \texttt{xlerobot}, \texttt{stringman}, \texttt{hexapods}, \texttt{amazinghand}, and \texttt{rocky-desk}.
+  \item \emph{Twelve-round audit and four counterexamples (\cref{sec:evaluation}).} Rather than claiming perfection at a green CI commit, we document both the Round~11-to-\texttt{177f532} closures and four non-obvious defects exposed by blind Round~12 audits at \texttt{177f532}. From these we extract structural design lessons on parse-versus-validate canonicalization, commuting text normalization, typed BOM schemas, and simultaneous convex polytope projection.
+  \item \emph{Evidence claim ledger and honesty template (\cref{sec:evaluation,sec:limitations}).} Every result in this paper carries an explicit evidence class---test-verified (\textsc{tv}), static-verified (\textsc{sv}), model output (\textsc{mo}), review-reported (\textsc{rr}), or unverified (\textsc{uv})---all paired with explicit falsifiers and a complete pre-hardware boundary ledger.
+\end{enumerate}
+
+\paragraph{Hardware honesty boundary}
+As of pinned commit \texttt{177f532} (December~8, 2026), \emph{nothing described in this paper has been ordered, printed, assembled, powered, or flashed}.
+All seven BOM CSV files in \texttt{robotics-builds} total \num{106} rows: \num{93} rows across the six primary platform BOMs plus \num{13} rows in the optional second-hand \texttt{amazinghand} configuration.
+Of these, \num{99} carry status \tkpath{not_ordered}, \num{7} carry status \tkpath{reused_from_so101} (planned carry-overs of \texttt{so-101} parts that are themselves not ordered), and \num{0} have status \texttt{ordered}, \texttt{shipped}, or \texttt{received}.
+The repository contains \num{0} binary CAD assets (\texttt{.stl}, \texttt{.step}, \texttt{.3mf}, \texttt{.glb}, \texttt{.png}); all printable geometry remains in the cited upstream community repositories.
+No MuJoCo physics simulation is executed by any tool in \texttt{robotics-builds}.
+External custom-robot portfolio entries summarized in \tkpath{study/TOTAL_KINEMATICS_PORTFOLIO.md} are explicitly out of scope as unvalidated frozen study-ledger snapshots, detailed separately in Volumes~II--III~\cite{tk2026p04}.
+Every result in this monograph concerns specifications, software models, and firmware compiled solely on host computers.

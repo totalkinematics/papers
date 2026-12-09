@@ -1,0 +1,28 @@
+frame,field,first_byte,last_byte,n_bytes,kind,role,struct_code,unit,type_byte,cpp_member
+Command,type,0,0,1,const,none,B,,0x01,type
+Command,seq,1,1,1,u8,wire_seq,B,,,seq
+Command,flags,2,2,1,bits,none,B,,,flags
+Command,gait,3,3,1,enum,none,B,,,gait
+Command,vx,4,5,2,i16,none,h,mm/s,,vx_mm_s
+Command,vy,6,7,2,i16,none,h,mm/s,,vy_mm_s
+Command,wz,8,9,2,i16,none,h,mrad/s,,wz_mrad_s
+Command,joint target,10,33,24,array,none,12h,mrad,,joint_mrad
+Command,CRC,34,35,2,crc,none,H,,,crc16
+Sync,type,0,0,1,const,none,B,,0x02,type
+Sync,seq,1,1,1,u8,wire_seq,B,,,seq
+Sync,CRC,2,3,2,crc,none,H,,,crc16
+Telemetry,type,0,0,1,const,none,B,,0x81,type
+Telemetry,seq,1,1,1,u8,counter,B,,,seq
+Telemetry,mode,2,2,1,enum,none,B,,,mode
+Telemetry,fault,3,3,1,enum,none,B,,,fault
+Telemetry,fault node,4,4,1,u8,none,B,,,fault_node
+Telemetry,gait,5,5,1,enum,none,B,,,gait
+Telemetry,status,6,6,1,bits,none,B,,,status
+Telemetry,roll,7,8,2,i16,none,h,mrad,,roll_mrad
+Telemetry,pitch,9,10,2,i16,none,h,mrad,,pitch_mrad
+Telemetry,range,11,12,2,u16,none,H,mm,,range_mm
+Telemetry,joint angle,13,36,24,array,none,12h,mrad,,joint_mrad
+Telemetry,ack flags,37,37,1,bits,ack,B,,,ack_flags
+Telemetry,cmd ack,38,38,1,u8,ack,B,,,cmd_ack
+Telemetry,sync ack,39,39,1,u8,ack,B,,,sync_ack
+Telemetry,CRC,40,41,2,crc,none,H,,,crc16

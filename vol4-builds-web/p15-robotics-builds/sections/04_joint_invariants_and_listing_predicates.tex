@@ -1,0 +1,195 @@
+% =============================================================================
+% Paper 15 (Volume IV): Hardware-Honest Automated Verification for 3D-Printable
+% Robotics Builds
+% File: sections/04_joint_invariants_and_listing_predicates.tex
+% =============================================================================
+
+\section{Joint invariants and adversarial listing predicates}
+\label{sec:joint_and_listings}
+
+The largest single verification tool in the \texttt{so-101} stack is \tkpath{verify_servos.py} (under \tkpath{builds/so-101/tools/}, \num{2839}~LOC, backed by \num{3390}~LOC and \num{234} test cases in \tkpath{test_so101.py}).
+It addresses two distinct pre-procurement failure mechanisms: combinatorial joint-slot swaps invisible to aggregate shopping-cart counts (RQ1) and adversarial electrical semantics embedded inside free-text marketplace listings (RQ2).
+
+\subsection{Count-vector invariance and the SO-101 joint assignment theorem}
+\label{sec:joint_invariants}
+
+Let $\mathcal{J} = \{\texttt{F1},\dots,\texttt{F6},\texttt{L1},\dots,\texttt{L6}\}$ denote the $|\mathcal{J}| = 12$ joint slots of the dual-arm \texttt{so-101} system (follower slots \mbox{\texttt{F1}--\texttt{F6}} and leader slots \mbox{\texttt{L1}--\texttt{L6}}).
+Let \mbox{$\mathcal{V} = \{\texttt{C001}, \texttt{C044}, \texttt{C046}\}$} denote the three permitted \tkqty{7.4}{\volt} Feetech \texttt{STS3215} gear-reduction variants with reductions $N(\texttt{C001}) = 345$, $N(\texttt{C044}) = 191$, and $N(\texttt{C046}) = 147$.
+A joint manifest specifies an assignment $\sigma\mathpunct{\text{:}} \mathcal{J} \to \mathcal{V}$, while the canonical upstream assembly~\cite{therobotstudio2024soarm100} defines $\sigma^\star$:
+\begin{itemize}
+  \item Follower slots \mbox{\texttt{F1}--\texttt{F6}}: $\sigma^\star(\texttt{F}j) = \texttt{C001}$ ($1/345$, six units).
+  \item Leader slots \texttt{L1} (\tkpath{shoulder_pan}) and \texttt{L3} (\tkpath{elbow_flex}) both use \texttt{C044}: \mbox{$\sigma^\star(\texttt{L1}) = \sigma^\star(\texttt{L3}) = \texttt{C044}$} ($1/191$, verified Seeed SKU \texttt{101090141}, two units).
+  \item Leader slot \texttt{L2} (\tkpath{shoulder_lift}): $\sigma^\star(\texttt{L2}) = \texttt{C001}$ ($1/345$, one unit).
+  \item Leader slots \mbox{\texttt{L4}--\texttt{L6}} (\tkpath{wrist_flex}, \tkpath{wrist_roll}, \texttt{gripper}): $\sigma^\star(\texttt{L}j) = \texttt{C046}$ ($1/147$, verified Seeed SKU \texttt{101090142}, three units).
+\end{itemize}
+
+Any count-only BOM check observes just the count vector \mbox{$\symbfit{c}(\sigma) \in \mathbb{Z}_{\ge 0}^{|\mathcal{V}|}$}, whose entry $c_v(\sigma)$ counts slots assigned variant $v$.
+Because $\symbfit{c}$ sums over slots without slot identity, it is strictly invariant under the symmetric group $\mathrm{Sym}(\mathcal{J})$ acting on joint slots:
+\begin{align}
+  c_v(\sigma) &= \bigl\lvert\{\, j \in \mathcal{J} : \sigma(j) = v \,\}\bigr\rvert,
+  \qquad
+  \symbfit{c}(\sigma \circ \pi) = \symbfit{c}(\sigma) \quad \forall\,\pi \in \mathrm{Sym}(\mathcal{J}), \nonumber\\
+  \bigl\lvert [\sigma^\star]_{\symbfit{c}} \bigr\rvert &= \frac{12!}{7!\,2!\,3!} = \num{7920}.
+  \label{eq:count_invariance}
+\end{align}
+\Cref{eq:count_invariance} establishes that exactly \num{7920} distinct robot configurations belong to the canonical count class $[\sigma^\star]_{\symbfit{c}}$ sharing the purchase totals $(7,2,3)$ (\textsc{tv} + closed-form derivation).
+This count enumerates variant-multiset permutations with co-moving gear ratios and canonical slot IDs and labels; independent ID, voltage, label, or ratio mismatches enlarge the ambient rejected manifest space further while leaving the single canonical fixed point unique.
+Even restricting permutations to the six leader slots yields $6!/(1!\,2!\,3!) = \num{60}$ count-equivalent leader arms.
+Among the $\binom{12}{2} = \num{66}$ single pairwise transpositions of two slots, $\binom{7}{2}+\binom{2}{2}+\binom{3}{2} = 21 + 1 + 3 = \num{25}$ swap identical variants and leave the assembly unchanged.
+The remaining $66 - 25 = \num{41}$ single transpositions swap distinct gear ratios while remaining invisible to any count-only cart check.
+
+\begin{tkinvariant}[Joint manifest]\label{inv:joint_manifest}
+Inside \tkpath{validate_manifest} (in \tkpath{verify_servos.py}), a per-slot manifest $\sigma$ passes if and only if $\sigma(j) = \sigma^\star(j)$ for every $j \in \mathcal{J}$, every slot's declared voltage satisfies the \tkqty{7.4}{\volt} specification (rejecting \tkqty{12}{\volt} \texttt{C047} and dual-axis \texttt{C013}), and every slot's declared gear ratio equals $1/N(\sigma(j))$.
+Every bus ID must also match its canonical slot without duplication, and every optional \tkpath{joint_name} must match the slot's axis name.
+Consequently, exactly \num{1} assignment out of the \num{7920} elements of $[\sigma^\star]_{\symbfit{c}}$ passes.
+\end{tkinvariant}
+
+\begin{table*}
+  \centering
+  \small
+  \caption{Forensic reconstruction of the \texttt{so-101} leader \texttt{J1}/\texttt{J2} gearing inversion (evidence class \textsc{sv} + \textsc{rr}). Upstream \texttt{so101.mdx} was mechanically \emph{correct}; our own initial draft commit \texttt{2c78dc5} inverted \texttt{J1} and \texttt{J2} while keeping identical $(7,2,3)$ purchase totals, and blind review caught the defect before commit \texttt{6a45460} locked the canonical table.}
+  \label{tab:so101_j1j2_forensics}
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{0.88in}
+      >{\raggedright\arraybackslash}p{0.92in}
+      c
+      >{\raggedright\arraybackslash}p{0.95in}
+      >{\raggedright\arraybackslash}p{1.15in}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{Slot} & \tklabel{Axis} & \tklabel{ID} & \tklabel{Draft} & \tklabel{Canonical} & \tklabel{Static mechanics and impact} \\
+    \midrule
+    Follower \texttt{J1}--\texttt{J6} & \tkpath{shoulder_pan} to \texttt{gripper} & 1--6 & $6\times\texttt{C001}$ ($1/345$) & $6\times\texttt{C001}$ ($1/345$) & High-torque manipulation and gripper clamping \\
+    \emph{Leader \textup{\texttt{J1}}} & \emph{\textup{\tkpath{shoulder_pan}}} & \emph{1} & \texttt{C001} ($1/345$) \emph{[err]} & \emph{\textup{\texttt{C044}} ($1/191$, SKU \textup{\texttt{101090141}})} & Vertical yaw axis ($\tau_g = 0$); $1/345$ adds \mbox{$(345/191)^2 \approx 3.26\times$} reflected rotor inertia during backdriving \\
+    \emph{Leader \textup{\texttt{J2}}} & \emph{\textup{\tkpath{shoulder_lift}}} & \emph{2} & \texttt{C044} ($1/191$) \emph{[err]} & \emph{\textup{\texttt{C001}} ($1/345$)} & Horizontal pitch axis carrying cantilevered arm; $1/191$ retains only \tkqty{55.4}{\percent} reduction, risking unpowered sag \\
+    Leader \texttt{J3} & \tkpath{elbow_flex} & 3 & \texttt{C044} ($1/191$) & \texttt{C044} ($1/191$, SKU \texttt{101090141}) & Mid-reduction backdrivable forearm pitch \\
+    Leader \texttt{J4}--\texttt{J6} & \tkpath{wrist_flex} to \texttt{gripper} & 4--6 & $3\times\texttt{C046}$ ($1/147$) & $3\times\texttt{C046}$ ($1/147$, SKU \texttt{101090142}) & Light-touch wrist orientation and trigger backdriving \\
+    \midrule
+    \emph{Totals} & \emph{12 servos (\tkqty{7.4}{\volt})} & --- & \emph{7~\textup{\texttt{C001}}, 2~\textup{\texttt{C044}}, 3~\textup{\texttt{C046}}} & \emph{7~\textup{\texttt{C001}}, 2~\textup{\texttt{C044}}, 3~\textup{\texttt{C046}}} & \emph{Identical counts; invisible to aggregate BOM checks} \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+\Cref{tab:so101_j1j2_forensics} traces the exact provenance of the \texttt{J1}/\texttt{J2} inversion in our git history (\textsc{sv} + \textsc{rr}).
+We state the attribution directly: \emph{no upstream erratum existed in \textup{\tkpath{so101.mdx}} (under \textup{\tkpath{docs/source/}} in \textup{\tkpath{huggingface/lerobot}}, lines~\mbox{35--44})}.
+Rather, \tkpath{TheRobotStudio/SO-ARM100} gives aggregate totals ($7\times\texttt{C001}$, $2\times\texttt{C044}$, $3\times\texttt{C046}$) without a slot table, whereas \tkpath{so101.mdx} lists per-axis gear ratios without Feetech \texttt{C}-codes or Seeed SKUs.
+Our initial commit \texttt{2c78dc5} wrote down a monotonic base-to-tip layout ($\texttt{L1}=\texttt{C001}$, $\texttt{L2}=\texttt{C044}$) and hedged upstream \tkpath{so101.mdx} in prose.
+In Round~1 blind review at \texttt{a008eb6}, finding \texttt{B-1} fed the canonical upstream layout into the draft \tkpath{verify_servos.py}, which falsely failed with \tkpath{WRONG_GEAR_RATIO} on \tkpath{leader.J2}.
+Commit \texttt{6a45460} (merged in \texttt{562df17}) locked the exact upstream mapping in \tkpath{CANONICAL_JOINTS}, added explicit bench wire labels (\tkpath{L-ID1-PAN-C044} and \tkpath{L-ID2-LIFT-C001}), and pinned unit tests asserting both canonical acceptance and rejection of the \texttt{J1}/\texttt{J2} swap (\tkpath{test_so101.py}, lines~\mbox{168--230}).
+All three variants share a \tkqty{24.7}{\milli\metre} housing mating into a \tkqty{24.700}{\milli\metre} zero-clearance FDM pocket, gated by \tkpath{Gauge_0.STL} (under \tkpath{STL/Gauges/}) before printing \qtyrange{32}{40}{\hour} of PLA+ links.
+Every unit ships with factory bus ID~\texttt{1} and fastens directly with self-tapping M2/M3 screws into PLA+ without heat-set inserts.
+Enforcing \cref{inv:joint_manifest} prior to assembly therefore avoids destructive teardown and stripped thermoplastic bosses.
+
+That same primary-source audit (\texttt{6a45460}) closed three companion discrepancies against upstream \texttt{lerobot} and \texttt{SO-ARM100} sources (\textsc{sv}).
+First, it upgraded \tkpath{setup_lerobot_mac.sh} from Python~3.11 to \texttt{--python 3.12}, matching \tkpath{lerobot/pyproject.toml} (\tkpath{requires-python=">=3.12"}) and pinning \tkpath{LEROBOT_REF=v0.5.0}.
+Second, it added \tkpath{--policy.repo_id}, \texttt{hf auth login}, and the \tkpath{push_to_hub=false} flag required by \tkpath{lerobot-train}.
+Third, it fixed a $+\tkqty{54}{\percent}$ torque bleed in \tkpath{XLEROBOT-BUILD.md} where the \tkqty{12}{\volt} \texttt{C047} \tkqty{30}{\kgf\centi\metre} rating had been applied to \tkqty{7.4}{\volt} servos.
+Corrected stall estimates are $\approx\tkqty{19.5}{\kgf\centi\metre}$ at \tkqty{7.4}{\volt} and $\approx\tkqty{16.5}{\kgf\centi\metre}$ at \tkqty{6}{\volt} for \texttt{C001}, scaling to $\approx\tkqty{10.8}{\kgf\centi\metre}$ for \texttt{C044} and $\approx\tkqty{8.3}{\kgf\centi\metre}$ for \texttt{C046}.
+
+\subsection{Fail-closed listing predicates and diagnostic taxonomy (39 codes)}
+\label{sec:listing_predicates}
+
+While \tkpath{validate_manifest} audits structured JSON joint-slot tables, our companion \tkpath{validate_bom_csv} checks free-text shopping-cart CSVs whose rows supply an item string $\mathtt{x}$ and part-number string $\mathtt{y}$.
+An AST scan of \tkpath{verify_servos.py} at \texttt{177f532} confirms \num{39} unique \texttt{ValidationIssue} codes (listed in \cref{app:issue_codes}).
+
+Two direct constructor calls emit \tkpath{INVALID_MANIFEST} at line~1749 and \tkpath{INVALID_BOM_HEADER} at line~2215, while \tkpath{_add_issue} emits the other \num{37} codes.
+Those \num{37} comprise \num{36} semantic and electrical checks plus the \texttt{177f532} length guard \tkpath{FIELD_TOO_LONG} (line~2247), capping each CSV cell at $\ell_{\max} = \num{512}$ chars via \tkpath{_MAX_BOM_FIELD_CHARS}.
+
+For power-supply rows in \tkpath{validate_bom_csv}, the acceptance predicate $P(\mathtt{x})$ evaluates extracted DC output voltage set $\mathcal{U}(\mathtt{x})$ and continuous output current set $\mathcal{I}(\mathtt{x})$ against nominal supply parameters $V_{\mathrm{nom}} = \tkqty{5.0}{\volt}$, tolerance $\delta_V = \tkqty{0.25}{\volt}$, and minimum continuous current $I_{\min} = \tkqty{5.0}{\ampere}$:
+\begin{equation}
+  \begin{aligned}
+    P(\mathtt{x}) \iff{} & |\mathtt{x}| \le \ell_{\max} \;\wedge\; \varnothing \neq \mathcal{U}(\mathtt{x}) \subseteq [V_{\mathrm{nom}}-\delta_V,\, V_{\mathrm{nom}}+\delta_V] \\
+    & \wedge\; \mathcal{I}(\mathtt{x}) \neq \varnothing \;\wedge\; \min \mathcal{I}(\mathtt{x}) \ge I_{\min}.
+  \end{aligned}
+  \label{eq:psu_predicate}
+\end{equation}
+Each clause of \cref{eq:psu_predicate} fails closed in deterministic order:
+\begin{itemize}
+  \item $|\mathtt{x}| > 512$ emits \tkpath{FIELD_TOO_LONG};
+  \item $\mathcal{U}(\mathtt{x}) = \varnothing$ emits \tkpath{MISSING_PSU_VOLTAGE}; voltages outside $[\tkqty{4.75}{\volt}, \tkqty{5.25}{\volt}]$ emit \tkpath{WRONG_PSU_VOLTAGE};
+  \item $\mathcal{I}(\mathtt{x}) = \varnothing$ emits \tkpath{MISSING_PSU_CURRENT}; readings with $\min \mathcal{I}(\mathtt{x}) < \tkqty{5.0}{\ampere}$ emit \tkpath{INSUFFICIENT_PSU_CURRENT}.
+\end{itemize}
+Using $\min \mathcal{I}(\mathtt{x})$ rather than $\max \mathcal{I}(\mathtt{x})$ (switched in Round~9 commit \texttt{3008cc4}) stops under-rated bricks such as \texttt{"5V} \texttt{2A/5A} \texttt{selectable"} or \texttt{"5V} \texttt{4A} \texttt{Peak} \texttt{6A"} from passing the \tkqty{5.0}{\ampere} floor.
+Before computing $\mathcal{U}$ and $\mathcal{I}$, pre-filters strip AC-mains ratings (\texttt{100-240VAC} \texttt{50-60Hz} \texttt{1.0A}), negated safety notes (\texttt{"NOT 12V"}), and peak, surge, inrush, OCP, and fuse qualifiers.
+
+A companion predicate $Q(\mathtt{x}, \mathtt{y})$ checks USB-C leads used for macOS serial enumeration of the Waveshare \texttt{WS-25514} UART board (implemented in \tkpath{_is_passive_usb_data_cable}).
+Legitimate passive USB-C data cables (such as Anker \texttt{A8552} or UGREEN \texttt{90440}) often advertise \tkqty{20}{\volt}/\tkqty{100}{\watt} PD or \tkqty{48}{\volt}/\tkqty{240}{\watt} EPR alongside a passive VCONN-powered \emph{E-Marker} EEPROM that reports ampacity without negotiating VBUS above \tkqty{5}{\volt}.
+Conversely, hazardous active USB-PD \emph{sink or trigger controller} leads embed protocol ICs such as \texttt{CH224K}, \texttt{HUSB238}, \texttt{IP2721}, \texttt{STUSB4500}, \texttt{FUSB302}, \texttt{AP33772}, or \texttt{CYPD3177} to actively force \qtyrange{12}{20}{\volt} onto a barrel plug or bare leads.
+Such supplies instantaneously destroy \tkqty{7.4}{\volt} \texttt{STS3215} or \tkqty{6}{\volt}-class \texttt{SCS0009} buses; these ICs are active PD sink/trigger controllers, never E-Marker parts.
+After four consecutive audit rounds (R5--R8) defeated denylist approaches via exotic connector synonyms and non-ASCII labels, $Q(\mathtt{x}, \mathtt{y})$ was rebuilt around four fail-closed mechanisms.
+It uses a closed allowlist (\tkpath{_PASSIVE_USBC_ALLOWED_WORDS}), an ASCII gate blocking foreign-language trigger terms, and PD sink or trigger SKU filtering in \tkpath{part_number} added at \texttt{177f532}.
+It also enforces physical cable-length floors ($\ge\tkqty{50}{\milli\metre}$, $\ge\tkqty{5}{\centi\metre}$, $\ge\tkqty{0.05}{\metre}$, $\ge\tkqty{4}{\inch}$, or $\ge\tkqty{0.16}{\foot}$) so barrel dimensions like \texttt{5.5x2.1mm} or \texttt{.55cm} fail closed.
+
+\subsection{Eight-family electrical and parser failure taxonomy (H1--H8)}
+\label{sec:hazard_taxonomy}
+
+Across eleven blind audit rounds leading to \texttt{569a0af} and the remediation commit \texttt{177f532}, real and adversarial vendor strings clustered into eight recurring hazard families summarized in \cref{tab:hazard_taxonomy}.
+Families \texttt{H1}--\texttt{H6} capture free-text electrical and listing traps (decimal commas, peak or OCP current masking, barrel-size collisions, active \mbox{USB-C} PD triggers, negated multi-rail specs, and bundle-kit delimiters).
+Families \texttt{H7} and \texttt{H8} enforce structural guardrails---bounded-time parser caps and mandatory dual \tkqty{5.1}{\kilo\ohm} $R_d$ resistors on USB-C power breakouts---that stayed closed once deployed.
+Every Round~11 defect across \texttt{H1}--\texttt{H8} was patched and regression-tested in \texttt{177f532}.
+However, as \cref{sec:r12_residuals} documents in full, blind Round~12 auditing at \texttt{177f532} subsequently exposed residual regex boundary asymmetries in \texttt{H2}, \texttt{H3}, and \texttt{H6} that highlight the intrinsic limits of free-text BOM parsing.
+
+\begin{table*}[tbp]
+  \centering
+  \small
+  \caption{Eight hazard families recur across audit rounds R1--R12; every Round~11 finding is closed at \texttt{177f532}, and Round~12 residuals at the same commit appear in the final column (\textsc{tv} + \textsc{rr}).}
+  \label{tab:hazard_taxonomy}
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}l
+      >{\raggedright\arraybackslash}p{0.86in}
+      >{\raggedright\arraybackslash}p{1.62in}
+      >{\raggedright\arraybackslash}p{1.05in}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{ID} & \tklabel{Hazard family} & \tklabel{Representative inputs} & \tklabel{Hardware hazard} & \tklabel{Status and R12 residuals} \\
+    \midrule
+    \texttt{H1} & International decimal commas and middots & \texttt{12,5V 5A DC Power Supply}, \texttt{5V 2,5A}, \texttt{2$\cdot$5A}, \texttt{0,005,000mA}, \texttt{up to 20,0V} & Over-volts \tkqty{7.4}{\volt}/\tkqty{6}{\volt} servos; \tkqty{2.5}{\ampere} EU brick browns out arm & Unified \tkpath{_DEC_NUM}, thousands-vs-decimal parsing, leading-zero crash fixed, \texttt{20,0V} accepted. \\
+    \addlinespace[2pt]
+    \texttt{H2} & Continuous vs.\ peak, surge, OCP, fuse and AC amps & \texttt{5V 4A Peak 6A}, \texttt{6A (Peak)}, \texttt{6A OCP}, \texttt{85-264VAC 47-63Hz 1.0A} & Under-rated brick passes \tkqty{5}{\ampere} floor or valid Mean Well PSU falsely rejected & R11 closed; R12 exposed scalar-vs-range gap (\texttt{6A-8A peak} bypasses; \texttt{1A-2A AC input} false reject). \\
+    \addlinespace[2pt]
+    \texttt{H3} & Barrel-jack and dimension collisions & \texttt{5V 5A DC Barrel Jack}, \texttt{5V 2A DC Jack (6A OCP)}, \texttt{20V (.55cm)} & Deletes valid \tkqty{5}{\ampere} or \tkqty{2}{\ampere} rating leaving \tkqty{6}{\ampere} OCP; smuggles \tkqty{20}{\volt} barrel trigger & \tkpath{_VOLT_END_RE} preserves voltage-paired ratings and \tkpath{_DEC_NUM} blocks \texttt{.55cm}; R12 exposed \texttt{5A (DC barrel jack)} bypass and \texttt{5V @ 5A} false reject. \\
+    \addlinespace[2pt]
+    \texttt{H4} & Active USB-C PD sink SKUs vs.\ passive cables & Passive: \texttt{Anker A8552 20V 1m}; active: \texttt{CH224K-20V}, \texttt{HUSB238-20V}, \texttt{PD-20V} & Active sink forces \qtyrange{12}{20}{\volt} onto VBUS or barrel, destroying servos and UART & Closed positive allowlist, non-ASCII gate, and PD sink IC filter (\texttt{CH224K}, \texttt{HUSB238}, \texttt{STUSB4500}, \texttt{IP2721}, \texttt{FUSB302}, \texttt{AP33772}, \texttt{CYPD3177}). \\
+    \addlinespace[2pt]
+    \texttt{H5} & Negated voltages vs.\ live multi-rail specs & \texttt{NOT 24V or 12V 5A DC/DC Buck}, \texttt{5.5x2.1mm Barrel}, \texttt{outputs} & Stripping live \tkqty{12}{\volt} secondary rail passes \tkqty{12}{\volt} supply on \tkqty{5}{\volt} gate & Lookahead expanded for \texttt{.} and \texttt{/}, plurals, and comma continuations. \\
+    \addlinespace[2pt]
+    \texttt{H6} & \texttt{WS-25514} servo and driver bundle kits & \texttt{WS-25514 x 6 STS3215-C013}, \texttt{Kit: 6x C018}, \tkpath{PN=WS-25514+SCS0009-C013} & Unrecognized delimiter enters fallback branch, passing \texttt{C013} and \texttt{C018} & \tkpath{_pn_has_servo_token} and universal forbidden-variant fallback added; R12 found comma-swallowing bypass in \texttt{for STS3215, SCS0009-C013}. \\
+    \addlinespace[2pt]
+    \texttt{H7} & Super-linear regex and parser DoS & BOM \mbox{\texttt{'5V'+'\textvisiblespace'*10000+'x'}} (\qtyrange{9.58}{12.54}{\second}); Rocky 20k-char transcript (\qtyrange{4.93}{8.59}{\second}, \textsc{rr}) & Multi-second stalls during BOM linting or voice parsing & \tkpath{_MAX_BOM_FIELD_CHARS=512} (\tkpath{FIELD_TOO_LONG}), $O(N)$ whitespace collapse, and Rocky's \num{65536}-char/\num{64}-word guard keep \num{42000}--\num{50000}-char payloads under \tkqty{50}{\milli\second} (arm64 max \tkqty{4.85}{\milli\second}). \\
+    \addlinespace[2pt]
+    \texttt{H8} & USB-C \tkqty{5.1}{\kilo\ohm} $R_d$ \texttt{CC1}/\texttt{CC2} omission & \texttt{ROCKY-10} bare 2-pin USB-C power breakout & Compliant USB-C source holds VBUS at \tkqty{0}{\volt} (cold socket) on C-to-C cable & \texttt{ROCKY-10} BOM, \tkpath{ROCKY-BUILD.md}, \tkpath{dashboard.html}, and \tkpath{test_repo_integrity.py}, lines~\mbox{2192--2197}, enforce dual \tkqty{5.1}{\kilo\ohm} $R_d$. \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+\Cref{tab:pinned_vectors} lists pinned regression vectors from \tkpath{test_so101.py} (\texttt{so-101} suite in \tkpath{builds/so-101/tests/}) at \texttt{177f532}, separating vectors present at \texttt{569a0af} from those added in \texttt{177f532}.
+Because these strings are targeted adversarial regression vectors rather than a random sample of \mbox{e-commerce} listings, we report zero marketplace precision or recall estimates.
+
+\begin{table*}
+  \centering
+  \small
+  \caption{Pinned vendor-listing regression vectors in the \texttt{so-101} test suite at commit \texttt{177f532} (\textsc{tv}). Vectors marked \texttt{177f532} only were added to close Round~11 findings; no marketplace precision or recall is claimed.}
+  \label{tab:pinned_vectors}
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.32in}
+      >{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}p{1.66in}
+      >{\raggedright\arraybackslash}p{0.90in}@{}}
+    \toprule
+    \tklabel{Vector family} & \tklabel{Pinned listing or SKU vector} & \tklabel{Expected verdict} & \tklabel{Provenance} \\
+    \midrule
+    PSU, decimal-comma over-voltage & \texttt{12,5V 5A DC Power Supply} & \tkpath{WRONG_PSU_VOLTAGE} & \texttt{569a0af} and \texttt{177f532} \\
+    PSU, decimal-comma under-current & \texttt{5V 2,5A DC Power Supply} & \tkpath{INSUFFICIENT_PSU_CURRENT} & \texttt{569a0af} and \texttt{177f532} \\
+    PSU, peak/surge masking continuous & \texttt{5V 4A Peak 6A DC Power Supply} & \tkpath{INSUFFICIENT_PSU_CURRENT} & \texttt{569a0af} and \texttt{177f532} \\
+    PSU, barrel-jack regression fix & \texttt{5V 5A DC Barrel Jack Power Supply} & \texttt{PASS} (falsely rejected at \texttt{569a0af}) & Fixed at \texttt{177f532} \\
+    USB-C, passive decimal-comma cable & \texttt{USB-C Data Cable up to 20,0V 1m} & \texttt{PASS} & \texttt{177f532} only \\
+    USB-C, active PD sink controller SKU & \texttt{USB-C Data Cable 20V 5A 1m} (\tkpath{PN=CH224K-20V}) & \tkpath{WRONG_PSU_VOLTAGE} (reject) & \texttt{177f532} only \\
+    Bundle, \tkpath{part_number} hidden \texttt{C013} & \texttt{Waveshare Serial Bus Servo Driver Board (Bus Servo Adapter A)} (\tkpath{PN=WS-25514+SCS0009-C013}) & \tkpath{FORBIDDEN_VARIANT} & \texttt{177f532} only \\
+    Field-length cap DoS guard & Synthetic $> \num{512}$-char BOM cell & \tkpath{FIELD_TOO_LONG} ($<\tkqty{50}{\milli\second}$) & \texttt{177f532} only \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}

@@ -1,0 +1,515 @@
+{
+  "paper": "P16",
+  "title": "Zero-Drift Multi-Robot Web Distribution and Deterministic UI-Smell Auditing",
+  "paths": "relative to the paper root (the folder holding sections/ and figures/)",
+  "rendered_figure_count": 12,
+  "generator": {
+    "command": "cd figures && PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg python -B gen_figures.py",
+    "runner": "figures/gen_figures.py",
+    "shared_helpers": "figures/_common.py",
+    "python": "3.12.13",
+    "matplotlib": "3.11.2",
+    "pillow": "13.0.0",
+    "tk_plot_style": "1.0",
+    "fonts": [
+      "Inter-Bold",
+      "Inter-Regular"
+    ]
+  },
+  "house_rules": [
+    "Width exactly 4.6 in (figure) or 6.5 in (figure*); height follows content; saved with tk_plot_style.save_tk_fig at the exact figure size, never a tight bounding box.",
+    "Architecture diagrams (Figs 2, 3, 7, 10, 12) are native TikZ in house styles (Inter + Inconsolata).",
+    "Text only in ink, slatedeep, slate, cobalt or amberdeep (WCAG 2.1 AA on white and tint); artwork only in opaque TK_PALETTE colours on a white page.",
+    "Meaning never rests on hue alone: line dash, outline pattern, marker shape or a text label carries every distinction, so each figure survives grayscale and CVD."
+  ],
+  "qa": {
+    "matplotlib_figures": 5,
+    "tikz_diagrams": 5,
+    "cad_plates": 2,
+    "tk_style_warnings": 0,
+    "other_warnings": 0,
+    "layout_problems": 0
+  },
+  "figures": [
+    {
+      "id": "fig_asset_bytes_and_budgets",
+      "figure_number": 5,
+      "kind": "matplotlib",
+      "script": "figures/gen_fig_asset_bytes_and_budgets.py",
+      "pdf": {
+        "path": "figures/fig_asset_bytes_and_budgets.pdf",
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "fonts": [
+          "Inter-Bold",
+          "Inter-Regular"
+        ],
+        "font_embedding": "TrueType (pdf.fonttype 42), subset",
+        "embedded_font_subsets": 3,
+        "bytes": 35253,
+        "sha256": "f1cc98832917ac437d930cd523945c5f27c8fb067eb5b9814d1b59466be549b5"
+      },
+      "png": {
+        "path": "figures/fig_asset_bytes_and_budgets.png",
+        "px": [
+          1380,
+          936
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "bytes": 171309,
+        "sha256": "34b31a1a53b132398877cb528a94a50a01d8ee4cb365490def153c205dad0e9c"
+      },
+      "tex": {
+        "file": "sections/04_zero_drift_mechanisms.tex",
+        "lines": "157-162",
+        "environment": "figure",
+        "label": "fig:fig_asset_bytes_and_budgets",
+        "include": "\\includegraphics[width=\\linewidth]{figures/fig_asset_bytes_and_budgets.pdf}",
+        "print_scale_with_current_include": 1.0
+      },
+      "size_in": {
+        "width": 4.6,
+        "height": 3.12,
+        "tier": "text",
+        "aspect_ratio": "1.47:1"
+      },
+      "data_provenance": [
+        "sections/04_zero_drift_mechanisms.tex:96-112 (tab:asset_inventory): raw and gzipped bytes of all nine archives, triangle and drawing-segment counts of the four geometry archives, and the subtotals/total (9,376,196 -> 2,256,172 B; 444,888 -> 258,204 B; 11,391,764 -> 3,714,057 B, 67.4% saved).",
+        "sections/04_zero_drift_mechanisms.tex:177, :181, :185, :190 and :195 (tab:exporter_gates): tk1 'no byte cap' (177); hand1 'no byte cap' (181); glove1 budget <= 150,000 tris and <= 1,500,000 B gzipped (185); dog1 <= 150,000 tris and <= 1.5 MB (190); scene <= 3,000,000 B (195).",
+        "evidence/dossier.md:89-91: glove1 and dog1 payload budget gate (<= 150,000 tris, <= 1.5 MB); scene MAX_BYTES = 3 MB."
+      ],
+      "encoding_decisions": [
+        "Cleveland dot plot on a log byte axis (open slate circle = raw payload, filled cobalt = committed gzip); bars would be misleading on a log scale.",
+        "Byte budgets are vermilion dashed marks on the geometry rows they constrain, as in the caption; labels are ink. The triangle budget is a dagger note on the glove1/dog1 counts.",
+        "Savings S = 1 - B_gz/B_raw is computed from the bytes and asserted against the table to 0.1%.",
+        "A total row (all nine archives) closes the plot; the 75.9% geometry subtotal stays in the caption. Triangle and segment totals are not repeated in the total row because the table reports them for the four geometry archives only."
+      ],
+      "qa": {
+        "tk_style_warnings": 0,
+        "other_warnings": 0,
+        "layout_problems": [],
+        "layout_stats": {
+          "texts": 46,
+          "boxes": 0,
+          "arrows": 0,
+          "obstacles": 22
+        }
+      },
+      "visual_inspection": {
+        "status": "confirmed",
+        "rounds": 4,
+        "notes": [
+          "Round 1: connectors inherited the house dash cycle (forced solid); the 3,000,000 B label crossed the 1e7 grid line (knockout added); triangle/segment totals removed from the all-nine row (the table reports them for geometry only); bottom whitespace trimmed.",
+          "Round 2: clean. Nine archive rows plus total, raw/gzipped direct labels, both budget marks on the rows they constrain, dagger on the glove1/dog1 triangle counts, no collisions, all text ink/slate.",
+          "Round 3: re-rendered with the suite's unhinted text metrics (PDF-exact run spacing) and re-read at 300 dpi; layout unchanged and clean; layout QA 0 problems.",
+          "Round 4 (final pass): re-read the 300 dpi PNG after the full suite run; clean. The PDF, rasterised by macOS Quick Look at the PNG's pixel width and aligned tile by tile (96 px tiles), differs from the PNG by at most 7.8/255 in mean grey level per tile: anti-aliasing only, no mark missing or moved."
+        ]
+      }
+    },
+    {
+      "id": "fig_mechanism_artifact_matrix",
+      "figure_number": 6,
+      "kind": "matplotlib",
+      "script": "figures/gen_fig_mechanism_artifact_matrix.py",
+      "pdf": {
+        "path": "figures/fig_mechanism_artifact_matrix.pdf",
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "fonts": [
+          "Inter-Bold",
+          "Inter-Regular"
+        ],
+        "font_embedding": "TrueType (pdf.fonttype 42), subset",
+        "embedded_font_subsets": 3,
+        "bytes": 33993,
+        "sha256": "68760dd6c4dde7fdf281c8ee96f09eef6b279749c08b8c7d1bdee9b1e0e2812c"
+      },
+      "png": {
+        "path": "figures/fig_mechanism_artifact_matrix.png",
+        "px": [
+          1950,
+          1171
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "bytes": 356166,
+        "sha256": "a97cb43f72884f0baad65444ebbf27866a2ca39e0ff5db8feadb38880a0faca8"
+      },
+      "tex": {
+        "file": "sections/04_zero_drift_mechanisms.tex",
+        "lines": "182-187",
+        "environment": "figure*",
+        "label": "fig:fig_mechanism_artifact_matrix",
+        "include": "\\tkwidegraphic{figures/fig_mechanism_artifact_matrix.pdf}",
+        "print_scale_with_current_include": 1.0
+      },
+      "size_in": {
+        "width": 6.5,
+        "height": 3.904,
+        "tier": "wide",
+        "aspect_ratio": "1.66:1"
+      },
+      "data_provenance": [
+        "sections/04_zero_drift_mechanisms.tex:151 and :156: eight mechanisms (rows) against ten artifact classes (columns); circle = checked against committed bytes on every test or build run; square = checked only when an offline exporter runs; hollow triangle = committed artifact predates or violates an existing mechanism; blank = no automated guard; the footer separates cells exercised inside CI from offline or external steps.",
+        "sections/04_zero_drift_mechanisms.tex:133-137: every exported geometry, motion, scene and benchmark artifact must record a commit; validate_commit_sha() (^[0-9a-f]{40}$) runs in Model.__init__(), Model.write() and write_motion(); an AST test covers all five exporters; the test rejects the 7-character '167fc7e'. :219: kinebench.mjs requires --repo or a 40-character lowercase --commit at ingest.",
+        "sections/04_zero_drift_mechanisms.tex:141: export_robot.py --motion-only and export_scene.py refuse to write unless the source commit and link list match the committed public/tk1/model.json (lock cells on tk1 motion and scene; the tk1 model is the reference).",
+        "sections/04_zero_drift_mechanisms.tex:162-167 (table :165-198): fidelity checks and triangle/byte budgets of all five exporters run in the owning robot repository when an exporter runs; they are export-time guarantees, not CI checks over committed archives.",
+        "sections/04_zero_drift_mechanisms.tex:208-210: Blob.write_gzip() writes RFC 1952 header byte 9 as 0x03, with a unit test; :96-112: nine archives (tk1 model and motion, hand1, glove1 and dog1 model and motion, scene), all carrying OS=0x13.",
+        "sections/04_zero_drift_mechanisms.tex:217-221: kinebench.ts re-runs buildKineBenchTasks() during astro build and aborts on any mismatch with src/data/kinebench.json.",
+        "sections/04_zero_drift_mechanisms.tex:232 and :249: astro:build:done hashes the inline scripts of the built pages into dist/_headers; sections/04_zero_drift_mechanisms.tex:237: Check 1 verifies the headers over HTTP.",
+        "sections/04_zero_drift_mechanisms.tex:224-225: six brand SVGs pinned by SHA-256 in scripts/test_tkmodel.py; the sibling byte-for-byte test skips in isolated CI checkouts.",
+        "sections/04_zero_drift_mechanisms.tex:226: the legacy-name test scans README.md, src/ and scripts/ for retired names (names only; public/ lies outside it).",
+        "sections/05_measured_drift_gaps.tex:126 and :140-145: G1 (tk1 manifests record the 7-char '167fc7e'), G2 (scene.json 154 commits older than tk1), G3 (kinebench.json lacks a source block), G5 (all 9 .bin.gz carry OS=0x13) are the four 'data predates code' gaps; CI runs only code-level tests on the writer, not data-level validators on public/.",
+        "sections/05_measured_drift_gaps.tex:146 and :151: G6 (12 hand-typed site.ts values, no check reaches) and G10 (brand sibling byte-equality test skips in isolated CI).",
+        "sections/03_system_and_build_dag.tex:73-80: exporters run in each robot repository's Python environment; kinebench.mjs ingests the JSONL logs; brand SVGs are copied by hand; the 12 spec facts are authored in src/data/site.ts; CI runs npm run check, npm test, npm run build, pytest scripts -q and the Playwright checks."
+      ],
+      "encoding_decisions": [
+        "Cells are computed from the MECHANISMS and DRIFT tables with asserts (5 circles, 11 squares, 10 triangles, 54 blanks); a triangle is only allowed where the mechanism already reaches the artifact at export time, which is exactly the 'data predates code' root cause.",
+        "Glyph shape carries the encoding (filled circle, filled square, hollow triangle), so the matrix survives grayscale and every colour-vision deficiency; colour (bluish green, blue, reddish purple, Okabe-Ito) is redundant.",
+        "Rule-lined table without cell boxes: booktabs-weight top, middle and bottom rules and hairline row separators; glyphs sit on the mechanism-name line and any annotation sits centred under its glyph on the subtitle line.",
+        "Gap tags sit with what they qualify: G1, G2, G3 and G5 under their cells, G10 on the brand row (it qualifies the mechanism), G6 in the note line (it qualifies the whole spec column).",
+        "G4, G7, G8, G9 and G11 are outside the eight mechanisms and are drawn in the hero plate and the pin-staleness figure instead.",
+        "The hand1, glove1 and dog1 columns each cover model and motion (identical cells); tk1 is split because the commit lock reaches its motion but not its model.",
+        "The footer is derived from the cells: the Inside CI row lists the CI steps behind each column's circles; the archive columns have none.",
+        "The four portal columns are spaced by content: each neighbouring pair sits as close as its widest same-line entries allow and the remaining width is shared equally, so no two entries on one line are closer than 0.10 in (more than 1 em at 7 pt)."
+      ],
+      "qa": {
+        "tk_style_warnings": 0,
+        "other_warnings": 0,
+        "layout_problems": [],
+        "layout_stats": {
+          "texts": 72,
+          "boxes": 0,
+          "arrows": 0,
+          "obstacles": 29
+        }
+      },
+      "visual_inspection": {
+        "status": "confirmed",
+        "rounds": 3,
+        "notes": [
+          "Round 1 (PNG and a PDF raster): styled runs opened a visible extra gap before '(G10)' and '(G6)' because widths were measured with hinting at 150 dpi; fixed suite-wide by unhinted metrics in _common.py. 'CLI ingest' and 'manual copy' sat 0.06 in apart on the uniform portal grid; fixed by content-based portal column centres.",
+          "Round 2: PNG and PDF raster checked at full size: rules, glyph centring on the name line, tags under glyphs, footer brackets, key and note line are clean; 5 circles, 11 squares, 10 triangles; layout QA reports no problems.",
+          "Round 3 (final pass): re-read the 300 dpi PNG after the full suite run; clean. The PDF, rasterised by macOS Quick Look at the PNG's pixel width and aligned tile by tile (96 px tiles), differs from the PNG by at most 11.3/255 in mean grey level per tile: anti-aliasing only, no mark missing or moved."
+        ]
+      }
+    },
+    {
+      "id": "fig_pin_staleness_snapshot",
+      "figure_number": 8,
+      "kind": "matplotlib",
+      "script": "figures/gen_fig_pin_staleness_snapshot.py",
+      "pdf": {
+        "path": "figures/fig_pin_staleness_snapshot.pdf",
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "fonts": [
+          "Inter-Bold",
+          "Inter-Regular"
+        ],
+        "font_embedding": "TrueType (pdf.fonttype 42), subset",
+        "embedded_font_subsets": 3,
+        "bytes": 30880,
+        "sha256": "fcd0739aaaeebd8a5390b73b57c44aa93239fb109ea23bc24fd9c83b8e2ddb04"
+      },
+      "png": {
+        "path": "figures/fig_pin_staleness_snapshot.png",
+        "px": [
+          1380,
+          888
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "bytes": 198276,
+        "sha256": "c9955322d8439ab025ee716602c9fe1413720df853eaa4a85e16d7a31f921f3f"
+      },
+      "tex": {
+        "file": "sections/05_measured_drift_gaps.tex",
+        "lines": "23-28",
+        "environment": "figure",
+        "label": "fig:fig_pin_staleness_snapshot",
+        "include": "\\includegraphics[width=\\linewidth]{figures/fig_pin_staleness_snapshot.pdf}",
+        "print_scale_with_current_include": 1.0
+      },
+      "size_in": {
+        "width": 4.6,
+        "height": 2.96,
+        "tier": "text",
+        "aspect_ratio": "1.55:1"
+      },
+      "data_provenance": [
+        "sections/05_measured_drift_gaps.tex:22: tk1 model.json and motion.json record the 7-character commit '167fc7e' under the legacy label 'robot' (G1).",
+        "sections/05_measured_drift_gaps.tex:25: scene.json records robot commit 314e3690..., 154 commits older than the tk1 model pin 167fc7e (G2).",
+        "sections/05_measured_drift_gaps.tex:27: src/data/kinebench.json (5,408 B) carries no source provenance object (G3).",
+        "sections/05_measured_drift_gaps.tex:28-29: hand1 0ddae417..., glove1 eeb437d1..., dog1 55c53c09... lag their upstream default-branch heads by 22, 26 and 30 commits; tk1 sat 0 commits behind its pre-audit build-branch base 167fc7e (G4).",
+        "sections/05_measured_drift_gaps.tex:14: read-only git rev-list --count queries against local clones at the Dec 8, 2026 snapshot.",
+        "sections/05_measured_drift_gaps.tex:35 (caption): axis break between 35 and 150 commits; filled = 40-character SHA, half-filled = 7-character tk1 pin, hollow = kinebench.json; nothing in CI computes or reports this staleness."
+      ],
+      "encoding_decisions": [
+        "Lollipop rows with the row label set above each stem, so long pin and reference strings get the full width instead of a wide left gutter; no grid, every value is labelled directly.",
+        "One scale on both sides of the break (0.075 in per commit); the scene stem is cut at the break with marks matching the axis break.",
+        "Each row names its own reference, because the references differ (build-branch base, upstream head, tk1 model pin).",
+        "kinebench.json has no commit, so it sits in a separate 'no commit' slot instead of at zero.",
+        "Marker fill is the only encoding of commit format (cobalt throughout), so it survives greyscale and every colour-vision deficiency; a one-line key sits above the rows."
+      ],
+      "qa": {
+        "tk_style_warnings": 0,
+        "other_warnings": 0,
+        "layout_problems": [],
+        "layout_stats": {
+          "texts": 45,
+          "boxes": 0,
+          "arrows": 0,
+          "obstacles": 14
+        }
+      },
+      "visual_inspection": {
+        "status": "confirmed",
+        "rounds": 5,
+        "notes": [
+          "Layout check first caught the key line inside the top margin and a footer wider than the canvas (moved down; split into two lines).",
+          "Round 1: row names set fully bold; key wording changed to '7-character short SHA'; the 150 tick crowded the break mark (right panel now starts at 148).",
+          "Round 2: wider separators between name, pin and reference.",
+          "Round 3: clean. Half-filled tk1 marker at 0, stems to 22/26/30, scene stem cut at the break to 154, hollow kinebench marker in its own 'no commit' slot, G-tags aligned.",
+          "Round 4: re-rendered with the suite's unhinted text metrics and the corrected sec05 citations; re-read at 300 dpi; clean; layout QA 0 problems.",
+          "Round 5 (final pass): re-read the 300 dpi PNG after the full suite run; clean. The PDF, rasterised by macOS Quick Look at the PNG's pixel width and aligned tile by tile (96 px tiles), differs from the PNG by at most 9.2/255 in mean grey level per tile: anti-aliasing only, no mark missing or moved."
+        ]
+      }
+    },
+    {
+      "id": "fig_ui_smell_taxonomy",
+      "figure_number": 9,
+      "kind": "matplotlib",
+      "script": "figures/gen_fig_ui_smell_taxonomy.py",
+      "pdf": {
+        "path": "figures/fig_ui_smell_taxonomy.pdf",
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "fonts": [
+          "Inter-Bold",
+          "Inter-Regular"
+        ],
+        "font_embedding": "TrueType (pdf.fonttype 42), subset",
+        "embedded_font_subsets": 3,
+        "bytes": 41200,
+        "sha256": "3046342eeea2faf457b5695f83d78f456e40b10b87230da58aa3489c9c37faf6"
+      },
+      "png": {
+        "path": "figures/fig_ui_smell_taxonomy.png",
+        "px": [
+          1950,
+          1538
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "bytes": 424833,
+        "sha256": "ef803ce134e9fdc2efb9fe626c38dd598f6c5f6db0e1fa61da0d4eb62a109528"
+      },
+      "tex": {
+        "file": "sections/06_deterministic_ui_smell_auditing.tex",
+        "lines": "11-16",
+        "environment": "figure*",
+        "label": "fig:fig_ui_smell_taxonomy",
+        "include": "\\tkwidegraphic{figures/fig_ui_smell_taxonomy.pdf}",
+        "print_scale_with_current_include": 1.0
+      },
+      "size_in": {
+        "width": 6.5,
+        "height": 5.129,
+        "tier": "wide",
+        "aspect_ratio": "1.27:1"
+      },
+      "data_provenance": [
+        "sections/06_deterministic_ui_smell_auditing.tex:17 and :22: eight rules organised into twelve detector branches, nine at error and three at warn severity, across four lexical scopes (markup class lists, extracted interface copy, stylesheets, whole-file composite signals); error branches in solid vermilion outlines, warn branches dashed; the footer summarises the file-extension policy and the mandatory-reason suppression grammar.",
+        "sections/06_deterministic_ui_smell_auditing.tex:36-37: rule 1 monospace-eyebrow, 2 branches; style (markup classes, warn): font-mono + uppercase + tracking-* + text-(xs|[9|10|11]px) on span/p/div/label; copy (markup copy, error): '// 01 ---', '01 //', '// SYSTEM STATUS'. evidence/dossier.md:336: the copy branch matches these prefixes in visible text segments.",
+        "sections/06_deterministic_ui_smell_auditing.tex:38-39: rule 2 context-leakage, 1 branch (markup copy, error): built with astro/react/wasm, written in vscode/vim, no backend required, real services, no mocks.",
+        "sections/06_deterministic_ui_smell_auditing.tex:40-41: rule 3 fake-telemetry-pulse, 2 branches (markup classes and copy, error); dot: animate-(ping|pulse) + rounded-full + w/h/size-(1..3) within [-3,+4] lines of a static status word and no in-flight word; copy: 'system ready'. evidence/dossier.md:338: the copy list also holds 'all systems operational'.",
+        "sections/06_deterministic_ui_smell_auditing.tex:42-43: rule 4 aurora-purple-slop, 2 branches (markup and CSS); orb (error): blur-3xl + rounded-full + purple/violet/cyan + positioned; gradient (warn): indigo/violet/purple utility or 135deg hex gradient. evidence/dossier.md:339: the gradient branch matches a from-/to- utility pair or a linear-gradient(135deg ...) declaration, so it reads markup and stylesheets.",
+        "sections/06_deterministic_ui_smell_auditing.tex:44-45: rule 5 fat-accent-stripe, 2 branches (markup and CSS, error); markup: border-l-(4|8|[3-9]px) + rounded-(md..3xl) on the same line; CSS: border-left: [3-9]px+ solid within +-6 lines (13-line window) of a radius.",
+        "sections/06_deterministic_ui_smell_auditing.tex:46-47: rule 6 emoji-ui-chrome, 1 branch (markup chrome, error): any of 31 enumerated decorative emoji inside h1--h6, button, a, label, th, nav or UI copy props (title, cta, buttonText).",
+        "sections/06_deterministic_ui_smell_auditing.tex:48-49: rule 7 marketing-slop-copy, 1 branch (markup copy, error): revolutionize, synergize, elevate your ..., 'It's not just X --- it's Y'; experience the power of.",
+        "sections/06_deterministic_ui_smell_auditing.tex:50-51: rule 8 tasteful-ai-trap, 1 branch (whole file, warn): at least 2 of 4 signals (oatmeal-bg, editorial-serif, jetbrains-mono, terracotta-sage), including oatmeal-bg or editorial-serif. evidence/dossier.md:343: signal names oatmeal-bg, editorial-serif, jetbrains-mono and terracotta-sage.",
+        "sections/06_deterministic_ui_smell_auditing.tex:64: exit code 0 when clean, warning-only or run with --warn-only; exit code 1 when any error-severity smell remains unsuppressed.",
+        "sections/06_deterministic_ui_smell_auditing.tex:12: policy.json defaults: 7 markup extensions (.tsx .jsx .html .htm .vue .svelte .astro), 2 stylesheet extensions (.css .scss), 15 skipped generated or vendor directories, and *.test.* and *.spec.* files skipped unless targeted on the command line.",
+        "sections/06_deterministic_ui_smell_auditing.tex:61: inline 'ui-smell-ok: <reason>' on the finding line or the immediately preceding line, or file-level 'ui-smell-ok-file: <reason>' within the first 10 lines; accepted only with a non-empty reason; bare markers are rejected."
+      ],
+      "encoding_decisions": [
+        "One box per detector branch, placed in the scope it reads; the branch list is asserted (12 branches: 9 error, 3 warn) and each branch spans adjacent scope columns only.",
+        "Severity is carried by the outline pattern (solid for error, dashed for warn), so the figure survives grayscale and every colour-vision deficiency; vermilion and amber outlines are redundant with the dash, and all box text stays in slate ink.",
+        "Columns run markup class lists, stylesheets, interface copy, whole file (the caption lists copy before stylesheets) so that the gradient branch of rule 4, which matches a utility pair in markup or a linear-gradient declaration, spans two adjacent columns.",
+        "Rule 4 takes two sub-rows (orb above, gradient below) because both of its branches read markup.",
+        "Rule 6 sits under interface copy: it matches emoji in the text of headings, buttons, links, labels, table heads, navigation and UI copy props.",
+        "Box text is a short signature of each trigger: quoted strings are taken from the trigger lists and '...' marks alternatives left out; complete trigger logic and safeguards stay in Table tab:ui_smells. No colour hex values are printed.",
+        "Row labels carry the rule numbers of Table tab:ui_smells with plain-language names taken from the rule IDs.",
+        "The plate is taller than the plotting plan's 16:9 because twelve branches need two to five lines at 7 pt.",
+        "The footer is a definition list aligned with the rule column: severity key with the exit code each severity produces, the scanned and skipped files, and the suppression grammar."
+      ],
+      "qa": {
+        "tk_style_warnings": 0,
+        "other_warnings": 0,
+        "layout_problems": [],
+        "layout_stats": {
+          "texts": 64,
+          "boxes": 14,
+          "arrows": 0,
+          "obstacles": 0
+        }
+      },
+      "visual_inspection": {
+        "status": "confirmed",
+        "rounds": 3,
+        "notes": [
+          "Round 1 (PNG): the regex pipe in 'animate-(ping|pulse)' read like a text cursor at print size, so the signature is written 'animate-ping/pulse'; the two key swatches were moved onto the markup and copy column edges so they line up with the boxes above; a gap was added between footer groups; row padding was tightened to 0.04 in.",
+          "Round 2 (PNG and 600 dpi PDF raster, four quadrant crops): run joins such as 'error' + ': 9 branches ...' are exact, the dashed amber outlines stay crisp on the rounded corners, no text touches a box edge or a rule, nothing is clipped; 12 branches drawn (9 solid vermilion, 3 dashed amber); layout QA 0 problems.",
+          "Round 3 (final pass): re-read the 300 dpi PNG after the full suite run; clean. The PDF, rasterised by macOS Quick Look at the PNG's pixel width and aligned tile by tile (96 px tiles), differs from the PNG by at most 13.0/255 in mean grey level per tile: anti-aliasing only, no mark missing or moved."
+        ]
+      }
+    },
+    {
+      "id": "fig_browser_check_matrix",
+      "figure_number": 11,
+      "kind": "matplotlib",
+      "script": "figures/gen_fig_browser_check_matrix.py",
+      "pdf": {
+        "path": "figures/fig_browser_check_matrix.pdf",
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "fonts": [
+          "Inter-Bold",
+          "Inter-Regular"
+        ],
+        "font_embedding": "TrueType (pdf.fonttype 42), subset",
+        "embedded_font_subsets": 3,
+        "bytes": 40624,
+        "sha256": "8665400a67d921b0b0f24c9bca566c23c39bb5c334eb69eb4abe2efc2266a94f"
+      },
+      "png": {
+        "path": "figures/fig_browser_check_matrix.png",
+        "px": [
+          1950,
+          1561
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "bytes": 467614,
+        "sha256": "1b3afa563e3403aadd14c1941406c506468282c7e447fd319ef9c6b863b6654d"
+      },
+      "tex": {
+        "file": "sections/07_browser_verification.tex",
+        "lines": "39-44",
+        "environment": "figure*",
+        "label": "fig:fig_browser_check_matrix",
+        "include": "\\tkwidegraphic{figures/fig_browser_check_matrix.pdf}",
+        "print_scale_with_current_include": 1.0
+      },
+      "size_in": {
+        "width": 6.5,
+        "height": 5.205,
+        "tier": "wide",
+        "aspect_ratio": "1.25:1"
+      },
+      "data_provenance": [
+        "sections/07_browser_verification.tex:41: rows are the 23 named checks of scripts/checks.mjs, grouped by function; columns are execution conditions (HTTP-only, viewports from 320x568 to 1440x900, DPR 2, breakpoint widths 899/900/901 px, reduced motion, no-JS, blocked module scripts, injected WebGL/network faults); a side strip shows the three failure conditions shared by all 22 browser checks (page error, console error, CSP violation).",
+        "sections/07_browser_verification.tex:7 and :11-12: a 1,645-line harness with 23 checks runs against wrangler dev; Check 1 (headers) uses direct HTTP requests; Checks 2-23 drive headless Chromium 1.65.1 with SwiftShader at a default 1440x900 viewport unless a check overrides it.",
+        "sections/07_browser_verification.tex:16-18: open() attaches pageerror, console.error and securitypolicyviolation listeners to page.problems, which check() asserts empty after every check; allow404 is scoped solely to /no-such-page, ignoreProblems solely to load-retried, dispose-aborts and reveal-fallback; Check 3 is the harness self-test that asserts a 404 is recorded.",
+        "sections/10_appendix.tex:77: every browser check (Checks 2-23) shares the failure predicate of zero pageerror, zero console.error and zero securitypolicyviolation events outside the scoped fault-injection hooks.",
+        "sections/07_browser_verification.tex:31-35: the five functional groups: security and edge delivery (1-4), WebGL and network fault injection (5-10, 15-16), responsive layout geometry (11, 17-18), motion control and progressive enhancement (12, 14, 19-20, 22-23), rendered contrast and APG carousel accessibility (13, 21).",
+        "sections/10_appendix.tex:90-112 (Table tab:checks_23, column 'Viewport / Mode / Fault') and evidence/dossier.md:229-251: per-check conditions, among them deviceScaleFactor 2 (check 8), 920x480 (10), widths 899, 900 and 901 px (11), reducedMotion reduce (12-14), 1440x600 (17), 390x844 and 320x568 (18), 1440x900 and 390x844 x animated, reduce, no-JS (19), javaScriptEnabled false + reduce (20), Desktop + 390x844 touch (21), and abort of **/_astro/*.js, 320x568 and print (23).",
+        "sections/10_appendix.tex:92-98 and :104 with evidence/dossier.md:231-237 and :243: the six fault conditions: missing-asset fetch (3), WEBGL_lose_context lose and restore (5), first /hand1/model.bin.gz request aborted (6), blur, pointercancel, right-click and buttons 0 (7, listed as pointer/focus faults), 404 on tk1 model.json and 503 on model.bin.gz (9), 800 ms delay on the hand1 and scene .json files (15).",
+        "sections/07_browser_verification.tex:110 and sections/10_appendix.tex:78: the development report records checks.mjs 23/23 passing at 65bfe3f, but no CI run log for 65bfe3f is committed; the matrix therefore shows coverage only.",
+        "evidence/dossier.md:223: page.problems is asserted empty in check(), with allow404 scoped to /no-such-page and ignoreProblems only on load-retried, dispose-aborts and reveal-fallback."
+      ],
+      "encoding_decisions": [
+        "Every glyph is computed from the CHECKS table with asserts: 42 glyphs (17 default-viewport rings, 18 set conditions, 7 injected faults), at least one per check, and check 1 is the only HTTP check with no other cell.",
+        "Glyph shape carries the encoding: a hollow slate ring means the check runs at the default 1440 x 900 viewport, a filled blue circle a viewport or mode the check sets itself, a filled vermilion diamond an injected fault. Shapes differ, so the matrix survives grayscale and every colour-vision deficiency. The default column is hollow so the conditions each check sets stand out.",
+        "Rows follow the five functional groups of sections/07_browser_verification.tex:31-35 and keep their harness numbers. Columns are spaced by the measured header widths so that no two header texts on one line are closer than 0.07 in, with extra space between column groups.",
+        "Check 23 names only 320 x 568; the sources do not give the viewport of its script-abort and print passes, so it has no default-viewport ring. Check 19 runs at 1440 x 900 and 390 x 844 (animated, reduced, no JavaScript) and check 21's Desktop pass is drawn as the default ring.",
+        "Two conditions go beyond the caption's column list because Table tab:checks_23 lists them: the print-media pass of check 23 and the pointer/focus faults of check 7 (fault column).",
+        "The plotting plan colours rows by pass or fail only if a run log for the pinned commit exists. None is committed, so the figure shows coverage only and says 'pass state not logged'.",
+        "Side strip: one continuous bar over checks 2-23 under the shared failure predicate, with the exemptions tagged on their rows: allow404 on check 2 (the only browser check that loads /no-such-page), ignoreProblems on checks 6, 9 and 23, and check 3 as the harness self-test. The bar is not broken at tagged rows, so the drawing claims no wider exemption than the source.",
+        "Fault descriptions are keyed by check number in a tab grid under the table, which keeps one glyph per cell; the key for check 3 says its 404 must be recorded, which is why the strip tags it as the harness self-test. Check 9's and 15's wording is shortened to fit one line (404 on tk1 model.json and 503 on model.bin.gz; 800 ms delay on hand1/model.json and scene/scene.json).",
+        "The plate is taller than the plan's 21:9 because 23 rows of 7 pt type with group headings and the key need about 3.8 in."
+      ],
+      "qa": {
+        "tk_style_warnings": 0,
+        "other_warnings": 0,
+        "layout_problems": [],
+        "layout_stats": {
+          "texts": 113,
+          "boxes": 0,
+          "arrows": 0,
+          "obstacles": 45
+        }
+      },
+      "visual_inspection": {
+        "status": "confirmed",
+        "rounds": 3,
+        "notes": [
+          "Round 1 (PNG, 300 dpi, 1950 px): column headers, group labels and their rules, the strip heading, the bar from the top of check 2 to the bottom rule, the tags on checks 2, 3, 6, 9 and 23, glyph centring and row hairlines were clean. The closest header pair (899-901 and 390, 0.073 in apart, about three word spaces at 7 pt) reads as two columns. The fault key was flowed text, so the numbers 5/9 and 6/15 did not line up; it became a tab grid with right-aligned numbers.",
+          "Round 2: fault grid aligned. The PDF was rasterised by Quick Look at 3900 px and checked quadrant by quadrant: no clipping, collisions or substituted glyphs, same layout as the PNG. QA reports 0 problems and 0 warnings.",
+          "Round 3 (final pass): re-read the 300 dpi PNG after the full suite run; clean. The PDF, rasterised by macOS Quick Look at the PNG's pixel width and aligned tile by tile (96 px tiles), differs from the PNG by at most 11.7/255 in mean grey level per tile: anti-aliasing only, no mark missing or moved."
+        ]
+      }
+    }
+  ],
+  "tikz_diagrams": [
+    {
+      "id": "fig_hero_four_repo_build_dag",
+      "figure_number": 2,
+      "kind": "tikz",
+      "source": "figures/tikz/fig_hero_four_repo_build_dag.tex",
+      "bytes": 15766,
+      "sha256": "aac7a7020e8fc1f94243cedf29567cb5fd0408d2b25581a5243310d040842917"
+    },
+    {
+      "id": "fig_tkmodel_encoding_pipeline",
+      "figure_number": 3,
+      "kind": "tikz",
+      "source": "figures/tikz/fig_tkmodel_encoding_pipeline.tex",
+      "bytes": 10045,
+      "sha256": "cc02f0ef06ee1c357f16e9c9661b577af4fba53f762583a199848e09fced75a3"
+    },
+    {
+      "id": "fig_csp_hash_flow",
+      "figure_number": 7,
+      "kind": "tikz",
+      "source": "figures/tikz/fig_csp_hash_flow.tex",
+      "bytes": 7681,
+      "sha256": "ce1b76b124cb634ceabcd4e207323e3a11a8e95434f7d19b1fe4e35535fd6791"
+    },
+    {
+      "id": "fig_two_tier_lint_architecture",
+      "figure_number": 10,
+      "kind": "tikz",
+      "source": "figures/tikz/fig_two_tier_lint_architecture.tex",
+      "bytes": 4966,
+      "sha256": "7e8c4e3fcdc679004006561cc7977cbedef68eaab031223579c9677f475ba140"
+    },
+    {
+      "id": "fig_verification_layers",
+      "figure_number": 12,
+      "kind": "tikz",
+      "source": "figures/tikz/fig_verification_layers.tex",
+      "bytes": 3870,
+      "sha256": "62dc9e04b521d5dcd7226e13795023559b8d0652b01bd84ce39c3bc13a65a84d"
+    }
+  ],
+  "plates": [
+    {
+      "id": "tk1-portal-hero",
+      "figure_number": 1,
+      "kind": "plate",
+      "plate_type": "P1",
+      "sidecar": "figures/plates/tk1-portal-hero.plate.json",
+      "png": "figures/plates/tk1-portal-hero.png",
+      "sha256_png": "ee39a96afc348f15f808fdd768dbe16814db967da16fb892e1a4571f3154ca9a"
+    },
+    {
+      "id": "hand1-tkmodel-iso",
+      "figure_number": 4,
+      "kind": "plate",
+      "plate_type": "P2",
+      "sidecar": "figures/plates/hand1-tkmodel-iso.plate.json",
+      "pdf": "figures/plates/hand1-tkmodel-iso.pdf",
+      "png": "figures/plates/hand1-tkmodel-iso.png",
+      "sha256_pdf": "0916bfbbe394aa3a8af5083230d86234713a9e72ff8806a5cecfcb4b57cc8e32",
+      "sha256_png": "e3e2d1025c449870d37b93e773a2185f603a2fe07edabe72f9a20c16e32dd7c4"
+    }
+  ]
+}

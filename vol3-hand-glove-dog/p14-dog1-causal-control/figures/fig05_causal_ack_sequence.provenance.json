@@ -1,0 +1,359 @@
+{
+  "figure": "fig05_causal_ack_sequence",
+  "width_in": 6.5,
+  "height_in": 5.0,
+  "png_px": [
+    1950,
+    1500
+  ],
+  "png_dpi": 300,
+  "text_audit": "90 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+  "pin": "3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a",
+  "repo": "dog1",
+  "script": "figures/fig05_causal_ack_sequence.py",
+  "data": {
+    "path": "figures/data/fig04_sequence.json",
+    "sha256": "a76bf06efebf3fd5548031b6bd1326cb21a5aaae01c8a3684db68168af527a43",
+    "recorder": "figures/src/fig04_sequence.py",
+    "recorded_from": "dog1@3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a by read-only git show; anchors found by exact source text",
+    "blob_sha256": {
+      "firmware/pi/dog1_pi/server.py": "e93c174ec9f108375dacdcc0e743a4c517fe733a44564bfe8b257632086b96ad",
+      "firmware/src/main.cpp": "8506c6e8f4bc6719f3a9788a64d726a8ab505175a580153089217561018bdd83",
+      "firmware/include/safety.h": "4d1e9f6d3ea8c37780d7d13afda332662530b8a5c68d89f53de1fd058de604f3",
+      "firmware/src/link.cpp": "ba033f2cd8119e3ac974a44740b387195fa181052f4ab660d1becea11b329552",
+      "firmware/pi/dog1_pi/link.py": "954b6511f40137bdc94729793be16c7eb154e9acda34b047fca7def1d661b73a",
+      "app/src/main.js": "7367f0d993803930dcd15110bb4a291464d6dd5d14fd46abc9a279ad627ec504",
+      "app/src/limits.json": "2a56bf86ee3661d2b0ba8eafe81758af0b629e7e0a4fe274aab080ea1b9f5ce6",
+      "cad/parameters.py": "6cdbf157f8043390d0e0d1a0744231ed3d5a8d1224449bc8db7153fab7abf838"
+    },
+    "drive_count_from": "figures/data/fig03_supervisor.json (kNodeCount)"
+  },
+  "constants_drawn": {
+    "APP_COMMAND_PERIOD_MS": {
+      "value": 50,
+      "anchor": "cad/parameters.py:86"
+    },
+    "STREAM_PORT": {
+      "value": 8765,
+      "anchor": "cad/parameters.py:85"
+    },
+    "LINK_BAUD": {
+      "value": 460800,
+      "anchor": "cad/parameters.py:83"
+    },
+    "CONTROL_RATE_HZ": {
+      "value": 1000,
+      "anchor": "cad/parameters.py:50"
+    },
+    "TELEMETRY_RATE_HZ": {
+      "value": 50,
+      "anchor": "cad/parameters.py:84"
+    },
+    "CAN_BAUD": {
+      "value": 1000000,
+      "anchor": "cad/parameters.py:51"
+    },
+    "CAN_COMMAND_RATE_HZ": {
+      "value": 200,
+      "anchor": "cad/parameters.py:52"
+    },
+    "DRIVER_HEARTBEAT_MS": {
+      "value": 100,
+      "anchor": "cad/parameters.py:59"
+    },
+    "TX_MAX": {
+      "value": 32,
+      "anchor": "firmware/pi/dog1_pi/server.py:46"
+    },
+    "_ACK_WINDOW_MAX": {
+      "value": 254,
+      "anchor": "firmware/pi/dog1_pi/server.py:48"
+    },
+    "STALE_ACK_TTL_S": {
+      "value": 2.0,
+      "anchor": "firmware/pi/dog1_pi/server.py:49"
+    },
+    "SYNC_RETRY_MS": {
+      "value": 250,
+      "anchor": "app/src/main.js:13"
+    },
+    "TELEMETRY_STALE_MS": {
+      "value": 500,
+      "anchor": "app/src/main.js:12"
+    },
+    "arm_confirm_ms": {
+      "value": 500,
+      "anchor": "app/src/limits.json:29"
+    },
+    "TYPE_SYNC": {
+      "value": "0x02",
+      "anchor": "firmware/pi/dog1_pi/link.py:20"
+    },
+    "END": {
+      "value": "0xC0",
+      "anchor": "firmware/pi/dog1_pi/link.py:15"
+    },
+    "ESC": {
+      "value": "0xDB",
+      "anchor": "firmware/pi/dog1_pi/link.py:16"
+    }
+  },
+  "telemetry_ack_bytes": {
+    "ack_flags": 37,
+    "cmd_ack": 38,
+    "sync_ack": 39,
+    "from_struct": "<7B2hH12h3B"
+  },
+  "elements": [
+    {
+      "band": "band a",
+      "drawn": "Arm command numbered c (client seq, cobalt solid)",
+      "anchors": [
+        "app/src/main.js:197",
+        "app/src/main.js:45"
+      ]
+    },
+    {
+      "band": "band a",
+      "drawn": "queued (<= 32), no wire seq yet",
+      "anchors": [
+        "firmware/pi/dog1_pi/server.py:1028-1030",
+        "firmware/pi/dog1_pi/server.py:724-739",
+        "firmware/pi/dog1_pi/server.py:754"
+      ]
+    },
+    {
+      "band": "band a",
+      "drawn": "u allocated as the frame leaves (wire seq, amber dashed)",
+      "anchors": [
+        "firmware/pi/dog1_pi/server.py:758-789",
+        "firmware/pi/dog1_pi/server.py:399-487",
+        "firmware/pi/dog1_pi/server.py:391-397"
+      ]
+    },
+    {
+      "band": "band a",
+      "drawn": "u stamped on read",
+      "anchors": [
+        "firmware/src/main.cpp:278-283",
+        "firmware/src/main.cpp:280"
+      ]
+    },
+    {
+      "band": "band a",
+      "drawn": "heartbeats, 10 Hz",
+      "anchors": [
+        "cad/parameters.py:59",
+        "firmware/include/safety.h:78"
+      ]
+    },
+    {
+      "band": "band a",
+      "drawn": "next 1 kHz tick: supervisor update, mode sync, ack <- u unless an arm is pending",
+      "anchors": [
+        "firmware/src/main.cpp:600-614",
+        "firmware/src/main.cpp:606",
+        "firmware/src/main.cpp:607",
+        "firmware/src/main.cpp:608",
+        "firmware/src/main.cpp:610",
+        "firmware/include/safety.h:78"
+      ]
+    },
+    {
+      "band": "band a",
+      "drawn": "<= 254 wire seqs in flight; stale u freed only when telemetry >= 2.0 s newer arrives",
+      "anchors": [
+        "firmware/pi/dog1_pi/server.py:460",
+        "firmware/pi/dog1_pi/server.py:264-296",
+        "firmware/pi/dog1_pi/server.py:274",
+        "firmware/pi/dog1_pi/server.py:245-261",
+        "firmware/pi/dog1_pi/server.py:212-235"
+      ]
+    },
+    {
+      "band": "band a",
+      "drawn": "targets, then closed loop",
+      "anchors": [
+        "firmware/src/main.cpp:433-440",
+        "firmware/src/main.cpp:628-632"
+      ]
+    },
+    {
+      "band": "band a",
+      "drawn": "50 Hz telemetry, bytes 37-39 (applied echo, sky dash-dot)",
+      "anchors": [
+        "firmware/src/main.cpp:411-414",
+        "firmware/pi/dog1_pi/link.py:191",
+        "firmware/pi/dog1_pi/link.py:44"
+      ]
+    },
+    {
+      "band": "band a",
+      "drawn": "echoed u mapped back to c",
+      "anchors": [
+        "firmware/pi/dog1_pi/server.py:519-588",
+        "firmware/pi/dog1_pi/server.py:590-645"
+      ]
+    },
+    {
+      "band": "band a",
+      "drawn": "telemetry, ack as client seq",
+      "anchors": [
+        "firmware/pi/dog1_pi/server.py:667"
+      ]
+    },
+    {
+      "band": "band a",
+      "drawn": "Arm or Resume confirmed only once ack >= c and the mode agrees",
+      "anchors": [
+        "app/src/main.js:341-342",
+        "app/src/main.js:428-439"
+      ]
+    },
+    {
+      "band": "band b",
+      "drawn": "not confirmed within 500 ms: disarm locally, send no disable, lock Arm",
+      "anchors": [
+        "app/src/main.js:168",
+        "app/src/main.js:154-182",
+        "app/src/main.js:137-148"
+      ]
+    },
+    {
+      "band": "band b",
+      "drawn": "loop [every 250 ms until resolved]",
+      "anchors": [
+        "app/src/main.js:126-133"
+      ]
+    },
+    {
+      "band": "band b",
+      "drawn": "Sync (0x02) numbered s",
+      "anchors": [
+        "app/src/main.js:137-148"
+      ]
+    },
+    {
+      "band": "band b",
+      "drawn": "Sync frame, its own u counter",
+      "anchors": [
+        "firmware/pi/dog1_pi/server.py:790-808"
+      ]
+    },
+    {
+      "band": "band b",
+      "drawn": "never touches supervisor, command buffer or actuators; sync ack <- u under holdback",
+      "anchors": [
+        "firmware/src/main.cpp:284-287",
+        "firmware/src/main.cpp:285",
+        "firmware/src/main.cpp:608",
+        "firmware/src/main.cpp:614"
+      ]
+    },
+    {
+      "band": "band b",
+      "drawn": "sync ack in byte 39",
+      "anchors": [
+        "firmware/src/main.cpp:411-414"
+      ]
+    },
+    {
+      "band": "band b",
+      "drawn": "sync ack mapped to s",
+      "anchors": [
+        "firmware/pi/dog1_pi/server.py:590-645",
+        "firmware/pi/dog1_pi/server.py:667"
+      ]
+    },
+    {
+      "band": "band b",
+      "drawn": "resolved once ack >= c or sync ack >= s; Arm unlocks",
+      "anchors": [
+        "app/src/main.js:461-466"
+      ]
+    },
+    {
+      "band": "band c",
+      "drawn": "reset when a driver connects or leaves, on takeover or serial reopen",
+      "anchors": [
+        "firmware/pi/dog1_pi/server.py:334-388",
+        "firmware/pi/dog1_pi/server.py:203 (link close)",
+        "firmware/pi/dog1_pi/server.py:701 (serial link lost)",
+        "firmware/pi/dog1_pi/server.py:717 (serial link reopened)",
+        "firmware/pi/dog1_pi/server.py:979 (new driver)",
+        "firmware/pi/dog1_pi/server.py:1024 (takeover)",
+        "firmware/pi/dog1_pi/server.py:1046 (driver disconnect)"
+      ]
+    },
+    {
+      "band": "band c",
+      "drawn": "ESC 0x00 END ends a started frame",
+      "anchors": [
+        "firmware/pi/dog1_pi/server.py:340-352",
+        "firmware/pi/dog1_pi/server.py:348"
+      ]
+    },
+    {
+      "band": "band c",
+      "drawn": "decoder drops the frame",
+      "anchors": [
+        "firmware/src/link.cpp:153-182",
+        "firmware/pi/dog1_pi/link.py:223-257"
+      ]
+    },
+    {
+      "band": "band c",
+      "drawn": "unstarted energizing, clear and Sync frames dropped; plain stops kept without client seq",
+      "anchors": [
+        "firmware/pi/dog1_pi/server.py:371-385"
+      ]
+    }
+  ],
+  "reset_sites": [
+    {
+      "file": "firmware/pi/dog1_pi/server.py",
+      "line": 203,
+      "event": "link close",
+      "text": "self._reset_acks(link_reset=True)"
+    },
+    {
+      "file": "firmware/pi/dog1_pi/server.py",
+      "line": 701,
+      "event": "serial link lost",
+      "text": "self._reset_acks(link_reset=True)"
+    },
+    {
+      "file": "firmware/pi/dog1_pi/server.py",
+      "line": 717,
+      "event": "serial link reopened",
+      "text": "self._reset_acks(link_reset=True)"
+    },
+    {
+      "file": "firmware/pi/dog1_pi/server.py",
+      "line": 979,
+      "event": "new driver",
+      "text": "self._reset_acks()"
+    },
+    {
+      "file": "firmware/pi/dog1_pi/server.py",
+      "line": 1024,
+      "event": "takeover",
+      "text": "self._reset_acks()"
+    },
+    {
+      "file": "firmware/pi/dog1_pi/server.py",
+      "line": 1046,
+      "event": "driver disconnect",
+      "text": "self._reset_acks()"
+    }
+  ],
+  "encoding": {
+    "client seq c and Sync seq s": "cobalt, solid, 1.0 pt",
+    "wire seq u": "amber, dash (4, 2)",
+    "applied echo": "sky blue, dash-dot (4, 1.6, 1.2, 1.6)",
+    "CAN traffic": "ink, 0.6 pt",
+    "ring": "names the number a stroke carries",
+    "notes": "slate-deep text beside a lifeline"
+  },
+  "flags": []
+}

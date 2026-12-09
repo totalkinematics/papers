@@ -1,0 +1,189 @@
+{
+  "figure": "fig_mcp_skill_architecture",
+  "tex": "sections/03_methodology.tex (figure*, \\tkwidegraphic)",
+  "size_in": [
+    6.5,
+    4.45
+  ],
+  "tier": "T2 (repository-documented); architecture schematic of pinned commits 96587d73 and 7197f8e3",
+  "badges": [],
+  "command": "python3 -B make_fig_mcp_skill_architecture.py",
+  "sources": [
+    {
+      "repo": "tk1 robot, branch tk1-sim-kinebench-ios",
+      "commit": "96587d73015638c4521bfad0fd30270375505a1e",
+      "paths": [
+        "mcp_server/server.py",
+        "kinebench/episode.py",
+        "skills/robot.py",
+        "skills/vision.py",
+        "skills/phone.py",
+        "skills/speech.py",
+        "lowlevel/daemon.py",
+        "lowlevel/client.py",
+        "lowlevel/hardware.py",
+        "spec/robot.py",
+        "docs/software.md",
+        "ios/TK1Face/RobotLink.swift",
+        "ios/project.yml"
+      ],
+      "role": "KineBench/iOS branch (96587d73): server tools, guards, Episode, daemon, cameras, phone"
+    },
+    {
+      "repo": "tk1 robot, skills branch",
+      "commit": "7197f8e30dba9a9de994a5909a53d2e870491f94",
+      "paths": [
+        "mcp_server/server.py",
+        "skills/robot.py"
+      ],
+      "role": "Skills/MCP branch (7197f8e3): identical 14 tool names and guards; delta bounds in Table 2"
+    }
+  ],
+  "printed_values": [
+    {
+      "text": "LLM host (MCP client) on the station",
+      "source": "docs/software.md@a48b3d02:3"
+    },
+    {
+      "text": "KineBench Episode, kinebench/episode.py",
+      "source": "kinebench/episode.py@a48b3d02:51"
+    },
+    {
+      "text": "stdio over SSH (planned deployment)",
+      "source": "mcp_server/server.py@a48b3d02:4; docs/software.md@a48b3d02:8"
+    },
+    {
+      "text": "in-process: _serve() under the SERVING lock",
+      "source": "kinebench/episode.py@a48b3d02:51; kinebench/episode.py@a48b3d02:322"
+    },
+    {
+      "text": "mcp_server/server.py · 14 tools, same names on both branches",
+      "source": "kb.mcp.tools (14 @guarded_tool definitions, mcp_server/server.py@a48b3d02); the extractor asserts the same names at 96587d73, edfd7ab4 and 7197f8e3"
+    },
+    {
+      "text": "say, listen struck: hidden from KineBench",
+      "source": "kinebench/episode.py@a48b3d02:36"
+    },
+    {
+      "text": "+ finish(answer), intercepted by Episode: 14 − 2 + 1 = 13",
+      "source": "kinebench/episode.py@a48b3d02:38; kinebench/episode.py@a48b3d02:38; kinebench/episode.py@a48b3d02:36; mcp_server/server.py + kinebench/episode.py@a48b3d02"
+    },
+    {
+      "text": "tool groups perception / motion / interaction / safety",
+      "source": "sections/03_methodology.tex Section 3.2; union asserted equal to kb.mcp.tools"
+    },
+    {
+      "text": "Δ after walk_to and pick",
+      "source": "fields that differ between the branches: pick_params ['x', 'y', 'z', 'width'] vs ['x', 'y', 'z', 'width', 'height']; walk_to heading Finite vs Heading"
+    },
+    {
+      "text": "Finite: NaN and ±inf refused in every number",
+      "source": "mcp_server/server.py@a48b3d02:34; same guard lines on all four commits: a48b3d02 34, 96587d73 34, edfd7ab4 43, 7197f8e3 43"
+    },
+    {
+      "text": "Stride: walk_to ±2.0 m per axis; turn ±90°",
+      "source": "mcp_server/server.py@a48b3d02:36; skills/robot.py@a48b3d02:48; mcp_server/server.py@a48b3d02:372; skills/robot.py@a48b3d02:55; same guard lines on all four commits: a48b3d02 36, 96587d73 36, edfd7ab4 45, 7197f8e3 45"
+    },
+    {
+      "text": "_motion lock: a second motion tool is refused",
+      "source": "mcp_server/server.py@a48b3d02:197; mcp_server/server.py@a48b3d02:206; same guard lines on all four commits: a48b3d02 196/206, 96587d73 196/206, edfd7ab4 231/241, 7197f8e3 235/245"
+    },
+    {
+      "text": "stop never takes the lock",
+      "source": "mcp_server/server.py@a48b3d02:197; same guard lines on all four commits: a48b3d02 197, 96587d73 197, edfd7ab4 232, 7197f8e3 236"
+    },
+    {
+      "text": "an exception is logged, returned as Failed: <reason>",
+      "source": "mcp_server/server.py@a48b3d02:165; same guard lines on all four commits: a48b3d02 156, 96587d73 156, edfd7ab4 191, 7197f8e3 195"
+    },
+    {
+      "text": "call log: strict JSON; refusals logged; never fails a tool",
+      "source": "mcp_server/server.py@a48b3d02:127; mcp_server/server.py@a48b3d02:52; same guard lines on all four commits: a48b3d02 127/52/106, 96587d73 127/52/106, edfd7ab4 162/62/141, 7197f8e3 166/62/145"
+    },
+    {
+      "text": "Python calls into skills/",
+      "source": "mcp_server/server.py@a48b3d02 imports skills.robot, skills.vision, skills.phone, skills.speech"
+    },
+    {
+      "text": "SteppingLink (simulation substitute, in-process)",
+      "source": "lowlevel/client.py@a48b3d02:154; kinebench/episode.py@a48b3d02:70"
+    },
+    {
+      "text": "TcpLink",
+      "source": "lowlevel/client.py@a48b3d02:118; mcp_server/server.py@a48b3d02 robot() builds TcpLink()"
+    },
+    {
+      "text": "frames fetched over the daemon link",
+      "source": "skills/vision.py@a48b3d02:171"
+    },
+    {
+      "text": "rear camera fetched over the daemon link",
+      "source": "skills/phone.py@a48b3d02:713; SimPhone.photo reads LinkCameras(link).frame(\"phone_rear\")"
+    },
+    {
+      "text": "lowlevel/daemon.py, 250 Hz control, 50 Hz policy",
+      "source": "spec/robot.py@a48b3d02:477; spec/robot.py@a48b3d02:476"
+    },
+    {
+      "text": "JSON-lines RPC on 127.0.0.1:8765",
+      "source": "lowlevel/daemon.py@a48b3d02:3; lowlevel/daemon.py@a48b3d02:48"
+    },
+    {
+      "text": "SafeRobot: sole actuator writer",
+      "source": "docs/software.md@a48b3d02:11"
+    },
+    {
+      "text": "RealCameras: pyrealsense2, UVC",
+      "source": "skills/vision.py@a48b3d02:264"
+    },
+    {
+      "text": "Phone client: TCP 8766, one JSON line per request",
+      "source": "skills/phone.py@a48b3d02:31; skills/phone.py@a48b3d02:3"
+    },
+    {
+      "text": "audio subprocesses",
+      "source": "skills/speech.py@a48b3d02:3; skills/speech.py@a48b3d02:4"
+    },
+    {
+      "text": "Hardware interface (SimRobot and RealHardware implement it)",
+      "source": "lowlevel/hardware.py@a48b3d02:47; lowlevel/hardware.py@a48b3d02:4"
+    },
+    {
+      "text": "SimRobot: MuJoCo, sim/world.py",
+      "source": "kinebench/episode.py@a48b3d02:312; kinebench/episode.py@a48b3d02:306 SimRobot(body, props)"
+    },
+    {
+      "text": "LinkCameras: depth, head, eye_left, eye_right, phone_rear; no wrist cameras",
+      "source": "skills/vision.py@a48b3d02:173; skills/vision.py@a48b3d02:174"
+    },
+    {
+      "text": "SimPhone: rear camera on the head, face remembered",
+      "source": "skills/phone.py@a48b3d02:713"
+    },
+    {
+      "text": "RealHardware: SocketCAN, serial ports; CAN, IMU, servos",
+      "source": "lowlevel/hardware.py@a48b3d02:3; docs/software.md@a48b3d02:8"
+    },
+    {
+      "text": "RealSense D435i: stereo pair, wrist cameras",
+      "source": "skills/vision.py@a48b3d02:264"
+    },
+    {
+      "text": "phone running TK1Face: advertises _tk1face._tcp, dialled as tk1-face.local via getaddrinfo",
+      "source": "ios/TK1Face/RobotLink.swift@a48b3d02:31; ios/project.yml@a48b3d02:30; skills/phone.py@a48b3d02:502; skills/phone.py@a48b3d02:556"
+    },
+    {
+      "text": "mic, speaker",
+      "source": "kinebench/episode.py@a48b3d02:36 (HIDDEN docstring: they need a speaker and microphone)"
+    },
+    {
+      "text": "Pinned unmerged branches: KineBench/iOS 96587d73 · skills/MCP 7197f8e3",
+      "source": "data/p08_constants.json commits kb_r21 (96587d73) and sk_r10 (7197f8e3)"
+    }
+  ],
+  "simplifications": [
+    "LinkCameras and SimPhone are drawn as direct calls from vision.py and phone.py; their frames travel over the daemon link.",
+    "Branch-specific schema differences on pick and walk_to (marked delta) are tabulated in Table 2."
+  ],
+  "discrepancies_with_tex": []
+}

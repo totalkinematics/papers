@@ -1,0 +1,710 @@
+{
+  "paper_id": "p05-tk1-cad-vdi2230",
+  "volume": "vol2-tk1-humanoid",
+  "title": "tk1 Mechanical Architecture and VDI 2230 Fastener Preload Verification",
+  "evidence_pin": {
+    "branch": "audit20261207/tk1-cad-spec-r12",
+    "head_sha": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+    "prior_round_sha": "b3ff6c84b4b655f1c027839cb307af530ca3d90c",
+    "base_sha": "167fc7ea797dfa9ff0da4bd24c9c9eb73943a87b",
+    "council_status": "R12 3/3 finalized: 8/8/8 NEEDS_WORK, 0 Critical, 1 Major per seat"
+  },
+  "build_snapshot": {
+    "pages": 53,
+    "pdf_bytes": 1311362,
+    "pdf_sha256": "53a7a0ad9c054725ab2cefcf7c7eb1ad881f82d74d00a280a0df495803726826",
+    "cold_warm_parity": "identical (0 text diffs, 0 stream diffs, 0 raster diffs across all 53 pages)",
+    "tex_warnings_all_passes": 0
+  },
+  "hardware_honesty_verified": true,
+  "section_files": [
+    {
+      "file": "00_meta_and_abstract.tex",
+      "headings": [
+        "Metadata and Abstract"
+      ],
+      "word_count": 300,
+      "figures_included": [],
+      "tables_defined": [],
+      "citekeys": []
+    },
+    {
+      "file": "01_introduction.tex",
+      "headings": [
+        "Introduction"
+      ],
+      "word_count": 889,
+      "figures_included": [],
+      "tables_defined": [],
+      "citekeys": [
+        "chi2025berkeleyhumanoidlite",
+        "ecss2010fasteners",
+        "katz2019minicheetah",
+        "liao2025berkeleyhumanoid",
+        "seok2015cheetah",
+        "shi2025toddlerbot",
+        "tk2026p01",
+        "tk2026p04",
+        "tk2026p06",
+        "tk2026p07",
+        "tk2026p08",
+        "vdi2015vdi2230"
+      ]
+    },
+    {
+      "file": "02_related_work.tex",
+      "headings": [
+        "Related work"
+      ],
+      "word_count": 1021,
+      "figures_included": [],
+      "tables_defined": [],
+      "citekeys": [
+        "afzal2020challenges",
+        "agrawala2003assembly",
+        "alexander1977threaded",
+        "bickford2008bolted",
+        "bonvoisin2020standardisation",
+        "budynas2019shigley",
+        "chi2025berkeleyhumanoidlite",
+        "dinspec3105_1_2020",
+        "ecss2010fasteners",
+        "garcia2020robotics",
+        "gilbert1988gjk",
+        "grimminger2020solo",
+        "iso2768_1_1989",
+        "junker1969loosening",
+        "kastner2023inserts",
+        "katz2019minicheetah",
+        "keselman2017realsense",
+        "lapeyre2014poppy",
+        "li2008exploded",
+        "liao2025berkeleyhumanoid",
+        "megaro2015interactive",
+        "mehta2014cogeneration",
+        "motosh1976bolts",
+        "ore2017dimensional",
+        "oshwa2012bestpractices",
+        "pan2012fcl",
+        "pirrone2025duck",
+        "saito1990comprehensible",
+        "seok2015cheetah",
+        "shi2025toddlerbot",
+        "therobotstudio2024soarm100",
+        "timperley2018crashing",
+        "tk2026p04",
+        "todorov2012mujoco",
+        "tola2024urdf",
+        "vdi2015vdi2230",
+        "wei2022coacd",
+        "wensing2017proprioceptive",
+        "xie2020preloadcreep"
+      ]
+    },
+    {
+      "file": "03_mechanical_architecture.tex",
+      "headings": [
+        "The \\texttt{tk1"
+      ],
+      "word_count": 3165,
+      "figures_included": [
+        "tk1-waist-exploded",
+        "fig08_mass_budget",
+        "fig09_fastener_census"
+      ],
+      "tables_defined": [
+        "tab:mass_budget_modules",
+        "tab:actuators_spec",
+        "tab:actuators_interfaces"
+      ],
+      "citekeys": [
+        "keselman2017realsense",
+        "therobotstudio2024soarm100"
+      ]
+    },
+    {
+      "file": "04_fastener_sizing_as_code.tex",
+      "headings": [
+        "Fastener sizing as code"
+      ],
+      "word_count": 1688,
+      "figures_included": [],
+      "tables_defined": [],
+      "citekeys": [
+        "goldberg1991floating",
+        "iso2768_1_1989",
+        "monniaux2008pitfalls"
+      ]
+    },
+    {
+      "file": "05_dual_bound_preload_model.tex",
+      "headings": [
+        "Dual-bound preload model with the conical wedge factor"
+      ],
+      "word_count": 3008,
+      "figures_included": [
+        "fig02_kcsk_wedge_mechanics"
+      ],
+      "tables_defined": [
+        "tab:T2_nut_factor_model",
+        "tab:T1_torque_schedule",
+        "tab:threadlocker_matrix"
+      ],
+      "citekeys": [
+        "alexander1977threaded",
+        "bickford2008bolted",
+        "ecss2010fasteners",
+        "kastner2023inserts",
+        "motosh1976bolts",
+        "vdi2015vdi2230"
+      ]
+    },
+    {
+      "file": "06_census_verification.tex",
+      "headings": [
+        "Census verification of every fastener site"
+      ],
+      "word_count": 923,
+      "figures_included": [],
+      "tables_defined": [
+        "tab:verification_stack"
+      ],
+      "citekeys": [
+        "claessen2000quickcheck",
+        "jia2011mutation",
+        "petrovic2022practical"
+      ]
+    },
+    {
+      "file": "07_geometric_verification.tex",
+      "headings": [
+        "Geometric verification"
+      ],
+      "word_count": 793,
+      "figures_included": [],
+      "tables_defined": [],
+      "citekeys": [
+        "gilbert1988gjk",
+        "pan2012fcl",
+        "wei2022coacd"
+      ]
+    },
+    {
+      "file": "08_cad_to_simulation_parity.tex",
+      "headings": [
+        "CAD-to-simulation parity"
+      ],
+      "word_count": 1365,
+      "figures_included": [
+        "fig06_mjcf_parity_pipeline"
+      ],
+      "tables_defined": [],
+      "citekeys": [
+        "lynch2017modernrobotics",
+        "tk2026p07",
+        "todorov2012mujoco",
+        "tola2024urdf"
+      ]
+    },
+    {
+      "file": "09_results.tex",
+      "headings": [
+        "Results"
+      ],
+      "word_count": 1939,
+      "figures_included": [
+        "fig03_strip_margin_census",
+        "fig04_friction_hold_margin",
+        "fig05_a01_torque_window"
+      ],
+      "tables_defined": [
+        "tab:T4_findings_and_status"
+      ],
+      "citekeys": [
+        "iso2768_1_1989",
+        "junker1969loosening",
+        "tk2026p01"
+      ]
+    },
+    {
+      "file": "10_limitations_and_hardware_honesty.tex",
+      "headings": [
+        "Limitations and hardware honesty"
+      ],
+      "word_count": 984,
+      "figures_included": [],
+      "tables_defined": [
+        "tab:strict_xfails"
+      ],
+      "citekeys": [
+        "tk2026p06",
+        "tk2026p07",
+        "tk2026p08",
+        "xie2020preloadcreep"
+      ]
+    },
+    {
+      "file": "11_conclusion.tex",
+      "headings": [
+        "Conclusion"
+      ],
+      "word_count": 349,
+      "figures_included": [],
+      "tables_defined": [],
+      "citekeys": []
+    },
+    {
+      "file": "12_appendix.tex",
+      "headings": [
+        "Bench, special, and undocumented torque classes",
+        "Exact conical nut-factor (\\texorpdfstring{$K_{\\mathrm{csk",
+        "Evidence ledger, audit trajectory, and figure reproduction"
+      ],
+      "word_count": 2521,
+      "figures_included": [
+        "fig10_review_trajectory"
+      ],
+      "tables_defined": [
+        "tab:T1b_bench_schedule",
+        "tab:T1b_special_schedule",
+        "tab:T1b_gap_schedule",
+        "tab:kcsk_sensitivity",
+        "tab:T3_ledger_part1",
+        "tab:T3_ledger_part2"
+      ],
+      "citekeys": [
+        "motosh1976bolts",
+        "vdi2015vdi2230"
+      ]
+    }
+  ],
+  "total_word_count": 18945,
+  "figures": [
+    {
+      "figure_id": "tk1-assembly-hero",
+      "label": "fig:hero",
+      "asset_path": "figures/plates/tk1-assembly-hero.png",
+      "kind": "cad plate (P1 hero PNG)",
+      "defined_in": "main.tex",
+      "referenced_in": [
+        "01_introduction.tex",
+        "02_related_work.tex",
+        "12_appendix.tex"
+      ]
+    },
+    {
+      "figure_id": "tk1-waist-exploded",
+      "label": "fig:tk1_waist_exploded",
+      "asset_path": "figures/plates/tk1-waist-exploded.pdf",
+      "kind": "cad plate (P3 exploded PDF)",
+      "defined_in": "03_mechanical_architecture.tex",
+      "referenced_in": [
+        "03_mechanical_architecture.tex",
+        "12_appendix.tex"
+      ]
+    },
+    {
+      "figure_id": "fig08_mass_budget",
+      "label": "fig:fig08_mass_budget",
+      "asset_path": "figures/fig08_mass_budget.pdf",
+      "kind": "data figure (PDF)",
+      "defined_in": "03_mechanical_architecture.tex",
+      "referenced_in": [
+        "03_mechanical_architecture.tex",
+        "12_appendix.tex"
+      ]
+    },
+    {
+      "figure_id": "fig09_fastener_census",
+      "label": "fig:fig09_fastener_census",
+      "asset_path": "figures/fig09_fastener_census.pdf",
+      "kind": "data figure (PDF)",
+      "defined_in": "03_mechanical_architecture.tex",
+      "referenced_in": [
+        "03_mechanical_architecture.tex",
+        "12_appendix.tex"
+      ]
+    },
+    {
+      "figure_id": "fig02_kcsk_wedge_mechanics",
+      "label": "fig:fig02_kcsk_wedge_mechanics",
+      "asset_path": null,
+      "kind": "figure",
+      "defined_in": "05_dual_bound_preload_model.tex",
+      "referenced_in": [
+        "05_dual_bound_preload_model.tex",
+        "12_appendix.tex"
+      ]
+    },
+    {
+      "figure_id": "fig06_mjcf_parity_pipeline",
+      "label": "fig:fig06_mjcf_parity_pipeline",
+      "asset_path": null,
+      "kind": "figure",
+      "defined_in": "08_cad_to_simulation_parity.tex",
+      "referenced_in": [
+        "08_cad_to_simulation_parity.tex",
+        "12_appendix.tex"
+      ]
+    },
+    {
+      "figure_id": "fig03_strip_margin_census",
+      "label": "fig:fig03_strip_margin_census",
+      "asset_path": "figures/fig03_strip_margin_census.pdf",
+      "kind": "data figure (PDF)",
+      "defined_in": "09_results.tex",
+      "referenced_in": [
+        "09_results.tex",
+        "12_appendix.tex"
+      ]
+    },
+    {
+      "figure_id": "fig04_friction_hold_margin",
+      "label": "fig:fig04_friction_hold_margin",
+      "asset_path": "figures/fig04_friction_hold_margin.pdf",
+      "kind": "data figure (PDF)",
+      "defined_in": "09_results.tex",
+      "referenced_in": [
+        "09_results.tex",
+        "12_appendix.tex"
+      ]
+    },
+    {
+      "figure_id": "fig05_a01_torque_window",
+      "label": "fig:fig05_a01_torque_window",
+      "asset_path": "figures/fig05_a01_torque_window.pdf",
+      "kind": "data figure (PDF)",
+      "defined_in": "09_results.tex",
+      "referenced_in": [
+        "09_results.tex",
+        "12_appendix.tex"
+      ]
+    },
+    {
+      "figure_id": "fig10_review_trajectory",
+      "label": "fig:fig10_review_trajectory",
+      "asset_path": "figures/fig10_review_trajectory.pdf",
+      "kind": "data figure (PDF)",
+      "defined_in": "12_appendix.tex",
+      "referenced_in": [
+        "12_appendix.tex"
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "mass_budget_modules",
+      "label": "tab:mass_budget_modules",
+      "defined_in": "03_mechanical_architecture.tex",
+      "referenced_in": [
+        "03_mechanical_architecture.tex"
+      ]
+    },
+    {
+      "table_id": "actuators_spec",
+      "label": "tab:actuators_spec",
+      "defined_in": "03_mechanical_architecture.tex",
+      "referenced_in": [
+        "03_mechanical_architecture.tex"
+      ]
+    },
+    {
+      "table_id": "actuators_interfaces",
+      "label": "tab:actuators_interfaces",
+      "defined_in": "03_mechanical_architecture.tex",
+      "referenced_in": [
+        "03_mechanical_architecture.tex"
+      ]
+    },
+    {
+      "table_id": "T2_nut_factor_model",
+      "label": "tab:T2_nut_factor_model",
+      "defined_in": "05_dual_bound_preload_model.tex",
+      "referenced_in": [
+        "05_dual_bound_preload_model.tex"
+      ]
+    },
+    {
+      "table_id": "T1_torque_schedule",
+      "label": "tab:T1_torque_schedule",
+      "defined_in": "05_dual_bound_preload_model.tex",
+      "referenced_in": [
+        "05_dual_bound_preload_model.tex",
+        "12_appendix.tex"
+      ]
+    },
+    {
+      "table_id": "threadlocker_matrix",
+      "label": "tab:threadlocker_matrix",
+      "defined_in": "05_dual_bound_preload_model.tex",
+      "referenced_in": [
+        "05_dual_bound_preload_model.tex"
+      ]
+    },
+    {
+      "table_id": "verification_stack",
+      "label": "tab:verification_stack",
+      "defined_in": "06_census_verification.tex",
+      "referenced_in": [
+        "06_census_verification.tex"
+      ]
+    },
+    {
+      "table_id": "T4_findings_and_status",
+      "label": "tab:T4_findings_and_status",
+      "defined_in": "09_results.tex",
+      "referenced_in": [
+        "09_results.tex",
+        "10_limitations_and_hardware_honesty.tex"
+      ]
+    },
+    {
+      "table_id": "strict_xfails",
+      "label": "tab:strict_xfails",
+      "defined_in": "10_limitations_and_hardware_honesty.tex",
+      "referenced_in": [
+        "10_limitations_and_hardware_honesty.tex"
+      ]
+    },
+    {
+      "table_id": "T1b_bench_schedule",
+      "label": "tab:T1b_bench_schedule",
+      "defined_in": "12_appendix.tex",
+      "referenced_in": [
+        "12_appendix.tex"
+      ]
+    },
+    {
+      "table_id": "T1b_special_schedule",
+      "label": "tab:T1b_special_schedule",
+      "defined_in": "12_appendix.tex",
+      "referenced_in": [
+        "12_appendix.tex"
+      ]
+    },
+    {
+      "table_id": "T1b_gap_schedule",
+      "label": "tab:T1b_gap_schedule",
+      "defined_in": "12_appendix.tex",
+      "referenced_in": [
+        "12_appendix.tex"
+      ]
+    },
+    {
+      "table_id": "kcsk_sensitivity",
+      "label": "tab:kcsk_sensitivity",
+      "defined_in": "12_appendix.tex",
+      "referenced_in": [
+        "12_appendix.tex"
+      ]
+    },
+    {
+      "table_id": "T3_ledger_part1",
+      "label": "tab:T3_ledger_part1",
+      "defined_in": "12_appendix.tex",
+      "referenced_in": [
+        "12_appendix.tex"
+      ]
+    },
+    {
+      "table_id": "T3_ledger_part2",
+      "label": "tab:T3_ledger_part2",
+      "defined_in": "12_appendix.tex",
+      "referenced_in": [
+        "12_appendix.tex"
+      ]
+    }
+  ],
+  "citations": {
+    "master_bib": "_design_system/master_references.bib",
+    "total_instances": 87,
+    "unique_keys_count": 49,
+    "missing_keys_count": 0,
+    "deprecated_alias_keys_count": 0,
+    "citation_f1": 1.0,
+    "keys": [
+      "afzal2020challenges",
+      "agrawala2003assembly",
+      "alexander1977threaded",
+      "bickford2008bolted",
+      "bonvoisin2020standardisation",
+      "budynas2019shigley",
+      "chi2025berkeleyhumanoidlite",
+      "claessen2000quickcheck",
+      "dinspec3105_1_2020",
+      "ecss2010fasteners",
+      "garcia2020robotics",
+      "gilbert1988gjk",
+      "goldberg1991floating",
+      "grimminger2020solo",
+      "iso2768_1_1989",
+      "jia2011mutation",
+      "junker1969loosening",
+      "kastner2023inserts",
+      "katz2019minicheetah",
+      "keselman2017realsense",
+      "lapeyre2014poppy",
+      "li2008exploded",
+      "liao2025berkeleyhumanoid",
+      "lynch2017modernrobotics",
+      "megaro2015interactive",
+      "mehta2014cogeneration",
+      "monniaux2008pitfalls",
+      "motosh1976bolts",
+      "ore2017dimensional",
+      "oshwa2012bestpractices",
+      "pan2012fcl",
+      "petrovic2022practical",
+      "pirrone2025duck",
+      "saito1990comprehensible",
+      "seok2015cheetah",
+      "shi2025toddlerbot",
+      "therobotstudio2024soarm100",
+      "timperley2018crashing",
+      "tk2026p01",
+      "tk2026p04",
+      "tk2026p06",
+      "tk2026p07",
+      "tk2026p08",
+      "todorov2012mujoco",
+      "tola2024urdf",
+      "vdi2015vdi2230",
+      "wei2022coacd",
+      "wensing2017proprioceptive",
+      "xie2020preloadcreep"
+    ]
+  },
+  "validation_summary": {
+    "non_ascii_chars": 0,
+    "unbalanced_braces_or_envs": 0,
+    "raw_unescaped_underscores": 0,
+    "tabular_column_mismatches": 0,
+    "broken_refs": 0,
+    "path_or_username_leaks": 0,
+    "reviewer_codename_leaks": 0,
+    "forbidden_hardware_phrases": 0,
+    "gates_passed": "G1-G10 (10/10 PASS)",
+    "status": "PASS"
+  },
+  "forensic_audit_checklist": [
+    {
+      "id": "D-01",
+      "severity": "CRITICAL",
+      "status": "applied",
+      "where": "00_meta_and_abstract.tex, 05_dual_bound_preload_model.tex, 06_census_verification.tex, 09_results.tex, 10_limitations_and_hardware_honesty.tex, 11_conclusion.tex, 12_appendix.tex",
+      "summary": "Reported undowelled L14 foot and W03-W07 wheel friction-only 8.10 N*m vs 14.0 N*m torque_limit (0.579x), 11.67 N*m transient, 8.54 N*m static CoP roll (0.95x), 11.11 N*m 1.3x GRF (0.73x), +/-0.85 deg lash, and Junker self-loosening as open R12-A1."
+    },
+    {
+      "id": "D-02",
+      "severity": "CRITICAL",
+      "status": "applied",
+      "where": "all sections",
+      "summary": "Quarantined false ESP32-S3 MCU attribution for glove1 (zero occurrences)."
+    },
+    {
+      "id": "D-03",
+      "severity": "CRITICAL",
+      "status": "applied",
+      "where": "all sections",
+      "summary": "Quarantined invalidated 16-DOF hand1 and pre-R14 -0.0294 mm hull claims (zero occurrences)."
+    },
+    {
+      "id": "D-04",
+      "severity": "MAJOR",
+      "status": "applied",
+      "where": "05_dual_bound_preload_model.tex, 10_limitations_and_hardware_honesty.tex, 12_appendix.tex",
+      "summary": "Distinguished test-only 1.0/2.2 N*m checks from docs/build.md S4, flagged 8 undocumented fasteners.csv rows (R12-A2), and corrected ankle-block screw total to 16x M3x10 (8/leg)."
+    },
+    {
+      "id": "D-05",
+      "severity": "MAJOR",
+      "status": "applied",
+      "where": "00_meta_and_abstract.tex, 06_census_verification.tex, 09_results.tex, 10_limitations_and_hardware_honesty.tex, 12_appendix.tex",
+      "summary": "Updated R12 blind review to 3/3 finalized 8/8/8 NEEDS_WORK (0 Critical), updated ledger totals (12 CAD rounds / 36 seat reviews / 187 tk1 / 606 across six-repository series), and qualified pytest slices (R12 744e8cc: 795 full, 703+1 skip 44-file, 16-file pass, all 5 strict xfail; R11 b3ff6c8: 748 passed + 5 strict xfail on 51-file slice)."
+    },
+    {
+      "id": "D-06",
+      "severity": "MODERATE",
+      "status": "applied",
+      "where": "05_dual_bound_preload_model.tex, 12_appendix.tex",
+      "summary": "Used exact analytical VDI 2230 equation (1/(2*pi) and 1/sqrt(3)) everywhere so K_sock=0.1397/0.1995 and K_csk=0.1748-0.1825 / 0.2534-0.2831 agree to the last printed digit (zero 0.201/0.255/0.284 drift)."
+    },
+    {
+      "id": "D-07",
+      "severity": "MODERATE",
+      "status": "applied",
+      "where": "03_mechanical_architecture.tex, 07_geometric_verification.tex, 10_limitations_and_hardware_honesty.tex, 12_appendix.tex",
+      "summary": "Attributed 12.47-12.48 / 13.00 N*m (96% cyclic) strictly to left_hip_roll (RS03), documented resolution of pre-audit 13.28 N*m over-adduction clamp, and used TARGET_MASS_KG = 21.88 kg (never 25.0 kg)."
+    },
+    {
+      "id": "D-08",
+      "severity": "MODERATE",
+      "status": "applied",
+      "where": "03_mechanical_architecture.tex, 12_appendix.tex",
+      "summary": "Explicitly reconciled straight-leg LEGS.base_height = 0.505 m with bent-knee standing crouch 0.4962 m ~= working_height = 0.495 m (STAND/WHEELS)."
+    },
+    {
+      "id": "D-09",
+      "severity": "MODERATE",
+      "status": "applied",
+      "where": "08_cad_to_simulation_parity.tex, 10_limitations_and_hardware_honesty.tex",
+      "summary": "Explicitly distinguished CAD B-Rep masses/CoMs/6-component inertias (32/32 source=cad) from sim/estimate.py analytical primitive MuJoCo contact geoms and homogeneous-density / 0.450 kg reserve modeling."
+    },
+    {
+      "id": "D-10",
+      "severity": "MINOR",
+      "status": "applied",
+      "where": "04_fastener_sizing_as_code.tex",
+      "summary": "Anchored waist.plate_tol() to exact lines cad/waist.py:58-60 (with catch-load/torque constants at :72-79)."
+    },
+    {
+      "id": "D-11",
+      "severity": "MINOR",
+      "status": "applied",
+      "where": "04_fastener_sizing_as_code.tex, 10_limitations_and_hardware_honesty.tex, 12_appendix.tex",
+      "summary": "Noted eye_nut_screw() omitted WASHER_TOL['M8'] = 0.20 mm at cad/lib/build.py:749-753 while verifying M8x16 still clears at L_full,min = 5.663 mm >= 5.60 mm (+0.063 mm)."
+    },
+    {
+      "id": "D-12",
+      "severity": "MINOR",
+      "status": "applied",
+      "where": "05_dual_bound_preload_model.tex, 10_limitations_and_hardware_honesty.tex, 12_appendix.tex",
+      "summary": "Qualified AL_THREAD_SHEAR_MPA = 186.0 MPa explicitly as a modeled wrought 6061-T6 reference strength over uncertified vendor actuator flanges and generic M4 standoffs."
+    },
+    {
+      "id": "D-13",
+      "severity": "MINOR",
+      "status": "applied",
+      "where": "00_meta_and_abstract.tex, 03_mechanical_architecture.tex, 10_limitations_and_hardware_honesty.tex, 12_appendix.tex",
+      "summary": "Clarified tools/mass_table.csv has 91 blank weighed_g data rows (lines 2-92 following header line 1)."
+    },
+    {
+      "id": "D-14",
+      "severity": "MINOR",
+      "status": "applied",
+      "where": "all sections",
+      "summary": "Did not quote stale 'six seeded tasks' from unmerged docs/plan.md:125."
+    },
+    {
+      "id": "S3.4-3.7",
+      "severity": "ENHANCEMENT",
+      "status": "applied",
+      "where": "04_fastener_sizing_as_code.tex, 05_dual_bound_preload_model.tex, 09_results.tex",
+      "summary": "Included SendCutSend VENDOR_CONE_MINOR 4.04 mm / M3-in-M4 +0.64 mm sinking, polymer-vs-metal anaerobic locking-chemistry partition, sequential single-cutter OCCT boolean invariant (A07), and counterbore_depth(inf) IEEE-754 non-termination / dual-parser catches."
+    },
+    {
+      "id": "S4-BIB",
+      "severity": "CRITICAL",
+      "status": "applied",
+      "where": "all sections",
+      "summary": "Cited 49 canonical keys verified verbatim in _design_system/master_references.bib (including motosh1976bolts, junker1969loosening, alexander1977threaded, ecss2010fasteners, wensing2017proprioceptive, iso2768_1_1989, todorov2012mujoco, vdi2015vdi2230, gilbert1988gjk) with 0 missing and 0 collapsed alias keys."
+    },
+    {
+      "id": "S5-HONESTY",
+      "severity": "CRITICAL",
+      "status": "applied",
+      "where": "00_meta_and_abstract.tex, 01_introduction.tex, 03_mechanical_architecture.tex, 10_limitations_and_hardware_honesty.tex, 11_conclusion.tex",
+      "summary": "Enforced strict pre-fabrication hardware honesty, all 5 strict xfails (TKM-1 RS02/RS06, D8, D7, C5), Pololu 2692 caster rating caution, companion-system holds (VOLTS_ORDER C2, iOS app), and zero forbidden validation/prototype verbs."
+    }
+  ]
+}

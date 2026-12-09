@@ -1,0 +1,136 @@
+% =============================================================================
+% Section 8: Discussion, Limitations, Hardware Honesty, and Conclusion
+% =============================================================================
+
+\section{Discussion, limitations, and conclusion}
+\label{sec:limitations}
+
+This section translates our empirical results into architectural rules for gated autonomous pipelines, consolidates threats to validity in a claim-strength ledger, documents our pre-fabrication hardware-honesty and reproducibility boundaries, and concludes.
+
+\subsection{Architectural implications for gated autonomous pipelines}
+\label{sec:limitations-implications}
+
+Each design rule below is grounded in our observations across 590 locked reviews (601 through the epilogue).
+Because the campaign was observational rather than a randomized trial, we state these as architectural principles rather than causal proofs:
+\begin{enumerate}
+  \item \emph{Gate on the cross-family union and never rely solely on same-family reviewers.} Under single-seat blind gating in $\mathcal{T}_{B}$, Neon accepted 23/176 contested commits (8 over a sibling C/M flag) and Carbon accepted 21/176 (6 over a sibling C/M flag). Even the intra-family Gemini pair $\{\mathrm{N}, \mathrm{C}\}$ left 10/176 contested passes open (11 including post-snapshot R33), whereas both cross-family pairs achieved 0/176. Whenever an autonomous fixer shares a lineage with reviewers, cross-family gating counters self-preference blind spots \citep{panickssery2024self,goel2025greatmodels}.
+  \item \emph{Report gate-level metrics and Byrt $\kappa_{\max}$ ceilings alongside score means.} Nearly equal rubric means (\mbox{8.19--8.26}, Friedman $p = 0.122$) masked a $20\times$~ceiling gap and $3\times$~Major-count spread. Panel audits should report contested passes, sole blockers, subset coverage, severity agreement, and marginal $[\kappa_{\min}, \kappa_{\max}]$ bounds \citep{byrt1993bias}.
+  \item \emph{Enforce strict blindness (\mbox{$I_{1}$--$I_{4}$}) by default.} Stripping prior reports, sibling verdicts, and optimistic commit labels costs negligible effort while coinciding with sharp anchoring suppression across matched early rounds (47.1\% to 8.3\% at the triplet level; $19.3\times$ at the review level) and on identical commit \texttt{55b916e}.
+  \item \emph{Treat sustained adjacent regressions as an architectural-review trigger.} With 59.9\% of adjacent fix transitions followed by higher Major or Minor counts and 52.4\% dropping below 9/9/9 after reaching $\ge 9/9/9$, fixers cannot be assumed to converge monotonically. When module complexity compounds across consecutive C/M-flagged rounds without raising the council floor, pipelines should escalate from local patching to contract replacement---the focus of companion Paper~02 \citep{tk2026p02}.
+  \item \emph{Decouple local verification compute from pure-LLM review concurrency.} Sustaining 600+ parallel blind dispatches on one workstation requires isolating heavy CAD, simulation, and sanitizer builds from API-bound review clients under shared request quotas, formalized in companion Paper~03 \citep{tk2026p03}.
+\end{enumerate}
+
+\subsection{Threats to validity and claim-strength ledger}
+\label{sec:limitations-threats}
+
+\Cref{tab:p01_claims_ledger} consolidates our six core empirical claims with their cohorts, design strength ratings, and binding caveats.
+No prose statement elsewhere in this monograph should be read as stronger than its corresponding row in \cref{tab:p01_claims_ledger}.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Three core claims rest on full locked descriptive or council-relative corpora (K1, K2, K5), whereas cross-family and anchoring inferences carry explicit confounding caveats (K3, K4) and case studies are illustrative (K6).
+  Strength reflects study design rather than effect size.}
+  \label{tab:p01_claims_ledger}
+  \tkwide{%
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}l >{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}p{7.8em}
+      >{\raggedright\arraybackslash}p{6.8em}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    ID & Claim summary & Cohort / $n$ & Design strength & Binding caveat \\
+    \midrule
+    K1 & Similar means (\mbox{8.19--8.26}), divergent pass and C/M gates & $\mathcal{T}_{B}$ ($n = 176$) & Strong (observational) & Non-significant Friedman test is not equivalence; severities self-assigned. \\
+    \addlinespace[1.5pt]
+    K2 & Complementary C/M misses and 3-way Shapley roles & $\mathcal{T}_{B}$ (139 C/M, 25 Crit) & Strong (council-rel.) & No external ground-truth defect oracle; $\gamma(\mathcal{M}) \equiv 1$ by construction. \\
+    \addlinespace[1.5pt]
+    K3 & Cross-family divergence exceeds intra-family & $\mathcal{T}_{B}$ ($n = 176$, $K = 13$) & Moderate, mixed & $\Delta\kappa_{\mathrm{QW}}$ survives round-level Holm ($p_{\mathrm{Holm}} = 0.0304$) and $K = 13$ cluster bootstrap ($p = 0.0320$, Carbon--Opus $p_{\mathrm{Holm,cl}} = 0.0420$); scalar MAE fails slice clustering ($p \ge 0.112$); family confounded with effort and 2:1 ratio. \\
+    \addlinespace[1.5pt]
+    K4 & Blind protocol consistent with reduced anchoring & $n = 1$ A/B; 24 vs.\ 17 ($r \le 4$) & Suggestive & $I_{1}$--$I_{4}$ bundled; pre-blind early/calendar-confounded; strict 174 vs.\ 18 keeps pass gap only ($p = 0.0306$). \\
+    \addlinespace[1.5pt]
+    K5 & High adjacent-round fix regression incidence (59.9\%) & $n = 177$ transitions & Strong (descriptive) & Conflates patch-induced regressions with fresh blind discovery variance and regression to the mean. \\
+    \addlinespace[1.5pt]
+    K6 & Verification proxies miss executable defects under green gates & 6 cases + epilogue & Illustrative & Purposively selected commits, not a probability sample; R32/R22 await council confirmation. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\paragraph{Design and observational confounds}
+All 590 locked reviews (601 with epilogue) come from a single autonomous engineering campaign across six repositories without randomized assignment of seats, prompts, or protocol timing.
+Because invariants \mbox{$I_{1}$--$I_{4}$} entered as a bundle and compliance markers (\mbox{$I_{2}$--$I_{4}$}) are measured only as lower bounds in report text, we cannot partition anchoring reduction across individual invariants.
+Model family is also confounded with model identity, recorded reasoning budget (\texttt{xhigh} vs.\ \texttt{high} vs.\ \texttt{max}), report length (Opus median 3,304 words vs.\ \mbox{2,085--2,242}), and the 2:1 Gemini-to-Claude ratio.
+Finally, fixer commits were predominantly authored by Gemini~4 Neon, coupling cross-family divergence with potential author--reviewer self-preference \citep{panickssery2024self}.
+
+\paragraph{Measurement, serial dependence, and multiplicity}
+Without an external human adjudication oracle across all 590 commits, coverage $\gamma(S)$, contested passes, and Shapley shares remain strictly \emph{council-relative}.
+No seat earns credit for defects missed by all three models, and self-assigned severities vary across seats (for instance, Opus's 9/9 strict-cohort sole blocks cited Minor or Improvement items rather than C/M flags).
+Consecutive rounds within a slice also share code, history, and fixer context, violating round-level independence.
+We therefore paired round-level BCa bootstraps and exact $2^{176}$ sign-flip tests with exact $2^{13}$ slice-cluster permutation tests and cluster bootstraps, showing transparently that scalar MAE contrasts do not survive $K = 13$ clustering.
+Holm--Bonferroni adjustments control family-wise error within each pre-specified test family (\cref{app:stats}).
+Data-hygiene discrepancies across logging instruments (593 raw TSV lines, 3 malformed exclusions including schema-shifted \tkpath{tk1/power-bom-docs} R10 Opus, 590 valid reviews, 606 report files, and 625 dispatches) are reconciled without assumption in \cref{app:notation}.
+
+\paragraph{Decisive follow-up studies}
+Four controlled experiments would remove the largest remaining validity limits.
+First, randomized blind versus anchored assignment across matched commits can isolate each invariant in \mbox{$I_{1}$--$I_{4}$}.
+Second, seeded-defect injection extending mutation testing \citep{jia2011mutation} can measure absolute recall and precision against known ground truth.
+Third, balanced factorial rotation across model families, reasoning budgets, and fixer lineages can separate pretraining diversity from self-preference and compute effort.
+Fourth, independent blind human adjudication can calibrate finding overlap across multi-seat commits.
+
+\subsection{Hardware honesty, strict \texttt{xfail} governance, ethics, and reproducibility}
+\label{sec:limitations-hardware}
+
+No physical robot hardware across all six repositories (\tkpath{tk1}, \tkpath{hand1}, \tkpath{glove1}, \tkpath{dog1}, \texttt{robotics-\allowbreak builds}, or \tkpath{site}) has been ordered, fabricated, 3D-printed, machined, wired, assembled, or energized.
+This monograph makes no claim regarding physical robot performance, structural durability, electrical commissioning, or field safety.
+Every CAD clearance, FEA or stiffness bound, sanitizer check, CAN state-machine simulation, and stress-harness crash reproduction derives strictly from pre-fabrication software artifacts.
+
+To prevent autonomous fix loops from silently waiving open physical or budget trade-offs, each repository pins unresolved holds as a strict \texttt{pytest} \texttt{xfail} gate (or, on \tkpath{hand1}, as a mandatory Stage~0 bench procedure).
+Specifically, each CI hold carries a \tkpath{@pytest.mark.xfail(strict=True)} decorator (\cref{tab:p01_xfail_governance}).
+Under \texttt{strict=True} semantics, an unexpected pass (\texttt{XPASS}) fails the CI build immediately, forcing explicit engineering re-verification whenever geometry or parameters drift rather than masking regressions.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Twenty-nine \texttt{strict=True} \texttt{xfail} gates across three robot repositories hold unresolved physical and budget decisions open in CI, while three pass with zero xfails.
+  Unexpected passes (\texttt{XPASS}) fail the build; on \texttt{tk1}, 3 Power-slice xfails overlap the 5 CAD holds, and on \texttt{dog1}, the 14th landed in epilogue R10 \texttt{27fecef} (13 at R9 snapshot \texttt{2857db4}).}
+  \label{tab:p01_xfail_governance}
+  \tkwide{%
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}l >{\raggedright\arraybackslash}p{7.8em}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Repository & Strict \texttt{xfail} items & Audited physical / owner-decision boundaries held open \\
+    \midrule
+    \tkpath{tk1} & 5 (3 shared in Power) & Vendor STEP vs.\ drawing thread-depth holds on RS02/RS06 (2 items, gated on physical depth gauge); L08/L09 M3 countersink edge breakout (D8, 1); P04 battery strap slots (D7, 1); \tkqty{5}{\ampere} MINI fuse \tkqty{1}{\kilo\ampere} interrupt rating vs.\ 1.1--\tkqty{1.9}{\kilo\ampere} pack fault current (C5, 1). \\
+    \tkpath{glove1} & 10 (CAD); 0 (Fw) & Cover post M3 insert wall (1); link2 M2 stud wall (1); RealSense D405 mount intrusion across M/L (2); Vive Tracker tab overhang (1); carriage neck stall stress (1); rack ball-link curl clearance M/L (2); XL330 rear cable reliefs (1); dorsal thumb yaw limit (1). \\
+    \tkpath{dog1} & 14 (8 base + 6 audit) & \$2,200 BOM budget cap (2); \tkqty{174}{\milli\meter} unfused positive battery lead (1); rope-to-drum inner-rim crossing (1); small-drum travel wraps across 3 joints (3); trot-stride IK bound held by firmware guard (1); plus 6 CAD/FEA structural holds (housing assembly, 6801 bearing $C_{0}$, \tkqty{0.858}{\milli\meter} hip-block deflection, M4 slip, 685ZZ/695ZZ bearing load, M3 set-screw fatigue; 14th at R10 \texttt{27fecef}, 13 at R9 snapshot). \\
+    \tkpath{hand1} & 0 & 512/512 CAD/guide and 321/321 firmware/app tests pass with 0 xfails; physical unknowns (clone servo tolerances, \tkqty{82}{\newton} crimp pull, PETG creep) are gated as mandatory Stage~0 bench procedures. \\
+    \tkpath{robotics-builds} & 0 & 989/989 tests across 6 planned community builds pass with 0 xfails; zero parts ordered or assembled. \\
+    \tkpath{site} & 0 & Static HTML5, CSP, layout, and copy-honesty suites pass (0~xfails). \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\paragraph{Ethics and LLM-use disclosure}
+This monograph involves no human subjects and no personal data; every audited file is an engineering artifact produced within the campaign.
+Frontier LLMs from the studied families served as autonomous fixers, blind council seats, and drafting assistants (consistent with automated research workflows \citep{song2026paperorchestra,tk2026p03}), creating a self-preference risk \citep{panickssery2024self}.
+We mitigate this risk by locking all tables to deterministic scripts over immutable ledgers (seed \texttt{20261208}, $B = 10{,}000$), auditing every claim and citation across model families, and reporting negative outcomes verbatim (including non-significant slice-clustered MAE and Byrt's $\kappa_{\max}$ ceiling).
+No provider-internal quota values, endpoint credentials, or private workstation paths appear anywhere in this monograph.
+
+\paragraph{Reproducibility}
+Every primary table in \cref{sec:calibration,sec:shapley,sec:anchoring} reproduces deterministically (seed \texttt{20261208}, $B = 10{,}000$) from the \mbox{2026-12-08} 18:58 EST ledger via the resampling, Wilson, Type~7, and Holm--Bonferroni methods of \cref{sec:protocol-math} \citep{efron1987bca,wilson1927probable,hyndman1996sample,holm1979simple} (\cref{app:stats}).
+From \tkpath{figures/}, the command \texttt{MPLBACKEND=Agg} \texttt{python} \texttt{gen\_figures.py} regenerates all six data figures (single-threaded BLAS flags are pinned in \tkpath{figure_manifest.json}), while \tkpath{fig_p01_blind_protocol.tex} draws \cref{fig:p01_blind_protocol} at build time.
+Because hosted frontier weights and latencies evolve, archived council reports, git SHAs, and raw ledgers pin every historical observation.
+
+\subsection{Conclusion}
+\label{sec:conclusion}
+
+Evaluating autonomous commit-gating councils by average scores alone conceals the tail behaviors that govern release quality.
+Across this pre-fabrication campaign, identical-commit audits by Gemini~4 Neon, Gemini~4 Carbon, and Claude Opus~5.5 yielded nearly identical score means (8.26, 8.19, and 8.22; Friedman $p = 0.122$).
+Yet those equal averages coexisted with opposing ceiling thresholds, low cross-family severity overlap, and distinct Shapley roles spanning gate stringency, Critical/Major breadth, and Critical-only spotting.
+
+Three operational lessons follow for pipelines configured like this campaign.
+First, gate evaluation should pair contested-pass rates, sole-blocker shares, and Byrt $\kappa_{\max}$ ceilings with non-degenerate severity overlap and slice-clustered uncertainty intervals.
+Second, procedural blindness (\mbox{$I_{1}$--$I_{4}$}) strips score anchors at negligible cost, while cross-family pairing closes contested-pass leaks that persist within one family.
+Third, because non-monotonic adjacent rounds are routine and green test suites missed executable defects, councils should treat sustained defect churn as a reset trigger rather than assuming monotonic convergence.
+Within the observational limits of our deployed 2:1 configuration---where family remains coupled with reasoning effort and fixer lineage, awaiting controlled factorial trials---blind cross-family union gates provide a practical, auditable foundation for automated verification.

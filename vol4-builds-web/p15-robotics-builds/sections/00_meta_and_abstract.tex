@@ -1,0 +1,34 @@
+% =============================================================================
+% Paper 15 (Volume IV): Hardware-Honest Automated Verification for 3D-Printable
+% Robotics Builds (amazinghand, hexapods, rocky-desk, so-101, stringman, xlerobot)
+% File: sections/00_meta_and_abstract.tex
+% Pinned evidence commit: 177f5321466af2eb2b7b1b5f2974819cef8ecad9
+% =============================================================================
+
+\title{Hardware-Honest Automated Verification for 3D-Printable Robotics Builds}
+
+% Optional subtitle metadata for series monograph wrapper consumption:
+% \subtitle{Executable Specifications, Guarded Physical Models, and Twelve-Round Blind Audits}
+
+\begin{abstract}
+\emph{Context and problem.}
+Open-source 3D-printable robots have lowered nominal parts costs to hundreds of dollars, yet destructive build errors routinely enter shopping carts, wiring plans, and assembly manifests \emph{before} hardware ships.
+Count-only bill-of-materials (BOM) checks are invariant under joint-slot permutations; free-text vendor listings mix decimal commas, peak-versus-continuous currents, and active USB Power Delivery (PD) trigger cables; and pre-purchase analytical models are rarely encoded as fail-closed software guards.
+
+\emph{Method.}
+We study \texttt{robotics-builds}, a dependency-free, MIT-licensed pre-procurement verification monorepo covering six platforms: \texttt{so-101}, \texttt{stringman}, \texttt{amazinghand}, \texttt{xlerobot}, \texttt{rocky-desk}, and \texttt{hexapods}.
+Four interlocking layers enforce (1)~cent-exact \tkpath{decimal.Decimal} BOM governance, carry-over deduplication, three-wave ordering, and mandatory high-risk actuator warnings; (2)~per-slot joint invariants and fail-closed vendor-listing predicates implementing \num{39} diagnostic codes; (3)~five standard-library guarded physical models spanning holonomic omni kinematics and \lfp{} power budgets, 4-cable CDPR minimax statics and 2-variable LP capacity, 18-DOF hexapod exact-rational gait stability and 21-family electrical pre-flight checks, 8-DOF differential hand polytope projection, and host-compiled C++17 neck firmware with a Python voice-intent router; and (4)~twelve longitudinal rounds of strictly blind three-seat cross-family adversarial auditing.
+
+\emph{Results.}
+At pinned commit \texttt{177f532}, the monorepo tracks \num{65} text files with zero third-party runtime dependencies: \num{13337}~LOC across six Python build tools, \num{3166}~LOC of governance modules, \num{723}~LOC of C++17 firmware header, \num{320}~LOC of shell setup tooling, and \num{12728}~LOC across seven test suites (\num{351} functions, \num{989} deterministic \texttt{pytest} cases; \num{0} \texttt{xfail} and \num{0} CI skips across \cpyrange{} under \tkpath{ROCKY_REQUIRE_CPP=1}; \textsc{tv}/\textsc{sv}).
+On the 12-servo \texttt{so-101} manifest, count checks accept all $12!/(7!\,2!\,3!) = \num{7920}$ permutations whereas the joint invariant accepts exactly \num{1} (\textsc{tv}); primary-source auditing confirmed upstream \tkpath{so101.mdx} was correct while blind review caught our own draft \texttt{2c78dc5} \texttt{J1}/\texttt{J2} inversion (\textsc{sv}/\textsc{rr}).
+Across six primary BOMs (\num{93}~rows plus \num{13} optional second-hand rows, \num{106} total), deduplication cuts planned spend from \$\num{2694.06} to \$\num{2313.30} (\$\num{380.76} planned savings; \textsc{sv}).
+Although \texttt{177f532} closed all Round~11 findings (\texttt{H1}--\texttt{H8}) with \num{989}/\num{989} passing tests, two blind Round~12 audits at \texttt{177f532} (both 7/10, \tkpath{NEEDS_WORK}; \textsc{rr}) uncovered four residual defects: $100\times$ angle inflation from punctuation stripping, discarded \texttt{Fraction} gait coercion causing $-\infty$ phantom flight, bidirectional regex errors on electrical ranges, and suboptimal sequential box-then-polytope clamping.
+Across this repository's twelve rounds, structural invariants did not reopen once deployed, whereas free-text regex patches oscillated.
+
+\emph{Hardware honesty boundary.}
+Zero physical hardware has been ordered, printed, assembled, powered, or bench-tested across any platform (\num{0} of \num{106} BOM rows ordered; \num{0} binary CAD assets; \num{0} MuJoCo simulations).
+Every quantitative metric comes from specifications, datasheets, analytical models, host-compiled C++17 tests, and software checks tagged explicitly by evidence class (\textsc{tv}, \textsc{sv}, \textsc{mo}, \textsc{rr}, \textsc{uv}).
+\end{abstract}
+
+{\small\raggedright\noindent\llap{\tklabel{Keywords}\hspace{\tkhang}}open-source robotics, 3D-printable robots, pre-procurement verification, executable specifications, bill-of-materials auditing, exact rational geometry, adversarial cross-family review, hardware honesty.\par}

@@ -1,0 +1,44 @@
+{
+  "figure": "fig12_cosim_guard_matrix",
+  "width_in": 4.6,
+  "height_in": 3.3,
+  "png_px": [
+    1380,
+    990
+  ],
+  "png_dpi": 300,
+  "text_audit": "27 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+  "pin": "3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a",
+  "repo": "dog1",
+  "script": "figures/fig12_cosim_guard_matrix.py",
+  "kind": "data graphic (quantitative latency + regression bar)",
+  "data": [
+    "figures/data/fig08_cells.csv",
+    "figures/data/fig08_cells.json",
+    "sections/06_adversarial_verification.tex (historical aggregate)"
+  ],
+  "producer": "figures/src/fig08_cells.py build/dog1-3b88c5e --node node",
+  "test_file": "app/test/main_guards.test.mjs",
+  "test_blob": "2063485dd48d955074a3c3954259ac5bbca597c0",
+  "matrix_lines": "3071-3099",
+  "node": "v22.23.1",
+  "committed_file_tally": {
+    "tests": 44,
+    "pass": 44,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "provenance": {
+    "panel_a": "T: per-cell causal unlock time (last_arm_click_ms) and final standing mode across all 120 cells",
+    "panel_b": "R vs T: historical aggregate (104/120 limp drops at earlier commit) vs pinned commit (120/120 pass)"
+  },
+  "encoding": {
+    "panel_a": "green solid + vertical bars = U=10 ms across disarm 350-600 ms; slate-deep dashed = U=300 ms; filled marker = Active (12), open marker = Holding (108)",
+    "panel_b": "mauve hatched + hollow triangle = 104/120 earlier-commit limp drops; green solid = 120/120 pass"
+  },
+  "cells": 120,
+  "cells_all_four_pass": 120,
+  "csv_sha256": "f86d0efa623494bdd65552cda07a662c7702149cfb8a222ae3139c1a75a198dc"
+}

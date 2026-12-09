@@ -1,0 +1,54 @@
+% =============================================================================
+% Section 7: Persisting key-cycle obligations
+% =============================================================================
+
+\section{Persisting key-cycle obligations}
+
+This section details how key-cycle obligations survive daemon crashes, failed startups, and standalone bench CLI invocations.
+It specifies the hardened state-file contract, the three operator clearing paths, and three open crash-consistency and witnessing limitations at commit \texttt{14990fa5} (Figure~\ref{fig:fig08_key_cycle_state_file}).
+
+% Wide-tier justification (m021): four parallel lifecycle columns with nested boxes and orthogonal arrows require 6.5 in to hold 7 pt Inter labels cleanly.
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig08_key_cycle_state_file.pdf}
+  \caption{Synchronous setup paths persist key-cycle obligations before sending bus writes, while hardened file inspection and three operator clearing paths conserve blocking latch \texttt{L2} across restarts.
+  A dashed box marks the missing parent-directory \texttt{fsync} durability gap, and a hollow triangle marks open issue \texttt{O5} (CAN-outage indistinguishability on \texttt{--wait-cycle}).}
+  \label{fig:fig08_key_cycle_state_file}
+\end{figure*}
+
+\subsection{Atomic state-file contract, hardened inspector, and startup rollback}
+
+An in-memory \texttt{key\_cycle\_owed} flag would vanish across a daemon crash, a failed startup (such as \texttt{SchedulingRefused} or a missing IMU bridge), or a standalone \texttt{sysid.bench} command.
+To conserve obligations across process lifetimes, \tkpath{lowlevel/powerboard.py}:\penalty80{}46\nobreakdash--56 stores pending records as JSON in \texttt{key-cycle-owed} inside the daemon's systemd state directory (\texttt{StateDirectory=tk1}, provisioned across all three unit files).
+
+Before writing on synchronous paths (\texttt{configure()} :1442\nobreakdash--1507, \texttt{clamp\_test()} :487\nobreakdash--526, and \texttt{overcurrent\_test()} :533\nobreakdash--569), the host first reads held registers with \texttt{validate}~=~\texttt{False}.
+Disabling validation during pre-reads lets erased-flash \texttt{0xFFFFFFFF} (\texttt{NaN}) or out-of-range values register as mismatched without writing invalid JSON.
+The host snapshots any prior state file and atomically persists the new obligation \emph{before} sending any \texttt{WRITE\_PARAM} frame (:1477\nobreakdash--1480).
+If the state file is corrupt, symlinked, non-regular, or unwritable, \texttt{OSError} aborts startup before any frame reaches \texttt{can4}.
+
+If \texttt{BusError} interrupts transmission, fine-grained rollback (:1481\nobreakdash--1493) restores the full snapshot when frame~0 (\texttt{0x8003}) fails, or rolls back only \texttt{trip} while keeping \texttt{clamp} persisted when frame~1 (\texttt{0x8001}) fails after \texttt{0x8003} left the socket.
+Next, \texttt{RealHardware\allowbreak.\_open()} passes \texttt{setup\allowbreak.lost\_readbacks} to \texttt{Monitor} and wraps startup errors in \texttt{PowerStartupFailed} so lost read-backs never vanish (\tkpath{lowlevel/real.py}:\penalty80{}233\nobreakdash--253).
+
+Every read passes through \texttt{\_inspect\_state()} (\tkpath{lowlevel/powerboard.py}:\penalty80{}754\nobreakdash--871), defending against tampering, blocking pipes, and malformed JSON:
+\begin{itemize}
+  \item \textit{Descriptor hardening:} Opens files using \texttt{O\_RDONLY}, \texttt{O\_NOFOLLOW}, and \texttt{O\_NONBLOCK}, rejecting symlinks (\texttt{ELOOP}), FIFOs and sockets (\texttt{EOPNOTSUPP} or \texttt{ENXIO}), non-regular files via \texttt{stat\allowbreak.S\_ISREG}, and files exceeding \texttt{\_MAX\_STATE\_BYTES}~=~\tkqty{16384}{\byte} (:751, 765, 793\nobreakdash--801).
+  \item \textit{Strict JSON and schema checks:} Decodes UTF-8 per RFC~8259~\cite{bray2017rfc8259} and rejects IEEE~754 tokens (\texttt{NaN}, \texttt{Infinity}, \texttt{-Infinity})~\cite{goldberg1991floating} via callback \texttt{parse\_constant} = \texttt{\_reject\_json\_constant}. It restricts top-level keys to \texttt{"clamp"} and \texttt{"trip"}, rejects booleans posing as numbers, requires non-empty reasons, bounds \texttt{wanted} to valid ranges, and checks the kernel \texttt{boot\_id} UUID.
+\end{itemize}
+Writes execute via \texttt{\_write\_state()} (:881\nobreakdash--902): \texttt{tempfile\allowbreak.mkstemp} inside the target state directory, write, \texttt{flush()}, \texttt{os.fsync(fd)}, \texttt{os.chmod(..., 0o644)}, and atomic \texttt{os.replace()}.
+
+\subsection{Operator clearing paths and documented durability gaps}
+
+On disk, \texttt{L2} (\texttt{key\_cycle\_owed}) clears \emph{only} via \texttt{acknowledge\_key\_cycle()} (:1192\nobreakdash--1309), called by \texttt{sysid\allowbreak.bench} \mbox{\texttt{power-key-cycled}} (\tkpath{sysid/bench.py}:\penalty80{}31\nobreakdash--33, 1156\nobreakdash--1168), followed by restarting the daemon so \texttt{Monitor} reloads clean state.
+Clearing validates the state-file schema first, reads back live finite in-range \texttt{0x8003} and \texttt{0x8001} values (refusing to clear if the board disagrees with any recorded \texttt{wanted} target), and requires physical power-cycle evidence via one of three paths:
+\begin{enumerate}
+  \item \textit{Onboard host on the \tkqty{24}{\volt} rail} (\mbox{\texttt{power-key-cycled}}): When the Intel N100 runs from the board's \tkqty{24}{\volt} rail, pulling the \texttt{XT90-S} key reboots the PC. \texttt{acknowledge\_key\_cycle()} confirms that \tkpath{/proc/sys/kernel/random/boot_id} differs from every entry's recorded \texttt{boot\_id} (:1293).
+  \item \textit{Wall-powered bench host} (\texttt{--wait-cycle}): During Order-1 bench work where the host stays powered independently, \texttt{witness\_power\_cycle()} (:948\nobreakdash--1037) polls \texttt{can4} (\texttt{probe\_interval}~=~\tkqty{0.25}{\second}, \texttt{poll\_interval}~=~\tkqty{0.05}{\second}, resetting silence on host stalls past \texttt{max\_poll\_gap}). It enforces \texttt{KEY\_CYCLE\_MIN\_SILENCE}~=~\tkqty{5.0}{\second} of continuous board CAN silence (requiring $\texttt{min\_silent\_probes} = \max(2, \lfloor \tkqty{5.0}{\second} / \tkqty{0.5}{\second} \rfloor) = 10$ unanswered probes at :963) within a \tkqty{120.0}{\second} timeout, followed by a live \texttt{Type.STATUS} reply.
+  \item \textit{Corrupt regular-file recovery} (\texttt{--reset-corrupt}): The recovery helper \tkpath{stage_corrupt_key_cycle_recovery()} replaces a malformed regular file (refusing symlinks, non-regular files, or valid records) with a fresh \texttt{boot\_id}-stamped record on the onboard PC, or unlinks it only after witnessing a \texttt{--wait-cycle} power pull on a wall-powered PC (:1141\nobreakdash--1189).
+\end{enumerate}
+
+Three explicit persistence limitations remain open at \texttt{14990fa5}:
+\begin{itemize}
+  \item \textit{Missing parent-directory \texttt{fsync}:} \texttt{\_write\_state()} (:881\nobreakdash--902) flushes the temporary file descriptor before \texttt{os.replace()}, but never opens and calls \texttt{fsync()} on the parent state directory. Under sudden power loss immediately after \texttt{os.replace()}, a filesystem may lose the directory entry update even though file data flushed.
+  \item \textit{Negative status is not proof of cycling:} As noted at \tkpath{docs/build.md}:\penalty80{}1034\nobreakdash--1035, a null \texttt{key\_cycle\_owed} field means only that no unacknowledged write sits in the state file---not cryptographic proof of a key pull. Similarly, a plain \texttt{sudo reboot} rotates \texttt{boot\_id} without pulling the key on an independently powered host.
+  \item \textit{CAN-outage ambiguity} (\texttt{O5}): Because \texttt{witness\_power\_cycle()} observes only CAN silence, \texttt{--wait-cycle} cannot distinguish pulling the \texttt{XT90-S} loop key from unplugging \texttt{can4} or the USB--CAN hub for $\ge \tkqty{5.0}{\second}$ and reconnecting it.
+\end{itemize}

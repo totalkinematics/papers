@@ -1,0 +1,232 @@
+% =============================================================================
+% Section 3: Blind Council Protocol, Corpus, and Statistical Methodology
+% =============================================================================
+
+\section{Blind council protocol, corpus, and methodology}
+\label{sec:protocol}
+
+This section specifies the operational review protocol, the locked multi-repository corpus and its data-hygiene audit, the pre-fabrication hardware-honesty boundary, and the mathematical formulations used throughout \cref{sec:calibration,sec:shapley,sec:anchoring,sec:cases}.
+
+\subsection{Strictly blind cross-family council architecture}
+\label{sec:protocol-invariants}
+
+Let $\mathcal{M} = \{\mathrm{N}, \mathrm{C}, \mathrm{O}\}$ denote the ordered three-seat council: Gemini~4 Neon ($\mathrm{N}$, recorded reasoning budget \texttt{xhigh}), Gemini~4 Carbon ($\mathrm{C}$, budget \texttt{high}), and Claude~Opus~5.5 ($\mathrm{O}$, budget \texttt{max}).
+The panel intentionally spans two distinct vendor lineages---Gemini~4 ($\mathrm{N}, \mathrm{C}$) and Claude ($\mathrm{O}$)---creating one intra-family pair ($\mathrm{N}\text{--}\mathrm{C}$) and two cross-family pairs ($\mathrm{N}\text{--}\mathrm{O}$, $\mathrm{C}\text{--}\mathrm{O}$).
+Every tuple of seat statistics and score triples in this monograph follows the fixed canonical order $\mathrm{N}/\mathrm{C}/\mathrm{O}$.
+
+Each audited workstream is a \emph{slice} $s \in \mathcal{S}$ ($|\mathcal{S}| = 13$) pairing a repository with one scoped target, such as \mbox{\tkpath{hand1/cad-guide}} or \mbox{\tkpath{tk1/power-bom-docs}}.
+Throughout the monograph, $t$ indexes corpus triplets and rounds, while $r$ denotes the within-slice round ordinal ($r = 1, 2, \dots, R_{s}$).
+In round $t$, a fixer agent produces a commit $\sigma(t)$ targeting open findings on slice $s$.
+The orchestrator then dispatches all three council seats in parallel against $\sigma(t)$ (\cref{fig:p01_blind_protocol}).
+Each seat runs read-only inspections, builds, test suites, fuzzers, geometric probes, and mutation checks inside an isolated clone.
+Each seat returns an integer rubric score $x_{m}(t) \in \{0, 1, \dots, 10\}$ (observed range \mbox{3--10}) with a binary gate verdict (\texttt{PASS\_10} or \texttt{NEEDS\_WORK}).
+It also returns self-assigned severity counts $(c_{m}^{\mathrm{cr}}, c_{m}^{\smash[b]{\mathrm{mj}}}, c_{m}^{\mathrm{mn}}, c_{m}^{\mathrm{im}})$ for Critical, Major, Minor, and Improvement items, plus an audit report tagging each finding with a seat-scoped ID such as \texttt{OPUS-R20-1}, \texttt{NEON-R21-1}, or \texttt{CARBON-R11-1}.
+Across all 590 locked reviews, score--verdict integrity holds identically: $x_{m}(t) = 10$ if and only if the verdict is \texttt{PASS\_10} (60 \texttt{PASS\_10}, 530 \texttt{NEEDS\_WORK}, 0 mismatches).
+Zero \texttt{PASS\_10} reviews log any Critical, Major, or Minor defect.
+Nine 9/10 (\texttt{NEEDS\_WORK}) reviews (8 Opus, 1 Carbon) log zero Critical, Major, or Minor defects alongside one or more Improvement items; our coverage metrics therefore separate verdict-gate blocking from explicit defect counts.
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/fig_p01_blind_protocol}
+  \caption{Three seats review the same commit in strict isolation, and the council gate opens only on a unanimous 10/10/10 verdict (0 of 176 blind rounds).
+  Parallel seats audit ephemeral read-only clones under invariants $I_{1}$--$I_{4}$, returning structured verdicts and seat-scoped finding IDs; when the gate stays closed, the union of findings returns to the fixer for round $t + 1$.
+  The bottom strip orders all 625 locked dispatches by launch time across the \mbox{2026-12-07} 15:37 EST cutoff, including 9 transitional launches during \mbox{14:58:45--15:37:00 EST}.}
+  \label{fig:p01_blind_protocol}
+\end{figure}
+
+Following the campaign's transition to blind review (cutoff \mbox{2026-12-07} 15:37 EST; 625 total dispatches with 0 raw errors and 16 retries, 2.56\%), the 83 pre-cutoff dispatches split into 74 pre-blind and 9 transitional launches.
+Those 9 transitional dispatches ran between 14:58:45 and 15:37:00 EST---starting with the blind A/B control \tkpath{tk1/power-bom-docs-blind} R1 alongside \tkpath{hand1/firmware-app} R4 and \tkpath{glove1/firmware-app} R5---followed by 542 post-cutoff blind dispatches.
+Every round under the blind protocol enforces four operational invariants:
+\begin{itemize}
+  \item \emph{Invariant $I_{1}$ (commit identity).} Every seat audits the exact same commit hash $\sigma(t)$ and verifies \texttt{HEAD} before scoring; programmatic checks confirm 193/193 complete triplets with 0 SHA mismatches.
+  \item \emph{Invariant $I_{2}$ (strict information blindness).} Each seat receives an empty prior-report list (\tkpath{prior_report_paths=[]}) and cannot read sibling or earlier reports, preventing bandwagon conformity and cross-seat anchoring.
+  \item \emph{Invariant $I_{3}$ (ephemeral read-only isolation).} Each seat runs in a fresh read-only clone with \texttt{PYTHONDONT\allowbreak WRITEBYTECODE=1} set so concurrent probes cannot mutate the fixer worktree or race on bytecode caches; clean-worktree assertions bracket the review.
+  \item \emph{Invariant $I_{4}$ (prompt and commit neutrality).} Score-anchoring cues---such as ``10/10 candidate,'' ``final lock,'' or prior score summaries---are purged from prompts, task titles, and fixer commit messages.
+\end{itemize}
+Because invariants \mbox{$I_{2}$--$I_{4}$} were enforced procedurally rather than via kernel sandboxing, we audited explicit compliance markers across all 606 archived report files on disk as conservative lower bounds.
+A seat may obey an invariant without echoing its flag in prose; even so, explicit no-bytecode flags appear in 372/606 reports (61.4\%), ephemeral clone or probe paths in 336/606 (55.4\%), and explicit clean-worktree checks in 165/606 (27.2\%).
+Crucially, because \mbox{$I_{1}$--$I_{4}$} were deployed together as a protocol bundle, our empirical contrasts in \cref{sec:anchoring} evaluate the bundle as a whole rather than isolating single invariants.
+
+To prevent inflating reported findings into unverified defect claims, we enforce a three-level \emph{finding status ladder}.
+First, \emph{reported} is the default status for any finding logged by a blind seat with a code anchor or executable probe output.
+Second, \emph{fixer-closed} means a subsequent fixer commit cites the finding ID and claims remediation without independent council confirmation.
+Third, \emph{council-confirmed} means a subsequent blind council round on the remediated SHA independently re-verifies the invariant and confirms closure.
+
+\subsection{Campaign corpus, cohorts, data hygiene, and pre-fabrication boundary}
+\label{sec:protocol-corpus}
+
+\Cref{tab:p01_corpus} summarizes the six repositories and 13 logged slice keys audited during the December 2026 campaign.
+Consistent with series synchronization policy, all omnibus tables in \cref{sec:calibration,sec:shapley,sec:anchoring} use the frozen \mbox{2026-12-08} 18:58:26 EST snapshot so every denominator reconciles atomically.
+Verified post-snapshot commits and council completions through 19:35 EST---lifting the live ledger from 590 to 601 reviews---appear separately in \cref{sec:cases-epilogue}.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Six repositories and 13 slice keys supply 590 seat reviews and 193 complete triplets, of which 176 are canonical blind and 174 are strictly blind.
+  Complete triplets share one commit SHA across all three seats (0 mismatches in 193/193).
+  The single-round control slice \texttt{tk1/power-bom-docs-blind} hosts the identical-commit A/B on \texttt{55b916e}.}
+  \label{tab:p01_corpus}
+  \tkwide{%
+  \begin{tabularx}{\tkwidewidth}{@{}l >{\raggedright\arraybackslash}X
+      S[table-format=2.0] S[table-format=3.0] S[table-format=3.0]
+      S[table-format=3.0] S[table-format=3.0] S[table-format=3.0]@{}}
+    \toprule
+    & & & & & \multicolumn{3}{c@{}}{Triplets} \\
+    \cmidrule(l){6-8}
+    Repository & Artifact scope & {Slices} & {Reviews} & {Rounds}
+      & {$\mathcal{T}_{\mathrm{all}}$} & {$\mathcal{T}_{B}$} & {$\mathcal{T}_{S}$} \\
+    \midrule
+    \texttt{tk1} (humanoid) & CAD/VDI~2230, control/skills, CAN power/BOM, sim/PPO/iOS & 5 & 183 & 62 & 60 & 55 & 55 \\
+    \texttt{hand1} (hand) & 18-DOF CAD/collision hulls/73-page guide, RP2040 C++17 fw/app & 2 & 131 & 44 & 43 & 40 & 39 \\
+    \texttt{glove1} (glove) & Exoskeleton CAD/pinch, OpenRB-150 SAMD21 fw/teleop & 2 & 125 & 43 & 40 & 36 & 36 \\
+    \texttt{dog1} (quadruped) & Capstan CAD/FEM, embedded/Pi causal control and MuJoCo & 2 & 115 & 39 & 38 & 35 & 34 \\
+    \texttt{robotics-builds} & 6 printable robot BOM/kinematics/C++17 verification stacks & 1 & 27 & 9 & 9 & 9 & 9 \\
+    \texttt{site} (web) & Static multi-robot portal, HTML5/CSP/accessibility checks & 1 & 9 & 3 & 3 & 1 & 1 \\
+    \midrule
+    Total & 6 repositories (12 multi-round slices + 1 A/B control) & 13 & 590 & 200 & 193 & 176 & 174 \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\paragraph{Cohort definitions and data-hygiene audit}
+Direct byte-level inspection of the score ledger (\tkpath{council_scores.tsv}) at the \mbox{2026-12-08} 18:58:26 EST lock reveals 593 raw data lines, excluding the header.
+Three malformed lines are excluded during parsing, leaving zero duplicate round--repo--slice--seat keys and exactly 590 unique valid reviews (200 Neon, 196 Carbon, 194 Opus).
+Those reviews span 200 logged (slice, round) pairs, 193 complete 3-seat triplets ($\mathcal{T}_{\mathrm{all}}$), and 7 incomplete rounds with \mbox{1--2} seats (enumerated in \cref{app:notation}).
+Forensic inspection uncovered two concrete root causes for the three excluded lines.
+First, two raw \texttt{NUL} bytes (\texttt{0x00}) in the \mbox{2026-12-08} 18:58:26 EST file inside protocol resync strings on \tkpath{glove1/firmware-app} R17 (Neon and Opus) split their free-text notes across continuation lines while leaving numeric columns intact.
+Second, one column-shifted line (\tkpath{tk1/power-bom-docs} R10 Opus on commit \texttt{4a86aa6}) prepended an ISO timestamp and shifted columns despite a completed 21,204-byte blind report on disk (9/10 \texttt{NEEDS\_WORK}, \texttt{0C/0M/1m/0i}).
+To stay fully reproducible against the locked pipeline, we keep the canonical 590-review, 193-triplet, 176-blind-triplet lock across all omnibus tables and disclose this schema-shift exclusion explicitly.
+Restoring that single shifted row would lift totals to 591 reviews, 194 triplets, and 177 blind triplets without altering any statistical conclusion.
+
+Within $\mathcal{T}_{\mathrm{all}}$ ($n = 193$), tagging rounds whose ledger notes contain \texttt{BLIND} (any seat) defines the \emph{canonical blind cohort} $\mathcal{T}_{B}$ ($n = 176$).
+Its complement is the \emph{canonical pre-blind cohort} $\mathcal{T}_{P} = \mathcal{T}_{\mathrm{all}} \setminus \mathcal{T}_{B}$ ($n = 17$, all in early rounds $r \le 4$).
+Manual audit of all 193 triplets identifies exactly two boundary cases inside $\mathcal{T}_{B}$.
+First, \tkpath{hand1/cad-guide} R1 (7/8/7) matched \texttt{BLIND} solely via Carbon's mechanical description of a ``blind crimp well'' (0/3 seats protocol-blind).
+Second, \tkpath{dog1/firmware-pi-sim-app} R4 (10/10/7, commit \texttt{1c56657}) was a hybrid round where Neon and Carbon ran anchored (10/10) while Opus audited blind (7/10, 2 Major, 6 Minor, 2 Improvement).
+Dropping both boundary rounds defines the \emph{strict all-three-blind sensitivity cohort} $\mathcal{T}_{S}$ (${n = 174}$) and the \emph{clean zero-of-three pre-blind cohort} (${n = 18}$), which adds \tkpath{hand1/cad-guide} R1 and excludes hybrid R4 ($174 + 18 + 1 = 193$).
+We report $\mathcal{T}_{B}$ ($n = 176$) as the canonical main-text cohort and verify every headline result across $\mathcal{T}_{S}$ ($n = 174$) and $\mathcal{T}_{\mathrm{all}}$ ($n = 193$).
+\Cref{fig:p01_campaign_score_grid} maps every seat score across all 13 slices and marks both boundary rounds alongside the identical-commit A/B.
+
+\begin{figure}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig_p01_campaign_score_grid.pdf}
+  \caption{Every score of 4 or below sits in an Opus row, and the sole unanimous 10/10/10 among 193 complete triplets occurred in a pre-blind round.
+  The atlas displays all 590 locked seat reviews across 13 slices and rounds \mbox{R1--R32}, grouped by repository with three seat rows per slice (Neon, Carbon, Opus top to bottom).
+  The connector links commit \texttt{55b916e} under anchored (10/10/10) and blind (7/7/9) protocols, while top brackets and the dagger mark the hybrid \texttt{dog1/firmware-pi-sim-app} R4 and \texttt{hand1/cad-guide} R1 boundary rounds.}
+  \label{fig:p01_campaign_score_grid}
+\end{figure}
+
+\paragraph{Pre-fabrication verification scope}
+Every audited repository holds software artifacts only: parametric B-Rep and STL CAD models, VDI~2230 and finite-element checks, and C++17 firmware for RP2040 and SAMD21 MCUs verified with host ASan/UBSan sanitizers and bit-exact replay.
+They cover MuJoCo physics and PPO pipelines, Swift~6 iOS networking, BOM validators, and build guides \citep{tk2026p04,tk2026p05,tk2026p06,tk2026p07,tk2026p08,tk2026p09,tk2026p10,tk2026p11,tk2026p12,tk2026p13,tk2026p14,tk2026p15,tk2026p16} (hardware status in \cref{sec:limitations-hardware}).
+Open physical or budget design holds are pinned as machine-checked strict \texttt{xfail} test gates (\tkpath{pytest.mark.xfail(strict=True)}).
+Those holds count 5 items on \tkpath{tk1} (3 also gating the Power slice), 10 on \tkpath{glove1}, 14 on \tkpath{dog1} (13 at the R9 snapshot; 14 at epilogue R10 \texttt{27fecef}), and 0 on \tkpath{hand1}, \tkpath{robotics-builds}, and \tkpath{site}.
+
+\subsection{Mathematical formulations and inference protocol}
+\label{sec:protocol-math}
+
+This subsection defines the gate indicators, cooperative Shapley values, reliability metrics, and nonparametric tests used across \cref{sec:calibration,sec:shapley,sec:anchoring}.
+For each triplet $t \in \mathcal{T}_{B}$ ($n = 176$) and seat $m \in \mathcal{M} = \{\mathrm{N}, \mathrm{C}, \mathrm{O}\}$, we define the binary pass indicator $p_{m}(t)$, the Critical\slash Major flag indicator $h_{m}(t)$, and the strict defect count $d_{m}(t)$ (excluding non-blocking Improvement items):
+\begin{equation}
+  \begin{split}
+    p_{m}(t) &= \mathbb{I}\bigl[x_{m}(t) = 10\bigr],\\
+    h_{m}(t) &= \mathbb{I}\bigl[c_{m}^{\mathrm{cr}}(t) + c_{m}^{\smash[b]{\mathrm{mj}}}(t) > 0\bigr],\\
+    d_{m}(t) &= c_{m}^{\mathrm{cr}}(t) + c_{m}^{\smash[b]{\mathrm{mj}}}(t) + c_{m}^{\mathrm{mn}}(t).
+  \end{split}
+  \label{eq:indicators}
+\end{equation}
+The unanimous council gate $U(t)$, the council-flagged indicator $H(t)$, and the within-round score spread $\Delta(t)$ are
+\begin{equation}
+  \begin{split}
+    U(t) &= \prod_{m \in \mathcal{M}} p_{m}(t), \qquad
+            H(t) = \max_{m \in \mathcal{M}} h_{m}(t),\\
+    \Delta(t) &= \max_{m \in \mathcal{M}} x_{m}(t) - \min_{m \in \mathcal{M}} x_{m}(t).
+  \end{split}
+  \label{eq:council-gate}
+\end{equation}
+Because no external ground-truth defect oracle covers all 590 commits, we avoid calling unconfirmed passes ``false passes'' or council flags ``true defects'' in omnibus statistics.
+Instead, we define four strictly \emph{council-relative} behavioral quantities for each seat $m$ and non-empty subset $S \subseteq \mathcal{M}$:
+\begin{equation}
+  \begin{split}
+    \mathrm{CP}_{m} &= \sum_{t \in \mathcal{T}_{B}} p_{m}(t)\,\bigl[1 - U(t)\bigr],\\
+    \mathrm{CP}^{\mathrm{cm}}_{m} &= \sum_{t \in \mathcal{T}_{B}} p_{m}(t) \max_{m' \neq m} h_{m'}(t),
+  \end{split}
+  \label{eq:contested-pass}
+\end{equation}
+\begin{equation}
+  \begin{split}
+    \mathrm{SB}_{m} &= \sum_{t \in \mathcal{T}_{B}} \bigl[1 - p_{m}(t)\bigr] \prod_{m' \neq m} p_{m'}(t),\\
+    \mathrm{SH}_{m} &= \sum_{t \in \mathcal{T}_{B}} h_{m}(t) \prod_{m' \neq m} \bigl[1 - h_{m'}(t)\bigr].
+  \end{split}
+  \label{eq:sole-roles}
+\end{equation}
+Here $\mathrm{CP}_{m}$ counts \emph{contested passes} (seat $m$ awards 10/10 while at least one sibling withholds 10/10), and $\mathrm{CP}^{\mathrm{cm}}_{m}$ restricts contested passes to rounds with a sibling Critical or Major finding.
+Likewise, $\mathrm{SB}_{m}$ counts \emph{sole-blocker} rounds (only $m$ withholds 10/10 when both siblings award 10/10), and $\mathrm{SH}_{m}$ counts \emph{sole C/M flagger} rounds.
+For any target indicator family $y_{m}(t) \in \{0, 1\}$, let $Y(t) = \max_{m \in \mathcal{M}} y_{m}(t)$ denote the council union and define the non-empty union set $\mathcal{T}_{Y} = \{t \in \mathcal{T}_{B} : Y(t) = 1\}$.
+Subset $S$'s \emph{council-relative coverage} is
+\begin{equation}
+  \gamma_{Y}(S) = \frac{\sum_{t \in \mathcal{T}_{Y}} \max_{m \in S} y_{m}(t)}{|\mathcal{T}_{Y}|}, \qquad S \subseteq \mathcal{M}, \quad \gamma_{Y}(\varnothing) = 0.
+  \label{eq:coverage}
+\end{equation}
+By construction, $\gamma_{Y}$ is monotone in $S$ and satisfies $\gamma_{Y}(\mathcal{M}) \equiv 1$.
+The empirical signal lies not in monotonicity itself, but in single-seat gaps and pairwise complements.
+We evaluate \cref{eq:coverage} across four progressively stricter targets.
+Target~(A) is \emph{Non-pass gate} ($y_{m} = 1 - p_{m}$, $|\mathcal{T}_{A}| = 176$), while Target~(B) is \emph{Strict-defect explicit} ($y_{m} = \mathbb{I}[d_{m} > 0]$, $|\mathcal{T}_{B}'| = 174$, excluding two improvement-only Opus 9/10 rounds).
+Target~(C) is \emph{Critical/Major flag} ($y_{m} = h_{m}$, $|\mathcal{T}_{C}| = 139$), and Target~(D) is \emph{Critical-only flag} ($y_{m} = \mathbb{I}[c_{m}^{\mathrm{cr}} > 0]$, $|\mathcal{T}_{D}| = 25$).
+
+To attribute marginal council value without ordering bias, we compute the exact three-player \emph{Shapley value} \citep{shapley1953value} over all $3! = 6$ seat permutations for each characteristic function $v \in \{\gamma_{A}, \gamma_{B'}, \gamma_{C}, \gamma_{D}\}$:
+\begin{equation}
+  \begin{split}
+    \phi_{m}(v) &= \sum_{S \subseteq \mathcal{M} \setminus \{m\}}
+      \frac{|S|!\,(2 - |S|)!}{3!} \bigl[v(S \cup \{m\}) - v(S)\bigr],\\
+    \sum_{m \in \mathcal{M}} \phi_{m}(v) &= v(\mathcal{M}) = 1.
+  \end{split}
+  \label{eq:shapley}
+\end{equation}
+
+\paragraph{Inter-rater divergence and nonparametric tests}
+Between any seat pair $(a, b)$, we measure score disagreement via mean absolute error ($\mathrm{MAE}_{ab}$, defined as $n^{-1}\sum_{t}|x_{a}(t) - x_{b}(t)|$), rank correlation via tie-adjusted Spearman $\rho_{ab}$ and Kendall $\tau_{b,ab}$, and ordinal agreement via quadratic-weighted \mbox{Cohen's} $\kappa_{\mathrm{QW}}$ \citep{cohen1968weighted}:
+\begin{equation}
+  \kappa_{\mathrm{QW}}(a, b)
+  = 1 - \frac{\sum_{i,j} (i - j)^{2} O_{ij}}{\sum_{i,j} (i - j)^{2} E_{ij}}
+  = \frac{2\,\mathrm{Cov}(x_{a}, x_{b})}{\mathrm{Var}(x_{a}) + \mathrm{Var}(x_{b}) + (\bar{x}_{a} - \bar{x}_{b})^{2}},
+  \label{eq:qwk}
+\end{equation}
+which uses population moments, matches Lin's concordance correlation coefficient to $< 10^{-12}$ across all pairs, and is invariant to scale bounds $\{0, \dots, 10\}$ versus $\{3, \dots, 10\}$.
+
+For binary indicators ($p_{m}$ and $h_{m}$) with marginal positive rates $\pi_{a}, \pi_{b}$ and observed agreement $A^{o}_{ab} = (n_{11} + n_{00})/n$, \mbox{Cohen's} $\kappa$ \citep{cohen1960kappa} and its exact marginal feasibility bounds $[\kappa_{\min}, \kappa_{\max}]$ \citep{byrt1993bias,feinstein1990paradox} are
+\begin{equation}
+  \kappa_{ab} = \frac{A^{o}_{ab} - A^{e}_{ab}}{1 - A^{e}_{ab}}, \qquad
+  A^{e}_{ab} = \pi_{a}\pi_{b} + (1 - \pi_{a})(1 - \pi_{b}),
+  \label{eq:cohen-kappa}
+\end{equation}
+\begin{equation}
+  \begin{split}
+    \kappa_{\max}(a, b) &= \frac{1 - |\pi_{a} - \pi_{b}| - A^{e}_{ab}}{1 - A^{e}_{ab}},\\
+    \kappa_{\min}(a, b) &= \frac{\max(0, \pi_{a}+\pi_{b}-1) + \max(0, 1-\pi_{a}-\pi_{b})
+      - A^{e}_{ab}}{1 - A^{e}_{ab}}.
+  \end{split}
+  \label{eq:byrt-bounds}
+\end{equation}
+We pair these bounds with normalized $\kappa / \kappa_{\max}$, prevalence-adjusted bias-adjusted kappa \citep{byrt1993bias}, and Jaccard overlap:
+\[
+  \mathrm{PABAK}_{ab} = 2 A^{o}_{ab} - 1, \qquad
+  J_{ab} = \frac{n_{11}}{n_{11} + n_{10} + n_{01}}.
+\]
+Conditional independence is tested via exact two-sided Fisher hypergeometric $p$-values.
+Three-seat binary agreement uses Fleiss' $\kappa_{F}$ \citep{fleiss1971kappa} and Krippendorff's $\alpha_{K}$ \citep{hayes2007krippendorff}, with the exact large-sample binary null variance of Fleiss, Nee, and Landis (1979) for $R = 3$ raters:
+\[
+  \mathrm{Var}_{0}(\hat{\kappa}_{F}) = \frac{2}{n R (R - 1)}.
+\]
+
+All confidence intervals use seed \texttt{20261208} ($B = 10{,}000$ paired resamples) for bias-corrected accelerated (BCa) bootstrap intervals \citep{efron1987bca}.
+Proportions use Wilson score 95\% intervals \citep{wilson1927probable}, and empirical quantiles use Hyndman--Fan Type~7 \citep{hyndman1996sample}.
+Paired three-seat omnibus contrasts use Friedman's $\chi^{2}_{F}$ \citep{friedman1937ranks} for ordinal or count variables and Cochran's $Q$ \citep{cochran1950comparison} for binary flags.
+Post-hoc contrasts use exact pairwise McNemar \citep{mcnemar1947note} and exact mid-rank dynamic-programming Wilcoxon signed-rank tests.
+Because all scores are integers, each pairwise MAE gap $\Delta_{t} = d_{\mathrm{cross},t} - d_{\mathrm{intra},t}$ satisfies $2\Delta_{t} \in \mathbb{Z}$.
+This permits \emph{exact dynamic-programming convolution over all $2^{176} \approx 9.58 \times 10^{52}$ sign-flip assignments} with zero Monte Carlo error.
+To respect within-slice temporal dependence across rounds, we pair round-level tests across all four pre-specified test families (\cref{app:stats}) with $K = 13$ slice-cluster companions.
+Family~1 uses $B = 10{,}000$ slice-block seat-label permutations for omnibus tests, while Families~2 and~3 use exact $2^{13} = 8{,}192$ slice-cluster sign-flip tests for paired binary and MAE contrasts.
+For MAE and $\Delta\kappa_{\mathrm{QW}}$ (Families~3 and~4), we also run $K = 13$ slice-cluster bootstraps ($B = 10{,}000$, NumPy \texttt{default\_rng}, seed \texttt{20261208}, sorted slice keys) for 95\% intervals and two-sided $p$-values.
+Unpaired blind versus pre-blind contrasts use asymptotic two-sided tie-corrected Mann--Whitney $U$ tests without continuity correction \citep{mann1947test} and Fisher's exact tests at the round (triplet) level as primary inference.
+Finally, we control family-wise Type~I error within each pre-specified test family using Holm--Bonferroni step-down adjusted $p$-values \citep{holm1979simple} alongside raw exact $p$-values.

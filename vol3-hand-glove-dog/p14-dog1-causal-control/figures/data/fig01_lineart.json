@@ -1,0 +1,2554 @@
+{
+ "what": "Figure 1(a) line-art plate of dog1 from the committed STEP twins (P2 plate)",
+ "repo": "dog1",
+ "pin": "3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a",
+ "command": "python figures/src/fig01_lineart.py build/dog1-3b88c5e --subject-width-in 1.75 --pad-px 115",
+ "inputs_checked_against_pin": [
+  "README.md",
+  "app/src/limits.json",
+  "cad/__init__.py",
+  "cad/build_battery.py",
+  "cad/build_capstan.py",
+  "cad/build_carrier.py",
+  "cad/build_chassis.py",
+  "cad/build_ebox.py",
+  "cad/build_hip.py",
+  "cad/build_leg.py",
+  "cad/parameters.py",
+  "firmware/gen_params.py",
+  "firmware/host/dog1_host.cpp",
+  "firmware/include/board_pins.h",
+  "firmware/include/gait.h",
+  "firmware/include/joints.h",
+  "firmware/include/kinematics.h",
+  "firmware/include/link.h",
+  "firmware/include/odrive_can.h",
+  "firmware/include/safety.h",
+  "firmware/include/sensing.h",
+  "firmware/include/tx_pace.h",
+  "firmware/include/usb_report.h",
+  "firmware/pi/dog1_pi/link.py",
+  "firmware/pi/dog1_pi/server.py",
+  "firmware/src/gait.cpp",
+  "firmware/src/joints.cpp",
+  "firmware/src/kinematics.cpp",
+  "firmware/src/link.cpp",
+  "firmware/src/safety.cpp",
+  "firmware/src/sensing.cpp",
+  "firmware/src/tx_pace.cpp",
+  "sim/__init__.py",
+  "sim/firmware_lib.py",
+  "sim/model.py",
+  "sim/sim_server.py",
+  "stl/manifest.csv",
+  "stl/step/battery_cradle.step",
+  "stl/step/cam_mount.step",
+  "stl/step/capstan_drum_bl_a.step",
+  "stl/step/capstan_drum_bl_b.step",
+  "stl/step/capstan_drum_br_a.step",
+  "stl/step/capstan_drum_br_b.step",
+  "stl/step/capstan_drum_fl_a.step",
+  "stl/step/capstan_drum_fl_b.step",
+  "stl/step/capstan_drum_fr_a.step",
+  "stl/step/capstan_drum_fr_b.step",
+  "stl/step/capstan_small_drum_a.step",
+  "stl/step/capstan_small_drum_b.step",
+  "stl/step/carrier_bl.step",
+  "stl/step/carrier_br.step",
+  "stl/step/carrier_fl.step",
+  "stl/step/carrier_fr.step",
+  "stl/step/chassis_core_front.step",
+  "stl/step/chassis_core_rear.step",
+  "stl/step/ebox.step",
+  "stl/step/ebox_lid.step",
+  "stl/step/hip_block_front.step",
+  "stl/step/hip_block_rear.step",
+  "stl/step/leg_crank.step",
+  "stl/step/leg_distal_front.step",
+  "stl/step/leg_distal_rear_left.step",
+  "stl/step/leg_distal_rear_right.step",
+  "stl/step/leg_foot_cup.step",
+  "stl/step/tof_mount.step"
+ ],
+ "view": {
+  "projection": "orthographic three-quarter view",
+  "direction": [
+   1.0,
+   -1.0,
+   0.6
+  ],
+  "elevation_deg": 22.99,
+  "camera_rows_right_up_back": [
+   [
+    0.707107,
+    0.707107,
+    -0.0
+   ],
+   [
+    -0.276172,
+    0.276172,
+    0.920575
+   ],
+   [
+    0.650945,
+    -0.650945,
+    0.390567
+   ]
+  ],
+  "note": "house iso; front of the robot to the lower right, its right side (-Y) toward the viewer"
+ },
+ "light": {
+  "key_light_camera": [
+   -0.45,
+   0.55,
+   0.7
+  ],
+  "tone": "lit = clip(n.L, 0, 1); tone = min(floor((1 - lit) * 4), 3), key light only",
+  "face_tones": {
+   "battery_cradle": {
+    "+X fore wall": 3,
+    "-Y side wall": 1,
+    "+Z top": 0
+   },
+   "ebox": {
+    "+X fore wall": 3,
+    "-Y side wall": 1,
+    "+Z top": 0
+   },
+   "ebox_lid": {
+    "+X fore wall": 3,
+    "-Y side wall": 1,
+    "+Z top": 0
+   }
+  }
+ },
+ "tones": {
+  "ghost": {
+   "ramp": "ghost",
+   "hex": [
+    "F9FBFE",
+    "F3F5F9",
+    "ECEEF1",
+    "E4E5E9"
+   ]
+  },
+  "battery_cradle": {
+   "ramp": "neutral",
+   "hex": [
+    "F3F5FB",
+    "E3E5EB",
+    "CCCFD4",
+    "AEB1B6"
+   ]
+  },
+  "ebox": {
+   "ramp": "subject",
+   "hex": [
+    "D9E2FF",
+    "B6C6F1",
+    "93A3CC",
+    "6B7CA3"
+   ]
+  },
+  "ebox_lid": {
+   "ramp": "subject",
+   "hex": [
+    "D9E2FF",
+    "B6C6F1",
+    "93A3CC",
+    "6B7CA3"
+   ]
+  }
+ },
+ "edges": {
+  "crease_deg": 28.0,
+  "silhouette": "faces on either side differ in facing",
+  "crease": "dihedral above crease_deg, highlighted parts only (ghost parts: silhouettes only)",
+  "visibility": "visible if depth >= 3x3 minimum of the depth buffer - 0.05 mm (as the tkhand renderer) OR depth >= the plane of the triangle covering the sample - 0.05 mm",
+  "min_run_ss_px": 0.6,
+  "douglas_peucker_final_px": 0.35
+ },
+ "deviation": "The plane-depth test is added to the tkhand 3x3 minimum-filter test, which hides valley creases where the depth gradient is steep at this elevation.",
+ "raster": {
+  "dpi": 600,
+  "supersample": 2,
+  "downsample": "box filter",
+  "final_px": [
+   1280,
+   1250
+  ],
+  "px_per_mm_final": 1.667136,
+  "subject_width_in": 1.75,
+  "pad_px": 115,
+  "origin": {
+   "x_mm_at_px0": -393.1609523671733,
+   "y_mm_at_px0": 299.2623223882223
+  }
+ },
+ "mesh": {
+  "linear_mm": 0.15,
+  "angular_rad": 0.2,
+  "weld_mm": 0.001,
+  "bbox_tolerance_mm": 0.15
+ },
+ "parts": {
+  "battery_cradle": {
+   "qty": 1,
+   "step_blob": "131e00705c5a130b8dd9e244d318d057cd36ce6f",
+   "step_sha256": "39a98940d4829f0e56b4eea7593cfc2c767f2cde6b27a8e1080a970971eeb37d",
+   "stl_sha256": "b7aabbff00cf12251bad71520aae83273168f1c107df423a43a972be55e2920a",
+   "step_bbox_mm": [
+    -97.6,
+    -74.0,
+    103.0,
+    97.6,
+    69.0,
+    211.0
+   ],
+   "manifest_extents_mm": [
+    195.2,
+    143.0,
+    108.0
+   ],
+   "extent_deviation_mm": 0.0,
+   "faces": 110,
+   "vertices": 842,
+   "triangles": 1736,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "cam_mount": {
+   "qty": 1,
+   "step_blob": "721fa03478fa955b86aff2c72b9a12ae4e009813",
+   "step_sha256": "f97eb523010c3009d2ceb2d585573caac1b262b1b40cd6e222159c04241e9276",
+   "stl_sha256": "85b7c80e56ad66c0145cf174d14238234acedc9f00b7bbd25d9d5e8db72c8785",
+   "step_bbox_mm": [
+    110.0,
+    -50.0,
+    53.169,
+    185.618,
+    50.0,
+    84.855
+   ],
+   "manifest_extents_mm": [
+    75.6,
+    100.0,
+    31.7
+   ],
+   "extent_deviation_mm": 0.0181,
+   "faces": 26,
+   "vertices": 1040,
+   "triangles": 2108,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "capstan_drum_bl_a": {
+   "qty": 1,
+   "step_blob": "94bcd766ff0d703f64297e856ec1769d50efec08",
+   "step_sha256": "a16a389d801d5a6311bcec540266ca8d1150cf4f64933293e14f63b3ad8179f0",
+   "stl_sha256": "b7132d8e729803a27c066f6051a4b458516052b8e40787cc523ffbc53d74e8e8",
+   "step_bbox_mm": [
+    -69.7,
+    -38.62,
+    -0.0,
+    69.7,
+    69.7,
+    9.0
+   ],
+   "manifest_extents_mm": [
+    139.3,
+    108.3,
+    9.0
+   ],
+   "extent_deviation_mm": 0.1,
+   "faces": 59,
+   "vertices": 6034,
+   "triangles": 12096,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "capstan_drum_bl_b": {
+   "qty": 1,
+   "step_blob": "8181ff9ea2ca935dbb74665f97c3ebe212f307e3",
+   "step_sha256": "8ce193571057f468ffdda939192978d580d5d6e9761594fb91b5e1cc7299febc",
+   "stl_sha256": "c5b9f0285854643e1f8598c7fea63d7966dafbe254986f4565f268cefe91daf8",
+   "step_bbox_mm": [
+    -58.989,
+    -67.635,
+    -0.0,
+    69.7,
+    69.7,
+    9.0
+   ],
+   "manifest_extents_mm": [
+    128.7,
+    137.3,
+    9.0
+   ],
+   "extent_deviation_mm": 0.0351,
+   "faces": 59,
+   "vertices": 5937,
+   "triangles": 11902,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "capstan_drum_br_a": {
+   "qty": 1,
+   "step_blob": "ba09088e74c8d43f90e773140c6e97bab2d10660",
+   "step_sha256": "fa993c67b582596c80351ab0d8047336280cf72cb3aaa71c9bb3c80a41328881",
+   "stl_sha256": "680fb527899e7b8ae94b1ebf7d4d2b18ac44e154fa99a586647b4e26d9bdfcf1",
+   "step_bbox_mm": [
+    -69.7,
+    -38.62,
+    -9.0,
+    69.7,
+    69.7,
+    0.0
+   ],
+   "manifest_extents_mm": [
+    139.3,
+    108.3,
+    9.0
+   ],
+   "extent_deviation_mm": 0.1,
+   "faces": 59,
+   "vertices": 6034,
+   "triangles": 12096,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "capstan_drum_br_b": {
+   "qty": 1,
+   "step_blob": "59ca3db3f23db10cdc2fa0886722b64f4d1f8bde",
+   "step_sha256": "5008a8f67422ae06adce57ec6f5522ac19d6aad24528a783c6c0d308a6699b2f",
+   "stl_sha256": "f039bc9e6ad6dcaa675d087f6cfe622d1e8aafdc9331837bea2d5e106964d07d",
+   "step_bbox_mm": [
+    -58.989,
+    -67.635,
+    -9.0,
+    69.7,
+    69.7,
+    0.0
+   ],
+   "manifest_extents_mm": [
+    128.7,
+    137.3,
+    9.0
+   ],
+   "extent_deviation_mm": 0.0351,
+   "faces": 59,
+   "vertices": 5937,
+   "triangles": 11902,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "capstan_drum_fl_a": {
+   "qty": 1,
+   "step_blob": "618de12a00cb250d413716c32fbda4bb14107c2a",
+   "step_sha256": "23c958215cbfdae88d436d069eb547440c4ebf1622d8b86c4fa4200d68234f94",
+   "stl_sha256": "5a5bb9ceddc4328ff9ea68020309b29948a0233a458e0e308926270c3c919895",
+   "step_bbox_mm": [
+    -69.7,
+    -69.7,
+    -0.0,
+    37.403,
+    69.7,
+    9.0
+   ],
+   "manifest_extents_mm": [
+    107.1,
+    139.4,
+    9.0
+   ],
+   "extent_deviation_mm": 0.003,
+   "faces": 57,
+   "vertices": 5436,
+   "triangles": 10900,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "capstan_drum_fl_b": {
+   "qty": 1,
+   "step_blob": "77fa297a7913f2f19544982685b88cb578ddaa0f",
+   "step_sha256": "46be999a354bbf61ca75689a10744ced74c8ab7241b785d2b73f86adf44d1030",
+   "stl_sha256": "3f76840a70a1b96cfa4ff30fb1705e9f4ae73e732471cd819271885a9f2c5313",
+   "step_bbox_mm": [
+    -67.974,
+    -58.198,
+    -0.0,
+    69.7,
+    69.7,
+    9.0
+   ],
+   "manifest_extents_mm": [
+    137.7,
+    127.9,
+    9.0
+   ],
+   "extent_deviation_mm": 0.0262,
+   "faces": 59,
+   "vertices": 6758,
+   "triangles": 13544,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "capstan_drum_fr_a": {
+   "qty": 1,
+   "step_blob": "5ece2a1ece654f34dea85e8aa51c4cba3d6ba095",
+   "step_sha256": "2f403117d3f1c093e84c1b09afd8ebb56d2754345f015be0aaef52b6b9ce320f",
+   "stl_sha256": "b476b1a15deb2417eb1a4f20611cec6e3e916270e89a24e7cf1cf265ce82b560",
+   "step_bbox_mm": [
+    -69.7,
+    -69.7,
+    -9.0,
+    37.403,
+    69.7,
+    0.0
+   ],
+   "manifest_extents_mm": [
+    107.1,
+    139.4,
+    9.0
+   ],
+   "extent_deviation_mm": 0.003,
+   "faces": 57,
+   "vertices": 5832,
+   "triangles": 11692,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "capstan_drum_fr_b": {
+   "qty": 1,
+   "step_blob": "60c572cafe0bfffe1770313764120fda6aa241c8",
+   "step_sha256": "ebf7e581b78700263abc370675b4173818e4f0a45c4c44971e3ce9f2e97271ad",
+   "stl_sha256": "3328b0f1af100c7d9fede2a95c8148f27beef6175afeb15a47c00ad472ce45eb",
+   "step_bbox_mm": [
+    -67.974,
+    -58.198,
+    -9.0,
+    69.7,
+    69.7,
+    0.0
+   ],
+   "manifest_extents_mm": [
+    137.7,
+    127.9,
+    9.0
+   ],
+   "extent_deviation_mm": 0.0262,
+   "faces": 59,
+   "vertices": 6758,
+   "triangles": 13544,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "capstan_small_drum_a": {
+   "qty": 8,
+   "step_blob": "4a9af4ff22207c309d9088d92a59534a8046b764",
+   "step_sha256": "d068d908ed97d17476ab5ab90c0345e524025943f861e2caed02ff242a39ffeb",
+   "stl_sha256": "a060ab3e3659f427ad3e90ce40cb4e6f3ca8fc2bdc8e68b7c5fb23284d5b8b54",
+   "step_bbox_mm": [
+    -10.25,
+    -10.25,
+    -0.0,
+    10.25,
+    10.25,
+    17.5
+   ],
+   "manifest_extents_mm": [
+    20.5,
+    20.5,
+    17.5
+   ],
+   "extent_deviation_mm": 0.0,
+   "faces": 17,
+   "vertices": 1206,
+   "triangles": 2416,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 8
+  },
+  "capstan_small_drum_b": {
+   "qty": 4,
+   "step_blob": "0b2c23d0127a30067ec058c6fbedae3e418ae391",
+   "step_sha256": "9698092c413a737e7edf0447aa038d3d75c6b8f7832351be6697ae803111b6ca",
+   "stl_sha256": "95927a6f10afcccd7aa77f0859870242754065712c89dcd52103591fcb4253bc",
+   "step_bbox_mm": [
+    -10.25,
+    -10.25,
+    -0.0,
+    10.25,
+    10.25,
+    35.5
+   ],
+   "manifest_extents_mm": [
+    20.5,
+    20.5,
+    35.5
+   ],
+   "extent_deviation_mm": 0.0,
+   "faces": 17,
+   "vertices": 1206,
+   "triangles": 2416,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 4
+  },
+  "carrier_bl": {
+   "qty": 1,
+   "step_blob": "0d0cdee95b0be74646e965e8376e790b8a7b44db",
+   "step_sha256": "b2dee4a608d091fd2fec53b8810b0a4bec688777aaeb8fc69c440724a05781fa",
+   "stl_sha256": "3a44706c1e535f53e72b5b2ce15b87d739c29086cf5c78717749f1df7221f105",
+   "step_bbox_mm": [
+    -278.31,
+    20.3,
+    -104.7,
+    -176.5,
+    145.75,
+    66.72
+   ],
+   "manifest_extents_mm": [
+    101.8,
+    125.4,
+    171.4
+   ],
+   "extent_deviation_mm": 0.05,
+   "faces": 100,
+   "vertices": 7452,
+   "triangles": 14984,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "carrier_br": {
+   "qty": 1,
+   "step_blob": "ae22b150053cc06e913699819c1a13ca26446297",
+   "step_sha256": "3f87da79aac9d47d9ab729a07faa5a35b94d4a553cb31c7818ad574770fd9da8",
+   "stl_sha256": "1dbf1180939ff93d628750e7f9de828c8910b43d9a945bd20f3dfc0276af77b8",
+   "step_bbox_mm": [
+    -278.31,
+    -145.75,
+    -104.7,
+    -176.5,
+    -20.3,
+    66.72
+   ],
+   "manifest_extents_mm": [
+    101.8,
+    125.4,
+    171.4
+   ],
+   "extent_deviation_mm": 0.05,
+   "faces": 101,
+   "vertices": 7566,
+   "triangles": 15212,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "carrier_fl": {
+   "qty": 1,
+   "step_blob": "1c91cb8ab7cd1c06de9c9806353b9d51c5bb3a55",
+   "step_sha256": "d0a1fc31ae1c631412dc4d79fbf3a2f34daead81820dfe9568ee23c45c64ec42",
+   "stl_sha256": "7e722c80ecd7656b36e64b35d5ebd88602e30b5fffe225af47b86b07b579aa55",
+   "step_bbox_mm": [
+    176.5,
+    20.3,
+    -104.7,
+    278.31,
+    145.75,
+    66.72
+   ],
+   "manifest_extents_mm": [
+    101.8,
+    125.4,
+    171.4
+   ],
+   "extent_deviation_mm": 0.05,
+   "faces": 100,
+   "vertices": 7452,
+   "triangles": 14984,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "carrier_fr": {
+   "qty": 1,
+   "step_blob": "432899a40bdaef7f25ce64a492635508af1012ef",
+   "step_sha256": "2b437a9e7395783feb7d657551e006e6a7e52f429ef09fc94d9cbf154b786df4",
+   "stl_sha256": "81d742d17f30dea24b2f6bd889c3b57ba4e1bb1782214d283d1f62350c97ea46",
+   "step_bbox_mm": [
+    176.5,
+    -145.75,
+    -104.7,
+    278.31,
+    -20.3,
+    66.72
+   ],
+   "manifest_extents_mm": [
+    101.8,
+    125.4,
+    171.4
+   ],
+   "extent_deviation_mm": 0.05,
+   "faces": 101,
+   "vertices": 7566,
+   "triangles": 15212,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "chassis_core_front": {
+   "qty": 1,
+   "step_blob": "a35e1d7a07ec4fd07753bf9fb47c3db2b8a08ece",
+   "step_sha256": "46d7ec97d750f74887cbb4687dc423136b836448e3bf5551767866b06d1d7f03",
+   "stl_sha256": "75327972df53d3933c756ff6ab21d0c05e1f956c3f0e22cf6c4e2d84159e7969",
+   "step_bbox_mm": [
+    0.0,
+    -50.0,
+    -55.0,
+    160.0,
+    50.0,
+    55.0
+   ],
+   "manifest_extents_mm": [
+    160.0,
+    100.0,
+    110.0
+   ],
+   "extent_deviation_mm": 0.0,
+   "faces": 61,
+   "vertices": 3308,
+   "triangles": 6656,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "chassis_core_rear": {
+   "qty": 1,
+   "step_blob": "514541f22fc08405d5d9d8cc2c4e92047cad0a9c",
+   "step_sha256": "230439ef2a1f8d882015d322a13fadea839ce9b19fae4351764f8b545a8af5a6",
+   "stl_sha256": "f7955fad29ef58434876eb1ce7f495b290ba0704c5b9f029ceb8302e4d057340",
+   "step_bbox_mm": [
+    -160.0,
+    -50.0,
+    -55.0,
+    0.0,
+    50.0,
+    55.0
+   ],
+   "manifest_extents_mm": [
+    160.0,
+    100.0,
+    110.0
+   ],
+   "extent_deviation_mm": 0.0,
+   "faces": 33,
+   "vertices": 1544,
+   "triangles": 3128,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "ebox": {
+   "qty": 1,
+   "step_blob": "2ee0a54e3aaff23ca44776b68931e4b339db9fff",
+   "step_sha256": "ab8eccdc3d2ca9845f5e11f480cb24aca9d30da9b09ef9ad8ccf4f4d592efbe3",
+   "stl_sha256": "af5d6c08c99680a66e36699f77f2a3ec012b704430349df426ecb9def6def470",
+   "step_bbox_mm": [
+    -100.0,
+    -50.0,
+    0.0,
+    100.0,
+    50.0,
+    45.0
+   ],
+   "manifest_extents_mm": [
+    200.0,
+    100.0,
+    45.0
+   ],
+   "extent_deviation_mm": 0.0,
+   "faces": 151,
+   "vertices": 2256,
+   "triangles": 4628,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "ebox_lid": {
+   "qty": 1,
+   "step_blob": "d6145532cec231c09ef450abdcc568111fc073fb",
+   "step_sha256": "3776cca1fb7874f1cb068a5261d5b08518235806840f192fc1d5c7fb5c04f2db",
+   "stl_sha256": "1484a09189da5e227f391f6e2e6a56f2a50800e1415b1cbc12dece4230a3ccf3",
+   "step_bbox_mm": [
+    -100.0,
+    -50.0,
+    0.0,
+    100.0,
+    50.0,
+    3.0
+   ],
+   "manifest_extents_mm": [
+    200.0,
+    100.0,
+    3.0
+   ],
+   "extent_deviation_mm": 0.0,
+   "faces": 27,
+   "vertices": 1266,
+   "triangles": 2580,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "hip_block_front": {
+   "qty": 1,
+   "step_blob": "7da01dd7a9022169ae4b25063e2dbaa2dc1d7984",
+   "step_sha256": "1197ad86fe2ab97cdec33aa23c0c12b75f1374b1937eff324131b6ef2d3b8846",
+   "stl_sha256": "a300c3de15cb86e177445bfc52f13ae3db6049d32b8ce0a6b56135237d5710f0",
+   "step_bbox_mm": [
+    160.0,
+    -105.0,
+    -81.342,
+    243.75,
+    105.0,
+    50.0
+   ],
+   "manifest_extents_mm": [
+    83.8,
+    210.0,
+    131.3
+   ],
+   "extent_deviation_mm": 0.05,
+   "faces": 82,
+   "vertices": 3706,
+   "triangles": 7480,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "hip_block_rear": {
+   "qty": 1,
+   "step_blob": "563640daf62b7104494ff724983c68d458421ffe",
+   "step_sha256": "55c4975afe73985d4c33f29dd43b3d56df23346f2685c3acb399f073c27413e0",
+   "stl_sha256": "89bfda831d536c17fa19ed9e166d9944f60e14b2ce114c6c80ef4f995ac41826",
+   "step_bbox_mm": [
+    -243.75,
+    -105.0,
+    -81.342,
+    -160.0,
+    105.0,
+    50.0
+   ],
+   "manifest_extents_mm": [
+    83.8,
+    210.0,
+    131.3
+   ],
+   "extent_deviation_mm": 0.05,
+   "faces": 82,
+   "vertices": 3706,
+   "triangles": 7480,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  },
+  "leg_crank": {
+   "qty": 8,
+   "step_blob": "fc57428b7772e7062bcc9c32c300f71bbddb0ede",
+   "step_sha256": "79f58256139259d168723ee8fcc034862bd5873da42a12a3e09e2ed29babf247",
+   "stl_sha256": "c121a043eecca1504a9f88b795db898410615e6a1d52c762863979fd9f9a7eb4",
+   "step_bbox_mm": [
+    -28.0,
+    -28.0,
+    0.0,
+    128.0,
+    28.0,
+    8.0
+   ],
+   "manifest_extents_mm": [
+    156.0,
+    56.0,
+    8.0
+   ],
+   "extent_deviation_mm": 0.0,
+   "faces": 15,
+   "vertices": 1066,
+   "triangles": 2148,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 8
+  },
+  "leg_distal_front": {
+   "qty": 4,
+   "step_blob": "2b877aba5fe5fb46238c24276646b5d65c89e4fe",
+   "step_sha256": "a42aa4b9464e30ef2ac70a7150585117ac94bfc0ad42fd2d02491b515313073b",
+   "stl_sha256": "236702b8b6c9c4d23ecc84d7d38c299d399ecfaa9f7a4cdbcf888270308aa541",
+   "step_bbox_mm": [
+    -8.0,
+    -8.0,
+    0.0,
+    188.0,
+    8.0,
+    8.0
+   ],
+   "manifest_extents_mm": [
+    196.0,
+    16.0,
+    8.0
+   ],
+   "extent_deviation_mm": 0.0,
+   "faces": 12,
+   "vertices": 636,
+   "triangles": 1276,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 4
+  },
+  "leg_distal_rear_left": {
+   "qty": 2,
+   "step_blob": "2b1861e111af846e28aa981da73cd00b167f7756",
+   "step_sha256": "1fae43e19d08a5149a19efb0386272813e07c2e5709bb2671347bb9d9d4fcefa",
+   "stl_sha256": "344fdde1ddf755c03e2ea3d97acccd509100fe2e9aaeb21c1608836deb5b0d1b",
+   "step_bbox_mm": [
+    -8.0,
+    -22.47,
+    0.0,
+    220.148,
+    9.53,
+    14.0
+   ],
+   "manifest_extents_mm": [
+    228.1,
+    32.0,
+    14.0
+   ],
+   "extent_deviation_mm": 0.0481,
+   "faces": 33,
+   "vertices": 765,
+   "triangles": 1542,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 2
+  },
+  "leg_distal_rear_right": {
+   "qty": 2,
+   "step_blob": "894f835940e0f060ea773c3aa4d0dbb964d04ddb",
+   "step_sha256": "8450703d7397d8cdc3f704a8f4c53f1808244a2fd1e267a7fbfacb8d1a0b0b61",
+   "stl_sha256": "7e8c3bb18b9d731a9d31ebaef59232cb9a362824cc960395e3cb30e95faf647f",
+   "step_bbox_mm": [
+    -8.0,
+    -22.47,
+    -14.0,
+    220.148,
+    9.53,
+    0.0
+   ],
+   "manifest_extents_mm": [
+    228.1,
+    32.0,
+    14.0
+   ],
+   "extent_deviation_mm": 0.0481,
+   "faces": 33,
+   "vertices": 765,
+   "triangles": 1542,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 2
+  },
+  "leg_foot_cup": {
+   "qty": 4,
+   "step_blob": "cdda1cfaf5369442013a5356ae8afe43e8eb99c2",
+   "step_sha256": "cc8b2d137c0dee9ea7b232f1251f0777d17833e1800d6ac6981979a685468518",
+   "stl_sha256": "1aaaea4ab77c007a0a8cd270d183095059f7cdbe3c705d5452c88d76ac33a609",
+   "step_bbox_mm": [
+    -16.0,
+    -16.0,
+    0.0,
+    16.0,
+    16.0,
+    4.0
+   ],
+   "manifest_extents_mm": [
+    32.0,
+    32.0,
+    4.0
+   ],
+   "extent_deviation_mm": 0.0,
+   "faces": 9,
+   "vertices": 494,
+   "triangles": 992,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 4
+  },
+  "tof_mount": {
+   "qty": 1,
+   "step_blob": "b54937d7c5f9d1a4403206c2586fd12aca188105",
+   "step_sha256": "f716c6e1ed8b40613ef48ec4f421ae7844a1480db1bd2253f332149322c4af90",
+   "stl_sha256": "11c71e62051070f6cbf7a60148427acfab3a293f41a99ed40fa88b4c5bd761ea",
+   "step_bbox_mm": [
+    160.0,
+    -20.0,
+    10.0,
+    199.868,
+    20.0,
+    50.0
+   ],
+   "manifest_extents_mm": [
+    39.9,
+    40.0,
+    40.0
+   ],
+   "extent_deviation_mm": 0.032,
+   "faces": 22,
+   "vertices": 780,
+   "triangles": 1580,
+   "degenerate_triangles_dropped": 0,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "orientation_inconsistent_edges": 0,
+   "instances": 1
+  }
+ },
+ "groups": {
+  "0": {
+   "name": "ghost",
+   "ramp": "ghost"
+  },
+  "1": {
+   "name": "battery_cradle",
+   "ramp": "neutral"
+  },
+  "2": {
+   "name": "ebox",
+   "ramp": "subject"
+  },
+  "3": {
+   "name": "ebox_lid",
+   "ramp": "subject"
+  }
+ },
+ "anchors_final_px": {
+  "battery_cradle": {
+   "x_px": 659.5,
+   "y_px": 244.5,
+   "clearance_px": 119.26860441876563,
+   "visible_px": 68869
+  },
+  "ebox": {
+   "x_px": 714.5,
+   "y_px": 448.5,
+   "clearance_px": 33.1058907144937,
+   "visible_px": 24572
+  },
+  "ebox_lid": {
+   "x_px": 751.5,
+   "y_px": 371.5,
+   "clearance_px": 26.248809496813376,
+   "visible_px": 5782
+  }
+ },
+ "stand_joints_rad": {
+  "FL": [
+   0.0,
+   0.199303687,
+   -0.020763099
+  ],
+  "FR": [
+   -0.0,
+   0.199303687,
+   -0.020763099
+  ],
+  "BL": [
+   0.0,
+   -0.12437135,
+   -0.344437897
+  ],
+  "BR": [
+   -0.0,
+   -0.12437135,
+   -0.344437897
+  ]
+ },
+ "instances": [
+  {
+   "part": "chassis_core_front",
+   "leg": null,
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "t_mm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "part": "chassis_core_rear",
+   "leg": null,
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "t_mm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "part": "cam_mount",
+   "leg": null,
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "t_mm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "part": "tof_mount",
+   "leg": null,
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "t_mm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "part": "battery_cradle",
+   "leg": null,
+   "group": "battery_cradle",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "t_mm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "part": "hip_block_front",
+   "leg": null,
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "t_mm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "part": "hip_block_rear",
+   "leg": null,
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "t_mm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "part": "carrier_fl",
+   "leg": null,
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "t_mm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "part": "carrier_fr",
+   "leg": null,
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "t_mm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "part": "carrier_bl",
+   "leg": null,
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "t_mm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "part": "carrier_br",
+   "leg": null,
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "t_mm": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "part": "ebox",
+   "leg": null,
+   "group": "ebox",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "t_mm": [
+    0.0,
+    0.0,
+    55.0
+   ]
+  },
+  {
+   "part": "ebox_lid",
+   "leg": null,
+   "group": "ebox_lid",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "t_mm": [
+    0.0,
+    0.0,
+    100.0
+   ]
+  },
+  {
+   "part": "leg_crank",
+   "leg": "FL",
+   "group": "ghost",
+   "R": [
+    [
+     0.827078122,
+     -0.562086987,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.562086987,
+     -0.827078122,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    190.0,
+    117.5,
+    -35.0
+   ]
+  },
+  {
+   "part": "leg_crank",
+   "leg": "FL",
+   "group": "ghost",
+   "R": [
+    [
+     -0.714107801,
+     -0.700035748,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.700035748,
+     0.714107801,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    190.0,
+    135.5,
+    -35.0
+   ]
+  },
+  {
+   "part": "leg_distal_front",
+   "leg": "FL",
+   "group": "ghost",
+   "R": [
+    [
+     -0.437350571,
+     -0.899291097,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.899291097,
+     0.437350571,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    289.249375,
+    127.0,
+    -102.450438
+   ]
+  },
+  {
+   "part": "leg_distal_rear_left",
+   "leg": "FL",
+   "group": "ghost",
+   "R": [
+    [
+     0.590106711,
+     -0.807325257,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.807325257,
+     -0.590106711,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    104.307064,
+    144.5,
+    -119.00429
+   ]
+  },
+  {
+   "part": "leg_foot_cup",
+   "leg": "FL",
+   "group": "ghost",
+   "R": [
+    [
+     0.590106711,
+     -0.807325257,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.807325257,
+     -0.590106711,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    230.000033,
+    158.5,
+    -279.999972
+   ]
+  },
+  {
+   "part": "capstan_drum_fl_a",
+   "leg": "FL",
+   "group": "ghost",
+   "R": [
+    [
+     -0.562086987,
+     -0.827078122,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.827078122,
+     0.562086987,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    190.0,
+    108.5,
+    -35.0
+   ]
+  },
+  {
+   "part": "capstan_small_drum_a",
+   "leg": "FL",
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    256.310358,
+    103.75,
+    11.431013
+   ]
+  },
+  {
+   "part": "capstan_drum_fl_b",
+   "leg": "FL",
+   "group": "ghost",
+   "R": [
+    [
+     -0.700035748,
+     0.714107801,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.714107801,
+     0.700035748,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    190.0,
+    126.5,
+    -35.0
+   ]
+  },
+  {
+   "part": "capstan_small_drum_b",
+   "leg": "FL",
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    204.05682,
+    103.75,
+    44.720188
+   ]
+  },
+  {
+   "part": "capstan_small_drum_a",
+   "leg": "FL",
+   "group": "ghost",
+   "R": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    210.25,
+    12.796613,
+    -59.342134
+   ]
+  },
+  {
+   "part": "leg_crank",
+   "leg": "FR",
+   "group": "ghost",
+   "R": [
+    [
+     0.827078122,
+     0.562086987,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    [
+     -0.562086987,
+     0.827078122,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    190.0,
+    -117.5,
+    -35.0
+   ]
+  },
+  {
+   "part": "leg_crank",
+   "leg": "FR",
+   "group": "ghost",
+   "R": [
+    [
+     -0.714107801,
+     0.700035748,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    [
+     -0.700035748,
+     -0.714107801,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    190.0,
+    -135.5,
+    -35.0
+   ]
+  },
+  {
+   "part": "leg_distal_front",
+   "leg": "FR",
+   "group": "ghost",
+   "R": [
+    [
+     -0.437350571,
+     0.899291097,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    [
+     -0.899291097,
+     -0.437350571,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    289.249375,
+    -127.0,
+    -102.450438
+   ]
+  },
+  {
+   "part": "leg_distal_rear_right",
+   "leg": "FR",
+   "group": "ghost",
+   "R": [
+    [
+     0.590106711,
+     -0.807325257,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.807325257,
+     -0.590106711,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    104.307064,
+    -144.5,
+    -119.00429
+   ]
+  },
+  {
+   "part": "leg_foot_cup",
+   "leg": "FR",
+   "group": "ghost",
+   "R": [
+    [
+     -0.590106711,
+     -0.807325257,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    [
+     0.807325257,
+     -0.590106711,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    230.000033,
+    -158.5,
+    -279.999972
+   ]
+  },
+  {
+   "part": "capstan_drum_fr_a",
+   "leg": "FR",
+   "group": "ghost",
+   "R": [
+    [
+     -0.562086987,
+     -0.827078122,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.827078122,
+     0.562086987,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    190.0,
+    -108.5,
+    -35.0
+   ]
+  },
+  {
+   "part": "capstan_small_drum_a",
+   "leg": "FR",
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    256.310358,
+    -103.75,
+    11.431013
+   ]
+  },
+  {
+   "part": "capstan_drum_fr_b",
+   "leg": "FR",
+   "group": "ghost",
+   "R": [
+    [
+     -0.700035748,
+     0.714107801,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.714107801,
+     0.700035748,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    190.0,
+    -126.5,
+    -35.0
+   ]
+  },
+  {
+   "part": "capstan_small_drum_b",
+   "leg": "FR",
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    204.05682,
+    -103.75,
+    44.720188
+   ]
+  },
+  {
+   "part": "capstan_small_drum_a",
+   "leg": "FR",
+   "group": "ghost",
+   "R": [
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    238.75,
+    -12.796613,
+    -59.342134
+   ]
+  },
+  {
+   "part": "leg_crank",
+   "leg": "BL",
+   "group": "ghost",
+   "R": [
+    [
+     0.605357011,
+     -0.795954075,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.795954075,
+     -0.605357011,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -190.0,
+    117.5,
+    -35.0
+   ]
+  },
+  {
+   "part": "leg_crank",
+   "leg": "BL",
+   "group": "ghost",
+   "R": [
+    [
+     -0.8996746,
+     -0.436561124,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.436561124,
+     0.8996746,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -190.0,
+    135.5,
+    -35.0
+   ]
+  },
+  {
+   "part": "leg_distal_front",
+   "leg": "BL",
+   "group": "ghost",
+   "R": [
+    [
+     -0.700662271,
+     -0.713493085,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.713493085,
+     0.700662271,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -117.357159,
+    127.0,
+    -130.514489
+   ]
+  },
+  {
+   "part": "leg_distal_rear_left",
+   "leg": "BL",
+   "group": "ghost",
+   "R": [
+    [
+     0.302692136,
+     -0.953088386,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.953088386,
+     -0.302692136,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -297.960952,
+    144.5,
+    -87.387335
+   ]
+  },
+  {
+   "part": "leg_foot_cup",
+   "leg": "BL",
+   "group": "ghost",
+   "R": [
+    [
+     0.302692136,
+     -0.953088386,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.953088386,
+     -0.302692136,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -229.999978,
+    158.5,
+    -279.999999
+   ]
+  },
+  {
+   "part": "capstan_drum_bl_a",
+   "leg": "BL",
+   "group": "ghost",
+   "R": [
+    [
+     -0.795954075,
+     -0.605357011,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.605357011,
+     0.795954075,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -190.0,
+    108.5,
+    -35.0
+   ]
+  },
+  {
+   "part": "capstan_small_drum_a",
+   "leg": "BL",
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -256.310358,
+    103.75,
+    11.431013
+   ]
+  },
+  {
+   "part": "capstan_drum_bl_b",
+   "leg": "BL",
+   "group": "ghost",
+   "R": [
+    [
+     -0.436561124,
+     0.8996746,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.8996746,
+     0.436561124,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -190.0,
+    126.5,
+    -35.0
+   ]
+  },
+  {
+   "part": "capstan_small_drum_b",
+   "leg": "BL",
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -204.05682,
+    103.75,
+    44.720188
+   ]
+  },
+  {
+   "part": "capstan_small_drum_a",
+   "leg": "BL",
+   "group": "ghost",
+   "R": [
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -210.25,
+    12.796613,
+    -59.342134
+   ]
+  },
+  {
+   "part": "leg_crank",
+   "leg": "BR",
+   "group": "ghost",
+   "R": [
+    [
+     0.605357011,
+     0.795954075,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    [
+     -0.795954075,
+     0.605357011,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -190.0,
+    -117.5,
+    -35.0
+   ]
+  },
+  {
+   "part": "leg_crank",
+   "leg": "BR",
+   "group": "ghost",
+   "R": [
+    [
+     -0.8996746,
+     0.436561124,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    [
+     -0.436561124,
+     -0.8996746,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -190.0,
+    -135.5,
+    -35.0
+   ]
+  },
+  {
+   "part": "leg_distal_front",
+   "leg": "BR",
+   "group": "ghost",
+   "R": [
+    [
+     -0.700662271,
+     0.713493085,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    [
+     -0.713493085,
+     -0.700662271,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -117.357159,
+    -127.0,
+    -130.514489
+   ]
+  },
+  {
+   "part": "leg_distal_rear_right",
+   "leg": "BR",
+   "group": "ghost",
+   "R": [
+    [
+     0.302692136,
+     -0.953088386,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.953088386,
+     -0.302692136,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -297.960952,
+    -144.5,
+    -87.387335
+   ]
+  },
+  {
+   "part": "leg_foot_cup",
+   "leg": "BR",
+   "group": "ghost",
+   "R": [
+    [
+     -0.302692136,
+     -0.953088386,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    [
+     0.953088386,
+     -0.302692136,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -229.999978,
+    -158.5,
+    -279.999999
+   ]
+  },
+  {
+   "part": "capstan_drum_br_a",
+   "leg": "BR",
+   "group": "ghost",
+   "R": [
+    [
+     -0.795954075,
+     -0.605357011,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.605357011,
+     0.795954075,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -190.0,
+    -108.5,
+    -35.0
+   ]
+  },
+  {
+   "part": "capstan_small_drum_a",
+   "leg": "BR",
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -256.310358,
+    -103.75,
+    11.431013
+   ]
+  },
+  {
+   "part": "capstan_drum_br_b",
+   "leg": "BR",
+   "group": "ghost",
+   "R": [
+    [
+     -0.436561124,
+     0.8996746,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.8996746,
+     0.436561124,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -190.0,
+    -126.5,
+    -35.0
+   ]
+  },
+  {
+   "part": "capstan_small_drum_b",
+   "leg": "BR",
+   "group": "ghost",
+   "R": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -204.05682,
+    -103.75,
+    44.720188
+   ]
+  },
+  {
+   "part": "capstan_small_drum_a",
+   "leg": "BR",
+   "group": "ghost",
+   "R": [
+    [
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ]
+   ],
+   "t_mm": [
+    -238.75,
+    -12.796613,
+    -59.342134
+   ]
+  }
+ ],
+ "checks": {
+  "ball_bottom_z_mm": {
+   "FL": -300.0,
+   "FR": -300.0,
+   "BL": -300.0,
+   "BR": -300.0
+  },
+  "worst_error": {
+   "link_lengths": 2.84e-14,
+   "crank_tip": 1.42e-14,
+   "distal_tip": 5.68e-14,
+   "foot_boss": 5.68e-14,
+   "firmware_fk": 2.75e-05,
+   "bolt_circle": 3.18e-14,
+   "sector_minus_q": 4.44e-16,
+   "rope_plane": 0.0
+  },
+  "limits": {
+   "link_lengths": 1e-06,
+   "crank_tip": 1e-06,
+   "distal_tip": 1e-06,
+   "foot_boss": 1e-06,
+   "firmware_fk": 0.01,
+   "bolt_circle": 1e-06,
+   "sector_minus_q": 1e-09,
+   "rope_plane": 1e-09
+  },
+  "drum_sector_offset_from_motor_deg": {
+   "FL_A": 11.4193,
+   "FL_B": -1.1896,
+   "FR_A": 11.4193,
+   "FR_B": -1.1896,
+   "BL_A": -7.126,
+   "BL_B": -19.7348,
+   "BR_A": -7.126,
+   "BR_B": -19.7348
+  },
+  "z_range_mm": {
+   "battery_cradle": [
+    103.0,
+    211.0
+   ],
+   "ebox": [
+    55.0,
+    100.0
+   ],
+   "ebox_lid": [
+    100.0,
+    103.0
+   ]
+  }
+ },
+ "not_drawn_not_committed_as_geometry": [
+  "motors",
+  "bearings",
+  "rope",
+  "shafts",
+  "fasteners",
+  "battery pack",
+  "circuit boards",
+  "foot balls"
+ ],
+ "licence": "README.md: no licence has been chosen yet; all rights reserved by the owner",
+ "counts": {
+  "instances": 53,
+  "triangles_rastered": 128818,
+  "edge_candidates": 48096,
+  "polylines": 1067,
+  "points": 4268
+ },
+ "npz_sha256": "7893c4682385d25a2cf183fdb4089785c566c9bc842e2f2ab00e6dafeecfc84b",
+ "tools": {
+  "python": "3.12.13",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "OCP": "7.9.3.1.1",
+  "cadquery": "2.8.0",
+  "mujoco": "4.0.1",
+  "tk_plot_style": "1.0"
+ },
+ "seconds": 26.8
+}

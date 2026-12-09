@@ -1,0 +1,93 @@
+{
+  "figure": "fig08_trot_gait_analytic",
+  "width_in": 4.6,
+  "height_in": 3.287,
+  "png_px": [
+    1380,
+    986
+  ],
+  "png_dpi": 300,
+  "text_audit": "34 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+  "pin": "3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a",
+  "repo": "dog1",
+  "script": "figures/fig08_trot_gait_analytic.py",
+  "kind": "analytic graphic",
+  "data": [
+    "figures/data/fig09_gait_params.csv",
+    "figures/data/fig09_gait_params.json"
+  ],
+  "generator": "figures/src/fig09_params.py",
+  "equations": {
+    "phase_offset": "firmware/src/gait.cpp:12",
+    "half_stance_time": "firmware/src/gait.cpp:95",
+    "half_step": "firmware/src/gait.cpp:99",
+    "shift_clamp": "firmware/src/gait.cpp:104",
+    "stance_sweep": "firmware/src/gait.cpp:116",
+    "swing_phase": "firmware/src/gait.cpp:120",
+    "swing_cycloid": "firmware/src/gait.cpp:121",
+    "swing_lift": "firmware/src/gait.cpp:124",
+    "neutral_x": "firmware/src/gait.cpp:23",
+    "neutral_y": "firmware/src/gait.cpp:24",
+    "neutral_z": "firmware/src/gait.cpp:25",
+    "speed_cap": "firmware/src/gait.cpp:46"
+  },
+  "evaluation": "steady speed (filtered speed equal to the command), yaw rate 0, phase from 0; panel b without a balance shift",
+  "values": {
+    "neutral_point_mm": [
+      230.0,
+      182.5,
+      -280.0
+    ],
+    "half_stance_time_s": 0.125,
+    "half_step_mm": {
+      "500_mm_s": 62.5,
+      "600_mm_s": 75.0,
+      "600_mm_s_at_30_mm_shift": 70.0
+    },
+    "half_step_limit_mm": 100.0,
+    "half_step_clamp_at_30_mm_shift_mm": 70.0,
+    "peak_lift_mm": 40.0,
+    "stance_windows_s": {
+      "FL": [
+        [
+          0.0,
+          0.25
+        ],
+        [
+          0.5,
+          0.75
+        ]
+      ],
+      "FR": [
+        [
+          0.25,
+          0.5
+        ],
+        [
+          0.75,
+          1.0
+        ]
+      ],
+      "BL": [
+        [
+          0.25,
+          0.5
+        ],
+        [
+          0.75,
+          1.0
+        ]
+      ],
+      "BR": [
+        [
+          0.0,
+          0.25
+        ],
+        [
+          0.5,
+          0.75
+        ]
+      ]
+    }
+  }
+}

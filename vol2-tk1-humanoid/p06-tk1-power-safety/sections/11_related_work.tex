@@ -1,0 +1,42 @@
+% =============================================================================
+% Section 11: Related work
+% =============================================================================
+
+\section{Related work}
+
+This section positions \texttt{tk1}'s power-board supervision against four literatures: runtime assurance and safety supervision, legged-robot power architectures, sequence-ID-free protocols with crash-consistent persistence, and cyber-physical software testing.
+
+\subsection{Runtime assurance, dependable architectures, and safety supervision}
+
+Foundational dependability theory distinguishes faults, errors, and failures, categorizing fail-controlled and fail-safe systems by how they bound fault propagation across layers~\cite{avizienis2004dependable}.
+Systems-theoretic safety frameworks such as STAMP~\cite{leveson2012safer} emphasize that cyber-physical accidents often arise from \emph{process-model inconsistencies}, where a controller's internal belief diverges from plant state.
+In autonomous robotics, formal-verification surveys~\cite{luckcuck2019formal} classify runtime monitors and Simplex-style fallback supervisors that take control whenever a planner nears a hazard envelope.
+Embedded-systems engineering likewise codifies hardware-backed watchdog timers and tiered fail-safe resets~\cite{koopman2010better}, while machinery and collaborative-robotics standards establish the taxonomy of Stop Category~0 versus Stop Category~1 deceleration~\cite{iec60204_1_2016}, safety-related control chains~\cite{iso13849_1_2023}, and power and force limits~\cite{isots15066_2016}.
+Across this literature, runtime supervisors generally assume direct observability of the protection state they guard.
+\emph{Bridge to our work:} The \texttt{tk1} power board breaks direct observability because its CAN parameter replies carry no sequence ID and register writes may require a key cycle to take effect.
+Accordingly, \texttt{tk1} extends runtime monitoring to track uncertain supervisor belief itself via persisted \texttt{key\_cycle\_owed} records, advisory \texttt{readback\_lost} warnings, and timed bounded model checking of the \tfqueue{} conservation boundary.
+
+\subsection{Power systems of electrically actuated legged robots}
+
+Dynamic electrically actuated quadrupeds and humanoids pioneered high-torque, backdrivable QDD actuation on \mbox{\tkqty{48}{\volt}-class} buses.
+Notable platforms include MIT Cheetah~\cite{seok2015cheetah, wensing2017proprioceptive}, Mini Cheetah~\cite{katz2019minicheetah}, Minitaur~\cite{kenneally2016minitaur}, Stanford Doggo~\cite{kau2019stanforddoggo}, and Solo~8~\cite{grimminger2020solo}, alongside open-source humanoids such as Berkeley Humanoid~\cite{liao2025berkeleyhumanoid}, Berkeley Humanoid Lite~\cite{chi2025berkeleyhumanoidlite}, ToddlerBot~\cite{shi2025toddlerbot}, and learning-driven bipeds~\cite{radosavovic2024humanoid}.
+These papers establish regenerative energy capture, MIT-mode CAN impedance control, and open-hardware documentation practices~\cite{oshwa2012bestpractices, dinspec3105_1_2020, bonvoisin2020standardisation}.
+Yet published platform descriptions almost uniformly treat power distribution, overcurrent trips, dump resistors, and e-stop chains as fixed hardware.
+They rarely document the host software layer that reconfigures third-party power boards at startup, guards against silent post-brownout reversion to unsafe factory trips, or reconciles bench-supply and battery-pack regenerative clamps.
+\emph{Bridge to our work:} Paper~06 specifies that neglected configuration and supervision layer in full.
+It binds source-specific discharge clamps (\tkqty{50.4}{\volt} pack vs.\ \tkqty{48.0}{\volt} bench) and mode-specific branch trips (\tkqty{20}{\ampere} stand vs.\ \tkqty{40}{\ampere} legs/wheels) to key-cycle obligations, dual-lane Stop Category~1 e-stops, and deterministic BOM and wiring generation.
+
+\subsection{Sequence-ID-free request--reply protocols and crash-consistent persistence}
+
+Controller Area Network (CAN~2.0B)~\cite{iso11898_1_2015} guarantees bit-wise arbitration and deterministic single-bus frame ordering on the physical medium, while Linux SocketCAN exposes a bounded transmit FIFO (\texttt{txqueuelen}) signaling congestion via \texttt{ENOBUFS}.
+Without an application-layer sequence identifier inside \texttt{READ\_PARAM} payloads, however, overlapping asynchronous requests create causal ordering ambiguity~\cite{lamport1978time}: neither frame arrival order nor send success proves which request generated a reply when drops or firmware reorderings occur.
+Separately, persisting safety records across sudden power loss requires strict RFC~8259 JSON serialization immune to IEEE~754 non-finite float tokens~\cite{bray2017rfc8259, goldberg1991floating, monniaux2008pitfalls}, descriptor hardening against symlinks and FIFOs, and atomic write-sync-rename sequences whose directory durability requires an explicit parent-directory \texttt{fsync}.
+\emph{Bridge to our work:} \texttt{tk1}'s queue documents its arrival-order assumption (\tkpath{lowlevel/powerboard.py}:\penalty80{}2189\nobreakdash--2192), exposes both Regime-A \tfqueue{} counterexamples and Regime-B post-timeout stray-reply counterexamples (including \texttt{[F,F,T]}) where arrival order breaks conservation, and proves strict $|Q_p| \le 1$ serialization closes both regimes.
+We also record the missing parent-directory \texttt{fsync} in \texttt{\_write\_state()} (\tkpath{lowlevel/powerboard.py}:\penalty80{}881\nobreakdash--902) as an open durability gap.
+
+\subsection{Testing methodology for safety-critical robot software}
+
+Software verification for robotic systems draws on property-based random testing~\cite{claessen2000quickcheck}, chaos fault injection~\cite{basiri2016chaos}, differential testing~\cite{mckeeman1998differential}, and mutation analysis~\cite{jia2011mutation, petrovic2022practical}.
+Empirical studies of robotics software engineering~\cite{timperley2018crashing, afzal2020challenges, garcia2020robotics, ore2017dimensional, chowdhury2018slforge} confirm that host-side testing catches logic and unit defects cheaply while remaining bounded by model fidelity and oracle completeness.
+In automated repair and multi-version fault tolerance, weak test suites routinely admit plausible-but-incorrect patches that overfit existing assertions~\cite{qi2015analysis, smith2015cure}, and independent evaluators can share correlated blind spots~\cite{avizienis1985nversion, knight1986experimental, goel2025greatmodels, kim2025correlated}.
+\emph{Bridge to our work:} Our 13-campaign ledger and controlled 1,800-seed oracle ablation provide a robotics case study separating exploration volume from oracle adequacy, complementing parallel analyses of independent oversight and iterative patch divergence~\cite{tk2026p01, tk2026p02}.

@@ -1,0 +1,152 @@
+% =============================================================================
+% Section 7: Forensic Case Studies and Post-Snapshot Verification Epilogue
+% =============================================================================
+
+\section{Forensic case studies on identical commits}
+\label{sec:cases}
+
+Aggregate coverage counts cannot distinguish stylistic nitpicks from executable engineering failures.
+To ground \cref{sec:calibration,sec:shapley,sec:anchoring} in commit-level mechanics, \cref{tab:p01_case_matrix} synthesizes six purposively selected forensic cases (illustrative, not a random sample) plus a post-snapshot verification epilogue (\cref{sec:cases-epilogue}).
+Every commit SHA, line anchor, and probe output below is extracted verbatim from archived blind council reports and read-only git histories (hardware status: \cref{sec:limitations-hardware}).
+
+\subsection{Case 1: three-way disjoint threat models}
+\label{sec:cases-disjoint}
+
+In \tkpath{tk1/sim-kinebench-ios} R20 (commit \texttt{a48b3d0}, 68 commits past baseline \texttt{167fc7e}), all five automated repository gates passed cleanly.
+They covered \texttt{ruff} lint, complete Swift~5/6 strict concurrency with warnings treated as errors, \texttt{kinebench} validation over three seeds (21/21), \mbox{484--613} pytest tests (0 failed), and 8/8 killed R19 mutants \citep{tk2026p07,tk2026p08}.
+Yet the blind council scored 9/9/8 and uncovered \emph{8 findings with 0\% cross-seat overlap}, including three disjoint attack classes inside the same $\approx 100$-line helper (\tkpath{skills/phone.py}:\mbox{115--250}):
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Six purposively selected cases (seven audited commits) and one post-snapshot epilogue expose disjoint threat models, contested 10/10 verdicts, and verification proxy blind spots under green CI suites.
+  Severity quadruples list Critical/Major/Minor/Improvement per seat from the locked score ledger (asterisk on R31 Opus marks report text 0/3/1/0 vs.\ ledger 0/3/0/0).
+  Status follows the ladder \emph{reported} $\to$ \emph{fixer-closed} $\to$ \emph{council-confirmed}.}
+  \label{tab:p01_case_matrix}
+  \tkwide{%
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}X l l
+      >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Case, slice, round, and SHA & \makecell[tl]{Scores\\ N/C/O} & \makecell[tl]{Severity\\ C/M/m/I}
+      & Overlap or pattern & Status (snapshot; epilogue) \\
+    \midrule
+    C1 Disjoint threat models: \tkpath{tk1/sim-kinebench-ios} R20, \texttt{a48b3d0}
+      & 9/9/8 & \makecell[tl]{N 0/0/1/0\\ C 0/0/2/0\\ O 0/1/2/2}
+      & 0/8 overlap (3 surfaces in 1 helper) & reported \\
+    C2 Vertex vs.\ triangle: \tkpath{hand1/cad-guide} R13, \texttt{f5c417b}
+      & 9/\textbf{10}/8 & \makecell[tl]{N 0/0/2/0\\ C 0/0/0/0\\ O 0/0/3/1}
+      & Carbon contested 10; 0/6 overlap
+      & fixer-closed $\to$ confirmed R14 (\texttt{764b939}) \\
+    C3 Fuzzer vs.\ race: \tkpath{tk1/power-bom-docs} R21, \texttt{eaddb6e}
+      & 8/\textbf{10}/9 & \makecell[tl]{N 0/1/1/0\\ C 0/0/0/0\\ O 0/0/2/0}
+      & Carbon contested 10; 0/4 overlap
+      & reported $\to$ fixer-closed R22 (\texttt{14990fa}) \\
+    C4 ES wall trap: \tkpath{glove1/cad-docs} R11, \texttt{3239eae}
+      & 9/7/8 & \makecell[tl]{N 0/0/2/0\\ C 0/1/1/0\\ O 0/0/3/2}
+      & Carbon sole Major (\tkqty{0.56}{\milli\meter} pinch)
+      & reported (R12 fix in progress) \\
+    C5 Parser/numeric: \tkpath{robotics-builds/full} R10 (\texttt{3008cc4}) and R11 (\texttt{569a0af})
+      & \makecell[tl]{R10 8/7/6\\ R11 7/8/7}
+      & \makecell[tl]{R10: N 0/1/5/0,\\ C 0/4/2/0, O 1/2/2/1\\ R11: N 0/5/3/0,\\ C 0/2/3/1, O 0/3/9/5}
+      & Disjoint regex and IEEE-754 catches
+      & R10 fixer-closed; R12 regressed (\texttt{177f532}) \\
+    C6 Patch divergence: \tkpath{hand1/firmware-app} R31, \texttt{dc9dab3}
+      & 8/8/7 & \makecell[tl]{N 0/1/2/0\\ C 0/1/1/0\\ O 0/3/0/0*}
+      & Partial overlap (2 pairs); UAF probe
+      & reported $\to$ fixer-closed R32 (\texttt{336cc74}) \\
+    \midrule
+    \emph{Epilogue} Two-session snap: \tkpath{glove1/firmware-app} R33, \texttt{be72db4}
+      & \textbf{10}/\textbf{10}/8 & \makecell[tl]{N 0/0/0/0\\ C 0/0/0/0\\ O 0/1/1/2}
+      & 11th of 11 Opus sole blocks
+      & reported (post-snapshot, 19:35 EST) \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+\begin{itemize}
+  \item \emph{Opus (\textup{\texttt{OPUS-R20-1}}, Major; \textup{\texttt{OPUS-R20-2}}--\textup{\texttt{5}}, 2~Minor, 2~Improv.).} Opus sent a 470-deep ($\approx$~\tkqty{2.87}{\kilo\byte}) JSON input \citep{bray2017rfc8259} to \tkpath{ios/TK1Face/LineServer.swift}, overflowing Apple's \tkqty{512}{\kibi\byte} Grand Central Dispatch worker stack (\texttt{SIGBUS}, exit 138; depth 460 succeeded and depth 2,000 failed cleanly on the larger main thread). Inside \tkpath{skills/phone.py}, Opus also found exception leakage (\texttt{KeyError} and \texttt{Zero\allowbreak Division\allowbreak Error} bypassing the 6-class allowlist) plus a lying-\texttt{\_\_len\_\_} breadth attack ($2 \times 10^{6}$ elements taking $+$\tkqty{265}{\mega\byte} RSS).
+  \item \emph{Neon (\textup{\texttt{NEON-R20-1}}, Minor).} Neon exploited a memoized directed acyclic graph cache in \tkpath{skills/phone.py}:\mbox{204--224}. A 41-list ($\approx$~\tkqty{3}{\kilo\byte}) binary DAG bypassed \texttt{\_MAX\_ARRAY\_DIMS=64} in \tkqty{0.09}{\milli\second} and hung \texttt{np.asarray()} for over \tkqty{1.0}{\second} via exponential $2^{41}$ leaf expansion.
+  \item \emph{Carbon (\mbox{\textup{\texttt{CARBON-R20-1}--\texttt{2}}}, 2 Minor).} Carbon targeted NumPy subclass semantics and PyTorch numerical hygiene \citep{todorov2012mujoco,schulman2017ppo}. In \tkpath{skills/phone.py}, mask stripping on \texttt{np.ma.MaskedArray} fabricated obstacles from sentinel \texttt{.data}, while two-pass \texttt{dtype=object} coercion had a \texttt{\_\_float\_\_} mutation TOCTOU. Under \texttt{--resume} in \tkpath{sim/train/train.py}, unvalidated checkpoints hit \tkpath{load_state_dict()} directly, coercing \texttt{bool} and complex-NaN tensors while ignoring self-aliased \texttt{RunningNorm} buffers (\mbox{\texttt{var = -5.0}}, \mbox{\texttt{mean = nan}}).
+\end{itemize}
+Removing any single seat from this round eliminates its entire vulnerability class despite identical commit visibility.
+
+\subsection{Case 2: continuous geometry vs.\ vertex-only proxy}
+\label{sec:cases-geometry}
+
+At \tkpath{hand1/cad-guide} R13 (commit \texttt{f5c417b}), all hard gates passed: 55/55 watertight STLs and the 73-page, 194-SVG build guide regenerated byte-identically (\tkqty{7.33}{\mega\byte} PDF, 0 layout overflows).
+BOM cost stayed at \$541.48 ($\le \$600$), and 512/512 pytest tests passed with 0 xfails \citep{tk2026p09,tk2026p10}.
+Blind Carbon awarded a contested 10/10 (\texttt{PASS\_10}, 0 findings), while blind Opus (8/10) and blind Neon (9/10) surfaced 6 disjoint findings (0/6 overlap):
+\begin{itemize}
+  \item \emph{Opus (\textup{\texttt{OPUS-R13-1}}, Minor).} Opus falsified the hull-containment claim in \tkpath{cad/_collision_hulls.py} (lines \mbox{6--8}) and \tkpath{docs/safety.md}:28 (``every triangle lies strictly inside the union of its link's polytopes, guaranteeing zero false negatives against FCL'' \citep{klosowski1998kdop,pan2012fcl}). Because a \emph{union} of convex slab hulls is non-convex, 524 slab-straddling triangles on link \tkpath{wrist_hand_mount} bowed outside every polytope while every vertex met \mbox{$\le$~\tkqty{0.002}{\milli\meter}} in \tkpath{tests/test_clash.py}:\mbox{243--268}. Opus's dense 40-edge, 30-grid sampler measured $+$\tkqty{0.6033}{\milli\meter} worst protrusion over 197,100 outside points (of 297,018 faces; fixer exact-subtraction pre-fix reported $+$\tkqty{0.610}{\milli\meter}). Opus also noted missing heat-gun tooling (\texttt{OPUS-R13-2}) and an overstated round-crimp clearance (\tkqty{1.367}{\milli\meter} vs.\ \tkqty{1.029}{\milli\meter} flattened envelope, \texttt{OPUS-R13-3}).
+  \item \emph{Neon (\mbox{\textup{\texttt{NEON-R13-1}--\texttt{2}}}, 2 Minor).} Neon caught an HTML regression in Stage~7 Parts Sorting (\texttt{id=p15}) where non-digit fork-terminal quantities failed \texttt{all(q.\allowbreak isdigit())} and blanked \texttt{<span class=q>\allowbreak</span>}, erasing the $5\times$ total. Neon also flagged missing screwdriver specifications on Steps 57 and 61.
+\end{itemize}
+In R14 (\texttt{1b875b0}, \texttt{764b939}), the fixer replaced vertex-only partitioning with Sutherland--Hodgman triangle-against-slab clipping \citep{sutherland1974clipping} and exact half-space subtraction (\texttt{\_exact\_\allowbreak triangle\_\allowbreak uncovered\_\allowbreak max}) on all 297,018 faces.
+As \cref{sec:cases-epilogue} records, all three R14 blind seats converged at unanimous 9/9/9, confirming \tkqty{-0.029433}{\milli\meter} worst signed distance and 0 FCL false negatives across \mbox{2,000--4,773} poses.
+
+\subsection{Case 3: state-machine races and a beneficial mutant}
+\label{sec:cases-powerboard}
+
+Commit \texttt{eaddb6e} of \tkpath{tk1/power-bom-docs} (R21) illustrates why intensive single-seat testing still misses specification races \citep{tk2026p06}.
+Every deterministic gate passed: \texttt{ruff}, 4 zero-diff generators, \tkqty{0.000}{\milli\meter\cubed} boolean CAD difference on \tkpath{X13.step}, and \mbox{683--749} pytest tests with 3 strict owner-hold xfails.
+Blind Carbon did not rubber-stamp the commit: it ran a 3,100-seed stateful chaos fuzzer \citep{basiri2016chaos} over 1,178,000 simulated ticks (100 real filesystem atomic renames plus 3,000 fault traces).
+It further verified 100\% branch reachability in \texttt{Monitor} and killed 20/20 mutants before awarding a contested 10/10.
+On the identical commit, blind Neon (8/10) and blind Opus (9/10) uncovered 4 disjoint defects (0/4 overlap):
+\begin{itemize}
+  \item \emph{Neon (\textup{\texttt{NEON-R21-1}}, Major; \textup{\texttt{NEON-R21-2}}, Minor).} Neon showed that because \tkpath{BENCH_REGEN_WINDOW} (\tkqty{0.8}{\second}) is shorter than \tkpath{READ_REPLY_TIMEOUT} (\tkqty{1.0}{\second}), single-slot \tkpath{Monitor._reads} let sub-\tkqty{1.0}{\second} baseline-to-setup handoffs skip pre-write \tkpath{READ_PARAM(0x8001)}. That race blindly overwrote a factory \tkqty{80.0}{\ampere} brownout trip with \tkqty{20.0}{\ampere}, erasing the sole software record of a key-cycle obligation (\mbox{\texttt{SafeRobot.board\_block()==None}}) in 39/200 seeds (19.5\%) with silent \texttt{readback\_lost=None}. Neon also caught 3/32 surviving OOR mutants (\texttt{M08}, \texttt{M22}, \texttt{M13}).
+  \item \emph{Opus (\mbox{\textup{\texttt{OPUS-R21-1}--\texttt{2}}}, 2 Minor; mutation monotonicity).} Classical mutation testing \citep{jia2011mutation,petrovic2022practical} assumes the base program is nominal, so a surviving mutant signals only a weak test. Here, mutant \texttt{M14} (\texttt{setup\_}\allowbreak\texttt{pending} no-expiry) replaced \tkpath{_expire_reads()} at \tkpath{lowlevel/powerboard.py}:1725 with \texttt{pass}. It survived all 19 \texttt{Monitor} suites (\tkqty{183}{\second}, while 20/21 sibling mutants died) and \emph{was strictly safer than \textup{\texttt{HEAD}}}. Removing premature expiry from a query method stopped \texttt{board\_block()} RPCs during a $\ge$~\tkqty{1.0}{\second} control-loop stall from discarding a queued \tkqty{60.0}{\volt} / \tkqty{80}{\ampere} factory-brownout reply and unblocking the robot. In R22 (\texttt{14990fa}), the production fix enacted mutant \texttt{M14} alongside per-parameter FIFO queues.
+\end{itemize}
+Carbon's chaos harness polled \texttt{Monitor.poll()} on a fixed cadence without mid-stall \texttt{board\_block()} calls or sub-second handoff races, showing that automated fuzzers inherit their authors' concurrency assumptions.
+
+\subsection{Case 4: constraint-wall traps in 3D ergonomics}
+\label{sec:cases-glove}
+
+Case~4 explains why Carbon acts as the campaign's dominant sole Critical\slash Major catcher (35 sole C/M catches in $\mathcal{T}_{B}$).
+At \tkpath{glove1/cad-docs} R11 (commit \texttt{3239eae}; 26/26 watertight STLs, \$676.77 BOM, 249 passed, 10 strict xfailed, 0 failed \citep{tk2026p11}), the fixer added a \tkqty{1.5}{\milli\meter} elbow step and a four-family $(1+1)$-ES abduction test.
+That test claimed $\ge$~\tkqty{2.2}{\milli\meter} clearance above the \tkqty{2.0}{\milli\meter} S3 pinch floor across all \texttt{Scene.admissible(q)} poses.
+Both blind Neon (9/10) and blind Opus (8/10) ran local searches and confirmed R11 clearances as sound ($\ge$~\tkqty{2.335}{\milli\meter}).
+However, the ES test initialized at \mbox{$\mathrm{mcp} =$~\tkqty{90}{\degree}}, where collateral-ligament coupling \texttt{K.abd\_range(f,mcp)} returns $(0, 0)$ for all \mbox{$\mathrm{mcp} \ge$~\tkqty{70}{\degree}}, trapping Gaussian mutations on the zero-abduction wall.
+
+Blind Carbon (7/10, sole Major \texttt{CARBON-R11-1}) analyzed the coupled manifold and moved basins to $\mathrm{mcp} \in \mbox{[\tkqty{43}{\degree}, \tkqty{50}{\degree}]}$, $\mathrm{pip} =$~\tkqty{100}{\degree}, and $|\mathrm{abd}| \in \mbox{[\tkqty{6}{\degree}, \tkqty{8.1}{\degree}]}$, where abduction reopens linearly while curled phalanges keep positive \texttt{hand\_gap}.
+Across admissible poses, the \tkqty{80}{\milli\meter} overhead lever arm yawed into the extended middle finger's dorsal capsules, breaching the \tkqty{2.0}{\milli\meter} CAD pinch floor at \tkqty{0.56}{\milli\meter} (\tkpath{ring_link1}, Size~M), \tkqty{0.65}{\milli\meter} (\tkpath{index_link2}, Size~M), and \tkqty{1.99}{\milli\meter} (\tkpath{index_link2}, Size~L).
+Concurrently, Opus and Neon caught complementary witness-freezing and \texttt{JOINED}-exemption bugs (\texttt{OPUS-R11-1}--\texttt{3}, \texttt{NEON-R11-1}--\texttt{2}).
+
+Case~2 (\tkpath{hand1} vertex vs.\ triangle containment over a non-convex polytope union) and Case~4 (\tkpath{glove1} boundary-trapped ES missing an interior pinch basin) share one geometric principle: \emph{discretized or locally seeded boundary proxies cannot certify non-convex feasible manifolds}.
+
+\subsection{Case 5: external grounding and regex fragility}
+\label{sec:cases-builds}
+
+In \tkpath{robotics-builds} \citep{tk2026p15}, we separate an \emph{out-of-corpus pre-blind two-seat audit} (commit \texttt{a008eb6}, excluded from the 590-review lock; non-integer scores Opus 5.5, Carbon 7.6) from blind rounds \mbox{R10--R11} (\texttt{3008cc4}, \texttt{569a0af}).
+On \texttt{a008eb6}, internal project notes inverted SO-101 leader-arm gearings---assigning 1/345 (\texttt{C001}) to J1 and 1/191 (\texttt{C044}) to the heavier J2 axis.
+Code, BOM, build guide, and unit tests all echoed that shared internal error consistently, so Carbon verified internal consistency and marked docs PASS while catching torque-bleed and buck-surge defects.
+Opus checked authoritative upstream docs \citep{cadene2026lerobot,therobotstudio2024soarm100} (\tkpath{huggingface/lerobot} \tkpath{so101.mdx}:\mbox{35--44}), confirming that upstream \tkpath{so101.mdx} was correct ($\mathrm{J1} = 1/191$ \texttt{C044}, $\mathrm{J2} = 1/345$ \texttt{C001}) and that the local validator rejected the official build (\texttt{WRONG\_GEAR\_RATIO} at \texttt{leader.J2}).
+Self-consistent tests cannot catch shared internal specification errors without external primary-source grounding.
+Later in blind R10 (8/7/6) and R11 (7/8/7), all three seats uncovered disjoint BOM parser, voice-intent NLP, ReDoS \citep{davis2018redos}, and IEEE-754 geometry defects.
+Opus caught European decimal-comma bypasses (\texttt{'12,5V'} to \tkqty{5}{\volt}) and 3,106/20,000 hexapod sign flips; Carbon caught \texttt{CH224K-20V} USB-PD bypasses; and Neon caught a $10^{-12}$ hand-bridge tolerance emitting \tkqty{78.16}{\degree} below the \tkqty{100}{\degree} floor.
+Closing R10's regex patches then introduced R11 false-rejections and quadratic \tkqty{12.5}{\second} scans, bridging to companion Paper~02 \citep{tk2026p02}.
+
+\subsection{Case 6: local patch divergence and C-API safety}
+\label{sec:cases-divergence}
+
+On \tkpath{hand1/firmware-app} \mbox{R25--R31} (\texttt{164408d} to \texttt{dc9dab3} \citep{tk2026p10}), base commit \texttt{b6f982c} held 583 LOC in \tkpath{app/main.py} and 2,221 LOC in its audit suite (\tkpath{tests/test_audit_20261207_fw_app.py}).
+Across seven rounds, iterative local patches attempting to decide negative C-extension reachability in pure Python compounded monotonically from 1,007 to 2,506 LOC.
+From R24's 917 LOC, that seven-round climb ($2.49\times$ from R25) added per-round increments of $+90$, $+226$, $+96$, $+91$, $+301$, $+311$, and $+474$ LOC.
+From base commit \texttt{b6f982c} through R31, \mbox{\tkpath{app/main.py}} grew by $+1{,}923$ net LOC while the audit test suite expanded by $+11{,}565$ LOC to 13,786 LOC.
+Across this climb, fixer-recorded gates remained 100\% green (321/321 pytest, 930/930 ASan/UBSan \citep{serebryany2012asan,dietz2015integer}, 6,696/6,696 replay parity, 0 RP2040 warnings).
+At R26 Opus scored 3 on a stale-rebase failure, at R28 Neon gave a contested 10/10 (10/8/9), and at R31 (8/8/7) every seat logged at least one Major with partial overlap.
+Specifically, \texttt{NEON-R31-1} and \texttt{OPUS-R31-1} hit the same \tkpath{zlib.Decompress->zdict} allowlist triggering a \texttt{SIGTRAP} in \tkpath{Tcl_AsyncDelete}; \texttt{NEON-R31-3} and \texttt{CARBON-R31-2} flagged state wipes; and \texttt{CARBON-R31-1} exposed \texttt{PyCapsule} pinning.
+While both Gemini reviewers proposed further local scanner patches, Opus alone reproduced a raw \texttt{ctypes} TOCTOU use-after-free segfault (exit 139) and bus error (exit 138) under a stress harness (\texttt{OPUS-R31-2}).
+Opus then diagnosed the root undecidability flaw (\texttt{OPUS-R31-3}) and prescribed an $O(1)$ \texttt{sys.last\_*} identity-snapshot teardown.
+Companion Paper~02 \citep{tk2026p02} formalizes both divergence episodes in full detail.
+
+\subsection{Post-snapshot epilogue verification (\mbox{18:58--19:35 EST})}
+\label{sec:cases-epilogue}
+
+To keep all statistical tables atomically consistent, \cref{sec:calibration,sec:shapley,sec:anchoring} remain pinned to the \mbox{2026-12-08} 18:58:26 EST lock (590 reviews, 193 triplets, 176 blind triplets).
+Between 18:58~EST and 19:35~EST, 11 additional strictly blind reviews landed (601 unique reviews across 640 dispatches by 19:35:00~EST, reaching 643 at 19:35:51~EST, with 0 raw dispatch errors), yielding five epilogue verifications:
+\begin{enumerate}
+  \item \emph{\textup{\tkpath{hand1/cad-guide}} R14 council-confirmed unanimous 9/9/9 (\textup{\texttt{764b939}}).} All three blind seats finished R14 with 0 Critical and 0 Major findings. They independently confirmed \tkqty{-0.029433}{\milli\meter} worst signed distance across all 297,018 faces, 0 FCL false negatives across \mbox{2,000--4,773} 18-DOF poses, and 0 GJK vs.\ HiGHS LP discrepancies across 22,083 checks \citep{gilbert1988gjk,huangfu2018highs}, while logging complementary Minor items.
+  \item \emph{R32 reset on \textup{\tkpath{hand1/firmware-app}} (\textup{\texttt{336cc74}}).} An exact ${+732}/{-2{,}485}$ diff ($-1{,}753$ net LOC) landed on branch \texttt{audit20261207/hand1-}\allowbreak\texttt{firmware-}\allowbreak\texttt{app-r32} across two files. The reset replaced the 1,288-line heap scanner in \tkpath{app/main.py} with an $O(1)$ teardown helper (\texttt{\_clear\_}\allowbreak\texttt{session\_}\allowbreak\texttt{sys\_last} on \texttt{pre\_last}) and a \tkpath{dict.items} guard over \texttt{exc\_dict} closing \texttt{OPUS-R31-4}. This reduced \tkpath{app/main.py} from 2,506 to 1,386 LOC and trimmed the audit test suite from 13,786 to 13,153 LOC (status \emph{fixer-closed} pending R32 council verdicts).
+  \item \emph{R22 fix on \textup{\tkpath{tk1/power-bom-docs}} (\textup{\texttt{14990fa}}).} Diffstat ${+517}/{-66}$ replaces single-slot \texttt{\_reads} with per-parameter FIFO queues (\texttt{NEON-R21-1}). It also enacts beneficial mutant \texttt{M14} by removing premature expiry from \tkpath{setup_pending()} (\texttt{OPUS-R21-1}) and kills \texttt{M08}, \texttt{M22}, and \texttt{M13}, pending R22 council lock.
+  \item \emph{Second divergence episode, \textup{\tkpath{robotics-builds/full}} R12 (\textup{\texttt{177f532}}, Neon 7, Carbon 7; Opus pending at 19:35~EST).} Blind R12 Neon (4 Major) and Carbon (3 Major) caught regressions from R11's regex patches---including \texttt{.lstrip} turning \texttt{".75 deg left"} into \tkqty{75.0}{\degree} (a $100\times$ error) and \texttt{Gait.\allowbreak\_\_post\_\allowbreak init\_\_} dropping coerced \texttt{Fraction} values---confirming a second longitudinal divergence episode analyzed in Paper~02 \citep{tk2026p02}.
+  \item \emph{Eleventh Opus sole block, \textup{\tkpath{glove1/firmware-app}} R33 (\textup{\texttt{be72db4}}, 10/10/8).} Both blind Neon (10/10) and blind Carbon (10/10) passed \texttt{be72db4} with zero findings after running SAMD21 builds, \texttt{-O0} to \texttt{-Os} ASan/UBSan suites, \mbox{591--2,721} C++/Python differential replies \citep{mckeeman1998differential}, $9.33 \times 10^{6}$ quantization checks, \mbox{10--20} mutant kills, and a 30-step \texttt{Bridge} rollout. Blind Opus (8/10, \texttt{OPUS-R33-2} Major) cross-checked the downstream safety rules (\mbox{\tkpath{hand1/docs/safety.md}}:40,44) and simulated a \emph{two-session} teleoperation sequence (Session~1 closes without parking; Session~2 enables open inside the \tkqty{15}{\degree} guard). All four fingers snapped unslewed by \tkqty{-70.01}{\degree} to \tkqty{-80.05}{\degree} (and pinky abduction jumped \tkqty{19.94}{\degree} on fresh boot), falsifying the CI-locked claim in \mbox{\tkpath{glove1/docs/safety.md}}:71 \citep{tk2026p12} and extending Opus's sole-blocker streak to all 11 of 11 dual-Gemini blind passes.
+\end{enumerate}

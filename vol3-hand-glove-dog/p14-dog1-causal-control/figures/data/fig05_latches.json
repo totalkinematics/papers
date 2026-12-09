@@ -1,0 +1,1480 @@
+{
+  "pin": "3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a",
+  "repo": "dog1",
+  "constants": {
+    "CLEAR_FAULT_CYCLES": {
+      "value": 5,
+      "file": "app/src/main.js",
+      "line": 11,
+      "what": "commands that carry a fault clear",
+      "text": "const CLEAR_FAULT_CYCLES = 5;"
+    },
+    "TELEMETRY_STALE_MS": {
+      "value": 500,
+      "file": "app/src/main.js",
+      "line": 12,
+      "what": "telemetry counts as stale after",
+      "text": "const TELEMETRY_STALE_MS = 500;"
+    },
+    "SYNC_RETRY_MS": {
+      "value": 250,
+      "file": "app/src/main.js",
+      "line": 13,
+      "what": "Sync retry interval while paused",
+      "text": "const SYNC_RETRY_MS = 250;  // retry interval for side-effect-free causal sync probes while paused (OPUS-R26-1)"
+    },
+    "lowCycles": {
+      "value": 2,
+      "file": "app/src/protocol.js",
+      "line": 365,
+      "what": "low ticks before enable",
+      "text": "constructor(lowCycles = 2) {"
+    },
+    "command_period_ms": {
+      "value": 50,
+      "file": "app/src/limits.json",
+      "line": 25,
+      "what": "browser command period",
+      "text": "\"command_period_ms\": 50,"
+    },
+    "command_timeout_ms": {
+      "value": 300,
+      "file": "app/src/limits.json",
+      "line": 26,
+      "what": "firmware command timeout",
+      "text": "\"command_timeout_ms\": 300,"
+    },
+    "arm_confirm_ms": {
+      "value": 500,
+      "file": "app/src/limits.json",
+      "line": 29,
+      "what": "Arm/Resume confirmation deadline",
+      "text": "\"arm_confirm_ms\": 500,"
+    }
+  },
+  "arm_sequencer": {
+    "class": {
+      "file": "app/src/protocol.js",
+      "lines": [
+        364,
+        364
+      ],
+      "what": "arm sequencer class",
+      "first": "export class ArmSequencer {",
+      "last": "export class ArmSequencer {"
+    },
+    "constructor": {
+      "file": "app/src/protocol.js",
+      "lines": [
+        365,
+        365
+      ],
+      "what": "two low ticks by default",
+      "first": "constructor(lowCycles = 2) {",
+      "last": "constructor(lowCycles = 2) {"
+    },
+    "doc_comment": {
+      "file": "app/src/protocol.js",
+      "lines": [
+        360,
+        363
+      ],
+      "what": "prelude and resume edge, as documented",
+      "first": "// Arming from Idle sends `lowCycles` disabled commands, then enabled ones: the rising",
+      "last": "// closed-loop torque is never dropped to limp Idle (NEON-R5-1)."
+    },
+    "arm": {
+      "file": "app/src/protocol.js",
+      "lines": [
+        377,
+        389
+      ],
+      "what": "Arm: no-op in Fault or mid-sequence; Holding, or Active while off, resumes; off arms",
+      "first": "arm(mode) {",
+      "last": "}"
+    },
+    "disarm": {
+      "file": "app/src/protocol.js",
+      "lines": [
+        390,
+        394
+      ],
+      "what": "Disarm: back to off",
+      "first": "disarm() {",
+      "last": "}"
+    },
+    "adopt": {
+      "file": "app/src/protocol.js",
+      "lines": [
+        399,
+        404
+      ],
+      "what": "unstarted arming prelude switches to resuming",
+      "first": "adoptHolding() {",
+      "last": "}"
+    },
+    "step": {
+      "file": "app/src/protocol.js",
+      "lines": [
+        408,
+        428
+      ],
+      "what": "per-tick enable and resume bits",
+      "first": "step() {",
+      "last": "}"
+    }
+  },
+  "anchors": {
+    "decl_allow_disarm_send": {
+      "file": "app/src/main.js",
+      "lines": [
+        47,
+        47
+      ],
+      "what": "background stops allowed only after a causal Idle/Fault or a Disarm",
+      "first": "allowDisarmSend: false,  // stays false on connect until telemetry shows idle/fault or operator Disarms (NEON-R5-1)",
+      "last": "allowDisarmSend: false,  // stays false on connect until telemetry shows idle/fault or operator Disarms (NEON-R5-1)"
+    },
+    "decl_local_disarm_pending": {
+      "file": "app/src/main.js",
+      "lines": [
+        48,
+        48
+      ],
+      "what": "local disarm pending",
+      "first": "localDisarmPending: false,  // explicit disarmNow() awaiting causal post-disarm Idle confirmation (CARBON-R15-1, NEON-R27-2, OPUS-R27-1)",
+      "last": "localDisarmPending: false,  // explicit disarmNow() awaiting causal post-disarm Idle confirmation (CARBON-R15-1, NEON-R27-2, OPUS-R27-1)"
+    },
+    "decl_local_disarm_seq": {
+      "file": "app/src/main.js",
+      "lines": [
+        49,
+        49
+      ],
+      "what": "client seq the disarm must see acked",
+      "first": "localDisarmSeq: null,  // client cmdSeq of explicit enable:false disarm that must be acked before unlocking #arm",
+      "last": "localDisarmSeq: null,  // client cmdSeq of explicit enable:false disarm that must be acked before unlocking #arm"
+    },
+    "decl_arm_confirm": {
+      "file": "app/src/main.js",
+      "lines": [
+        53,
+        53
+      ],
+      "what": "pending Arm/Resume confirmation",
+      "first": "armConfirm: null,  // { pendingMode: \"idle\" | \"holding\", cmdSeq, sinceAt } causal ack-gated confirmation (OPUS-R26-1, CARBON-R26-1, NEON-R27-1)",
+      "last": "armConfirm: null,  // { pendingMode: \"idle\" | \"holding\", cmdSeq, sinceAt } causal ack-gated confirmation (OPUS-R26-1, CARBON-R26-1, NEON-R27-1)"
+    },
+    "decl_awaiting_sync": {
+      "file": "app/src/main.js",
+      "lines": [
+        54,
+        54
+      ],
+      "what": "paused for causal sync",
+      "first": "awaitingSync: null,  // { pendingMode, cmdSeq, syncSeq, sentAt } causal barrier while paused; disables #arm until resolved",
+      "last": "awaitingSync: null,  // { pendingMode, cmdSeq, syncSeq, sentAt } causal barrier while paused; disables #arm until resolved"
+    },
+    "decl_power_risk": {
+      "file": "app/src/main.js",
+      "lines": [
+        56,
+        56
+      ],
+      "what": "power risk unconfirmed",
+      "first": "unconfirmedPowerRisk: false,  // latched once enable:true leaves from driver or robot reports Active/Holding; cleared only on causal Idle/Fault (CARBON-R30-1, OPUS-R31-1)",
+      "last": "unconfirmedPowerRisk: false,  // latched once enable:true leaves from driver or robot reports Active/Holding; cleared only on causal Idle/Fault (CARBON-R30-1, OPUS-R31-1)"
+    },
+    "decl_power_seq": {
+      "file": "app/src/main.js",
+      "lines": [
+        57,
+        57
+      ],
+      "what": "client seq of the last enable frame",
+      "first": "unconfirmedPowerSeq: null,  // client cmdSeq of the latest transmitted enable:true command",
+      "last": "unconfirmedPowerSeq: null,  // client cmdSeq of the latest transmitted enable:true command"
+    },
+    "decl_demoted_unconfirmed": {
+      "file": "app/src/main.js",
+      "lines": [
+        58,
+        58
+      ],
+      "what": "demoted while the risk was set",
+      "first": "demotedUnconfirmed: false,  // true when demoted to viewer while unconfirmedPowerRisk was true; requires causal post-takeover Idle (NEON-R31-3)",
+      "last": "demotedUnconfirmed: false,  // true when demoted to viewer while unconfirmedPowerRisk was true; requires causal post-takeover Idle (NEON-R31-3)"
+    },
+    "decl_prior_link_power_risk": {
+      "file": "app/src/main.js",
+      "lines": [
+        59,
+        59
+      ],
+      "what": "risk carried across connect()",
+      "first": "priorLinkPowerRisk: null,  // { label: \"Active\" | \"Holding\" | null } preserved across connect() until fresh Idle/Fault telemetry (OPUS-R31-1)",
+      "last": "priorLinkPowerRisk: null,  // { label: \"Active\" | \"Holding\" | null } preserved across connect() until fresh Idle/Fault telemetry (OPUS-R31-1)"
+    },
+    "background_disarm_blocked": {
+      "file": "app/src/main.js",
+      "lines": [
+        113,
+        124
+      ],
+      "what": "arm off, no fault clear, no disarm pending, and no causal Idle/Fault yet or robot Active/Holding",
+      "first": "function backgroundDisarmBlocked() {",
+      "last": "}"
+    },
+    "blocked_return_1": {
+      "file": "app/src/main.js",
+      "lines": [
+        187,
+        187
+      ],
+      "what": "no command at all while blocked",
+      "first": "if (backgroundDisarmBlocked()) return null;",
+      "last": "if (backgroundDisarmBlocked()) return null;"
+    },
+    "blocked_return_2": {
+      "file": "app/src/main.js",
+      "lines": [
+        192,
+        192
+      ],
+      "what": "re-checked after the confirmation deadline",
+      "first": "if (backgroundDisarmBlocked()) return null;",
+      "last": "if (backgroundDisarmBlocked()) return null;"
+    },
+    "viewer_plain_stop": {
+      "file": "app/src/main.js",
+      "lines": [
+        190,
+        190
+      ],
+      "what": "a viewer sends only plain stops",
+      "first": "if (!driver && (arm.state !== \"off\" || state.clearFault > 0)) return null;",
+      "last": "if (!driver && (arm.state !== \"off\" || state.clearFault > 0)) return null;"
+    },
+    "command_seq": {
+      "file": "app/src/main.js",
+      "lines": [
+        197,
+        197
+      ],
+      "what": "driver commands carry client seq c; viewer stops carry none",
+      "first": "const seq = driver ? ++state.cmdSeq : undefined;",
+      "last": "const seq = driver ? ++state.cmdSeq : undefined;"
+    },
+    "disarm_seq": {
+      "file": "app/src/main.js",
+      "lines": [
+        198,
+        199
+      ],
+      "what": "first disable after Disarm fixes the disarm seq",
+      "first": "if (!enable && state.localDisarmPending && state.localDisarmSeq === null && seq !== undefined) {",
+      "last": "state.localDisarmSeq = seq;"
+    },
+    "confirm_from_idle": {
+      "file": "app/src/main.js",
+      "lines": [
+        201,
+        203
+      ],
+      "what": "enable rises in on: confirmation pending for the Arm",
+      "first": "if (enable && !wasEnable && !state.armConfirm && arm.state === \"on\" && state.telemetry?.mode === \"idle\") {",
+      "last": "state.armStartSeq = seq ?? null;"
+    },
+    "confirm_resume": {
+      "file": "app/src/main.js",
+      "lines": [
+        206,
+        208
+      ],
+      "what": "resume rises: confirmation pending",
+      "first": "} else if (resume && !wasResume && !state.armConfirm) {",
+      "last": "state.armStartSeq = seq ?? null;"
+    },
+    "arm_start_tick1": {
+      "file": "app/src/main.js",
+      "lines": [
+        211,
+        215
+      ],
+      "what": "resuming ticks 1-2 latch the arm start seq",
+      "first": "} else if (enable && state.armStartSeq === null && seq !== undefined) {",
+      "last": "state.armStartSeq = seq;"
+    },
+    "clear_fault_countdown": {
+      "file": "app/src/main.js",
+      "lines": [
+        229,
+        229
+      ],
+      "what": "fault clear counted down per command",
+      "first": "if (state.clearFault > 0) state.clearFault -= 1;",
+      "last": "if (state.clearFault > 0) state.clearFault -= 1;"
+    },
+    "enable_sets_risk": {
+      "file": "app/src/main.js",
+      "lines": [
+        230,
+        232
+      ],
+      "what": "every enable frame a driver sends sets the risk and records its seq",
+      "first": "if (state.link?.connected && driver && cmd.enable) {",
+      "last": "state.unconfirmedPowerSeq = seq ?? state.unconfirmedPowerSeq;"
+    },
+    "clear_fault_click": {
+      "file": "app/src/main.js",
+      "lines": [
+        1098,
+        1098
+      ],
+      "what": "Clear fault holds the clear for five commands",
+      "first": "if (canClearFault()) state.clearFault = CLEAR_FAULT_CYCLES;",
+      "last": "if (canClearFault()) state.clearFault = CLEAR_FAULT_CYCLES;"
+    },
+    "pause_comment": {
+      "file": "app/src/main.js",
+      "lines": [
+        135,
+        135
+      ],
+      "what": "pause comment",
+      "first": "// Pause locally without emitting enable:false and lock #arm behind a side-effect-free causal sync",
+      "last": "// Pause locally without emitting enable:false and lock #arm behind a side-effect-free causal sync"
+    },
+    "pause": {
+      "file": "app/src/main.js",
+      "lines": [
+        137,
+        148
+      ],
+      "what": "local disarm, Arm locked, background stops disallowed, Sync s sent",
+      "first": "function pauseForCausalSync(pendingMode, cmdSeq, notice, now = performance.now()) {",
+      "last": "}"
+    },
+    "expire": {
+      "file": "app/src/main.js",
+      "lines": [
+        154,
+        182
+      ],
+      "what": "stale prelude or missed deadline pauses; retries while paused",
+      "first": "function expireUnconfirmedArm(now = performance.now()) {",
+      "last": "}"
+    },
+    "stale_prelude": {
+      "file": "app/src/main.js",
+      "lines": [
+        159,
+        164
+      ],
+      "what": "telemetry stale during the prelude: pause",
+      "first": "if (!fresh && (idlePrelude || (arm.state === \"resuming\" && !state.armConfirm))) {",
+      "last": "pauseForCausalSync(pendingMode, cmdSeq, \"Arm not confirmed: telemetry lost\", now);"
+    },
+    "deadline": {
+      "file": "app/src/main.js",
+      "lines": [
+        168,
+        168
+      ],
+      "what": "not confirmed within arm_confirm_ms",
+      "first": "const expired = !fresh || now - state.armConfirm.sinceAt >= state.limits.arm_confirm_ms;",
+      "last": "const expired = !fresh || now - state.armConfirm.sinceAt >= state.limits.arm_confirm_ms;"
+    },
+    "retry": {
+      "file": "app/src/main.js",
+      "lines": [
+        126,
+        133
+      ],
+      "what": "Sync retried with a new seq",
+      "first": "function maybeRetrySync(now = performance.now()) {",
+      "last": "}"
+    },
+    "retry_gate": {
+      "file": "app/src/main.js",
+      "lines": [
+        128,
+        128
+      ],
+      "what": "every SYNC_RETRY_MS",
+      "first": "if (now - state.awaitingSync.sentAt < SYNC_RETRY_MS) return;",
+      "last": "if (now - state.awaitingSync.sentAt < SYNC_RETRY_MS) return;"
+    },
+    "retry_new_seq": {
+      "file": "app/src/main.js",
+      "lines": [
+        129,
+        129
+      ],
+      "what": "each retry takes a new Sync seq",
+      "first": "const probeSeq = ++state.syncSeq;",
+      "last": "const probeSeq = ++state.syncSeq;"
+    },
+    "telemetry_fresh": {
+      "file": "app/src/main.js",
+      "lines": [
+        906,
+        908
+      ],
+      "what": "fresh: telemetry younger than TELEMETRY_STALE_MS",
+      "first": "function telemetryFresh(now = performance.now()) {",
+      "last": "}"
+    },
+    "can_arm": {
+      "file": "app/src/main.js",
+      "lines": [
+        910,
+        924
+      ],
+      "what": "Arm needs driver, fresh telemetry, no disarm pending, no barrier; off, or on in Holding with nothing pending",
+      "first": "function canArm() {",
+      "last": "}"
+    },
+    "arm_if_neutral": {
+      "file": "app/src/main.js",
+      "lines": [
+        1011,
+        1030
+      ],
+      "what": "Arm button / Enter",
+      "first": "function armIfNeutral() {",
+      "last": "}"
+    },
+    "arm_call": {
+      "file": "app/src/main.js",
+      "lines": [
+        1026,
+        1026
+      ],
+      "what": "the sequencer is told the robot's mode",
+      "first": "arm.arm(state.telemetry.mode);",
+      "last": "arm.arm(state.telemetry.mode);"
+    },
+    "connect_reset": {
+      "file": "app/src/main.js",
+      "lines": [
+        241,
+        266
+      ],
+      "what": "reconnect resets every latch except the carried power risk",
+      "first": "function connect() {",
+      "last": "state.unconfirmedPowerRisk = Boolean(carryPowerRisk);"
+    },
+    "connect_carry": {
+      "file": "app/src/main.js",
+      "lines": [
+        247,
+        251
+      ],
+      "what": "risk carried from Active/Holding telemetry or an unconfirmed risk",
+      "first": "const carryPowerRisk = prevPoweredLabel",
+      "last": ": null;"
+    },
+    "connect_clears_disarm_pending": {
+      "file": "app/src/main.js",
+      "lines": [
+        256,
+        256
+      ],
+      "what": "reconnect clears local disarm pending",
+      "first": "state.localDisarmPending = false;",
+      "last": "state.localDisarmPending = false;"
+    },
+    "connect_clears_barrier": {
+      "file": "app/src/main.js",
+      "lines": [
+        262,
+        262
+      ],
+      "what": "reconnect clears the barrier",
+      "first": "state.awaitingSync = null;",
+      "last": "state.awaitingSync = null;"
+    },
+    "connect_keeps_risk": {
+      "file": "app/src/main.js",
+      "lines": [
+        266,
+        266
+      ],
+      "what": "risk kept across reconnect",
+      "first": "state.unconfirmedPowerRisk = Boolean(carryPowerRisk);",
+      "last": "state.unconfirmedPowerRisk = Boolean(carryPowerRisk);"
+    },
+    "connect_forgets_enable_seq": {
+      "file": "app/src/main.js",
+      "lines": [
+        267,
+        267
+      ],
+      "what": "reconnect forgets the last enable seq",
+      "first": "state.unconfirmedPowerSeq = null;",
+      "last": "state.unconfirmedPowerSeq = null;"
+    },
+    "connect_forgets_telemetry": {
+      "file": "app/src/main.js",
+      "lines": [
+        272,
+        272
+      ],
+      "what": "reconnect forgets the last telemetry (so a viewer's previous mode is undefined)",
+      "first": "state.telemetry = null;",
+      "last": "state.telemetry = null;"
+    },
+    "demotion": {
+      "file": "app/src/main.js",
+      "lines": [
+        304,
+        319
+      ],
+      "what": "demoted to viewer: disarm, clear barrier and disarm pending, keep the risk",
+      "first": "if (!isDriver) {",
+      "last": "state.clearFault = 0;"
+    },
+    "demotion_marks": {
+      "file": "app/src/main.js",
+      "lines": [
+        305,
+        306
+      ],
+      "what": "demoted while the risk was set",
+      "first": "if (state.unconfirmedPowerRisk && state.telemetry !== null) {",
+      "last": "state.demotedUnconfirmed = true;"
+    },
+    "demotion_clears_barrier": {
+      "file": "app/src/main.js",
+      "lines": [
+        312,
+        312
+      ],
+      "what": "demotion clears the barrier",
+      "first": "state.awaitingSync = null;",
+      "last": "state.awaitingSync = null;"
+    },
+    "demotion_clears_disarm_pending": {
+      "file": "app/src/main.js",
+      "lines": [
+        314,
+        314
+      ],
+      "what": "demotion clears local disarm pending",
+      "first": "state.localDisarmPending = false;",
+      "last": "state.localDisarmPending = false;"
+    },
+    "link_loss": {
+      "file": "app/src/main.js",
+      "lines": [
+        627,
+        639
+      ],
+      "what": "control link lost: disarm, clear barrier and disarm pending",
+      "first": "if (!e.detail.control) {",
+      "last": "state.clearFault = 0;"
+    },
+    "clear_power_risk": {
+      "file": "app/src/main.js",
+      "lines": [
+        347,
+        352
+      ],
+      "what": "clearing the risk",
+      "first": "const clearPowerRisk = () => {",
+      "last": "};"
+    },
+    "viewer_idle_safe": {
+      "file": "app/src/main.js",
+      "lines": [
+        356,
+        357
+      ],
+      "what": "viewer demotion guard: lagging Idle clears risk only if previous mode was not Idle or the frame carries an ack or sync ack",
+      "first": "const viewerIdleSafe =",
+      "last": "prevMode !== \"idle\" || !state.demotedUnconfirmed || ack !== null || syncAck !== null;"
+    },
+    "armed_telemetry_sets_risk": {
+      "file": "app/src/main.js",
+      "lines": [
+        358,
+        359
+      ],
+      "what": "Active/Holding telemetry sets the risk",
+      "first": "if (mode === \"active\" || mode === \"holding\") {",
+      "last": "state.unconfirmedPowerRisk = true;"
+    },
+    "disarm_confirmed": {
+      "file": "app/src/main.js",
+      "lines": [
+        365,
+        377
+      ],
+      "what": "Fault, or Idle with ack >= disarm seq, clears local disarm pending",
+      "first": "const disarmConfirmed =",
+      "last": "if (mode === \"fault\" || state.link?.driver || viewerIdleSafe) clearPowerRisk();"
+    },
+    "left_armed": {
+      "file": "app/src/main.js",
+      "lines": [
+        397,
+        403
+      ],
+      "what": "robot left Active/Holding for Idle/Fault (not a pre-arm frame, no disarm pending)",
+      "first": "const leftArmed = Boolean(",
+      "last": ");"
+    },
+    "fault_clears": {
+      "file": "app/src/main.js",
+      "lines": [
+        411,
+        421
+      ],
+      "what": "Fault clears every latch and the risk",
+      "first": "if (mode === \"fault\") {",
+      "last": "clearPowerRisk();"
+    },
+    "confirm_resolution": {
+      "file": "app/src/main.js",
+      "lines": [
+        428,
+        452
+      ],
+      "what": "confirmed when ack >= c and the mode matches; still Idle/Holding: disarm",
+      "first": "// 1. Causal ack-gated resolution of in-flight Arm / Resume confirmation (OPUS-R26-1, CARBON-R26-1, OPUS-R27-1, NEON-R27-1).",
+      "last": "if (mode === \"idle\") clearPowerRisk();"
+    },
+    "barrier_resolution": {
+      "file": "app/src/main.js",
+      "lines": [
+        461,
+        494
+      ],
+      "what": "barrier resolved by ack >= c or sync ack >= s",
+      "first": "// 2. Causal barrier resolution while paused after timeout or stale prelude abort (OPUS-R26-1, NEON-R26-1, CARBON-R27-2).",
+      "last": "state.armNotice = \"Arm not confirmed: waiting for robot state\";"
+    },
+    "barrier_proof": {
+      "file": "app/src/main.js",
+      "lines": [
+        464,
+        466
+      ],
+      "what": "the two proofs",
+      "first": "const syncProven = syncAck !== null && syncAck >= syncSeq;",
+      "last": "const causallyProven = cmdProven || syncProven;"
+    },
+    "barrier_unproven_path": {
+      "file": "app/src/main.js",
+      "lines": [
+        471,
+        471
+      ],
+      "what": "Arm from Idle with no command seq: Active/Holding resolves the barrier without proof",
+      "first": "if (confirmedArmed && ((pendingMode === \"idle\" && cmdSeq === null) || causallyProven)) {",
+      "last": "if (confirmedArmed && ((pendingMode === \"idle\" && cmdSeq === null) || causallyProven)) {"
+    },
+    "allow_disarm_send": {
+      "file": "app/src/main.js",
+      "lines": [
+        498,
+        508
+      ],
+      "what": "causal Idle/Fault with nothing pending allows background stops",
+      "first": "// 3. Only enable automatic disarmed keepalives once telemetry causally confirms Idle/Fault",
+      "last": "state.allowDisarmSend = true;"
+    },
+    "adopt_holding": {
+      "file": "app/src/main.js",
+      "lines": [
+        513,
+        518
+      ],
+      "what": "Active/Holding seen before tick 1: arming switches to resuming",
+      "first": "if (arm.state === \"arming\" && arm.count === arm.low) {",
+      "last": "arm.adoptHolding();"
+    },
+    "late_arm": {
+      "file": "app/src/main.js",
+      "lines": [
+        527,
+        533
+      ],
+      "what": "Active/Holding seen after tick 1 (link stall): disarm and pause commands",
+      "first": "(arm.state === \"arming\" && arm.count < arm.low) ||",
+      "last": "state.armUnconfirmed = true;"
+    },
+    "left_armed_clears": {
+      "file": "app/src/main.js",
+      "lines": [
+        563,
+        580
+      ],
+      "what": "leaving armed disarms and may clear the risk",
+      "first": "if (leftArmed) {",
+      "last": "clearPowerRisk();"
+    },
+    "idle_clears_risk": {
+      "file": "app/src/main.js",
+      "lines": [
+        600,
+        611
+      ],
+      "what": "causal Idle clears the risk: driver needs ack >= last enable seq (or none recorded); viewer needs the demotion guard",
+      "first": "if (",
+      "last": "clearPowerRisk();"
+    },
+    "idle_clear_driver_rule": {
+      "file": "app/src/main.js",
+      "lines": [
+        608,
+        608
+      ],
+      "what": "driver rule: no enable seq recorded, or ack >= it",
+      "first": "? (state.unconfirmedPowerSeq === null || (ack !== null && ack >= state.unconfirmedPowerSeq))",
+      "last": "? (state.unconfirmedPowerSeq === null || (ack !== null && ack >= state.unconfirmedPowerSeq))"
+    },
+    "disarm_now": {
+      "file": "app/src/main.js",
+      "lines": [
+        962,
+        997
+      ],
+      "what": "operator Disarm",
+      "first": "function disarmNow() {",
+      "last": "}"
+    },
+    "needs_causal_disarm": {
+      "file": "app/src/main.js",
+      "lines": [
+        966,
+        975
+      ],
+      "what": "latch only if armed or unknown, pending, sequencing, barrier or risk",
+      "first": "const needsCausalDisarm = Boolean(",
+      "last": ");"
+    },
+    "disarm_allows_send": {
+      "file": "app/src/main.js",
+      "lines": [
+        976,
+        976
+      ],
+      "what": "Disarm allows stops",
+      "first": "state.allowDisarmSend = Boolean(state.link?.connected);",
+      "last": "state.allowDisarmSend = Boolean(state.link?.connected);"
+    },
+    "disarm_latches": {
+      "file": "app/src/main.js",
+      "lines": [
+        986,
+        988
+      ],
+      "what": "local disarm pending latched",
+      "first": "if (needsCausalDisarm && state.link?.connected) {",
+      "last": "state.localDisarmSeq = wasPending ? prevDisarmSeq : null;"
+    },
+    "risk_notice_link_lost": {
+      "file": "app/src/main.js",
+      "lines": [
+        1184,
+        1184
+      ],
+      "what": "notice while the risk is set and the link is down",
+      "first": ": \"link lost: Arm was not confirmed (robot may be powered)\";",
+      "last": ": \"link lost: Arm was not confirmed (robot may be powered)\";"
+    },
+    "risk_notice_reconnect": {
+      "file": "app/src/main.js",
+      "lines": [
+        1177,
+        1177
+      ],
+      "what": "notice while reconnecting with the risk carried",
+      "first": ": \"reconnecting: prior Arm unconfirmed (robot may be powered)\";",
+      "last": ": \"reconnecting: prior Arm unconfirmed (robot may be powered)\";"
+    },
+    "current_command": {
+      "file": "app/src/main.js",
+      "lines": [
+        184,
+        238
+      ],
+      "what": "composes each 20 Hz command",
+      "first": "function currentCommand(driver = Boolean(state.link?.driver)) {",
+      "last": "}"
+    },
+    "link_command_period": {
+      "file": "app/src/main.js",
+      "lines": [
+        299,
+        299
+      ],
+      "what": "the link asks currentCommand for a frame every command_period_ms",
+      "first": "const link = new RobotLink($(\"robot-url\").value.trim(), currentCommand, state.limits.command_period_ms, state.token);",
+      "last": "const link = new RobotLink($(\"robot-url\").value.trim(), currentCommand, state.limits.command_period_ms, state.token);"
+    }
+  },
+  "disarm_sites": [
+    {
+      "file": "app/src/main.js",
+      "line": 138,
+      "event": "pause for causal sync",
+      "text": "arm.disarm();"
+    },
+    {
+      "file": "app/src/main.js",
+      "line": 252,
+      "event": "reconnect",
+      "text": "arm.disarm();"
+    },
+    {
+      "file": "app/src/main.js",
+      "line": 308,
+      "event": "demotion to viewer",
+      "text": "arm.disarm();  // another client took over with a stop"
+    },
+    {
+      "file": "app/src/main.js",
+      "line": 412,
+      "event": "Fault",
+      "text": "arm.disarm();"
+    },
+    {
+      "file": "app/src/main.js",
+      "line": 445,
+      "event": "robot still Idle or Holding at ack",
+      "text": "arm.disarm();"
+    },
+    {
+      "file": "app/src/main.js",
+      "line": 530,
+      "event": "late arm after a link stall",
+      "text": "arm.disarm();"
+    },
+    {
+      "file": "app/src/main.js",
+      "line": 564,
+      "event": "robot left armed",
+      "text": "arm.disarm();"
+    },
+    {
+      "file": "app/src/main.js",
+      "line": 628,
+      "event": "control link lost",
+      "text": "arm.disarm();  // a dropped link never re-enables on its own"
+    },
+    {
+      "file": "app/src/main.js",
+      "line": 978,
+      "event": "operator Disarm",
+      "text": "arm.disarm();"
+    }
+  ],
+  "scenarios": {
+    "off": [
+      "step",
+      "step",
+      "step"
+    ],
+    "arm_from_idle": [
+      "arm:idle",
+      "step",
+      "step",
+      "step",
+      "step",
+      "step",
+      "step"
+    ],
+    "arm_from_holding": [
+      "arm:holding",
+      "step",
+      "step",
+      "step",
+      "step",
+      "step",
+      "step"
+    ],
+    "arm_from_active_while_off": [
+      "arm:active",
+      "step",
+      "step",
+      "step",
+      "step",
+      "step",
+      "step"
+    ],
+    "adopt_before_tick1": [
+      "arm:idle",
+      "adopt",
+      "step",
+      "step",
+      "step",
+      "step",
+      "step",
+      "step"
+    ],
+    "arm_holding_from_on": [
+      "arm:idle",
+      "step",
+      "step",
+      "step",
+      "arm:holding",
+      "step",
+      "step",
+      "step",
+      "step",
+      "step",
+      "step"
+    ],
+    "arm_repeat_while_arming": [
+      "arm:idle",
+      "step",
+      "arm:idle",
+      "step",
+      "step",
+      "step"
+    ],
+    "arm_repeat_while_on": [
+      "arm:idle",
+      "step",
+      "step",
+      "step",
+      "arm:idle",
+      "step",
+      "step"
+    ],
+    "arm_in_fault": [
+      "arm:fault",
+      "step",
+      "step"
+    ],
+    "disarm_from_on": [
+      "arm:idle",
+      "step",
+      "step",
+      "step",
+      "disarm",
+      "step",
+      "step"
+    ]
+  },
+  "traces": {
+    "low_cycles": 2,
+    "traces": {
+      "off": [
+        {
+          "op": "step",
+          "tick": 1,
+          "before": "off",
+          "after": "off",
+          "enable": false,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 2,
+          "before": "off",
+          "after": "off",
+          "enable": false,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 3,
+          "before": "off",
+          "after": "off",
+          "enable": false,
+          "resume": false
+        }
+      ],
+      "arm_from_idle": [
+        {
+          "op": "arm:idle",
+          "before": "off",
+          "after": "arming"
+        },
+        {
+          "op": "step",
+          "tick": 1,
+          "before": "arming",
+          "after": "arming",
+          "enable": false,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 2,
+          "before": "arming",
+          "after": "on",
+          "enable": false,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 3,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 4,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 5,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 6,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        }
+      ],
+      "arm_from_holding": [
+        {
+          "op": "arm:holding",
+          "before": "off",
+          "after": "resuming"
+        },
+        {
+          "op": "step",
+          "tick": 1,
+          "before": "resuming",
+          "after": "resuming",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 2,
+          "before": "resuming",
+          "after": "resuming",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 3,
+          "before": "resuming",
+          "after": "resuming",
+          "enable": true,
+          "resume": true
+        },
+        {
+          "op": "step",
+          "tick": 4,
+          "before": "resuming",
+          "after": "on",
+          "enable": true,
+          "resume": true
+        },
+        {
+          "op": "step",
+          "tick": 5,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 6,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        }
+      ],
+      "arm_from_active_while_off": [
+        {
+          "op": "arm:active",
+          "before": "off",
+          "after": "resuming"
+        },
+        {
+          "op": "step",
+          "tick": 1,
+          "before": "resuming",
+          "after": "resuming",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 2,
+          "before": "resuming",
+          "after": "resuming",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 3,
+          "before": "resuming",
+          "after": "resuming",
+          "enable": true,
+          "resume": true
+        },
+        {
+          "op": "step",
+          "tick": 4,
+          "before": "resuming",
+          "after": "on",
+          "enable": true,
+          "resume": true
+        },
+        {
+          "op": "step",
+          "tick": 5,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 6,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        }
+      ],
+      "adopt_before_tick1": [
+        {
+          "op": "arm:idle",
+          "before": "off",
+          "after": "arming"
+        },
+        {
+          "op": "adopt",
+          "before": "arming",
+          "after": "resuming"
+        },
+        {
+          "op": "step",
+          "tick": 1,
+          "before": "resuming",
+          "after": "resuming",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 2,
+          "before": "resuming",
+          "after": "resuming",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 3,
+          "before": "resuming",
+          "after": "resuming",
+          "enable": true,
+          "resume": true
+        },
+        {
+          "op": "step",
+          "tick": 4,
+          "before": "resuming",
+          "after": "on",
+          "enable": true,
+          "resume": true
+        },
+        {
+          "op": "step",
+          "tick": 5,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 6,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        }
+      ],
+      "arm_holding_from_on": [
+        {
+          "op": "arm:idle",
+          "before": "off",
+          "after": "arming"
+        },
+        {
+          "op": "step",
+          "tick": 1,
+          "before": "arming",
+          "after": "arming",
+          "enable": false,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 2,
+          "before": "arming",
+          "after": "on",
+          "enable": false,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 3,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "arm:holding",
+          "before": "on",
+          "after": "resuming"
+        },
+        {
+          "op": "step",
+          "tick": 4,
+          "before": "resuming",
+          "after": "resuming",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 5,
+          "before": "resuming",
+          "after": "resuming",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 6,
+          "before": "resuming",
+          "after": "resuming",
+          "enable": true,
+          "resume": true
+        },
+        {
+          "op": "step",
+          "tick": 7,
+          "before": "resuming",
+          "after": "on",
+          "enable": true,
+          "resume": true
+        },
+        {
+          "op": "step",
+          "tick": 8,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 9,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        }
+      ],
+      "arm_repeat_while_arming": [
+        {
+          "op": "arm:idle",
+          "before": "off",
+          "after": "arming"
+        },
+        {
+          "op": "step",
+          "tick": 1,
+          "before": "arming",
+          "after": "arming",
+          "enable": false,
+          "resume": false
+        },
+        {
+          "op": "arm:idle",
+          "before": "arming",
+          "after": "arming"
+        },
+        {
+          "op": "step",
+          "tick": 2,
+          "before": "arming",
+          "after": "on",
+          "enable": false,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 3,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 4,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        }
+      ],
+      "arm_repeat_while_on": [
+        {
+          "op": "arm:idle",
+          "before": "off",
+          "after": "arming"
+        },
+        {
+          "op": "step",
+          "tick": 1,
+          "before": "arming",
+          "after": "arming",
+          "enable": false,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 2,
+          "before": "arming",
+          "after": "on",
+          "enable": false,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 3,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "arm:idle",
+          "before": "on",
+          "after": "on"
+        },
+        {
+          "op": "step",
+          "tick": 4,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 5,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        }
+      ],
+      "arm_in_fault": [
+        {
+          "op": "arm:fault",
+          "before": "off",
+          "after": "off"
+        },
+        {
+          "op": "step",
+          "tick": 1,
+          "before": "off",
+          "after": "off",
+          "enable": false,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 2,
+          "before": "off",
+          "after": "off",
+          "enable": false,
+          "resume": false
+        }
+      ],
+      "disarm_from_on": [
+        {
+          "op": "arm:idle",
+          "before": "off",
+          "after": "arming"
+        },
+        {
+          "op": "step",
+          "tick": 1,
+          "before": "arming",
+          "after": "arming",
+          "enable": false,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 2,
+          "before": "arming",
+          "after": "on",
+          "enable": false,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 3,
+          "before": "on",
+          "after": "on",
+          "enable": true,
+          "resume": false
+        },
+        {
+          "op": "disarm",
+          "before": "on",
+          "after": "off"
+        },
+        {
+          "op": "step",
+          "tick": 4,
+          "before": "off",
+          "after": "off",
+          "enable": false,
+          "resume": false
+        },
+        {
+          "op": "step",
+          "tick": 5,
+          "before": "off",
+          "after": "off",
+          "enable": false,
+          "resume": false
+        }
+      ]
+    }
+  },
+  "node_version": "v22.23.1",
+  "blob_sha256": {
+    "app/src/main.js": "7367f0d993803930dcd15110bb4a291464d6dd5d14fd46abc9a279ad627ec504",
+    "app/src/protocol.js": "04f9a5944c6a93c1866ca7173d5bfb815124d5112805b2da8223dd29d75b2e3b",
+    "app/src/limits.json": "2a56bf86ee3661d2b0ba8eafe81758af0b629e7e0a4fe274aab080ea1b9f5ce6"
+  }
+}

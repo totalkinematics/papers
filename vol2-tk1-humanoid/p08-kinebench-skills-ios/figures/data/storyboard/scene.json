@@ -1,0 +1,804 @@
+{
+ "commit": "a48b3d02649b2ea608e3700e3c405b91ffa68a55",
+ "git_archive_sha256": "343db4902bc1cae8b466eb1562e9adf31e88041ab9cf20ca5a1fc1b60d5a93ce",
+ "source_sha256": {
+  "spec/robot.py": "1e9dcca901d60792db0f1306714343bb03ba628cf15a76b98c20b2378c4af051",
+  "sim/model.py": "f87641568f7cf13769a481a74f7925a84fd0655d75eb985d3b967e5f4063e555",
+  "sim/world.py": "79e384f2c21f73b725cf2eff19f3f4d240f0228a96466e955d183c26a8bb5f12",
+  "kinebench/tasks.py": "dc09cfc11720bede694e1d34845967eab77cfc9b504979fdc6940eff1ca7b3fd"
+ },
+ "seed": 0,
+ "reach_digest": "dfd3b908d00ce41b",
+ "versions": {
+  "python": "3.12.13",
+  "mujoco": "4.0.1",
+  "numpy": "2.5.5",
+  "tk_plot_style": "1.0"
+ },
+ "gl": "default",
+ "render_px": [
+  928,
+  696
+ ],
+ "inset_render_px": [
+  288,
+  216
+ ],
+ "plate_style": "cad_plate_spec.md: white #FFFFFF ground, floor/skybox/shadow/reflection disabled, 4-tone house ramps, tkink silhouettes, tkslatedeep creases, 2x box-filter downsample",
+ "tiles": [
+  {
+   "task": "pick-named",
+   "summary": "Pick up an object named by colour and kind",
+   "instruction": "Pick up the yellow block and hold it.",
+   "body": "STAND",
+   "robot_seconds": 240.0,
+   "max_calls": 40,
+   "chance": 0.0,
+   "image": "pick-named.png",
+   "size_px": [
+    928,
+    696
+   ],
+   "camera": {
+    "lookat": [
+     0.21,
+     0.0,
+     0.74
+    ],
+    "distance": 1.16,
+    "azimuth": 198.0,
+    "elevation": -44.0,
+    "fovy": 40.0
+   },
+   "props": [
+    {
+     "name": "table",
+     "visible_px": 155017,
+     "centroid": [
+      411.88568350568005,
+      559.1644593818743
+     ],
+     "bbox": [
+      96,
+      363,
+      731,
+      695
+     ],
+     "kind": "table",
+     "label": "table"
+    },
+    {
+     "name": "item0",
+     "visible_px": 1289,
+     "centroid": [
+      621.044996121024,
+      531.9425911559348
+     ],
+     "bbox": [
+      604,
+      505,
+      638,
+      559
+     ],
+     "kind": "item",
+     "colour": "yellow",
+     "object_kind": "block",
+     "label": "yellow block",
+     "xy": [
+      0.3,
+      0.23
+     ],
+     "target": true
+    },
+    {
+     "name": "item1",
+     "visible_px": 1353,
+     "centroid": [
+      335.2926829268293,
+      451.02365114560234
+     ],
+     "bbox": [
+      318,
+      426,
+      352,
+      477
+     ],
+     "kind": "item",
+     "colour": "purple",
+     "object_kind": "block",
+     "label": "purple block",
+     "xy": [
+      0.29,
+      -0.15
+     ],
+     "target": false
+    },
+    {
+     "name": "item2",
+     "visible_px": 2224,
+     "centroid": [
+      426.0849820143885,
+      470.60791366906477
+     ],
+     "bbox": [
+      409,
+      434,
+      442,
+      508
+     ],
+     "kind": "item",
+     "colour": "blue",
+     "object_kind": "bottle",
+     "label": "blue bottle",
+     "xy": [
+      0.3,
+      -0.02
+     ],
+     "target": false
+    }
+   ],
+   "depth_camera": {
+    "image": "pick-named__depthcam.png",
+    "width": 640,
+    "height": 480,
+    "fovy_degrees": 42.5,
+    "camera": "depth",
+    "tool": "look"
+   }
+  },
+  {
+   "task": "place-on-pad",
+   "summary": "Pick an object up and stand it on a coloured pad",
+   "instruction": "Put the green bottle on the blue square pad, standing up.",
+   "body": "STAND",
+   "robot_seconds": 240.0,
+   "max_calls": 40,
+   "chance": 0.0,
+   "image": "place-on-pad.png",
+   "size_px": [
+    928,
+    696
+   ],
+   "camera": {
+    "lookat": [
+     0.21,
+     0.0,
+     0.74
+    ],
+    "distance": 1.16,
+    "azimuth": 198.0,
+    "elevation": -44.0,
+    "fovy": 40.0
+   },
+   "props": [
+    {
+     "name": "table",
+     "visible_px": 156237,
+     "centroid": [
+      415.3067839244225,
+      559.7092046058232
+     ],
+     "bbox": [
+      96,
+      363,
+      731,
+      695
+     ],
+     "kind": "table",
+     "label": "table"
+    },
+    {
+     "name": "pad0",
+     "visible_px": 1879,
+     "centroid": [
+      325.67695582756784,
+      391.04097924427884
+     ],
+     "bbox": [
+      293,
+      368,
+      357,
+      414
+     ],
+     "kind": "pad",
+     "colour": "blue",
+     "label": "blue pad",
+     "xy": [
+      0.17,
+      -0.22
+     ],
+     "target": false
+    },
+    {
+     "name": "item0",
+     "visible_px": 2219,
+     "centroid": [
+      317.0901306894998,
+      455.66291122127086
+     ],
+     "bbox": [
+      297,
+      419,
+      336,
+      493
+     ],
+     "kind": "item",
+     "colour": "green",
+     "object_kind": "bottle",
+     "label": "green bottle",
+     "xy": [
+      0.32,
+      -0.16
+     ],
+     "target": false
+    }
+   ]
+  },
+  {
+   "task": "count",
+   "summary": "Count the objects of one colour",
+   "instruction": "How many purple objects are on the table in front of you? Answer with finish, giving just the number.",
+   "body": "STAND",
+   "robot_seconds": 120.0,
+   "max_calls": 40,
+   "chance": 0.3333333333333333,
+   "image": "count.png",
+   "size_px": [
+    928,
+    696
+   ],
+   "camera": {
+    "lookat": [
+     0.21,
+     0.0,
+     0.74
+    ],
+    "distance": 1.16,
+    "azimuth": 198.0,
+    "elevation": -44.0,
+    "fovy": 40.0
+   },
+   "props": [
+    {
+     "name": "table",
+     "visible_px": 153912,
+     "centroid": [
+      410.48705104215395,
+      559.8516619886689
+     ],
+     "bbox": [
+      96,
+      363,
+      731,
+      695
+     ],
+     "kind": "table",
+     "label": "table"
+    },
+    {
+     "name": "item0",
+     "visible_px": 1289,
+     "centroid": [
+      621.044996121024,
+      531.9425911559348
+     ],
+     "bbox": [
+      604,
+      505,
+      638,
+      559
+     ],
+     "kind": "item",
+     "colour": "purple",
+     "object_kind": "block",
+     "label": "purple block",
+     "xy": [
+      0.3,
+      0.23
+     ],
+     "target": false
+    },
+    {
+     "name": "item1",
+     "visible_px": 1353,
+     "centroid": [
+      335.2926829268293,
+      451.02365114560234
+     ],
+     "bbox": [
+      318,
+      426,
+      352,
+      477
+     ],
+     "kind": "item",
+     "colour": "purple",
+     "object_kind": "block",
+     "label": "purple block",
+     "xy": [
+      0.29,
+      -0.15
+     ],
+     "target": false
+    },
+    {
+     "name": "item2",
+     "visible_px": 2224,
+     "centroid": [
+      426.0849820143885,
+      470.60791366906477
+     ],
+     "bbox": [
+      409,
+      434,
+      442,
+      508
+     ],
+     "kind": "item",
+     "colour": "green",
+     "object_kind": "bottle",
+     "label": "green bottle",
+     "xy": [
+      0.3,
+      -0.02
+     ],
+     "target": false
+    },
+    {
+     "name": "item3",
+     "visible_px": 2461,
+     "centroid": [
+      609.8492482730597,
+      446.12880942706215
+     ],
+     "bbox": [
+      588,
+      412,
+      632,
+      481
+     ],
+     "kind": "item",
+     "colour": "green",
+     "object_kind": "can",
+     "label": "green can",
+     "xy": [
+      0.18,
+      0.19
+     ],
+     "target": false
+    }
+   ]
+  },
+  {
+   "task": "nearest-hand",
+   "summary": "Pick up the object nearest a given hand",
+   "instruction": "Pick up whichever object on the table is nearest your right hand, and hold it.",
+   "body": "STAND",
+   "robot_seconds": 240.0,
+   "max_calls": 40,
+   "chance": 0.0,
+   "image": "nearest-hand.png",
+   "size_px": [
+    928,
+    696
+   ],
+   "camera": {
+    "lookat": [
+     0.21,
+     0.0,
+     0.74
+    ],
+    "distance": 1.16,
+    "azimuth": 198.0,
+    "elevation": -44.0,
+    "fovy": 40.0
+   },
+   "props": [
+    {
+     "name": "table",
+     "visible_px": 154624,
+     "centroid": [
+      410.79886046150665,
+      558.5963045840232
+     ],
+     "bbox": [
+      96,
+      363,
+      731,
+      695
+     ],
+     "kind": "table",
+     "label": "table"
+    },
+    {
+     "name": "item0",
+     "visible_px": 1375,
+     "centroid": [
+      276.344,
+      442.12654545454546
+     ],
+     "bbox": [
+      258,
+      417,
+      294,
+      467
+     ],
+     "kind": "item",
+     "colour": "blue",
+     "object_kind": "block",
+     "label": "blue block",
+     "xy": [
+      0.3,
+      -0.23
+     ],
+     "target": true
+    },
+    {
+     "name": "item1",
+     "visible_px": 1375,
+     "centroid": [
+      421.1541818181818,
+      493.2792727272727
+     ],
+     "bbox": [
+      405,
+      467,
+      436,
+      520
+     ],
+     "kind": "item",
+     "colour": "purple",
+     "object_kind": "block",
+     "label": "purple block",
+     "xy": [
+      0.32,
+      -0.02
+     ],
+     "target": false
+    },
+    {
+     "name": "item2",
+     "visible_px": 2509,
+     "centroid": [
+      626.8039059386209,
+      543.6269430051814
+     ],
+     "bbox": [
+      605,
+      506,
+      649,
+      582
+     ],
+     "kind": "item",
+     "colour": "green",
+     "object_kind": "bottle",
+     "label": "green bottle",
+     "xy": [
+      0.33,
+      0.24
+     ],
+     "target": false
+    }
+   ]
+  },
+  {
+   "task": "sort-two",
+   "summary": "Put two blocks on the pads of their own colours",
+   "instruction": "Put each block on the pad of its own colour: the yellow block on the yellow pad and the purple block on the purple pad.",
+   "body": "STAND",
+   "robot_seconds": 360.0,
+   "max_calls": 60,
+   "chance": 0.0,
+   "image": "sort-two.png",
+   "size_px": [
+    928,
+    696
+   ],
+   "camera": {
+    "lookat": [
+     0.21,
+     0.0,
+     0.74
+    ],
+    "distance": 1.16,
+    "azimuth": 198.0,
+    "elevation": -44.0,
+    "fovy": 40.0
+   },
+   "props": [
+    {
+     "name": "table",
+     "visible_px": 153037,
+     "centroid": [
+      409.05182406868926,
+      559.9036507511255
+     ],
+     "bbox": [
+      96,
+      363,
+      731,
+      695
+     ],
+     "kind": "table",
+     "label": "table"
+    },
+    {
+     "name": "pad0",
+     "visible_px": 2760,
+     "centroid": [
+      545.5721014492754,
+      533.8695652173913
+     ],
+     "bbox": [
+      511,
+      504,
+      579,
+      564
+     ],
+     "kind": "pad",
+     "colour": "yellow",
+     "label": "yellow pad",
+     "xy": [
+      0.31,
+      0.14
+     ],
+     "target": false
+    },
+    {
+     "name": "pad1",
+     "visible_px": 2026,
+     "centroid": [
+      438.1135241855874,
+      418.5839091806515
+     ],
+     "bbox": [
+      406,
+      394,
+      469,
+      443
+     ],
+     "kind": "pad",
+     "colour": "purple",
+     "label": "purple pad",
+     "xy": [
+      0.17,
+      -0.05
+     ],
+     "target": false
+    },
+    {
+     "name": "item0",
+     "visible_px": 1289,
+     "centroid": [
+      621.044996121024,
+      531.9425911559348
+     ],
+     "bbox": [
+      604,
+      505,
+      638,
+      559
+     ],
+     "kind": "item",
+     "colour": "yellow",
+     "object_kind": "block",
+     "label": "yellow block",
+     "xy": [
+      0.3,
+      0.23
+     ],
+     "target": false
+    },
+    {
+     "name": "item1",
+     "visible_px": 1260,
+     "centroid": [
+      376.5809523809524,
+      418.27539682539685
+     ],
+     "bbox": [
+      361,
+      394,
+      392,
+      443
+     ],
+     "kind": "item",
+     "colour": "purple",
+     "object_kind": "block",
+     "label": "purple block",
+     "xy": [
+      0.22,
+      -0.12
+     ],
+     "target": false
+    }
+   ]
+  },
+  {
+   "task": "walk-to-ball",
+   "summary": "Walk to a ball 1.2 to 1.7 m away (legs)",
+   "instruction": "Walk over to the orange ball and stop within half a metre of it.",
+   "body": "LEGS",
+   "robot_seconds": 240.0,
+   "max_calls": 40,
+   "chance": 0.0,
+   "image": "walk-to-ball.png",
+   "size_px": [
+    928,
+    696
+   ],
+   "camera": {
+    "lookat": [
+     0.749403343753518,
+     -0.1218221921991014,
+     0.48
+    ],
+    "distance": 2.043306207435723,
+    "azimuth": 104.0,
+    "elevation": -24.0,
+    "fovy": 40.0
+   },
+   "props": [
+    {
+     "name": "ball",
+     "visible_px": 2975,
+     "centroid": [
+      807.5744537815126,
+      596.7734453781512
+     ],
+     "bbox": [
+      777,
+      567,
+      838,
+      627
+     ],
+     "kind": "ball",
+     "colour": "orange",
+     "label": "orange ball",
+     "target": true,
+     "xy": [
+      1.4988,
+      -0.2436
+     ]
+    }
+   ]
+  },
+  {
+   "task": "walk-and-pick",
+   "summary": "Walk up to a table and pick up a named block (legs)",
+   "instruction": "Walk up to the table, pick up the green block and hold it.",
+   "body": "LEGS",
+   "robot_seconds": 240.0,
+   "max_calls": 40,
+   "chance": 0.0,
+   "image": "walk-and-pick.png",
+   "size_px": [
+    928,
+    696
+   ],
+   "camera": {
+    "lookat": [
+     0.7273923374642909,
+     0.0,
+     0.48
+    ],
+    "distance": 2.1509216483463978,
+    "azimuth": 104.0,
+    "elevation": -24.0,
+    "fovy": 40.0
+   },
+   "props": [
+    {
+     "name": "table",
+     "visible_px": 78203,
+     "centroid": [
+      678.8908098154802,
+      475.9912663197064
+     ],
+     "bbox": [
+      558,
+      278,
+      798,
+      674
+     ],
+     "kind": "table",
+     "label": "table"
+    },
+    {
+     "name": "item0",
+     "visible_px": 416,
+     "centroid": [
+      623.7403846153846,
+      295.75961538461536
+     ],
+     "bbox": [
+      616,
+      281,
+      631,
+      310
+     ],
+     "kind": "item",
+     "colour": "green",
+     "object_kind": "block",
+     "label": "green block",
+     "xy": [
+      1.0648,
+      0.15
+     ],
+     "target": true
+    },
+    {
+     "name": "item1",
+     "visible_px": 542,
+     "centroid": [
+      624.9409594095941,
+      349.55350553505536
+     ],
+     "bbox": [
+      616,
+      333,
+      634,
+      367
+     ],
+     "kind": "item",
+     "colour": "blue",
+     "object_kind": "block",
+     "label": "blue block",
+     "xy": [
+      1.0948,
+      -0.15
+     ],
+     "target": false
+    }
+   ]
+  }
+ ],
+ "legend": {
+  "kinds": [
+   {
+    "name": "block",
+    "shape": "box",
+    "size_m": [
+     0.015,
+     0.015,
+     0.03
+    ],
+    "width_m": 0.03
+   },
+   {
+    "name": "bottle",
+    "shape": "cylinder",
+    "size_m": [
+     0.02,
+     0.05
+    ],
+    "width_m": 0.04
+   },
+   {
+    "name": "can",
+    "shape": "cylinder",
+    "size_m": [
+     0.025,
+     0.04
+    ],
+    "width_m": 0.05
+   }
+  ],
+  "mass_kg": 0.15,
+  "pad_half_m": 0.035,
+  "pad_side_m": 0.07,
+  "region_m": [
+   [
+    0.17,
+    0.33
+   ],
+   [
+    0.02,
+    0.25
+   ]
+  ],
+  "spacing_m": 0.07,
+  "table_top_m": 0.55
+ },
+ "note": "Initial pose after SimRobot construction and mj_forward; no physics step, daemon, agent or MCP server. Digital render; no physical hardware exists."
+}

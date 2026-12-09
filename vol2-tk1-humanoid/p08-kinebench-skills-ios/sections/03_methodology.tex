@@ -1,0 +1,430 @@
+% =============================================================================
+% Section 3: Methodology
+% =============================================================================
+\section{Methodology}
+\label{sec:methodology}
+
+We organize our pre-fabrication control, benchmarking, and companion-device engineering around one invariant: every external boundary must enforce its preconditions explicitly and fail closed on invalid state. Below we cover system architecture and branch provenance (\S\ref{sec:architecture}), the MCP control surface (\S\ref{sec:mcp_surface}), and fail-closed manipulation and locomotion skills (\S\ref{sec:embodied_skills}). We then specify KineBench tasks (\S\ref{sec:kinebench_tasks}), episode timing and scoring (\S\ref{sec:episode_scoring}), agents and comparability (\S\ref{sec:agents_comparability}), structured-data defenses (\S\ref{sec:data_defense}), and the TK1Face iOS companion (\S\ref{sec:tk1face}).
+
+\subsection{System architecture and simulation twin}
+\label{sec:architecture}
+
+The end-to-end control plane of tk1 spans planned deployment and the simulation twin (\tkcode{docs/software.md}, \tkcode{spec/robot.py}). A language model or external MCP client connects to \tkcode{mcp_server/server.py} over standard I/O (carried over SSH in planned deployment); KineBench instead serves the identical \tkcode{mcp_server} module in-process inside \tkcode{Episode._serve()}. The server dispatches into the embodied skill package (\tkcode{robot.py}, \tkcode{kinematics.py}, \tkcode{vision.py}, \tkcode{phone.py}, and \tkcode{speech.py} under \tkcode{skills/}, plus the commissioning utility \tkcode{skills/check.py} at 454~LOC on commit \tkcode{7197f8e3} and 321~LOC on \tkcode{96587d73}), which talks to three lower-level endpoints (Figure~\ref{fig:mcp_skill_architecture}):
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig_mcp_skill_architecture.pdf}
+  \caption{One MCP tool surface serves both planned deployment and KineBench in-process simulation (simulation twin; no physical hardware exists). An LLM host reaches \tkcode{mcp_server/server.py} over stdio via SSH, while KineBench serves the same server under a \tkcode{SERVING} lock, hiding \tkcode{say} and \tkcode{listen} and adding \tkcode{finish} (13 tools). Skills dispatch to the \tkqty{250}{\hertz} daemon (\tkcode{SafeRobot} as sole actuator writer), cameras, audio subprocesses, and the TCP~8766 phone link. Solid mauve boxes mark simulation substitutes (\tkcode{SteppingLink}, \tkcode{LinkCameras}, \tkcode{SimPhone}, \tkcode{SimRobot}/MuJoCo) exercised by all results in this paper; dashed grey boxes mark planned unbuilt hardware. The footer pins both unmerged code branches (\tkcode{96587d73} and \tkcode{7197f8e3}).}
+  \label{fig:mcp_skill_architecture}
+\end{figure*}
+
+\begin{enumerate}
+  \item the real-time low-level daemon on \tkcode{localhost:8765} running a \tkqty{250}{\hertz} (\tkqty{4}{\milli\second}) control loop and a \tkqty{50}{\hertz} ONNX locomotion policy, where \tkcode{SafeRobot} is the sole actuator writer enforcing joint, thermal, and fall interlocks~\cite{tk2026p06,tk2026p07};
+  \item depth and RGB cameras (planned Intel RealSense D435i~\cite{keselman2017realsense} plus UVC stereo and wrist cameras); and
+  \item the head-mounted smartphone companion \tkcode{ios/TK1Face} over newline-delimited JSON on TCP port~8766.
+\end{enumerate}
+Although TK1Face advertises the Bonjour service \tkcode{_tk1face._tcp} (declared at line~47 of \tkcode{RobotLink.swift} and line~30 of \tkcode{ios/project.yml}) so iOS requests Local Network permission, the Python \tkcode{Phone} client (\tkcode{skills/phone.py}, lines~607 and 658\nobreakdash--664; \tkcode{docs/software.md}, lines~216\nobreakdash--217) never runs DNS-SD lookup. Instead, it calls \tkcode{socket.getaddrinfo} on \tkcode{tk1-face.local} or an explicit \tkcode{TK1_PHONE} address, because iOS~17+ may ignore \tkcode{.local} mDNS queries.
+
+\paragraph{Simulation twin, MuJoCo physics, and shared robot geometry}
+Every result here runs on an in-process simulation twin driving the production daemon and supervisor on \tkcode{SimRobot} in MuJoCo~\cite{todorov2012mujoco}. \tkcode{SteppingLink} replaces the TCP daemon socket, and \tkcode{SimPhone} replaces the physical iPhone. \tkcode{LinkCameras} serves five simulated cameras (internal MJCF/RPC names \tkcode{depth}, \tkcode{head}, \tkcode{eye_left}, \tkcode{eye_right}, and \tkcode{phone_rear}, the last exposed to \tkcode{look} as \tkcode{"rear"}; wrist cameras are absent in simulation). In \tkcode{sim/model.py} (lines~364\nobreakdash--406; \tkcode{docs/kinebench.md}, line~135), evaluation physics runs at \tkcode{timestep} $= \tkqty{0.002}{\second}$ (\tkqty{500}{\hertz}, two substeps per \tkqty{4}{\milli\second} daemon tick, versus \tkqty{0.004}{\second} during RL training) with \tkcode{integrator="implicitfast"}, \tkcode{cone="elliptic"}, \tkcode{impratio=10}, and \tkcode{noslip_iterations=10}. Contact classes pair \tkcode{condim=6} and friction \tkcode{(1.5, 0.02, 0.002)} on gripper jaws with \tkcode{condim=4} and \tkcode{(0.9, 0.02, 0.002)} on props (\tkcode{condim=3}, \tkcode{(0.9, 0.02, 0.01)} on other geometry); the elliptic cone and ten noslip iterations curb creep of \tkqty{0.15}{\kilo\gram} props during billed \tkcode{think()} pauses. Skills and scenes share one parametric geometry model (\tkcode{spec/robot.py}, \tkcode{skills/kinematics.py}). Working base height is \tkqty{0.495}{\meter} across \tkcode{STAND}, \tkcode{WHEELS}, and standing \tkcode{LEGS}, legged zero-joint hip height is \tkqty{0.505}{\meter}, and feet measure \tkqty{0.109}{\meter} toe, \tkqty{0.058}{\meter} heel, and \tkqty{0.080}{\meter} width. Arm segments measure \tkqty{0.180}{\meter} upper arm, \tkqty{0.170}{\meter} elbow-to-wrist, and \tkqty{0.265}{\meter} elbow-to-grip, giving reach $R_{\mathrm{arm}} = \tkqty{0.445}{\meter}$ from shoulder $(0, \pm 0.174, 0.380)\,\tkunit{\meter}$. The depth camera tilts \tkqty{25}{\degree} (\tkqty{0.4363}{\radian}) with \tkqty{42.5}{\degree} vertical field of view (tolerance \tkqty{39.5}{\degree}\nobreakdash--\tkqty{45.5}{\degree}), and the phone rear camera sits at $(0.0453, -0.0606, 0.1255)\,\tkunit{\meter}$ looking along head $-X$. Motion limits enforce \tkqty{0.5}{\second} velocity hold, \tkqty{1.5}{\radian\per\second} arm slew, and \tkqty{3.0}{\second} stillness timeout (\tkcode{lowlevel/safety.py}, line~120 on KineBench; line~124 on skills). Gripper torque is capped at \tkcode{GRIPPER_MAX_TORQUE = 500} (\tkcode{lowlevel/feetech.py}, line~34 on KineBench; line~47 on skills), mapping in \tkcode{sim/model.py} to \tkqty{1.5}{\newton\meter} ($500/1000$ of the Feetech STS3215 \tkqty{3.0}{\newton\meter} stall rating).
+
+\paragraph{Branch provenance}
+Our source evidence spans two unmerged branches of the tk1 repository:
+\begin{itemize}
+  \item \emph{KineBench, phone, and iOS branch:} commit \tkcode{a48b3d02} and its committed hardening successor \tkcode{96587d73} (13 files changed, $+1{,}441/{-}235$ lines; \tkcode{skills/phone.py} spans 847~LOC on \tkcode{96587d73} vs.\ 523~LOC on \tkcode{7197f8e3}, \tkcode{skills/vision.py} spans 387~LOC, and \tkcode{ios/TK1Face/*.swift} grows from 1,079~LOC across 11 files to 1,240~LOC across 12 files).
+  \item \emph{Embodied skills and MCP branch:} commit \tkcode{edfd7ab4} and its committed successor \tkcode{7197f8e3} (10 files changed, $+1{,}867/{-}521$ lines across \tkcode{assets/arm_poses.json}, \tkcode{lowlevel/}, \tkcode{mcp_server/server.py}, \tkcode{skills/}, \tkcode{sysid/bench.py}, the skills audit suite, and \tkcode{tests/test_tick_timing.py}). Commit \tkcode{7197f8e3} holds 5,674~LOC in \tkcode{skills/robot.py}, 376 in \tkcode{kinematics.py}, 541 in \tkcode{vision.py}, 523 in \tkcode{phone.py}, and 158 in \tkcode{speech.py}.
+\end{itemize}
+Independent audits of both pinned commits logged 3 open major findings at \tkcode{96587d73} and 8 at \tkcode{7197f8e3}; full per-round defect trajectories and post-freeze follow-ups appear in Appendix~\ref{app:provenance}. Because these branches remain unmerged, the KineBench branch executes an earlier 1,453-LOC \tkcode{skills/robot.py} without the fail-closed mechanisms of \tkcode{7197f8e3}. Table~\ref{tab:branch_provenance} summarizes the exact divergences and merge requirements separating both trees, and every subsection below pins its exact branch and commit.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{Unmerged code branches diverge across tool schemas, skill planners, vision guards, and reach caches, so integrating them mandates a new comparability epoch and full \tkcode{kinebench validate} rerun. Every row contrasts the KineBench/iOS branch (\tkcode{a48b3d02} $\to$ \tkcode{96587d73}) with the skills/MCP branch (\tkcode{edfd7ab4} $\to$ \tkcode{7197f8e3}).}
+  \label{tab:branch_provenance}
+  \small
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.00in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    Item & KineBench/iOS branch (\tkcode{a48b3d02} $\to$ \tkcode{96587d73}) & Skills/MCP branch (\tkcode{edfd7ab4} $\to$ \tkcode{7197f8e3}) & Merge hazard and required action \\
+    \midrule
+    Commit \& audit & \tkcode{96587d73}: 13 files ($+1{,}441/{-}235$); 3 open majors (App.~\ref{app:provenance}) & \tkcode{7197f8e3}: 10 files ($+1{,}867/{-}521$); 8 open majors (App.~\ref{app:provenance}) & Resolve open majors on both branches before declaring a post-merge epoch \\
+    \tkcode{skills/robot.py} & Earlier 1,453-LOC skills (no parked persist, sag, swept back, ray carve) & Full fail-closed skills (5,674~LOC at \tkcode{7197f8e3}) & Tighter safety gates reject 3\nobreakdash--4 of 21 prior oracle cells (\S\ref{sec:task_validity}); port and re-verify all 7 oracles \\
+    \tkcode{pick} schema & \tkcode{width} $\in [0.01, 0.07]\,\tkunit{\meter}$; no \tkcode{height} parameter & \tkcode{width} $\in [0.01, 0.05]\,\tkunit{\meter}$; optional \tkcode{height} $\in [0.01, 0.50]\,\tkunit{\meter}$ & Omitting \tkcode{height} invokes \tkqty{0.50}{\meter} envelope at \tkcode{7197f8e3}; pass item heights in oracles and \tkcode{seer} \\
+    \tkcode{walk_to} heading & Any finite angle & Bounded \tkqty{-90}{\degree} to \tkqty{+90}{\degree} & Large single-turn headings fail Pydantic validation; keep oracle turns $\le \tkqty{90}{\degree}$ \\
+    Bundled KineBench & Full 7-task suite (\tkcode{tasks.py}, 884~LOC) & Older 6-task snapshot & Retain 7-task \tkcode{kinebench/} tree during merge \\
+    Reach cache & SHA-256 over 6 files including \tkcode{skills/robot.py} & Modifies \tkcode{skills/robot.py} & Digest invalidates automatically; regenerate reach cache after merge \\
+    \tkcode{seer} width clip & Clips width to $[0.01, 0.07]\,\tkunit{\meter}$; omits \tkcode{height} & \tkcode{mcp_server} caps \tkcode{width} $\le \tkqty{0.05}{\meter}$ & Two of six \tkcode{seer} seeds exceed \tkqty{0.05}{\meter} (\S\ref{sec:seer_baseline}); cap \tkcode{seer} at \tkqty{0.05}{\meter} and pass \tkcode{height} \\
+    \tkcode{skills/vision.py} & 387~LOC; public \tkcode{LinkCameras.frame}, \tkcode{stereo_depth}, strict guards & 541~LOC; \tkcode{Intrinsics} checks, per-device \tkcode{LazyCameras} locks, private \tkcode{_frame} & Union strict \tkcode{LinkCameras.frame} guards with per-device \tkcode{LazyCameras} locks \\
+    Comparability & Epoch 2026-12-03 & Incompatible skills and schemas & Declare fresh comparability epoch and rerun \tkcode{validate} \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+\subsection{The MCP control surface}
+\label{sec:mcp_surface}
+
+On both branches, \tkcode{mcp_server/server.py} (526~LOC on \tkcode{7197f8e3}, 448 on \tkcode{96587d73}) serves 14 tools across four groups: perception (\tkcode{get_status}, \tkcode{look}, \tkcode{locate}), motion (\tkcode{stand}, \tkcode{point_head}, \tkcode{walk_to}, \tkcode{turn}, \tkcode{pick}, \tkcode{place}, \tkcode{release}), interaction (\tkcode{say}, \tkcode{listen}, \tkcode{show_face}), and safety (\tkcode{stop}); \mbox{Table}~\ref{tab:mcp_tools_by_branch} compares the schemas across both branches (full contracts appear in Appendix~\ref{app:tool_schemas}). Every float parameter uses a strict Pydantic annotation \tkcode{Finite} rejecting IEEE-754 \tkcode{NaN} and $\pm\infty$. \tkcode{Stride} bounds \tkcode{walk_to} offsets to $[-2.0, +2.0]\,\tkunit{\meter}$, and \tkcode{turn} is bounded to $[\tkqty{-90}{\degree}, \tkqty{+90}{\degree}]$. \tkcode{locate} back-projects a $(u, v)$ pixel of the $640\times 480\,\tkunit{\px}$ depth image using the median of a $7\times 7$ valid depth window into base-frame coordinates. Two schema divergences separate the branches. On the KineBench branch, \tkcode{pick.width} spans $[0.01, 0.07]\,\tkunit{\meter}$ with no \tkcode{height} parameter, while \tkcode{walk_to} accepts any finite heading. On the skills branch, \tkcode{pick.width} narrows to $[0.01, 0.05]\,\tkunit{\meter}$ with optional \tkcode{height} $\in [0.01, 0.50]\,\tkunit{\meter}$ (failing closed to \tkqty{0.50}{\meter} in \tkcode{pick} clearance checks at commit \tkcode{7197f8e3}, though not yet at \tkcode{edfd7ab4}), and \tkcode{walk_to.heading_degrees} is bounded to $[\tkqty{-90}{\degree}, \tkqty{+90}{\degree}]$.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{All 14 deployed MCP tools share identical Pydantic schemas across branches except tighter \tkcode{pick} and \tkcode{walk_to} bounds on the skills branch ($\Delta$, bold), while KineBench hides audio tools and adds \tkcode{finish}. Full return contracts appear in Appendix~\ref{app:tool_schemas}.}
+  \label{tab:mcp_tools_by_branch}
+  \small
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{} l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X c @{}}
+    \toprule
+    Tool & Group & KineBench branch (\tkcode{a48b3d02}/\tkcode{96587d73}) & Skills branch (\tkcode{edfd7ab4}/\tkcode{7197f8e3}, diffs \textbf{bold}) & In KB \\
+    \midrule
+    \tkcode{get_status} & perception & \emph{(none)} & \emph{(none)} & yes \\
+    \tkcode{look} & perception & \tkcode{camera}: \tkcode{str = "depth"} & \tkcode{camera}: \tkcode{str = "depth"} & yes \\
+    \tkcode{locate} & perception & \tkcode{u, v}: \tkcode{Finite} ($640\times 480\,\tkunit{\px}$) & \tkcode{u, v}: \tkcode{Finite} ($640\times 480\,\tkunit{\px}$) & yes \\
+    \midrule
+    \tkcode{stand} & motion & \emph{(none)} & \emph{(none)} & yes \\
+    \tkcode{point_head} & motion & \tkcode{pan_degrees}, \tkcode{tilt_degrees}: \tkcode{Finite = 0.0} & \tkcode{pan_degrees}, \tkcode{tilt_degrees}: \tkcode{Finite = 0.0} & yes \\
+    \tkcode{walk_to} & motion & \tkcode{forward, left}: \tkcode{Stride} $[-2, 2]$; \textbf{\tkcode{heading}: \tkcode{Finite}} & \tkcode{forward, left}: \tkcode{Stride} $[-2, 2]$; \textbf{\tkcode{heading}: $[\tkqty{-90}{\degree}, \tkqty{90}{\degree}]$ ($\Delta$)} & yes \\
+    \tkcode{turn} & motion & \tkcode{degrees}: \tkcode{Finite} $[\tkqty{-90}{\degree}, \tkqty{90}{\degree}]$ & \tkcode{degrees}: \tkcode{Finite} $[\tkqty{-90}{\degree}, \tkqty{90}{\degree}]$ & yes \\
+    \tkcode{pick} & motion & \tkcode{x, y, z}: \tkcode{Finite}; \textbf{\tkcode{width}: $[0.01, 0.07]\,\tkunit{\meter}$; no \tkcode{height}} & \tkcode{x, y, z}: \tkcode{Finite}; \textbf{\tkcode{width}: $[0.01, 0.05]\,\tkunit{\meter}$; \tkcode{height}: $[0.01, 0.50]\,\tkunit{\meter}$ $|$ \tkcode{None} ($\Delta$)} & yes \\
+    \tkcode{place} & motion & \tkcode{x, y, z}: \tkcode{Finite} & \tkcode{x, y, z}: \tkcode{Finite} & yes \\
+    \tkcode{release} & motion & \tkcode{hand}: \tkcode{Literal["left","right"]} & \tkcode{hand}: \tkcode{Literal["left","right"]} & yes \\
+    \midrule
+    \tkcode{say} & interact. & \tkcode{text}: \tkcode{str} ($\le 800$ chars) & \tkcode{text}: \tkcode{str} ($\le 800$ chars) & hidden \\
+    \tkcode{listen} & interact. & \tkcode{seconds}: \tkcode{Finite = 5.0} (clamped $[1, 15]\,\tkunit{\second}$) & \tkcode{seconds}: \tkcode{Finite = 5.0} (clamped $[1, 15]\,\tkunit{\second}$) & hidden \\
+    \tkcode{show_face} & interact. & \tkcode{expression}: 6 literals; \tkcode{text}: \tkcode{str} ($\le 120$) & \tkcode{expression}: 6 literals; \tkcode{text}: \tkcode{str} ($\le 120$) & yes \\
+    \midrule
+    \tkcode{stop} & safety & \emph{(none)} (bypasses \tkcode{_motion}) & \emph{(none)} (bypasses \tkcode{_motion}) & yes \\
+    \midrule
+    \tkcode{finish} & bench. & \tkcode{answer}: \tkcode{str} (intercepted before MCP) & \emph{(not in deployed server)} & KB only \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+Five server-side invariants harden the MCP control boundary:
+\begin{enumerate}
+  \item \emph{Error transparency and schema-refusal logging.} A subclass \tkcode{_Server} intercepts Pydantic \tkcode{ValidationError} inside \tkcode{ToolError} to log schema rejections before re-raising. Every tool runs inside \tkcode{guarded_tool}, returning verbatim \tkcode{"Failed: <reason>"} (with daemon systemd startup hints on \tkcode{DaemonNotAnswering}) instead of opaque SDK errors, while letting \tkcode{BaseException} cancellations propagate cleanly.
+  \item \emph{Single-motion exclusion with unblocked \tkcode{stop}.} Every motion tool acquires a non-blocking \tkcode{_motion} lock and dispatches to a worker thread via \tkcode{anyio.to_thread.run_sync} with \tkcode{abandon_on_cancel=True}. A small \tkcode{claim} lock coordinates a \textup{\texttt{\{started, abandoned\}}} state machine so cancellations arriving before worker start release \tkcode{_motion} once and write a cancellation entry. Crucially, \tkcode{stop} never acquires \tkcode{_motion}, ensuring emergency halts execute immediately during active motion.
+  \item \emph{Non-fatal strict-JSON call logging.} Every tool invocation is appended to \tkcode{mcp_calls.jsonl} with \tkcode{allow_nan=False} after mapping non-finite floats to JSON \tkcode{null} and coercing NumPy scalars and arrays. Disk-full or permission errors are captured in \tkcode{_log_error} and surfaced via \tkcode{get_status()["call_log_error"]} without failing any tool call, including \tkcode{stop}.
+  \item \emph{Resource lifecycle and privilege isolation.} Module-global robot attachment is synchronized under \tkcode{_robot_lock} with independent cleanup of cameras, phone, and daemon link in \tkcode{finally}. On legged bodies, \tkcode{_walk_arming()} exposes only boolean \tkcode{walk_armed} and \tkcode{walk_armed_minutes}, redacting the daemon's operator diagnostic naming \tkcode{/run/tk1-walk-armed}.
+  \item \emph{Untrusted voice isolation.} For voice input, \tkcode{skills/speech.py} runs offline \tkcode{whisper.cpp} with the \tkcode{ggml-base.en.bin} model (implementing Whisper~\cite{radford2023whisper}) on \tkcode{arecord} captures. To mitigate indirect prompt injection~\cite{greshake2023indirect}, \tkcode{listen()} warns that anyone nearby may have spoken the text rather than the operator and quotes it via \tkcode{json.dumps}. On the skills branch, \tkcode{skills/speech.py} serializes \tkcode{say} and \tkcode{listen} under \tkcode{_audio_lock}, pipes text into \tkcode{espeak-ng --stdin} to block flag injection, starts child processes in a fresh session (\tkcode{start_new_session=True}), and terminates the process group with \tkcode{SIGKILL} on timeout or cancellation.
+\end{enumerate}
+
+\subsection{Safety-checked embodied skills}
+\label{sec:embodied_skills}
+
+\paragraph{Branch provenance}
+All safety mechanisms and \tkcode{skills/robot.py} line references in this subsection are pinned to skills commit \tkcode{7197f8e3} (5,674~LOC; succeeding \tkcode{edfd7ab4} at 5,188~LOC). Because the two code branches remain unmerged, these hardened skills have \emph{not yet been merged into the live seven-task KineBench runner} (\S\ref{sec:experiments} runs live KineBench on commit \tkcode{96587d73} and performs an offline T1 cross-branch compatibility audit against \tkcode{7197f8e3}, while \S\ref{sec:limitations} bounds the merge impact). Figure~\ref{fig:skill_safety_pipeline} diagrams the complete manipulation and walking pipelines, marking the two gates where commit \tkcode{edfd7ab4} exhibited critical silent failures alongside the committed \tkcode{7197f8e3} mitigations.
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig_skill_safety_pipeline.pdf}
+  \caption{Every manipulation and walking gate on commit \tkcode{7197f8e3} refuses with an explicit diagnostic rather than returning silent success (simulation only; no physical hardware exists). (a)~Manipulation: \tkcode{pick} chains argument bounds, \tkcode{grasp_plan} (standstill torque gate $|\tau| \le 0.92\,\tau_{\mathrm{stall}}/1.3$, uprightness cone, $\le \tkqty{6}{\milli\meter}$ link-envelope collision grids, torso-sag checks, and routing), execution arrival ($\le \tkqty{0.025}{\meter}$) and gripper cascades, plus lift, live-drop, and weighing checks; \tkcode{place} pre-checks retraction, verifies arrival before opening jaws, runs abort-safe let-go, and either retracts or persists a parked record (\tkcode{rpc_set_parked}). Vermilion hatched markers locate the two critical \tkcode{edfd7ab4} silent failures (Fault~1: parked arm ignored; Fault~2: omitted \tkcode{height} disabled object collision checks, T3), and amber text highlights the committed \tkcode{7197f8e3} gates. (b)~Walking: carry fold, gravity-levelled overhead scan with 3-D sparse-table ray carving, per-tick \tkqty{5}{\centi\meter} floor watch (\tkqty{0.012}{\meter} table-face tolerance), odometry stops, and final \tkcode{stand}.}
+  \label{fig:skill_safety_pipeline}
+\end{figure*}
+
+\paragraph{Abortability and holds}
+Motion skills use \tkcode{@_abortable} (\tkcode{skills/robot.py}, lines~3298\nobreakdash--3342) to snapshot \tkcode{stop_count}, \tkcode{epoch}, and \tkcode{running} on the first daemon status read and track nested skill depth (for example, \tkcode{turn} calling \tkcode{walk_to}, which ends in \tkcode{stand}). Subsequent polls raise \tkcode{Cancelled} on client cancel or \tkcode{Stopped} on an emergency stop, epoch change, or safety trip. On cancel or error, \tkcode{_hold()} (lines~3463\nobreakdash--3506) zeroes base velocity, freezes arm targets at current finite angles, and inspects each gripper. Any held jaw actively squeezing ($q_{\mathrm{target}} \le q_{\mathrm{cur}} - \tkqty{0.01}{\radian}$ and closed past open tolerance) keeps its closing torque so carried objects are not dropped, whereas an already-opening jaw freezes in place and clears \tkcode{held} and \tkcode{payload}.
+
+\paragraph{Two-tier torso keep-outs and 4-DOF damped least-squares IK}
+In \tkcode{skills/kinematics.py} (376~LOC), self-collision checking uses two concentric torso volumes paired with a head keep-out box:
+\begin{itemize}
+  \item \tkcode{TORSO} ($[-0.075, -0.15, 0.08] \times [0.075, 0.15, 0.45]\,\tkunit{\meter}$, \tkqty{2}{\centi\meter} padded) gates uninflated point queries (\tkcode{inside_torso(target)} and elbow position);
+  \item \tkcode{CHASSIS} ($[-0.052, 0.052] \times\allowbreak [-0.1262, 0.1262] \times\allowbreak [0.0824, 0.432]\,\tkunit{\meter}$, matching the CAD side pans) and \tkcode{HEAD} ($[-0.085, 0.090] \times\allowbreak [-0.090, 0.090] \times\allowbreak [0.432, 0.630]\,\tkunit{\meter}$) gate four link capsules inflated by \tkcode{LINK_RADIUS}: \tkqty{0.025}{\meter} on the upper arm past \tkqty{0.06}{\meter} from shoulder, \tkqty{0.022}{\meter} on the forearm, \tkqty{0.030}{\meter} on the hand, and \tkqty{0.020}{\meter} on the jaw tip.
+\end{itemize}
+Separating point gating from capsule-vs-\tkcode{CHASSIS} gating leaves $0.174 - (0.1262 + 0.030) = \tkqty{17.8}{\milli\meter}$ of clearance for the naturally hanging arm at $y = \pm \tkqty{0.174}{\meter}$. Vectorized path checking (\tkcode{path_in_torso}, \tkcode{skills/kinematics.py}, lines~191\nobreakdash--264) fails closed on non-finite angles, samples 41 points per link across $\max(\text{steps}, 65, \lceil \Delta_{\max}/0.015 \rceil)$ parameters $\alpha \in [0.0025, 0.9975]$ so near-endpoint grazing cannot slip between samples, and uses pre-allocated \tkcode{_EYE3} Rodrigues batching (lines~137\nobreakdash--205).
+
+Position IK (\tkcode{solve} in \tkcode{skills/kinematics.py}, lines~309\nobreakdash--376) solves the 4-DOF arm ($q \in \mathbb{R}^4$: shoulder pitch, shoulder roll, arm yaw, elbow) for 3-D targets $p^\star \in \mathbb{R}^3$ inside $0.97\,R_{\mathrm{arm}}$ and outside \tkcode{TORSO} using damped least squares~\cite{nakamura1986dls,lynch2017modernrobotics} with damped nullspace projection and step clipping (lines~364\nobreakdash--366):
+\begin{equation}
+  \Delta q = \mathrm{clip}\Bigl(J_\lambda^{\sharp} e_p + \bigl(I_4 - J_\lambda^{\sharp} J\bigr)\,g_{\mathrm{null}}(q),\; -0.2,\; 0.2\Bigr),
+  \qquad
+  J_\lambda^{\sharp} = J^{\top}\!\bigl(J J^{\top} + \lambda I_3\bigr)^{-1},
+  \label{eq:dls_ik}
+\end{equation}
+where $J \in \mathbb{R}^{3\times 4}$ is the Jacobian, $e_p = p^\star - p(q)$ is the position error, damping is $\lambda = 10^{-4}$, each update is clipped elementwise to $\pm\tkqty{0.2}{\radian}$, joint limits carry a \tkqty{0.03}{\radian} margin, and convergence requires strict $\|e_p\|_2 < \tkqty{4}{\milli\meter}$ from two initial seeds (current pose and a nominal bent posture). Reusing the damped inverse $J_\lambda^{\sharp}$ inside $(I_4 - J_\lambda^{\sharp} J)$ instead of the exact Moore\nobreakdash--Penrose pseudoinverse introduces $O(\lambda)$ task-space leakage near singularities whose residual is bounded directly by the strict \tkqty{4}{\milli\meter} stopping check. The 1-DOF nullspace term $g_{\mathrm{null}}(q)$ in Eq.~\eqref{eq:dls_ik} aligns wrist pointing and applies an outward shoulder-roll bias ($+0.25\,m\,\tkunit{\radian}$, $m \in \{+1,-1\}$ for left/right) when an on-target pose clashes with \tkcode{CHASSIS}. Transit detours (\tkcode{clear_waypoint}) search outward shoulder-roll steps $\Delta q_{\mathrm{sr}} \in \{0.25, 0.45, 0.65, 0.85\}\,\tkunit{\radian}$.
+
+\paragraph{Standstill thermal-torque gate}
+Before moving an arm, \tkcode{grasp_plan} (\tkcode{skills/robot.py}, lines~1696\nobreakdash--1945) and \tkcode{place_plan} (lines~2053\nobreakdash--2180) evaluate static gravity torques $\tau(q, m_{\mathrm{pay}})$ via \tkcode{ArmGravity().torques()} (empty on approach and grasp; $m_{\mathrm{pay}} = \tkqty{0.5}{\kilo\gram}$ on lift and carry) and enforce the standstill thermal bound (\tkcode{skills/robot.py}, lines~202\nobreakdash--222):
+\begin{equation}
+  \bigl|\tau_j(q, m_{\mathrm{pay}})\bigr| \le \frac{0.92}{1.3}\,\tau_{\mathrm{stall}, j}.
+  \label{eq:standstill_torque}
+\end{equation}
+Evaluating Eq.~\eqref{eq:standstill_torque} against \tkcode{spec/actuators.py} in IEEE-754 double precision sets three actuator standstill ceilings (rounding upward to two decimals---\tkqty{4.25}{\newton\meter}, \tkqty{2.55}{\newton\meter}, or \tkqty{0.78}{\newton\meter}---would exceed the strict $\le$ gate in code):
+\begin{itemize}
+  \item \tkcode{RS02} (\tkqty{6.0}{\newton\meter} stall): $5.52/1.3 \approx \tkqty{4.2462}{\newton\meter}$, floor \tkqty{4.246}{\newton\meter};
+  \item \tkcode{RS00} (\tkqty{3.6}{\newton\meter} stall): $3.312/1.3 \approx \tkqty{2.5477}{\newton\meter}$, floor \tkqty{2.547}{\newton\meter};
+  \item \tkcode{EL05} (\tkqty{1.1}{\newton\meter} stall): $1.012/1.3 \approx \tkqty{0.7785}{\newton\meter}$, floor \tkqty{0.778}{\newton\meter}.
+\end{itemize}
+
+Across the 1,170-target sweep in \tkcode{assets/arm_poses.json} ($w = \tkqty{0.04}{\meter}$, $m_{\mathrm{pay}} = \tkqty{0.5}{\kilo\gram}$), adding fail-closed \tkcode{MAX_HEIGHT = 0.50 m} checks at commit \tkcode{7197f8e3} cut reachable targets from 551 (3,250 poses) at \tkcode{edfd7ab4} to 471 targets (2,750 poses). Peak standstill torques reach \tkqty{4.065}{\newton\meter} on \tkcode{left_shoulder_pitch} (95.7\% of its gate), \tkqty{1.552}{\newton\meter} on \tkcode{left_shoulder_roll}, \tkqty{2.077}{\newton\meter} on \tkcode{left_elbow} (81.5\%), \tkqty{0.061}{\newton\meter} on \tkcode{left_wrist_roll}, and \tkqty{0.766}{\newton\meter} on \tkcode{left_arm_yaw} (\tkcode{EL05}, reached at $(0.18,\allowbreak 0.28,\allowbreak 0.075)\,\tkunit{\meter}$). Although shoulder pitch carries the largest absolute moment, \tkcode{EL05} arm yaw operates at \emph{98.4\% of its standstill gate} (\tkqty{12.5}{\milli\newton\meter} spare margin), making arm yaw the binding thermal constraint of the workspace. An older docstring in \tkcode{spec/robot.py} (line~162) still cites pre-sweep figures of \tkqty{3.39}{\newton\meter}, \tkqty{2.08}{\newton\meter}, and \tkqty{0.37}{\newton\meter}.
+
+\paragraph{Uprightness cones, link-envelope grids, and execution cascades}
+To prevent tall slender objects from tipping during grasping or placement, commit \tkcode{7197f8e3} replaces the fixed $0.85$ cosine threshold of \tkcode{edfd7ab4} with \tkcode{_min_upright_cos} (\tkcode{skills/robot.py}, lines~1490\nobreakdash--1501), tightening required jaw uprightness with aspect ratio $\rho = h / \max(w, 0.01)$ according to Eq.~\eqref{eq:upright_cone}:
+\begin{equation}
+  c_{\min}(h, w) =
+  \begin{cases}
+    0.70, & h = \tkcode{None} \text{ or } h \le 2.5w, \\[2pt]
+    \cos\bigl(\mathrm{clip}(24.5 - \alpha\rho,\, \theta_{\min},\, 19.5)\,\tkunit{\degree}\bigr), & h > 2.5w,
+  \end{cases}
+  \label{eq:upright_cone}
+\end{equation}
+where $(\alpha, \theta_{\min}) = (0.60, 16.0)$ in \tkcode{grasp_plan} (\tkcode{placing=False}, line~1500) and $(\alpha, \theta_{\min}) = (0.85, 10.0)$ in \tkcode{place_plan} (\tkcode{placing=True}, line~1498). Notably, because \tkcode{grasp_plan} (line~1712) and \tkcode{place_plan} (line~2065) pass the raw \tkcode{height} argument into Eq.~\eqref{eq:upright_cone}, omitting \tkcode{height} returns $0.70$ rather than substituting the fail-closed \tkqty{0.50}{\meter} envelope---an open major finding logged at commit \tkcode{7197f8e3} (Appendix~\ref{app:provenance}). Collision envelopes discretize the MJCF hand ($7\times 13\times 9$ grid), fixed jaw ($2\times 5\times 13$), open jaw ($2\times 4\times 8$ at \tkqty{1.35}{\radian}), forearm (11 points, $r = \tkqty{0.022}{\meter}$), and upper arm (9 points, $r = \tkqty{0.025}{\meter}$) at spacing $\le \tkqty{6}{\milli\meter}$ so \tkqty{1}{\centi\meter} cylinders cannot tunnel through gaps. Signed distances to the object cylinder are checked across 41 joint-space steps. \tkcode{grasp_plan} verifies Strategy~1 (top-down vertical descent) or Strategy~2 (back-in approach for tall or unknown-height items). At \tkcode{skills/robot.py} (lines~1886\nobreakdash--1906), Strategy~2 tests coaxial 3-D back-in along $-\hat{a}_{\mathrm{hand}}$ whenever $\hat{a}_{\mathrm{hand},z} < -0.10$ before horizontal back-in so pitched open jaws clear square edges.
+
+During \tkcode{pick} (\tkcode{skills/robot.py}, lines~5170\nobreakdash--5450), argument gates run first: finite coordinates, standing posture, empty hand, $w \in [0.01, 0.05]\,\tkunit{\meter}$, $h \in [0.01, 0.50]\,\tkunit{\meter}$ (failing closed to \tkqty{0.50}{\meter} for collision envelopes when omitted at \tkcode{7197f8e3}, whereas \tkcode{edfd7ab4} skipped object checks), and arm not parked. After arrival ($\|p_{\mathrm{reached}} - p_{\mathrm{spot}}\|_2 \le \tkqty{0.025}{\meter}$), a gripper cascade confirms open settle, closes to \tkqty{0.05}{\radian}, verifies jaw travel $\ge \tkqty{0.1}{\radian}$ and holding margin $\ge \tkqty{0.01}{\radian}$, and registers \tkcode{set_held}. The cascade then relaxes stall squeeze by \tkqty{0.1}{\radian} (avoiding roughly \tkqty{2.7}{\ampere} continuous draw), lifts \tkqty{0.06}{\meter}, checks live daemon drops, and weighs the load via \tkcode{ArmGravity.weigh()}, lowering before release if below \tkqty{-0.05}{\kilo\gram}. Every failure branch exits via \tkcode{_abandon_arm} with a parked diagnostic rather than silent success.
+
+\paragraph{Gravity-sag recovery}
+Nominal poses checked by \tkcode{_torso_sag_safe} must remain clear under two sag perturbations ($\Delta q_{\mathrm{sr}} = -0.06\,m\,\tkunit{\radian}$, $\Delta q_{\mathrm{el}} \in \{0, +0.04\}\,\tkunit{\radian}$). When a \tkqty{0.5}{\kilo\gram} load bends an arm \tkqty{0.02}{\radian}\nobreakdash--\tkqty{0.05}{\radian} inward into the inflated chassis envelope after a close grasp, full-chord \tkcode{path_in_torso} checks fail at $\alpha = 0.0025$. At commit \tkcode{7197f8e3}, \tkcode{_sag_unstick_pose} (\tkcode{skills/robot.py}, lines~1968\nobreakdash--1992) searches minimal outward and upward recovery steps ($\Delta q_{\mathrm{sr}} \in \{0.06, 0.12, 0.20\}\,m$, $\Delta q_{\mathrm{sp}} \in \{0, -0.04, -0.08\}\,\tkunit{\radian}$) clearing both \tkcode{arm_in_torso(cand)} and the outer half-chord $[0.5, 1.0]$ (\tkcode{not path_in_torso(mid, cand)}) without dipping into the tabletop.
+
+In \tkcode{place} (\tkcode{skills/robot.py}, lines~5540\nobreakdash--5651), \tkcode{place_plan} pre-checks post-release retraction (\tkcode{_plan_retract_empty}) so trapping spots are refused up front; arrival within \tkqty{0.025}{\meter} is checked \emph{before} opening jaws; and \tkcode{_open_and_let_go} (lines~5452\nobreakdash--5537) restores an active closing squeeze if cancelled before the jaw moves \tkqty{0.1}{\radian}. If post-release folding stays blocked during \tkcode{_retract_empty} (lines~4957\nobreakdash--5037), the arm stays parked and its obstacle tuple \tkcode{(spot, width, height)} is persisted in the daemon (\tkcode{rpc_set_parked}, \tkcode{lowlevel/daemon.py}, lines~784\nobreakdash--806) across MCP disconnects. While parked, \tkcode{pick} on that side (\tkcode{skills/robot.py}, lines~5199\nobreakdash--5205), \tkcode{turn}, non-straight walks, and \tkcode{skills/check.py} (lines~70\nobreakdash--76, \tkcode{reach_check()}) all refuse until stowing clears it. Straight-back walks ($d_{\mathrm{fwd}} < \tkqty{-0.05}{\meter}$, $|d_{\mathrm{left}}| \le \tkqty{0.01}{\meter}$, $|\Delta\psi| \le \tkqty{1.0}{\degree}$; lines~4364\nobreakdash--4396) run only if \tkcode{_straight_back_clear} (line~1015) proves zero-tunneling clearance across the swept 2-D box $[x_{\mathrm{spot}}, x_{\mathrm{spot}} + d_{\mathrm{back}}] \times [y_{\mathrm{spot}} - s_y, y_{\mathrm{spot}} + s_y]$ ($s_y = \tkqty{0.05}{\meter}$ on legs, \tkqty{0.015}{\meter} on wheels). Inside \tkcode{_walk}'s halt path, \tkcode{_sync_parked_motion} (lines~4431\nobreakdash--4443) transforms persisted coordinates into the new base frame whenever $|\Delta x|, |\Delta y|, |\Delta\psi| > 10^{-3}$, so cancellations during the trailing \tkcode{stand()} never leave stale obstacles.
+
+\paragraph{Carry folding, 3-D sparse-table ray carving, and walking odometry}
+Before walking (\tkcode{walk_to}, \tkcode{skills/robot.py}, lines~4330\nobreakdash--4731), held arms fold inward, extending simulated ankle-pitch thermal endurance from \tkqty{57}{\second} to roughly \tkqty{102}{\second} at \tkqty{0.5}{\kilo\gram}. Oriented 3-D cylinder half-extents along each axis $k \in \{x, y, z\}$ for jaw axis $u = T_{\mathrm{hand}}[\text{:}3, 1]$ follow Eq.~\eqref{eq:oriented_cyl}:
+\begin{equation}
+  \mathrm{ext}_k(h, w, u) = \frac{h}{2}\,|u_k| + \frac{w}{2}\,\sqrt{1 - u_k^2}.
+  \label{eq:oriented_cyl}
+\end{equation}
+From Eq.~\eqref{eq:oriented_cyl}, the planner sets the forward stopping margin $m_{\mathrm{stop}} = \max(0.10,\allowbreak (x_{\mathrm{hi}} - x_{\mathrm{toe}}) + 0.02)\,\tkunit{\meter}$, overhead envelope $z_{\mathrm{top}} = \max(1.15,\allowbreak 0.495 + z_{\mathrm{hi}} + 0.025)\,\tkunit{\meter}$, and braking lookahead $d_{\mathrm{brake}}(m_{\mathrm{stop}}) = 0.40 + \max(0,\allowbreak m_{\mathrm{stop}} - 0.10)\,\tkunit{\meter}$ (unleveled carries union a vertical cylinder; unknown heights envelope up to \tkqty{0.50}{\meter}). Tier~1 compact carries cover items up to \tkqty{0.40}{\meter}, while Tier~2 tall-carry poses (\tkqty{0.41}{\meter}\nobreakdash--\tkqty{0.50}{\meter}) keep hip-roll cyclic torque below \tkqty{13.0}{\newton\meter}. However, the baseline single-leg stance holding \tkqty{0.5}{\kilo\gram} in the standard \tkcode{carry} pose drives \tkcode{left_hip_roll} (\tkcode{RS03}) to \tkqty{13.28}{\newton\meter} versus \tkqty{13.00}{\newton\meter} ($+2.2\%$), held explicitly as a \tkcode{strict=True} \tkcode{xfail} (\tkcode{tests/test_arm_poses.py}, lines~68\nobreakdash--71).
+
+Walking perception pairs a gravity-levelled pre-walk overhead scan (\tkcode{LEVEL_TILT = -0.4363 rad}) with a per-tick floor watch (\tkcode{WATCH_TILT = +0.6 rad}). Narrow clusters ($< \tkqty{0.15}{\meter}$) in the overhead scan are exempted as tabletop items only if they rest on an external wide table, show two-sided vertical continuity without air gaps, and pass per-\tkqty{1}{\centi\meter} strip grounding. They must also survive an exact 3-D azimuth-elevation ray-carving test (\tkcode{_has_ray_carved_overhang}, \tkcode{skills/robot.py}, lines~2736\nobreakdash--2835) that catches floating shelves or bars hidden behind cups. Relative to the depth-camera origin $c = (c_x, c_y, c_z)$, depth points fall into \tkqty{0.005}{\radian} azimuth bins; background rays within each bin are sorted by elevation slope $s_i = (z_i - c_z)/r_i$ and indexed into an $O(m \log m)$ sparse table supporting $O(1)$ range-maximum radial queries over the clamped foreground radius $\tilde{r}_h = \max(r_h, \tkqty{1e-3}{\meter})$:
+\begin{equation}
+  \max_{i \in [i_{\mathrm{lo}},\, i_{\mathrm{hi}})} r_i > r_h + \tkqty{0.015}{\meter}, \quad
+  s_i \in \left[\frac{s_z + \tkqty{0.005}{\meter} - c_z}{\tilde{r}_h},\; \frac{z_h - \tkqty{0.015}{\meter} - c_z}{\tilde{r}_h}\right],
+  \label{eq:ray_carving}
+\end{equation}
+where $i_{\mathrm{lo}}$ and $i_{\mathrm{hi}}$ bracket the closed slope interval via left/right binary search. An overhang triggers when a contiguous run of $\ge 3$ azimuth bins, each containing $\ge 3$ overhang pixels, accumulates $\ge 40$ pixels satisfying Eq.~\eqref{eq:ray_carving}. The lower slope bound $s_{\mathrm{floor}} = (s_z + \tkqty{0.005}{\meter} - c_z)/\tilde{r}_h$ ensures $z_{\mathrm{ray}}(\tilde{r}_h) \ge s_z + \tkqty{0.005}{\meter}$ above tabletop height $s_z$, preventing downward rays passing under an open-frame or \tkqty{8}{\milli\meter}\nobreakdash--\tkqty{10}{\milli\meter} thin table from falsely carving solid standing bottles. On every walking tick, the floor watch partitions points into \tkqty{5}{\centi\meter} strips with \tkqty{0.012}{\meter} face tolerance so a \tkqty{0.45}{\meter}\nobreakdash--\tkqty{0.62}{\meter} work-table front can be approached to \tkqty{0.02}{\meter} toe margin while floor obstacles keep \tkqty{0.10}{\meter} margin. Odometry fuses ARKit phone pose (pinned to a fresh session origin) with IMU dead reckoning and always ends in \tkcode{stand()}. It halts on commanded-travel overrun ($+\tkqty{0.3}{\meter}$), reverse drift ($-\tkqty{0.1}{\meter}$), relocalization jumps ($+\tkqty{0.05}{\meter}$ above reach plus coast), overshoot, dropped objects, loop overload, or deadline.
+
+\subsection{KineBench tasks and scenes}
+\label{sec:kinebench_tasks}
+
+KineBench (\tkcode{kinebench/tasks.py}, 884~LOC at commit \tkcode{96587d73}) defines seven tasks spanning tabletop manipulation, spatial counting, and loco-manipulation (Figure~\ref{fig:tk1_kinebench_iso}, Table~\ref{tab:kinebench_tasks}; verbatim prompts, exact thresholds, and oracle sequences appear in Appendix~\ref{app:tasks}). Five tasks (\tkcode{pick-named}, \tkcode{place-on-pad}, \tkcode{count}, \tkcode{nearest-hand}, \tkcode{sort-two}) run on the standing body (\tkcode{STAND}); two (\tkcode{walk-to-ball}, \tkcode{walk-and-pick}) run on the bipedal walking body (\tkcode{LEGS}). Budgets are \tkqty{240}{\second} and 40~calls, except \tkcode{count} (\tkqty{120}{\second}, 40~calls) and \tkcode{sort-two} (\tkqty{360}{\second}, 60~calls). Analytical chance is $1/3$ on \tkcode{count} ($w \in \{1, 2, 3\}$ uniform) and $0$ on the six physical tasks.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{KineBench pairs reachability-filtered scenes with settled physics scoring and analytical chance floors (\tkcode{kinebench/tasks.py}, commits \tkcode{a48b3d02} and \tkcode{96587d73}). Partial credit of $0.5$ records near misses with \tkcode{success = False}; verbatim prompts, numeric thresholds, and oracle sequences appear in Appendix~\ref{app:tasks}.}
+  \label{tab:kinebench_tasks}
+  \small
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{} l l S[table-format=3.0] S[table-format=2.0] c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    Task & Body & {Budget (s)} & {Calls} & Chance & Scene sampling (\tkcode{_graspable}/\tkcode{_placeable} filtered) & Settled ground-truth scoring summary \\
+    \midrule
+    \tkcode{pick-named} & \tkcode{STAND} & 240 & 40 & 0 & 3 distinct colours: 1 graspable target + 2 distractors on table & Settle \tkqty{1.0}{\second}; lifted $> \tkqty{3}{\centi\meter}$; robot-only contact; distractors undisturbed; safety running (0.5 partial) \\
+    \tkcode{place-on-pad} & \tkcode{STAND} & 240 & 40 & 0 & 1 graspable item + 1 placeable \tkqty{7}{\centi\meter} pad on same side & Settle \tkqty{1.0}{\second}; upright, still, and released on pad; safety running (0.5 if held, faulted, or lifted) \\
+    \tkcode{count} & \tkcode{STAND} & 120 & 40 & $1/3$ & $w \in \{1,2,3\}$ target-colour items + 1\nobreakdash--2 distractors & No settle; finite state; single integer in \tkcode{finish(answer)} equals $w$ (\tkcode{96587d73} accepts \tkcode{"2.0"}; binary 0/1) \\
+    \tkcode{nearest-hand} & \tkcode{STAND} & 240 & 40 & 0 & Random hand; target on side; 2 distractors $> d_{\mathrm{near}} + \tkqty{4}{\centi\meter}$ & Reuses \tkcode{pick-named} settled grasp, contact, distractor, and safety checks (0.5 partial) \\
+    \tkcode{sort-two} & \tkcode{STAND} & 360 & 60 & 0 & 2 coloured blocks + matching left and right pads & Settle \tkqty{1.0}{\second}; both blocks released upright and still on own pads; safety running ($k/2$ partial) \\
+    \tkcode{walk-to-ball} & \tkcode{LEGS} & 240 & 40 & 0 & \tkqty{6}{\centi\meter}-radius orange ball at \tkqty{1.2}{\meter}\nobreakdash--\tkqty{1.7}{\meter}, $|\theta| \le \tkqty{0.35}{\radian}$ & Settle \tkqty{1.0}{\second}; no fall; ball moved $\le \tkqty{5}{\centi\meter}$; gap $< \tkqty{0.56}{\meter}$; standing, still, running (closeness partial) \\
+    \tkcode{walk-and-pick} & \tkcode{LEGS} & 240 & 40 & 0 & Table at $d + \tkqty{0.36}{\meter}$ ($d \in [0.6, 1.0]\,\tkunit{\meter}$); target + distractor block & Single \tkqty{1.0}{\second} settle; no fall; \tkcode{pick-named} checks; standing and base speed $< \tkqty{0.02}{\meter\per\second}$ (0.5 partial) \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+\paragraph{Scene vocabulary and reachability by construction}
+Tabletop scenes share a table whose top lies at $z_{\mathrm{table}} = \tkqty{0.55}{\meter}$ and whose front edge sits at $x = \tkqty{0.15}{\meter}$ (\tkqty{0.041}{\meter} past the robot toe), plus five named colours (\tkcode{red}, \tkcode{green}, \tkcode{blue}, \tkcode{yellow}, \tkcode{purple}). Three \tkqty{0.15}{\kilo\gram} object kinds populate the table: \tkcode{BLOCK} ($3\times 3\times 6\,\tkunit{\centi\meter}$, jaw width \tkqty{0.03}{\meter}), \tkcode{BOTTLE} (cylinder $r = \tkqty{0.02}{\meter}$, $h = \tkqty{0.10}{\meter}$, width \tkqty{0.04}{\meter}), and \tkcode{CAN} (cylinder $r = \tkqty{0.025}{\meter}$, $h = \tkqty{0.08}{\meter}$, width \tkqty{0.05}{\meter}), alongside \tkqty{7}{\centi\meter} square pads of thickness \tkqty{0.004}{\meter} (top at \tkqty{0.554}{\meter}). On the five standing tasks, props are sampled on a \tkqty{1}{\centi\meter} grid within \tkcode{REGION} $= ([0.17, 0.33],\, [0.02, 0.25])\,\tkunit{\meter}$ (ahead, $|y|$ lateral) with strict pairwise separation $> \tkqty{0.07}{\meter}$ (while \tkcode{walk-and-pick} places its distractor at a fixed lateral offset). Every target and pad is filtered through \tkcode{_graspable} and \tkcode{_placeable} (backed by the KineBench branch's planners and reach cache, \S\ref{sec:data_defense}), ensuring kinematic solvability by construction.
+
+\paragraph{Nearest-hand metric precision and standing-posture caveat}
+In \tkcode{nearest-hand} (\tkcode{kinebench/tasks.py}, lines~588\nobreakdash--616), distractors are rejected unless their 2-D horizontal distance from reference point $p_{\mathrm{hand}} = (0.0, \pm 0.17)\,\tkunit{\meter}$ exceeds the target's distance by more than \tkqty{0.04}{\meter}. Under the zero-joint hanging posture ($q = 0$, \tkcode{skills/kinematics.py}), the true grip point lies at $p_{\mathrm{grip}} = (0.013, \pm 0.174, -0.065)\,\tkunit{\meter}$ in the base frame ($z_{\mathrm{world}} = \tkqty{0.430}{\meter}$, i.e., \tkqty{12.0}{\centi\meter} below the \tkqty{0.550}{\meter} tabletop). The horizontal offset between $p_{\mathrm{hand}}$ and $p_{\mathrm{grip}}$ is $\delta = \sqrt{0.013^2 + 0.004^2} = \tkqty{0.01360}{\meter}$ (\tkqty{1.36}{\centi\meter}), yielding an unconstrained triangle-inequality floor of $0.04 - 2\delta = \tkqty{0.0128}{\meter}$. Across same-side \tkcode{REGION} grid points, $\|p - p_{\mathrm{grip}}\|_2 - \|p - p_{\mathrm{hand}}\|_2 \in [-0.01360, -0.00680]\,\tkunit{\meter}$ (or $[-0.01360, -0.00097]\,\tkunit{\meter}$ across both sides), giving an exact minimum valid-pair 2-D horizontal separation of \tkqty{0.03335}{\meter} (\emph{$> \tkqty{3.3}{\centi\meter}$}, attained at target $(0.17, 0.02)\,\tkunit{\meter}$ vs.\ distractor $(0.26, 0.23)\,\tkunit{\meter}$). Once an agent invokes \tkcode{stand()} (\tkcode{spec/robot.py}, line~320), however, its default \tkqty{-0.3}{\radian} elbow bend moves the resting grip forward to $(0.0907, \pm 0.174, -0.0493)\,\tkunit{\meter}$ ($z_{\mathrm{world}} = \tkqty{0.4457}{\meter}$), compressing the worst-case valid-pair 2-D horizontal gap across \tkcode{REGION} to \tkqty{0.00509}{\meter} (\tkqty{0.51}{\centi\meter}). Furthermore, \tkcode{look("depth")} and \tkcode{locate(u, v)} return 3-D surface points whose heights vary by \tkqty{4}{\centi\meter} (\tkcode{BLOCK} top $z_{\mathrm{base}} = \tkqty{0.115}{\meter}$ vs.\ \tkcode{BOTTLE} top \tkqty{0.155}{\meter}) and whose front faces lie $w/2 \in [1.5, 2.5]\,\tkunit{\centi\meter}$ closer in $x$ than object centres. Agents computing raw 3-D distances to front-face hits---or from the bent standing grip rather than the tabletop reference---can therefore erode the separation margin.
+
+\subsection{Episode protocol and scoring}
+\label{sec:episode_scoring}
+
+Figure~\ref{fig:kinebench_episode_lifecycle} traces the complete lifecycle of a KineBench episode (\tkcode{kinebench/episode.py}, 536~LOC at commit \tkcode{96587d73}).
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig_kinebench_episode_lifecycle.pdf}
+  \caption{KineBench isolates episodes under a single-process \tkcode{SERVING} lock, bills model deliberation in \tkqty{4}{\milli\second} daemon ticks, and settles physical tasks before reading MuJoCo contacts (\tkcode{kinebench/episode.py}, T2). (1)~\tkcode{setup(rng(seed))} builds props and ground truth in \tkcode{SimRobot}. (2)~\tkcode{Episode.tools()} exposes \tkcode{mcp.server.list_tools()} minus \tkcode{say} and \tkcode{listen} plus \tkcode{finish(answer)} (13 schemas). (3)~Every model turn is timed and billed via \tkcode{think(s)} while holding current behaviour; robot tools run under \tkcode{SERVING} with \tkcode{mcp.LOG} swapped and a \tkcode{CLOSED} sentinel attached on exit (\tkcode{finish} is intercepted before MCP). Status polls step 25 ticks (\tkqty{0.1}{\second} at \tkqty{250}{\hertz}) clamped to remaining budget. (4)~Stop priority is \tkcode{error} $>$ \tkcode{finish} $>$ \tkcode{time} $>$ \tkcode{calls} $>$ \tkcode{end_turn}. (5)~The six physical tasks run one \tkcode{settle(1.0 s)} with \tkcode{episode_time} frozen (\tkcode{count} skips settle). (6)~Scoring inspects MuJoCo contacts and poses; divergence forces an error and score~0. (7)~A strict-JSON record is written, and errored episodes leave the success denominator. Bottom bar is schematic (not to scale).}
+  \label{fig:kinebench_episode_lifecycle}
+\end{figure*}
+
+\paragraph{Tool parity and sentinel isolation}
+\tkcode{Episode.tools()} queries \tkcode{mcp.server.list_tools()}, removes \tkcode{HIDDEN} (\tkcode{"say"} and \tkcode{"listen"}), and appends \tkcode{finish(answer: str)} (13 schemas). Because \tkcode{mcp_server.server} holds a module-global robot reference, \tkcode{Episode._serve()} acquires \tkcode{SERVING = threading.Lock()}, swaps \tkcode{mcp.LOG} to the run folder (or \tkcode{os.devnull}), and attaches the episode's \tkcode{SimRobot}. On exit, it restores \tkcode{mcp.LOG} and attaches \tkcode{CLOSED = _Closed()}---a sentinel whose \tkcode{__getattr__} raises \tkcode{RuntimeError} on any access---so calls cannot leak across episodes. As a cross-branch sentinel detail, invoking \tkcode{mcp.close_robot()} (\tkcode{server.py}, lines~118\nobreakdash--140 on skills commit \tkcode{7197f8e3}, absent on KineBench) after an episode leaves \tkcode{CLOSED} attached (\tkcode{kinebench/episode.py}, lines~57\nobreakdash--65 on \tkcode{96587d73}; lines~53\nobreakdash--60 on \tkcode{7197f8e3}) clears \tkcode{_robot = None} and raises \tkcode{RuntimeError} because \tkcode{hasattr} catches only \tkcode{AttributeError}. Standard CLI execution runs \tkcode{kinebench} and \tkcode{mcp_server.main()} in separate processes, keeping the sentinel isolated.
+
+\paragraph{Budgeted stepping}
+The budgeted link (\tkcode{_BudgetSteppingLink}) subclasses \tkcode{SteppingLink} with \tkcode{ticks_per_poll=25} (\tkqty{0.1}{\second} per poll at $f_{\mathrm{ctrl}} = \tkqty{250}{\hertz}$). On every poll, remaining budget $t_{\mathrm{rem}} = t_{\mathrm{budget}} - t_{\mathrm{now}}$ clamps physics advance via Eq.~\eqref{eq:budget_ticks}:
+\begin{equation}
+  n_{\mathrm{ticks}} = \min\Bigl(25,\; \max\bigl(0,\; \lfloor (t_{\mathrm{rem}} + \epsilon)\,f_{\mathrm{ctrl}} \rfloor\bigr)\Bigr), \quad \epsilon = \tkqty{1e-6}{\second}.
+  \label{eq:budget_ticks}
+\end{equation}
+When $t_{\mathrm{rem}}$ falls below one tick ($1/250 - \epsilon\,\tkunit{\second}$), Eq.~\eqref{eq:budget_ticks} returns zero ticks and \tkcode{exhausted} latches true, raising \tkcode{Cancelled} \emph{only} while a motion skill is active so \tkcode{_hold()} and post-stop reads finish cleanly. Every model API call is timed on the monotonic clock and billed through \tkcode{episode.think(seconds)}, stepping the daemon one \tkqty{4}{\milli\second} tick at a time while holding current behaviour, accumulating \tkcode{thinking_seconds}, and aborting on simulation divergence, loop error, or stalled clocks.
+
+\paragraph{Settle freezing, termination priority, and the finish bypass}
+For the six physical tasks, \tkcode{Episode.settle(1.0)} runs at most once after termination, freezing \tkcode{episode_time} at the pre-settle timestamp so settling never converts an on-time stop into a timeout; \tkcode{_count_score} (\tkcode{kinebench/tasks.py}, lines~571\nobreakdash--585) inspects finite state and the parsed answer directly without calling \tkcode{settle}. Stop reasons classify in strict priority: \tkcode{error} $>$ \tkcode{finish} $>$ \tkcode{time} $>$ \tkcode{calls} $>$ \tkcode{end_turn}. MuJoCo divergence sets \tkcode{error="simulation diverged"} and score~0.0; errored episodes leave success denominators, appear in an \tkcode{Errored} column, and make \tkcode{run} and \tkcode{report} exit with status~1.
+
+Two subtleties govern \tkcode{finish} in \tkcode{episode.py} (lines~428\nobreakdash--441) and \tkcode{tasks.py} (lines~473\nobreakdash--808):
+\begin{enumerate}
+  \item \emph{Direct interception before MCP.} Unlike the 12 robot tools, \tkcode{finish} is intercepted inside \tkcode{Episode.call} before \tkcode{mcp.server.call_tool}: it bypasses Pydantic validation, appends to \tkcode{episodes.jsonl} without writing \tkcode{mcp_calls.jsonl}, and ends the episode immediately. Commit \tkcode{96587d73} normalizes finite whole floats (e.g., \tkcode{2.0} $\to$ \tkcode{"2"}, bounded to $\le 309$ digits by IEEE-754 binary64 finiteness) and plain integers while excluding \tkcode{bool}, so schema-violating \textup{\texttt{finish(\{"answer": true\})}} stringifies to \tkcode{"True"} rather than \tkcode{"1"} and cannot falsely score~1.0.
+  \item \emph{Physical-state versus finish-gated scoring.} None of the six physical scorers inspect \tkcode{episode.finished}: satisfying the settled world state and ending via \tkcode{end_turn}, \tkcode{time}, or \tkcode{calls} without error still scores~1.0. Conversely, \tkcode{count} requires an in-budget \tkcode{finish} call to populate \tkcode{episode.answer}. Because adapters bill elapsed monotonic time via \tkcode{episode.think()} \emph{before} executing the turn's tool calls (\tkcode{kinebench/agents.py}, lines~223 and 232), a slow model exhausting \tkcode{count}'s \tkqty{120}{\second} budget while emitting \textup{\texttt{finish(\{"answer": "2"\})}} latches \tkcode{episode.done} before \tkcode{finish} runs and scores~0.0 (\tkcode{stop = "time"}).
+\end{enumerate}
+
+\paragraph{Ground-truth contact scoring and two-stage count parsing}
+As shown in Figure~\ref{fig:kinebench_scoring_decision_flow}, every physical scorer checks MuJoCo's \tkcode{data.contact} geom pairs against the robot body tree (\tkcode{body_rootid} matching \tkcode{body(BASE).id}), body rotation matrices (upright when $R_{33} > \cos\tkqty{15}{\degree}$), and linear velocities ($< \tkqty{0.02}{\meter\per\second}$), never trusting the daemon's \tkcode{held} flag. On \tkcode{count}, commit \tkcode{a48b3d02} matches \texttt{r"-?\textbackslash d+"} for one integer of at most six digits equal to ground truth. Commit \tkcode{96587d73} upgrades this to a two-stage parser (\tkcode{kinebench/tasks.py}, lines~575\nobreakdash--583). First, lexical extraction requires one token with 1\nobreakdash--6 whole digits and an optional all-zero fractional part of 1\nobreakdash--6 digits, accepting \tkcode{"2.0"} and trailing periods (e.g., \tkcode{"The answer is 2."}) while rejecting \tkcode{"2.5"}, \tkcode{".2"}, \tkcode{".0"}, and hedged lists. Second, signed equality compares $\mathrm{sign}\cdot\mathrm{int}(\text{whole})$ against $w \in \{1, 2, 3\}$, rejecting ASCII or Unicode negatives because $w > 0$.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_kinebench_scoring_decision_flow.pdf}
+  \caption{Physical KineBench tasks score settled MuJoCo contacts and body kinematics directly rather than robot belief, whereas \tkcode{count} skips settling and applies two-stage numeric parsing (\tkcode{kinebench/tasks.py}, T2). Checks marked \tkcode{[GT]} inspect simulator state directly; non-finite or diverged states score~0. Grasp tasks require lift $> \tkqty{3}{\centi\meter}$, robot-only contact, undisturbed distractors ($\le \tkqty{5}{\centi\meter}$, tilt $< \tkqty{15}{\degree}$), and running supervisor (1.0, else 0.5). Placement requires pad alignment ($\pm \tkqty{3.5}{\centi\meter}$ XY, $\pm \tkqty{1}{\centi\meter}$ Z), stillness ($< \tkqty{0.02}{\meter\per\second}$), uprightness, and release. Walking gates falls ($> \tkqty{40}{\degree}$ tilt or $< \tkqty{0.28}{\meter}$ base height), ball kicks ($> \tkqty{5}{\centi\meter}$), gap ($< \tkqty{0.56}{\meter}$), and post-settle stillness. Dash-dot callout shows the \tkcode{96587d73} \tkcode{count} decimal normalization.}
+  \label{fig:kinebench_scoring_decision_flow}
+\end{figure}
+
+\subsection{Agents and comparability}
+\label{sec:agents_comparability}
+
+\tkcode{kinebench/agents.py} implements three deterministic reference agents and two frontier-model adapters:
+\begin{itemize}
+  \item \emph{\tkcode{NullAgent} (\tkcode{null})} immediately calls \tkcode{finish("")}, verifying that no task passes without action.
+  \item \emph{\tkcode{OracleAgent} (\tkcode{oracle})} executes each task's reference plan through all 13 benchmark tools to verify per-seed solvability.
+  \item \emph{\tkcode{SeeingAgent} (\tkcode{seer}, lines~81\nobreakdash--143)} is a scripted perception-only baseline for \tkcode{pick-named} using zero privileged coordinates. It parses the target colour, stands, tilts the head to \tkqty{34}{\degree}, calls \tkcode{look("depth")}, segments pixels by RGB chromaticity (saturation $> 40.0$, $\ge 30$ pixels), issues five \tkcode{locate} calls (median, top, left, right, table), clips width to $[0.01, 0.07]\,\tkunit{\meter}$, and calls \tkcode{pick}. This exposes a merge hazard (lines~126\nobreakdash--128): against the skills branch's \tkcode{MAX_WIDTH = 0.05 m} (\tkcode{mcp_server/server.py}, line~440), pixel quantization on a \tkqty{5}{\centi\meter} \tkcode{CAN} yielding width in $(0.05, 0.07]\,\tkunit{\meter}$ triggers Pydantic rejection, while omitting \tkcode{height} invokes the \tkqty{0.50}{\meter} clearance envelope at \tkcode{7197f8e3}.
+  \item \emph{Frontier-model adapters (\tkcode{ClaudeAgent}, \tkcode{ChatCompletionsAgent})} are verified solely against scripted stand-ins \tkcode{FakeClaude} and \tkcode{FakeChat} (zero live API runs exist) and expose two provider asymmetries (lines~212\nobreakdash--246 and 360\nobreakdash--391). \tkcode{ClaudeAgent} streams with a 64,000-token cap, adaptive thinking, and ephemeral prompt caching, returning JPEGs inline in \tkcode{tool_result} blocks and raising \tkcode{AgentError} on token truncation without refusal fallbacks; because the API omits \tkcode{cache_creation_input_tokens}, logged \tkcode{input_tokens} counts cover uncached post-breakpoint tokens only. \tkcode{ChatCompletionsAgent} decodes tool arguments through the strict JSON loader (converting malformed payloads into counted \tkcode{InvalidArguments}), but because text-only \tkcode{role: "tool"} messages cannot embed images, \tkcode{look()} returns \tkcode{"(the photo follows)"} and batches JPEGs into a trailing synthetic \tkcode{role: "user"} message.
+\end{itemize}
+
+\paragraph{Comparability epochs}
+The benchmark specification (\tkcode{docs/kinebench.md}) defines hard comparability epochs so runs across physics or harness revisions are never pooled silently. Runs before 2026-11-21 are incomparable because token truncations scored as misses, thinking was unrequested, and \tkcode{walk-to-ball} scored initial ball pose. Likewise, \tkcode{walk-to-ball} runs before 2026-12-02 predate the \tkqty{0.4}{\meter} obstacle stop, and grip runs before 2026-12-03 predate MuJoCo \tkcode{noslip} (2026-12-02) plus \tkqty{1.0}{\second} settle and contact-graph scoring (2026-12-03). Repository records confirm that across the 2026-12-03 transition, \tkcode{oracle} and \tkcode{null} stayed identical across seeds 0\nobreakdash--19 of all four grip tasks, and \tkcode{seer} stayed identical across seeds 0\nobreakdash--7 of \tkcode{pick-named} (T2).
+
+\subsection{Defense in depth for untrusted structured data}
+\label{sec:data_defense}
+
+Every structured byte stream crossing a trust boundary---tool arguments, run logs, disk reach caches, Python array-likes reaching odometry, camera payloads, and local-network phone replies---is treated as hostile. Table~\ref{tab:adversarial_defenses_kb} catalogs the 11 JSONL and reach-cache defenses in \tkcode{kinebench/}; array coercion, wire decoding, and iOS defenses follow below. Each entry classifies its exact test outcome as \emph{refused} ($\blacksquare$), \emph{contained} ($\boxdot$, sanitized fallback or fixed diagnostic), or \emph{accepted as valid} ($\circ$) without collapsing heterogeneous threat classes into an aggregate percentage.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{Strict RFC~8259 JSONL parsing and content-addressed reach-cache guards contain 11 adversarial file and argument classes in \tkcode{kinebench/} (all 11 T2 test assertions landed at commit \tkcode{a48b3d02} and are retained in \tkcode{96587d73}). Outcomes are \emph{refused} ($\blacksquare$), \emph{contained} ($\boxdot$), or \emph{accepted as valid} ($\circ$).}
+  \label{tab:adversarial_defenses_kb}
+  \small
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.08in} >{\raggedright\arraybackslash}p{1.28in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.05in} l @{}}
+    \toprule
+    Attack class & Example input & Guard mechanism & Source file & Outcome \\
+    \midrule
+    \multicolumn{5}{@{}l}{\emph{RFC~8259 JSONL} (\tkcode{kinebench/})} \\
+    Non-finite floats & \tkcode{NaN}, \tkcode{Inf}, \tkcode{1e309} & \tkcode{_parse_finite_float}, \tkcode{allow_nan=False} & \tkcode{agents.py}, \tkcode{__main__.py} & $\blacksquare$ refused \\
+    Duplicate keys & \textup{\texttt{\{"a":1,"a":2\}}} & \tkcode{_reject_duplicate_keys} & \tkcode{agents.py} & $\blacksquare$ refused \\
+    Unicode line sep & \tkcode{U+2028}/\tkcode{2029}/\tkcode{0085} & \tkcode{newline=""}, LF + $\le 1$ CR & \tkcode{__main__.py} & $\circ$ accepted \\
+    Non-ASCII blank & \tkcode{U+00A0} blank line & ASCII \textup{\texttt{strip(" \textbackslash t")}} only & \tkcode{__main__.py} & $\blacksquare$ refused \\
+    Deep nesting & $>64$ arg / $>72$ rec & Iterative \tkcode{_exceeds_depth} & \tkcode{episode.py}, \tkcode{__main__.py} & $\blacksquare$ refused \\
+    Lone surrogates & \textup{\texttt{\textbackslash ud800}}\nobreakdash--\textup{\texttt{\textbackslash udfff}} & Replace on write; reject load & \tkcode{episode.py}, \tkcode{__main__.py} & $\boxdot$ contained \\
+    Corrupt record & Bad schema / obj & \tkcode{_fallback_record}, \tkcode{_validate_record} & \tkcode{episode.py}, \tkcode{__main__.py} & $\boxdot$ contained \\
+    Markdown inject & \tkcode{|}, \textup{\texttt{\textbackslash r\textbackslash n}} in cell & \tkcode{_md_cell} escape + collapse & \tkcode{__main__.py} & $\boxdot$ contained \\
+    \midrule
+    \multicolumn{5}{@{}l}{\emph{Reach cache} (\tkcode{kinebench/tasks.py})} \\
+    Corrupt / rogue & Non-bool; bad key & \tkcode{_REACH_KEY_RE} + \tkcode{bool} check & \tkcode{tasks.py} & $\boxdot$ contained \\
+    Signed zero & \tkcode{-0.0} coordinate & \tkcode{_canon} maps \tkcode{-0.0} $\to$ \tkcode{0.0} & \tkcode{tasks.py} & $\circ$ accepted \\
+    Perms / partial & Symlink / crash & \tkcode{0o700} dir, \tkcode{mkstemp} \tkcode{0o600}, \tkcode{os.replace} & \tkcode{tasks.py} & $\boxdot$ contained \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+\paragraph{Strict RFC~8259 JSONL and content-addressed reach cache}
+Every JSON argument decode and episode-log read enforces RFC~8259~\cite{bray2017rfc8259}. Non-finite floats and binary64 overflow (\tkcode{1e309}) fail closed, and duplicate object keys raise immediately. JSONL streams open with \tkcode{newline=""} and split strictly on \tkcode{LF} with at most one trailing \tkcode{CR}, preserving valid string characters \tkcode{U+2028}, \tkcode{U+2029}, and \tkcode{U+0085}. Blank-line checks allow ASCII space and tab only, while an iterative stack caps nesting at depth~64 for tool arguments (72 at record root). Lone UTF-16 surrogates are replaced with \tkcode{U+FFFD} on write and rejected on load; fallback records keep sweeps running on serialization failure, and Markdown report cells escape \tkcode{|} and line breaks.
+
+To speed up scene generation without stale entries, \tkcode{kinebench/tasks.py} keys its reach cache by a 16-hex SHA-256 prefix over six files (\tkcode{actuators.py}, \tkcode{robot.py}, and \tkcode{kinematics.py} under \tkcode{spec/}; \tkcode{kinematics.py} and \tkcode{robot.py} under \tkcode{skills/}; and \tkcode{tasks.py}) plus scene heights (Appendix~\ref{app:json_cache}). Any kinematic change invalidates the cache automatically. Keys map $-0.0 \to 0.0$ and match a strict regex allowlist; loaded values must be \tkcode{bool}; writes use a \tkcode{0o700} directory, a \tkcode{0o600} \tkcode{mkstemp} file, and atomic \tkcode{os.replace}; and \tkcode{_REACH_LOCK} is released during IK evaluation so concurrent threads do not serialize.
+
+\paragraph{Single-pass real-float array, DAG, and masked-array shield}
+Table~\ref{tab:adversarial_defenses_phone} catalogs the 13 runtime and network defenses across \tkcode{skills/phone.py} and \tkcode{ios/TK1Face/}. Odometry and rear-depth transforms (\tkcode{base_on_floor} and \tkcode{rear_points}) coerce Python array-likes through an allowlist of real numeric scalars and PEP~3118 buffer codes, rejecting \tkcode{bool}, \tkcode{timedelta64}, raw byte codes \tkcode{b}/\tkcode{B}, complex numbers, and structs. Coercion enforces a 64-dimension cap, one-shot \tkcode{__slots__} holders blocking NumPy re-invocation of array hooks, a \tkcode{keepalive} list blocking freelist \tkcode{id()} reuse, and active-stack cycle checks. Commit \tkcode{96587d73} closes four additional adversarial classes:
+
+\begin{table*}[tbp]
+  \centering
+  \caption{Single-pass array coercion, allowlisted phone wire decoding, and an allocation-free Swift depth scanner contain 13 adversarial runtime and network classes across \tkcode{skills/phone.py} and \tkcode{ios/TK1Face/} (T2 test assertions at \tkcode{a48b3d02} and \tkcode{96587d73}).}
+  \label{tab:adversarial_defenses_phone}
+  \small
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.05in} >{\raggedright\arraybackslash}p{1.18in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.85in} l l @{}}
+    \toprule
+    Attack class & Example input & Guard mechanism & Source file & Outcome & Commit \\
+    \midrule
+    \multicolumn{6}{@{}l}{\emph{Array-likes on odometry path} (\tkcode{skills/phone.py})} \\
+    Non-real / buf & \tkcode{bool}, \tkcode{timedelta64}, \tkcode{B}/\tkcode{?} & Real/format allowlists; 1-shot holders & \tkcode{phone.py} & $\blacksquare$ refused & \tkcode{a48b3d02} \\
+    64-D / cyclic & 65-D, self-ref, \tkcode{UserString} & \tkcode{_MAX_ARRAY_DIMS=64}, \tkcode{active}, \tkcode{keepalive} & \tkcode{phone.py} & $\blacksquare$ refused & \tkcode{a48b3d02} \\
+    Masked arrays & \tkcode{np.ma.MaskedArray} & Reject \tkcode{MaskedArray} explicitly & \tkcode{phone.py} & $\blacksquare$ refused & \tkcode{96587d73} \\
+    Object TOCTOU & Mutating \tkcode{__float__} leaf & Single-pass \tkcode{float64} + \tkcode{copy=True} & \tkcode{phone.py} & $\blacksquare$ refused & \tkcode{96587d73} \\
+    Shared-DAG bomb & \tkcode{dag40}, \tkcode{[d62, w62]} & Memo \tkcode{(out, depth, units)} + element cap & \tkcode{phone.py} & $\blacksquare$ refused & \tkcode{96587d73} \\
+    Lying \tkcode{__len__} & Bad len / dunder exc & \tkcode{type(len) is int}; total \tkcode{ValueError} & \tkcode{phone.py} & $\boxdot$ contained & \tkcode{96587d73} \\
+    \midrule
+    \multicolumn{6}{@{}l}{\emph{Phone wire client} (\tkcode{skills/phone.py})} \\
+    Bool / float id & \tkcode{id: true}, \tkcode{id: 1.0} & \tkcode{type(reply_id) is int} & \tkcode{phone.py} & $\blacksquare$ refused & \tkcode{a48b3d02} \\
+    Injected refusal & Rogue LAN reason text & 7-string \tkcode{REASONS} allowlist + \tkcode{_decoding} & \tkcode{phone.py} & $\boxdot$ contained & \tkcode{a48b3d02} \\
+    Bad b64 / bomb & Bad b64; huge reply & \tkcode{validate=True}; JPEG hdr; \tkqty{16}{\MiB} cap & \tkcode{phone.py} & $\blacksquare$ refused & \tkcode{a48b3d02} \\
+    \midrule
+    \multicolumn{6}{@{}l}{\emph{iOS companion} (\tkcode{ios/TK1Face/})} \\
+    Deep JSON & 600-deep obj/arr; d=9 & \tkcode{withinJSONDepth(maxDepth: 8)} & \tkcode{Lines.swift} & $\blacksquare$ refused & \tkcode{96587d73} \\
+    UTF-16/32 bypass & 600-deep UTF-16LE & Byte screen rejecting \tkcode{0x00}, \tkcode{0xFE}, \tkcode{0xFF} & \tkcode{Lines.swift} & $\blacksquare$ refused & \tkcode{96587d73} \\
+    String braces & Depth-8; 600 \textup{\texttt{\{}} caption & String/escape state machine & \tkcode{Lines.swift} & $\circ$ accepted & \tkcode{96587d73} \\
+    Non-finite reply & \tkcode{NaN}/\tkcode{Inf} in reply & \tkcode{Wire} \tkcode{isValidJSONObject} pre-check & \tkcode{Wire.swift} & $\boxdot$ contained & \tkcode{a48b3d02} \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+\begin{enumerate}
+  \item explicit \tkcode{np.ma.MaskedArray} rejection;
+  \item single-pass \tkcode{dtype=object} validation into a fresh \tkcode{float64} array with eager \tkcode{copy=True} isolation on numeric leaves, defeating TOCTOU races (CWE-367) where a later \tkcode{__float__} mutates an already-validated sibling;
+  \item memoized \tkcode{(out, subtree_depth, subtree_units)} accounting (charging 1~unit even for empty sequences) capped at \tkcode{_MAX_ARRAY_ELEMENTS = PHOTO_MAX_PIXELS = 3840 * 2880 = 11,059,200} (tightened to \tkcode{max_dims=2, max_elements=16} in \tkcode{base_on_floor}), blocking both depth-cap bypasses (\tkcode{[d62, w62]}) and exponential binary DAG bombs (\tkcode{dag40}, \tkcode{empty_dag40}); and
+  \item strict \tkcode{type(len(seq)) is int} checks blocking lying \tkcode{__len__} hooks behind a total \tkcode{except Exception -> ValueError} boundary so \tkcode{Robot._on_floor} degrades cleanly to dead reckoning rather than crashing a walk.
+\end{enumerate}
+
+\paragraph{Phone wire client and cross-branch vision divergence}
+The Python \tkcode{Phone} client enforces \tkcode{type(reply_id) is int} correlation (rejecting \tkcode{True == 1} and \tkcode{1.0 == 1}), a total-reply deadline, and a \tkqty{16}{\MiB} \tkcode{REPLY_MAX} cap. Because \tkcode{len(self._buffer) > REPLY_MAX} runs immediately before \tkcode{recv(1 << 20)} (\tkcode{skills/phone.py}, lines~701\nobreakdash--713), peak in-flight buffer memory is bounded by \tkqty{17}{\MiB}. Only the seven allowlisted refusal strings from TK1Face (plus \tkcode{"unknown op <op>"}; Appendix~\ref{app:wire_protocol}) pass through \tkcode{REASONS}; all other peer text maps to fixed non-echoing messages, blocking prompt injection from rogue LAN devices. Base64 decoding enforces \tkcode{validate=True}, JPEG headers are checked against \tkcode{intrinsics} and \tkcode{PHOTO_MAX_PIXELS} before pixel decode, frame age must lie in $[-0.02, 0.2]\,\tkunit{\second}$, camera uprightness requires $R_{22} > 0$, and \tkcode{pose()} pins to the first ARKit session UUID observed after \tkcode{new_origin()}.
+
+In \tkcode{skills/vision.py}, the two audit branches have diverged materially. On the KineBench/iOS branch (\tkcode{a48b3d02} and \tkcode{96587d73}, 387~LOC), \tkcode{camera_offset}\nobreakdash--\tkcode{base_to_pixel} occupy lines~54\nobreakdash--97 and \tkcode{stereo_depth()} implements OpenCV Semi-Global Block Matching~\cite{hirschmuller2008sgm} (lines~99\nobreakdash--120). Its public \tkcode{LinkCameras.frame(name, depth=False)} (lines~179\nobreakdash--236, called by \tkcode{SimPhone}) enforces \tkcode{type(width) is int}, $0 < \tkcode{float(fovy)} < 180$ excluding \tkcode{bool} and \tkcode{timedelta64}, strict \tkcode{dtype}, \tkcode{base64(validate=True)}, and finite positive $f_x, f_y$. On the skills branch (\tkcode{edfd7ab4} and \tkcode{7197f8e3}, 541~LOC), \tkcode{camera_offset}\nobreakdash--\tkcode{base_to_pixel} sit at lines~71\nobreakdash--114, \tkcode{stereo_depth()} was removed, and \tkcode{Intrinsics.__post_init__}, per-device \tkcode{LazyCameras} locks (\tkcode{_init_lock}, \tkcode{_rs_lock}, \tkcode{_uvc_locks}), \tkcode{reset_depth()}, and \tkcode{STEREO_CONFIG} \tkcode{realpath} deduplication were added. However, its \tkcode{LinkCameras} keeps private \tkcode{_frame} (lines~233\nobreakdash--258) without the \tkcode{96587d73} guards, so both feature sets must be unioned at branch merge.
+
+\subsection{TK1Face iOS companion}
+\label{sec:tk1face}
+
+\tkcode{ios/TK1Face} turns a head-mounted iPhone into a face display, rear camera, LiDAR depth sensor, and ARKit odometry server on TCP~8766. Its manifest (\tkcode{ios/project.yml}) targets iOS~18.0 on iPhone only, requires ARKit, and advertises \tkcode{_tk1face._tcp} for Local Network permission. It locks screen orientation to \tkcode{UIInterfaceOrientationLandscapeRight} (USB-C exiting left to match \tkcode{spec.robot.PHONE}). \emph{The application has never been compiled into a signed \textup{\tkcode{.ipa}} or executed on a physical iPhone.}
+
+\paragraph{Swift concurrency}
+In \tkcode{ios/project.yml} (lines~15\nobreakdash--16), the manifest sets \tkcode{SWIFT_VERSION="5"} and \tkcode{SWIFT_STRICT_CONCURRENCY=complete}, enabling complete strict-concurrency checking under Swift~5 mode (SE-0302~\cite{lattner2021se0302}, SE-0306~\cite{mccall2021se0306}, SE-0337~\cite{gregor2022se0337}). Repository harnesses compile the pure-logic Swift modules on macOS under complete strict concurrency with warnings as errors (T2; exact flags in Appendix~\ref{app:repro}). In our T1 verification at commit \tkcode{96587d73} (Apple Swift~6.4.2, iPhoneOS SDK~27.2), all 12 Swift files under \tkcode{ios/TK1Face/} pass \tkcode{swiftc -typecheck} with exit status~0 and zero diagnostics under \emph{both} Swift~5 and Swift~6 modes (Figure~\ref{fig:tk1face_concurrency_protocol_depth_guard}).
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig_tk1face_concurrency_protocol_depth_guard.pdf}
+  \caption{TK1Face isolates socket state onto serial queues and blocks recursive parser stack overflow before \tkcode{JSONSerialization} (iPhoneOS Swift~5/6 typechecked [T1]; never built for or run on an iPhone). (a)~Concurrency ownership under Swift~5 complete strict concurrency: \tkcode{LineServer} confines all socket state to serial queue \tkcode{line-server} with a 4-connection cap, keepalive (\tkqty{10}{\second}/\tkqty{5}{\second}/3), \tkqty{60}{\second} stalest-idle eviction, \tkqty{10}{\second} send deadline, and half-close drain; each connection runs one serial \tkcode{.userInitiated} queue answering one line at a time; main-actor hops occur only for \tkcode{Face} mutations and battery reads; commit \tkcode{96587d73} additions appear in amber text. (b)~The commit \tkcode{96587d73} depth guard (dash-dot steps) screens \tkcode{0x00}/\tkcode{0xFE}/\tkcode{0xFF} and enforces nesting depth $\le 8$ before \tkcode{JSONSerialization}, preventing \tkqty{512}{\KiB} worker-thread stack overflow (TCP~8766 operations and the seven allowlisted refusal strings appear in Appendix~\ref{app:wire_protocol}).}
+  \label{fig:tk1face_concurrency_protocol_depth_guard}
+\end{figure*}
+
+\paragraph{Ownership topology and transport bounds}
+Figure~\ref{fig:tk1face_concurrency_protocol_depth_guard}(a) and Table~\ref{tab:tk1face_ownership} catalog concurrency isolation, line counts, and invariants across all 12 Swift files in \tkcode{ios/TK1Face/} (the ARKit lifecycle state machine appears in Appendix~\ref{app:ownership}). \tkcode{LineServer} (\tkcode{@unchecked Sendable}, 263~LOC) confines all connection state to serial queue \tkcode{line-server}, retrying failed \tkcode{NWListener} starts every \tkqty{2}{\second} and enforcing TCP keepalive (\tkqty{10}{\second} idle, \tkqty{5}{\second} interval, 3~probes) plus \tkcode{maxConnections = 4}. It evicts the stalest non-sending client idle for \tkqty{60}{\second} (refreshing liveness only on complete lines or finished sends), arms a \tkqty{10}{\second} send deadline per \tkcode{transmit}, and drains pending replies via \tkcode{.finalMessage} on half-close. Each connection owns a serial \tkcode{.userInitiated} queue (with \tkcode{autoreleaseFrequency: .workItem}) answering one line at a time and waiting for \tkcode{.contentProcessed} before running the next pipelined line so JPEG backlogs stay bounded. \tkcode{Wire} calls \tkcode{JSONSerialization.isValidJSONObject} before encoding and returns fixed refusal strings on non-finite numbers or encode failures.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{All 12 Swift files in \tkcode{ios/TK1Face/} (1,079~LOC across 11 files at \tkcode{a48b3d02}; 1,240~LOC across 12 files at \tkcode{96587d73}) isolate mutable state behind serial queues, value semantics, \tkcode{NSLock}, or \tkcode{@MainActor} hops and pass T1 iPhoneOS Swift~5 and Swift~6 typechecks (never built into an \tkcode{.ipa} or run on an iPhone).}
+  \label{tab:tk1face_ownership}
+  \small
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{} l S[table-format=3.0] S[table-format=3.0] >{\raggedright\arraybackslash}p{1.22in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.84in} @{}}
+    \toprule
+    Swift file & {\tkcode{a48b}} & {\tkcode{9658}} & Isolation annotation & Key transport, sensor, or UI invariants & Verification \\
+    \midrule
+    \tkcode{LineServer.swift} & 263 & 263 & \tkcode{@unchecked Sendable} & Serial queues; $\le 4$ clients; keepalive \tkqty{10}{\second}/\tkqty{5}{\second}/3; \tkqty{60}{\second} idle evict; \tkqty{10}{\second} send cap; half-close drain & macOS (T2), iOS tc (T1) \\
+    \tkcode{Lines.swift} & 23 & 77 & \tkcode{Sendable} struct & Rejects $> \tkqty{64}{\KiB}$ lines; zero-alloc \tkcode{withinJSONDepth} ($\le 8$, \tkcode{96587d73}) & macOS (T2), iOS tc (T1) \\
+    \tkcode{Wire.swift} & 26 & 26 & Stateless \tkcode{enum} & \tkcode{isValidJSONObject} pre-check; fixed non-finite fallbacks & macOS (T2), iOS tc (T1) \\
+    \tkcode{Pinhole.swift} & 12 & 12 & Stateless \tkcode{enum} & Independent $X/Y$ LiDAR intrinsics scaling (\tkcode{simd}) & macOS (T2), iOS tc (T1) \\
+    \tkcode{Blink.swift} & 32 & 32 & \tkcode{TimelineSchedule} & Edge-only \tkqty{4.0}{\second} period, \tkqty{0.125}{\second} ($2^{-3}$) shut, \tkqty{0.005}{\second} margin & macOS (T2), iOS tc (T1) \\
+    \tkcode{Face.swift} & 13 & 13 & \tkcode{@MainActor @Observable} & 6 expressions; ordered \tkcode{connected} updates & macOS (T2), iOS tc (T1) \\
+    \tkcode{SensorsState.swift} & 187 & 328 & \tkcode{Sendable} + \tkcode{NSLock} & Value FSM (\tkqty{0.25}{\second} reset, \tkqty{1}{\second}\nobreakdash--\tkqty{10}{\second} backoff); \tkcode{SensorsController<F>} (\tkcode{96587d73}) & macOS (T2), iOS tc (T1) \\
+    \tkcode{RobotProtocol.swift} & {---} & 54 & \tkcode{Sendable} struct & \tkcode{RobotResponder}: \tkcode{parseRequest}, interrupted gate, 5 ops (\tkcode{96587d73}) & macOS (T2), iOS tc (T1) \\
+    \tkcode{Sensors.swift} & 338 & 275 & \tkcode{ARSessionDelegate}, \tkcode{@unchecked Sendable} & \tkcode{photoLock} (state moved at \tkcode{96587d73}); stale replies skip JPEG and LiDAR encode & iOS tc (T1) \\
+    \tkcode{RobotLink.swift} & 92 & 67 & \tkcode{@unchecked Sendable}; \tkcode{@MainActor start()} & Hops to \tkcode{@MainActor} only for \tkcode{Face} mutations and battery reads & iOS tc (T1) \\
+    \tkcode{FaceView.swift} & 61 & 61 & SwiftUI \tkcode{View} & Renders \tkcode{Face} expressions and caption on iPhone display & iOS tc (T1) \\
+    \tkcode{TK1FaceApp.swift} & 32 & 32 & \tkcode{@main struct: App} & App lifecycle wiring for \tkcode{RobotLink}, \tkcode{Sensors}, and \tkcode{FaceView} & iOS tc (T1) \\
+    \midrule
+    \emph{Total (12 files)} & {1,079} & {1,240} & \multicolumn{3}{@{}l}{\emph{Complete strict concurrency; 0 diagnostics (iPhoneOS Swift~5 \& 6)}} \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+\paragraph{Depth-scanner stack safety}
+Because \tkcode{LineServer} executes \tkcode{answer(line)} on a secondary GCD thread with a \tkqty{512}{\KiB} stack, Foundation's recursive \tkcode{JSONSerialization.jsonObject(with:)} overflows near nesting depth~470. A \tkqty{3.6}{\KiB} payload at depth~600---well under the \tkqty{64}{\KiB} line cap---kills TK1Face with \tkcode{SIGBUS} and drops robot odometry (T2/T3). Commit \tkcode{96587d73} adds \tkcode{Lines.withinJSONDepth} (\tkcode{Lines.swift}, lines~17\nobreakdash--57, \tkcode{jsonMaxDepth=8}), which makes one zero-allocation pass over \tkcode{data.withUnsafeBytes} ahead of \tkcode{JSONSerialization}, rejecting bytes \tkcode{0x00}, \tkcode{0xFE}, and \tkcode{0xFF}, tracking string and escape state so braces inside captions are ignored, and rejecting nesting depth $> 8$ or underflow. Because this pre-screen delegates full RFC~8259 lexical validation to \tkcode{JSONSerialization}, its formal guarantee is scoped specifically to multi-byte UTF-16 and UTF-32 bypasses:
+
+\begin{proposition}[UTF-16/UTF-32 bypass impossibility]\label{prop:utf_bypass}
+No valid RFC~8259 JSON container or string encoded in UTF-16LE, UTF-16BE, UTF-32LE, or UTF-32BE---with or without a byte-order mark (BOM)---can pass \textup{\tkcode{Lines.withinJSONDepth}}.
+\end{proposition}
+\begin{proof}
+Every JSON structural delimiter (\tkcode{"} \tkcode{0x22}, \tkcode{[} \tkcode{0x5B}, \textup{\texttt{\textbackslash}} \tkcode{0x5C}, \tkcode{]} \tkcode{0x5D}, \textup{\texttt{\{}} \tkcode{0x7B}, \textup{\texttt{\}}} \tkcode{0x7D}) has Unicode scalar value $c < \mathrm{U{+}0080} < \mathrm{U{+}0100}$. In UTF-16LE or UTF-16BE, every scalar $c < \mathrm{U{+}0100}$ encodes to two bytes $(c, \tkcode{0x00})$ or $(\tkcode{0x00}, c)$, containing at least one \tkcode{0x00} byte even without a BOM; in UTF-32LE or UTF-32BE, every such scalar contains three \tkcode{0x00} bytes. Because \tkcode{withinJSONDepth} rejects any byte equal to \tkcode{0x00} unconditionally (and rejects \tkcode{0xFE} and \tkcode{0xFF} BOM bytes), any UTF-16 or UTF-32 stream with even one JSON delimiter fails before \tkcode{JSONSerialization}'s multi-encoding decoder executes.
+\end{proof}
+
+We state the port~8766 LAN trust boundary accurately: TCP~8766 is unauthenticated on the robot LAN. The Python client treats incoming replies as untrusted against prompt injection via its \tkcode{REASONS} allowlist, non-echoing \tkcode{_decoding()}, and \tkcode{REPLY_MAX}. On the phone side, \tkcode{ios/TK1Face/RobotProtocol.swift} (line~33, commit \tkcode{96587d73}) enforces transport and stack bounds (\tkcode{maxConnections = 4}, \tkqty{64}{\KiB} line cap, \tkcode{jsonMaxDepth = 8}, \tkqty{10}{\second} send timeout) while accepting LAN \tkcode{face} captions up to \tkqty{64}{\KiB} (\tkcode{CAPTION_MAX = 120} is enforced client-side in \tkcode{skills/phone.py}, line~54).
+
+\paragraph{Intentional stale replies, ARKit lifecycle, and binary-exact blinking}
+When an ARKit frame age falls outside $[-0.02, 0.2]\,\tkunit{\second}$, \tkcode{Sensors.photo()} and \tkcode{Sensors.depth()} (\tkcode{Sensors.swift}, lines~140\nobreakdash--141 and 158\nobreakdash--160) skip CoreImage JPEG compression and \tkcode{CVPixelBuffer} LiDAR extraction and return a minimal \texttt{\{"id": id, "ok": true, "age": frameAge\}} packet omitting image and intrinsics fields. In \tkcode{skills/phone.py} (lines~730\nobreakdash--750), \tkcode{Phone.photo()} and \tkcode{Phone.depth()} evaluate \tkcode{_stale(reply)} \emph{before} \tkcode{_decoding()}, reporting an exact stopped-camera diagnostic without burning thermal budget on stale $1920\times 1440\,\tkunit{\px}$ frames. \tkcode{SensorsState} and \tkcode{SensorsController<Frame>} (Appendix~\ref{app:ownership}) discard pre-reset frames within \tkqty{0.25}{\second}, apply exponential failure backoff $\min(10, 2^{n-1})\,\tkunit{\second}$ (\tkqty{1}{\second}, \tkqty{2}{\second}, \tkqty{4}{\second}, \tkqty{8}{\second}, \tkqty{10}{\second}, deferred while backgrounded), restart under a fresh world UUID after \tkqty{10}{\second} of relocalizing, and disable depth while tracking is \tkcode{.notAvailable} or \tkcode{.initializing}. Finally, \tkcode{Blink} replaces \tkqty{60}{\hertz}\nobreakdash--\tkqty{120}{\hertz} SwiftUI redraws with an edge-only \tkcode{TimelineSchedule} using period \tkqty{4.0}{\second} and shut duration $\tkqty{0.125}{\second} = 2^{-3}\,\tkunit{\second}$---exact in IEEE-754 binary floating point~\cite{goldberg1991floating}, avoiding post-2035 timestamp rounding below \tkqty{0.12}{\second} that would freeze eyes shut.

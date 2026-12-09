@@ -1,0 +1,1874 @@
+{
+ "schema": "tk-figure-manifest/1",
+ "generated": "2026-12-09",
+ "paper": {
+  "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230",
+  "volume": "vol2-tk1-humanoid",
+  "slug": "p05-tk1-cad-vdi2230",
+  "working_title": "tk1 Mechanical Architecture and VDI 2230 Fastener Preload Verification"
+ },
+ "paths_relative_to": "papers repository root for paper files; robot repository root for robot files",
+ "robot": {
+  "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+  "writes": "none"
+ },
+ "honesty": "Every figure is drawn from committed code, CAD output, tests, documents and review records. Both CAD plates are digital renders of repository geometry at commit 744e8cc, not photographs. No tk1 hardware has been ordered, printed, machined, assembled or torqued.",
+ "native_latex_visuals": [
+  {
+   "label": "fig:fig02_kcsk_wedge_mechanics",
+   "kind": "inline TikZ diagram",
+   "source": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/05_dual_bound_preload_model.tex"
+  },
+  {
+   "label": "fig:fig06_mjcf_parity_pipeline",
+   "kind": "inline TikZ diagram",
+   "source": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/08_cad_to_simulation_parity.tex"
+  },
+  {
+   "label": "tab:verification_stack",
+   "kind": "booktabs table (converted from matplotlib diagram)",
+   "source": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/06_census_verification.tex"
+  }
+ ],
+ "design_system": [
+  {
+   "path": "_design_system/tk_plot_style.py",
+   "bytes": 51008,
+   "sha256": "4c72a6ba674114642667e663bc465a6c9e20aa9d0be706f7516d1955ee37d209",
+   "role": "house plot style",
+   "version": "1.0"
+  },
+  {
+   "path": "_design_system/tk_series.sty",
+   "bytes": 36899,
+   "sha256": "0c677a3c05885b8aed73c6731f41892cd7435198d95a15dea10bc975c741e048",
+   "role": "house page geometry"
+  },
+  {
+   "path": "_design_system/cad_plate_spec.md",
+   "bytes": 32157,
+   "sha256": "ebc72efd33859b881184a0cedcd2cd6995bfeac726d2e6a82acdbaab5f1ae4dc",
+   "role": "plate specification"
+  },
+  {
+   "path": "_design_system/visual_rubric.md",
+   "bytes": 29580,
+   "sha256": "7cb2832a95284b6207067a0323a649fd4958018f83c510698efb79f54a21479a",
+   "role": "visual rubric and pre-gates"
+  }
+ ],
+ "frozen_data": [
+  {
+   "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/data/council_tk1_cad-spec_r01-r12.tsv",
+   "bytes": 18116,
+   "sha256": "9ed132addc2ba1404d8a3ef24d4761f834ecf393a59f26fa3d3ba2745cf6c262",
+   "role": "council review table filtered to repo tk1, slice cad-spec, rounds 1-12",
+   "used_by": [
+    "fig10_review_trajectory"
+   ]
+  },
+  {
+   "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/data/fastener_geometry_744e8cc.json",
+   "bytes": 5037,
+   "sha256": "f3e682cede5330c5e32a1ebf4d85005bba087df515cbcc40db0bb8db63dcf453",
+   "role": "M4 head geometry and nut-factor constants at 744e8cc",
+   "used_by": []
+  },
+  {
+   "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/data/fasteners_744e8cc.csv",
+   "bytes": 8624,
+   "sha256": "5746c70cab002cdbf8dcf445de8f31751061c2ff88a8f2f2117d5a8a70ae2cf1",
+   "role": "cad/out/fasteners.csv at 744e8cc",
+   "used_by": [
+    "fig09_fastener_census",
+    "tk1-waist-exploded"
+   ]
+  },
+  {
+   "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/data/mass_table_744e8cc.csv",
+   "bytes": 5176,
+   "sha256": "bd45a71da9a601d027a719aa6659c850405df632ebee0e76a3778e5d1926b31b",
+   "role": "tools/mass_table.csv at 744e8cc",
+   "used_by": [
+    "fig08_mass_budget"
+   ]
+  },
+  {
+   "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/data/robot_facts_744e8cc.json",
+   "bytes": 6648,
+   "sha256": "bcd0a31c01fa9405c9db33649016fc1130a2ff503440650e0bc61be9936b0ace",
+   "role": "facts read from the robot at 744e8cc",
+   "used_by": [
+    "fig08_mass_budget",
+    "fig10_review_trajectory",
+    "tk1-waist-exploded"
+   ]
+  }
+ ],
+ "figures": [
+  {
+   "stem": "fig03_strip_margin_census",
+   "kind": "data figure",
+   "type": "data figure: stacked dot plot of thread-strip utilization (4.6 in, direct labels)",
+   "include": {
+    "file": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/09_results.tex",
+    "line": 15,
+    "command": "\\includegraphics",
+    "options": "width=\\linewidth",
+    "target": "figures/fig03_strip_margin_census.pdf",
+    "environment": "figure",
+    "label": "fig:fig03_strip_margin_census",
+    "caption_line": 16,
+    "placed_width_in": 4.6,
+    "scale_or_height_option": false
+   },
+   "placement": {
+    "native_width_in": 4.6,
+    "placed_width_in": 4.6,
+    "scale": 1.0,
+    "native_size": true
+   },
+   "size_in": [
+    4.6,
+    5.05
+   ],
+   "dpi": 300,
+   "pdf": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig03_strip_margin_census.pdf",
+    "bytes": 35877,
+    "sha256": "f58c8799628d00caa3b3d6a7e9176c2e3ae1c8cfac278eb05ccf77a38718e592",
+    "mediabox_pt": [
+     0.0,
+     0.0,
+     331.2,
+     363.6
+    ],
+    "width_in": 4.6,
+    "height_in": 5.05,
+    "pages": 1,
+    "fonts": [
+     "BELEWW+Inter-Regular",
+     "BWXYBW+Inter-Bold",
+     "CKQLAO+Inter-Regular"
+    ],
+    "font_families": [
+     "Inter"
+    ],
+    "font_descriptors": 3,
+    "fontfile2_streams": 3,
+    "type3_fonts": 0,
+    "partial_vector_alpha": 0,
+    "images": [],
+    "info": {
+     "Creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+     "Producer": "Matplotlib pdf backend v3.11.2"
+    },
+    "xmp_metadata": false
+   },
+   "png": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig03_strip_margin_census.png",
+    "bytes": 390784,
+    "sha256": "64137cb13d80c244674b9ca6cd18d76aee5decb4d487894b3948b6250c9379c4",
+    "width_px": 1380,
+    "height_px": 1515,
+    "dpi": 300,
+    "dpi_raw": [
+     299.9994,
+     299.9994
+    ],
+    "width_in": 4.6,
+    "height_in": 5.05,
+    "mode": "RGB",
+    "chunks": [
+     "IDAT",
+     "IEND",
+     "IHDR",
+     "pHYs",
+     "tEXt"
+    ],
+    "text_chunks": [
+     "Software=tk_plot_style 1.0 (Total Kinematics Technical Series)"
+    ],
+    "corners_white": true,
+    "border_white_fraction": 1.0,
+    "white_fraction": 0.9169
+   },
+   "sidecars": [
+    {
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig03_strip_margin_census.provenance.json",
+     "schema": "tk-figure/1",
+     "sha256": "b156dfe1831eb350b3271e39bc827bd7ab3d9056aec2734979059c099ac0d269"
+    }
+   ],
+   "script": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/fig03_strip_margin_census.py",
+    "sha256": "55945ba9e9b12a8b770318480a04972498c8f5b4dc8b67ce2b83edaa0269e361"
+   },
+   "robot_commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "honesty": "drawn from committed code, tests, documents and review records at robot commit 744e8cc; no tk1 hardware has been ordered, printed, machined, assembled or torqued",
+   "printed_strings_with_anchor": 36,
+   "sources": [
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/lib/build.py",
+     "sha256": "73e3397d08f6e792b8635b3207470e867f5e0a044510fc7167ee7dfa655fab16",
+     "role": "torque constants and docstrings (lines 155-182, 1280), nut factors (1237, 1245), tau (1278)",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/bench.py",
+     "sha256": "7c6ffd40681042ed9a6a77cc33ff6f568b5f6ed3f6e7183bf4d7965d1ec1dc33",
+     "role": "bench torque constants and docstrings (lines 72, 87, 92, 97, 102, 108, 245)",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/wheels.py",
+     "sha256": "7ef20436a59f4502499e7d7be6efc821ceaa1fc41c3f320c09c05d339889ca3c",
+     "role": "W05_MOUNT_TORQUE and docstring (line 66)",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/evidence/dossier.md",
+     "sha256": "aba76c72b51a255a17b16435cb21c0848fdcc3c0439e9790d412760be9934876",
+     "role": "strip-margin rows",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/09_results.tex",
+     "sha256": "41c0e0a26d57cec05d5abf7d405b95fae7770c47178cee824ed915f7c7b3c62a",
+     "role": "fig03 caption and ISO 2768-1 discussion",
+     "check": "match"
+    }
+   ],
+   "visual_inspection": {
+    "date": "2026-12-09",
+    "method": "PNG opened with read_file at full resolution and judged against _design_system/visual_rubric.md (type sizes and colours, overlaps, crossings, clipping, direct labels, white ground, number agreement with the paper); CAD plates also checked against _design_system/cad_plate_spec.md sections 4 to 16.",
+    "result": "pass",
+    "inspected_png_sha256": "64137cb13d80c244674b9ca6cd18d76aee5decb4d487894b3948b6250c9379c4",
+    "png_matches_inspected": true,
+    "notes": "Stacked 2-panel census at native 4.6 x 5.05 in with bold lowercase (a)/(b) panel letters, quantity-labelled Torque (N*m) header, direct inline marker callouts with 1.6 pt ink dots, zero cap-line crossings, zero leader/text collisions (including full clearance around 0.601 and 0.741), and non-subscripted x-axis label."
+   }
+  },
+  {
+   "stem": "fig04_friction_hold_margin",
+   "kind": "data figure",
+   "type": "data figure: dry clamp-bound friction/force margins (4.6 in, direct labels, no crossing connector)",
+   "include": {
+    "file": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/09_results.tex",
+    "line": 42,
+    "command": "\\includegraphics",
+    "options": "width=\\linewidth",
+    "target": "figures/fig04_friction_hold_margin.pdf",
+    "environment": "figure",
+    "label": "fig:fig04_friction_hold_margin",
+    "caption_line": 43,
+    "placed_width_in": 4.6,
+    "scale_or_height_option": false
+   },
+   "placement": {
+    "native_width_in": 4.6,
+    "placed_width_in": 4.6,
+    "scale": 1.0,
+    "native_size": true
+   },
+   "size_in": [
+    4.6,
+    4.45
+   ],
+   "dpi": 300,
+   "pdf": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig04_friction_hold_margin.pdf",
+    "bytes": 33554,
+    "sha256": "915a1aa962c4016d1e24178cecf7eb0966f0eceefd9311c1b493dd9bac44b9cb",
+    "mediabox_pt": [
+     0.0,
+     0.0,
+     331.2,
+     320.4
+    ],
+    "width_in": 4.6,
+    "height_in": 4.45,
+    "pages": 1,
+    "fonts": [
+     "BGXUVR+Inter-Regular",
+     "DCAPSH+Inter-Bold",
+     "ERGLJS+Inter-Regular"
+    ],
+    "font_families": [
+     "Inter"
+    ],
+    "font_descriptors": 3,
+    "fontfile2_streams": 3,
+    "type3_fonts": 0,
+    "partial_vector_alpha": 0,
+    "images": [],
+    "info": {
+     "Creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+     "Producer": "Matplotlib pdf backend v3.11.2"
+    },
+    "xmp_metadata": false
+   },
+   "png": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig04_friction_hold_margin.png",
+    "bytes": 296451,
+    "sha256": "2405ce6004fc9ea8582b5f7c6c23eaf2db71799a2dbf96a4e15c729514ce72a4",
+    "width_px": 1380,
+    "height_px": 1335,
+    "dpi": 300,
+    "dpi_raw": [
+     299.9994,
+     299.9994
+    ],
+    "width_in": 4.6,
+    "height_in": 4.45,
+    "mode": "RGB",
+    "chunks": [
+     "IDAT",
+     "IEND",
+     "IHDR",
+     "pHYs",
+     "tEXt"
+    ],
+    "text_chunks": [
+     "Software=tk_plot_style 1.0 (Total Kinematics Technical Series)"
+    ],
+    "corners_white": true,
+    "border_white_fraction": 1.0,
+    "white_fraction": 0.9184
+   },
+   "sidecars": [
+    {
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig04_friction_hold_margin.provenance.json",
+     "schema": "tk-figure/1",
+     "sha256": "bc999cc779f4a4e4ae36464b2639cb42f4980fc81a8a351ed462c1be0b26d18f"
+    }
+   ],
+   "script": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/fig04_friction_hold_margin.py",
+    "sha256": "bda78d643c253fd0c52ad15740f7249f00fb52f5c257892a06d7a698973bf781"
+   },
+   "robot_commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "honesty": "drawn from committed code, tests, documents and review records at robot commit 744e8cc; no tk1 hardware has been ordered, printed, machined, assembled or torqued",
+   "printed_strings_with_anchor": 25,
+   "sources": [
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/lib/build.py",
+     "sha256": "73e3397d08f6e792b8635b3207470e867f5e0a044510fc7167ee7dfa655fab16",
+     "role": "torque docstrings with friction capacities (lines 159-182, 1280-1288)",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/bench.py",
+     "sha256": "7c6ffd40681042ed9a6a77cc33ff6f568b5f6ed3f6e7183bf4d7965d1ec1dc33",
+     "role": "bench torque docstrings (lines 87-112, 245-250)",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/wheels.py",
+     "sha256": "7ef20436a59f4502499e7d7be6efc821ceaa1fc41c3f320c09c05d339889ca3c",
+     "role": "W05_MOUNT_TORQUE docstring; wheel disc pins=False (line 177)",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/evidence/dossier.md",
+     "sha256": "aba76c72b51a255a17b16435cb21c0848fdcc3c0439e9790d412760be9934876",
+     "role": "capacity/requirement rows",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/09_results.tex",
+     "sha256": "41c0e0a26d57cec05d5abf7d405b95fae7770c47178cee824ed915f7c7b3c62a",
+     "role": "fig04 caption and undowelled RS00 probe",
+     "check": "match"
+    }
+   ],
+   "visual_inspection": {
+    "date": "2026-12-09",
+    "method": "PNG opened with read_file at full resolution and judged against _design_system/visual_rubric.md (type sizes and colours, overlaps, crossings, clipping, direct labels, white ground, number agreement with the paper); CAD plates also checked against _design_system/cad_plate_spec.md sections 4 to 16.",
+    "result": "pass",
+    "inspected_png_sha256": "2405ce6004fc9ea8582b5f7c6c23eaf2db71799a2dbf96a4e15c729514ce72a4",
+    "png_matches_inspected": true,
+    "notes": "Native 4.6 in friction-hold margin plot with direct inline series labels (no top legend row), paper-white grid knockouts behind all direct labels, in-axes (i)-(iv) labels, sorted group (iv), clear Friction probe callout below divider anchored to static roll, plain 'Capacity / requirement (ratio)' x-axis label, 1.5x arm-rule annotation, and zero connectors crossing group (iii)."
+   }
+  },
+  {
+   "stem": "fig05_a01_torque_window",
+   "kind": "data figure",
+   "type": "data figure: two stacked line panels on a shared tightening-torque axis (computed, not measured)",
+   "include": {
+    "file": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/09_results.tex",
+    "line": 79,
+    "command": "\\includegraphics",
+    "options": "width=\\linewidth",
+    "target": "figures/fig05_a01_torque_window.pdf",
+    "environment": "figure",
+    "label": "fig:fig05_a01_torque_window",
+    "caption_line": 80,
+    "placed_width_in": 4.6,
+    "scale_or_height_option": false
+   },
+   "placement": {
+    "native_width_in": 4.6,
+    "placed_width_in": 4.6,
+    "scale": 1.0,
+    "native_size": true
+   },
+   "size_in": [
+    4.6,
+    3.6
+   ],
+   "dpi": 300,
+   "pdf": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig05_a01_torque_window.pdf",
+    "bytes": 32434,
+    "sha256": "f2429cc77b3a9def4a0e947d8a2c2083ae799d9a6bc3409bf1674f391adfcfb8",
+    "mediabox_pt": [
+     0.0,
+     0.0,
+     331.2,
+     259.2
+    ],
+    "width_in": 4.6,
+    "height_in": 3.6,
+    "pages": 1,
+    "fonts": [
+     "BWXYBW+Inter-Bold",
+     "CNVSKY+Inter-Regular",
+     "FASGBO+Inter-Italic",
+     "NRFJLN+Inter-Regular"
+    ],
+    "font_families": [
+     "Inter"
+    ],
+    "font_descriptors": 4,
+    "fontfile2_streams": 4,
+    "type3_fonts": 0,
+    "partial_vector_alpha": 0,
+    "images": [],
+    "info": {
+     "Creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+     "Producer": "Matplotlib pdf backend v3.11.2"
+    },
+    "xmp_metadata": false
+   },
+   "png": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig05_a01_torque_window.png",
+    "bytes": 161894,
+    "sha256": "14c37ca6753b7cc1c84160879e6626946f47a082c4f260d2113d8a009adce335",
+    "width_px": 1380,
+    "height_px": 1080,
+    "dpi": 300,
+    "dpi_raw": [
+     299.9994,
+     299.9994
+    ],
+    "width_in": 4.6,
+    "height_in": 3.6,
+    "mode": "RGB",
+    "chunks": [
+     "IDAT",
+     "IEND",
+     "IHDR",
+     "pHYs",
+     "tEXt"
+    ],
+    "text_chunks": [
+     "Software=tk_plot_style 1.0 (Total Kinematics Technical Series)"
+    ],
+    "corners_white": true,
+    "border_white_fraction": 1.0,
+    "white_fraction": 0.8133
+   },
+   "sidecars": [
+    {
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig05_a01_torque_window.provenance.json",
+     "schema": "tk-figure/1",
+     "sha256": "d10a555f6f17191b06be4373a40d8706b71ffcc81e713ed7cb99f6855de69a3f"
+    }
+   ],
+   "script": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/fig05_a01_torque_window.py",
+    "sha256": "99997e8630fb3565fdfb86629048c22508fd2cb5b44fc0649acc815d2ff407a0"
+   },
+   "robot_commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "honesty": "drawn from committed code, tests, documents and review records at robot commit 744e8cc; no tk1 hardware has been ordered, printed, machined, assembled or torqued",
+   "printed_strings_with_anchor": 12,
+   "sources": [
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/lib/build.py",
+     "sha256": "73e3397d08f6e792b8635b3207470e867f5e0a044510fc7167ee7dfa655fab16",
+     "git_blob": "0cdd7a45f110c172fcf39a1084e740d5afa0ad52",
+     "bytes": 77756,
+     "role": "A01_OUTPUT_TORQUE docstring, line 159 (1.8 N·m, 17.4 N·m hold, 4.24 kN strip)",
+     "check": "match (sha256 and git blob)"
+    },
+    {
+     "repo": "audit scratch (not in either repository)",
+     "path": "2026-12-07-tk-full-audit/reports/council-r11-tk1-cad-spec-opus.md",
+     "sha256": "8680f2cb5f111eae488b37d5e54e7a90c55d0be362b976dc092e651aae509f0c",
+     "bytes": 25084,
+     "role": "Round 11 Seat A probe 2 output, lines 59-64: K_csk_strip 0.1751, K_csk_clamp 0.2539, A01 strip 4243 N, window 1.598-2.080 N·m",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/09_results.tex",
+     "sha256": "41c0e0a26d57cec05d5abf7d405b95fae7770c47178cee824ed915f7c7b3c62a",
+     "role": "fig05 caption and the A01 window equation, lines 67-81",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/evidence/dossier.md",
+     "sha256": "aba76c72b51a255a17b16435cb21c0848fdcc3c0439e9790d412760be9934876",
+     "role": "A01 and L01 rows of the torque census, lines 258-259",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/outlines/design_plan.md",
+     "sha256": "9bf4d1b6dbeafeb7925c51580463dcd375b326b75487a59df95d8ec9fcfd4062",
+     "role": "fig05 specification, lines 338-366",
+     "check": "match"
+    }
+   ],
+   "visual_inspection": {
+    "date": "2026-12-09",
+    "method": "PNG opened with read_file at full resolution and judged against _design_system/visual_rubric.md (type sizes and colours, overlaps, crossings, clipping, direct labels, white ground, number agreement with the paper); CAD plates also checked against _design_system/cad_plate_spec.md sections 4 to 16.",
+    "result": "pass",
+    "inspected_png_sha256": "14c37ca6753b7cc1c84160879e6626946f47a082c4f260d2113d8a009adce335",
+    "png_matches_inspected": true,
+    "notes": "Native 4.6 in torque-window plot using pre-blended opaque tint (zero vector alpha), paper-white grid knockouts behind all labels and panel letters, physics-only labels ('K = 0.20 / flat collar' and 'flat-collar overestimate'), non-straddling 12.54 N*m callout strictly left of feasible band, in-band 1.763-2.079 N*m label, Nominal-head probe callout, and tkink end-of-line labels."
+   }
+  },
+  {
+   "stem": "fig08_mass_budget",
+   "kind": "data figure",
+   "type": "data figure: bar table",
+   "include": {
+    "file": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/03_mechanical_architecture.tex",
+    "line": 73,
+    "command": "\\includegraphics",
+    "options": "width=\\linewidth",
+    "target": "figures/fig08_mass_budget.pdf",
+    "environment": "figure",
+    "label": "fig:fig08_mass_budget",
+    "caption_line": 74,
+    "placed_width_in": 4.6,
+    "scale_or_height_option": false
+   },
+   "placement": {
+    "native_width_in": 4.6,
+    "placed_width_in": 4.6,
+    "scale": 1.0,
+    "native_size": true
+   },
+   "size_in": [
+    4.6,
+    2.45
+   ],
+   "dpi": 300,
+   "pdf": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig08_mass_budget.pdf",
+    "bytes": 28294,
+    "sha256": "df147893d81133a1f2248569cd2edbd08ad97759b761745b40d3c5636f67f6b6",
+    "mediabox_pt": [
+     0.0,
+     0.0,
+     331.2,
+     176.4
+    ],
+    "width_in": 4.6,
+    "height_in": 2.45,
+    "pages": 1,
+    "fonts": [
+     "CDNMQW+Inter-Regular",
+     "DASZZE+Inter-Bold"
+    ],
+    "font_families": [
+     "Inter"
+    ],
+    "font_descriptors": 2,
+    "fontfile2_streams": 2,
+    "type3_fonts": 0,
+    "partial_vector_alpha": 0,
+    "images": [],
+    "info": {
+     "Creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+     "Producer": "Matplotlib pdf backend v3.11.2"
+    },
+    "xmp_metadata": false
+   },
+   "png": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig08_mass_budget.png",
+    "bytes": 157462,
+    "sha256": "27d8e4701c6f8c6c275da30bca236196c8c3b1188ea0cb607cd49df3dfab0900",
+    "width_px": 1380,
+    "height_px": 735,
+    "dpi": 300,
+    "dpi_raw": [
+     299.9994,
+     299.9994
+    ],
+    "width_in": 4.6,
+    "height_in": 2.45,
+    "mode": "RGB",
+    "chunks": [
+     "IDAT",
+     "IEND",
+     "IHDR",
+     "pHYs",
+     "tEXt"
+    ],
+    "text_chunks": [
+     "Software=tk_plot_style 1.0 (Total Kinematics Technical Series)"
+    ],
+    "corners_white": true,
+    "border_white_fraction": 1.0,
+    "white_fraction": 0.8936
+   },
+   "sidecars": [
+    {
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig08_mass_budget.provenance.json",
+     "schema": "tk-figure/1",
+     "sha256": "0c56cb48832668954ba616aa12d7f9d1f61bd2c3d1062782ee47f695be2ea0fb"
+    }
+   ],
+   "script": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/fig08_mass_budget.py",
+    "sha256": "200609adbbd7f3779b46665e302bac6228fd95980f76a9753242e671a6048b5d"
+   },
+   "robot_commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "honesty": "drawn from committed code, tests, documents and review records at robot commit 744e8cc; no tk1 hardware has been ordered, printed, machined, assembled or torqued",
+   "printed_strings_with_anchor": 12,
+   "sources": [
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "tools/mass_table.csv",
+     "sha256": "bd45a71da9a601d027a719aa6659c850405df632ebee0e76a3778e5d1926b31b",
+     "role": "per-row CAD mass (frozen copy)",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "spec/robot.py",
+     "sha256": "6bcba953a716e962af98373c14cb7dc69918fad342e2a6146157a7f6748ab10d",
+     "role": "mass budget caps and TARGET_MASS_KG (through robot_facts)",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "assets/inertials.json",
+     "sha256": "5ef11b4dad7169ca34578b9f27d55a531afa04ebb92c8cbcd9124541d8eec6f0",
+     "role": "module masses (through robot_facts)",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/data/mass_table_744e8cc.csv",
+     "sha256": "bd45a71da9a601d027a719aa6659c850405df632ebee0e76a3778e5d1926b31b",
+     "role": "frozen input",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/data/robot_facts_744e8cc.json",
+     "sha256": "bcd0a31c01fa9405c9db33649016fc1130a2ff503440650e0bc61be9936b0ace",
+     "role": "frozen input",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/03_mechanical_architecture.tex",
+     "sha256": "d704026f69d74a688f907ab1ec19166bdfb987fdc975506715abba0d96043655",
+     "role": "cross-check of every group value",
+     "check": "match"
+    }
+   ],
+   "visual_inspection": {
+    "date": "2026-12-09",
+    "method": "PNG opened with read_file at full resolution and judged against _design_system/visual_rubric.md (type sizes and colours, overlaps, crossings, clipping, direct labels, white ground, number agreement with the paper); CAD plates also checked against _design_system/cad_plate_spec.md sections 4 to 16.",
+    "result": "pass",
+    "inspected_png_sha256": "27d8e4701c6f8c6c275da30bca236196c8c3b1188ea0cb607cd49df3dfab0900",
+    "png_matches_inspected": true,
+    "notes": "Native 4.6 x 2.45 in horizontal mass-budget bar chart with staircase direct bar/tick labels and paper-white grid knockouts (no top legend row, bottom notes moved to caption). Uniform 3-decimal thin-space percentages across all 10 groups and total; all CAD masses, caps, shares, and margins match Section 3 (21.7745 kg vs 21.88 kg cap). Zero vector alpha and zero leader/bar collisions."
+   }
+  },
+  {
+   "stem": "fig09_fastener_census",
+   "kind": "data figure",
+   "type": "data figure: stacked bar census (4.6 in measure, direct labels, zero vector alpha)",
+   "include": {
+    "file": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/03_mechanical_architecture.tex",
+    "line": 148,
+    "command": "\\includegraphics",
+    "options": "width=\\linewidth",
+    "target": "figures/fig09_fastener_census.pdf",
+    "environment": "figure",
+    "label": "fig:fig09_fastener_census",
+    "caption_line": 149,
+    "placed_width_in": 4.6,
+    "scale_or_height_option": false
+   },
+   "placement": {
+    "native_width_in": 4.6,
+    "placed_width_in": 4.6,
+    "scale": 1.0,
+    "native_size": true
+   },
+   "size_in": [
+    4.6,
+    2.95
+   ],
+   "dpi": 300,
+   "pdf": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig09_fastener_census.pdf",
+    "bytes": 32781,
+    "sha256": "a6aa813411a6681318122c728c1d099097a7730611d8307614991dfaf3f59862",
+    "mediabox_pt": [
+     0.0,
+     0.0,
+     331.2,
+     212.4
+    ],
+    "width_in": 4.6,
+    "height_in": 2.95,
+    "pages": 1,
+    "fonts": [
+     "EKOUZS+Inter-Regular",
+     "HGPAFR+Inter-Bold",
+     "HKCXXK+Inter-Regular"
+    ],
+    "font_families": [
+     "Inter"
+    ],
+    "font_descriptors": 3,
+    "fontfile2_streams": 3,
+    "type3_fonts": 0,
+    "partial_vector_alpha": 0,
+    "images": [],
+    "info": {
+     "Creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+     "Producer": "Matplotlib pdf backend v3.11.2"
+    },
+    "xmp_metadata": false
+   },
+   "png": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig09_fastener_census.png",
+    "bytes": 141054,
+    "sha256": "c2345d000d806f87349441dc8df710a92fe3dfa5814112dcc3e094d0452ca398",
+    "width_px": 1380,
+    "height_px": 885,
+    "dpi": 300,
+    "dpi_raw": [
+     299.9994,
+     299.9994
+    ],
+    "width_in": 4.6,
+    "height_in": 2.95,
+    "mode": "RGB",
+    "chunks": [
+     "IDAT",
+     "IEND",
+     "IHDR",
+     "pHYs",
+     "tEXt"
+    ],
+    "text_chunks": [
+     "Software=tk_plot_style 1.0 (Total Kinematics Technical Series)"
+    ],
+    "corners_white": true,
+    "border_white_fraction": 1.0,
+    "white_fraction": 0.8857
+   },
+   "sidecars": [
+    {
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig09_fastener_census.provenance.json",
+     "schema": "tk-figure/1",
+     "sha256": "7144664fa140456fac368745f1f15eaab26cdf17b4fe422502102735db887ab0"
+    }
+   ],
+   "script": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/fig09_fastener_census.py",
+    "sha256": "d47df4c753d2742db283c61aece6f0953af560f62915c3a9a89c7d66fe23f521"
+   },
+   "robot_commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "honesty": "drawn from committed code, tests, documents and review records at robot commit 744e8cc; no tk1 hardware has been ordered, printed, machined, assembled or torqued",
+   "printed_strings_with_anchor": 12,
+   "sources": [
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/out/fasteners.csv",
+     "sha256": "5746c70cab002cdbf8dcf445de8f31751061c2ff88a8f2f2117d5a8a70ae2cf1",
+     "role": "fastener rows, order split, mass per piece, legged quantity (frozen copy, byte-identical)",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/data/fasteners_744e8cc.csv",
+     "sha256": "5746c70cab002cdbf8dcf445de8f31751061c2ff88a8f2f2117d5a8a70ae2cf1",
+     "role": "frozen input",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/03_mechanical_architecture.tex",
+     "sha256": "d704026f69d74a688f907ab1ec19166bdfb987fdc975506715abba0d96043655",
+     "role": "cross-check of 730 / 97-294-58-281 / 534",
+     "check": "match"
+    }
+   ],
+   "visual_inspection": {
+    "date": "2026-12-09",
+    "method": "PNG opened with read_file at full resolution and judged against _design_system/visual_rubric.md (type sizes and colours, overlaps, crossings, clipping, direct labels, white ground, number agreement with the paper); CAD plates also checked against _design_system/cad_plate_spec.md sections 4 to 16.",
+    "result": "pass",
+    "inspected_png_sha256": "c2345d000d806f87349441dc8df710a92fe3dfa5814112dcc3e094d0452ca398",
+    "png_matches_inspected": true,
+    "notes": "Native 4.6 x 2.95 in stacked fastener census with direct O1-O4 segment headers, direct Planned / Legged build bar labels, and paper-white grid knockouts behind all bar counts and direct labels (bottom notes moved to caption), zero hairline stroke on narrow bars, and pre-blended opaque tints (zero vector alpha). Totals 730 planned pieces (534 legged)."
+   }
+  },
+  {
+   "stem": "fig10_review_trajectory",
+   "kind": "data figure",
+   "type": "data figure: per-seat score lines and stacked finding counts (4.6 in, zero vector alpha)",
+   "include": {
+    "file": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/12_appendix.tex",
+    "line": 129,
+    "command": "\\includegraphics",
+    "options": "width=\\linewidth",
+    "target": "figures/fig10_review_trajectory.pdf",
+    "environment": "figure",
+    "label": "fig:fig10_review_trajectory",
+    "caption_line": 130,
+    "placed_width_in": 4.6,
+    "scale_or_height_option": false
+   },
+   "placement": {
+    "native_width_in": 4.6,
+    "placed_width_in": 4.6,
+    "scale": 1.0,
+    "native_size": true
+   },
+   "size_in": [
+    4.6,
+    3.35
+   ],
+   "dpi": 300,
+   "pdf": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig10_review_trajectory.pdf",
+    "bytes": 28822,
+    "sha256": "3cd366710ac8fcaf0bee56772259e9a2a7307addbee4ffca14d5fafa579e4187",
+    "mediabox_pt": [
+     0.0,
+     0.0,
+     331.2,
+     241.2
+    ],
+    "width_in": 4.6,
+    "height_in": 3.35,
+    "pages": 1,
+    "fonts": [
+     "BWXYBW+Inter-Bold",
+     "DRXBEN+Inter-Regular",
+     "UCOXCT+Inter-Regular"
+    ],
+    "font_families": [
+     "Inter"
+    ],
+    "font_descriptors": 3,
+    "fontfile2_streams": 3,
+    "type3_fonts": 0,
+    "partial_vector_alpha": 0,
+    "images": [],
+    "info": {
+     "Creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+     "Producer": "Matplotlib pdf backend v3.11.2"
+    },
+    "xmp_metadata": false
+   },
+   "png": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig10_review_trajectory.png",
+    "bytes": 135622,
+    "sha256": "d1b9db1b0278b176e46f5f63252f50bb01cf416538568ff70dd154c2e1b56a5c",
+    "width_px": 1380,
+    "height_px": 1005,
+    "dpi": 300,
+    "dpi_raw": [
+     299.9994,
+     299.9994
+    ],
+    "width_in": 4.6,
+    "height_in": 3.35,
+    "mode": "RGB",
+    "chunks": [
+     "IDAT",
+     "IEND",
+     "IHDR",
+     "pHYs",
+     "tEXt"
+    ],
+    "text_chunks": [
+     "Software=tk_plot_style 1.0 (Total Kinematics Technical Series)"
+    ],
+    "corners_white": true,
+    "border_white_fraction": 1.0,
+    "white_fraction": 0.906
+   },
+   "sidecars": [
+    {
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig10_review_trajectory.provenance.json",
+     "schema": "tk-figure/1",
+     "sha256": "e68f989f4f53fad7885b601f1e1d65b23ebe8a317c8430c09e9dcb1b7ec0b09d"
+    }
+   ],
+   "script": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/fig10_review_trajectory.py",
+    "sha256": "113af40d6ddc05d61e4cdb9e61ac3fdb761f4d153a7123c134e957725770f819"
+   },
+   "robot_commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "honesty": "drawn from committed code, tests, documents and review records at robot commit 744e8cc; no tk1 hardware has been ordered, printed, machined, assembled or torqued",
+   "printed_strings_with_anchor": 5,
+   "sources": [
+    {
+     "repo": "papers",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/data/council_tk1_cad-spec_r01-r12.tsv",
+     "sha256": "9ed132addc2ba1404d8a3ef24d4761f834ecf393a59f26fa3d3ba2745cf6c262",
+     "role": "frozen input: 36 rows, one per seat per round",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/data/robot_facts_744e8cc.json",
+     "sha256": "bcd0a31c01fa9405c9db33649016fc1130a2ff503440650e0bc61be9936b0ace",
+     "role": "freeze record (source hash, filter, row counts)",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/12_appendix.tex",
+     "sha256": "c177d277f7f4a339c1928b09016b762e8626f17f9a4a4df60d0b2f70b4883e57",
+     "role": "fig10 caption and text",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/10_limitations_and_hardware_honesty.tex",
+     "sha256": "3fec2a9dd59d84940030105536e5b3cf5e31367341c7e9b6c620c23d910b6dc1",
+     "role": "R12 8/8/8, no unanimous pass",
+     "check": "match"
+    }
+   ],
+   "visual_inspection": {
+    "date": "2026-12-09",
+    "method": "PNG opened with read_file at full resolution and judged against _design_system/visual_rubric.md (type sizes and colours, overlaps, crossings, clipping, direct labels, white ground, number agreement with the paper); CAD plates also checked against _design_system/cad_plate_spec.md sections 4 to 16.",
+    "result": "pass",
+    "inspected_png_sha256": "d1b9db1b0278b176e46f5f63252f50bb01cf416538568ff70dd154c2e1b56a5c",
+    "png_matches_inspected": true,
+    "notes": "Native 4.6 in 2-panel review trajectory with bold lowercase (a)/(b) panel letters, direct Seat A/B/C curve labels inside (a) (no legend box), paper-white grid knockouts behind all labels and panel letters, plain Score (out of 10), Findings (count), and CAD verification round axis labels, pre-blended opaque tint (zero vector alpha), and Critical leader strictly left of the R5 bar."
+   }
+  },
+  {
+   "stem": "tk1-assembly-hero",
+   "kind": "cad plate",
+   "type": "P1",
+   "include": {
+    "file": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/main.tex",
+    "line": 39,
+    "command": "\\tkteaser",
+    "options": "\\tkwidewidth",
+    "target": "figures/plates/tk1-assembly-hero.png",
+    "environment": "tkteaser",
+    "label": "fig:hero",
+    "caption_line": 39,
+    "placed_width_in": 6.5,
+    "scale_or_height_option": false
+   },
+   "placement": {
+    "native_width_in": 6.5,
+    "placed_width_in": 6.5,
+    "scale": 1.0,
+    "native_size": true
+   },
+   "size_in": [
+    6.5,
+    3.25
+   ],
+   "dpi": 600,
+   "pdf": null,
+   "png": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/plates/tk1-assembly-hero.png",
+    "bytes": 522992,
+    "sha256": "38f2d13e2459ac53a08fd406fed08573e39457c7085af08550d285bffb7dbb30",
+    "width_px": 3900,
+    "height_px": 1950,
+    "dpi": 600,
+    "dpi_raw": [
+     599.9988,
+     599.9988
+    ],
+    "width_in": 6.5,
+    "height_in": 3.25,
+    "mode": "RGB",
+    "chunks": [
+     "IDAT",
+     "IEND",
+     "IHDR",
+     "pHYs"
+    ],
+    "text_chunks": [],
+    "corners_white": true,
+    "border_white_fraction": 1.0,
+    "white_fraction": 0.8747
+   },
+   "sidecars": [
+    {
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/plates/tk1-assembly-hero.plate.json",
+     "schema": "tk-plate/1",
+     "sha256": "7f41a0fe332d40192cbb6f5bddf0dd6be144ace874778902b1cafc7043847774"
+    }
+   ],
+   "script": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/plate_tk1_assembly_hero.py",
+    "sha256": "44c98e01cfad7cbea4a3056604500aa033c60f3b31c010862e9b6c15ac94fe91"
+   },
+   "robot_commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "honesty": "digital render of repository geometry; not a photograph; no tk1 hardware has been ordered, printed, machined, assembled or torqued",
+   "printed_strings_with_anchor": 0,
+   "sources": [
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/assembly.py",
+     "sha256": "b03650ae1de1e4ce99a319b0670746fa26e3901802a3b8b1139766e00454ddec",
+     "licence": "original",
+     "role": "assembly placement and modules",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/waist.py",
+     "sha256": "5cb56d7540422d39ebc3feccc9c5da7d3be5fc58fa3d93073aa537143ec0d29a",
+     "licence": "original",
+     "role": "waist tab geometry",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/arm.py",
+     "sha256": "cea988a53bc9299a5cd5e7193b8610cc658979d567ca1ee6435b528a2574c75a",
+     "licence": "original",
+     "role": "arm geometry",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/lib/build.py",
+     "sha256": "73e3397d08f6e792b8635b3207470e867f5e0a044510fc7167ee7dfa655fab16",
+     "licence": "original",
+     "role": "parametric CAD helpers",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "spec/robot.py",
+     "sha256": "6bcba953a716e962af98373c14cb7dc69918fad342e2a6146157a7f6748ab10d",
+     "licence": "original",
+     "role": "kinematic dimensions",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/lib/render.py",
+     "sha256": "7ac555c7cf5a185d1422c19e3758dfdbd8ab7feffeef5e6a9fc71a69946b40ad",
+     "licence": "original",
+     "role": "house view direction (1, -1, 0.6)",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/leg.py",
+     "sha256": "e0664f45cabc5556a27a3651a8c059e4630f1c0bff75b4d5ccc49ab082f3948f",
+     "licence": "original",
+     "role": "legs module geometry",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/torso.py",
+     "sha256": "628d25e4bec5f67cac51727efd3fd2cec3469c1243a01fe64862a32c792a41ab",
+     "licence": "original",
+     "role": "torso geometry",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/head.py",
+     "sha256": "61a84751a5f9a1c1d38ea0a05fce90361a4106556c4561c3d43a72c393bfda08",
+     "licence": "original",
+     "role": "head geometry",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/wheels.py",
+     "sha256": "7ef20436a59f4502499e7d7be6efc821ceaa1fc41c3f320c09c05d339889ca3c",
+     "licence": "original",
+     "role": "wheeled lower module geometry",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/stand.py",
+     "sha256": "d996d169def778f4b1b4c307e0d108d9ff97d77a87f6bcfd525f01c8064a7c7d",
+     "licence": "original",
+     "role": "pedestal stand lower module geometry",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/lib/vendor.py",
+     "sha256": "d77f8f9ca561efb631cc6d1730d180faf16d8e1c80ca9bce214b9f06320bbfe9",
+     "licence": "original",
+     "role": "vendor STEP loading",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "tools/fetch_vendor.py",
+     "sha256": "5d0c77dba47ff55a28888c92e243febeddfd571cdc68022bd39c0505111d6d76",
+     "licence": "original",
+     "role": "pinned SHA-256 vendor STEP manifest",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/vendor/robstride/RS00-20261030.stp",
+     "sha256": "161ddbd84d04e7fa2731b0fb9a656e1c3a16cbcaba605d93f8805373cfc2c8c0",
+     "bytes": 3603859,
+     "licence": "RobStride STEP, RobStride's property: not redistributed; pinned by tools/fetch_vendor.py at 744e8cc",
+     "role": "vendor STEP geometry pinned by tools/fetch_vendor.py at robot commit 744e8cc",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/vendor/robstride/RS02-20261030.stp",
+     "sha256": "f61dd4bf823615a6628d0ee1de612f7f45ac280c38231ca65c3d43f0bf4c5853",
+     "bytes": 1958141,
+     "licence": "RobStride STEP, RobStride's property: not redistributed; pinned by tools/fetch_vendor.py at 744e8cc",
+     "role": "vendor STEP geometry pinned by tools/fetch_vendor.py at robot commit 744e8cc",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/vendor/robstride/RS03-20261030.stp",
+     "sha256": "405507c7c2abde1f5b5c0e3a40aab4f921d67c3b34506573524a624b07571301",
+     "bytes": 5232888,
+     "licence": "RobStride STEP, RobStride's property: not redistributed; pinned by tools/fetch_vendor.py at 744e8cc",
+     "role": "vendor STEP geometry pinned by tools/fetch_vendor.py at robot commit 744e8cc",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/vendor/robstride/RS06-20261030.stp",
+     "sha256": "ed0c0517d9714ff9087cd675708e260b39f5e5e32523e10b3e2ebcbf7bf84cd1",
+     "bytes": 4869083,
+     "licence": "RobStride STEP, RobStride's property: not redistributed; pinned by tools/fetch_vendor.py at 744e8cc",
+     "role": "vendor STEP geometry pinned by tools/fetch_vendor.py at robot commit 744e8cc",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/vendor/robstride/el05.stp",
+     "sha256": "9c1b24183bbf1dfce6a03e03e2484e6589874cc30a5179122a9eea21d0656033",
+     "bytes": 2379668,
+     "licence": "RobStride STEP, RobStride's property: not redistributed; pinned by tools/fetch_vendor.py at 744e8cc",
+     "role": "vendor STEP geometry pinned by tools/fetch_vendor.py at robot commit 744e8cc",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/vendor/so101/Moving_Jaw_SO101.step",
+     "sha256": "dff53ace072470c9a6c84dbb68dd84f9fd0959429f181905d9d05fe3007549b5",
+     "bytes": 620823,
+     "licence": "TheRobotStudio/SO-ARM100, Apache-2.0 (cad/vendor/so101/LICENSE)",
+     "role": "vendor STEP geometry pinned by tools/fetch_vendor.py at robot commit 744e8cc",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/vendor/so101/STS3215_03a.step",
+     "sha256": "cacd717c2f22bec856fdace2c3bc9fa58084d54b6e70378eae90562f34df93ef",
+     "bytes": 247082,
+     "licence": "TheRobotStudio/SO-ARM100, Apache-2.0 (cad/vendor/so101/LICENSE)",
+     "role": "vendor STEP geometry pinned by tools/fetch_vendor.py at robot commit 744e8cc",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/vendor/so101/Wrist_Roll_Follower_SO101.step",
+     "sha256": "b7f9d59f7991f425fff784eab07f0bf65471903dd6d6177e7cb109bebcd02b35",
+     "bytes": 870092,
+     "licence": "TheRobotStudio/SO-ARM100, Apache-2.0 (cad/vendor/so101/LICENSE)",
+     "role": "vendor STEP geometry pinned by tools/fetch_vendor.py at robot commit 744e8cc",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "commit": "181f51da3daaa14862d1387014be26ce0ac126b4",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/_tk1_geom.py",
+     "sha256": "53b1cd01fc4e26c016b49b185789169d3ad8023e224f2f610fc4820e85cf636d",
+     "licence": "original",
+     "role": "plate renderer / geometry helper",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "commit": "181f51da3daaa14862d1387014be26ce0ac126b4",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/_plate_render.py",
+     "sha256": "b837907a94c2b84219cf0799b812823ad40220749d093133d20f49705274bbab",
+     "licence": "original",
+     "role": "plate renderer / geometry helper",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "commit": "181f51da3daaa14862d1387014be26ce0ac126b4",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/_common.py",
+     "sha256": "d8346c2da75b9c5a6ebe31e19c6d141375b7cbd8ad45ab77fc6b556b70a34432",
+     "licence": "original",
+     "role": "plate renderer / geometry helper",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "commit": "181f51da3daaa14862d1387014be26ce0ac126b4",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/plate_tk1_assembly_hero.py",
+     "sha256": "44c98e01cfad7cbea4a3056604500aa033c60f3b31c010862e9b6c15ac94fe91",
+     "licence": "original",
+     "role": "plate renderer / geometry helper",
+     "check": "match"
+    }
+   ],
+   "visual_inspection": {
+    "date": "2026-12-09",
+    "method": "PNG opened with read_file at full resolution and judged against _design_system/visual_rubric.md (type sizes and colours, overlaps, crossings, clipping, direct labels, white ground, number agreement with the paper); CAD plates also checked against _design_system/cad_plate_spec.md sections 4 to 16.",
+    "result": "pass",
+    "inspected_png_sha256": "38f2d13e2459ac53a08fd406fed08573e39457c7085af08550d285bffb7dbb30",
+    "png_matches_inspected": true,
+    "notes": "P1 hero plate (6.5 x 3.25 in, 600 dpi, 3900 x 1950 px, 2x supersampled RGB PNG on pure white). Perspective three-quarter view (fovy=18 deg) of tk1 at pinned commit 744e8cc with alternate wheeled and pedestal lower modules ghosted behind. Continuous studio shading in house neutral/metal/ghost ramps, 0.9 pt ink silhouettes, 0.5 pt creases at exact spec depth_eps_mm=0.05, pure white ground (contact_shadow_max_hex=null), zero labels, fill_v=0.820."
+   },
+   "plate": {
+    "type": "P1",
+    "pose": {
+     "source": "joint zero: every spec JOINTS angle at 0 rad (straight legs, the configuration of docs/plan.md:22)",
+     "joints_rad": {
+      "left_hip_yaw": 0.0,
+      "left_hip_roll": 0.0,
+      "left_hip_pitch": 0.0,
+      "left_knee": 0.0,
+      "left_ankle_pitch": 0.0,
+      "left_ankle_roll": 0.0,
+      "right_hip_yaw": 0.0,
+      "right_hip_roll": 0.0,
+      "right_hip_pitch": 0.0,
+      "right_knee": 0.0,
+      "right_ankle_pitch": 0.0,
+      "right_ankle_roll": 0.0,
+      "left_shoulder_pitch": 0.0,
+      "left_shoulder_roll": 0.0,
+      "left_arm_yaw": 0.0,
+      "left_elbow": 0.0,
+      "left_wrist_roll": 0.0,
+      "right_shoulder_pitch": 0.0,
+      "right_shoulder_roll": 0.0,
+      "right_arm_yaw": 0.0,
+      "right_elbow": 0.0,
+      "right_wrist_roll": 0.0
+     }
+    },
+    "camera": {
+     "projection": "perspective",
+     "direction": [
+      1.0,
+      -1.0,
+      0.6
+     ],
+     "up": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "fovy_deg": 18.0,
+     "elevation_deg": 22.99,
+     "distance_mm": 4839.22
+    },
+    "edges": {
+     "crease_deg": 28.0,
+     "depth_eps_mm": 0.05,
+     "silhouette_pt": 0.9,
+     "crease_pt": 0.5,
+     "ghost_silhouette_pt": 0.5,
+     "min_extent_pt": 1.8
+    },
+    "checks": {
+     "fill_vertical": 0.82,
+     "fill_horizontal": 0.5751,
+     "margins_in": [
+      1.381,
+      1.381,
+      0.2691,
+      0.3159
+     ],
+     "corners_white": true,
+     "png_sha256": "38f2d13e2459ac53a08fd406fed08573e39457c7085af08550d285bffb7dbb30"
+    },
+    "cad_envelope_mm": {
+     "tall_mm": 1123.0,
+     "wide_mm": 432.0,
+     "deep_mm": 238.1,
+     "tall_without_phone_and_frame_mm": 1036.1
+    }
+   }
+  },
+  {
+   "stem": "tk1-waist-exploded",
+   "kind": "cad plate",
+   "type": "P3",
+   "include": {
+    "file": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/03_mechanical_architecture.tex",
+    "line": 22,
+    "command": "\\tkwidegraphic",
+    "options": "",
+    "target": "figures/plates/tk1-waist-exploded.pdf",
+    "environment": "tkplate",
+    "label": "fig:tk1_waist_exploded",
+    "caption_line": 23,
+    "placed_width_in": 6.5,
+    "scale_or_height_option": false
+   },
+   "placement": {
+    "native_width_in": 6.5,
+    "placed_width_in": 6.5,
+    "scale": 1.0,
+    "native_size": true
+   },
+   "size_in": [
+    6.5,
+    2.85
+   ],
+   "dpi": 600,
+   "pdf": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/plates/tk1-waist-exploded.pdf",
+    "bytes": 326341,
+    "sha256": "222666a38e99f1d95f8fb807215c3863969edfdb17313c65763695d0a9b7571f",
+    "mediabox_pt": [
+     0.0,
+     0.0,
+     468.0,
+     205.2
+    ],
+    "width_in": 6.5,
+    "height_in": 2.85,
+    "pages": 1,
+    "fonts": [
+     "FEJMVN+Inter-Regular",
+     "FWCXIJ+Inter-Bold",
+     "NHLJFL+Inter-Regular"
+    ],
+    "font_families": [
+     "Inter"
+    ],
+    "font_descriptors": 3,
+    "fontfile2_streams": 3,
+    "type3_fonts": 0,
+    "partial_vector_alpha": 0,
+    "images": [
+     {
+      "name": "I1",
+      "width_px": 3900,
+      "height_px": 1710,
+      "colorspace": "DeviceRGB",
+      "filters": [
+       "FlateDecode"
+      ],
+      "smask": false,
+      "placed_pt": [
+       468.0,
+       -205.2
+      ],
+      "effective_dpi": 600.0,
+      "effective_dpi_y": 600.0
+     }
+    ],
+    "info": {
+     "Creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+     "Producer": "Matplotlib pdf backend v3.11.2"
+    },
+    "xmp_metadata": false
+   },
+   "png": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/plates/tk1-waist-exploded.png",
+    "bytes": 591433,
+    "sha256": "ad3c16d7fcaf77a59de45eca82e7307e7bd884da5faaad824e0d9d7e128ac4cd",
+    "width_px": 3900,
+    "height_px": 1710,
+    "dpi": 600,
+    "dpi_raw": [
+     599.9988,
+     599.9988
+    ],
+    "width_in": 6.5,
+    "height_in": 2.85,
+    "mode": "RGB",
+    "chunks": [
+     "IDAT",
+     "IEND",
+     "IHDR",
+     "pHYs",
+     "tEXt"
+    ],
+    "text_chunks": [
+     "Software=tk_plot_style 1.0 (Total Kinematics Technical Series)"
+    ],
+    "corners_white": true,
+    "border_white_fraction": 1.0,
+    "white_fraction": 0.8904
+   },
+   "sidecars": [
+    {
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/plates/tk1-waist-exploded.plate.json",
+     "schema": "tk-plate/1",
+     "sha256": "1e3b9d77a3d1a423276cbddf9220e500bc6f85fbc32a4bee9d5fa36e3e3294f6"
+    }
+   ],
+   "script": {
+    "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/plate_tk1_waist_exploded.py",
+    "sha256": "4e815f5de196f4d5d6167a1da36a65c140889267db498ecba93dc16933f7eaee"
+   },
+   "robot_commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "honesty": "digital render of repository geometry; not a photograph; no tk1 hardware has been ordered, printed, machined, assembled or torqued",
+   "printed_strings_with_anchor": 0,
+   "sources": [
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/assembly.py",
+     "sha256": "b03650ae1de1e4ce99a319b0670746fa26e3901802a3b8b1139766e00454ddec",
+     "licence": "original",
+     "role": "placement, top(), ORDER badges",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/waist.py",
+     "sha256": "5cb56d7540422d39ebc3feccc9c5da7d3be5fc58fa3d93073aa537143ec0d29a",
+     "licence": "original",
+     "role": "waist tabs, WAIST_Z, PEM S-M4-0",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/arm.py",
+     "sha256": "cea988a53bc9299a5cd5e7193b8610cc658979d567ca1ee6435b528a2574c75a",
+     "licence": "original",
+     "role": "A01 flat heads, no dowels",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/lib/build.py",
+     "sha256": "73e3397d08f6e792b8635b3207470e867f5e0a044510fc7167ee7dfa655fab16",
+     "licence": "original",
+     "role": "screw sites and torque constants",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "spec/robot.py",
+     "sha256": "6bcba953a716e962af98373c14cb7dc69918fad342e2a6146157a7f6748ab10d",
+     "licence": "original",
+     "role": "joints and waist plane",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/lib/render.py",
+     "sha256": "7ac555c7cf5a185d1422c19e3758dfdbd8ab7feffeef5e6a9fc71a69946b40ad",
+     "licence": "original",
+     "role": "house view direction (1, -1, 0.6)",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/leg.py",
+     "sha256": "e0664f45cabc5556a27a3651a8c059e4630f1c0bff75b4d5ccc49ab082f3948f",
+     "licence": "original",
+     "role": "legs module geometry",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/torso.py",
+     "sha256": "628d25e4bec5f67cac51727efd3fd2cec3469c1243a01fe64862a32c792a41ab",
+     "licence": "original",
+     "role": "torso geometry",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/head.py",
+     "sha256": "61a84751a5f9a1c1d38ea0a05fce90361a4106556c4561c3d43a72c393bfda08",
+     "licence": "original",
+     "role": "head geometry",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/wheels.py",
+     "sha256": "7ef20436a59f4502499e7d7be6efc821ceaa1fc41c3f320c09c05d339889ca3c",
+     "licence": "original",
+     "role": "wheeled lower module geometry",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/stand.py",
+     "sha256": "d996d169def778f4b1b4c307e0d108d9ff97d77a87f6bcfd525f01c8064a7c7d",
+     "licence": "original",
+     "role": "pedestal stand geometry",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/lib/vendor.py",
+     "sha256": "d77f8f9ca561efb631cc6d1730d180faf16d8e1c80ca9bce214b9f06320bbfe9",
+     "licence": "original",
+     "role": "vendor STEP loading",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "tools/fetch_vendor.py",
+     "sha256": "5d0c77dba47ff55a28888c92e243febeddfd571cdc68022bd39c0505111d6d76",
+     "licence": "original",
+     "role": "pinned vendor STEP manifest",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/vendor/robstride/RS00-20261030.stp",
+     "sha256": "161ddbd84d04e7fa2731b0fb9a656e1c3a16cbcaba605d93f8805373cfc2c8c0",
+     "bytes": 3603859,
+     "licence": "RobStride STEP, RobStride's property: not redistributed; pinned by tools/fetch_vendor.py at 744e8cc",
+     "role": "vendor STEP geometry pinned by tools/fetch_vendor.py at robot commit 744e8cc",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/vendor/robstride/RS02-20261030.stp",
+     "sha256": "f61dd4bf823615a6628d0ee1de612f7f45ac280c38231ca65c3d43f0bf4c5853",
+     "bytes": 1958141,
+     "licence": "RobStride STEP, RobStride's property: not redistributed; pinned by tools/fetch_vendor.py at 744e8cc",
+     "role": "vendor STEP geometry pinned by tools/fetch_vendor.py at robot commit 744e8cc",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/vendor/robstride/RS03-20261030.stp",
+     "sha256": "405507c7c2abde1f5b5c0e3a40aab4f921d67c3b34506573524a624b07571301",
+     "bytes": 5232888,
+     "licence": "RobStride STEP, RobStride's property: not redistributed; pinned by tools/fetch_vendor.py at 744e8cc",
+     "role": "vendor STEP geometry pinned by tools/fetch_vendor.py at robot commit 744e8cc",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/vendor/robstride/RS06-20261030.stp",
+     "sha256": "ed0c0517d9714ff9087cd675708e260b39f5e5e32523e10b3e2ebcbf7bf84cd1",
+     "bytes": 4869083,
+     "licence": "RobStride STEP, RobStride's property: not redistributed; pinned by tools/fetch_vendor.py at 744e8cc",
+     "role": "vendor STEP geometry pinned by tools/fetch_vendor.py at robot commit 744e8cc",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/vendor/robstride/el05.stp",
+     "sha256": "9c1b24183bbf1dfce6a03e03e2484e6589874cc30a5179122a9eea21d0656033",
+     "bytes": 2379668,
+     "licence": "RobStride STEP, RobStride's property: not redistributed; pinned by tools/fetch_vendor.py at 744e8cc",
+     "role": "vendor STEP geometry pinned by tools/fetch_vendor.py at robot commit 744e8cc",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/vendor/so101/Moving_Jaw_SO101.step",
+     "sha256": "dff53ace072470c9a6c84dbb68dd84f9fd0959429f181905d9d05fe3007549b5",
+     "bytes": 620823,
+     "licence": "TheRobotStudio/SO-ARM100, Apache-2.0 (cad/vendor/so101/LICENSE)",
+     "role": "vendor STEP geometry pinned by tools/fetch_vendor.py at robot commit 744e8cc",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/vendor/so101/STS3215_03a.step",
+     "sha256": "cacd717c2f22bec856fdace2c3bc9fa58084d54b6e70378eae90562f34df93ef",
+     "bytes": 247082,
+     "licence": "TheRobotStudio/SO-ARM100, Apache-2.0 (cad/vendor/so101/LICENSE)",
+     "role": "vendor STEP geometry pinned by tools/fetch_vendor.py at robot commit 744e8cc",
+     "check": "match"
+    },
+    {
+     "repo": "robot",
+     "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+     "path": "cad/vendor/so101/Wrist_Roll_Follower_SO101.step",
+     "sha256": "b7f9d59f7991f425fff784eab07f0bf65471903dd6d6177e7cb109bebcd02b35",
+     "bytes": 870092,
+     "licence": "TheRobotStudio/SO-ARM100, Apache-2.0 (cad/vendor/so101/LICENSE)",
+     "role": "vendor STEP geometry pinned by tools/fetch_vendor.py at robot commit 744e8cc",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "commit": "181f51da3daaa14862d1387014be26ce0ac126b4",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/data/fasteners_744e8cc.csv",
+     "sha256": "5746c70cab002cdbf8dcf445de8f31751061c2ff88a8f2f2117d5a8a70ae2cf1",
+     "licence": "original",
+     "role": "fastener table at 744e8cc",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "commit": "181f51da3daaa14862d1387014be26ce0ac126b4",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/data/robot_facts_744e8cc.json",
+     "sha256": "bcd0a31c01fa9405c9db33649016fc1130a2ff503440650e0bc61be9936b0ace",
+     "licence": "original",
+     "role": "frozen facts",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "commit": "181f51da3daaa14862d1387014be26ce0ac126b4",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/_tk1_geom.py",
+     "sha256": "53b1cd01fc4e26c016b49b185789169d3ad8023e224f2f610fc4820e85cf636d",
+     "licence": "original",
+     "role": "geometry extractor",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "commit": "181f51da3daaa14862d1387014be26ce0ac126b4",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/_plate_render.py",
+     "sha256": "b837907a94c2b84219cf0799b812823ad40220749d093133d20f49705274bbab",
+     "licence": "original",
+     "role": "plate line renderer",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "commit": "181f51da3daaa14862d1387014be26ce0ac126b4",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/_common.py",
+     "sha256": "d8346c2da75b9c5a6ebe31e19c6d141375b7cbd8ad45ab77fc6b556b70a34432",
+     "licence": "original",
+     "role": "house style helper",
+     "check": "match"
+    },
+    {
+     "repo": "papers",
+     "commit": "181f51da3daaa14862d1387014be26ce0ac126b4",
+     "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/plate_tk1_waist_exploded.py",
+     "sha256": "4e815f5de196f4d5d6167a1da36a65c140889267db498ecba93dc16933f7eaee",
+     "licence": "original",
+     "role": "plate script",
+     "check": "match"
+    }
+   ],
+   "visual_inspection": {
+    "date": "2026-12-09",
+    "method": "PNG opened with read_file at full resolution and judged against _design_system/visual_rubric.md (type sizes and colours, overlaps, crossings, clipping, direct labels, white ground, number agreement with the paper); CAD plates also checked against _design_system/cad_plate_spec.md sections 4 to 16.",
+    "result": "pass",
+    "inspected_png_sha256": "ad3c16d7fcaf77a59de45eca82e7307e7bd884da5faaad824e0d9d7e128ac4cd",
+    "png_matches_inspected": true,
+    "notes": "P3 exploded plate (6.5 x 2.85 in, 600 dpi tone raster under vector ink) in Section 3. Zero isometric dimension bracket, zero boxes or borders (spec section 7), unframed 2.4x waist-tab detail separated cleanly by whitespace with 'Waist-tab detail, 2.4x' label, 300 deg leadered inset callout anchored to visible P02 clinch-nut seat with zero crossings, all 7 right-column lines aligned to x0=345.21 pt, house stroke weights [0.4, 0.5, 0.9, 1.2] pt only, datum height z = 86.5 mm, circular procurement numerals 1-4, fill_h=0.8310 and fill_v=0.8032 inside [0.78, 0.86], min margin 9.43% (>6% QA7 floor), complete sidecar with zero null commits."
+   },
+   "plate": {
+    "type": "P3",
+    "pose": {
+     "source": "joint zero: every spec JOINTS angle at 0 rad (straight legs, the configuration of docs/plan.md:22)",
+     "joints_rad": {
+      "left_hip_yaw": 0.0,
+      "left_hip_roll": 0.0,
+      "left_hip_pitch": 0.0,
+      "left_knee": 0.0,
+      "left_ankle_pitch": 0.0,
+      "left_ankle_roll": 0.0,
+      "right_hip_yaw": 0.0,
+      "right_hip_roll": 0.0,
+      "right_hip_pitch": 0.0,
+      "right_knee": 0.0,
+      "right_ankle_pitch": 0.0,
+      "right_ankle_roll": 0.0,
+      "left_shoulder_pitch": 0.0,
+      "left_shoulder_roll": 0.0,
+      "left_arm_yaw": 0.0,
+      "left_elbow": 0.0,
+      "left_wrist_roll": 0.0,
+      "right_shoulder_pitch": 0.0,
+      "right_shoulder_roll": 0.0,
+      "right_arm_yaw": 0.0,
+      "right_elbow": 0.0,
+      "right_wrist_roll": 0.0
+     }
+    },
+    "camera": {
+     "projection": "orthographic",
+     "direction": [
+      1.0,
+      -1.0,
+      0.6
+     ],
+     "up": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "fovy_deg": null,
+     "elevation_deg": 22.99,
+     "scale_mm_per_in": 785.431,
+     "inset_zoom": 2.4,
+     "explode_mm": {
+      "top_module_dz": 401.286,
+      "head_dz": 626.82
+     }
+    },
+    "edges": {
+     "crease_deg": 28.0,
+     "depth_eps_mm": 0.05,
+     "silhouette_pt": 0.9,
+     "crease_pt": 0.5,
+     "ghost_silhouette_pt": 0.5
+    },
+    "checks": {
+     "fill_vertical": 0.8032,
+     "fill_horizontal": 0.831,
+     "fill_limiting": 0.831,
+     "margins_in": [
+      0.5422,
+      0.292,
+      0.5564,
+      0.2687
+     ],
+     "min_margin_frac": 0.0943,
+     "callout_blocks": 4,
+     "inset_locator": false,
+     "boxes_or_frames": 0,
+     "right_column_aligned": true,
+     "dimension_bracket": false,
+     "pdf_sha256": "222666a38e99f1d95f8fb807215c3863969edfdb17313c65763695d0a9b7571f",
+     "png_sha256": "ad3c16d7fcaf77a59de45eca82e7307e7bd884da5faaad824e0d9d7e128ac4cd"
+    },
+    "cad_envelope_mm": {
+     "tall_mm": 1123.0,
+     "wide_mm": 432.0,
+     "deep_mm": 238.1,
+     "tall_without_phone_and_frame_mm": 1036.1
+    }
+   }
+  }
+ ],
+ "checks": {
+  "included_graphics": 8,
+  "cad_plates": 2,
+  "data_figures": 6,
+  "every_target_exists_nonempty": true,
+  "widths": {
+   "4.6 in": 6,
+   "6.5 in": 2
+  },
+  "pdf_single_page": true,
+  "pdf_fonts_embedded_truetype": true,
+  "pdf_type3_fonts": 0,
+  "pdf_font_families": [
+   "Inter"
+  ],
+  "pdf_creator_tk_plot_style": true,
+  "pdf_no_jpeg_no_alpha": true,
+  "pdf_partial_vector_alpha": 0,
+  "png_rgb_no_alpha": true,
+  "png_dpi": [
+   300,
+   600
+  ],
+  "png_white_corners": true,
+  "png_matches_inspected": true,
+  "path_leaks": 0,
+  "native_size_placement": {
+   "native": 8,
+   "scaled": 0
+  },
+  "sources": {
+   "match": 80
+  },
+  "source_drift_outside_figures": []
+ },
+ "open_flags": []
+}

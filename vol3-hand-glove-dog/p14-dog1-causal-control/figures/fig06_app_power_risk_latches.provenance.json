@@ -1,0 +1,370 @@
+{
+  "figure": "fig06_app_power_risk_latches",
+  "width_in": 6.5,
+  "height_in": 4.71,
+  "png_px": [
+    1950,
+    1413
+  ],
+  "png_dpi": 300,
+  "text_audit": "118 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+  "pin": "3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a",
+  "repo": "dog1",
+  "script": "figures/fig06_app_power_risk_latches.py",
+  "data": {
+    "path": "figures/data/fig05_latches.json",
+    "sha256": "0f0fec0e4b761465ee007c2a4dcb3a0b5be8e1a0d790b4a3af403b684da3cd8b"
+  },
+  "recorder": "figures/src/fig05_latches.py",
+  "source_blob_sha256": {
+    "app/src/main.js": "7367f0d993803930dcd15110bb4a291464d6dd5d14fd46abc9a279ad627ec504",
+    "app/src/protocol.js": "04f9a5944c6a93c1866ca7173d5bfb815124d5112805b2da8223dd29d75b2e3b",
+    "app/src/limits.json": "2a56bf86ee3661d2b0ba8eafe81758af0b629e7e0a4fe274aab080ea1b9f5ce6"
+  },
+  "node_version": "v22.23.1",
+  "constants": {
+    "CLEAR_FAULT_CYCLES": {
+      "value": 5,
+      "at": "app/src/main.js:11",
+      "what": "commands that carry a fault clear"
+    },
+    "TELEMETRY_STALE_MS": {
+      "value": 500,
+      "at": "app/src/main.js:12",
+      "what": "telemetry counts as stale after"
+    },
+    "SYNC_RETRY_MS": {
+      "value": 250,
+      "at": "app/src/main.js:13",
+      "what": "Sync retry interval while paused"
+    },
+    "lowCycles": {
+      "value": 2,
+      "at": "app/src/protocol.js:365",
+      "what": "low ticks before enable"
+    },
+    "command_period_ms": {
+      "value": 50,
+      "at": "app/src/limits.json:25",
+      "what": "browser command period"
+    },
+    "command_timeout_ms": {
+      "value": 300,
+      "at": "app/src/limits.json:26",
+      "what": "firmware command timeout"
+    },
+    "arm_confirm_ms": {
+      "value": 500,
+      "at": "app/src/limits.json:29",
+      "what": "Arm/Resume confirmation deadline"
+    }
+  },
+  "waveforms": {
+    "source": "ArmSequencer.step() under node; one cell per 50 ms command",
+    "off": {
+      "enable": false,
+      "resume": false
+    },
+    "arming": [
+      {
+        "tick": 1,
+        "enable": false,
+        "resume": false
+      },
+      {
+        "tick": 2,
+        "enable": false,
+        "resume": false
+      }
+    ],
+    "resuming": [
+      {
+        "tick": 1,
+        "enable": true,
+        "resume": false
+      },
+      {
+        "tick": 2,
+        "enable": true,
+        "resume": false
+      },
+      {
+        "tick": 3,
+        "enable": true,
+        "resume": true
+      },
+      {
+        "tick": 4,
+        "enable": true,
+        "resume": true
+      }
+    ],
+    "on": {
+      "enable": true,
+      "resume": false
+    },
+    "scenarios_checked": [
+      "off",
+      "arm_from_idle",
+      "arm_from_holding",
+      "arm_from_active_while_off",
+      "adopt_before_tick1",
+      "arm_holding_from_on",
+      "arm_repeat_while_arming",
+      "arm_repeat_while_on",
+      "arm_in_fault",
+      "disarm_from_on"
+    ]
+  },
+  "elements": [
+    {
+      "id": "E1",
+      "label": "Arm [Idle]: off -> arming",
+      "anchors": [
+        "app/src/protocol.js:377-389",
+        "app/src/main.js:910-924",
+        "app/src/main.js:1011-1030",
+        "app/src/main.js:1026"
+      ]
+    },
+    {
+      "id": "E2",
+      "label": "Arm [Holding or Active]: off -> resuming",
+      "anchors": [
+        "app/src/protocol.js:379-383 resume branch of arm()",
+        "app/src/main.js:910-924"
+      ]
+    },
+    {
+      "id": "E3",
+      "label": "after 2 ticks (100 ms): arming -> on",
+      "anchors": [
+        "app/src/protocol.js:409-412 arming branch of step()"
+      ]
+    },
+    {
+      "id": "E4",
+      "label": "Active or Holding seen [before tick 1]: arming -> resuming",
+      "anchors": [
+        "app/src/main.js:513-518",
+        "app/src/protocol.js:399-404"
+      ]
+    },
+    {
+      "id": "E5",
+      "label": "after 4 ticks (200 ms): resuming -> on",
+      "anchors": [
+        "app/src/protocol.js:414-425 resuming branch of step()"
+      ]
+    },
+    {
+      "id": "E6",
+      "label": "Arm [Holding]: on -> resuming",
+      "anchors": [
+        "app/src/main.js:923 canArm: on, Holding, no confirmation pending",
+        "app/src/protocol.js:377-389"
+      ]
+    },
+    {
+      "id": "E7a",
+      "label": "Disarm / local disarm pending: armed -> off",
+      "anchors": [
+        "app/src/main.js:962-997",
+        "app/src/main.js:986-988",
+        "app/src/main.js:978 operator Disarm"
+      ]
+    },
+    {
+      "id": "E7b",
+      "label": "not confirmed in 500 ms or telemetry >= 500 ms old / awaitingSync",
+      "anchors": [
+        "app/src/main.js:154-182",
+        "app/src/main.js:168",
+        "app/src/main.js:159-164",
+        "app/src/main.js:137-148",
+        "app/src/main.js:138 pause for causal sync"
+      ]
+    },
+    {
+      "id": "E7c",
+      "label": "Fault, drop to Idle, wrong mode at ack, late arm, link loss, reconnect, demotion",
+      "anchors": [
+        "app/src/main.js:252 reconnect",
+        "app/src/main.js:308 demotion to viewer",
+        "app/src/main.js:412 Fault",
+        "app/src/main.js:445 robot still Idle or Holding at ack",
+        "app/src/main.js:530 late arm after a link stall",
+        "app/src/main.js:564 robot left armed",
+        "app/src/main.js:628 control link lost"
+      ]
+    }
+  ],
+  "disarm_sites": [
+    {
+      "at": "app/src/main.js:138",
+      "event": "pause for causal sync",
+      "edge": "E7b"
+    },
+    {
+      "at": "app/src/main.js:252",
+      "event": "reconnect",
+      "edge": "E7c"
+    },
+    {
+      "at": "app/src/main.js:308",
+      "event": "demotion to viewer",
+      "edge": "E7c"
+    },
+    {
+      "at": "app/src/main.js:412",
+      "event": "Fault",
+      "edge": "E7c"
+    },
+    {
+      "at": "app/src/main.js:445",
+      "event": "robot still Idle or Holding at ack",
+      "edge": "E7c"
+    },
+    {
+      "at": "app/src/main.js:530",
+      "event": "late arm after a link stall",
+      "edge": "E7c"
+    },
+    {
+      "at": "app/src/main.js:564",
+      "event": "robot left armed",
+      "edge": "E7c"
+    },
+    {
+      "at": "app/src/main.js:628",
+      "event": "control link lost",
+      "edge": "E7c"
+    },
+    {
+      "at": "app/src/main.js:978",
+      "event": "operator Disarm",
+      "edge": "E7a"
+    }
+  ],
+  "latch_table": [
+    {
+      "latch": "power risk unconfirmed",
+      "member": "unconfirmedPowerRisk",
+      "set when": [
+        "an enable frame is sent, or",
+        "telemetry shows Active or Holding"
+      ],
+      "while set": [
+        "notices warn the robot may be",
+        "powered; carried across",
+        "reconnect and viewer demotion"
+      ],
+      "cleared by": [
+        "Fault, or causal Idle (ack/sync)",
+        "(1) reconnect after Arm from Idle:",
+        "lagging Idle clears it",
+        "(3) isRebootIdleFromArmed omits",
+        "syncAck === null (emits disable)"
+      ]
+    },
+    {
+      "latch": "local disarm pending",
+      "member": "localDisarmPending",
+      "set when": [
+        "Disarm while armed or paused, or",
+        "robot possibly powered or unknown",
+        "(2) viewer Disarm during lagging",
+        "Idle does not set it"
+      ],
+      "while set": [
+        "enable low streamed at 20 Hz;",
+        "Arm button locked"
+      ],
+      "cleared by": [
+        "Fault, or Idle with ack ≥ disarm seq;",
+        "also link loss, reconnect, demotion"
+      ]
+    },
+    {
+      "latch": "awaitingSync (causal sync)",
+      "member": "awaitingSync",
+      "set when": [
+        "Arm or Resume unconfirmed after",
+        "500 ms, or telemetry ≥ 500 ms old"
+      ],
+      "while set": [
+        "no commands, not even enable low;",
+        "Sync every 250 ms; Arm locked"
+      ],
+      "cleared by": [
+        "ack ≥ *c* or sync ack ≥ *s*; also Fault,",
+        "drop to Idle, Disarm, link loss,",
+        "reconnect, demotion"
+      ]
+    },
+    {
+      "latch": "background disarm blocked",
+      "member": "backgroundDisarmBlocked()",
+      "set when": [
+        "arm off, no Disarm or fault clear",
+        "pending, robot Active or Holding,",
+        "or no causal Idle or Fault yet"
+      ],
+      "while set": [
+        "the 20 Hz loop sends nothing:",
+        "no uncommanded limp drop"
+      ],
+      "cleared by": [
+        "re-evaluated for every command;",
+        "ends on Disarm, Arm, causal Idle",
+        "or Fault, or Clear fault (5 cmds)"
+      ]
+    },
+    {
+      "latch": "viewer demotion guard",
+      "member": "viewerIdleSafe",
+      "text": [
+        "for a viewer demoted while power risk was set, a lagging Idle clears the risk only if the",
+        "previous mode was not Idle or the frame carries an ack or sync ack (no wall-clock debounce)"
+      ],
+      "anchors": [
+        "app/src/main.js:356-357",
+        "app/src/main.js:305-306",
+        "app/src/main.js:600-611"
+      ]
+    }
+  ],
+  "open_findings": [
+    {
+      "n": 1,
+      "where": "power risk unconfirmed / cleared by",
+      "caption": "reconnect after unconfirmed Arm from Idle accepting an unacknowledged lagging Idle",
+      "anchors": [
+        "app/src/main.js:267",
+        "app/src/main.js:272",
+        "app/src/main.js:608",
+        "app/src/main.js:356-357"
+      ]
+    },
+    {
+      "n": 2,
+      "where": "local disarm pending / set when",
+      "caption": "viewer Disarm during lagging Idle not setting localDisarmPending",
+      "anchors": [
+        "app/src/main.js:966-975",
+        "app/src/main.js:976",
+        "app/src/main.js:190"
+      ]
+    },
+    {
+      "n": 3,
+      "where": "power risk unconfirmed / cleared by",
+      "caption": "isRebootIdleFromArmed omitting syncAck === null after sawDriverAck latches on sync_ack",
+      "anchors": [
+        "app/src/main.js:383-390",
+        "app/src/main.js:616-618"
+      ]
+    }
+  ],
+  "flags": []
+}

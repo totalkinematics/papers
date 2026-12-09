@@ -1,0 +1,269 @@
+% =============================================================================
+% Section 5: Dual-Bound Preload Model with the Conical Wedge Factor
+% =============================================================================
+
+\section{Dual-bound preload model with the conical wedge factor}
+\label{sec:preload}
+
+This section derives \texttt{tk1}'s head-geometry-aware, dual-bound VDI~2230 preload model and summarizes its robot torque schedule and locking-chemistry rules.
+Torque-controlled tightening converts applied wrench torque $T$ (\tkunit{\newton\meter}) into axial bolt preload $F$ (\tkunit{\newton}) through the dimensionless nut factor $K$ and nominal thread diameter $d$ (\tkunit{\meter}):
+\begin{equation}
+  F = \frac{T}{K\,d}.
+  \label{eq:torque_preload}
+\end{equation}
+Because thread friction $\mu_t$ and bearing friction $\mu_b$ vary widely between wet liquid threadlocker and dry machined aluminum, a single nominal $K$ in \eqref{eq:torque_preload} cannot bound both failure modes of a preloaded joint~\cite{bickford2008bolted,vdi2015vdi2230}.
+Lowering $K$ raises $F$, risking shear stripping of internal aluminum threads; raising $K$ lowers $F$, risking interfacial slip, overturning separation, or hoist catch-load slip or failure.
+
+\subsection{Torque-preload relation and the two bounds}
+\label{sec:preload_bounds}
+
+Every threaded joint is audited at opposing extremes via \tkpath{nut_factor()} (\tkpath{cad/lib/build.py}:1260), with all linear dimensions ($d$, $L_{\mathrm{full,min}}$, and $\mathrm{PCD}$) expressed consistently in SI meters (\tkunit{\meter}) and shear strength in pascals ($\tau_{\mathrm{Al}} = \tkqty{186.0}{\mega\pascal} = \tkqty{1.860e8}{\pascal}$, equivalently \tkqty{186.0}{\newton\per\milli\meter\squared} when lengths are evaluated in millimeters):
+\begin{itemize}
+  \item \emph{Strip-bound check ($K_{\min}$, wet lubricity):} evaluates upper-bound preload $F_{\max} = T / (K_{\min}\,d)$ from \eqref{eq:torque_preload} against conservative internal-thread shear capacity in tapped aluminum~\cite{alexander1977threaded},
+  \begin{equation}
+    F_{\mathrm{strip}} = 0.6\,\pi\,d\,L_{\mathrm{full,min}}\,\tau_{\mathrm{Al}},
+    \qquad
+    \tau_{\mathrm{Al}} = \tkqty{186.0}{\mega\pascal},
+    \label{eq:strip_capacity}
+  \end{equation}
+  where $\tau_{\mathrm{Al}}$ is defined as \tkpath{AL_THREAD_SHEAR_MPA}, a wrought \mbox{6061-T6} reference shear strength; RobStride does not publish the exact aluminum alloy or temper of its housings, and generic round M4 standoffs in \tkpath{bom/items.yaml}:111\nobreakdash--112 may be \mbox{2011-T3} or \mbox{6063-T5} (\cref{sec:limitations}).
+  Under exact ISO~965 6g/6H minimum-material thread geometry, the internal shear-area ratio $A_{Sn}/(\pi d L_e)$ is $0.5885$ on M3 ($-1.9\%$ below the $0.60$ approximation), $0.6182$ on M4, and $0.6365$ on M5; moreover, Eq.~\eqref{eq:strip_capacity} omits Alexander's nut-dilation ($C_2$) and thread-bending ($C_3$) knockdown factors ($\approx 0.85\text{--}0.95$ for class~12.9 steel in thin-walled aluminum at strength ratio $R_S \approx 6$, quantified on \texttt{W06} and \texttt{EL05} in \cref{app:kcsk_derivation}).
+  Every joint $j$ must satisfy
+  \begin{equation}
+    \frac{F_{\max}(K_{\mathrm{strip}})}{F_{\mathrm{strip}}} \le \rho_{\max}(j),
+    \qquad
+    \rho_{\max}(j) =
+    \begin{cases}
+      0.70, & j \in \mathcal{J}_{\mathrm{rob}}, \\
+      0.50, & j \in \mathcal{J}_{\mathrm{bench}},
+    \end{cases}
+    \label{eq:strip_cap}
+  \end{equation}
+  where $\mathcal{J}_{\mathrm{rob}}$ covers robot \texttt{RS03}, \texttt{RS06}, \texttt{RS02}, \texttt{RS00}, and \texttt{W05} joints, while $\mathcal{J}_{\mathrm{bench}}$ covers bench fixtures and \texttt{EL05} joints.
+  Inside \tkpath{output_screw()} (lines~1313\nobreakdash--1402 of \tkpath{cad/lib/build.py}), \tkpath{OUTPUT_TORQUE_DEFAULTS} at line~1289 (\texttt{RS03}, \texttt{RS06}, and \texttt{RS02} at \tkqty{1.3}{\newton\meter} / $0.70$; \texttt{RS00} at \tkqty{0.4}{\newton\meter} / $0.70$; \texttt{EL05} at \tkqty{0.35}{\newton\meter} / $0.50$) inverts \eqref{eq:strip_capacity}--\eqref{eq:strip_cap} to compute minimum full-thread engagement in meters:
+  \begin{equation}
+    L_{\mathrm{full,req}} = \frac{T}{\rho_{\max}\,0.6\,\pi\,K_{\mathrm{strip,sock}}\,d^2\,\tau_{\mathrm{Al}}},
+  \end{equation}
+  and enforces $L_{\mathrm{full,min}} \ge \max(L_{\mathrm{full,req}},\, n_{P,\min}P)$ directly in \tkpath{screw_fit()}.
+  \item \emph{Clamp-bound check ($K_{\max}$, dry bearing):} evaluates lower-bound preload $F_{\min} = T / (K_{\max}\,d)$. For $n$ screws on pitch-circle diameter $\mathrm{PCD}$ (\tkunit{\meter}) clamping aluminum faying faces at modeled static friction $\mu_f = 0.15$, worst-case dry torsional friction hold is
+  \begin{equation}
+    T_{\mathrm{fric}} = n\,\mu_f\,F_{\min}(K_{\mathrm{clamp}})\,\frac{\mathrm{PCD}}{2}.
+    \label{eq:fric_hold}
+  \end{equation}
+\end{itemize}
+
+\subsection{Head-geometry-aware nut factors}
+\label{sec:preload_kcsk}
+
+Under Motosh's decomposition~\cite{motosh1976bolts}, ECSS-E-HB-32-23A~\cite{ecss2010fasteners}, and VDI~2230 Part~1~\cite{vdi2015vdi2230}, tightening torque $M_A$ splits into thread pitch advance, \tkqty{60}{\degree} ISO metric flank friction ($\sec(\tkqty{30}{\degree})/2 = 1/\sqrt{3} \approx 0.577350$), and under-head friction acting at mean bearing diameter $D_w = (d_k + d_h)/2$ across a conical bearing seat inclined at half-angle $\alpha = \lambda/2$ to the bolt axis:
+\begin{equation}
+\begin{split}
+  M_A &= F_M \left[\frac{P}{2\pi} + \frac{d_2\,\mu_t}{\sqrt{3}} + \frac{D_w\,\mu_b}{2\sin\alpha}\right],\\
+  K &= \frac{M_A}{F_M\,d} = \frac{1}{d}\left[\frac{P}{2\pi} + \frac{d_2\,\mu_t}{\sqrt{3}} + \frac{D_w\,\mu_b}{2\sin\alpha}\right],
+\end{split}
+\label{eq:vdi2230_exact}
+\end{equation}
+where $P$ is the thread pitch and $d_2 = d - 0.64952\,P$ is the ISO~724 pitch diameter.\footnote{Using exact constants $1/(2\pi) = 0.159155$ and $1/\sqrt{3} = 0.577350$ avoids the $+0.001$ to $+0.002$ rounding drift of the two-digit VDI~2230 shorthand $0.16\,P + 0.58\,d_2\,\mu_t$. All analytical values below and in \cref{app:kcsk_derivation} use exact \eqref{eq:vdi2230_exact}.}
+For an ISO~4762 socket head on a flat perpendicular collar ($\lambda = \tkqty{180}{\degree}$, $\alpha = \tkqty{90}{\degree}$), $\sin\alpha = 1$.
+For an ISO~10642 \tkqty{90}{\degree} countersunk flat head ($\lambda = \tkqty{90}{\degree}$, $\alpha = \tkqty{45}{\degree}$), radial equilibrium amplifies normal bearing force to $N = F_M/{\sin(\tkqty{45}{\degree})} = \sqrt{2}\,F_M \approx 1.4142\,F_M$ (\cref{fig:fig02_kcsk_wedge_mechanics}).
+An ISO~10642 head also has a wider outer diameter than a socket head of equal thread size: on M4 with medium clearance bore $d_h = \tkqty{4.5}{\milli\meter}$, the theoretical maximum flat head $d_{k,\mathrm{theo}} = \tkqty{8.96}{\milli\meter}$ yields $D_{w,\mathrm{csk}} = \tkqty{6.730}{\milli\meter}$ versus $D_{w,\mathrm{sock}} = \tkqty{5.750}{\milli\meter}$ for a \tkqty{7.0}{\milli\meter} socket collar.
+Together, the cone wedge and wider bearing annulus multiply under-head friction torque by $(6.730/5.750)\sqrt{2} = 1.655\times$, raising total nut factor $K$ at maximum head diameter $d_{k,\mathrm{theo}}$ by \qtyrange{29}{33}{\percent} at equal $\mu_t = \mu_b$ ($1.291\times$--$1.315\times$ on M3 and $1.306\times$--$1.333\times$ on M4; $1.243\times$--$1.333\times$ across the full M4 tolerance band in \cref{app:kcsk_derivation}).
+
+\begin{figure}[tbp]
+  \centering
+  {\microtypesetup{protrusion=false}%
+  \begin{tikzpicture}[x=0.95mm,y=1mm,>=Latex]
+    % Panel (a): Flat-collar ISO 4762 socket head (left, x = 0..55)
+    \node[tk panel] at (0,52) {a};
+    % Clamped plate halves (neutral tint)
+    \fill[tktint] (5,28) rectangle (19,38);
+    \fill[tktint] (33,28) rectangle (47,38);
+    \draw[tkink,line width=0.5pt] (5,38) -- (19,38) -- (19,28) -- (5,28);
+    \draw[tkink,line width=0.5pt] (47,38) -- (33,38) -- (33,28) -- (47,28);
+    % Socket head screw (metal grey)
+    \fill[tkgrid] (15,38) rectangle (37,46);
+    \fill[tkgrid] (21,23) rectangle (31,38);
+    \draw[tkink,line width=0.6pt] (15,38) -- (15,46) -- (37,46) -- (37,38) -- (31,38) -- (31,23) -- (21,23) -- (21,38) -- cycle;
+    % Bearing highlight
+    \draw[tkcobalt,line width=1.4pt] (15,38) -- (19,38);
+    \draw[tkcobalt,line width=1.4pt] (33,38) -- (37,38);
+    % Bearing diameter dimension (pure Inter sans, zero sub-6pt subscripts — m17, m19)
+    \draw[tk leader] (17,38) -- (17,48.5);
+    \draw[tk leader] (35,38) -- (35,48.5);
+    \draw[tk leader,<->] (17,48) -- (35,48);
+    \node[tk label,font=\tkfigticks,anchor=south] at (26,48.4) {Mean dia.\ 5.750 mm};
+    % Preload & normal arrows
+    \draw[tkink,line width=0.9pt,->] (26,23) -- (26,17.5);
+    \node[tk label,font=\tkfigticks,anchor=west] at (27,19.5) {Preload \textit{F}};
+    \draw[tkink,line width=0.8pt,->] (17,31.5) -- (17,37.2);
+    \draw[tkink,line width=0.8pt,->] (35,31.5) -- (35,37.2);
+    \node[tk label,font=\tkfigticks,anchor=north] at (42.5,27.2) {\textit{N} = \textit{F}};
+    \draw[tk leader] (36.5,33.5) -- (41.5,27.5);
+    \fill[tkink] (36.5,33.5) circle (0.8pt);
+    % Left callout with 1.6 pt ink anchor dot
+    \node[tk label,font=\tkfigticks,align=right,anchor=east] at (13.5,42.5) {Flat collar\\seat angle 90\textdegree};
+    \draw[tk leader] (13.5,40.5) -- (16.5,38.2);
+    \fill[tkink] (16.5,38.2) circle (0.8pt);
+    \node[tk label,font=\tkfigticks,align=center,anchor=north] at (11,27.0) {ISO 4762\\head 7.0 mm};
+
+    % Panel (b): 90 deg ISO 10642 countersunk head (right, x = 58..116)
+    \node[tk panel] at (59,52) {b};
+    % Clamped plate with 45 deg cone
+    \fill[tktint] (64,28) -- (78,28) -- (78,32) -- (70,40) -- (64,40) -- cycle;
+    \fill[tktint] (110,28) -- (96,28) -- (96,32) -- (104,40) -- (110,40) -- cycle;
+    \draw[tkink,line width=0.5pt] (64,40) -- (70,40) -- (78,32) -- (78,28) -- (64,28);
+    \draw[tkink,line width=0.5pt] (110,40) -- (104,40) -- (96,32) -- (96,28) -- (110,28);
+    % Countersunk screw
+    \fill[tkgrid] (70,40) -- (104,40) -- (96,32) -- (92,32) -- (92,23) -- (82,23) -- (82,32) -- (78,32) -- cycle;
+    \draw[tkink,line width=0.6pt] (70,40) -- (104,40) -- (96,32) -- (92,32) -- (92,23) -- (82,23) -- (82,32) -- (78,32) -- cycle;
+    % Cone bearing highlight
+    \draw[tkamber,line width=1.4pt] (70,40) -- (78,32);
+    \draw[tkamber,line width=1.4pt] (104,40) -- (96,32);
+    % Bearing diameter dimension
+    \draw[tk leader] (74,36) -- (74,48.5);
+    \draw[tk leader] (100,36) -- (100,48.5);
+    \draw[tk leader,<->] (74,48) -- (100,48);
+    \node[tk label,font=\tkfigticks,anchor=south] at (87,48.4) {Mean dia.\ 6.730 mm};
+    % Preload & normal arrows
+    \draw[tkink,line width=0.9pt,->] (87,23) -- (87,17.5);
+    \node[tk label,font=\tkfigticks,anchor=west] at (88,19.5) {Preload \textit{F}};
+    \draw[tkink,line width=0.8pt,->] (70.5,31.5) -- (74.2,35.2);
+    \draw[tkink,line width=0.8pt,->] (103.5,31.5) -- (99.8,35.2);
+    \node[tk label,font=\tkfigticks,align=center,anchor=north] at (104.5,27.2) {\textit{N} = 1.414 \textit{F}\\(1.655\texttimes\ torque)};
+    \draw[tk leader] (102.5,32.5) -- (104.5,27.5);
+    \fill[tkink] (102.5,32.5) circle (0.8pt);
+    % Cone label
+    \node[tk label,font=\tkfigticks,align=right,anchor=east] at (71,44.2) {90\textdegree\ cone\\half-angle 45\textdegree};
+    \node[tk label,font=\tkfigticks,align=center,anchor=north] at (70,27.0) {ISO 10642\\head 8.96 mm};
+
+    % Bottom strip: ordered K axis (x = 20..112 maps K in [0.10, 0.30], scale = 460 mm per unit K)
+    \draw[tkhair,line width=0.4pt] (0,14.5) -- (114,14.5);
+    \node[tk label,font=\tkfigticks,anchor=west] at (0,5.5) {Nut factor \textit{K}};
+    \draw[tkslatedeep,line width=0.6pt] (20,5.5) -- (112,5.5);
+    \foreach \kv/\kx in {0.10/20, 0.14/38.4, 0.175/54.5, 0.20/66.0, 0.28/102.8, 0.30/112} {
+      \draw[tkslatedeep,line width=0.5pt] (\kx,5.5) -- (\kx,4.2);
+    }
+    \node[tk label,font=\tkfigticks,text=tkslatedeep,anchor=north] at (20,3.8) {0.10};
+    \node[tk label,font=\tkfigticks,text=tkslatedeep,anchor=north] at (112,3.8) {0.30};
+    % Exact head-diameter bands for countersunk M4: 0.1748-0.1825 (x=54.41..57.95) and 0.2534-0.2831 (x=90.56..104.23)
+    \draw[tkamber,line width=1.2pt] (54.4,3.2) -- (58.0,3.2);
+    \draw[tkamber,line width=0.5pt] (54.4,3.2) -- (54.4,4.0) (58.0,3.2) -- (58.0,4.0);
+    \draw[tkamber,line width=1.2pt] (90.6,3.2) -- (104.2,3.2);
+    \draw[tkamber,line width=0.5pt] (90.6,3.2) -- (90.6,4.0) (104.2,3.2) -- (104.2,4.0);
+    % Markers: socket circles (cobalt), csk squares (amber)
+    \fill[tkcobalt] (38.4,5.5) circle (1.2);
+    \fill[tkcobalt] (66.0,5.5) circle (1.2);
+    \fill[tkamber] (53.4,4.4) rectangle (55.6,6.6);
+    \fill[tkamber] (101.7,4.4) rectangle (103.9,6.6);
+    % Labels above axis (socket, pure Inter 7 pt, tkink — m17, m19)
+    \node[tk label,font=\tkfigticks,text=tkink,align=center,anchor=south] at (38.4,7.0) {Socket strip: 0.14};
+    \node[tk label,font=\tkfigticks,text=tkink,align=center,anchor=south] at (70.0,7.0) {Socket clamp: 0.20};
+    % Labels below axis (csk + bands, pure Inter 7 pt, tkink — never amberdeep data colour)
+    \node[tk label,font=\tkfigticks,text=tkink,align=center,anchor=north] at (55.5,2.6) {Csk strip: 0.175\\(band 0.175--0.183)};
+    \node[tk label,font=\tkfigticks,text=tkink,align=center,anchor=north] at (95.5,2.6) {Csk clamp: 0.28\\(band 0.253--0.283)};
+    % Bottom directional summary
+    \draw[tkslatedeep,line width=0.5pt,<-] (22,-6.5) -- (58,-6.5);
+    \node[tk label,font=\tkfigticks,text=tkslatedeep,anchor=north] at (40,-7.0) {Lower \textit{K}: strip checks (largest \textit{F})};
+    \draw[tkslatedeep,line width=0.5pt,->] (65,-6.5) -- (109,-6.5);
+    \node[tk label,font=\tkfigticks,text=tkslatedeep,anchor=north] at (87,-7.0) {Higher \textit{K}: clamp checks (smallest \textit{F})};
+  \end{tikzpicture}}
+  \caption{Conical seating amplifies under-head friction torque by $1.655\times$ on M4 flat-head screws, forcing strictly higher strip and clamp nut factors than flat-collar sockets.
+  (a)~Flat collar ($\alpha = \tkqty{90}{\degree}$, $N = F$, $D_w = \tkqty{5.750}{\milli\meter}$, $d_k = \tkqty{7.0}{\milli\meter}$).
+  (b)~\tkqty{90}{\degree} cone ($\alpha = \tkqty{45}{\degree}$, $N = \sqrt{2}\,F \approx 1.414\,F$, $D_w = \tkqty{6.730}{\milli\meter}$, $d_k = \tkqty{8.96}{\milli\meter}$).
+  Bottom: the four ordered constants ($0.14 < 0.175 < 0.20 < 0.28$) with exact M4 head-diameter bands; friction values are modeled, not measured.}
+  \label{fig:fig02_kcsk_wedge_mechanics}
+\end{figure}
+
+Inverting the two-digit VDI~2230 shorthand ($0.16\,P + 0.58\,d_2\,\mu + 0.5\,D_w\,\mu$) at the M4 socket bounds ($P = \tkqty{0.7}{\milli\meter}$, tabulated ISO~724 $d_2 = \tkqty{3.545}{\milli\meter}$, $D_{w,\mathrm{sock}} = \tkqty{5.750}{\milli\meter}$) yields uniform reference friction $\mu = 0.0909$ (wet Loctite~243) and $\mu = 0.1395$ (dry aluminum).
+Evaluating \eqref{eq:vdi2230_exact} at those values with 3-decimal tabulated ISO~724 pitch diameters ($d_2 = \tkqty{2.675}{\milli\meter}$ on M3 and \tkqty{3.545}{\milli\meter} on M4) gives $K_{\mathrm{sock}} = 0.1397 \approx 0.14$ wet and $0.1995 \approx 0.20$ dry.
+On an M4 ISO~10642 head, \eqref{eq:vdi2230_exact} yields wet $K_{\mathrm{csk}}$ from $0.1748$ (nominal $d_k = \tkqty{8.00}{\milli\meter}$) to $0.1825$ (max $d_{k,\mathrm{theo}} = \tkqty{8.96}{\milli\meter}$), and dry $K_{\mathrm{csk}}$ from $0.2534$ (nominal, $\mu = 0.1395$) up to $0.2831$ (max $d_k$, $\mu = 0.150$).
+Accordingly, \tkpath{cad/lib/build.py}:1237\nobreakdash--1255 defines four canonical constants whose strict ordering \eqref{eq:k_ordering} is asserted at \tkpath{tests/test_audit_20261207_cad.py}:2886:
+\begin{equation}
+\begin{split}
+  K_{\mathrm{strip,sock}} = 0.14 &< K_{\mathrm{strip,csk}} = 0.175 \\
+  &< K_{\mathrm{clamp,sock}} = 0.20 < K_{\mathrm{clamp,csk}} = 0.28.
+\end{split}
+\label{eq:k_ordering}
+\end{equation}
+
+\begin{table}[tbp]
+  \centering
+  \caption{Adopted dual-bound nut factors bound wet thread-strip and dry clamping regimes across flat-collar socket and \tkqty{90}{\degree} countersunk M4 heads ($P = \tkqty{0.7}{\milli\meter}$, ISO~724 $d_2 = \tkqty{3.545}{\milli\meter}$, $d_h = \tkqty{4.5}{\milli\meter}$).
+  Evaluating M4 sockets at the unified dry upper bound $\mu = 0.150$ yields $K_{\max} = 0.2124$ ($+6.2\%$ above $0.200$). Provenance: C~code, A~analytical.}
+  \label{tab:T2_nut_factor_model}
+  \small
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}l l S[table-format=1.3] S[table-format=1.3] S[table-format=1.4] S[table-format=1.4] >{\raggedright\arraybackslash}X l@{}}
+    \toprule
+    Head standard & Regime & {Code $K$} & {Ref.\ $\mu$} & {VDI $K_{\min}$} & {VDI $K_{\max}$} & Verification checks & Anchor (C) \\
+    \midrule
+    ISO~4762 socket & Strip (wet) & 0.140 & 0.091 & 0.1397 & {---}  & Strip ratio $\le \rho_{\max}$ & \tkpath{build.py}:1237 \\
+    ISO~4762 socket & Clamp (dry) & 0.200 & 0.140 & 0.1995 & 0.2124 & Clamp, slip, separation, catch & \tkpath{build.py}:1241 \\
+    ISO~10642 csk   & Strip (wet) & 0.175 & 0.091 & 0.1748 & 0.1825 & Strip ratio $\le \rho_{\max}$ & \tkpath{build.py}:1245 \\
+    ISO~10642 csk   & Clamp (dry) & 0.280 & 0.150 & 0.2534 & 0.2831 & Dry clamp and slip hold & \tkpath{build.py}:1250 \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\Cref{tab:T2_nut_factor_model} summarizes the four constants of \eqref{eq:k_ordering}, their exact VDI~2230 check values, and the verification predicates each bound drives.
+Whereas $K_{\mathrm{strip,csk}} = 0.175$ sits at the conservative lower end of the wet countersunk band ($0.1748$--$0.1825$), $K_{\mathrm{clamp,csk}} = 0.28$ rounds the upper ISO~10642 $\mu = 0.150$ value ($0.2831$, $-1.1\%$, covering $\mu \le 0.1482$ at $d_{k,\mathrm{theo}}$; \cref{app:kcsk_derivation}).
+Notice also a reference-friction asymmetry across head types: $K_{\mathrm{clamp,sock}} = 0.20$ corresponds to $\mu = 0.1395$ ($K = 0.1995$), whereas evaluating M4 ISO~4762 sockets at the unified $\mu = 0.150$ dry upper bound raises $K$ to $0.2124$ ($+6.2\%$).
+We retain the committed constants when reporting \texttt{744e8cc} pass counts and quantify the unified-$\mu = 0.150$ sensitivity on tight socket joints (\texttt{X02}\,$\to$\,\texttt{RS03} and \texttt{C4a}) directly in \cref{sec:results_margins} and \cref{app:torque_schedule}.
+
+\subsection{Robot torque schedule, insert caps, and locking chemistry}
+\label{sec:preload_schedule}
+
+\begin{table}[tbp]
+  \centering
+  \caption{All nine on-robot torque classes satisfy their committed wet strip-ratio caps, while daggers mark three classes affected by open tolerance-step or undowelled-friction findings (\cref{sec:results_margins}: the \mbox{ISO~2768-1} class~m \tkqty{\pm 0.20}{\milli\meter} step raises \texttt{W06} strip to $0.741\times$, \texttt{L02} strip to $0.706\times$, and \texttt{RS00} blind reach to \tkqty{4.820}{\milli\meter}; undowelled \texttt{L14}/\texttt{W03}\nobreakdash--\texttt{W07} hold \tkqty{8.10}{\newton\meter} vs.\ \tkqty{14.0}{\newton\meter} limit and \tkqty{8.54}{\newton\meter} static CoP roll).
+  Strip ratios use wet $K_s$ against modeled \tkqty{186.0}{\mega\pascal} \mbox{6061-T6} shear; dry holds use $K_c$ and $\mu_f = 0.15$. Abbreviations: pk~vendor peak, lim~software limit. Provenance: code and docstrings (plus analytical probes on daggered rows).}
+  \label{tab:T1_torque_schedule}
+  \small\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.22in} l S[table-format=1.2] S[table-format=1.3] S[table-format=1.2] S[table-format=1.2] S[table-format=1.2,table-space-text-pre={$\le\,$},table-space-text-post={$^\dagger$}] S[table-format=1.2] >{\raggedright\arraybackslash}X l@{}}
+    \toprule
+    Joint / site & Head & {$T$} & {$K_s$} & {$K_c$} & {$F_c$} & {Strip} & {Cap} & Dry hold vs.\ demand & Lock \\
+                 &      & {(\tkunit{\newton\meter})} & & & {(\tkunit{\kilo\newton})} & & & & \\
+    \midrule
+    RS M4 outputs (\texttt{L01/02/06}, \texttt{A02}) & Sock M4 & 1.30 & 0.140 & 0.20 & 1.63 & {$\le\,$}0.68{$^\dagger$} & 0.70 & 2--3 pins + \qtyrange{17.6}{22.2}{\newton\meter} & 243 \\
+    \texttt{A01}+\texttt{A10}\,$\to$\,\texttt{RS02} (no pins) & Csk M4 & 1.80 & 0.175 & 0.28 & 1.61 & 0.61 & 0.70 & \tkqty{17.36}{\newton\meter} $> 17.0$ pk; $1.93\times$ lim & 243 \\
+    \texttt{RS00} outputs (\texttt{A05}, \texttt{L14}, \texttt{W06})$^\dagger$ & Sock M3 & 0.40 & 0.140 & 0.20 & 0.67 & {$\le\,$}0.69{$^\dagger$} & 0.70 & \tkqty{8.10}{\newton\meter} $> 2.25\times$ stall; $< 14$ lim$^\dagger$ & 243 \\
+    M3 into $\ge 8$\,mm housings & Csk M3 & 1.00 & 0.175 & 0.28 & 1.19 & {$\le\,$}0.50 & 0.70 & $\ge \tkqty{58.6}{\newton\meter}$ (RS); \tkqty{13.7}{\newton\meter} (\texttt{EL05}) & 243 \\
+    M4 into \texttt{RS03} (\texttt{L01}, \texttt{L03}) & Csk M4 & 2.20 & 0.175 & 0.28 & 1.96 & {$\le\,$}0.55 & 0.70 & \tkqty{115.5}{\newton\meter} ($1.93\times$ \tkqty{60}{\newton\meter} pk) & 243 \\
+    M3 into \texttt{RS00} (\texttt{L10}, \texttt{A03}, \texttt{W05})$^\dagger$ & Csk M3 & 0.60 & 0.175 & 0.28 & 0.71 & 0.48 & 0.70 & \tkqty{16.07}{\newton\meter} $> \tkqty{14.0}{\newton\meter}$ pk$^\dagger$ & 243 \\
+    M4 into \texttt{EL05} (sorted) & Sock M4 & 0.35 & 0.140 & 0.20 & 0.44 & 0.47 & 0.50 & \tkqty{438}{\newton} $> \tkqty{330}{\newton}$ + 3 pins & 243 \\
+    \texttt{W05} into \texttt{W01} (DIN~125) & Sock M5 & 2.00 & 0.140 & 0.20 & 2.00 & 0.59 & 0.70 & \tkqty{600}{\newton} $> 3.2\times$ \tkqty{186.7}{\newton} & 243 \\
+    Waist tabs\,$\to$\,\texttt{PEM S-M4-0} & Sock M4 & 1.50 & {---} & 0.20 & 1.88 & {0.63\,$T_{\mathrm{out}}$} & {---} & \tkqty{1.88}{\kilo\newton} ($6.89\times$ \tkqty{272}{\newton} catch) & 222 \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\Cref{tab:T1_torque_schedule} lists the nine primary on-robot torque classes across legs, arms, torso waist, and wheeled base; bench fixtures and special non-actuator classes appear in \cref{app:torque_schedule}.
+To keep every fastener away from the uncalibrated lower mark of an oversized tool, lines~328\nobreakdash--329 of \tkpath{docs/build.md} partition assembly across three calibrated drivers: a low-range screwdriver (\qtyrange{0.3}{1.2}{\newton\meter}) for \qtylist{0.35;0.4;0.6;0.65;0.75;0.8;1.0;1.2}{\newton\meter}; a mid-range screwdriver (\qtyrange{1.0}{6.0}{\newton\meter}) for \qtylist{1.3;1.5;1.8;2.0;2.2;4.0}{\newton\meter}; and a $1/4$\,in click wrench (\qtyrange{5}{25}{\newton\meter}) for the \tkqty{12.0}{\newton\meter} M8 hoist-eye and 4040 column bolts.
+
+\paragraph{Polymer-versus-metal locking-chemistry partition and insert caps}
+Applying medium-strength methacrylate threadlocker (Loctite~243) across mixed metal/polymer joints causes three distinct failure modes:
+(1)~on knurled brass heat-set inserts in printed thermoplastics~\cite{kastner2023inserts} (\texttt{X02} \mbox{PA6-CF} clamp \mbox{$\mathrm{M5}\tkby 5.8$} inserts capped at $\le \tkqty{1.5}{\newton\meter}$; \texttt{H04}\,$\to$\,\texttt{H02} MJF PA12 phone clip \mbox{$\mathrm{M3}\tkby 4$} inserts capped at $\le \tkqty{0.4}{\newton\meter}$), cured Loctite~243 breakaway torque (\qtyrange{3}{5}{\newton\meter}) spins out inserts while uncured esters stress-craze polymers, requiring strictly dry assembly;
+(2)~on sheet-metal \texttt{PEM S-M4-0} clinch nuts (waist tabs and \texttt{P04} fuse rail), disassembly torque must stay below PEM's \tkqty{2.37}{\newton\meter} torque-out rating, requiring low-strength Loctite~222 (purple); and
+(3)~on actuator output dowel pins, oversize ($+0.05$ to $+0.10$\,\tkunit{\milli\meter}) vendor bores require cylindrical retaining compound (Loctite~603, 1-hour cure) so inverted hip-yaw dowels on \texttt{L01} cannot walk out under gait vibration.
+Nyloc through-bolts (\tkqty{1.0}{\newton\meter} M3, \tkqty{2.2}{\newton\meter} M4) and the Intel RealSense D435i mount (\tkqty{0.4}{\newton\meter} bare \mbox{$\mathrm{M3}\tkby 6$} per Intel datasheet 337029-017 rev.~023 Fig.~\mbox{10-9}, at most \tkqty{3.0}{\milli\meter} insertion) likewise prohibit Loctite~243; \cref{tab:threadlocker_matrix} partitions all four locking classes.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Four locking-chemistry classes partition \texttt{tk1}'s metal and polymer fasteners to prevent clinch-nut spin-out, insert twist-out, polymer crazing, and dowel walk-out (sources: \texttt{docs/build.md}:330--347, \texttt{cad/bench.py}:113--116, and \texttt{cad/phone.py}:142--148).}
+  \label{tab:threadlocker_matrix}
+  \small\renewcommand{\arraystretch}{1.12}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.25in}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Chemistry / spec & Permitted fastener classes & Forbidden sites and failure prevented \\
+    \midrule
+    Loctite 243 (medium) & Steel-into-aluminum actuator housings/outputs, \texttt{W05} M5, M6 idler axles, M8 hoist eyes, M8 column/T-nuts & PEM clinch nuts (spin-out $> \tkqty{2.37}{\newton\meter}$), nylocs (ring attack), printed PETG, brass inserts, C3 gauge bar \\
+    Loctite 222 (low)    & All \texttt{PEM S-M4-0} and \texttt{S-M3-1} clinch nuts (waist tabs, \texttt{P04} fuse rail, \texttt{T07} IMU carrier) & Keeps disassembly breakaway below \tkqty{2.37}{\newton\meter} clinch torque-out across module swaps \\
+    Loctite 603 (1\,h)   & All ISO~2338 m6 dowel pins in \texttt{RS03}/\texttt{RS02}/\texttt{RS06}/\texttt{RS00} output bores & Retains pins in $+0.05$--$0.10$\,\tkunit{\milli\meter} vendor slip bores; stops inverted \texttt{L01} dowel walk-out \\
+    None (dry)           & Nyloc through-bolts, \texttt{X02} M5 ($\le \tkqty{1.5}{\newton\meter}$) and \texttt{H04} M3 ($\le \tkqty{0.4}{\newton\meter}$) inserts, \texttt{T07} M2.5, C3 gauge, D435i & Prevents spinning brass inserts in \mbox{PA6-CF}/PA12, polymer crazing, and crushing plywood or printed bosses \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\paragraph{Open build-guide documentation gap}
+Auditing \tkpath{cad/out/fasteners.csv} against \tkpath{docs/build.md}:326\nobreakdash--347 showed that although tests check non-actuator aluminum joints such as thigh and shin standoffs (28\tkby$\mathrm{M4}\tkby 12$ at \tkqty{2.2}{\newton\meter}) and ankle-block sides (\texttt{L08}/\texttt{L09} to \texttt{L10}/\texttt{L11}, 16\tkby$\mathrm{M3}\tkby 10$ at \tkqty{1.0}{\newton\meter}), the manual assigns \tkqty{1.0}{\newton\meter} only to ``M3 into 8\,mm actuator housings'' and \tkqty{2.2}{\newton\meter} only to ``M4 into robot RS03 housings.''
+Consequently, eight rows in \tkpath{fasteners.csv}---the 28\tkby$\mathrm{M4}\tkby 12$ standoffs, 16\tkby$\mathrm{M3}\tkby 10$ ankle-block screws, 4\tkby$\mathrm{M4}\tkby 8$ \texttt{X13} PSU bracket screws, 4\tkby$\mathrm{M5}\tkby 40$ \texttt{X03} bench feet, 2\tkby$\mathrm{M3}\tkby 14$ \texttt{DD11} inlet screws, 16\tkby$\mathrm{M3}\tkby 6$ \texttt{SO-101}/\texttt{H02} screws, 4\tkby$\mathrm{M3}\tkby 10$ \texttt{H01} screws, and 8\tkby M2 self-tapping screws---lack explicit torque or snug-by-hand guidance in \tkpath{docs/build.md} (\cref{app:torque_schedule}).
+We report these omissions directly rather than attributing test-only constants to the build guide.

@@ -1,0 +1,3167 @@
+{
+  "schema": "p14-figure-manifest/2",
+  "paper": {
+    "volume": "vol3-hand-glove-dog",
+    "slug": "p14-dog1-causal-control",
+    "working_title": "dog1 Causal Embedded/Pi Control, WebSocket Safety Latches, and MuJoCo Locomotion"
+  },
+  "generated_on": "2026-12-09",
+  "generator": "figures/_manifest.py",
+  "repo": {
+    "name": "dog1",
+    "pin": "3b88c5e",
+    "pin_full": "3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a",
+    "source_hashes_checked_at_pin": true
+  },
+  "design_system": {
+    "style": "../../_design_system/tk_plot_style.py",
+    "version": "1.0",
+    "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+    "preamble": "../../_design_system/tk_series.sty",
+    "shared_helpers": "figures/_p14common.py"
+  },
+  "environment": {
+    "python": "3.12.13",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "pillow": "13.0.0",
+    "pymupdf": "2.1",
+    "render_env": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "MPLBACKEND": "Agg",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "warnings": "error::UserWarning"
+  },
+  "house_rules": {
+    "widths_in": {
+      "4.6": [
+        "fig02_control_stack",
+        "fig03_can_frame_budget",
+        "fig08_trot_gait_analytic",
+        "fig09_locomotion_check_trace",
+        "fig11_campaign_scale",
+        "fig12_cosim_guard_matrix"
+      ],
+      "6.5": [
+        "dog1-stance-hero",
+        "fig04_supervisor_statechart",
+        "fig05_causal_ack_sequence",
+        "fig06_app_power_risk_latches",
+        "fig07_wire_frame_layouts",
+        "fig10_causal_ack_fuzz_trace",
+        "fig13_review_rounds"
+      ]
+    },
+    "fonts": [
+      "Inter-Bold",
+      "Inter-Italic",
+      "Inter-Regular"
+    ],
+    "text_sizes_pt": [
+      7.0,
+      8.0
+    ],
+    "text_inks": {
+      "cobalt": {
+        "hex": "#2C5896",
+        "spans": 3,
+        "wcag_contrast_on_white": 7.13
+      },
+      "ink": {
+        "hex": "#15171C",
+        "spans": 255,
+        "wcag_contrast_on_white": 17.93
+      },
+      "slate": {
+        "hex": "#6A7282",
+        "spans": 30,
+        "wcag_contrast_on_white": 4.84
+      },
+      "slatedeep": {
+        "hex": "#3A4150",
+        "spans": 421,
+        "wcag_contrast_on_white": 10.23
+      }
+    },
+    "legend_calls": 0
+  },
+  "latex": {
+    "geometry": {
+      "preamble": "../../_design_system/tk_series.sty",
+      "package": "2026/12/08 v1.0 Total Kinematics Technical Series design system",
+      "text_width_in": 4.6,
+      "text_width_line": 366,
+      "outset_in": 0.95,
+      "outset_line": 373,
+      "wide_width_in": 6.5,
+      "tkwide_line": 680,
+      "tkwidegraphic_line": 681,
+      "single_column": true
+    },
+    "main_tex": "main.tex"
+  },
+  "recorders": [
+    {
+      "path": "figures/src/render_dog1_hero.py",
+      "sha256": "73e07404b1ec1719b672bd9ca84654f97c29a88dd16013675cc55e4801ed9527",
+      "figure": "fig01 (dog1-stance-hero)",
+      "command": "git -C <dog1 checkout> archive 3b88c5e | tar -x -C <export>; python -B figures/src/render_dog1_hero.py <export>",
+      "outputs": [
+        "figures/plates/dog1-stance-hero.png",
+        "figures/plates/dog1-stance-hero.plate.json"
+      ],
+      "run_from": "the paper folder"
+    },
+    {
+      "path": "figures/src/fig01_stack.py",
+      "sha256": "a2eff47becdec8d1a1367871c0c111959f870d30de6673557862d0f2a6aa5829",
+      "figure": "fig02",
+      "command": "python -B figures/src/fig01_stack.py --repo <dog1 checkout>",
+      "outputs": [
+        "figures/data/fig01_stack.json"
+      ],
+      "run_from": "the paper folder"
+    },
+    {
+      "path": "figures/src/fig03_supervisor.py",
+      "sha256": "99125485cd3945c3efdfb91beb4738ef59fb1f6ad270886e1cb665ec20383930",
+      "figure": "fig04",
+      "command": "python -B figures/src/fig03_supervisor.py --repo <dog1 checkout>",
+      "outputs": [
+        "figures/data/fig03_supervisor.json"
+      ],
+      "run_from": "the paper folder"
+    },
+    {
+      "path": "figures/src/fig04_sequence.py",
+      "sha256": "f8b3a1664d41345757b23d0ea0da6090c1c500dc3691f77115e5bb73569364c4",
+      "figure": "fig05 (encoding reused by fig02)",
+      "command": "python -B figures/src/fig04_sequence.py --repo <dog1 checkout>",
+      "outputs": [
+        "figures/data/fig04_sequence.json"
+      ],
+      "run_from": "the paper folder"
+    },
+    {
+      "path": "figures/src/fig05_latches.py",
+      "sha256": "3d155cce69627e2abc01a0de655e4501d8bab9b527d1f876761520ab3b5076c1",
+      "figure": "fig06",
+      "command": "python -B figures/src/fig05_latches.py --repo <dog1 checkout> [--tmp <dir>] [--node <node>]",
+      "outputs": [
+        "figures/data/fig05_latches.json"
+      ],
+      "run_from": "the paper folder"
+    },
+    {
+      "path": "figures/src/fig06_replay.py",
+      "sha256": "1a5bfc971a0c4ff035cb3a9224d95cc8fa029f419e198d50ff832ecd39f59563",
+      "figure": "fig10",
+      "command": "python -B figures/src/fig06_replay.py <export of 3b88c5e>",
+      "outputs": [
+        "figures/data/fig06_replay.json",
+        "figures/data/fig06_seed0.csv",
+        "figures/data/fig06_seed10000.csv"
+      ],
+      "run_from": "the paper folder"
+    },
+    {
+      "path": "figures/src/fig08_cells.py",
+      "sha256": "e4a0dd54502d736c83a0f6328aff4d4061a195259af345ada1ddc648478e430c",
+      "figure": "fig12",
+      "command": "python -B figures/src/fig08_cells.py <clean git archive of the pinned commit> --node node",
+      "outputs": [
+        "figures/data/fig08_cells.csv",
+        "figures/data/fig08_cells.json"
+      ],
+      "run_from": "the paper folder"
+    },
+    {
+      "path": "figures/src/fig09_params.py",
+      "sha256": "044a1f2a2b45ca4d7e7c1e3b130dde1baa9c81cc228a117fdd6508fbcdec9aaf",
+      "figure": "fig08",
+      "command": "python -B figures/src/fig09_params.py --repo <dog1 checkout>",
+      "outputs": [
+        "figures/data/fig09_gait_params.csv",
+        "figures/data/fig09_gait_params.json"
+      ],
+      "run_from": "the paper folder"
+    },
+    {
+      "path": "figures/src/fig10_run.py",
+      "sha256": "51c891dd1402652dec03ba9aab9cf4589fe4fd76bda2668e61b7a4d076eab4cd",
+      "figure": "fig09",
+      "command": "python -B figures/src/fig10_run.py <export of 3b88c5e>; python -B figures/src/fig10_run.py <export of 3b88c5e> --mass-total-kg 8.94",
+      "outputs": [
+        "figures/data/fig10_run_committed.csv",
+        "figures/data/fig10_run_committed.json",
+        "figures/data/fig10_run_mass8.94kg.csv",
+        "figures/data/fig10_run_mass8.94kg.json"
+      ],
+      "run_from": "the paper folder"
+    },
+    {
+      "path": "figures/src/fig11_layouts.py",
+      "sha256": "26ebcd5d108b0651e027246d7dc0bfcc0f258875c651a652693e4ecd1952c747",
+      "figure": "fig07",
+      "command": "python -B figures/src/fig11_layouts.py <clean git archive of the pinned commit>",
+      "outputs": [
+        "figures/data/fig11_fields.csv",
+        "figures/data/fig11_fields.json"
+      ],
+      "run_from": "the paper folder"
+    }
+  ],
+  "summary_table": [
+    {
+      "n": 1,
+      "figure": "dog1-stance-hero",
+      "size_in": "6.5 x 3.25",
+      "png": "3900 x 1950 px @ 600 dpi",
+      "include": "main.tex:49",
+      "environment": "tkteaser",
+      "label": "fig:fig_hero_dog1_stance",
+      "scale_under_current_include": 1.0,
+      "pdf": null,
+      "png_path": "figures/plates/dog1-stance-hero.png",
+      "script": "figures/src/render_dog1_hero.py"
+    },
+    {
+      "n": 2,
+      "figure": "fig02_control_stack",
+      "size_in": "4.6 x 3.1",
+      "png": "1380 x 930 px @ 300 dpi",
+      "include": "sections/03_system_architecture.tex:18",
+      "environment": "figure",
+      "label": "fig:fig_four_tier_control_stack",
+      "scale_under_current_include": 1.0,
+      "pdf": "figures/fig02_control_stack.pdf",
+      "png_path": "figures/fig02_control_stack.png",
+      "script": "figures/fig02_control_stack.py"
+    },
+    {
+      "n": 3,
+      "figure": "fig03_can_frame_budget",
+      "size_in": "4.6 x 2.52",
+      "png": "1380 x 756 px @ 300 dpi",
+      "include": "sections/03_system_architecture.tex:63",
+      "environment": "figure",
+      "label": "fig:fig_can_bus_frame_budget",
+      "scale_under_current_include": 1.0,
+      "pdf": "figures/fig03_can_frame_budget.pdf",
+      "png_path": "figures/fig03_can_frame_budget.png",
+      "script": "figures/fig03_can_frame_budget.py"
+    },
+    {
+      "n": 4,
+      "figure": "fig04_supervisor_statechart",
+      "size_in": "6.5 x 3.98",
+      "png": "1950 x 1194 px @ 300 dpi",
+      "include": "sections/04_causal_safety_mechanisms.tex:19",
+      "environment": "figure",
+      "label": "fig:fig_teensy_supervisor_state_machine",
+      "scale_under_current_include": 1.0,
+      "pdf": "figures/fig04_supervisor_statechart.pdf",
+      "png_path": "figures/fig04_supervisor_statechart.png",
+      "script": "figures/fig04_supervisor_statechart.py"
+    },
+    {
+      "n": 5,
+      "figure": "fig05_causal_ack_sequence",
+      "size_in": "6.5 x 5",
+      "png": "1950 x 1500 px @ 300 dpi",
+      "include": "sections/04_causal_safety_mechanisms.tex:102",
+      "environment": "figure",
+      "label": "fig:fig_causal_ack_sequence_across_tiers",
+      "scale_under_current_include": 1.0,
+      "pdf": "figures/fig05_causal_ack_sequence.pdf",
+      "png_path": "figures/fig05_causal_ack_sequence.png",
+      "script": "figures/fig05_causal_ack_sequence.py"
+    },
+    {
+      "n": 6,
+      "figure": "fig06_app_power_risk_latches",
+      "size_in": "6.5 x 4.71",
+      "png": "1950 x 1413 px @ 300 dpi",
+      "include": "sections/04_causal_safety_mechanisms.tex:135",
+      "environment": "figure",
+      "label": "fig:fig_app_power_risk_latch_state_machine",
+      "scale_under_current_include": 1.0,
+      "pdf": "figures/fig06_app_power_risk_latches.pdf",
+      "png_path": "figures/fig06_app_power_risk_latches.png",
+      "script": "figures/fig06_app_power_risk_latches.py"
+    },
+    {
+      "n": 7,
+      "figure": "fig07_wire_frame_layouts",
+      "size_in": "6.5 x 4.1",
+      "png": "1950 x 1230 px @ 300 dpi",
+      "include": "sections/04_causal_safety_mechanisms.tex:162",
+      "environment": "figure",
+      "label": "fig:fig_wire_frame_byte_layouts",
+      "scale_under_current_include": 1.0,
+      "pdf": "figures/fig07_wire_frame_layouts.pdf",
+      "png_path": "figures/fig07_wire_frame_layouts.png",
+      "script": "figures/fig07_wire_frame_layouts.py"
+    },
+    {
+      "n": 8,
+      "figure": "fig08_trot_gait_analytic",
+      "size_in": "4.6 x 3.287",
+      "png": "1380 x 986 px @ 300 dpi",
+      "include": "sections/05_mujoco_locomotion.tex:32",
+      "environment": "figure",
+      "label": "fig:fig_mujoco_trot_gait_diagram",
+      "scale_under_current_include": 1.0,
+      "pdf": "figures/fig08_trot_gait_analytic.pdf",
+      "png_path": "figures/fig08_trot_gait_analytic.png",
+      "script": "figures/fig08_trot_gait_analytic.py"
+    },
+    {
+      "n": 9,
+      "figure": "fig09_locomotion_check_trace",
+      "size_in": "4.6 x 4.89",
+      "png": "1380 x 1467 px @ 300 dpi",
+      "include": "sections/05_mujoco_locomotion.tex:79",
+      "environment": "figure",
+      "label": "fig:fig_mujoco_locomotion_check_trace",
+      "scale_under_current_include": 1.0,
+      "pdf": "figures/fig09_locomotion_check_trace.pdf",
+      "png_path": "figures/fig09_locomotion_check_trace.png",
+      "script": "figures/fig09_locomotion_check_trace.py"
+    },
+    {
+      "n": 10,
+      "figure": "fig10_causal_ack_fuzz_trace",
+      "size_in": "6.5 x 3.84",
+      "png": "1950 x 1152 px @ 300 dpi",
+      "include": "sections/06_adversarial_verification.tex:27",
+      "environment": "figure",
+      "label": "fig:fig_causal_ack_fuzz_trace",
+      "scale_under_current_include": 1.0,
+      "pdf": "figures/fig10_causal_ack_fuzz_trace.pdf",
+      "png_path": "figures/fig10_causal_ack_fuzz_trace.png",
+      "script": "figures/fig10_causal_ack_fuzz_trace.py"
+    },
+    {
+      "n": 11,
+      "figure": "fig11_campaign_scale",
+      "size_in": "4.6 x 3.16",
+      "png": "1380 x 948 px @ 300 dpi",
+      "include": "sections/06_adversarial_verification.tex:39",
+      "environment": "figure",
+      "label": "fig:fig_adversarial_campaign_ledger",
+      "scale_under_current_include": 1.0,
+      "pdf": "figures/fig11_campaign_scale.pdf",
+      "png_path": "figures/fig11_campaign_scale.png",
+      "script": "figures/fig11_campaign_scale.py"
+    },
+    {
+      "n": 12,
+      "figure": "fig12_cosim_guard_matrix",
+      "size_in": "4.6 x 3.3",
+      "png": "1380 x 990 px @ 300 dpi",
+      "include": "sections/06_adversarial_verification.tex:111",
+      "environment": "figure",
+      "label": "fig:fig_app_cosim_guard_matrix",
+      "scale_under_current_include": 1.0,
+      "pdf": "figures/fig12_cosim_guard_matrix.pdf",
+      "png_path": "figures/fig12_cosim_guard_matrix.png",
+      "script": "figures/fig12_cosim_guard_matrix.py"
+    },
+    {
+      "n": 13,
+      "figure": "fig13_review_rounds",
+      "size_in": "6.5 x 2.7",
+      "png": "1950 x 810 px @ 300 dpi",
+      "include": "sections/09_appendix.tex:124",
+      "environment": "figure",
+      "label": "fig:fig_review_round_trajectory_r1_r32",
+      "scale_under_current_include": 1.0,
+      "pdf": "figures/fig13_review_rounds.pdf",
+      "png_path": "figures/fig13_review_rounds.png",
+      "script": "figures/fig13_review_rounds.py"
+    }
+  ],
+  "figures": [
+    {
+      "n": 1,
+      "stem": "dog1-stance-hero",
+      "title": "dog1 neutral-stance P1 CAD hero plate",
+      "pdf": null,
+      "png": {
+        "path": "figures/plates/dog1-stance-hero.png",
+        "bytes": 356894,
+        "sha256": "1691333d590c0e5c4e6d0fb8577ed27e53916a8ea934cea127968a8cda8d26c4",
+        "px": [
+          3900,
+          1950
+        ],
+        "dpi": 600,
+        "mode": "RGB",
+        "corners_white": true,
+        "paper_white_fraction": 0.8142,
+        "text_chunks": {
+          "Software": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+        }
+      },
+      "size_in": {
+        "width": 6.5,
+        "height": 3.25,
+        "class": "wide"
+      },
+      "dpi": 600,
+      "script": {
+        "path": "figures/src/render_dog1_hero.py",
+        "sha256": "73e07404b1ec1719b672bd9ca84654f97c29a88dd16013675cc55e4801ed9527",
+        "width_class": "wide",
+        "save_dpi": 600,
+        "legend_calls": 0
+      },
+      "sidecars": [
+        {
+          "path": "figures/plates/dog1-stance-hero.plate.json",
+          "bytes": 20903,
+          "sha256": "67ce45773cb413a09545be452dfe691378d185bcd7bc6a7fd8f98a86d47e67f1"
+        }
+      ],
+      "include": {
+        "file": "main.tex",
+        "line": 49,
+        "command": "\\tkteaser",
+        "options": "width=\\tkwidewidth",
+        "environment": "tkteaser",
+        "placement": "in-flow",
+        "label": "fig:fig_hero_dog1_stance",
+        "conditional": false,
+        "width_spec": "\\tkwidewidth",
+        "effective_width_in": 6.5,
+        "scale": 1.0,
+        "status": "native size"
+      },
+      "provenance": {
+        "kind": "P1 CAD hero plate (digital perspective three-quarter render from committed STEP files)",
+        "summary": "P1 CAD hero plate rendered from all 28 committed STEP part files (53 placed instances) at commit 3b88c5e by figures/src/render_dog1_hero.py; largest STEP/STL extent deviation 0.1 mm; 6.5 x 3.25 in @ 600 dpi RGB on pure white.",
+        "data_files": [],
+        "recorders": [
+          "figures/src/render_dog1_hero.py"
+        ],
+        "manuscript_sources": [],
+        "key_values": {
+          "part_files": 28,
+          "part_instances": 53,
+          "largest_extent_deviation_mm": 0.1,
+          "camera": {
+            "projection": "perspective",
+            "direction": [
+              1.0,
+              -1.0,
+              0.6
+            ],
+            "up": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "fovy_deg": 18.0,
+            "elevation_deg": 22.99,
+            "eye_mm": [
+              1616.195,
+              -1611.357,
+              861.156
+            ],
+            "target_mm": [
+              17.0,
+              -12.162,
+              -98.362
+            ],
+            "distance_mm": 2456.731
+          },
+          "output": {
+            "width_in": 6.5,
+            "height_in": 3.25,
+            "dpi": 600,
+            "supersample": 2,
+            "formats": [
+              "png"
+            ],
+            "png_px": [
+              3900,
+              1950
+            ],
+            "png_sha256": "1691333d590c0e5c4e6d0fb8577ed27e53916a8ea934cea127968a8cda8d26c4",
+            "framing": {
+              "fill_w": 0.4023,
+              "fill_h": 0.8151,
+              "fill_limiting": 0.8151,
+              "margins": {
+                "left": 0.2988,
+                "right": 0.2988,
+                "top": 0.0744,
+                "bottom": 0.1105
+              },
+              "min_margin_short_side_frac": 0.0744
+            }
+          },
+          "honesty": "digital render of repository geometry; not a photograph; no dog1 hardware has been ordered, printed, or assembled"
+        },
+        "commands": [
+          "git -C build/dog1 archive 3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a | tar -x -C build/dog1-3b88c5e; python3 -B figures/src/render_dog1_hero.py build/dog1-3b88c5e"
+        ],
+        "pinned_sources": {
+          "files": [
+            "stl/battery_cradle.stl",
+            "stl/cam_mount.stl",
+            "stl/capstan_drum_bl_a.stl",
+            "stl/capstan_drum_bl_b.stl",
+            "stl/capstan_drum_br_a.stl",
+            "stl/capstan_drum_br_b.stl",
+            "stl/capstan_drum_fl_a.stl",
+            "stl/capstan_drum_fl_b.stl",
+            "stl/capstan_drum_fr_a.stl",
+            "stl/capstan_drum_fr_b.stl",
+            "stl/capstan_small_drum_a.stl",
+            "stl/capstan_small_drum_b.stl",
+            "stl/carrier_bl.stl",
+            "stl/carrier_br.stl",
+            "stl/carrier_fl.stl",
+            "stl/carrier_fr.stl",
+            "stl/chassis_core_front.stl",
+            "stl/chassis_core_rear.stl",
+            "stl/ebox.stl",
+            "stl/ebox_lid.stl",
+            "stl/hip_block_front.stl",
+            "stl/hip_block_rear.stl",
+            "stl/leg_crank.stl",
+            "stl/leg_distal_front.stl",
+            "stl/leg_distal_rear_left.stl",
+            "stl/leg_distal_rear_right.stl",
+            "stl/leg_foot_cup.stl",
+            "stl/step/battery_cradle.step",
+            "stl/step/cam_mount.step",
+            "stl/step/capstan_drum_bl_a.step",
+            "stl/step/capstan_drum_bl_b.step",
+            "stl/step/capstan_drum_br_a.step",
+            "stl/step/capstan_drum_br_b.step",
+            "stl/step/capstan_drum_fl_a.step",
+            "stl/step/capstan_drum_fl_b.step",
+            "stl/step/capstan_drum_fr_a.step",
+            "stl/step/capstan_drum_fr_b.step",
+            "stl/step/capstan_small_drum_a.step",
+            "stl/step/capstan_small_drum_b.step",
+            "stl/step/carrier_bl.step",
+            "stl/step/carrier_br.step",
+            "stl/step/carrier_fl.step",
+            "stl/step/carrier_fr.step",
+            "stl/step/chassis_core_front.step",
+            "stl/step/chassis_core_rear.step",
+            "stl/step/ebox.step",
+            "stl/step/ebox_lid.step",
+            "stl/step/hip_block_front.step",
+            "stl/step/hip_block_rear.step",
+            "stl/step/leg_crank.step",
+            "stl/step/leg_distal_front.step",
+            "stl/step/leg_distal_rear_left.step",
+            "stl/step/leg_distal_rear_right.step",
+            "stl/step/leg_foot_cup.step",
+            "stl/step/tof_mount.step",
+            "stl/tof_mount.stl"
+          ],
+          "hashes_recorded": 84,
+          "checked_at_pin": "84 of 84 match"
+        }
+      },
+      "visual_inspection": {
+        "result": "pass",
+        "inspected_on": "2026-12-09",
+        "detail_crops": [
+          "full plate",
+          "electronics box highlight",
+          "four corners",
+          "ground shadow"
+        ],
+        "notes": "No clipped, overlapping or sub-7 pt text; labels and leaders stay clear of marks; series stay distinct in the luminance copy.",
+        "text_audit_at_save": "0 text spans (pure P1 CAD hero plate)",
+        "style_warnings": 0,
+        "colour_vision": {
+          "method": "P1 CAD hero plate (neutral matte + subject cobalt-slate on white)",
+          "encoding": "P1 CAD hero plate: matte shaded neutral chassis (#C8CFD8) with cobalt-slate electronics enclosure (#5B84B1), pure white ground (#FFFFFF)",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "n": 2,
+      "stem": "fig02_control_stack",
+      "title": "Four-tier control architecture and software-in-the-loop lane",
+      "pdf": {
+        "path": "figures/fig02_control_stack.pdf",
+        "bytes": 37459,
+        "sha256": "5cb3f1fddc4801f360aa8a8ecc4bf0652ea85f19737c5415d3f5e4f0fec59a40",
+        "pages": 1,
+        "page_pt": [
+          331.2,
+          223.2
+        ],
+        "fonts": {
+          "Inter-Bold": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          },
+          "Inter-Italic": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          },
+          "Inter-Regular": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          }
+        },
+        "text_spans": 34,
+        "text_sizes_pt": [
+          7.0,
+          8.0
+        ],
+        "text_inks_spans": {
+          "ink": 9,
+          "slatedeep": 25
+        },
+        "raster_images": [],
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "creation_date": "absent",
+        "home_path_scan": "raw bytes and all 41 objects and decompressed streams: none"
+      },
+      "png": {
+        "path": "figures/fig02_control_stack.png",
+        "bytes": 223346,
+        "sha256": "3f68cd4178b7e5568fd46a41866242945a0ab78b29d9cca1a777d9932bb73359",
+        "px": [
+          1380,
+          930
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "corners_white": true,
+        "paper_white_fraction": 0.5011,
+        "text_chunks": {
+          "Software": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+        }
+      },
+      "size_in": {
+        "width": 4.6,
+        "height": 3.1,
+        "class": "text"
+      },
+      "dpi": 300,
+      "script": {
+        "path": "figures/fig02_control_stack.py",
+        "sha256": "a7baa403f3a90e7a1ae23697f7077ffc0f084c63544473eb54014215defa2cba",
+        "lines": 363,
+        "width_class": "text",
+        "bbox_inches_keywords": 0,
+        "save_dpi": 300,
+        "legend_calls": 0,
+        "manuscript_checks": {
+          "require_in_tex": {
+            "calls": 1,
+            "literal": 2,
+            "formatted": 13,
+            "expanded_lists": 0
+          },
+          "caption_read": true
+        }
+      },
+      "sidecars": [
+        {
+          "path": "figures/fig02_control_stack.provenance.json",
+          "bytes": 8292,
+          "sha256": "3e8cf9aa2ae8febecf90c6ffe81c12a4e78ea111df0068a6df9a116fc7c0a746"
+        }
+      ],
+      "include": {
+        "file": "sections/03_system_architecture.tex",
+        "line": 18,
+        "command": "\\includegraphics",
+        "options": "width=\\linewidth",
+        "environment": "figure",
+        "placement": "tbp",
+        "label": "fig:fig_four_tier_control_stack",
+        "conditional": false,
+        "width_spec": "\\linewidth",
+        "effective_width_in": 4.6,
+        "scale": 1.0,
+        "status": "native size"
+      },
+      "provenance": {
+        "kind": "schematic: four-tier control stack recorded from the pinned sources",
+        "summary": "Four-tier control stack recorded from 14 pinned files; 66 C ABI entry points.",
+        "data_files": [
+          {
+            "path": "figures/data/fig01_stack.json",
+            "bytes": 20298,
+            "sha256": "d437fd1ecf31f1d85d37510327c4f9abff8a667220d799edb463f705908a3ebc",
+            "recorded_hashes_matched": 1
+          },
+          {
+            "path": "figures/data/fig04_sequence.json",
+            "bytes": 20037,
+            "sha256": "a76bf06efebf3fd5548031b6bd1326cb21a5aaae01c8a3684db68168af527a43",
+            "recorded_hashes_matched": 2
+          }
+        ],
+        "recorders": [
+          "figures/src/fig01_stack.py",
+          "figures/src/fig04_sequence.py"
+        ],
+        "manuscript_sources": [],
+        "key_values": {
+          "counts_drawn": {
+            "supervisor_modes": {
+              "value": 4,
+              "anchor": "firmware/include/safety.h:25"
+            },
+            "drives": {
+              "value": 12,
+              "anchor": "firmware/include/joints.h:13"
+            },
+            "c_abi_entry_points": {
+              "value": 66,
+              "anchor": "firmware/host/dog1_host.cpp:34-230"
+            }
+          },
+          "constants_drawn": {
+            "CONTROL_RATE_HZ": {
+              "value": 1000,
+              "anchor": "cad/parameters.py:50"
+            },
+            "CAN_BAUD": {
+              "value": 1000000,
+              "anchor": "cad/parameters.py:51"
+            },
+            "CAN_COMMAND_RATE_HZ": {
+              "value": 200,
+              "anchor": "cad/parameters.py:52"
+            },
+            "COMMAND_TIMEOUT_MS": {
+              "value": 300,
+              "anchor": "cad/parameters.py:55"
+            },
+            "LINK_BAUD": {
+              "value": 460800,
+              "anchor": "cad/parameters.py:83"
+            },
+            "TELEMETRY_RATE_HZ": {
+              "value": 50,
+              "anchor": "cad/parameters.py:84"
+            },
+            "STREAM_PORT": {
+              "value": 8765,
+              "anchor": "cad/parameters.py:85"
+            },
+            "APP_COMMAND_PERIOD_MS": {
+              "value": 50,
+              "anchor": "cad/parameters.py:86"
+            },
+            "IMU_RATE_HZ": {
+              "value": 400,
+              "anchor": "cad/parameters.py:102"
+            },
+            "TOF_PERIOD_MS": {
+              "value": 40,
+              "anchor": "cad/parameters.py:107"
+            },
+            "DRIVER_WATCHDOG_S": {
+              "value": 0.1,
+              "anchor": "cad/parameters.py:58"
+            }
+          },
+          "derived_rates": {
+            "app_command_rate_hz": 20,
+            "tof_rate_hz": 25,
+            "drive_heartbeat_hz": 10,
+            "can_mbit_s": 1.0,
+            "control_rate_khz": 1.0,
+            "mode_count": 4,
+            "drive_count": 12,
+            "entry_point_count": 66
+          },
+          "stack_recorder_checks": "11 of 11 true"
+        },
+        "pinned_sources": {
+          "files": [
+            "README.md",
+            "app/src/limits.json",
+            "app/src/main.js",
+            "cad/parameters.py",
+            "firmware/host/dog1_host.cpp",
+            "firmware/include/joints.h",
+            "firmware/include/kinematics.h",
+            "firmware/include/safety.h",
+            "firmware/pi/dog1_pi/link.py",
+            "firmware/pi/dog1_pi/server.py",
+            "sim/dog1_sim.py",
+            "sim/firmware_lib.py",
+            "sim/model.py",
+            "sim/sim_server.py"
+          ],
+          "hashes_recorded": 14,
+          "checked_at_pin": "14 of 14 match"
+        },
+        "checked_at_pin": {
+          "c_abi_entry_points": {
+            "ctypes_signatures": 66,
+            "host_definitions": 66,
+            "drawn": 66
+          }
+        }
+      },
+      "visual_inspection": {
+        "result": "pass",
+        "inspected_on": "2026-12-09",
+        "detail_crops": [
+          "sequence rings",
+          "hardware and simulation lanes"
+        ],
+        "notes": "No clipped, overlapping or sub-7 pt text; labels and leaders stay clear of marks; series stay distinct in the luminance copy.",
+        "text_audit_at_save": "34 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+        "style_warnings": 0,
+        "colour_vision": {
+          "exact_pixels_per_series_colour": {
+            "cobalt": 1000,
+            "amber": 1026,
+            "vermilion": 0,
+            "green": 0,
+            "sky": 981,
+            "mauve": 0
+          },
+          "colours_used": [
+            "cobalt",
+            "amber",
+            "sky"
+          ],
+          "min_delta_e76": {
+            "normal": {
+              "delta_e76": 35.0,
+              "pair": [
+                "cobalt",
+                "sky"
+              ]
+            },
+            "protan": {
+              "delta_e76": 31.8,
+              "pair": [
+                "cobalt",
+                "sky"
+              ]
+            },
+            "deutan": {
+              "delta_e76": 31.5,
+              "pair": [
+                "cobalt",
+                "sky"
+              ]
+            },
+            "tritan": {
+              "delta_e76": 29.9,
+              "pair": [
+                "cobalt",
+                "sky"
+              ]
+            }
+          },
+          "gray_lightness": {
+            "cobalt": 37.3,
+            "amber": 61.3,
+            "sky": 66.6
+          },
+          "encoding": "client sequence c: cobalt solid; wire sequence u: amber dashed (4, 2); applied and acknowledged echo: sky dash-dot (4, 1.6, 1.2, 1.6); each also carries a ring letter (c, u, a; s for Sync), so no meaning depends on hue",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "n": 3,
+      "stem": "fig03_can_frame_budget",
+      "title": "CAN frame budget per second",
+      "pdf": {
+        "path": "figures/fig03_can_frame_budget.pdf",
+        "bytes": 28795,
+        "sha256": "b73899c5b18d0aebe1d399e8598e36e17baf2160efb3d166a9eb888fd9222766",
+        "pages": 1,
+        "page_pt": [
+          331.2,
+          181.44
+        ],
+        "fonts": {
+          "Inter-Bold": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          },
+          "Inter-Regular": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          }
+        },
+        "text_spans": 26,
+        "text_sizes_pt": [
+          7.0,
+          8.0
+        ],
+        "text_inks_spans": {
+          "ink": 14,
+          "slatedeep": 12
+        },
+        "raster_images": [],
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "creation_date": "absent",
+        "home_path_scan": "raw bytes and all 34 objects and decompressed streams: none"
+      },
+      "png": {
+        "path": "figures/fig03_can_frame_budget.png",
+        "bytes": 137528,
+        "sha256": "9eda6e4ebdc835ba626c8ee9b2b8f676a63e99f9f34db010211e3da4b5724077",
+        "px": [
+          1380,
+          756
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "corners_white": true,
+        "paper_white_fraction": 0.8367,
+        "text_chunks": {
+          "Software": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+        }
+      },
+      "size_in": {
+        "width": 4.6,
+        "height": 2.52,
+        "class": "text"
+      },
+      "dpi": 300,
+      "script": {
+        "path": "figures/fig03_can_frame_budget.py",
+        "sha256": "4770eff470610a01d78fdd3d641ba56ee89a7ca5ce284ba2b64200447efab745",
+        "lines": 215,
+        "width_class": "text",
+        "bbox_inches_keywords": 0,
+        "save_dpi": 300,
+        "legend_calls": 0,
+        "manuscript_checks": {
+          "require_in_tex": {
+            "calls": 1,
+            "literal": 9,
+            "formatted": 0,
+            "expanded_lists": 0
+          },
+          "caption_read": false
+        }
+      },
+      "sidecars": [
+        {
+          "path": "figures/fig03_can_frame_budget.provenance.json",
+          "bytes": 971,
+          "sha256": "95b0beeb06452ff5ee526d588b989a56f4d63b31e7216ff932561f698257d944"
+        }
+      ],
+      "include": {
+        "file": "sections/03_system_architecture.tex",
+        "line": 63,
+        "command": "\\includegraphics",
+        "options": "width=\\linewidth",
+        "environment": "figure",
+        "placement": "tbp",
+        "label": "fig:fig_can_bus_frame_budget",
+        "conditional": false,
+        "width_spec": "\\linewidth",
+        "effective_width_in": 4.6,
+        "scale": 1.0,
+        "status": "native size"
+      },
+      "provenance": {
+        "kind": "data graphic",
+        "summary": "CAN frame budget: 3902 tx + 1622 rx = 5524 frames/s; ~600 kbit/s design estimate.",
+        "data_files": [],
+        "recorders": [],
+        "manuscript_sources": [
+          "sections/03_system_architecture.tex eq. can_tx/can_rx; Table T5"
+        ],
+        "key_values": {
+          "drives": 12,
+          "tx_frames_s": 3902,
+          "rx_frames_s": 1622,
+          "total_frames_s": 5524
+        },
+        "checked_at_pin": {
+          "parameter_lines": "6 of 6 match"
+        }
+      },
+      "visual_inspection": {
+        "result": "pass",
+        "inspected_on": "2026-12-09",
+        "detail_crops": [
+          "receive column",
+          "bit-load annotation"
+        ],
+        "notes": "No clipped, overlapping or sub-7 pt text; labels and leaders stay clear of marks; series stay distinct in the luminance copy.",
+        "text_audit_at_save": "26 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+        "style_warnings": 0,
+        "colour_vision": {
+          "exact_pixels_per_series_colour": {
+            "cobalt": 41114,
+            "amber": 9516,
+            "vermilion": 0,
+            "green": 1708,
+            "sky": 40748,
+            "mauve": 0
+          },
+          "colours_used": [
+            "cobalt",
+            "amber",
+            "green",
+            "sky"
+          ],
+          "min_delta_e76": {
+            "normal": {
+              "delta_e76": 35.0,
+              "pair": [
+                "cobalt",
+                "sky"
+              ]
+            },
+            "protan": {
+              "delta_e76": 31.8,
+              "pair": [
+                "cobalt",
+                "sky"
+              ]
+            },
+            "deutan": {
+              "delta_e76": 31.5,
+              "pair": [
+                "cobalt",
+                "sky"
+              ]
+            },
+            "tritan": {
+              "delta_e76": 16.9,
+              "pair": [
+                "green",
+                "sky"
+              ]
+            }
+          },
+          "gray_lightness": {
+            "cobalt": 37.3,
+            "amber": 61.3,
+            "green": 51.3,
+            "sky": 66.6
+          },
+          "encoding": "setpoint cobalt, encoder sky, current amber, heartbeat green, bus voltage mauve; every segment is named by a direct label on a leader",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "n": 4,
+      "stem": "fig04_supervisor_statechart",
+      "title": "Teensy supervisor statechart, loop pass, and outage inset",
+      "pdf": {
+        "path": "figures/fig04_supervisor_statechart.pdf",
+        "bytes": 40877,
+        "sha256": "84fd3c03f00d789c4a7d5c2b07aa244a3afadd26d9608735e2e3c9590d6803d8",
+        "pages": 1,
+        "page_pt": [
+          468.0,
+          286.56
+        ],
+        "fonts": {
+          "Inter-Bold": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          },
+          "Inter-Italic": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          },
+          "Inter-Regular": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          }
+        },
+        "text_spans": 68,
+        "text_sizes_pt": [
+          7.0,
+          8.0
+        ],
+        "text_inks_spans": {
+          "ink": 28,
+          "slatedeep": 40
+        },
+        "raster_images": [],
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "creation_date": "absent",
+        "home_path_scan": "raw bytes and all 41 objects and decompressed streams: none"
+      },
+      "png": {
+        "path": "figures/fig04_supervisor_statechart.png",
+        "bytes": 292495,
+        "sha256": "8e1bd1f0a8045bf4a4b9324e816c3b6168b135f88ef0cea372a57b3cff97a09e",
+        "px": [
+          1950,
+          1194
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "corners_white": true,
+        "paper_white_fraction": 0.7797,
+        "text_chunks": {
+          "Software": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+        }
+      },
+      "size_in": {
+        "width": 6.5,
+        "height": 3.98,
+        "class": "wide"
+      },
+      "dpi": 300,
+      "script": {
+        "path": "figures/fig04_supervisor_statechart.py",
+        "sha256": "ac6f828a7d83ab8d30965d4934839352e222a7665837dbd1a847dd1a77955c74",
+        "lines": 419,
+        "width_class": "wide",
+        "bbox_inches_keywords": 0,
+        "save_dpi": 300,
+        "legend_calls": 0,
+        "manuscript_checks": {
+          "require_in_tex": {
+            "calls": 1,
+            "literal": 0,
+            "formatted": 17,
+            "expanded_lists": 1
+          },
+          "caption_read": true
+        }
+      },
+      "sidecars": [
+        {
+          "path": "figures/fig04_supervisor_statechart.provenance.json",
+          "bytes": 10946,
+          "sha256": "92c6d8870b7c275a2f32f51da60f63ced9b134111792045466ae374645ec7099"
+        }
+      ],
+      "include": {
+        "file": "sections/04_causal_safety_mechanisms.tex",
+        "line": 19,
+        "command": "\\tkwidegraphic",
+        "options": "",
+        "environment": "figure",
+        "placement": "tbp",
+        "label": "fig:fig_teensy_supervisor_state_machine",
+        "conditional": false,
+        "width_spec": "\\tkwidewidth",
+        "effective_width_in": 6.5,
+        "scale": 1.0,
+        "status": "native size"
+      },
+      "provenance": {
+        "kind": "schematic: Teensy supervisor statechart",
+        "summary": "4 modes, 8 edges, 9 fault codes, 8 latches recorded from 9 pinned files.",
+        "data_files": [
+          {
+            "path": "figures/data/fig03_supervisor.json",
+            "bytes": 25204,
+            "sha256": "c5dffbcfdfec75e65c5b4e68c991a1ae3133fccc2bdbadb96422ecb91d577b0a",
+            "recorded_hashes_matched": 1
+          }
+        ],
+        "recorders": [
+          "figures/src/fig03_supervisor.py"
+        ],
+        "manuscript_sources": [],
+        "key_values": {
+          "modes": [
+            "Idle",
+            "Active",
+            "Holding",
+            "Fault"
+          ],
+          "edges": 8,
+          "fault_codes": 9
+        },
+        "pinned_sources": {
+          "files": [
+            "cad/parameters.py",
+            "firmware/gen_params.py",
+            "firmware/include/joints.h",
+            "firmware/include/kinematics.h",
+            "firmware/include/safety.h",
+            "firmware/src/joints.cpp",
+            "firmware/src/main.cpp",
+            "firmware/src/safety.cpp",
+            "firmware/src/sensing.cpp"
+          ],
+          "hashes_recorded": 9,
+          "checked_at_pin": "9 of 9 match"
+        }
+      },
+      "visual_inspection": {
+        "result": "pass",
+        "inspected_on": "2026-12-09",
+        "detail_crops": [
+          "panel a",
+          "panel b loop strip",
+          "panel c outage inset"
+        ],
+        "notes": "No clipped, overlapping or sub-7 pt text; labels and leaders stay clear of marks; series stay distinct in the luminance copy.",
+        "text_audit_at_save": "68 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+        "style_warnings": 0,
+        "colour_vision": {
+          "exact_pixels_per_series_colour": {
+            "cobalt": 0,
+            "amber": 0,
+            "vermilion": 3562,
+            "green": 0,
+            "sky": 276,
+            "mauve": 0
+          },
+          "colours_used": [
+            "vermilion",
+            "sky"
+          ],
+          "min_delta_e76": {
+            "normal": {
+              "delta_e76": 89.8,
+              "pair": [
+                "vermilion",
+                "sky"
+              ]
+            },
+            "protan": {
+              "delta_e76": 68.4,
+              "pair": [
+                "vermilion",
+                "sky"
+              ]
+            },
+            "deutan": {
+              "delta_e76": 79.0,
+              "pair": [
+                "vermilion",
+                "sky"
+              ]
+            },
+            "tritan": {
+              "delta_e76": 101.2,
+              "pair": [
+                "vermilion",
+                "sky"
+              ]
+            }
+          },
+          "gray_lightness": {
+            "vermilion": 50.4,
+            "sky": 66.6
+          },
+          "encoding": "Fault outline vermilion and loop tick sky; every state, edge and latch is named in ink text",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "n": 5,
+      "stem": "fig05_causal_ack_sequence",
+      "title": "Causal acknowledgement sequence across the four tiers",
+      "pdf": {
+        "path": "figures/fig05_causal_ack_sequence.pdf",
+        "bytes": 40403,
+        "sha256": "fb411cbb4df6efd6dc4ba1ab2e234418a5d9ec61f43e89ba0adf7670e6118cf7",
+        "pages": 1,
+        "page_pt": [
+          468.0,
+          360.0
+        ],
+        "fonts": {
+          "Inter-Bold": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          },
+          "Inter-Italic": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          },
+          "Inter-Regular": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          }
+        },
+        "text_spans": 90,
+        "text_sizes_pt": [
+          7.0,
+          8.0
+        ],
+        "text_inks_spans": {
+          "ink": 38,
+          "slatedeep": 52
+        },
+        "raster_images": [],
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "creation_date": "absent",
+        "home_path_scan": "raw bytes and all 41 objects and decompressed streams: none"
+      },
+      "png": {
+        "path": "figures/fig05_causal_ack_sequence.png",
+        "bytes": 368738,
+        "sha256": "27b9f94f26c90cbda2f615cef5c08a699c2e8d591958b4b6e8b035446464c455",
+        "px": [
+          1950,
+          1500
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "corners_white": true,
+        "paper_white_fraction": 0.833,
+        "text_chunks": {
+          "Software": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+        }
+      },
+      "size_in": {
+        "width": 6.5,
+        "height": 5.0,
+        "class": "wide"
+      },
+      "dpi": 300,
+      "script": {
+        "path": "figures/fig05_causal_ack_sequence.py",
+        "sha256": "1bcae6f71552d51ab6df87b48ddf0535d77e1f719c6602cf86ec906fb336f0a7",
+        "lines": 366,
+        "width_class": "wide",
+        "bbox_inches_keywords": 0,
+        "save_dpi": 300,
+        "legend_calls": 0,
+        "manuscript_checks": {
+          "require_in_tex": {
+            "calls": 1,
+            "literal": 0,
+            "formatted": 19,
+            "expanded_lists": 0
+          },
+          "caption_read": true
+        }
+      },
+      "sidecars": [
+        {
+          "path": "figures/fig05_causal_ack_sequence.provenance.json",
+          "bytes": 10233,
+          "sha256": "991cc996e5d4f9d446f323d26e0a1bfb090b9eac110750c7ba1c079629a7af7b"
+        }
+      ],
+      "include": {
+        "file": "sections/04_causal_safety_mechanisms.tex",
+        "line": 102,
+        "command": "\\tkwidegraphic",
+        "options": "",
+        "environment": "figure",
+        "placement": "tbp",
+        "label": "fig:fig_causal_ack_sequence_across_tiers",
+        "conditional": false,
+        "width_spec": "\\tkwidewidth",
+        "effective_width_in": 6.5,
+        "scale": 1.0,
+        "status": "native size"
+      },
+      "provenance": {
+        "kind": "schematic: causal acknowledgement sequence",
+        "summary": "Causal ack sequence across 4 tiers (6 reset sites, telemetry bytes 37-39).",
+        "data_files": [
+          {
+            "path": "figures/data/fig04_sequence.json",
+            "bytes": 20037,
+            "sha256": "a76bf06efebf3fd5548031b6bd1326cb21a5aaae01c8a3684db68168af527a43",
+            "recorded_hashes_matched": 2
+          }
+        ],
+        "recorders": [
+          "figures/src/fig04_sequence.py"
+        ],
+        "manuscript_sources": [],
+        "key_values": {
+          "constants": 17,
+          "telemetry_ack_bytes": {
+            "ack_flags": 37,
+            "cmd_ack": 38,
+            "sync_ack": 39,
+            "from_struct": "<7B2hH12h3B"
+          }
+        },
+        "pinned_sources": {
+          "files": [
+            "app/src/limits.json",
+            "app/src/main.js",
+            "cad/parameters.py",
+            "firmware/include/safety.h",
+            "firmware/pi/dog1_pi/link.py",
+            "firmware/pi/dog1_pi/server.py",
+            "firmware/src/link.cpp",
+            "firmware/src/main.cpp"
+          ],
+          "hashes_recorded": 8,
+          "checked_at_pin": "8 of 8 match"
+        }
+      },
+      "visual_inspection": {
+        "result": "pass",
+        "inspected_on": "2026-12-09",
+        "detail_crops": [
+          "lifeline headers",
+          "sequence rings",
+          "bands a-c"
+        ],
+        "notes": "No clipped, overlapping or sub-7 pt text; labels and leaders stay clear of marks; series stay distinct in the luminance copy.",
+        "text_audit_at_save": "90 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+        "style_warnings": 0,
+        "colour_vision": {
+          "exact_pixels_per_series_colour": {
+            "cobalt": 10676,
+            "amber": 5417,
+            "vermilion": 0,
+            "green": 0,
+            "sky": 3396,
+            "mauve": 0
+          },
+          "colours_used": [
+            "cobalt",
+            "amber",
+            "sky"
+          ],
+          "min_delta_e76": {
+            "normal": {
+              "delta_e76": 35.0,
+              "pair": [
+                "cobalt",
+                "sky"
+              ]
+            },
+            "protan": {
+              "delta_e76": 31.8,
+              "pair": [
+                "cobalt",
+                "sky"
+              ]
+            },
+            "deutan": {
+              "delta_e76": 31.5,
+              "pair": [
+                "cobalt",
+                "sky"
+              ]
+            },
+            "tritan": {
+              "delta_e76": 29.9,
+              "pair": [
+                "cobalt",
+                "sky"
+              ]
+            }
+          },
+          "gray_lightness": {
+            "cobalt": 37.3,
+            "amber": 61.3,
+            "sky": 66.6
+          },
+          "encoding": "client sequence c: cobalt solid; wire sequence u: amber dashed (4, 2); applied and acknowledged echo: sky dash-dot (4, 1.6, 1.2, 1.6); each also carries a ring letter (c, u, a; s for Sync), so no meaning depends on hue",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "n": 6,
+      "stem": "fig06_app_power_risk_latches",
+      "title": "Browser app arm sequencer and power-risk latches",
+      "pdf": {
+        "path": "figures/fig06_app_power_risk_latches.pdf",
+        "bytes": 39168,
+        "sha256": "87654b6f5801061b3e04308a7cc4fcd7fa38ea0462b456cd71c9cff032daa2b8",
+        "pages": 1,
+        "page_pt": [
+          468.0,
+          339.12
+        ],
+        "fonts": {
+          "Inter-Bold": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          },
+          "Inter-Italic": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          },
+          "Inter-Regular": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          }
+        },
+        "text_spans": 118,
+        "text_sizes_pt": [
+          7.0,
+          8.0
+        ],
+        "text_inks_spans": {
+          "ink": 38,
+          "slatedeep": 80
+        },
+        "raster_images": [],
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "creation_date": "absent",
+        "home_path_scan": "raw bytes and all 41 objects and decompressed streams: none"
+      },
+      "png": {
+        "path": "figures/fig06_app_power_risk_latches.png",
+        "bytes": 504745,
+        "sha256": "1faa6bd9ccf08b7da664f3011d3b4e852fb348c7cf305b3103dc46b85b47be67",
+        "px": [
+          1950,
+          1413
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "corners_white": true,
+        "paper_white_fraction": 0.7144,
+        "text_chunks": {
+          "Software": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+        }
+      },
+      "size_in": {
+        "width": 6.5,
+        "height": 4.71,
+        "class": "wide"
+      },
+      "dpi": 300,
+      "script": {
+        "path": "figures/fig06_app_power_risk_latches.py",
+        "sha256": "b12ceaeac020145c99c85d63bfeb5f88f81e9acdbee3926979ae2a7334b1fd25",
+        "lines": 588,
+        "width_class": "wide",
+        "bbox_inches_keywords": 0,
+        "save_dpi": 300,
+        "legend_calls": 0,
+        "manuscript_checks": {
+          "require_in_tex": {
+            "calls": 1,
+            "literal": 4,
+            "formatted": 13,
+            "expanded_lists": 0
+          },
+          "caption_read": true
+        }
+      },
+      "sidecars": [
+        {
+          "path": "figures/fig06_app_power_risk_latches.provenance.json",
+          "bytes": 9746,
+          "sha256": "ef82ebd7a9bb87413caf9b3a06130fd9d7d1268d4afd0bd2513793c614ae9fb9"
+        }
+      ],
+      "include": {
+        "file": "sections/04_causal_safety_mechanisms.tex",
+        "line": 135,
+        "command": "\\tkwidegraphic",
+        "options": "",
+        "environment": "figure",
+        "placement": "tbp",
+        "label": "fig:fig_app_power_risk_latch_state_machine",
+        "conditional": false,
+        "width_spec": "\\tkwidewidth",
+        "effective_width_in": 6.5,
+        "scale": 1.0,
+        "status": "native size"
+      },
+      "provenance": {
+        "kind": "schematic: browser arm sequencer and power-risk latches",
+        "summary": "Browser arm statechart, 4 latches + viewerIdleSafe, and 3 open boundaries at commit 3b88c5e.",
+        "data_files": [
+          {
+            "path": "figures/data/fig05_latches.json",
+            "bytes": 40033,
+            "sha256": "0f0fec0e4b761465ee007c2a4dcb3a0b5be8e1a0d790b4a3af403b684da3cd8b",
+            "recorded_hashes_matched": 1
+          }
+        ],
+        "recorders": [
+          "figures/src/fig05_latches.py"
+        ],
+        "manuscript_sources": [],
+        "key_values": {
+          "node": "v22.23.1",
+          "open_findings": 3
+        },
+        "pinned_sources": {
+          "files": [
+            "app/src/limits.json",
+            "app/src/main.js",
+            "app/src/protocol.js"
+          ],
+          "hashes_recorded": 3,
+          "checked_at_pin": "3 of 3 match"
+        }
+      },
+      "visual_inspection": {
+        "result": "pass",
+        "inspected_on": "2026-12-09",
+        "detail_crops": [
+          "panel a waveforms",
+          "panel b latch table",
+          "open-boundary markers (1)-(3)"
+        ],
+        "notes": "No clipped, overlapping or sub-7 pt text; labels and leaders stay clear of marks; series stay distinct in the luminance copy.",
+        "text_audit_at_save": "118 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+        "style_warnings": 0,
+        "colour_vision": {
+          "exact_pixels_per_series_colour": {
+            "cobalt": 0,
+            "amber": 0,
+            "vermilion": 0,
+            "green": 0,
+            "sky": 0,
+            "mauve": 588
+          },
+          "colours_used": [
+            "mauve"
+          ],
+          "min_delta_e76": "not applicable (one series colour)",
+          "gray_lightness": {
+            "mauve": 54.2
+          },
+          "encoding": "one accent only: mauve hollow triangles mark open boundaries (1), (2), and (3); everything else is ink and slate",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "n": 7,
+      "stem": "fig07_wire_frame_layouts",
+      "title": "UART3 binary wire frame byte layouts",
+      "pdf": {
+        "path": "figures/fig07_wire_frame_layouts.pdf",
+        "bytes": 39535,
+        "sha256": "5b538fddee4606d83a363df1480cd5695cedc067d4685320d850cfbcfa753e5e",
+        "pages": 1,
+        "page_pt": [
+          468.0,
+          295.2
+        ],
+        "fonts": {
+          "Inter-Bold": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          },
+          "Inter-Italic": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          },
+          "Inter-Regular": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          }
+        },
+        "text_spans": 148,
+        "text_sizes_pt": [
+          7.0,
+          8.0
+        ],
+        "text_inks_spans": {
+          "ink": 65,
+          "slate": 28,
+          "slatedeep": 55
+        },
+        "raster_images": [],
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "creation_date": "absent",
+        "home_path_scan": "raw bytes and all 41 objects and decompressed streams: none"
+      },
+      "png": {
+        "path": "figures/fig07_wire_frame_layouts.png",
+        "bytes": 378598,
+        "sha256": "254ff86536f2d6c517b621965880063e2b51abb1642f939a3d64d05c34b40931",
+        "px": [
+          1950,
+          1230
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "corners_white": true,
+        "paper_white_fraction": 0.8278,
+        "text_chunks": {
+          "Software": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+        }
+      },
+      "size_in": {
+        "width": 6.5,
+        "height": 4.1,
+        "class": "wide"
+      },
+      "dpi": 300,
+      "script": {
+        "path": "figures/fig07_wire_frame_layouts.py",
+        "sha256": "b4a70e7b8948d63dda91bf0def97e2448aecb4ded69f19445bc21c308c1e8df3",
+        "lines": 464,
+        "width_class": "wide",
+        "bbox_inches_keywords": 0,
+        "save_dpi": 300,
+        "legend_calls": 0,
+        "manuscript_checks": {
+          "require_in_tex": {
+            "calls": 1,
+            "literal": 0,
+            "formatted": 10,
+            "expanded_lists": 0
+          },
+          "caption_read": true
+        }
+      },
+      "sidecars": [
+        {
+          "path": "figures/fig07_wire_frame_layouts.provenance.json",
+          "bytes": 3132,
+          "sha256": "27635cb7743544d9c7c0b7056ef054592131a2756afd321071ec21a68db7005e"
+        }
+      ],
+      "include": {
+        "file": "sections/04_causal_safety_mechanisms.tex",
+        "line": 162,
+        "command": "\\tkwidegraphic",
+        "options": "",
+        "environment": "figure",
+        "placement": "tbp",
+        "label": "fig:fig_wire_frame_byte_layouts",
+        "conditional": false,
+        "width_spec": "\\tkwidewidth",
+        "effective_width_in": 6.5,
+        "scale": 1.0,
+        "status": "native size"
+      },
+      "provenance": {
+        "kind": "schematic: byte layouts recorded from the pinned sources",
+        "summary": "UART3 byte layouts (Command 34 B, Sync 2 B, Telemetry 40 B + 2 B CRC-16, 64 B cap, ESC 0x00 END).",
+        "data_files": [
+          {
+            "path": "figures/data/fig11_fields.csv",
+            "bytes": 1282,
+            "sha256": "b5bfce38ebffb19dad606bba4b004750353231f7f9ccf88a2651bd32a32a24bc",
+            "recorded_hashes_matched": 2,
+            "rows": 27,
+            "columns": 11
+          },
+          {
+            "path": "figures/data/fig11_fields.json",
+            "bytes": 3142,
+            "sha256": "b36a685d6afe18940954ce190cc2f52fed335be92eec522c361e256408aba37b",
+            "recorded_hashes_matched": 0
+          }
+        ],
+        "recorders": [
+          "figures/src/fig11_layouts.py"
+        ],
+        "manuscript_sources": [],
+        "key_values": {
+          "payload_B": {
+            "Command": 34,
+            "Sync": 2,
+            "Telemetry": 40,
+            "crc": 2
+          },
+          "max_packet_B": 64,
+          "baud": 460800
+        },
+        "pinned_sources": {
+          "files": [
+            "firmware/include/link.h",
+            "firmware/pi/dog1_pi/config.py",
+            "firmware/pi/dog1_pi/link.py",
+            "firmware/pi/dog1_pi/server.py",
+            "firmware/src/link.cpp",
+            "firmware/src/main.cpp"
+          ],
+          "hashes_recorded": 6,
+          "checked_at_pin": "6 of 6 match"
+        }
+      },
+      "visual_inspection": {
+        "result": "pass",
+        "inspected_on": "2026-12-09",
+        "detail_crops": [
+          "sequence bytes",
+          "ack bytes 37-39",
+          "panels d and e"
+        ],
+        "notes": "No clipped, overlapping or sub-7 pt text; labels and leaders stay clear of marks; series stay distinct in the luminance copy.",
+        "text_audit_at_save": "148 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+        "style_warnings": 0,
+        "colour_vision": {
+          "exact_pixels_per_series_colour": {
+            "cobalt": 0,
+            "amber": 4140,
+            "vermilion": 288,
+            "green": 0,
+            "sky": 4140,
+            "mauve": 0
+          },
+          "colours_used": [
+            "amber",
+            "vermilion",
+            "sky"
+          ],
+          "min_delta_e76": {
+            "normal": {
+              "delta_e76": 32.0,
+              "pair": [
+                "amber",
+                "vermilion"
+              ]
+            },
+            "protan": {
+              "delta_e76": 21.6,
+              "pair": [
+                "amber",
+                "vermilion"
+              ]
+            },
+            "deutan": {
+              "delta_e76": 11.0,
+              "pair": [
+                "amber",
+                "vermilion"
+              ]
+            },
+            "tritan": {
+              "delta_e76": 30.9,
+              "pair": [
+                "amber",
+                "vermilion"
+              ]
+            }
+          },
+          "gray_lightness": {
+            "amber": 61.3,
+            "vermilion": 50.4,
+            "sky": 66.6
+          },
+          "encoding": "pure registered amber frames wire sequence byte u; pure registered sky frames Telemetry ack bytes 37-39; vermilion dashed lines mark link reset and the 64 B cap",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "n": 8,
+      "stem": "fig08_trot_gait_analytic",
+      "title": "Analytic trot gait",
+      "pdf": {
+        "path": "figures/fig08_trot_gait_analytic.pdf",
+        "bytes": 23230,
+        "sha256": "8907010037958fc4d5123ba85983cbd140a60fdbae749618cbe59d2f49ec1829",
+        "pages": 1,
+        "page_pt": [
+          331.2,
+          236.66
+        ],
+        "fonts": {
+          "Inter-Bold": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          },
+          "Inter-Regular": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          }
+        },
+        "text_spans": 36,
+        "text_sizes_pt": [
+          7.0,
+          8.0
+        ],
+        "text_inks_spans": {
+          "cobalt": 2,
+          "ink": 8,
+          "slatedeep": 26
+        },
+        "raster_images": [],
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "creation_date": "absent",
+        "home_path_scan": "raw bytes and all 29 objects and decompressed streams: none"
+      },
+      "png": {
+        "path": "figures/fig08_trot_gait_analytic.png",
+        "bytes": 125574,
+        "sha256": "5d8d6caf46f0842302b45cd52404cd3a5550bd228790c414c822f91aae80efda",
+        "px": [
+          1380,
+          986
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "corners_white": true,
+        "paper_white_fraction": 0.8903,
+        "text_chunks": {
+          "Software": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+        }
+      },
+      "size_in": {
+        "width": 4.6,
+        "height": 3.287,
+        "class": "text"
+      },
+      "dpi": 300,
+      "script": {
+        "path": "figures/fig08_trot_gait_analytic.py",
+        "sha256": "355485218108aa6136ea83ddad6bf0d9931556ff0b55eb754fe4d253221aa6dc",
+        "lines": 243,
+        "width_class": "text",
+        "bbox_inches_keywords": 0,
+        "save_dpi": 300,
+        "legend_calls": 0,
+        "manuscript_checks": {
+          "require_in_tex": {
+            "calls": 1,
+            "literal": 8,
+            "formatted": 0,
+            "expanded_lists": 0
+          },
+          "caption_read": false
+        }
+      },
+      "sidecars": [
+        {
+          "path": "figures/fig08_trot_gait_analytic.provenance.json",
+          "bytes": 2116,
+          "sha256": "7609537eb337ab57a5f4bf25d801706f1c1e687ed6d13e3d1db7e62003de2c1c"
+        }
+      ],
+      "include": {
+        "file": "sections/05_mujoco_locomotion.tex",
+        "line": 32,
+        "command": "\\includegraphics",
+        "options": "width=\\linewidth",
+        "environment": "figure",
+        "placement": "tbp",
+        "label": "fig:fig_mujoco_trot_gait_diagram",
+        "conditional": false,
+        "width_spec": "\\linewidth",
+        "effective_width_in": 4.6,
+        "scale": 1.0,
+        "status": "native size"
+      },
+      "provenance": {
+        "kind": "analytic graphic",
+        "summary": "Analytic trot gait schedule and commanded foot path from gait.cpp and cad/parameters.py.",
+        "data_files": [
+          {
+            "path": "figures/data/fig09_gait_params.csv",
+            "bytes": 672,
+            "sha256": "6d6440a3ec1256d963195d335a9f9ea508b3a326eec10b98eaa828d3ba659ea3",
+            "recorded_hashes_matched": 1,
+            "rows": 12,
+            "columns": 6
+          },
+          {
+            "path": "figures/data/fig09_gait_params.json",
+            "bytes": 2187,
+            "sha256": "ed37e2f506e9bb5f7ee81961dd90eb3ba12afb1af0f91f487a6f7651337f8e34",
+            "recorded_hashes_matched": 0
+          }
+        ],
+        "recorders": [
+          "figures/src/fig09_params.py"
+        ],
+        "manuscript_sources": [],
+        "key_values": {
+          "neutral_point_mm": [
+            230.0,
+            182.5,
+            -280.0
+          ],
+          "half_stance_time_s": 0.125,
+          "half_step_mm": {
+            "500_mm_s": 62.5,
+            "600_mm_s": 75.0,
+            "600_mm_s_at_30_mm_shift": 70.0
+          },
+          "half_step_limit_mm": 100.0,
+          "half_step_clamp_at_30_mm_shift_mm": 70.0,
+          "peak_lift_mm": 40.0,
+          "stance_windows_s": {
+            "FL": [
+              [
+                0.0,
+                0.25
+              ],
+              [
+                0.5,
+                0.75
+              ]
+            ],
+            "FR": [
+              [
+                0.25,
+                0.5
+              ],
+              [
+                0.75,
+                1.0
+              ]
+            ],
+            "BL": [
+              [
+                0.25,
+                0.5
+              ],
+              [
+                0.75,
+                1.0
+              ]
+            ],
+            "BR": [
+              [
+                0.0,
+                0.25
+              ],
+              [
+                0.5,
+                0.75
+              ]
+            ]
+          },
+          "gait_cpp_formulas": 12
+        },
+        "pinned_sources": {
+          "files": [
+            "cad/parameters.py",
+            "firmware/gen_params.py",
+            "firmware/src/gait.cpp"
+          ],
+          "hashes_recorded": 3,
+          "checked_at_pin": "3 of 3 match"
+        }
+      },
+      "visual_inspection": {
+        "result": "pass",
+        "inspected_on": "2026-12-09",
+        "detail_crops": [
+          "panel a",
+          "panel b"
+        ],
+        "notes": "No clipped, overlapping or sub-7 pt text; labels and leaders stay clear of marks; series stay distinct in the luminance copy.",
+        "text_audit_at_save": "34 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+        "style_warnings": 0,
+        "colour_vision": {
+          "exact_pixels_per_series_colour": {
+            "cobalt": 40884,
+            "amber": 34000,
+            "vermilion": 2493,
+            "green": 1190,
+            "sky": 0,
+            "mauve": 0
+          },
+          "colours_used": [
+            "cobalt",
+            "amber",
+            "vermilion",
+            "green"
+          ],
+          "min_delta_e76": {
+            "normal": {
+              "delta_e76": 32.0,
+              "pair": [
+                "amber",
+                "vermilion"
+              ]
+            },
+            "protan": {
+              "delta_e76": 21.6,
+              "pair": [
+                "amber",
+                "vermilion"
+              ]
+            },
+            "deutan": {
+              "delta_e76": 11.0,
+              "pair": [
+                "amber",
+                "vermilion"
+              ]
+            },
+            "tritan": {
+              "delta_e76": 19.4,
+              "pair": [
+                "cobalt",
+                "green"
+              ]
+            }
+          },
+          "gray_lightness": {
+            "cobalt": 37.3,
+            "amber": 61.3,
+            "vermilion": 50.4,
+            "green": 51.3
+          },
+          "encoding": "cobalt solid: 500 mm/s; green dotted: 600 mm/s; amber bars: stance windows; vermilion dashed: +/-100 mm limit; direct labels",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "n": 9,
+      "stem": "fig09_locomotion_check_trace",
+      "title": "MuJoCo locomotion check trace",
+      "pdf": {
+        "path": "figures/fig09_locomotion_check_trace.pdf",
+        "bytes": 37701,
+        "sha256": "f4c9b8cc8e117699fda1791de80f7a3915e6e61075c0a28ba0f2d648ae316811",
+        "pages": 1,
+        "page_pt": [
+          331.2,
+          352.08
+        ],
+        "fonts": {
+          "Inter-Bold": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          },
+          "Inter-Regular": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          }
+        },
+        "text_spans": 46,
+        "text_sizes_pt": [
+          7.0,
+          8.0
+        ],
+        "text_inks_spans": {
+          "cobalt": 1,
+          "ink": 12,
+          "slatedeep": 33
+        },
+        "raster_images": [],
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "creation_date": "absent",
+        "home_path_scan": "raw bytes and all 34 objects and decompressed streams: none"
+      },
+      "png": {
+        "path": "figures/fig09_locomotion_check_trace.png",
+        "bytes": 165954,
+        "sha256": "6ef56148e7abc835722d385525f5ad8cc1f5d07a1ea96a5380e60ea0f45aedf6",
+        "px": [
+          1380,
+          1467
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "corners_white": true,
+        "paper_white_fraction": 0.8913,
+        "text_chunks": {
+          "Software": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+        }
+      },
+      "size_in": {
+        "width": 4.6,
+        "height": 4.89,
+        "class": "text"
+      },
+      "dpi": 300,
+      "script": {
+        "path": "figures/fig09_locomotion_check_trace.py",
+        "sha256": "8447fc261c962e57edfec29a9dac0f48ca28407b1a884621126dd69127513028",
+        "lines": 273,
+        "width_class": "text",
+        "bbox_inches_keywords": 0,
+        "save_dpi": 300,
+        "legend_calls": 0,
+        "manuscript_checks": {
+          "require_in_tex": {
+            "calls": 1,
+            "literal": 8,
+            "formatted": 0,
+            "expanded_lists": 0
+          },
+          "caption_read": false
+        }
+      },
+      "sidecars": [
+        {
+          "path": "figures/fig09_locomotion_check_trace.provenance.json",
+          "bytes": 1234,
+          "sha256": "27424e8a5fc16f5f6f03e10bb4b7304b06a9928b1906c0e9ff285153dfa25c22"
+        }
+      ],
+      "include": {
+        "file": "sections/05_mujoco_locomotion.tex",
+        "line": 79,
+        "command": "\\includegraphics",
+        "options": "width=\\linewidth",
+        "environment": "figure",
+        "placement": "tbp",
+        "label": "fig:fig_mujoco_locomotion_check_trace",
+        "conditional": false,
+        "width_spec": "\\linewidth",
+        "effective_width_in": 4.6,
+        "scale": 1.0,
+        "status": "native size"
+      },
+      "provenance": {
+        "kind": "data graphic",
+        "summary": "Fresh 15 s MuJoCo locomotion checks at 7.53 kg (committed) and 8.94 kg (override).",
+        "data_files": [
+          {
+            "path": "figures/data/fig10_run_committed.csv",
+            "bytes": 215914,
+            "sha256": "32db2e5f124381d8b2b70a99c3987d56e2042d12c0687cbfad394eb69d7ebe7b",
+            "recorded_hashes_matched": 1,
+            "rows": 1500,
+            "columns": 24
+          },
+          {
+            "path": "figures/data/fig10_run_committed.json",
+            "bytes": 2224,
+            "sha256": "62c233e320e67a4836c08e0342c5213fcc89b22d3e8829c268a6c2352cbba027",
+            "recorded_hashes_matched": 0
+          },
+          {
+            "path": "figures/data/fig10_run_mass8.94kg.csv",
+            "bytes": 216202,
+            "sha256": "2a99ca663f025c05dd5063c80b41459d44048431b782fbb2cb1e9a2f0935ac00",
+            "recorded_hashes_matched": 1,
+            "rows": 1500,
+            "columns": 24
+          },
+          {
+            "path": "figures/data/fig10_run_mass8.94kg.json",
+            "bytes": 2493,
+            "sha256": "ac54001781b1e207dffeafc651cfc66a78f9f28c07b26454c432ec55cb598ffa",
+            "recorded_hashes_matched": 0
+          }
+        ],
+        "recorders": [
+          "figures/src/fig10_run.py"
+        ],
+        "manuscript_sources": [],
+        "key_values": {
+          "committed": {
+            "values": {
+              "distance_m": 6.4827,
+              "speed_m_s": 0.43218,
+              "max_tilt_deg": 2.4537,
+              "min_torso_clearance_mm": 189.606,
+              "peak_joint_torque_nm": 7.1074,
+              "complete_swings": 116
+            },
+            "model_mass_kg": 7.53,
+            "stance_duty": {
+              "FL": 0.531,
+              "FR": 0.529,
+              "BL": 0.589,
+              "BR": 0.587
+            },
+            "complete_swing_peak_mm": [
+              21.47,
+              32.1
+            ]
+          },
+          "mass8.94kg": {
+            "values": {
+              "distance_m": 6.3984,
+              "speed_m_s": 0.42656,
+              "max_tilt_deg": 2.1651,
+              "min_torso_clearance_mm": 187.252,
+              "peak_joint_torque_nm": 7.8764,
+              "complete_swings": 116
+            },
+            "model_mass_kg": 8.94,
+            "stance_duty": {
+              "FL": 0.568,
+              "FR": 0.575,
+              "BL": 0.626,
+              "BR": 0.625
+            },
+            "complete_swing_peak_mm": [
+              20.67,
+              29.08
+            ]
+          }
+        }
+      },
+      "visual_inspection": {
+        "result": "pass",
+        "inspected_on": "2026-12-09",
+        "detail_crops": [
+          "y-axis alignment",
+          "panel d torque",
+          "panel e contact raster"
+        ],
+        "notes": "No clipped, overlapping or sub-7 pt text; labels and leaders stay clear of marks; series stay distinct in the luminance copy.",
+        "text_audit_at_save": "46 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+        "style_warnings": 0,
+        "colour_vision": {
+          "exact_pixels_per_series_colour": {
+            "cobalt": 64487,
+            "amber": 0,
+            "vermilion": 9774,
+            "green": 0,
+            "sky": 0,
+            "mauve": 0
+          },
+          "colours_used": [
+            "cobalt",
+            "vermilion"
+          ],
+          "min_delta_e76": {
+            "normal": {
+              "delta_e76": 92.0,
+              "pair": [
+                "cobalt",
+                "vermilion"
+              ]
+            },
+            "protan": {
+              "delta_e76": 76.1,
+              "pair": [
+                "cobalt",
+                "vermilion"
+              ]
+            },
+            "deutan": {
+              "delta_e76": 91.5,
+              "pair": [
+                "cobalt",
+                "vermilion"
+              ]
+            },
+            "tritan": {
+              "delta_e76": 90.9,
+              "pair": [
+                "cobalt",
+                "vermilion"
+              ]
+            }
+          },
+          "gray_lightness": {
+            "cobalt": 37.3,
+            "vermilion": 50.4
+          },
+          "encoding": "cobalt solid (1.2 pt): committed 7.53 kg model; slate dashed (1.2 pt): 8.94 kg variant; vermilion dashed: pass gates; direct labels",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "n": 10,
+      "stem": "fig10_causal_ack_fuzz_trace",
+      "title": "Causal-ack fuzz trace (seeds 0 and 10000)",
+      "pdf": {
+        "path": "figures/fig10_causal_ack_fuzz_trace.pdf",
+        "bytes": 46972,
+        "sha256": "256ef3452847ea8ea26e5165c968207e313313b3cc6abb1c49d9bf37f349a0e3",
+        "pages": 1,
+        "page_pt": [
+          468.0,
+          276.48
+        ],
+        "fonts": {
+          "Inter-Bold": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          },
+          "Inter-Italic": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          },
+          "Inter-Regular": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          }
+        },
+        "text_spans": 53,
+        "text_sizes_pt": [
+          7.0,
+          8.0
+        ],
+        "text_inks_spans": {
+          "ink": 15,
+          "slate": 2,
+          "slatedeep": 36
+        },
+        "raster_images": [],
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "creation_date": "absent",
+        "home_path_scan": "raw bytes and all 50 objects and decompressed streams: none"
+      },
+      "png": {
+        "path": "figures/fig10_causal_ack_fuzz_trace.png",
+        "bytes": 178310,
+        "sha256": "14e6aed97a6f65ff29e84333cc3ea52cc336038f05ee25ec6827132d50639b53",
+        "px": [
+          1950,
+          1152
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "corners_white": true,
+        "paper_white_fraction": 0.8647,
+        "text_chunks": {
+          "Software": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+        }
+      },
+      "size_in": {
+        "width": 6.5,
+        "height": 3.84,
+        "class": "wide"
+      },
+      "dpi": 300,
+      "script": {
+        "path": "figures/fig10_causal_ack_fuzz_trace.py",
+        "sha256": "0c232835fada7df67b00b2a4640c1c58ffe883c4414883c3767a1f314b692a71",
+        "lines": 371,
+        "width_class": "wide",
+        "bbox_inches_keywords": 0,
+        "save_dpi": 300,
+        "legend_calls": 0,
+        "manuscript_checks": {
+          "require_in_tex": {
+            "calls": 1,
+            "literal": 5,
+            "formatted": 0,
+            "expanded_lists": 0
+          },
+          "caption_read": false
+        }
+      },
+      "sidecars": [
+        {
+          "path": "figures/fig10_causal_ack_fuzz_trace.provenance.json",
+          "bytes": 558,
+          "sha256": "5206914aa66b6f9f3a9150f5ec55dbee162933a81068e8305cdf3c9039c4fe8d"
+        }
+      ],
+      "include": {
+        "file": "sections/06_adversarial_verification.tex",
+        "line": 27,
+        "command": "\\tkwidegraphic",
+        "options": "",
+        "environment": "figure",
+        "placement": "tbp",
+        "label": "fig:fig_causal_ack_fuzz_trace",
+        "conditional": false,
+        "width_spec": "\\tkwidewidth",
+        "effective_width_in": 6.5,
+        "scale": 1.0,
+        "status": "native size"
+      },
+      "provenance": {
+        "kind": "data graphic",
+        "summary": "Logging replay of seeds 0 and 10000 from committed 160-seed causal-ack fuzzer (0 violations).",
+        "data_files": [
+          {
+            "path": "figures/data/fig06_seed0.csv",
+            "bytes": 27846,
+            "sha256": "e5a2b3e5f66f00e9d8581babad85cff8613662a9f41543c38a2c8134b2df6246",
+            "recorded_hashes_matched": 1,
+            "rows": 499,
+            "columns": 21
+          },
+          {
+            "path": "figures/data/fig06_seed10000.csv",
+            "bytes": 147348,
+            "sha256": "f4d2a443152003fd1825c6ff88813fc467d18d75b79a2638a1f1791652e0041c",
+            "recorded_hashes_matched": 1,
+            "rows": 2566,
+            "columns": 21
+          },
+          {
+            "path": "figures/data/fig06_replay.json",
+            "bytes": 2164,
+            "sha256": "f87ec09d3ab14a66fb0d1f7d0e2df82aecb38d9b86f9557893a2b2f7a7122b91",
+            "recorded_hashes_matched": 0
+          }
+        ],
+        "recorders": [
+          "figures/src/fig06_replay.py"
+        ],
+        "manuscript_sources": [],
+        "key_values": {
+          "test": "tests/test_pi.py::test_r31_pi_bridge_unobserved_sticky_ack_tx_scrub_and_causal_fuzz",
+          "equality_gate": {
+            "seeds": 160,
+            "final_rng_state_sha256_match": 160,
+            "method": "sha256(repr(random.Random.getstate())) at the end of each run, test run versus replay"
+          },
+          "assertions": {
+            "S0_allocations_checked": 192608,
+            "S1_published_ack_checks": 709,
+            "L1_liveness_checks": 160,
+            "violations": 0
+          }
+        }
+      },
+      "visual_inspection": {
+        "result": "pass",
+        "inspected_on": "2026-12-09",
+        "detail_crops": [
+          "lane spacing",
+          "post-loop band"
+        ],
+        "notes": "No clipped, overlapping or sub-7 pt text; labels and leaders stay clear of marks; series stay distinct in the luminance copy.",
+        "text_audit_at_save": "53 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+        "style_warnings": 0,
+        "colour_vision": {
+          "exact_pixels_per_series_colour": {
+            "cobalt": 5622,
+            "amber": 8809,
+            "vermilion": 0,
+            "green": 5370,
+            "sky": 3778,
+            "mauve": 0
+          },
+          "colours_used": [
+            "cobalt",
+            "amber",
+            "green",
+            "sky"
+          ],
+          "min_delta_e76": {
+            "normal": {
+              "delta_e76": 35.0,
+              "pair": [
+                "cobalt",
+                "sky"
+              ]
+            },
+            "protan": {
+              "delta_e76": 31.8,
+              "pair": [
+                "cobalt",
+                "sky"
+              ]
+            },
+            "deutan": {
+              "delta_e76": 31.5,
+              "pair": [
+                "cobalt",
+                "sky"
+              ]
+            },
+            "tritan": {
+              "delta_e76": 16.9,
+              "pair": [
+                "green",
+                "sky"
+              ]
+            }
+          },
+          "gray_lightness": {
+            "cobalt": 37.3,
+            "amber": 61.3,
+            "green": 51.3,
+            "sky": 66.6
+          },
+          "encoding": "amber dots: wire allocations; sky step: applied; cobalt step and markers: acknowledged; green markers: assertion checks; direct labels",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "n": 11,
+      "stem": "fig11_campaign_scale",
+      "title": "Log-scale coverage comparison of suites and probes",
+      "pdf": {
+        "path": "figures/fig11_campaign_scale.pdf",
+        "bytes": 39178,
+        "sha256": "caeb3a1788ec7cf67929580fb5e9f21f04df650c978b563792da28ed207ec960",
+        "pages": 1,
+        "page_pt": [
+          331.2,
+          227.52
+        ],
+        "fonts": {
+          "Inter-Bold": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          },
+          "Inter-Regular": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          }
+        },
+        "text_spans": 35,
+        "text_sizes_pt": [
+          7.0,
+          8.0
+        ],
+        "text_inks_spans": {
+          "ink": 13,
+          "slatedeep": 22
+        },
+        "raster_images": [],
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "creation_date": "absent",
+        "home_path_scan": "raw bytes and all 42 objects and decompressed streams: none"
+      },
+      "png": {
+        "path": "figures/fig11_campaign_scale.png",
+        "bytes": 141998,
+        "sha256": "a174bcb74b85a6ce58edebe86c56266f48784329fac44b7385db1bb179858883",
+        "px": [
+          1380,
+          948
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "corners_white": true,
+        "paper_white_fraction": 0.8454,
+        "text_chunks": {
+          "Software": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+        }
+      },
+      "size_in": {
+        "width": 4.6,
+        "height": 3.16,
+        "class": "text"
+      },
+      "dpi": 300,
+      "script": {
+        "path": "figures/fig11_campaign_scale.py",
+        "sha256": "9328a98e82c3758970626615a1ec2706cb2f3b8c0fdba67f209385b7974db11a",
+        "lines": 301,
+        "width_class": "text",
+        "bbox_inches_keywords": 0,
+        "save_dpi": 300,
+        "legend_calls": 0,
+        "manuscript_checks": {
+          "require_in_tex": {
+            "calls": 1,
+            "literal": 3,
+            "formatted": 0,
+            "expanded_lists": 0
+          },
+          "caption_read": false
+        }
+      },
+      "sidecars": [
+        {
+          "path": "figures/fig11_campaign_scale.provenance.json",
+          "bytes": 1063,
+          "sha256": "0899e2f0f24860488f8a5adf7628b94a638db1320e7cdff598290b305abe6db5"
+        }
+      ],
+      "include": {
+        "file": "sections/06_adversarial_verification.tex",
+        "line": 39,
+        "command": "\\includegraphics",
+        "options": "width=\\linewidth",
+        "environment": "figure",
+        "placement": "tbp",
+        "label": "fig:fig_adversarial_campaign_ledger",
+        "conditional": false,
+        "width_spec": "\\linewidth",
+        "effective_width_in": 4.6,
+        "scale": 1.0,
+        "status": "native size"
+      },
+      "provenance": {
+        "kind": "data graphic (log-scale coverage comparison)",
+        "summary": "Log-scale coverage comparison across steps, seeds, and frames parsed from Table T4 (14 rows).",
+        "data_files": [
+          {
+            "path": "figures/data/fig07_ledger.csv",
+            "bytes": 1248,
+            "sha256": "fb6285af6d18d9fb2f9ad3470a81de1bdad6b13a30e7dc977586f54f347f202f",
+            "recorded_hashes_matched": 1,
+            "rows": 14,
+            "columns": 9
+          }
+        ],
+        "recorders": [],
+        "manuscript_sources": [
+          "sections/06_adversarial_verification.tex (Table T4)"
+        ],
+        "key_values": {
+          "ledger_rows": 14,
+          "encoding": {
+            "panels": "a: execution steps (10^3-10^6), b: randomized seeds (10^2-10^4), c: wire frames (10^3-10^7)",
+            "green_solid": "zero defects found",
+            "mauve_hatched_with_hollow_triangle": "probe exposed a defect",
+            "tinted_row": "committed repository suite (T); untinted = one-shot reviewer probe (R)",
+            "r30_split": "upper bar 400 seeds pre-fix (2/400 failing), lower bar 800 seeds post-fix (0/800)"
+          }
+        }
+      },
+      "visual_inspection": {
+        "result": "pass",
+        "inspected_on": "2026-12-09",
+        "detail_crops": [
+          "panels a-c",
+          "R30 pre/post split"
+        ],
+        "notes": "No clipped, overlapping or sub-7 pt text; labels and leaders stay clear of marks; series stay distinct in the luminance copy.",
+        "text_audit_at_save": "35 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+        "style_warnings": 0,
+        "colour_vision": {
+          "exact_pixels_per_series_colour": {
+            "cobalt": 0,
+            "amber": 0,
+            "vermilion": 0,
+            "green": 59609,
+            "sky": 0,
+            "mauve": 1711
+          },
+          "colours_used": [
+            "green",
+            "mauve"
+          ],
+          "min_delta_e76": {
+            "normal": {
+              "delta_e76": 74.5,
+              "pair": [
+                "green",
+                "mauve"
+              ]
+            },
+            "protan": {
+              "delta_e76": 29.1,
+              "pair": [
+                "green",
+                "mauve"
+              ]
+            },
+            "deutan": {
+              "delta_e76": 13.4,
+              "pair": [
+                "green",
+                "mauve"
+              ]
+            },
+            "tritan": {
+              "delta_e76": 69.5,
+              "pair": [
+                "green",
+                "mauve"
+              ]
+            }
+          },
+          "gray_lightness": {
+            "green": 51.3,
+            "mauve": 54.2
+          },
+          "encoding": "green solid: pass; mauve hatched with a hollow triangle: defect found; the hatch and the marker carry the meaning without hue",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "n": 12,
+      "stem": "fig12_cosim_guard_matrix",
+      "title": "App co-simulation guard matrix",
+      "pdf": {
+        "path": "figures/fig12_cosim_guard_matrix.pdf",
+        "bytes": 32811,
+        "sha256": "7199b752a15c05360d49151db22fd104b070cbd6f657d085eaeef14f8df3e8de",
+        "pages": 1,
+        "page_pt": [
+          331.2,
+          237.6
+        ],
+        "fonts": {
+          "Inter-Bold": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          },
+          "Inter-Regular": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          }
+        },
+        "text_spans": 29,
+        "text_sizes_pt": [
+          7.0,
+          8.0
+        ],
+        "text_inks_spans": {
+          "ink": 10,
+          "slatedeep": 19
+        },
+        "raster_images": [],
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "creation_date": "absent",
+        "home_path_scan": "raw bytes and all 35 objects and decompressed streams: none"
+      },
+      "png": {
+        "path": "figures/fig12_cosim_guard_matrix.png",
+        "bytes": 127704,
+        "sha256": "a17657544fe8c7e84c69dac156d71858be7d3408328711c32746997151eb1134",
+        "px": [
+          1380,
+          990
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "corners_white": true,
+        "paper_white_fraction": 0.9138,
+        "text_chunks": {
+          "Software": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+        }
+      },
+      "size_in": {
+        "width": 4.6,
+        "height": 3.3,
+        "class": "text"
+      },
+      "dpi": 300,
+      "script": {
+        "path": "figures/fig12_cosim_guard_matrix.py",
+        "sha256": "e3e2e7ed221ab10b7b7cf23c49d082af910245a967fddc72c6412d901bf96ef5",
+        "lines": 207,
+        "width_class": "text",
+        "bbox_inches_keywords": 0,
+        "save_dpi": 300,
+        "legend_calls": 0,
+        "manuscript_checks": {
+          "require_in_tex": {
+            "calls": 1,
+            "literal": 4,
+            "formatted": 0,
+            "expanded_lists": 0
+          },
+          "caption_read": true
+        }
+      },
+      "sidecars": [
+        {
+          "path": "figures/fig12_cosim_guard_matrix.provenance.json",
+          "bytes": 1629,
+          "sha256": "7e5b37ebf1756f43df9c9f6bf18b1d991f847202ce532009809b235ff8d217e8"
+        }
+      ],
+      "include": {
+        "file": "sections/06_adversarial_verification.tex",
+        "line": 111,
+        "command": "\\includegraphics",
+        "options": "width=\\linewidth",
+        "environment": "figure",
+        "placement": "tbp",
+        "label": "fig:fig_app_cosim_guard_matrix",
+        "conditional": false,
+        "width_spec": "\\linewidth",
+        "effective_width_in": 4.6,
+        "scale": 1.0,
+        "status": "native size"
+      },
+      "provenance": {
+        "kind": "data graphic (quantitative latency + regression bar)",
+        "summary": "120-cell browser co-simulation guard matrix: 120/120 pass (0 drops vs 104/120 earlier).",
+        "data_files": [
+          {
+            "path": "figures/data/fig08_cells.csv",
+            "bytes": 7664,
+            "sha256": "f86d0efa623494bdd65552cda07a662c7702149cfb8a222ae3139c1a75a198dc",
+            "recorded_hashes_matched": 2,
+            "rows": 120,
+            "columns": 15
+          },
+          {
+            "path": "figures/data/fig08_cells.json",
+            "bytes": 777,
+            "sha256": "bf06040baf490336b39f1a5d34d49054b6d46edc0d81cd855459d3a6e2b597ac",
+            "recorded_hashes_matched": 0
+          }
+        ],
+        "recorders": [
+          "figures/src/fig08_cells.py"
+        ],
+        "manuscript_sources": [],
+        "key_values": {
+          "cells": 120,
+          "cells_all_four_pass": 120,
+          "tally": {
+            "tests": 44,
+            "pass": 44,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        "pinned_sources": {
+          "files": [
+            "app/test/main_guards.test.mjs"
+          ],
+          "hashes_recorded": 1,
+          "checked_at_pin": "1 of 1 match"
+        }
+      },
+      "visual_inspection": {
+        "result": "pass",
+        "inspected_on": "2026-12-09",
+        "detail_crops": [
+          "500 ms x-tick",
+          "panel b direct bar labels"
+        ],
+        "notes": "No clipped, overlapping or sub-7 pt text; labels and leaders stay clear of marks; series stay distinct in the luminance copy.",
+        "text_audit_at_save": "27 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+        "style_warnings": 0,
+        "colour_vision": {
+          "exact_pixels_per_series_colour": {
+            "cobalt": 0,
+            "amber": 0,
+            "vermilion": 0,
+            "green": 31450,
+            "sky": 0,
+            "mauve": 4214
+          },
+          "colours_used": [
+            "green",
+            "mauve"
+          ],
+          "min_delta_e76": {
+            "normal": {
+              "delta_e76": 74.5,
+              "pair": [
+                "green",
+                "mauve"
+              ]
+            },
+            "protan": {
+              "delta_e76": 29.1,
+              "pair": [
+                "green",
+                "mauve"
+              ]
+            },
+            "deutan": {
+              "delta_e76": 13.4,
+              "pair": [
+                "green",
+                "mauve"
+              ]
+            },
+            "tritan": {
+              "delta_e76": 69.5,
+              "pair": [
+                "green",
+                "mauve"
+              ]
+            }
+          },
+          "gray_lightness": {
+            "green": 51.3,
+            "mauve": 54.2
+          },
+          "encoding": "green solid: pass; mauve hatched with a hollow triangle: defect found; the hatch and the marker carry the meaning without hue",
+          "result": "pass"
+        }
+      }
+    },
+    {
+      "n": 13,
+      "stem": "fig13_review_rounds",
+      "title": "Review-round score trajectory, R1-R32 (+ R33)",
+      "pdf": {
+        "path": "figures/fig13_review_rounds.pdf",
+        "bytes": 21070,
+        "sha256": "a71c0b0cd5b26307cbaf4b3bab55a3a5b625346b8b116d4375737ac830f27f65",
+        "pages": 1,
+        "page_pt": [
+          468.0,
+          194.4
+        ],
+        "fonts": {
+          "Inter-Regular": {
+            "type": "Type0",
+            "descendant": "/CIDFontType2",
+            "embedded": "FontFile2"
+          }
+        },
+        "text_spans": 26,
+        "text_sizes_pt": [
+          7.0,
+          8.0
+        ],
+        "text_inks_spans": {
+          "ink": 5,
+          "slatedeep": 21
+        },
+        "raster_images": [],
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "creation_date": "absent",
+        "home_path_scan": "raw bytes and all 30 objects and decompressed streams: none"
+      },
+      "png": {
+        "path": "figures/fig13_review_rounds.png",
+        "bytes": 110266,
+        "sha256": "fb728a68165fd60f88acb43817465c3692ae7828b3b871bdace2d7ad916e61ba",
+        "px": [
+          1950,
+          810
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "corners_white": true,
+        "paper_white_fraction": 0.9076,
+        "text_chunks": {
+          "Software": "tk_plot_style 1.0 (Total Kinematics Technical Series)"
+        }
+      },
+      "size_in": {
+        "width": 6.5,
+        "height": 2.7,
+        "class": "wide"
+      },
+      "dpi": 300,
+      "script": {
+        "path": "figures/fig13_review_rounds.py",
+        "sha256": "f304ea811545540e81ca99ad76d1bf5fa49172c949733c3ecf7a6f0b4f1a27b6",
+        "lines": 140,
+        "width_class": "wide",
+        "bbox_inches_keywords": 0,
+        "save_dpi": 300,
+        "legend_calls": 0,
+        "manuscript_checks": {
+          "require_in_tex": {
+            "calls": 1,
+            "literal": 4,
+            "formatted": 0,
+            "expanded_lists": 0
+          },
+          "caption_read": false
+        }
+      },
+      "sidecars": [
+        {
+          "path": "figures/fig13_review_rounds.provenance.json",
+          "bytes": 855,
+          "sha256": "a122145e9e3ccbaa019d3ee950740443b67cd564f7604205fb07fdee141fa92c"
+        }
+      ],
+      "include": {
+        "file": "sections/09_appendix.tex",
+        "line": 124,
+        "command": "\\tkwidegraphic",
+        "options": "",
+        "environment": "figure",
+        "placement": "tbp",
+        "label": "fig:fig_review_round_trajectory_r1_r32",
+        "conditional": false,
+        "width_spec": "\\tkwidewidth",
+        "effective_width_in": 6.5,
+        "scale": 1.0,
+        "status": "native size"
+      },
+      "provenance": {
+        "kind": "data graphic",
+        "summary": "Blind three-reviewer score trajectory across R1-R32 (+ R33 in progress) from Table T8.",
+        "data_files": [
+          {
+            "path": "figures/data/fig12_review_scores.csv",
+            "bytes": 677,
+            "sha256": "12b8006361f650387cb142e23f373accee2f8c67b7d09c50bad0d81d4232db98",
+            "recorded_hashes_matched": 1,
+            "rows": 33,
+            "columns": 5
+          }
+        ],
+        "recorders": [],
+        "manuscript_sources": [
+          "sections/09_appendix.tex (Table T8)"
+        ],
+        "key_values": {
+          "rounds_completed": 32,
+          "round_1": "all 3 dispatched, reviewer C scored (5)",
+          "round_27": [
+            7,
+            6,
+            7
+          ],
+          "round_32_pinned": [
+            9,
+            10,
+            8
+          ],
+          "round_33": "in progress, unscored vertical pending strip (no y-coordinate plotted)"
+        }
+      },
+      "visual_inspection": {
+        "result": "pass",
+        "inspected_on": "2026-12-09",
+        "detail_crops": [
+          "white-ground milestone annotations",
+          "R33 pending strip"
+        ],
+        "notes": "No clipped, overlapping or sub-7 pt text; labels and leaders stay clear of marks; series stay distinct in the luminance copy.",
+        "text_audit_at_save": "26 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+        "style_warnings": 0,
+        "colour_vision": {
+          "exact_pixels_per_series_colour": {
+            "cobalt": 0,
+            "amber": 0,
+            "vermilion": 0,
+            "green": 0,
+            "sky": 0,
+            "mauve": 1485
+          },
+          "colours_used": [
+            "mauve"
+          ],
+          "min_delta_e76": "not applicable (one series colour)",
+          "gray_lightness": {
+            "mauve": 54.2
+          },
+          "encoding": "ink small multiples per reviewer seat; mauve dashed vertical strip for R33 (in progress)",
+          "result": "pass"
+        }
+      }
+    }
+  ],
+  "checks": {
+    "count": 1499,
+    "problems": 0
+  }
+}

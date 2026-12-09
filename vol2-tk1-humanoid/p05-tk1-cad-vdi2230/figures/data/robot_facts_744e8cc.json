@@ -1,0 +1,200 @@
+{
+ "schema": "tk-freeze/1",
+ "robot_commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+ "files": {
+  "fasteners_744e8cc.csv": {
+   "source": {
+    "repo": "robot",
+    "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+    "path": "cad/out/fasteners.csv",
+    "sha256": "5746c70cab002cdbf8dcf445de8f31751061c2ff88a8f2f2117d5a8a70ae2cf1",
+    "git_blob": "d7b853e4200e558f32d2f6788f4387e7820b823f",
+    "bytes": 8624,
+    "role": "fastener census (fig09)"
+   },
+   "sha256": "5746c70cab002cdbf8dcf445de8f31751061c2ff88a8f2f2117d5a8a70ae2cf1"
+  },
+  "mass_table_744e8cc.csv": {
+   "source": {
+    "repo": "robot",
+    "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+    "path": "tools/mass_table.csv",
+    "sha256": "bd45a71da9a601d027a719aa6659c850405df632ebee0e76a3778e5d1926b31b",
+    "git_blob": "0547670e3a8a387c6ea6563476c02090c5a353be",
+    "bytes": 5176,
+    "role": "per-row CAD mass, weighed_g column (fig08)"
+   },
+   "sha256": "bd45a71da9a601d027a719aa6659c850405df632ebee0e76a3778e5d1926b31b"
+  },
+  "council_tk1_cad-spec_r01-r12.tsv": {
+   "source": {
+    "repo": "audit scratch",
+    "path": "2026-12-07-tk-full-audit/council_scores.tsv",
+    "sha256_at_freeze": "1078b18b4be14df1fd1e1024fa1eee8c278bdd2d2c5c6064bc2cf34c72f89f84",
+    "rows_at_freeze": 675,
+    "filter": "repo == tk1 and slice == cad-spec and round <= 12",
+    "note": "live table, appended after the paper's pin (round 13 at 6771434 excluded)"
+   },
+   "sha256": "9ed132addc2ba1404d8a3ef24d4761f834ecf393a59f26fa3d3ba2745cf6c262",
+   "rows": 36
+  }
+ },
+ "facts": {
+  "inertials": {
+   "entries": 32,
+   "sources": [
+    "cad"
+   ],
+   "legged_links": 27,
+   "legged_mass_kg": 21.77344213615274,
+   "module_entries": {
+    "module:top": 5.700226912168485,
+    "module:stand": 8.028052919724182,
+    "module:wheels": 4.166912346545967,
+    "left_wheel": 0.4682844722838872,
+    "right_wheel": 0.4682844722838872
+   },
+   "all_entries_mass_kg": 40.605203259159154,
+   "bytes": 18725,
+   "modules_kg": {
+    "top": 9.690185385500333,
+    "legs": 12.083256750652408,
+    "wheels": 5.1034812911137415,
+    "stand": 8.028052919724182
+   },
+   "top_module_rule": "module:top + head + left_finger + left_forearm + left_hand + left_shoulder_pitch_link + left_shoulder_roll_link + left_upper_arm + neck + right_finger + right_forearm + right_hand + right_shoulder_pitch_link + right_shoulder_roll_link + right_upper_arm"
+  },
+  "mjcf": {
+   "bytes": 17107,
+   "option": "<option timestep=\"0.002\" integrator=\"implicitfast\" cone=\"elliptic\" impratio=\"10\" noslip_iterations=\"10\" />",
+   "bodies": 27,
+   "shoulder_pitch_range_count": 2
+  },
+  "policy_walk": {
+   "total_mass_kg": 21.754276,
+   "training_timestep": "0.004",
+   "evaluation_timestep": "0.002",
+   "keys": [
+    "body_mass_kg",
+    "evaluation_options",
+    "evaluation_physics_sha256",
+    "inertials_sha256",
+    "source",
+    "total_mass_kg",
+    "training_options",
+    "training_physics_sha256"
+   ]
+  },
+  "mass_table": {
+   "rows": 91,
+   "total_kg": 21.7745,
+   "weighed_g_filled": 0
+  },
+  "mass_budget": {
+   "caps_kg": {
+    "leg_actuators": 8.03,
+    "arm_actuators": 3.12,
+    "structure": 5.87,
+    "battery": 1.5,
+    "electronics": 1.66,
+    "head": 0.23,
+    "phone": 0.21,
+    "grippers": 0.28,
+    "hardware": 0.18,
+    "fasteners": 0.8
+   },
+   "target_kg": 21.88,
+   "structure_reserve_kg": {
+    "P02": 0.13,
+    "L01": 0.16
+   },
+   "anchor": "spec/robot.py:446"
+  },
+  "anchors": {
+   "ISO_2768_M_TOL": "cad/lib/build.py:150",
+   "RS_M4_OUTPUT_TORQUE": "cad/lib/build.py:155",
+   "A01_OUTPUT_TORQUE": "cad/lib/build.py:159",
+   "RS00_OUTPUT_TORQUE": "cad/lib/build.py:164",
+   "M3_HOUSING_TORQUE": "cad/lib/build.py:169",
+   "M4_HOUSING_TORQUE": "cad/lib/build.py:174",
+   "RS00_HOUSING_TORQUE": "cad/lib/build.py:178",
+   "NUT_FACTOR_STRIP_SOCKET": "cad/lib/build.py:1237",
+   "NUT_FACTOR_CLAMP_SOCKET": "cad/lib/build.py:1241",
+   "NUT_FACTOR_STRIP_COUNTERSUNK": "cad/lib/build.py:1245",
+   "NUT_FACTOR_CLAMP_COUNTERSUNK": "cad/lib/build.py:1250",
+   "AL_THREAD_SHEAR_MPA": "cad/lib/build.py:1278",
+   "EL05_OUTPUT_TORQUE": "cad/lib/build.py:1280",
+   "nut_factor": "cad/lib/build.py:1260",
+   "_physics": "sim/model.py:64",
+   "trained_model_drift": "sim/model.py:109",
+   "mass_rollup": "cad/export.py:110",
+   "merged_bodies": "cad/export.py:78",
+   "build_mjcf": "sim/model.py:256"
+  }
+ },
+ "sources": [
+  {
+   "repo": "robot",
+   "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "path": "assets/inertials.json",
+   "sha256": "5ef11b4dad7169ca34578b9f27d55a531afa04ebb92c8cbcd9124541d8eec6f0",
+   "git_blob": "8b62ab5e4fb206fddeb5e0c36ac35e8ab66f8e9a",
+   "bytes": 18725,
+   "role": "link inertials (fig06, fig08)"
+  },
+  {
+   "repo": "robot",
+   "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "path": "assets/tk1.xml",
+   "sha256": "80997843d80ffef01c09c02e851fb06c089ce1029dd713851823b87e135b2aa9",
+   "git_blob": "758fd12b9784cd60989b9f210604f39804cce5ce",
+   "bytes": 17107,
+   "role": "generated MJCF (fig06)"
+  },
+  {
+   "repo": "robot",
+   "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "path": "assets/policies/walk.trained_model.json",
+   "sha256": "e6b45d7fc382d499d6661a3e63c10d3237bb7da574ccbb33c82ae4a418b6d035",
+   "git_blob": "f7bef4226c68a63c44fcb0a17289d9f523adca95",
+   "bytes": 1837,
+   "role": "policy physics stamp (fig06)"
+  },
+  {
+   "repo": "robot",
+   "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "path": "spec/robot.py",
+   "sha256": "6bcba953a716e962af98373c14cb7dc69918fad342e2a6146157a7f6748ab10d",
+   "git_blob": "21e32c3bbbd12059b622839e30d303e3dd5658fc",
+   "bytes": 18018,
+   "role": "mass budget caps (fig08)"
+  },
+  {
+   "repo": "robot",
+   "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "path": "cad/lib/build.py",
+   "sha256": "73e3397d08f6e792b8635b3207470e867f5e0a044510fc7167ee7dfa655fab16",
+   "git_blob": "0cdd7a45f110c172fcf39a1084e740d5afa0ad52",
+   "bytes": 77756,
+   "role": "torque classes and nut factors (fig02-fig05)"
+  },
+  {
+   "repo": "robot",
+   "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "path": "sim/model.py",
+   "sha256": "a605aa5f34ae2c2875ca88045cf8a31b907e9d79fa11534c304c184f8fae91af",
+   "git_blob": "42821080d4cad127ae553a3d0d3dee8f09a5827d",
+   "bytes": 21040,
+   "role": "parity gate B (fig06)"
+  },
+  {
+   "repo": "robot",
+   "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "path": "cad/export.py",
+   "sha256": "deebe1d2e773472dcba19206d03da945968106aac358f2dbcd5b4dae651640bc",
+   "git_blob": "d53f36189f046c3a3a611808acdcd33c0300dfc8",
+   "bytes": 15911,
+   "role": "mass roll-up and inertia merge (fig06, fig08)"
+  }
+ ]
+}

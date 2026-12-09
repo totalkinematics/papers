@@ -1,0 +1,141 @@
+% Native TikZ flow diagram: Build-coupled CSP inline-script hashing and Check 1 HTTP verification (6.5 in wide)
+\begin{tikzpicture}[
+  x=1in, y=1in,
+  font=\tkfigticks,
+  line cap=butt, line join=round,
+  >=Triangle,
+  tkbox/.style={
+    draw=tkslatedeep, fill=tkpaper, line width=0.6pt,
+    rounded corners=2.4pt, inner sep=0pt, outer sep=0pt
+  },
+  tkboxerr/.style={
+    draw=tkvermilion, fill=tkpaper, line width=0.7pt,
+    rounded corners=2.4pt, inner sep=0pt, outer sep=0pt
+  },
+  tkarr/.style={draw=tkslatedeep, line width=0.75pt, -{Triangle[length=4.0pt,width=3.0pt]}},
+  tkarrerr/.style={draw=tkvermilion, line width=0.75pt, -{Triangle[length=4.0pt,width=3.0pt]}},
+]
+\def\tktt{\fontsize{7.8}{9.2}\selectfont\ttfamily}
+\useasboundingbox (0,0) rectangle (6.5,4.28);
+
+% --- Build header ---
+\node[anchor=base west, inner sep=0pt, font=\tkfigfont, text=tkink] at (0.04,4.13)
+  {\textcolor{tkcobalt}{\bfseries Build}\hspace{0.55em}{\ttfamily npm run build}; on {\ttfamily astro:build:done}, {\ttfamily astro.config.mjs} runs {\ttfamily inlineScriptHashes()} from {\ttfamily scripts/csp.mjs} (231 lines)};
+
+% --- Input stub + 3 top-row boxes (y=3.14..4.02, h=0.88) ---
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (0.04,3.72)
+  {\textcolor{tkink}{\bfseries Astro build}\\[-0.5pt]{\tktt dist/*.html}};
+\draw[tkarr] (0.04,3.58) -- (0.94,3.58);
+
+% Scan box (x=0.94..2.66)
+\draw[tkbox] (0.94,3.14) rectangle (2.66,4.02);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (1.00,3.945)
+  {\textcolor{tkink}{\bfseries HTML5 state-machine scan}\\[1pt]
+   {\tktt inlineScriptSources()}, 1~pass\\[-0.5pt]
+   skips comments and CDATA\\[-0.5pt]
+   isolates raw-text {\tktt script}, {\tktt style}\\[-0.5pt]
+   parses quoted attributes};
+
+% Hash box (x=2.84..4.56)
+\draw[tkbox] (2.84,3.14) rectangle (4.56,4.02);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (2.90,3.940)
+  {\textcolor{tkink}{\bfseries Select and hash}\\[1pt]
+   inline: no {\tktt src}, {\tktt href}, {\tktt xlink:href}\\[-0.5pt]
+   {\tktt type} empty, {\tktt module}, {\tktt importmap},\\[-0.5pt]
+   {\tktt speculationrules}, or JS MIME\\[-0.5pt]
+   CRLF, CR → LF (HTML5 \S13.2.3.5)\\[-0.5pt]
+   SHA-256, sorted, deduplicated};
+
+% Fill box (x=4.74..6.46)
+\draw[tkbox] (4.74,3.14) rectangle (6.46,4.02);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (4.80,3.945)
+  {\textcolor{tkink}{\bfseries Fill the placeholder}\\[1pt]
+   {\tktt writeInlineScriptHashes()}\\[-0.5pt]
+   {\tktt \{inline-scripts\}} must occur\\[-0.5pt]
+   exactly once in {\tktt dist/\_headers}\\[-0.5pt]
+   a 2000-char line throws\\[-0.5pt]
+   zero scripts: spaces collapse};
+
+\draw[tkarr] (2.66,3.58) -- (2.84,3.58);
+\draw[tkarr] (4.56,3.58) -- (4.74,3.58);
+
+% --- Middle strip (y=2.08..2.96, h=0.88) ---
+% Build fails box (vermilion outline, x=0.04..2.66)
+\draw[tkboxerr] (0.04,2.14) rectangle (2.66,2.96);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (0.10,2.885)
+  {\textcolor{tkink}{\bfseries Build fails} if any built page contains\\[-0.5pt]
+   {\tktt on[a-z]+} event handlers, {\tktt srcdoc} attributes,\\[-0.5pt]
+   or {\tktt javascript:} URLs in {\tktt href}, {\tktt xlink:href}, {\tktt action},\\[-0.5pt]
+   {\tktt formaction}, {\tktt src}, or {\tktt data}, even after entity decoding\\[-0.5pt]
+   and stripping {\tktt \textbackslash x00}--{\tktt \textbackslash x20}};
+\draw[tkarrerr] (1.80,3.14) -- (1.80,2.96);
+
+% Hash note (center column, x=2.84..4.56)
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (2.86,2.92)
+  {\textcolor{tkink}{\bfseries At {\tktt 65bfe3f}:} one hash,\\[-0.5pt]
+   {\tktt 'sha256-oRW4\ldots 3k0c='}, for the\\[-0.5pt]
+   70-byte {\tktt no-js} → {\tktt js} class swap\\[4pt]
+   \textcolor{tkink}{\bfseries 13 Node tests} ({\tktt csp.test.mjs},\\[-0.5pt]
+   158 lines): bypass vectors and\\[-0.5pt]
+   header-limit invariants};
+
+% Local edge emulation box (x=4.74..6.46)
+\draw[tkbox] (4.74,2.14) rectangle (6.46,2.96);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (4.80,2.885)
+  {\textcolor{tkink}{\bfseries Local edge emulation}\\[1pt]
+   {\tktt wrangler dev --ip 127.0.0.1}\\[-0.5pt]
+   {\tktt --port 8788} serves {\tktt dist/}\\[-0.5pt]
+   via Cloudflare's asset router\\[-0.5pt]
+   and its {\tktt \_headers} parser};
+\draw[tkarr] (5.60,3.14) -- (5.60,2.96);
+
+% --- Verify header + Check 1 panel (y=0.33..1.76, generous >= 7 pt bottom clearance) ---
+\node[anchor=base west, inner sep=0pt, font=\tkfigfont, text=tkink] at (0.04,1.87)
+  {\textcolor{tkcobalt}{\bfseries Verify}\hspace{0.55em}Check~1 ({\ttfamily scripts/checks.mjs} L230) asserts the served headers over HTTP};
+
+\draw[tkbox] (0.04,0.33) rectangle (6.46,1.76);
+\draw[tkarr] (5.60,2.14) -- (5.60,1.76);
+
+% Requests line
+\node[anchor=north west, inner sep=0pt, text=tkslatedeep] at (0.12,1.675)
+  {\textcolor{tkink}{\bfseries Requests}\hspace{0.55em}200 on {\tktt /}, {\tktt /tk1/model.json}, and {\tktt /tk1/model.bin.gz}; 404 on {\tktt /no-such-page}; plus a {\tktt workers.dev} preview host};
+
+% Left column inside Check 1 panel: CSP + residual
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (0.12,1.485)
+  {\textcolor{tkink}{\bfseries\tktt Content-Security-Policy}\\[0.5pt]
+   {\tktt script-src 'self' 'sha256-oRW4\ldots 3k0c='}\\[-0.5pt]
+   {\tktt https://static.cloudflareinsights.com}\\[-0.5pt]
+   no {\tktt 'unsafe-inline'}, no {\tktt 'unsafe-eval'} in {\tktt script-src}\\[-0.5pt]
+   {\tktt default-src 'self'; object-src 'none'}\\[-0.5pt]
+   {\tktt base-uri 'self'; form-action 'none'}\\[-0.5pt]
+   {\tktt frame-ancestors 'none'}};
+
+% Residual callout (plain label, aligned to panel margin)
+\node[anchor=north west, inner sep=0pt, align=left, text=tkamberdeep] at (0.12,0.625)
+  {\textbf{Residual:} {\tktt style-src} keeps {\tktt 'unsafe-inline'};\\[-0.5pt]
+   no automated check tightens it};
+
+% Right column inside Check 1 panel: other headers table
+\node[anchor=north west, inner sep=0pt] at (3.08,1.485) {%
+  \tkfigticks
+  \setlength{\tabcolsep}{4pt}%
+  \renewcommand{\arraystretch}{1.0}%
+  \begin{tabular}{@{}l l@{}}
+  \textcolor{tkink}{\bfseries Strict-Transport-Security} & \textcolor{tkslatedeep}{{\tktt max-age=31536000; includeSubDomains}} \\
+  \textcolor{tkink}{\bfseries X-Content-Type-Options} & \textcolor{tkslatedeep}{{\tktt nosniff}} \\
+  \textcolor{tkink}{\bfseries Referrer-Policy} & \textcolor{tkslatedeep}{{\tktt strict-origin-when-cross-origin}} \\
+  \textcolor{tkink}{\bfseries X-Frame-Options} & \textcolor{tkslatedeep}{{\tktt DENY}} \\
+  \textcolor{tkink}{\bfseries Cross-Origin-Opener-Policy} & \textcolor{tkslatedeep}{{\tktt same-origin}} \\
+  \textcolor{tkink}{\bfseries Permissions-Policy} & \textcolor{tkslatedeep}{disables camera, mic, geolocation,} \\
+   & \textcolor{tkslatedeep}{payment, USB, and inertial sensors} \\
+  \textcolor{tkink}{\bfseries Cache-Control ({\tktt /\_astro/*})} & \textcolor{tkslatedeep}{{\tktt public, max-age=31536000, immutable}} \\
+  \textcolor{tkink}{\bfseries X-Robots-Tag} & \textcolor{tkslatedeep}{{\tktt noindex} on {\tktt workers.dev} / previews} \\
+  \end{tabular}%
+};
+
+% Footnote below Check 1 panel
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslate] at (0.04,0.260)
+  {{\tktt public/\_headers} (767\,B) holds the {\tktt \{inline-scripts\}} placeholder; the build copies it to {\tktt dist/\_headers}. Model and scene paths\\[-0.5pt]
+   ({\tktt /tk1/*}, {\tktt /hand1/*}, {\tktt /glove1/*}, {\tktt /dog1/*}, {\tktt /scene/*}) omit {\tktt immutable} and revalidate by strong ETag; 404s under {\tktt /\_astro/*} also get {\tktt immutable}.};
+
+\end{tikzpicture}

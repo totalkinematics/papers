@@ -1,0 +1,109 @@
+% =============================================================================
+% Section 9: Verification campaigns, gates, and the oracle lesson
+% =============================================================================
+
+\section{Verification campaigns, gates, and the oracle lesson}
+\label{sec:verification}
+
+This section catalogs committed regression suites, deterministic build-artifact checks, and 13 fault-injection and mutation campaigns across commits \texttt{f493f1b}, \texttt{eaddb6e}, and \texttt{14990fa5} (Figure~\ref{fig:fig07_fault_coverage}).
+It then reports a controlled same-generator ablation that isolates oracle specification from exploration volume.
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig07_fault_coverage.pdf}
+  \caption{High seed counts and tick totals pass on \texttt{@eaddb6e} and \texttt{14990fa5} whenever the test oracle omits wire-level obligation conservation, while targeted probes expose blind overwrites and \tfqueue{} loss.
+  Panels show (a)~campaigns \texttt{F1}--\texttt{F12} by commit on a log seed axis, (b)~named fault classes across 12 families, and (c)~the \texttt{@eaddb6e} oracle contrast; filled circles mark committed tests (\texttt{F1}, \texttt{F2}, \texttt{F12}), hollow upward triangles mark current probes, and hollow downward triangles mark probes on older commits.}
+  \label{fig:fig07_fault_coverage}
+\end{figure*}
+
+\subsection{Committed test suites and deterministic artifact parity}
+
+At commit \texttt{14990fa5}, the committed power-monitor test file (\tkpath{tests/test_powerboard_clamp.py}, 7,930 lines) anchors three tiers of automated host verification:
+\begin{enumerate}
+  \item \textit{Committed fuzzer} (\texttt{F1}): Executes 600 deterministic seeds $\times$ 280 steps (\num{168000} simulated ticks, author-check) across 10 fault scenarios against an idealized \texttt{FuzzBoard} model~\cite{claessen2000quickcheck} (\tkpath{tests/test_powerboard_clamp.py}:\penalty80{}6583\nobreakdash--6779). Its test body is identical at \texttt{@eaddb6e} and \texttt{14990fa5}.
+  \item \textit{Targeted regression and mutant-killer blocks} (\texttt{F2}, \texttt{F12}): Covers 46 braking-bump patterns (:6965\nobreakdash--6968, 0/46 false latches), 13 mutant-killer sub-cases (:7224\nobreakdash--7590), and the FIFO, stall, and Scenario~N regression block (:7592\nobreakdash--7926). None of these committed tests exercises the \tfqueue{} queue state.
+  \item \textit{Deterministic artifact and CAD B-rep parity:} Across isolated clones, \texttt{ruff check --no-cache .} returns 0 errors. Running the \texttt{bom}, \texttt{harness}, \texttt{wiring}, and \texttt{fixtures} generators under \tkpath{tools/} reproduces all seven committed build outputs (\tkpath{bom/bom.csv}, \tkpath{bom/items.yaml}, \tkpath{docs/bom.md}, \tkpath{docs/harness.md}, \tkpath{docs/fixtures.md}, \tkpath{docs/img/wiring.svg}, and \tkpath{docs/img/fixtures.png}) byte for byte. CadQuery checks comparing \tkpath{cad/bench.py}'s \texttt{mains\_cover()\allowbreak.solid} against \tkpath{cad/out/step/X13.step} confirm matching volume (\tkqty{84850.62}{\milli\meter\cubed}), area (\tkqty{58914.36}{\milli\meter\squared}), topology (42~faces, 120~edges), and boolean symmetric difference below \tkqty{1e-6}{\milli\meter\cubed}.
+\end{enumerate}
+
+\subsection{Fault-injection campaigns, independent gates, and strict \texttt{xfail} holds}
+
+\begin{table*}[tbp]
+  \centering
+  \caption{Thirteen verification campaigns across commits \texttt{f493f1b}, \texttt{eaddb6e}, and \texttt{14990fa5} separate committed tests from uncommitted adversarial probes and never substitute estimates for unreported ticks.}
+  \label{tab:T3_campaign_ledger}
+  \begin{tkwidebox}%
+  \small%
+  \setlength{\tabcolsep}{3.5pt}%
+  \begin{tabularx}{\tkwidewidth}{@{} l >{\raggedright\arraybackslash}p{1.34in} r r >{\raggedright\arraybackslash}p{1.38in} >{\raggedright\arraybackslash}X l @{}}
+    \toprule
+    \tklabel{ID} & \tklabel{Campaign (commit)} & \tklabel{Cases} & \tklabel{Ticks} & \tklabel{Fault classes} & \tklabel{Outcome} & \tklabel{Tag} \\
+    \midrule
+    \texttt{F1} & Committed fuzzer (\texttt{eaddb6e}, \texttt{14990fa5}) & 600 & \num{168000}$^{a}$ & 10 scenarios on \texttt{FuzzBoard} & Passes all pytest gates & T, A \\
+    \texttt{F2} & Braking-bump test (\texttt{14990fa5}) & 46 & --- & Braking bumps on \tkqty{48.0}{\volt} & 0/46 false latches & T \\
+    \texttt{F3} & Probe~C fuzzer (\texttt{f493f1b}) & 3,000 (+1k) & --- & Brownouts in retry/confirm & 25/3,000 lost; 0 w/ fix & P \\
+    \texttt{F4} & Probe~A diff.\ (\texttt{f493f1b} vs.\ \texttt{baeb2e6}) & 1,200/side & --- & Pack swaps, restarts & 0 \tkqty{48.0}{\volt} pack (\texttt{baeb2e6}: 2/400) & P \\
+    \texttt{F5} & Probe~B chaos (\texttt{eaddb6e}) & 3,100 & \num{1178000} & Brownouts, swaps, dips, OOR, \texttt{BusError}, echoes, drops & 0 violations (invariants unitemized) & P \\
+    \texttt{F6} & Probe~C handoff (\texttt{eaddb6e}) & 200+200 & --- & Drops/delays, brownouts, \texttt{BusError}s & 39/200 blind \tkqty{80}{\ampere}$\to$\tkqty{20}{\ampere}; 0/200 pack & P \\
+    \texttt{F7} & Probe~A suite (\texttt{eaddb6e}) & 14 + 291 & --- & Restarts, brownouts, bumps & 14/14 fail closed; 0/141, 0/150 bumps & P \\
+    \texttt{F8} & Probe~C general (\texttt{14990fa5}) & 6,000 & --- & General stateful faults & 0 \texttt{setup\_pending()} mutations & P \\
+    \texttt{F9} & Probe~C handoff (\texttt{14990fa5}) & 2,000 & --- & Baseline/setup + \texttt{BusError} & 6/2,000 false cleans, all \tfqueue{} (0 w/ fix) & P \\
+    \texttt{F10} & Probe~B TX-queue (\texttt{14990fa5}) & 8,500+ (5k TX) & --- & Bounded TX queue, drops & 4/5,000 silent loss (seeds 874, 2219, 3524, 3948; 0 w/ fix); 0/8,500 pack & P \\
+    \texttt{F11} & Probe~A FIFO (\texttt{14990fa5}) & 4 cases & --- & Drops + \texttt{BusError} overlaps & Case~(c) loses \texttt{key\_cycle\_owed} and \texttt{readback\_lost} & P \\
+    \texttt{F12} & Regression block (\texttt{14990fa5}) & 7 cases & n/a & Handoffs, stalls, OOR bursts & Passes all gates; no \tfqueue{} case & T \\
+    \texttt{F13} & Mutation runs (\texttt{14990fa5}) & 21 / 9 / 22 & n/a & FIFO and OOR source mutants & Runs~A/B/C: 19/21 (2 survive), 9/9, 22/22 & G \\
+    \bottomrule
+  \end{tabularx}%
+  \end{tkwidebox}%
+  \begin{tktablenotes}
+    Tags: T = committed-test (\texttt{F1}: \tkpath{tests/test_powerboard_clamp.py}:\penalty80{}6583\nobreakdash--6779; \texttt{F2}: :6965\nobreakdash--6968; \texttt{F12}: :7592\nobreakdash--7926); P = reviewer-probe (uncommitted scripts archived under the audit record~\cite{tk2026p01}); G = reviewer-gate (independent clone mutation runs); A = author-check. Em dash (---) marks unreported ticks.
+
+    $^{a}$\,$600 \times 280 = \num{168000}$ simulated ticks derived from \tkpath{tests/test_powerboard_clamp.py}:\penalty80{}6659, 6689 (author-check).
+  \end{tktablenotes}
+\end{table*}
+
+Table~\ref{tab:T3_campaign_ledger} and Figure~\ref{fig:fig07_fault_coverage} summarize all 13 campaigns (\mbox{\texttt{F1}--\texttt{F13}}) executed across commits \texttt{f493f1b}, \texttt{eaddb6e}, and \texttt{14990fa5}.
+These campaigns span stateful property testing~\cite{claessen2000quickcheck}, fault-injection chaos fuzzing~\cite{basiri2016chaos}, differential comparison~\cite{mckeeman1998differential}, and mutation analysis~\cite{jia2011mutation, petrovic2022practical}.
+Campaigns \mbox{\texttt{F3}--\texttt{F11}} and \texttt{F13} ran on isolated clones during three independent audit passes (\texttt{A}, \texttt{B}, \texttt{C}; methodology in~\cite{tk2026p01}) and are not committed to the robot repository.
+
+Two additional strict \texttt{xfail} holds lie outside the power slice for full-repository accounting.
+Hold \texttt{TKM-1} (\tkpath{tests/test_actuator_interfaces.py}:\penalty80{}110) pins drawing-versus-STEP output thread depth mismatches on \texttt{RS02} (\tkqty{7.0}{\milli\meter} vs.\ \tkqty{6.0}{\milli\meter}) and \texttt{RS06} (\tkqty{6.0}{\milli\meter} vs.\ \tkqty{4.7}{\milli\meter}), settled by depth gauge at \texttt{C3}.
+Hold \texttt{R3-1} (\tkpath{tests/test_arm_poses.py}:\penalty80{}56\nobreakdash--68) pins a static torque gate for right-leg single-support stance carrying \tkqty{0.5}{\kilo\gram} in the left hand.
+That pose loads \texttt{right\_hip\_roll} (\texttt{RL2}) to \tkqty{13.28}{\newton\meter} cyclic ($\tkqty{18.78}{\newton\meter} \times \sqrt{0.5}$) against \texttt{RS03}'s \tkqty{13.00}{\newton\meter} uncooled standstill rating (passing at \tkqty{0.3}{\kilo\gram} with \tkqty{12.91}{\newton\meter}).
+In \tkpath{tools/torque_check.py}:\penalty80{}238\nobreakdash--240 and 275, bilateral pairs fold under summary key \texttt{left\_hip\_roll}, whereas the physically loaded actuator is \texttt{right\_hip\_roll}~\cite{tk2026p05, tk2026p07}.
+
+Figure~\ref{fig:fig09_verification_gates} shows the three independent gate runs at \texttt{14990fa5}.
+Because each clone selected its own power, safety, BOM, and hardware test-file slice, pytest totals differ by scope and are strictly non-comparable.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig09_verification_gates.pdf}
+  \caption{Across five automated gates on three independent clones at \texttt{14990fa5}, all four deterministic gates pass unanimously and two mutation runs reach 100\% kill rate (Run~A kills 19/21 with 2 survivors, hollow diamond), yet every clone reproduces open \tfqueue{} obligation loss.
+  Pytest counts span non-comparable test-file slices (43, 46, and 48 test files) and are never summed.}
+  \label{fig:fig09_verification_gates}
+\end{figure}
+
+Run~A recorded 799 passed / 3 strict \texttt{xfail}s across 43 test files; Run~B recorded 796 / 3 across 46 test files; and Run~C recorded 769 / 3 across 48 test files.
+All three slices hit the same three strict owner-decision \texttt{xfail} holds (\texttt{@pytest.mark.xfail(strict=True)}, so resolving any hold triggers \texttt{XPASS}):
+\begin{itemize}
+  \item \textit{Hold \texttt{C5} (Paper~06 scope):} The \tkqty{5}{\ampere} MINI servo-feed fuse breaks \tkqty{1}{\kilo\ampere}~DC against \tkqtyrange{1.12}{1.86}{\kilo\ampere} prospective pack fault current (Section~\ref{sec:system-branches}).
+  \item \textit{Holds \texttt{D8} and \texttt{D7} (Paper~05 scope):} Eight M3 countersink cones on \texttt{L08}/\texttt{L09} ankle-block plates break out of plate ends by \tkqty{0.275}{\milli\meter} (\texttt{D8}), and battery tray \texttt{P04}'s nine strap slots sit beneath a \mbox{\tkqty{45}{\milli\meter}-wide} pack with \tkqty{0.0}{\milli\meter} clearance while a \tkqty{48}{\milli\meter} pack overhangs the tray floor (\texttt{D7})~\cite{tk2026p05}.
+\end{itemize}
+
+\subsection{What the campaigns reveal about oracles versus exploration}
+\label{sec:verification-oracles}
+
+Two historical juxtapositions in Figures~\ref{fig:fig07_fault_coverage} and~\ref{fig:fig09_verification_gates} motivate our methodological finding:
+\begin{enumerate}
+  \item \textit{Scale without a causal oracle} (\texttt{@eaddb6e}): Campaign \texttt{F5} ran 3,100 chaos seeds (\num{1178000} ticks, including 100 on real APFS storage) with 0 reported violations. On the same commit, campaign \texttt{F6} reproduced blind \tkqty{80.0}{\ampere}-to-\tkqty{20.0}{\ampere} overwrites in 39/200 bench seeds (19.5\%) by checking the external wire-level rule that every write after a brownout must follow a fresh post-brownout read.
+  \item \textit{High and perfect mutation kill rates beside an open defect} (\texttt{14990fa5}): Every deterministic gate passed and targeted mutation campaigns killed 9/9 (Run~B), 22/22 (Run~C), and 19/21 (Run~A; two non-equivalent survivors \texttt{O3} and \texttt{O4}) mutants (\texttt{F13}), yet \tfqueue{} remained open. Mutation testing verifies only that tests distinguish syntactic edits to \emph{already-written} branches~\cite{jia2011mutation, petrovic2022practical}; it cannot expose an uncoded state-space invariant~\cite{smith2015cure, qi2015analysis, timperley2018crashing, afzal2020challenges}.
+\end{enumerate}
+
+Because historical campaigns \texttt{F5} and \texttt{F6} differed in fault generator and seed budget as well as oracle, we conducted two controlled author-check replays holding the generator and seed stream 100\% identical across commits \texttt{@eaddb6e} and \texttt{14990fa5} (reproduced deterministically by \tkpath{figures/verify_oracle_ablation.py}):
+\begin{itemize}
+  \item \textit{Committed 600-seed fuzzer replay} (\texttt{F1}): Instrumenting the committed suite (:6583\nobreakdash--6779; 300 odd seeds with key-cycle tracking, 240 with differing writes) with an external wire-level conservation oracle yields 0/240 violations and 0/240 blind overwrites at both \texttt{@eaddb6e} and \texttt{14990fa5}. Because \texttt{FuzzBoard} answers every \texttt{READ\_PARAM} synchronously with zero drops and raises \texttt{ENOBUFS} only on \texttt{0x6004}, it never creates overlapping reads ($|Q_p| > 1$).
+  \item \textit{Controlled 1,800-seed oracle swap:} Running an identical delayed-reply plus \texttt{ENOBUFS} bench-handoff generator across three independent 600-seed batches (1,800 seeds total, \num{1547} differing-write seeds on each commit) and swapping \emph{only} the oracle isolates oracle sensitivity directly, reported with 95\% Wilson score confidence intervals~\cite{wilson1927probable}. The internal safety/liveness oracle reports 0/1,800 failures on both commits. On the exact same traces, the external wire-level pre-write oracle detects blind \texttt{0x8001} overwrites in 154/1,547 differing-write seeds at \texttt{@eaddb6e} (9.95\%, 95\% Wilson CI [8.56\%, 11.55\%]; batch rates 50/511, 55/528, 49/508) and 0/1,547 at \texttt{14990fa5} (0.00\%, CI [0.00\%, 0.25\%]), confirming that the FIFO closed the blind-overwrite class. Finally, checking per-parameter \texttt{0x8001} obligation conservation catches 1/1,547 silent \tfqueue{} loss at \texttt{14990fa5} (0.06\%, CI [0.01\%, 0.37\%]; batches 0/511, 0/528, 1/508), compared with 16/1,547 silent losses (1.03\%, CI [0.64\%, 1.67\%]) at \texttt{@eaddb6e}.
+\end{itemize}
+
+The engineering takeaway is direct: fault-injection campaigns must be indexed by both their fault model (whether replies can drop, delay, or reorder) and their \emph{oracle invariant}, never by bare seed or tick totals.
+For sequence-ID-free register monitors, the required oracle is Invariant~\ref{inv:conservation} evaluated per parameter over the wire log and simulated board state.
+Asserting that single external predicate alongside realistic reply delays inside the committed fuzzer catches both the \texttt{@eaddb6e} skip and the \texttt{14990fa5} \tfqueue{} loss deterministically.

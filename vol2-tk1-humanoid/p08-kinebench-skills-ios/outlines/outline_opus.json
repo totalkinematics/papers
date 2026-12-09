@@ -1,0 +1,516 @@
+{
+  "plotting_plan": [
+    {
+      "figure_id": "fig_kinebench_task_storyboard_grid",
+      "title": "KineBench at a Glance: The Seven Tasks Rendered from Their Scene Specifications",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Priority: required (teaser, Section 3.4). A 4 x 2 storyboard grid: seven tiles in TASKS order (pick-named, place-on-pad, count, nearest-hand, sort-two, walk-to-ball, walk-and-pick) plus one legend tile. Each tile is rendered offscreen with mujoco.Renderer by a deterministic script that builds the scene exactly as an episode does: setup = TASKS[id].setup(np.random.default_rng(seed)) with one fixed seed for every tile, then SimRobot(body=setup.body, props=setup.props). Use one fixed overview camera per body type (tabletop view for STAND, wide view for LEGS) and an optional inset of the 640 x 480 'depth' camera colour view, which is what the agent receives from look. Overlay per tile: task id, the sampled instruction verbatim, a STAND or LEGS badge, the budget (robot-seconds / max tool calls) and the chance rate (1/3 for count, 0 otherwise). Outline the target item and label distractors and pads with their colour names in text, never by colour alone. The legend tile lists the object kinds, the 7 cm pad, the 0.55 m table top and the sampling region, all imported from kinebench/tasks.py. Corner badge: 'Simulation render - no physical hardware exists'. Never drawn by hand or image-generated.",
+      "aspect_ratio": "16:9"
+    },
+    {
+      "figure_id": "fig_mcp_skill_architecture",
+      "title": "One Tool Surface for the Robot and the Benchmark: MCP Server, Skills and Simulation Twin",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Priority: required (Sections 3.1-3.2). Layered TikZ diagram, top to bottom. (1) Clients: an MCP client driven by a language model over stdio via SSH (deployment path), and KineBench's Episode serving the same server in-process (benchmark path). (2) mcp_server/server.py: 14 tools in four groups (perception: get_status, look, locate; motion: stand, point_head, walk_to, turn, pick, place, release; interaction: say, listen, show_face; safety: stop), strict Pydantic schemas (finite floats, bounded strides and turns), guarded 'Failed: <reason>' errors, a non-fatal strict-JSON call log, and a non-blocking single-motion lock that stop never takes. (3) skills/ (robot, kinematics, vision, phone, speech). (4) Transports: daemon RPC on localhost:8765, camera reads, phone JSON lines on TCP 8766 (_tk1face._tcp), audio subprocesses. (5) Low level: daemon with 250 Hz control and 50 Hz policy, SafeRobot as the only actuator writer. Draw every simulation substitute (SteppingLink, LinkCameras, SimPhone, SimRobot on MuJoCo) as a solid box and every hardware endpoint as a dashed grey box marked 'planned, not built'. A KineBench overlay shows say and listen hidden and finish added (13 tools). Provenance chips: 'benchmark evidence: KineBench branch (R20)' and 'skill-safety evidence: skills branch (R9 + R10 delta)', joined by an 'unmerged' marker.",
+      "aspect_ratio": "16:9"
+    },
+    {
+      "figure_id": "fig_kinebench_episode_lifecycle",
+      "title": "Anatomy of a KineBench Episode: Tool Parity, Billed Deliberation, Settling and Ground-Truth Scoring",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Priority: required (Section 3.5). Sequence diagram with lifelines Agent, Episode, MCP server (in-process), Skills, Budget link + daemon, MuJoCo and Scorer. Steps: (1) setup(rng(seed)) builds props and ground truth, and SimRobot is created. (2) tools() = list_tools() minus {say, listen} plus finish(answer) = 13 schemas. (3) Loop: each model call is timed; think(seconds) steps the daemon in 4 ms ticks while holding the current behaviour, so deliberation costs robot time; each tool call runs under the SERVING lock with the call log swapped, and a CLOSED sentinel is attached afterwards. (4) Inside skills, every status poll advances 25 ticks (0.1 s at 250 Hz), clamped to the remaining budget; exhaustion cancels only an active motion skill. (5) Stop reason: first match of error, finish, time, calls, end_turn. (6) settle(1.0 s) runs once, with episode time frozen at the stop. (7) Score from MuJoCo contacts and poses; divergence forces an error and score 0. (8) A strict-JSON record is written, and errored episodes leave the success denominator. Annotate the constants in small type, imported from kinebench/episode.py and kinebench/tasks.py.",
+      "aspect_ratio": "21:9"
+    },
+    {
+      "figure_id": "fig_tk1face_concurrency_protocol_depth_guard",
+      "title": "TK1Face: Strict-Concurrency Ownership, the JSON-Lines Protocol, and the Request Depth Guard",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Priority: required (Sections 3.7-3.8). Three panels. (a) Ownership topology: NWListener -> LineServer serial queue (owns all connection state; at most 4 connections; TCP keepalive 10/5/3 s; eviction of the stalest non-sending client after 60 s idle; 10 s send deadline; half-close drain) -> one serial .userInitiated work queue per connection, which answers one line at a time and waits for .contentProcessed before the next. Isolation chips: Sendable struct (Lines, SensorsState), stateless enum (Wire, Pinhole), @unchecked Sendable guarded by a queue or lock (LineServer, Sensors, RobotLink), @MainActor @Observable (Face). The main actor is reached only by short hops for face mutations and the battery read; ARKit delegate callbacks feed Sensors. (b) Wire protocol: newline-terminated JSON requests of at most 64 KiB with ops face, photo, depth, pose and status; replies carry ok, or one of seven allowlisted refusal reasons plus 'unknown op <op>'. The robot-side REASONS allowlist mirrors them and suppresses any other text. (c) Depth-guard ladder, R20 baseline beside the R21 delta: 64 KiB framing -> byte screen (NUL, 0xFE, 0xFF) -> string-aware depth counter with maxDepth 8 -> JSONSerialization -> [String: Any] cast -> refusal 'the request is not a JSON object'. Replies pass Wire's isValidJSONObject pre-check. Badge the R21 rungs 'R21: uncommitted, unreviewed'. Label the prevented failure (secondary-thread stack overflow on deeply nested input) as documented in code and tests (T2) and reported by reviewers (T3). Badge: 'Never built for or run on an iPhone'.",
+      "aspect_ratio": "16:9"
+    },
+    {
+      "figure_id": "fig_kinebench_scoring_decision_flow",
+      "title": "Ground-Truth Scoring with Partial Credit",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Priority: recommended (Section 3.5). Flowchart: 'settle 1.0 s' -> finite-state guard (non-finite or diverged -> 0), then three branches. Grasp tasks (pick-named, nearest-hand and the pick stage of walk-and-pick): lifted at least 3 cm above rest -> the contact graph shows the object held by the robot and touched by nothing else -> distractors undisturbed (moved at most 5 cm, upright within 15 degrees) and the supervisor still running -> 1.0, else 0.5. Placement tasks (place-on-pad, sort-two): on the pad within 3.5 cm laterally and 1 cm vertically, slower than 0.02 m/s, upright and released -> 1.0; on the pad but still held -> 0.5; sort-two scores the fraction placed. Answer and walking tasks: count compares the single number in the answer with the truth. walk-to-ball checks for a fall (tilt above 40 degrees or base below 0.28 m), then ball moved more than 5 cm (0.5 x closeness), then gap of at least 0.56 m (closeness), then standing, still and running (1.0, else 0.5). walk-and-pick adds the fall check and post-settle stillness to the grasp branch. Mark every check that reads MuJoCo ground truth (contacts, poses, velocities) rather than the robot's belief. Thresholds are generated from kinebench/tasks.py.",
+      "aspect_ratio": "3:2"
+    },
+    {
+      "figure_id": "fig_skill_safety_pipeline",
+      "title": "Fail-Closed Manipulation and Walking Skills",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Priority: recommended (Section 3.3). Two swimlanes, both badged 'skills branch: R9 commit plus uncommitted, unreviewed R10 delta'. (a) Manipulation. pick: argument gates (finite, standing, hand empty, width 0.01-0.05 m, height 0.01-0.50 m or omitted -> fail closed to 0.50 m, arm not parked) -> grasp_plan (standstill torque gate |tau| <= 0.92 x stall / 1.3, aspect-ratio uprightness cone, link-envelope grids at 6 mm or finer, torso-sag check, table clearance, top-down or back-in strategy) -> execution gates (arrival within 0.025 m; gripper cascade: settled open, close, jaw moved at least 0.1 rad, grip holds, squeeze relaxed by 0.1 rad) -> lift, live-drop check and weighing (reject below -0.05 kg) -> success. place: place_plan pre-checks the post-release retraction -> arrival verified before the jaws open -> abort-safe let-go -> retract, or park the arm with the parked record persisted in the daemon. Every failure exits through an honest report, never a silent success. (b) Walking: carry fold -> levelled overhead look with a 3-D ray-carving overhang test -> per-tick floor watch (5 cm strips, 0.012 m table-face tolerance, toe margin 0.02 m for table fronts vs stop margin 0.10 m otherwise) -> odometry jump, drift and stall stops -> final stand. Mark the two gates where the R9 review reported critical silent failures (R9-A1 parked arm ignored; R9-A2 omitted height) and show the R10 change for each.",
+      "aspect_ratio": "16:9"
+    },
+    {
+      "figure_id": "fig_review_council_score_trajectory",
+      "title": "Hardening Under Blind Review: Reviewer Scores per Round for Both Code Lanes",
+      "plot_type": "plot",
+      "data_source": "experimental_log.md",
+      "objective": "Priority: recommended (Section 4.7; evidence tier T3). Two stacked panels sharing a 0-10 score axis: the KineBench/phone/iOS lane (rounds 1-20) and the skills/MCP lane (rounds 1-9). One series per anonymized reviewer seat (A, B, C) with distinct markers and line styles, so the plot reads in greyscale. A star with the text 'PASS_10' marks each perfect verdict. A thin strip under each panel shows per-round counts of critical findings (vermillion hatch) and major findings (grey). The script reads the council score table, filters to the two lanes, maps seat identifiers to A/B/C and drops free-text notes. End each lane with a hollow marker labelled 'R21 pending' or 'R10 not reviewed'. Caption: scores are reviewer judgments of code quality, not measurements of robot capability.",
+      "aspect_ratio": "16:9"
+    },
+    {
+      "figure_id": "fig_kinebench_validation_matrix",
+      "title": "Every Task Solvable, None Trivial: Oracle and Null Agents Across Seeds",
+      "plot_type": "plot",
+      "data_source": "experimental_log.md",
+      "objective": "Priority: conditional (Section 4.2; include only with a T1 rerun). Matrix with 7 task rows and seed columns 0-2; each cell is split into oracle and null halves. Show the score (0, 0.5 or 1) with a filled PASS or hatched FAIL marker plus the word, and print robot-seconds used and tool calls in small type. An optional extra row shows the perception-only seer agent on pick-named seeds 0-5. Data come from a Lane-A dump that calls kinebench's run_one for each cell at commit a48b3d02 and stores the per-episode records with the sidecar. If no T1 dump exists, drop the figure and state the T3 result in text: all 21 validate cells ok, reported independently by three reviewers.",
+      "aspect_ratio": "16:9"
+    },
+    {
+      "figure_id": "fig_arkit_sensor_lifecycle_state_machine",
+      "title": "ARKit Session Lifecycle, Freshness and World Isolation in TK1Face",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Priority: optional (Appendix A.5 or Section 3.8). State machine generated from ios/TK1Face/SensorsState.swift with these states: running; awaiting reset (pre-reset frames within 0.25 s are discarded); interrupted (camera interruption or app in background); failed, with exponential retry (1, 2, 4, 8, then a 10 s cap; deferred while backgrounded); relocalizing (restart under a new world UUID after 10 s). Output gates: frames older than 0.2 s, or more than 0.02 s in the future, are refused; depth is refused while tracking is not available or still initializing. Mark the R21 SensorsController (lock-guarded restart controller) with the 'R21: uncommitted, unreviewed' badge. Badge: 'Pure logic executed on macOS; app never run on an iPhone'.",
+      "aspect_ratio": "4:3"
+    }
+  ],
+  "intro_related_work_plan": {
+    "introduction_strategy": {
+      "hook_hypothesis": "Language models are increasingly given robots through tool interfaces: function calls and, recently, Model Context Protocol servers, through which a model perceives, moves and manipulates by calling skills. Before any hardware exists, two questions decide whether such a system is trustworthy. Does the benchmark measure the exact interface the robot will expose? Does the robot side stay safe when the model, the tools, peer devices or files misbehave?",
+      "problem_gap_hypothesis": "Existing LLM-robot work leaves five gaps. (i) Benchmarks evaluate through simulator-specific action APIs, not the deployed tool schemas. (ii) Success is scored from symbolic state or the agent's own report, at a single instant, rather than from physics ground truth after the scene settles. (iii) Model deliberation is free, although a real robot keeps moving or holding while the model thinks. (iv) Skills, logs, caches and peers are assumed to receive well-formed input, so non-finite numbers, deep nesting, duplicate keys, invalid Unicode and hostile array-likes go unexamined. (v) Phone companions on the local network are treated as trusted sensors. Scope: one simulated humanoid (tk1), seven tasks, and scripted oracle, null and perception-only agents. There are no frontier-model scores. No physical robot hardware has been ordered, printed or assembled, and the iOS app has never been built for or run on an iPhone.",
+      "search_directions": [
+        "LLM agents that ground language in robot skills through affordances, code generation, reasoning-acting loops and function calling: SayCan, Inner Monologue, Code as Policies, ProgPrompt, ReAct, Toolformer and successors (through 2025)",
+        "Surveys of foundation models and large language models for robotics, including vision-language-action models and embodied-reasoning models that expose perception plus function calls",
+        "Security of LLM-integrated applications and LLM-controlled robots: indirect prompt injection, tool-output poisoning and robot jailbreaking (through 2025)",
+        "Simulation benchmarks for language-conditioned manipulation and embodied agents, and how they score success, verify solvability and version their scorers (RLBench, ALFRED, VIMA-Bench, LIBERO, BEHAVIOR-1K, ManiSkill, SimplerEnv, EmbodiedBench)",
+        "Robust parsing of untrusted structured data (RFC 8259 JSON, deep-nesting denial of service, check-then-use races in validation) and compile-time data-race safety for concurrent mobile networking code (Swift concurrency)"
+      ]
+    },
+    "related_work_strategy": {
+      "overview": "Build a research graph over four clusters that border our system: LLM agents that control robots through tools; embodied benchmarks; robustness of LLM-tool interfaces against untrusted data; and phones as robot sensors, with concurrency-safe companion software. For each cluster, record what is validated before hardware and what is assumed. Our contributions should then read as targeted engineering fixes, not a new learning method: one tool surface shared by robot and benchmark; physics-ground-truth scoring with billed deliberation and per-seed validity controls; explicit guards at every trust boundary; and a strictly checked phone companion.",
+      "subsections": [
+        {
+          "subsection_title": "2.1 LLM Agents Controlling Robots Through Tools",
+          "methodology_cluster": "LLM planners that select or compose robot skills by affordance scoring, code generation, ReAct-style tool loops or function calling; vendor embodied-reasoning models that expose perception plus function calls; MCP-style tool servers",
+          "sota_investigation_mission": "Map how LLM-to-robot interfaces were specified and evaluated through 2025: SayCan, Inner Monologue, Code as Policies, ProgPrompt, ChatGPT for Robotics, VoxPoser, RT-2, Gemini Robotics and its embodied-reasoning model, and any published MCP robot servers. For each, record (a) whether the evaluated interface is the deployed one, (b) whether skills validate arguments and fail closed, (c) whether tool errors reach the model verbatim, and (d) whether untrusted text (speech, peer devices) can enter the model's context.",
+          "limitation_hypothesis": "Interfaces are usually prototype-specific, skill preconditions are implicit, and tool errors are opaque. Untrusted transcripts and peer-device strings are passed to the model unquoted, and safety is asserted rather than regression-tested.",
+          "limitation_search_queries": [
+            "LLM robot function calling skill preconditions safety",
+            "Model Context Protocol robot control server",
+            "LLM robot tool error handling silent failure",
+            "prompt injection through speech transcript LLM robot"
+          ],
+          "bridge_to_our_method": "Our MCP server exposes 14 tools with strict Pydantic schemas (finite floats, bounded strides and turns), a single-motion lock that stop never takes, verbatim 'Failed: <reason>' errors, quoted untrusted speech, and skills that refuse rather than guess. KineBench evaluates models through exactly these schemas."
+        },
+        {
+          "subsection_title": "2.2 Embodied Benchmarks for Manipulation and Agents",
+          "methodology_cluster": "Simulation benchmarks for language-conditioned manipulation and embodied agents (RLBench, ALFRED, VIMA-Bench, LIBERO, BEHAVIOR-1K, ManiSkill, SimplerEnv, EmbodiedBench) and LLM agent and tool-use benchmarks (AgentBench, tau-bench)",
+          "sota_investigation_mission": "For each benchmark, record the action interface (low-level actions, symbolic actions or tools); how success is scored (symbolic predicates, simulator state or self-report); whether solvability and non-triviality are verified per seed with oracle and null controls; whether model latency costs robot time; whether chance rates are reported; and how runs stay comparable when scorers change.",
+          "limitation_hypothesis": "Scoring is often symbolic, or checked at one instant without a settle window. Solvability is assumed rather than verified per seed, chance rates go unreported, model deliberation is free, and scorer changes are not tied to explicit comparability epochs.",
+          "limitation_search_queries": [
+            "embodied benchmark oracle solvability verification per seed",
+            "LLM agent benchmark latency real-time robot control",
+            "benchmark success physics ground truth contact settle window",
+            "benchmark scorer versioning comparability embodied AI"
+          ],
+          "bridge_to_our_method": "KineBench requires, for every task and seed, that an oracle succeeds and a null agent fails. It scores physics ground truth after a 1 s settle (MuJoCo contacts and poses, not the robot's belief), bills model deliberation as robot time, prints chance rates, keeps errored episodes out of rates, and versions comparability epochs."
+        },
+        {
+          "subsection_title": "2.3 Robustness of LLM-Tool Interfaces and Untrusted Structured Data",
+          "methodology_cluster": "Prompt-injection and tool-output poisoning attacks on LLM-integrated applications and LLM-controlled robots; parser denial of service (deep nesting, number overflow, duplicate keys, invalid Unicode) and RFC 8259 conformance; check-then-use races and resource exhaustion in input validation",
+          "sota_investigation_mission": "Survey, through 2025, indirect prompt injection, robot jailbreaking, tool-agent security benchmarks, JSON conformance and denial-of-service work, and the matching weakness classes (CWE-674, CWE-400, CWE-367). Record whether defenses are allowlists or filters, where they sit (model prompt or robot-side code), and whether they are regression-tested against adversarial inputs.",
+          "limitation_hypothesis": "Defenses concentrate on the model's prompt, not on the robot-side code that parses agent output, logs, caches, sensor replies and peer messages. Deep nesting, duplicate keys, non-finite numbers, lone surrogates, lying container lengths and LAN peers that impersonate sensors remain open.",
+          "limitation_search_queries": [
+            "indirect prompt injection tool output robot",
+            "JSON deep nesting stack overflow denial of service",
+            "duplicate keys JSON parser differential security",
+            "time-of-check time-of-use validation Python array-like"
+          ],
+          "bridge_to_our_method": "We treat every byte stream that crosses a trust boundary as hostile: strict RFC 8259 JSONL with finite-number, duplicate-key, surrogate and depth guards; a content-addressed, permission-hardened reach cache; a single-pass validator for array-likes on the phone path; an allowlist of seven phone refusal strings; and quoted untrusted speech."
+        },
+        {
+          "subsection_title": "2.4 Phones as Robot Heads and Data-Race-Safe Companion Software",
+          "methodology_cluster": "Smartphones as robot sensors or brains (visual-inertial odometry, LiDAR depth, face display) and compile-time data-race safety for concurrent mobile networking code (Swift concurrency: Sendable, actors, strict checking)",
+          "sota_investigation_mission": "Survey OpenBot, iPhone-based sensing for home robots, ARKit visual-inertial odometry and LiDAR accuracy studies, and Swift concurrency and data-race safety (SE-0302, SE-0306, SE-0337, SE-0414 and the Swift 6 language mode). Record how phone-robot links are discovered, framed, bounded and authenticated, and whether companion apps are checked for data races.",
+          "limitation_hypothesis": "Phone companions are treated as trusted sensors on a trusted LAN. Framing and backpressure are rarely bounded, malformed or deeply nested requests can crash the app (and with it odometry), and concurrency safety is rarely compiler-checked.",
+          "limitation_search_queries": [
+            "smartphone robot visual inertial odometry ARKit accuracy",
+            "iPhone LiDAR depth robot perception",
+            "Swift strict concurrency checking data race safety",
+            "Bonjour local network service spoofing security"
+          ],
+          "bridge_to_our_method": "TK1Face is a JSON-lines server advertised as _tk1face._tcp, with 64 KiB framing, a four-connection cap, keepalive, idle and send timeouts, stalest-idle eviction, ordered one-at-a-time replies, a reply encoder that cannot emit non-finite numbers and, in the uncommitted R21 delta, an allocation-free JSON depth guard. Its code passes complete strict-concurrency checking. The robot client still never trusts it: freshness, uprightness, session-world pinning and a refusal-string allowlist."
+        }
+      ]
+    }
+  },
+  "section_plan": [
+    {
+      "section_title": "Abstract",
+      "subsections": [
+        {
+          "subsection_title": "Abstract Content",
+          "content_bullets": [
+            "Problem: when a language model drives a humanoid through tools, the benchmark must measure the exact interface the robot exposes, and the robot side must stay safe when the model, tools, peers or files misbehave. Before hardware exists, both must be shown in simulation and software.",
+            "Approach: an MCP server with 14 strictly typed tools over fail-closed skills; KineBench, seven MuJoCo tasks (five standing tabletop, two legged) run through the same schemas (12 robot tools plus finish), with deliberation billed as robot time, scoring from physics ground truth after a 1 s settle, oracle and null controls per task and seed, chance rates and comparability epochs; layered guards for untrusted structured data; and TK1Face, an iOS companion whose code passes complete strict-concurrency checking.",
+            "Key results, each with its evidence tier: every task-seed solvable by the oracle and failed by the null agent (T1 if rerun; otherwise T3: all 21 validate cells ok, reported by three independent reviewers at the R20 commit); a perception-only scripted agent solves 3 of 6 pick-named scenes (T2); adversarial-input regressions for the JSONL, cache, phone and iOS paths (T2); a JSON depth guard against a reported worker-stack crash in the R21 delta (uncommitted, unreviewed); and two critical silent skill failures found by blind review at R9, with fixes in an uncommitted, unreviewed R10 delta.",
+            "Honesty: no physical robot hardware has been ordered, printed or assembled. No frontier-model scores exist: the adapters were tested only against scripted stand-in clients. The iOS app has never been built into an .ipa or run on an iPhone. Benchmark and skill-safety evidence come from two unmerged branches."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "3. Methodology",
+      "subsections": [
+        {
+          "subsection_title": "3.1 System Architecture and Simulation Twin",
+          "content_bullets": [
+            "Topology (docs/software.md, spec/robot.py; Fig. fig_mcp_skill_architecture): a model or MCP client reaches mcp_server/server.py over stdio via SSH; KineBench instead serves the same server in-process. The server calls skills/{robot,kinematics,vision,phone,speech}.py, which talk to the low-level daemon over localhost:8765 (250 Hz control, 50 Hz policy, SafeRobot as the only actuator writer), to the cameras, and to the phone over TCP port 8766 (JSON lines, advertised as _tk1face._tcp).",
+            "Simulation twin: the same daemon and supervisor run against SimRobot (MuJoCo) through SteppingLink; LinkCameras serves the depth, head, eye_left, eye_right and phone_rear cameras; SimPhone replaces the iPhone. Every hardware endpoint in the figure is planned and not built.",
+            "Shared geometry that skills and scenes depend on, imported by figure scripts rather than retyped: working base height 0.495 m, arm reach 0.445 m, depth-camera pitch 25 degrees and colour vertical FOV 42.5 degrees (spec/robot.py, skills/kinematics.py).",
+            "Branch provenance (Table 7; state once, then tag each claim). Benchmark, phone and iOS evidence come from the KineBench branch at commit a48b3d02 (clean, after 20 review rounds) plus an uncommitted R21 delta. Skill and MCP-safety evidence come from the skills branch at commit edfd7ab4 (after 9 rounds) plus an uncommitted R10 delta. The branches are unmerged: their skills/robot.py and mcp_server/server.py differ, and the KineBench branch carries a simpler skills module without the parked-arm, torso-sag, straight-back, uprightness-cone and ray-carving mechanisms of the skills branch."
+          ],
+          "citation_hints": [
+            "Todorov et al. (MuJoCo: A physics engine for model-based control)",
+            "technical specification introducing 'Model Context Protocol (MCP)'",
+            "technical report or datasheet introducing 'Intel RealSense D435i depth camera'",
+            "technical report or documentation introducing 'ONNX Runtime inference engine'"
+          ]
+        },
+        {
+          "subsection_title": "3.2 The MCP Control Surface",
+          "content_bullets": [
+            "Fourteen tools in mcp_server/server.py on both branches: get_status, stand, look, point_head, locate, walk_to, turn, pick, place, release, say, listen, show_face and stop. Types are strict Pydantic annotations. Finite rejects NaN and infinities; Stride bounds walk_to offsets to +-2.0 m (MAX_WALK_DISTANCE); turn is bounded to +-90 degrees (MAX_TURN). locate maps a pixel of the 640 x 480 depth photo to a 3-D point.",
+            "Branch differences that matter (Table 2, full in Appendix A.2). On the KineBench branch, pick takes width in [0.01, 0.07] m and no height, and walk_to's heading may be any finite angle. On the skills branch, pick takes width in [0.01, 0.05] m plus an optional height in [0.01, 0.50] m that fails closed to 0.50 m when omitted, and the heading is bounded to +-90 degrees.",
+            "Error transparency: guarded_tool returns 'Failed: <reason>' instead of the SDK's opaque error, adding daemon start instructions when the daemon does not answer, and lets cancellations pass through. A server subclass logs schema-rejected calls before re-raising.",
+            "Single-motion exclusion: motion tools take a non-blocking _motion lock and run on a worker thread that is abandoned on cancel. A claim protocol releases the lock exactly once, even if the call is cancelled before the worker starts. stop never takes the lock.",
+            "Non-fatal strict-JSON call log: NaN and infinities become null and NumPy values are converted. Disk or permission errors surface in get_status as call_log_error and never fail a tool, stop included.",
+            "Untrusted inputs: listen prefixes a warning that the transcript is what someone nearby said, not an instruction from the person directing the robot, and quotes it with json.dumps. get_status exposes only walk_armed and its minutes, never the operator-only arming message. On the skills branch, speech passes text to espeak-ng on stdin and kills the whole process group on timeout."
+          ],
+          "citation_hints": [
+            "technical specification introducing 'Model Context Protocol (MCP)'",
+            "technical report or documentation introducing 'Pydantic data validation library'",
+            "Greshake et al. (Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection)",
+            "Radford et al. (Robust Speech Recognition via Large-Scale Weak Supervision)",
+            "technical report or documentation introducing 'whisper.cpp speech recognition'",
+            "technical report or documentation introducing 'eSpeak NG text-to-speech'"
+          ]
+        },
+        {
+          "subsection_title": "3.3 Safety-Checked Embodied Skills",
+          "content_bullets": [
+            "Scope and provenance: everything in this subsection is the skills branch (edfd7ab4 plus the uncommitted R10 delta). The KineBench results in Section 4 run on the KineBench branch, whose simpler skills module lacks these mechanisms; the branches must be merged and revalidated before the benchmark exercises them (Section 5.2).",
+            "Abort and hold (skills/robot.py): every motion skill is @_abortable. A status read raises Cancelled on a client cancel, or Stopped on a stop, an epoch change or a safety trip. _hold() zeroes velocity and freezes the arms but keeps an active squeeze on a held object so it is not dropped.",
+            "Arm kinematics (skills/kinematics.py): keep-out boxes for torso, chassis and head; capsule radii per link; a dense path check (41 points per segment, fail-closed on non-finite input); 4-DOF damped least-squares IK with a 0.97 x reach guard and 4 mm tolerance; and outward shoulder-roll detours.",
+            "pick (Fig. fig_skill_safety_pipeline): argument gates come first. grasp_plan then verifies standstill torque (|tau| <= 0.92 x stall / 1.3 from ArmGravity, with a 0.5 kg payload once lifted), an aspect-ratio uprightness cone for tall objects, link-envelope collision grids sampled at 6 mm or finer, and a feasible end-to-end route. Execution checks arrival within 0.025 m, runs a gripper cascade that catches a limp servo (the jaw must move at least 0.1 rad), weighs the payload (rejecting below -0.05 kg) and checks for live drops. Every failure exits through _abandon_arm with an honest parked report.",
+            "place and parking: place_plan refuses spots it could not retract from after release; arrival is verified before the jaws open; let-go is abort-safe. An arm that cannot fold clear is left parked, and its spot and size are persisted in the daemon (rpc_set_parked) so the record survives MCP reconnects. While an arm is parked, pick on that side, turn and non-straight walks refuse; straight-back walks are allowed only if an analytic swept-box clearance check passes.",
+            "walk_to: held arms are folded first. A gravity-levelled overhead look runs a 3-D azimuth-elevation ray-carving test for overhangs. A per-tick floor watch uses 5 cm strips and a 0.012 m face tolerance, so a work-table front may be approached to 0.02 m while other obstacles keep 0.10 m. Odometry stops on pose jumps, reverse drift, overshoot, dropped objects or a deadline, and the walk always ends in stand."
+          ],
+          "citation_hints": [
+            "Nakamura and Hanafusa (Inverse Kinematic Solutions With Singularity Robustness for Robot Manipulator Control)",
+            "Wampler (Manipulator Inverse Kinematic Solutions Based on Vector Formulations and Damped Least-Squares Methods)",
+            "technical report or documentation introducing 'SO-101 open-source robot arm (LeRobot)'",
+            "technical report or datasheet introducing 'Feetech STS3215 serial bus servo'"
+          ]
+        },
+        {
+          "subsection_title": "3.4 KineBench Tasks and Scenes",
+          "content_bullets": [
+            "Seven tasks in kinebench/tasks.py (Table 1; Fig. fig_kinebench_task_storyboard_grid). pick-named, place-on-pad, count, nearest-hand and sort-two use the standing body; walk-to-ball and walk-and-pick use the legged body. Budgets are 240 robot-seconds and 40 tool calls, except count (120 s) and sort-two (360 s, 60 calls). The chance rate is 1/3 for count (the answer is 1, 2 or 3 with equal probability) and 0 for every other task.",
+            "Scene vocabulary: a fixed table whose top is at 0.55 m and whose front edge sits 0.041 m past the toe; five colours; three kinds (block, bottle, can; 0.15 kg each; jaw widths 0.03, 0.04 and 0.05 m); 7 cm square pads; and an orange ball of 0.06 m radius for walk-to-ball. Objects are sampled on a 1 cm grid inside a fixed region with 7 cm minimum spacing.",
+            "Solvable by construction: target and pad spots are filtered through _graspable and _placeable, which call the KineBench branch's grasp and place planners (cached on disk, Section 3.7). Every seeded scene is therefore reachable by those planners.",
+            "Instructions are templated natural language without coordinates (verbatim in Appendix A.1), for example 'Pick up the {colour} {kind} and hold it.' and 'Walk over to the orange ball and stop within half a metre of it.' Oracle sequences use privileged ground truth but act only through the same tools."
+          ],
+          "citation_hints": [
+            "James et al. (RLBench: The Robot Learning Benchmark & Learning Environment)",
+            "Shridhar et al. (ALFRED: A Benchmark for Interpreting Grounded Instructions for Everyday Tasks)",
+            "Jiang et al. (VIMA: General Robot Manipulation with Multimodal Prompts)",
+            "Liu et al. (LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning)"
+          ]
+        },
+        {
+          "subsection_title": "3.5 Episode Protocol and Scoring",
+          "content_bullets": [
+            "Tool parity (kinebench/episode.py): Episode.tools() takes the MCP server's own list_tools(), hides say and listen (no task uses audio) and adds finish(answer: string). A model therefore sees exactly the robot's 12 remaining schemas plus finish (Fig. fig_kinebench_episode_lifecycle).",
+            "In-process serving: the server's module-global robot is attached under a SERVING lock, the call log is swapped to the run folder (or os.devnull) and restored afterwards, and a CLOSED sentinel that raises on any access is attached at the end, so no call can leak into another episode.",
+            "Budgeted time: _BudgetSteppingLink advances the daemon 25 ticks (0.1 s at 250 Hz) per status poll, clamped to the remaining robot-time budget. On exhaustion it cancels only an active motion skill, so holds and final reads still run. Model deliberation is billed: think(seconds) steps 4 ms ticks while holding the current behaviour.",
+            "Settle and stop: settle(1.0 s) runs once after the stop, with episode time frozen at the stop, so the settle window cannot turn an on-time end into a timeout. Stop reasons are classified in the order error, finish, time, calls, end_turn. A diverged simulation forces an error with score 0.",
+            "Ground-truth scoring (Fig. fig_kinebench_scoring_decision_flow). Lifted means at least 3 cm above rest height; upright means within 15 degrees. Holding and touching are read from MuJoCo contacts against the robot's body tree, not from the daemon's belief. On-pad requires 3.5 cm lateral and 1 cm vertical tolerance and a speed below 0.02 m/s; disturbed means moved more than 5 cm or tipped. Partial credit (0.5) marks near misses such as lifted-but-still-held or placed-but-unsafe.",
+            "count scoring: on the KineBench branch the answer must contain exactly one integer of at most six digits, equal to the truth. The R21 delta (uncommitted, unreviewed) also accepts integer-valued decimals such as '2.0' and normalizes numeric finish arguments, while still rejecting '2.5', negative numbers and hedged answers such as '1, 2 or 3'.",
+            "Errored episodes are excluded from success rates, shown in an Errored column, and make run and report exit with status 1."
+          ],
+          "citation_hints": [
+            "Todorov et al. (MuJoCo: A physics engine for model-based control)",
+            "research paper introducing 'EmbodiedBench, a benchmark of multimodal LLMs as vision-driven embodied agents'"
+          ]
+        },
+        {
+          "subsection_title": "3.6 Agents and Comparability",
+          "content_bullets": [
+            "Control agents (kinebench/agents.py): null calls finish('') at once, showing that no task is trivial; oracle runs the task's privileged oracle through the same tools, showing that each task is solvable.",
+            "seer, a perception-only scripted baseline for pick-named. It parses the colour from the instruction, stands, tilts the head, takes the depth camera's colour photo, segments the colour by chromaticity, makes five locate calls (centre, top, left, right and table), estimates the width clipped to [0.01, 0.07] m, and picks. It uses no privileged coordinates.",
+            "Model adapters, tested only against scripted stand-in clients. ClaudeAgent is a streamed native adapter that requests adaptive thinking and an effort level, returns photos as inline images, treats the token limit as an agent error rather than a miss, and disables refusal fallbacks so no second model is credited. ChatCompletionsAgent is an OpenAI-compatible adapter (also used for gemini: agent specs); it decodes tool arguments with the strict JSON loader and counts malformed arguments instead of crashing.",
+            "Comparability epochs (docs/kinebench.md). Runs before 2026-11-21 are incomparable: token-limit errors were scored as misses, thinking was not requested, and walk-to-ball scored the starting ball position. walk-to-ball runs before 2026-12-02 are incomparable, because walk_to gained an automatic 0.4 m obstacle stop. Grip runs before 2026-12-03 are incomparable: noslip was added on 12-02, and settle and contact scoring on 12-03. The documentation reports that across the last scoring change the oracle and null agents scored the same on seeds 0-19 of the four grip tasks, and seer on seeds 0-7 of pick-named (T2).",
+            "Merge hazard to flag here: seer clips width to 0.07 m, which the skills branch's pick schema (at most 0.05 m) would refuse."
+          ],
+          "citation_hints": [
+            "Yao et al. (ReAct: Synergizing Reasoning and Acting in Language Models)",
+            "Schick et al. (Toolformer: Language Models Can Teach Themselves to Use Tools)",
+            "Gemini Robotics Team (Gemini Robotics: Bringing AI into the Physical World)",
+            "Patil et al. (Gorilla: Large Language Model Connected with Massive APIs)"
+          ]
+        },
+        {
+          "subsection_title": "3.7 Defense in Depth for Untrusted Structured Data",
+          "content_bullets": [
+            "Threat model: agent output, run logs, the reach cache, phone replies, array-likes that reach the odometry path, and peers on the local network are all untrusted. A failure must be refused or contained; it must never crash a multi-seed sweep or the phone app, and never inject text into the model's context (Table 3).",
+            "Strict JSONL (kinebench/agents.py, episode.py, __main__.py; Appendix A.3): finite floats only (NaN, infinities and overflow such as 1e309 are rejected); duplicate keys rejected; lines split only on LF with at most one trailing CR, because U+2028, U+2029 and U+0085 are valid string characters, not separators; ASCII-only blank-line skipping; a nesting cap of 64 for arguments (72 at the record root), checked iteratively; lone surrogates replaced on write and rejected on load; sanitized fallback records, so every episode still emits a valid line; schema validation of every loaded record; and escaped Markdown report cells.",
+            "Reach cache (kinebench/tasks.py): the file name is keyed by a 16-hex-digit SHA-256 prefix over six source files plus scene constants, so any planner or kinematics change invalidates it. Keys are canonical (-0.0 becomes 0.0) and checked against a strict regex, and loaded values must be booleans. Writes are atomic (mkstemp, fchmod 0o600, os.replace) inside a 0o700 directory. The lock is released during computation so threads do not serialize on IK.",
+            "Array-likes on the phone path (skills/phone.py): allowlists of real-number types and PEP 3118 buffer formats; a 64-dimension cap; array descriptors fetched once and frozen in holders so NumPy cannot re-invoke them; keepalive references against id reuse; and cycle detection. The R21 delta (uncommitted, unreviewed) adds masked-array rejection, single-pass conversion of object arrays (closing a check-then-use race), copy isolation of earlier leaves, memoized depth and size caps against exponentially shared DAGs, checks against lying __len__, a total ValueError boundary, and an element cap of 3840 x 2880 = 11,059,200.",
+            "Phone wire client: request and reply ids must be the same plain int (True and 1.0 are rejected). Replies are capped at 16 MiB under a total deadline. Only the seven app refusal strings plus 'unknown op <op>' pass through, and decoding errors map to a fixed message. Base64 is strict, and the JPEG header size is checked before decoding. Frames must be upright and between 0.02 s in the future and 0.2 s old, and pose is pinned to the ARKit session first observed after each walk starts."
+          ],
+          "citation_hints": [
+            "Bray (The JavaScript Object Notation (JSON) Data Interchange Format)",
+            "technical specification introducing 'PEP 3118: Revising the buffer protocol'",
+            "Harris et al. (Array programming with NumPy)",
+            "MITRE (CWE-674: Uncontrolled Recursion)",
+            "MITRE (CWE-367: Time-of-check Time-of-use (TOCTOU) Race Condition)",
+            "MITRE (CWE-400: Uncontrolled Resource Consumption)"
+          ]
+        },
+        {
+          "subsection_title": "3.8 TK1Face iOS Companion",
+          "content_bullets": [
+            "Role: a phone mounted as the robot's head shows the face and serves rear-camera photos, LiDAR depth, ARKit pose and status to skills/phone.py over newline-delimited JSON on TCP 8766. Build settings (ios/project.yml): iOS 18.0, iPhone only, landscape-right only, full screen, ARKit required, Bonjour service _tk1face._tcp, and camera and local-network usage strings.",
+            "Concurrency wording, to be used exactly: the target sets SWIFT_VERSION 5 with SWIFT_STRICT_CONCURRENCY complete, i.e., complete strict-concurrency checking under the Swift 5 language mode. The repository's harnesses compile the pure-logic files with -swift-version 5 -strict-concurrency=complete -warnings-as-errors and typecheck the whole app against the iPhoneOS SDK with warnings as errors (T2). Reviewers reported a clean full-app typecheck in the Swift 6 language mode (T3); it needs a T1 rerun before the paper claims it.",
+            "Ownership (Table 4, full in Appendix A.5): LineServer is @unchecked Sendable with all state confined to one serial queue, and each connection gets a serial .userInitiated work queue. Lines and SensorsState are Sendable value types; Wire and Pinhole are stateless. Sensors is @unchecked Sendable behind a photo lock, and Face is @MainActor @Observable. RobotLink hops to the main actor only for face mutations and the battery level. The R21 delta extracts RobotResponder (Sendable, built from @Sendable closures) and a lock-guarded SensorsController.",
+            "Transport bounds (LineServer.swift): at most 4 connections; keepalive after 10 s idle, then every 5 s for 3 probes; listener retry after 2 s; eviction of the stalest non-sending client idle for 60 s, with liveness refreshed only by complete lines; one reply in flight per connection; a 10 s send deadline; and a half-close that drains pending replies before closing.",
+            "Protocol (Wire.swift, RobotLink.swift; Appendix A.4): ops face, photo, depth, pose and status. Refusals use exactly seven reasons plus 'unknown op <op>'. Wire encodes a reply only after an isValidJSONObject pre-check and falls back to fixed refusals for non-finite numbers or encoding failure, so the app never crashes on its own reply.",
+            "Depth guard (R21 delta, uncommitted and unreviewed): Lines.withinJSONDepth scans the request once without allocating. It rejects NUL, 0xFE and 0xFF bytes, which blocks UTF-16 and UTF-32 encodings that would bypass the scan; it tracks string state so braces inside captions do not count; and it refuses depth above 8 or unbalanced brackets before JSONSerialization runs. RobotResponder then answers 'the request is not a JSON object'. The guard addresses a crash that code comments and tests attribute to recursive parsing overflowing the 512 KiB secondary-thread stack near depth 470, caused by about 3.6 KiB of input at depth 600, far under the 64 KiB line limit (T2/T3). The R20 baseline parses without this guard.",
+            "Lifecycle and display: SensorsState discards pre-reset frames within 0.25 s, retries failures with backoff of 1, 2, 4, 8 and 10 s, restarts under a new world UUID after 10 s of relocalizing, and refuses frames outside the freshness window (Fig. fig_arkit_sensor_lifecycle_state_machine). Blink drives the eyes with an edge-only schedule (4.0 s period, 0.125 s shut, exactly representable in binary) instead of per-frame animation. The app has never been built into an .ipa or run on an iPhone."
+          ],
+          "citation_hints": [
+            "technical report or documentation introducing 'Swift 6 data-race safety and complete strict-concurrency checking'",
+            "technical specification introducing 'SE-0302: Sendable and @Sendable closures'",
+            "technical specification introducing 'SE-0306: Actors'",
+            "technical specification introducing 'SE-0337: Incremental migration to concurrency checking'",
+            "Apple (Threading Programming Guide)",
+            "Apple (ARKit developer documentation)",
+            "Apple (Network framework developer documentation)",
+            "Cheshire and Krochmal (DNS-Based Service Discovery)"
+          ]
+        },
+        {
+          "subsection_title": "3.9 Blind Adversarial Review and Branch Provenance",
+          "content_bullets": [
+            "Process: in each round, three reviewers (seats A, B and C, anonymized) audit one commit blind. Each scores it 0-10, gives a verdict (NEEDS_WORK or PASS_10) and lists findings by severity (critical, major, minor). A fix round answers the findings and adds a regression test per finding. Finding IDs in this paper use the form R<round>-<seat><n>, for example R9-A1.",
+            "Lanes: the KineBench/phone/iOS lane ran 20 rounds through a48b3d02; its R21 fixes are uncommitted and the R21 reviews are pending. The skills/MCP lane ran 9 rounds through edfd7ab4; its R10 fixes are uncommitted and have no review.",
+            "Reporting rule: reviewer findings and reviewer-run results are T3. They motivate tests but are never presented as measurements. Test names that carry reviewer or round prefixes are shortened to their descriptive tails, and test files are cited by neutral aliases."
+          ],
+          "citation_hints": [
+            "Fagan (Design and Code Inspections to Reduce Errors in Program Development)",
+            "Bacchelli and Bird (Expectations, Outcomes, and Challenges of Modern Code Review)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "4. Experiments",
+      "subsections": [
+        {
+          "subsection_title": "4.1 Setup, Evidence Tiers and Verification Boundary",
+          "content_bullets": [
+            "Evidence tiers on every number. T1: re-executed for this paper (Lane-A log plus sidecar). T2: documented in the repository (docs/kinebench.md, docs/software.md and tests that pin values). T3: reported by blind reviewers and not re-executed. Items from the R21 or R10 deltas carry an extra 'uncommitted, unreviewed' badge.",
+            "Code under test: KineBench branch a48b3d02 (plus the R21 working-tree delta where marked) and skills branch edfd7ab4 (plus the R10 working-tree delta where marked). Toolchain versions (Python, MuJoCo, NumPy, swiftc) are taken from T1 sidecars, never from reviewer logs.",
+            "Verification-boundary matrix (Table 5). Rows: MCP server, skills, KineBench, phone client, TK1Face pure logic, TK1Face full app, LLM adapters. Columns: executed in MuJoCo, unit-tested, typechecked for iPhoneOS, built into an .ipa, run on an iPhone, run on robot hardware, run against live model APIs. The last four columns are empty in every row.",
+            "Hardware honesty: no physical robot hardware has been ordered, printed or assembled. All results are simulation and software."
+          ],
+          "citation_hints": [
+            "Todorov et al. (MuJoCo: A physics engine for model-based control)",
+            "Harris et al. (Array programming with NumPy)"
+          ]
+        },
+        {
+          "subsection_title": "4.2 Task Validity: Oracle Solvability and Null Non-Triviality",
+          "content_bullets": [
+            "Protocol: python -m kinebench validate --seeds 3 runs the oracle and null agents on each of the 7 tasks for seeds 0-2. A cell is ok only if neither agent errors, the oracle succeeds and the null agent fails; any bad cell makes the command exit with status 1. tests/test_kinebench.py repeats the oracle-pass and null-fail checks for all seven tasks.",
+            "Result: report the T1 rerun at a48b3d02 with per-episode scores, robot-seconds and tool calls (Fig. fig_kinebench_validation_matrix). Until it exists, state the T3 result: all 21 cells ok, reported independently by all three reviewers at the R20 commit and in earlier rounds.",
+            "Interpretation: validity shows that scenes are reachable and that scorers are not satisfied by doing nothing. It does not show that the tasks are hard for models, which needs live runs (Section 4.8). count's 1/3 chance rate is printed as the first row of every summary table.",
+            "Stability across scorer changes: the documentation reports identical oracle and null outcomes on seeds 0-19 of the four grip tasks across the last scoring change (T2)."
+          ],
+          "citation_hints": [
+            "research paper introducing 'BetterBench, a framework for assessing AI benchmark quality'",
+            "Liu et al. (AgentBench: Evaluating LLMs as Agents)"
+          ]
+        },
+        {
+          "subsection_title": "4.3 A Perception-Only Scripted Baseline",
+          "content_bullets": [
+            "seer solves 3 of 6 pick-named scenes (docs/kinebench.md, T2). This shows the 13-tool surface is sufficient for an agent that perceives no better than a fixed colour segmenter.",
+            "T1 plan: python -m kinebench run --agent seer --tasks pick-named --seeds 6 at a48b3d02. Report per-seed success, robot-seconds and tool calls, and classify failures from the call log (segmentation miss, locate error, width estimate, grasp failure).",
+            "Caveat: seer is not a model score and makes no claim beyond pick-named. Its width clip matches the KineBench branch's pick bound, not the skills branch's."
+          ],
+          "citation_hints": [
+            "Gemini Robotics Team (Gemini Robotics: Bringing AI into the Physical World)",
+            "Liang et al. (Code as Policies: Language Model Programs for Embodied Control)"
+          ]
+        },
+        {
+          "subsection_title": "4.4 Interface Parity and Tool-Contract Tests",
+          "content_bullets": [
+            "Parity: a test asserts that KineBench's tool list equals the MCP server's list_tools() minus say and listen plus finish, so a schema change in the server cannot silently diverge from the benchmark (tests/test_kinebench.py).",
+            "Adapters: both model adapters run complete episodes against scripted stand-in clients, including inline photos, tool errors and token-limit handling (T2). No live API run exists.",
+            "MCP contract tests on the skills branch (tests/test_mcp_errors.py, tests/test_mcp_cameras.py and an MCP regression file): guarded error reasons and call-log guarantees, a full disk during stop, NaN to null, walk-arming redaction, quoted listen transcripts, schema-bound parity between tools and skills, schema-refusal logging, cancellation logging, and the attach race (T2).",
+            "Static test inventory (Table 6; counts of test functions read from source, not pass counts): tests/test_kinebench.py 9; a second KineBench regression file 6; tests/test_phone.py 12; a phone/iOS regression file 38 (R20) / 39 (R21); the sim/KineBench/iOS audit file 85 (R20) / 87 (R21); tests/test_skills.py 7; tests/test_mcp_cameras.py 1 and tests/test_mcp_errors.py 4; an MCP regression file 10; the skills audit file 129. Pass counts appear only with a T1 rerun."
+          ],
+          "citation_hints": [
+            "technical specification introducing 'Model Context Protocol (MCP)'",
+            "research paper introducing 'tau-bench, a benchmark for tool-agent-user interaction'"
+          ]
+        },
+        {
+          "subsection_title": "4.5 Adversarial-Input Robustness",
+          "content_bullets": [
+            "Attack catalogue (Table 3), one row per attack class with its guard, file, finding ID and test. JSONL: non-finite numbers, duplicate keys, line-separator splitting, non-ASCII blank lines, deep nesting, lone surrogates, corrupt records, Markdown injection. Reach cache: corruption, signed zero, permissions. Array-likes: masked arrays, check-then-use races, DAG bombs, lying lengths, hostile exceptions. Phone wire: boolean reply ids, injected refusal text, invalid base64, decompression bombs.",
+            "iOS depth harness (R21 delta; test ios_json_depth_and_sensors_restart_and_interrupted_harness): compiled with -O -swift-version 5 -strict-concurrency=complete -warnings-as-errors and run both directly on a .userInitiated queue and over loopback TCP through LineServer and RobotResponder. Inputs refused without a crash: a 600-deep object, a 600-deep array, a depth-9 object and a 600-deep UTF-16LE object. Inputs accepted: a depth-8 object and a caption containing 600 braces and escaped quotes. Then valid pose and status requests succeed on the same and on a fresh connection. Report as T1 only after a rerun; otherwise T2 (the test exists), with the R21 badge.",
+            "The Python-side R21 tests (masked_toctou_dag_and_total_valueerror; count_scorer_and_finish_numeric_answers) carry the same badge.",
+            "Report each row's outcome as refused, contained (fallback record or fixed error) or accepted as valid, never as a single aggregate pass rate."
+          ],
+          "citation_hints": [
+            "MITRE (CWE-674: Uncontrolled Recursion)",
+            "MITRE (CWE-400: Uncontrolled Resource Consumption)",
+            "Bray (The JavaScript Object Notation (JSON) Data Interchange Format)",
+            "Robey et al. (Jailbreaking LLM-Controlled Robots)"
+          ]
+        },
+        {
+          "subsection_title": "4.6 Skill-Safety Regressions in Simulation",
+          "content_bullets": [
+            "Blind review of edfd7ab4 (R9, T3) reported two critical silent failures, each reproduced by the reviewer in the repository's MuJoCo scenes. R9-A1: pick ignored a parked arm, knocked over the bottle it was parked beside, and still reported success. R9-A2: omitting height (the documented default) removed every object check from pick's approach and from the post-place retraction, so place returned ok while the bottle lay on its side about 13 cm away.",
+            "The same review reported R9-A3 (minor: the straight-back clearance check failed open when the parked record lacked width or height) and R9-A4 (improvement: six can_tuck=True returns skipped the torso-sag check, contrary to a docstring). It also stated that in-scope tests passed and that every gate it ran was green apart from one documented torque-gate exception.",
+            "The R10 delta (uncommitted, unreviewed) responds with: parked records persisted in the daemon; pick refusal on a parked side unless the arm can be stowed; a fail-closed MAX_HEIGHT of 0.50 m whenever height is omitted (pick, place, retraction, straight-back); an analytic swept-box straight-back check without discretization gaps; and live re-verification of sag safety after each move. Regression tests sit in the skills audit file (129 test functions, including MuJoCo end-to-end replays).",
+            "Report the fixes as proposed and unverified until a T1 rerun of those tests and an R10 review exist. Then add a before/after table per finding (Table 8: R9 behaviour, R10 behaviour, test, tier).",
+            "Also summarize earlier findings in this lane that shaped the design (table-face tolerance, ray-carved overhangs, abort-safe let-go, collision grids, torso sag), with finding IDs in neutral form."
+          ],
+          "citation_hints": [
+            "Todorov et al. (MuJoCo: A physics engine for model-based control)",
+            "research paper or technical report introducing 'silent failure detection in robot manipulation skills'"
+          ]
+        },
+        {
+          "subsection_title": "4.7 Hardening Trajectory Under Blind Review",
+          "content_bullets": [
+            "Plot reviewer scores per round for both lanes (Fig. fig_review_council_score_trajectory; T3).",
+            "KineBench/phone/iOS lane, rounds 1-20: scores 7-10; two PASS_10 verdicts (round 7 seat C, round 8 seat B); no critical findings in any round; rounds 18 and 19 scored 9 by all seats; round 20 scored 8, 9 and 9 (all NEEDS_WORK).",
+            "Skills/MCP lane, rounds 1-9: scores 3-8; critical findings recorded in rounds 1, 2, 7, 8 and 9; round 9 scored 4, 8 and 7 (all NEEDS_WORK), with the seat-A score reflecting R9-A1 and R9-A2.",
+            "Interpretation: scores are reviewer judgments of the code, not robot performance, and seats disagree (for example 4 vs 8 in skills round 9). The trajectory documents process, not capability."
+          ],
+          "citation_hints": [
+            "Bacchelli and Bird (Expectations, Outcomes, and Challenges of Modern Code Review)"
+          ]
+        },
+        {
+          "subsection_title": "4.8 Frontier-Model Evaluation Protocol (No Results Yet)",
+          "content_bullets": [
+            "No frontier-model results exist. The live adapters need API keys and approval to spend (docs/kinebench.md), and no score may be reported or estimated until a run exists.",
+            "Planned protocol: python -m kinebench run --agent <adapter:model> --seeds 5 over all seven tasks (about 35 episodes of 5 to 40 tool calls each), recorded with its settings in the current comparability epoch, after the branches are merged and revalidated.",
+            "Planned reporting: per-task success and mean score against the chance row; robot-seconds split into motion and billed thinking; tool calls; the stop-reason distribution; an Errored column kept out of rates; and binomial confidence intervals for success rates."
+          ],
+          "citation_hints": [
+            "Wilson (Probable Inference, the Law of Succession, and Statistical Inference)",
+            "Ahn et al. (Do As I Can, Not As I Say: Grounding Language in Robotic Affordances)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "5. Conclusion",
+      "subsections": [
+        {
+          "subsection_title": "5.1 Summary",
+          "content_bullets": [
+            "One tool surface serves both the robot and the benchmark. KineBench scores physics ground truth, bills deliberation and verifies task validity per seed. Every trust boundary has explicit guards, and the phone companion passes complete strict-concurrency checking.",
+            "Restate the tiered evidence and the honesty statement in one sentence each."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "5.2 Limitations and Path to Hardware",
+          "content_bullets": [
+            "No physical robot hardware has been ordered, printed or assembled. Commissioning steps still ahead include C4, C7, C7a and C9: real camera intrinsics and extrinsics, the real gait forward scale and coast distance, the real arm-weighing bias, and a real-robot KineBench track.",
+            "Simulated grasping is an upper bound until commissioning step C7: jaw friction and the overload torque fallback have not been measured on hardware.",
+            "Two unmerged branches (Table 7). Merging the skills branch into the KineBench branch changes pick's schema: width at most 0.05 m, which seer's 0.07 m clip can exceed, and omitted height failing closed to 0.50 m, which may change oracle solvability. It also changes skills/robot.py, one of the six files hashed into the reach-cache key. A merge therefore needs a new comparability epoch and a full validate rerun.",
+            "Uncommitted, unreviewed work: the R21 delta (depth guard, responder extraction, sensor controller, array-like and count fixes) and the R10 delta (parked-arm persistence, fail-closed height) still need commits, T1 reruns and reviews.",
+            "No live model results exist, and the adapters were tested only against stand-ins. The iOS app has never been built into an .ipa or run on an iPhone, and Swift 6 language-mode cleanliness is reviewer-reported only.",
+            "Scale: one robot model, seven tasks and scripted agents. Review scores are judgments, not measurements."
+          ],
+          "citation_hints": [
+            "Tobin et al. (Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World)",
+            "Li et al. (Evaluating Real-World Robot Manipulation Policies in Simulation)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "Appendix",
+      "subsections": [
+        {
+          "subsection_title": "A.1 Task Specifications, Prompts and Oracle Sequences",
+          "content_bullets": [
+            "Per task, generated from kinebench/tasks.py: body, budget, chance rate, scene sampling, scorer with partial credit, and oracle sequence.",
+            "Prompts verbatim from the TASKS setup functions, for example 'Put the {item.label} on the {pad.colour} square pad, standing up.' and 'How many {colour} objects are on the table in front of you? Answer with finish, giving just the number.'"
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "A.2 MCP Tool Schemas and Bounds by Branch",
+          "content_bullets": [
+            "Generated from list_tools() JSON schemas on both branches: parameter, type, bounds and default, in a KineBench-branch column and a skills-branch column, with the pick and walk_to differences highlighted.",
+            "Footnote that KineBench hides say and listen and adds finish(answer)."
+          ],
+          "citation_hints": [
+            "technical report or documentation introducing 'Pydantic data validation library'"
+          ]
+        },
+        {
+          "subsection_title": "A.3 Strict-JSON and Reach-Cache Guards",
+          "content_bullets": [
+            "One row per guard with its constant and file: the nesting caps of 64 and 72, LF/CRLF-only splitting, ASCII blank lines, surrogate handling, record schema, and Markdown escaping.",
+            "Reach-cache key grammars (g:<side>:<x>:<y>:<kind>:<half_h>:<width> and p:<side>:<x>:<y>:<kind>:<half_h>:<width>:<top>), digest inputs, permissions, and the TK1_REACH_CACHE_DIR override used for test isolation."
+          ],
+          "citation_hints": [
+            "Bray (The JavaScript Object Notation (JSON) Data Interchange Format)"
+          ]
+        },
+        {
+          "subsection_title": "A.4 TK1Face Wire Protocol and Refusal Reasons",
+          "content_bullets": [
+            "Ops and reply fields for face, photo, depth, pose and status.",
+            "The seven refusal reasons verbatim: \"the camera session is interrupted\", \"no camera frame yet\", \"no LiDAR depth yet\", \"the phone's reply held a number that is not finite\", \"the phone could not encode its reply\", \"the request is not a JSON object\" and \"the app has no such expression\", plus \"unknown op <op>\". Also state that the robot-side REASONS allowlist in skills/phone.py equals this set."
+          ],
+          "citation_hints": [
+            "Cheshire and Krochmal (DNS-Based Service Discovery)"
+          ]
+        },
+        {
+          "subsection_title": "A.5 Concurrency Ownership Table",
+          "content_bullets": [
+            "Per Swift file: isolation annotation, platform scope, verification (executed on macOS or typechecked for iPhoneOS), and the R20 to R21 change.",
+            "Optional placement of Fig. fig_arkit_sensor_lifecycle_state_machine."
+          ],
+          "citation_hints": [
+            "technical specification introducing 'SE-0414: Region based isolation'"
+          ]
+        },
+        {
+          "subsection_title": "A.6 Reproduction Commands",
+          "content_bullets": [
+            "Benchmark: python -m kinebench list; python -m kinebench validate --seeds 3; python -m kinebench run --agent seer --tasks pick-named --seeds 6; python -m kinebench report <paths>. Pin the commits a48b3d02 and edfd7ab4 and record whether a working-tree delta was applied.",
+            "Swift: the macOS harness compile with -O -swift-version 5 -strict-concurrency=complete -warnings-as-errors; the iPhoneOS typecheck with -target arm64-apple-ios18.0 -swift-version 5 -warn-concurrency -warnings-as-errors; and the same typecheck with -swift-version 6 -strict-concurrency=complete -warnings-as-errors. Log swiftc --version in each sidecar."
+          ],
+          "citation_hints": []
+        }
+      ]
+    }
+  ]
+}

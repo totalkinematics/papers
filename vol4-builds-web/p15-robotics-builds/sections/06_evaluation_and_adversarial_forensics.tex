@@ -1,0 +1,265 @@
+% =============================================================================
+% Paper 15 (Volume IV): Hardware-Honest Automated Verification for 3D-Printable
+% Robotics Builds
+% File: sections/06_evaluation_and_adversarial_forensics.tex
+% =============================================================================
+
+\section{Empirical evaluation and adversarial forensics}
+\label{sec:evaluation}
+
+We evaluate \texttt{robotics-builds} at pinned commit \texttt{177f532} across all four research questions.
+First, we review automated CI checks and standalone audit probes (\cref{sec:eval_gates}), outcomes for RQ1--RQ3 (\cref{sec:eval_rqs}), and twelve rounds of blind cross-family auditing (\cref{sec:eval_council}).
+We then present four residual Round~12 counterexamples uncovered despite \num{989}/\num{989} passing tests (\cref{sec:r12_residuals}) and a unified evidence-class claim ledger (\cref{sec:eval_ledger}).
+No result in this section is compared with a physical robot measurement because no hardware exists (\cref{sec:limitations}).
+
+\subsection{CI workflow checks, audit probes, and runtime boundaries}
+\label{sec:eval_gates}
+
+Every push and pull request runs seven deterministic checks across four steps in \tkpath{ci.yml} (in \tkpath{.github/workflows/}, running \cpyrange{} on \texttt{ubuntu-latest}).
+The workflow pins \texttt{ruff==0.17.5}, \texttt{pytest==9.2.0}, and \tkpath{ROCKY_REQUIRE_CPP="1"} (\textsc{tv}/\textsc{sv}):
+\begin{enumerate}
+  \item \texttt{ruff check .} (\num{0} lint errors);
+  \item \tkpath{validate_repo.py} \texttt{--strict} (in \tkpath{tools/}; \num{0} errors and \num{0} warnings across seven BOMs, \num{106} rows, \num{12} high-risk rows, \num{99} Markdown links, \num{38} HTML hooks, and \num{65} text files, including path-leak scans and offline \tkpath{dashboard.html} self-containment under \tkpath{docs/});
+  \item \tkpath{sync_docs.py} \texttt{--check} (in \tkpath{tools/}), verifying parity across BOM CSVs, \texttt{README.md}, and the embedded \tkpath{#bom-data} and \tkpath{#portfolio-data} JSON blocks inside \tkpath{dashboard.html};
+  \item \texttt{g++} (\texttt{-std=c++17}, \texttt{-Wall}, \texttt{-Wextra}, \texttt{-Werror}, \texttt{-Wpedantic}, \texttt{-fsyntax-only}) on \tkpath{firmware/rocky_eyes.h} (under \tkpath{builds/rocky-desk/});
+  \item \texttt{bash -n} syntax check on the setup script \tkpath{setup_lerobot_mac.sh} (inside \tkpath{builds/so-101/scripts/});
+  \item Node \tkpath{vm.Script} parsing of the \num{28575}-byte inline JavaScript block in \tkpath{docs/dashboard.html} (\num{33363}~B \tkpath{#bom-data}, \num{3669}~B \tkpath{#portfolio-data}, no external requests); and
+  \item \texttt{pytest} running with \tkpath{ROCKY_REQUIRE_CPP="1"} and \texttt{addopts} set to \texttt{"-q"} in \tkpath{pyproject.toml}, collecting \num{989} cases across \num{351} \texttt{def test\_*} functions at \texttt{177f532} (up from \num{949} cases and \num{344} functions at \texttt{569a0af}). It exercises \tkpath{order_planner.py} (\$\num{2313.30} cash vs.\ \$\num{2694.06} standalone), the host \tkpath{CPP_HARNESS}, the shell helper \tkpath{setup_lerobot_mac.sh} under \texttt{bash} or optional \texttt{/bin/zsh} (never POSIX \texttt{sh}), the \tkpath{hexapod_sim.py} AST stdlib gate, exact SVG equality in \tkpath{test_stringman.py}, and structural \tkpath{_svg_signature} checks in \tkpath{test_hexapods.py}.
+\end{enumerate}
+Beyond \texttt{ci.yml}, standalone read-only audit probes (\textsc{rr}) ran cache-disabled \texttt{ruff} (\texttt{--no-cache}) and \texttt{pytest} (\texttt{-p} \tkpath{no:cacheprovider}), isolated \texttt{python} (\texttt{-B}, \texttt{-S}, \texttt{-E}, \texttt{-s}, \texttt{--help}), repo-wide AST stdlib scans, and byte-identical hexapod SVG checks.
+These probes also compiled strict C++17 ASan and UBSan harnesses~\cite{serebryany2012asan,dietz2015integer} with flags \texttt{-Wconversion}, \texttt{-Wshadow}, \texttt{-Wfloat-equal}, and \texttt{-Wdouble-promotion}.
+
+\paragraph{Exact \textup{\texttt{xfail}}, \textup{\texttt{skip}}, and local runtime precision}
+All \num{989} tests at \texttt{177f532} carry \num{0} \tkpath{@pytest.mark.xfail} markers (\textsc{sv}), so no failing hardware expectation is hidden behind expected-failure annotations.
+Two conditional \tkpath{pytest.skip} gates exist, and both record \num{0} skipped in standard CI (\textsc{sv}).
+First, \tkpath{test_rocky.py} (under \tkpath{builds/rocky-desk/tests/}, lines~\mbox{853--854}) skips host C++17 compilation only when no compiler is installed and \tkpath{ROCKY_REQUIRE_CPP} is unset (disabled in CI via \tkpath{ROCKY_REQUIRE_CPP=1}).
+Second, line~1124 of \tkpath{test_repo_integrity.py} (under \tkpath{tests/}) skips cross-platform BOM pricing checks in synthetic partial checkouts without any \tkpath{builds/<platform>} directories.
+All \num{234} tests in \tkpath{test_so101.py} run offline against JSON manifests, BOM CSV rows, inline \texttt{--counts} specs, commissioning checklists, and read-only \tkpath{setup_lerobot_mac.sh} modes with no live UART hardware attached (physical motor ID setup and bus probing are delegated to external \texttt{lerobot-setup-motors} commands printed by \texttt{--checklist}; mock Feetech SCS register \texttt{0x2A} packet checks reside in \tkpath{test_amazinghand.py}).
+We also distinguish the Linux CI matrix (\cpyrange{}) from local macOS audit runs at \texttt{177f532} (\textsc{rr}).
+CPython~3.11 and~3.12 passed \num{989}/\num{989} cleanly, while CPython~3.13 was not installed locally.
+CPython~3.14 passed \num{989}/\num{989} when unloaded or isolated, but hit one wall-clock flake (\tkqty{72.34}{\milli\second} $>$ \tkqty{50.0}{\milli\second} in \tkpath{test_so101.py}, line~3383, caused by temp-file disk I/O inside \tkpath{time.perf_counter()}) during a heavily loaded full-suite run (\num{988}/\num{989}).
+
+\subsection{Quantitative results across RQ1--RQ3}
+\label{sec:eval_rqs}
+
+We next report the quantitative pre-procurement verification outcomes for joint-slot invariance (RQ1), vendor-listing predicates (RQ2), and guarded physical models (RQ3).
+
+\paragraph{RQ1: count-level versus joint-level SO-101 verification}
+By \cref{eq:count_invariance}, all \num{7920} layouts in $[\sigma^\star]_{\symbfit{c}}$ pass any count-only BOM check, including \num{60} leader-only permutations and \num{41} pairwise slot transpositions that alter physical gear ratios (\textsc{tv} and exact derivation).
+Conversely, \tkpath{validate_manifest} (\cref{inv:joint_manifest}) accepts only \num{1} layout---the canonical $\sigma^\star$ matching upstream \tkpath{so101.mdx}, lines~\mbox{35--44}.
+It rejects our initial \texttt{2c78dc5} leader \texttt{J1}/\texttt{J2} swap with four errors---both \tkpath{WRONG_JOINT_VARIANT} and \tkpath{WRONG_GEAR_RATIO} on \tkpath{leader.J1} and \tkpath{leader.J2} (pinned in \tkpath{test_so101.py}, lines~\mbox{213--230})---plus two \tkpath{JOINT_NAME_MISMATCH} flags if axis names swap (\textsc{tv}).
+This result applies to our manifest format and variant set; it makes no empirical claim about how often external builders commit slot swaps (\textsc{uv}).
+
+\paragraph{RQ2: pinned listing vectors and parser evolution}
+Every pinned regression vector in \texttt{test\_so101.py} (\num{234} cases across \num{39} diagnostic codes; \cref{tab:pinned_vectors}) returns its expected verdict at \texttt{177f532} (\textsc{tv}).
+Passing vectors block European decimal-comma traps (\texttt{12,5V}, \texttt{2,5A}) and hidden \tkpath{part_number} kits like \tkpath{WS-25514+SCS0009-C013}.
+They also reject active USB-PD sink or trigger SKUs (\texttt{CH224K-20V}, \texttt{HUSB238-20V}, \texttt{IP2721-20V}, \texttt{STUSB4500}, and \texttt{PD-20V}), while accepting passive decimal-comma cables (\texttt{up to} \texttt{20,0V} \texttt{1m}) and \texttt{"5V} \texttt{5A} \texttt{DC} \texttt{Barrel} \texttt{Jack} \texttt{Power} \texttt{Supply"} (fixed after \texttt{569a0af}).
+
+At \texttt{569a0af}, Round~11 blind audits exposed two super-linear stalls (\textsc{rr}): \texttt{verify\_servos.py} spent \qtyrange{9.58}{12.54}{\second} on the $\approx\tkqty{10}{\kilo\byte}$ payload \mbox{\texttt{'5V'+'\textvisiblespace'*10000+'x'}}, while \texttt{rocky\_brain.py} stalled \qtyrange{4.93}{8.59}{\second} on a \num{20000}-char transcript.
+In \texttt{177f532}, \texttt{verify\_servos.py} enforces a \num{512}-char field cap (\tkpath{FIELD_TOO_LONG}) with linear whitespace collapse (\tkpath{_collapse_ws}), while \texttt{rocky\_brain.py} checks \tkpath{_is_oversized_transcript} (\num{65536} chars, \num{64} words, \num{256}-char non-digit tokens).
+Together, these guards keep all \num{42000}--\num{50000}-char adversarial inputs in \tkpath{test_so101.py} (lines~\mbox{3369--3383}) and \tkpath{test_rocky.py} (lines~\mbox{1462--1472}) below the \tkqty{50}{\milli\second} CI bound (\textsc{tv}).
+Across $N = 20$ unloaded runs on Apple Silicon \texttt{arm64} (CPython~3.12.13), BOM medians are \tkqty{1.35}{\milli\second} (max \tkqty{2.45}{\milli\second}) and \tkqty{3.92}{\milli\second} (max \tkqty{4.85}{\milli\second}), and all four \num{50000}-char Rocky transcripts (up to \tkqty{150}{\kilo\byte} UTF-8) stay at median $\le\tkqty{0.21}{\milli\second}$ (max \tkqty{4.29}{\milli\second}; machine-dependent).
+We explicitly do \emph{not} claim formal ReDoS-freedom or worst-case linear-time parsing across arbitrary regex branches.
+\Cref{tab:verify_servos_evolution} traces how hardening the \texttt{so-101} validator across twelve rounds expanded \tkpath{verify_servos.py} by \num{2.71}$\times$ (\num{1046} to \num{2839}~LOC) and its test suite by \num{7.11}$\times$ (\num{477} to \num{3390}~LOC).
+
+\begin{table*}
+  \centering
+  \small
+  \caption{Longitudinal growth of \texttt{verify\_servos.py} and \texttt{test\_so101.py} across twelve hardening milestones from initial commit \texttt{2c78dc5} to pinned \texttt{HEAD} \texttt{177f532} (evidence class \textsc{sv} for LOC and commits, \textsc{rr} for audit milestones).}
+  \label{tab:verify_servos_evolution}
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}l S[table-format=4.0] S[table-format=4.0] >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{Commit} & {\tklabel{Tool LOC}} & {\tklabel{Test LOC}} & \tklabel{Key pre-procurement verification milestone} \\
+    \midrule
+    \texttt{2c78dc5} (Init) & 1046 & 477 & Baseline manifest/BOM validator; carried own leader \texttt{J1}/\texttt{J2} inversion and failed open on spaced \texttt{"12 V"}. \\
+    \texttt{6a45460} (R1) & 1268 & 890 & Aligned \tkpath{CANONICAL_JOINTS} to correct upstream \tkpath{so101.mdx}; enforced \texttt{C047} precedence and integer quantities. \\
+    \texttt{95bed88} (R2) & 1484 & 1212 & Mandatory \tkpath{psu_voltage_v} on count mode, non-\tkqty{12}{\volt} wrong voltages (\tkqty{6}{\volt}/\tkqty{24}{\volt}), \tkqty{5}{\ampere} PSU floor. \\
+    \texttt{f228338} (R3) & 1629 & 1455 & Category-independent content checks (\tkpath{MISCATEGORIZED_ROW}), gear-ratio contradictions, huge-int bounds. \\
+    \texttt{26e1045} (R4) & 1807 & 1837 & AC-mains stripping, passive splitter exclusion, \tkqty{20}{\volt} USB-C cable exemption (exposed R5 active-PD bypass). \\
+    \texttt{e5fe95f} (R5) & 1891 & 2023 & Closed active USB-C trigger/GaN/buck bypasses; added \tkpath{JOINT_NAME_MISMATCH} cross-check. \\
+    \texttt{3406034} (R6) & 1999 & 2227 & Negated-data USB-C regex, Waveshare \texttt{WS-25514} real listing phrasing, reversed gear ratios (\texttt{345/1}). \\
+    \texttt{69031b1} (R7) & 2074 & 2538 & Paired-amp stripping in negated voltages, \texttt{WS-25514} PSU bundle guard, accessory exclusion. \\
+    \texttt{41026ea} (R8) & 2396 & 2797 & Replaced USB-C denylist with closed positive vocabulary allowlist and endpoint checker. \\
+    \texttt{3008cc4} (R9) & 2575 & 3007 & Switched PSU floor from \texttt{max()} to fail-closed \texttt{min()}; non-ASCII fail-closed gate; head-noun-first classifier. \\
+    \texttt{569a0af} (R10) & 2665 & 3195 & EU decimal commas (\texttt{12,5V}/\texttt{2,5A}), dual-pass \texttt{4A Peak 6A}, removed \texttt{"chip"}, leading-dot cable lengths (\num{949} repo tests). \\
+    \texttt{177f532} (R11) & 2839 & 3390 & \tkpath{FIELD_TOO_LONG} (\num{512} chars, \num{39} total codes), PD sink IC SKU filter, \tkpath{_VOLT_END_RE}, \tkpath{_pn_has_servo_token}, AST \tkpath{_safe_repr} (\num{989} repo tests). \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+\paragraph{RQ3: guarded physical models and host firmware}
+All five models execute deterministically on standard-library Python (plus host C++17 for \texttt{rocky-desk}) and return typed verdicts (\cref{fig:fig03_guarded_models_triptych,fig:fig04_preflight_matrix}):
+\begin{itemize}
+  \item \emph{\textup{\texttt{xlerobot}} (\textsc{tv} + \textsc{mo}):} The guard in \texttt{OmniBaseGeometry} rejects layouts failing \cref{eq:omni_guard} ($|D| < 0.25$ or $\kappa_1(\tilde{\symbf{J}}) > 100$, \textsc{tv}). Inverse--forward round-trip error stays $\le 3.6\times 10^{-15}$ across \num{30000} random twists in audit probes (\textsc{rr}), and across \num{10000} seeded twists (\texttt{seed=2026}), \cref{eq:omni_sat} produces zero wheel-speed overshoots above \tkqty{40}{\rpm} (\textsc{tv}).
+  \item \emph{\textup{\texttt{stringman}} (\mbox{\textsc{mo}~+~\textsc{tv}}):} On a $24\times 24\times 12$ grid of the nominal unsurveyed \qtyproduct{4.27 x 3.66 x 2.44}{\metre} room (anchor plane \tkqty{2.31}{\metre}, bare \tkqty{0.638}{\kilo\gram} gripper), \cref{eq:cdpr_statics} classifies \tkqty{55.3}{\percent} of cells as \texttt{ok}, \tkqty{38.0}{\percent} as \texttt{slack}, and \tkqty{6.7}{\percent} as \tkpath{over_limit}. Max equilibrium residual on that grid is \tkqty{1.339e-14}{\newton} ($\le \tkqty{1.34e-14}{\newton}$, well inside the $<\tkqty{1e-9}{\newton}$ test contract; \mbox{\textsc{mo}~+~\textsc{tv}}). Center-floor static tension is \tkqty{2.89}{\newton}/line with brake-limited capacity \tkqty{5.54}{\kilo\gram} ($2.52\times$ published \tkqty{2.2}{\kilo\gram} rating), and \tkqty{84.0}{\percent} of floor-reach cells statically support \tkqty{2.2}{\kilo\gram}. Lowering exits for a \tkqty{2.10}{\metre} ceiling fan under a \tkqty{2.2}{\kilo\gram} payload cuts full-volume safe share from \tkqty{46.8}{\percent} to \tkqty{41.0}{\percent} and center capacity to \tkqty{5.01}{\kilo\gram} (\textsc{mo}). Over the \tkqty{10.90}{\metre} $2\times 30$~AWG power line (\tkqty{7.38}{\ohm} loop), absolute deliverable ceiling at \tkqty{24}{\volt} is \tkqty{19.5}{\watt}, leaving \tkqty{17.77}{\volt} at the gripper under a \tkqty{15}{\watt} load (\textsc{mo}).
+  \item \emph{\textup{\texttt{hexapods}} (\mbox{\textsc{mo}~+~\textsc{tv}}):} Across \num{2000} seeded support polygons, the exact \tkpath{stability_margin} function satisfies convexity and on-edge $0.0$ invariants (\textsc{tv}). Static gait margins stay positive: tripod \tkqty{67.848}{\milli\metre} (mean \tkqty{80.887}{\milli\metre}), ripple \tkqty{88.393}{\milli\metre} (mean \tkqty{98.351}{\milli\metre}), and wave \tkqty{101.030}{\milli\metre} (mean \tkqty{123.525}{\milli\metre}). Peak femur utilization is \tkqty{52.81}{\percent} (\texttt{WARN}) in tripod, \tkqty{37.12}{\percent} (\texttt{PASS}) in ripple, and \tkqty{33.20}{\percent} (\texttt{PASS}) in wave, with tibia utilization $\le \tkqty{24.53}{\percent}$ (\textsc{mo}). Pre-flight separates \tkpath{naive_design} (\texttt{10/5/5}) from \tkpath{recommended_design} (\texttt{0/2/31}, \textsc{mo}).
+  \item \emph{\textup{\texttt{amazinghand}} (\textsc{tv}):} Bus topology checks raise typed errors on \texttt{C013}, \tkqty{12}{\volt} rails, ID collisions, and unauthorized mixed-endian UART buses. Differential kinematics round-trip below \num{e-9}~degrees inside unclamped bounds, and exact rational polytope clipping eliminates \num{e-12} boundary drift (\textsc{tv}).
+  \item \emph{\textup{\texttt{rocky-desk}} (\textsc{tv}, host-compiled):} \tkpath{rocky_eyes.h} compiles cleanly under strict C++17 flags, passes all behavioral checks in \tkpath{CPP_HARNESS} (\num{252} cases in \tkpath{test_rocky.py}), and bounds post-stall steps via $\Delta t \le \tkqty{0.05}{\second}$ (\textsc{tv}).
+\end{itemize}
+
+\subsection{Longitudinal twelve-round blind cross-family auditing (RQ4)}
+\label{sec:eval_council}
+
+To evaluate what defects escape single-author testing, the repository underwent twelve rounds of strictly blind cross-family code auditing~\cite{tk2026p01}.
+In each logged full-repository round from R3 through R12, three independent reviewer seats representing distinct model families (\emph{Seat~A}, \emph{Seat~B}, and \emph{Seat~C}) inspected an isolated read-only clone of a pinned commit SHA.
+Seats had zero access to sibling reviews or prior transcripts and reported a 10-point score alongside Critical, Major, Minor, and Improvement counts.
+\Cref{tab:council_trajectory} summarizes the longitudinal trajectory across Rounds~R3--R12.
+
+\begin{table*}
+  \centering
+  \small
+  \caption{Blind three-seat audit trajectory across Rounds~R3--R12 on \texttt{robotics-builds} (\textsc{rr}; anonymized reviewer seats A, B, and C from distinct model families). Each cell reports score and \texttt{(C/M/m/I)} counts (Critical, Major, Minor, Improvement); at R12 (\texttt{177f532}), Seat~A remained incomplete and completed seats returned \texttt{7/10} (\texttt{NEEDS\_WORK}) without itemized \texttt{C/M/m/I} counts (marked ``---'').}
+  \label{tab:council_trajectory}
+  \setlength{\tabcolsep}{4.5pt}%
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}l l c c c >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{Round} & \tklabel{Commit} & \tklabel{Seat A} & \tklabel{Seat B} & \tklabel{Seat C} & \tklabel{Disjoint high-impact catches and dynamics} \\
+    \midrule
+    R3 & \texttt{95bed88} & 7 (0/2/10/3) & 7 (0/4/7/1) & 7 (0/5/4/1) & Hexapod boundary IK and logic \tkpath{wire.drop}, \texttt{zsh} glob/word-split, category-independent BOM checks \\
+    R4 & \texttt{b711f89} & 7 (0/1/6/3) & 8 (0/2/5/1) & 8 (0/2/4/0) & Rocky \texttt{\textbackslash b} word boundary (\texttt{"leftovers"}), $10^{400}$ \texttt{OverflowError}, coupled hand clamping, \tkqty{12}{\volt} kits \\
+    R5 & \texttt{26e1045} & 7 (0/1/5/0) & 8 (0/2/4/1) & 7 (0/3/4/0) & Active USB-C bypasses, $>4300$-digit int DoS, hexapod golden-section \texttt{--steps} invariance \\
+    R6 & \texttt{e5fe95f} & 8 (0/1/4/4) & 8 (0/1/4/0) & \emph{10 (0/0/0/0)} & \emph{Single-seat false pass:} Seat~C scored 10/10 while Seats~A and~B caught real \tkpath{_safe_repr} recursion defects \\
+    R7 & \texttt{3406034} & 8 (0/1/3/1) & 8 (0/2/4/0) & 8 (0/2/2/0) & Cross-tool \tkpath{_safe_repr}, negated-voltage and AC-mains hardening, Rocky contrast clauses \\
+    R8 & \texttt{69031b1} & 8 (0/1/2/0) & 7 (0/3/3/0) & 7 (0/4/2/1) & Raising-subclass guards across 6 tools, closed USB-C allowlist, extreme-scale \tkpath{convex_hull} \\
+    R9 & \texttt{41026ea} & 7 (0/2/2/0) & 7 (0/3/4/0) & 8 (0/2/4/0) & \tkpath{max(amps_found)} \tkqty{2}{\ampere} PSU bypass, hexapod $10^{160}$/$1.5\times 10^{308}$ and hand projection overflow \\
+    R10 & \texttt{3008cc4} & \emph{6 (1/2/2/1)} & 8 (0/1/5/0) & 7 (0/4/2/0) & \emph{Critical:} Seat~A exposed EU comma misread (\mbox{\texttt{12,5V}~$\to$~\tkqty{5}{\volt}}); Seat~B: \texttt{OR/NOR} \tkqty{12}{\volt}, \texttt{"chip"}; Seat~C: \texttt{.55cm}, \texttt{WS-25514} delimiters \\
+    R11 & \texttt{569a0af} & 7 (0/3/9/5) & 7 (0/5/3/0) & 8 (0/2/3/1) & \num{949}/\num{949} tests; exposed \texttt{H1}--\texttt{H8} regressions, ReDoS (\tkqty{12.54}{\second}), \texttt{ROCKY-10} \tkqty{5.1}{\kilo\ohm} $R_d$, \texttt{dt} slam (all closed in \texttt{177f532}) \\
+    R12 & \texttt{177f532} & \textit{(incompl.)} & 7 (---) & 7 (---) & \num{989}/\num{989} tests; 2/2 completed seats caught 4 subtle R11-patch regressions (\cref{sec:r12_residuals}) \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+Two empirical patterns recur across this repository's audit trajectory (\cref{tab:council_trajectory}):
+
+\begin{enumerate}
+  \item \emph{Single-seat false passes versus disjoint discovery.} In Round~R6 (\texttt{e5fe95f}), Seat~C awarded a clean \texttt{10/10} pass, yet Seats~A and~B independently uncovered Major and Minor recursive-container crash bugs in \tkpath{_safe_repr}. In Round~R10 (\texttt{3008cc4}), Seat~A alone caught the Critical international decimal-comma failure (\texttt{"12,5V 5A"} passing as \tkqty{5}{\volt}), while Seat~B caught \texttt{OR/NOR} live-rail bypasses and standalone \texttt{"chip"}, and Seat~C caught \texttt{.55cm} barrel smuggling and unenumerated \texttt{WS-25514} delimiters. Across these twelve rounds, independent multi-family seats surfaced defects that single-seat passes missed~\cite{goel2025greatmodels,tk2026p01}.
+  \item \emph{Structural invariants stay closed while regex patches oscillate.} Across twelve rounds here, every deployed structural contract---exact \texttt{Decimal} math, the 13-column CSV schema, the 12-slot \tkpath{CANONICAL_JOINTS} map, \tkpath{HIGH_RISK_PARTS} traps, scale-free omni guards, and exact \texttt{Fraction} evaluators (spanning \numrange{1}{11} post-deployment rounds, from \texttt{177f532} \texttt{Fraction} refactors exposed to incomplete-panel R12 up to early contracts surviving eleven rounds)---stayed closed through R12, except Counterexample~2, where \tkpath{Gait.__post_init__} checked yet discarded \texttt{Fraction} coercion. By contrast, local regex patches over free-text titles oscillated across R5--R12. Widening the \tkpath{_NON_OUTPUT_AMP_SUFFIX_RE} pattern in R10 to block \texttt{"(5A DC jack)"} immediately caused R11's false rejection of \texttt{"5V 5A DC Barrel Jack Power Supply"} while letting \texttt{"5V 2A DC Jack Power Supply (6A OCP)"} pass. Likewise, relaxing \tkpath{part_number} rules for Anker and UGREEN SKUs immediately admitted \texttt{CH224K-20V} active PD triggers (\cref{fig:fig06_hazard_rounds_matrix})~\cite{tk2026p02}.
+\end{enumerate}
+
+Closing these blind-review findings across Rounds~R2--R11 grew the regression suites to \num{351} test functions (\num{989} cases; \cref{fig:fig05_test_growth_timeline}).
+
+\begin{figure}
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig05_test_growth_timeline.pdf}
+  \caption{Static test functions grew to \num{351} (\num{989} parametrized cases) across blind review rounds R2--R11 (\textsc{sv} + \textsc{rr}). The stacked profile tracks \texttt{def test\_*} counts by suite and marks the early merge of the \texttt{so-101} leader \texttt{J1}/\texttt{J2} fix (\texttt{562df17}); test counts measure regression accumulation, not branch coverage or correctness.}
+  \label{fig:fig05_test_growth_timeline}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig06_hazard_rounds_matrix.pdf}
+  \caption{Structural invariants stayed closed through Round~R12, whereas free-text regex patches in \texttt{H2}, \texttt{H3}, and \texttt{H6} oscillated across R4--R12 (R1--R3 recorded no \texttt{H}-family event; \textsc{rr}). Each cell marks when a hazard family (\texttt{H1}--\texttt{H8}) opened, closed structurally or via local patch, or reopened.}
+  \label{fig:fig06_hazard_rounds_matrix}
+\end{figure}
+
+\subsection{Four residual Round-12 counterexamples at commit \texttt{177f532}}
+\label{sec:r12_residuals}
+
+Rather than treating commit \texttt{177f532}'s green \num{989}/\num{989} test suite as bug-free, we report four residual failure modes found at \texttt{177f532}.
+Both completed blind Round~12 audits scored 7/10 (\tkpath{NEEDS_WORK}, \textsc{rr}), verified by direct code review at \texttt{177f532}.
+Each counterexample illustrates a general systems-verification principle extending beyond this repository.
+
+\paragraph{Counterexample 1: punctuation stripping inflates angles}
+In \tkpath{rocky_brain.py} (lines 470, 589, 930, and~958), commit \texttt{177f532} placed leading-dot handling inside \tkpath{_normalize_text()} (line~589) so strings like \texttt{".5 degrees"} keep their decimal point.
+Yet \tkpath{parse_voice_intent()} splits raw clauses \emph{before} running \tkpath{_normalize_text()} and trims leading tokens using \tkpath{.lstrip(_lead_strip)}, where \tkpath{_lead_strip} (line~930) includes ASCII \texttt{'.'} and \texttt{'-'}.
+On \texttt{".75$^\circ$ left"} or \texttt{"look left \textemdash{} wait, .75$^\circ$ right"}, that strip drops the leading dot ahead of normalization.
+As a result, \tkqty{0.75}{\degree} inflates 100-fold to \tkqty{75.0}{\degree}---clamping to the $-\tkqty{60.0}{\degree}$ stop on \texttt{".75$^\circ$ left"} (an $80\times$ physical over-travel error, \emph{even while \textup{\tkpath{intent.normalized_text}} records \textup{\texttt{'0.75 deg left'}}}) and to the $+\tkqty{60.0}{\degree}$ stop on \texttt{"look left \textemdash{} wait, .75$^\circ$ right"}.
+Stripping \texttt{'-'} on \texttt{"-15$^\circ$ left"} likewise flips the sign, and \tkpath{_NUM_DEG_TOKEN} (line~470, requiring a leading digit \texttt{\textbackslash d+}) routes \texttt{"look-left .75$^\circ$"} to \texttt{UNKNOWN} (neutral \tkqty{0.0}{\degree}).
+\emph{Design lesson:} text normalization must commute with clause splitting; stripping ASCII punctuation from unnormalized strings corrupts signed and leading-dot literals.
+
+\paragraph{Counterexample 2: discarded \textup{\texttt{Fraction}} casts}
+At \texttt{177f532}, \tkpath{hexapod_sim.py} (lines~\mbox{931--961} and \mbox{1665--1695}) added \tkpath{Gait.__post_init__} to validate user-built gaits on construction.
+Inside it, \tkpath{_require_gait_fraction} coerces \tkpath{self.duty_factor} and each \tkpath{self.swing_start[leg]} phase into local exact \texttt{Fraction} objects, asserting $0 < \beta < 1$ and $0 \le \phi < 1$ (where $\beta$ is stance fraction and $1 - \beta$ is swing duration).
+Yet it never writes those canonical \texttt{Fraction} values back onto \texttt{self} via \tkpath{object.__setattr__}, nor freezes \tkpath{swing_start} with \texttt{MappingProxyType}.
+Because built-in gaits pass \texttt{Fraction} objects explicitly, all \num{175} hexapod tests pass.
+Consider a float-valued tripod gait initialized with \tkpath{duty_factor=0.7} and alternating \tkpath{swing_start} phases \texttt{0.0} (tripod~A) and \texttt{0.3} (tripod~B).
+IEEE-754 \texttt{binary64} arithmetic evaluates $0.7 + 0.3 = 1.0$, whereas exact rational event scheduling computes
+\begin{equation*}
+  \texttt{Fraction(0.7)} + \texttt{Fraction(0.3)} = \frac{18014398509481983}{18014398509481984} = 1 - 2^{-54},
+\end{equation*}
+falling $2^{-54} \approx 5.55 \times 10^{-17}$ short of $1$.
+Tripod~A's swing thus ends at $1 - \texttt{Fraction}(0.7)$, crossing tripod~B's start $\texttt{Fraction}(0.3)$ by $2^{-54}$.
+Inside the overlap $[\texttt{Fraction}(0.3),\, 1 - \texttt{Fraction}(0.7))$, all six legs leave stance together (\num{0} contact feet).
+That gap cuts \tkpath{min_margin_mm} from $+\tkqty{67.848}{\milli\metre}$ (\texttt{PASS} under exact \mbox{\texttt{Fraction(7, 10)}} and \mbox{\texttt{Fraction(3, 10)}}) to $-\infty$ (\texttt{FAIL}, phantom mid-air flight).
+Similarly, float \mbox{\tkpath{duty_factor} $= 2.0/3.0$} (exact value $\tfrac{6004799503160661}{9007199254740992} < 2/3$) on the canonical \texttt{ripple} gait lowers \tkpath{min_margin_mm} from $+\tkqty{88.393}{\milli\metre}$ to $+\tkqty{4.571}{\milli\metre}$.
+On a three-pair diagonal gait with starts $\{0, 1/3, 2/3\}$, float coercion drops stance to a two-foot collinear edge at $\phi \in \{1/3, 2/3\}$, collapsing \tkpath{min_margin_mm} from $+\tkqty{79.005}{\milli\metre}$ to $-\infty$.
+\emph{Design lesson:} parse and canonicalize inputs into immutable exact types at the boundary---never validate and discard~\cite{monniaux2008pitfalls}.
+
+\paragraph{Counterexample 3: bidirectional regex asymmetry in electrical BOM linting}
+In \tkpath{verify_servos.py} (lines 213--257, 659--665, and~1969), even after twelve rounds of tuning, \tkpath{_NON_OUTPUT_AMP_SUFFIX_RE} matches scalar \tkpath{_AMP_SPEC} rather than range \tkpath{_AMP_RANGE_SPEC}.
+Connector-limit stripping also expects unparenthesized phrases, while \tkpath{_SERVO_COMPAT_CLAUSE_RE} swallows tokens across commas.
+Round~12 showed simultaneous safety bypasses (\emph{false negatives}) and valid-part rejections (\emph{false positives}) at \texttt{177f532}:
+\begin{itemize}
+  \item \emph{False negatives (unsafe inputs accepted with \textup{\texttt{ok=True}}):} \texttt{"5V} \texttt{Power} \texttt{Supply} \texttt{(6A-8A} \texttt{peak)"} and \texttt{"5V} \texttt{Adapter,} \texttt{5A} \texttt{(DC} \texttt{barrel} \texttt{jack)"} pass without any continuous PSU current rating. Likewise, \texttt{"WS-25514} \texttt{Serial} \texttt{Bus} \texttt{Driver} \texttt{Board} \texttt{for} \texttt{STS3215,} \tkpath{SCS0009-C013}\texttt{"} slips past driver checks with forbidden \texttt{C013}.
+  \item \emph{False positives (valid \tkqty{5}{\volt}/\tkqty{5}{\ampere} supplies rejected):} under a neutral SKU, \texttt{"5V @ 5A DC Barrel Jack"} and \texttt{"5V} \texttt{Barrel} \texttt{Jack} \texttt{5A} \texttt{Power} \texttt{Supply"} over-strip (\tkpath{MISSING_PSU_CURRENT}); \texttt{"5V} \texttt{5A} \texttt{Power} \texttt{Supply} \texttt{(1A-2A AC input)"} leaves the \texttt{1A-2A} AC range unstripped, emitting \tkpath{INSUFFICIENT_PSU_CURRENT}.
+\end{itemize}
+\emph{Design lesson:} free-text regex linting over unconstrained \mbox{e-commerce} titles hits an intrinsic precision--recall ceiling.
+Replacing prose parsing with typed electrical BOM columns (\tkpath{v_out_v}, \tkpath{i_cont_a}, \tkpath{connector_type}, and \tkpath{cc_pulldown_kohm}) converts an open linguistic problem into a closed structural invariant.
+
+\paragraph{Counterexample 4: sequential polytope clamping}
+In \tkpath{so101_hand_bridge.py} (lines \mbox{409--451}, \mbox{758--766}, and \mbox{789--814}), calling \tkpath{finger_to_servos} with \texttt{clamp=True} applies \tkpath{clamp_finger_pose} (line~790) to clamp $(q_F, q_A)$ to the axis-aligned box $\mathcal{A}$.
+Next, \tkpath{_project_pose_exact} (line~814) projects that clamped pose onto the intersection polytope $\mathcal{P} = \mathcal{A} \cap \mathcal{B}$, where $\mathcal{B} = \{|q_1|, |q_2| \le q_{\max}\}$ is the \tkqty{45}{\degree}-rotated servo diamond (\cref{fig:fig07_polytope_projection}).
+Because the half-spaces of $\mathcal{A}$ and $\mathcal{B}$ meet obliquely at \tkqty{45}{\degree}, sequential clamping breaks Euclidean optimality:
+\begin{equation*}
+  \Pi_{\mathcal{A} \cap \mathcal{B}}\bigl(\Pi_{\mathcal{A}}(\symbfit{q})\bigr) \neq \Pi_{\mathcal{A} \cap \mathcal{B}}(\symbfit{q}).
+\end{equation*}
+Under the default \texttt{DifferentialKinematicsParams} bounds ($q_F \in [-\tkqty{15}{\degree}, \tkqty{95}{\degree}]$, $q_A \in [-\tkqty{25}{\degree}, \tkqty{25}{\degree}]$, $|q_1|,|q_2| \le \tkqty{105}{\degree}$, $\eta = +1$), the target $\symbfit{q} = (\tkqty{130}{\degree}, \tkqty{25}{\degree})$ box-clamps to $(\tkqty{95}{\degree}, \tkqty{25}{\degree})$ and projects orthogonally onto $q_F + q_A = \tkqty{105}{\degree}$ at $(\tkqty{87.5}{\degree}, \tkqty{17.5}{\degree})$, a Euclidean distance of \tkqty{43.16}{\degree}.
+Direct Euclidean projection onto $\mathcal{P}$ instead lands at the feasible corner $(\tkqty{95}{\degree}, \tkqty{10}{\degree})$ at distance \tkqty{38.08}{\degree}, saving \tkqty{5.08}{\degree} in metric error and \tkqty{7.5}{\degree} along each coordinate axis.
+The same gap recurs under custom bounds pairing a wider joint box ($q_F \in [-\tkqty{25}{\degree}, \tkqty{95}{\degree}]$, $q_A \in [-\tkqty{35}{\degree}, \tkqty{35}{\degree}]$) with a tighter servo limit ($|q_1|,|q_2| \le \tkqty{90}{\degree}$): target $(\tkqty{120}{\degree}, \tkqty{40}{\degree})$ maps sequentially to $(\tkqty{75.0}{\degree}, \tkqty{15.0}{\degree})$ (distance \tkqty{51.48}{\degree}), whereas direct projection yields $(\tkqty{85.0}{\degree}, \tkqty{5.0}{\degree})$ (distance \tkqty{49.50}{\degree}, a \tkqty{1.98}{\degree} error).
+Round~12 also flagged unreachable dead helpers \tkpath{_is_point_closer} (lines \mbox{376--406}) and \tkpath{_project_pose_to_polygon} (lines \mbox{454--468}) left behind after \texttt{177f532} migrated to \tkpath{_project_pose_exact}.
+\emph{Design lesson:} project directly onto the full intersection polytope $\mathcal{P}$ in one step rather than composing sequential box-then-diamond clamps.
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/tikz/fig07_polytope_projection}%
+  \caption{Sequential box-then-diamond clamping misses the closest feasible pose by \tkqty{5.08}{\degree} on the AmazingHand differential polytope (\textsc{tv}). Under default right-hand bounds (\mbox{$|q_F \pm q_A| \le \tkqty{105}{\degree}$}), target $\symbfit{q} = (\tkqty{130}{\degree}, \tkqty{25}{\degree})$ clamps to box $\mathcal{A}$ at $(\tkqty{95}{\degree}, \tkqty{25}{\degree})$ and projects to $(\tkqty{87.5}{\degree}, \tkqty{17.5}{\degree})$ ($d = \tkqty{43.16}{\degree}$), outside the $d^\star = \tkqty{38.08}{\degree}$ arc through optimal corner $(\tkqty{95}{\degree}, \tkqty{10}{\degree})$.}
+  \label{fig:fig07_polytope_projection}
+\end{figure}
+
+\subsection{Complete evidence-class claim ledger (C1--C15)}
+\label{sec:eval_ledger}
+
+\Cref{tab:claim_ledger} consolidates every technical claim in this paper alongside its evidence class, primary artifact at commit \texttt{177f532}, and explicit boundary stating what the evidence \emph{does not establish} (cross-referenced to Limitations \texttt{L1}--\texttt{L11} in \cref{sec:limitations}).
+
+\begin{table*}[tbp]
+  \centering
+  \small
+  \caption{Evidence-class claim ledger (\texttt{C1}--\texttt{C15}) at commit \texttt{177f532}, pairing each claim with its class and explicit non-claims.}
+  \label{tab:claim_ledger}
+  \setlength{\tabcolsep}{3.5pt}%
+  \renewcommand{\arraystretch}{0.94}%
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}l
+      >{\raggedright\arraybackslash}X
+      l
+      >{\raggedright\arraybackslash}p{1.38in}
+      >{\raggedright\arraybackslash}p{1.56in}@{}}
+    \toprule
+    \tklabel{ID} & \tklabel{Claim} & \tklabel{Class} & \tklabel{Artifact} & \tklabel{Does not establish (limits)} \\
+    \midrule
+    \texttt{C1} & Count checks pass all \num{7920} \texttt{so-101} assignments; \tkpath{validate_manifest} accepts only \num{1} (RQ1). & \textsc{tv} & \cref{eq:count_invariance,inv:joint_manifest}; \tkpath{test_so101.py} & Builder swap frequency (\texttt{L9}). \\
+    \texttt{C2} & Draft \texttt{2c78dc5} swapped leader \texttt{J1}/\texttt{J2}; blind review caught it vs.\ \tkpath{so101.mdx} (\texttt{6a45460}). & \textsc{sv}+\textsc{rr} & Git log; \cref{tab:so101_j1j2_forensics} & Erratum in upstream \tkpath{so101.mdx}. \\
+    \addlinespace[2pt]
+    \texttt{C3} & \tkpath{verify_servos.py} defines \num{39} issue codes and passes all pinned vectors (RQ2). & \textsc{tv} & \cref{eq:psu_predicate}; \tkpath{test_so101.py} & Marketplace P/R; R12 regex gaps (\texttt{L3}). \\
+    \texttt{C4} & \num{512}-char cap, $O(N)$ collapse, and Rocky's guard cut \texttt{569a0af} stalls so \num{42000}--\num{50000}-char inputs stay $<\tkqty{50}{\milli\second}$ (arm64 $\le\tkqty{4.85}{\milli\second}$). & \textsc{tv}+\textsc{rr} & \tkpath{verify_servos.py}:2247; \tkpath{rocky_brain.py}:851 & Formal ReDoS proof; Py~3.14 flake (\texttt{L4}). \\
+    \texttt{C5} & Passive USB-C cables pass while active PD sink SKUs (\texttt{CH224K}, \texttt{HUSB238}, etc.) fail. & \textsc{tv} & \tkpath{verify_servos.py}; \tkpath{test_so101.py} & Unseen USB-C listing phrasing (\texttt{L3}). \\
+    \addlinespace[2pt]
+    \texttt{C6} & Omni guard rejects $|D|<0.25$ or $\kappa_1>100$; \cref{eq:omni_sat} stays $\le\tkqty{40}{\rpm}$ over \num{10000} twists. & \textsc{tv} & \cref{eq:omni_ik,eq:omni_guard,eq:omni_sat}; \tkpath{test_xlerobot.py} & Traction, wheel slip, cart inertia (\texttt{L2}). \\
+    \texttt{C7} & CDPR statics hit $\le\tkqty{1.34e-14}{\newton}$ residual; room gives \tkqty{55.3}{\percent} \texttt{ok}, \tkqty{5.54}{\kilo\gram} cap, \tkqty{19.5}{\watt} ceiling. & \textsc{mo}+\textsc{tv} & \cref{eq:cdpr_statics,eq:cdpr_capacity}; \cref{fig:fig03_guarded_models_triptych}b & Elasticity, friction, surveyed room (\texttt{L2}). \\
+    \texttt{C8} & Exact \texttt{Fraction} \tkpath{stability_margin} passes \num{2000} hulls; gait margins positive, tripod femur \tkqty{52.81}{\percent} \texttt{WARN}. & \textsc{mo}+\textsc{tv} & \cref{eq:hex_margin,eq:hex_leg}; \cref{fig:fig03_guarded_models_triptych}c & Dynamics, clone torque, float \texttt{Gait} (\texttt{L2}). \\
+    \texttt{C9} & 21-family pre-flight splits \tkpath{naive_design} (\texttt{10/5/5}) from \tkpath{recommended_design} (\texttt{0/2/31}). & \textsc{mo} & \cref{fig:fig04_preflight_matrix}; \cref{app:preflight_21} & Bench thermal or brownout safety (\texttt{L2}). \\
+    \texttt{C10} & Hand bridge enforces \texttt{C001}/\qtyrange{4.0}{7.4}{\volt}/ID safety; round-trip $<\num{e-9}$~deg via \texttt{Fraction} clip. & \textsc{tv} & \cref{eq:hand_map}; \tkpath{test_amazinghand.py} & Calibrated gains ($k_F{=}k_A{=}1$), direct clamp (\texttt{L2}). \\
+    \texttt{C11} & \tkpath{rocky_eyes.h} builds under strict C++17 (\tkpath{ROCKY_REQUIRE_CPP=1}) with \tkpath{rocky_brain.py} parity. & \textsc{tv} & \cref{eq:rocky_step}; \cref{tab:rocky_contract_parity} & ESP32-S3 flashing, Day-3 JSON, FFI (\texttt{L5}). \\
+    \addlinespace[2pt]
+    \texttt{C12} & Deduplication cuts standalone spend \$\num{2694.06}$\to$\$\num{2313.30} (\$\num{380.76} saved) across 3 waves. & \textsc{sv} & \cref{tab:bom_economics}; \tkpath{order_planner.py} & Live prices, stock, shipping, tariffs (\texttt{L8}). \\
+    \texttt{C13} & \num{989} \texttt{pytest} cases (\num{351} functions, \num{0} \texttt{xfail}, \num{0} CI skips) run with zero runtime deps. & \textsc{tv}+\textsc{sv} & \cref{tab:builds_overview}; \tkpath{ci.yml} & Coverage, mutation, Windows parity (\texttt{L6},\,\texttt{L10}). \\
+    \texttt{C14} & Twelve blind rounds caught \texttt{J1}/\texttt{J2}, R10 comma, R11 \texttt{H1}--\texttt{H8}, and 4 R12 bugs at \texttt{177f532}. & \textsc{rr} & \cref{tab:council_trajectory}; \cref{sec:r12_residuals} & Human review or full convergence (\texttt{L7}). \\
+    \texttt{C15} & Zero hardware ordered, printed, wired, flashed, or measured; zero CAD binaries hosted. & \textsc{sv} & BOM status (\num{0}/\num{106} ordered) & Physical performance or buildability (\texttt{L1},\,\texttt{L11}). \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}

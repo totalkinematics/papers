@@ -1,0 +1,117 @@
+% =============================================================================
+% Paper 14 (Volume III): dog1 Causal Embedded/Pi Control, WebSocket Safety
+% Latches, and MuJoCo Locomotion
+% File: sections/05_mujoco_locomotion.tex
+% =============================================================================
+
+\section{Locomotion in MuJoCo with the compiled firmware}
+\label{sec:mujoco_locomotion}
+
+Rather than re-implementing locomotion and safety logic in Python, \texttt{dog1} compiles the production C++ firmware directly into a host shared library executed inside MuJoCo~\cite{todorov2012mujoco} behind the unmodified WebSocket bridge and browser application. This eliminates software-versus-controller drift while making every modeling idealization explicit.
+
+\subsection{Host-compiled firmware and a parametric MJCF}
+
+The simulation lane mirrors the embedded target at both the binary and kinematic boundaries: production C++ sources compile natively into a shared library invoked at \tkqty{1}{\kilo\hertz}, while the physics description is generated programmatically from the same Python parameter module on every launch.
+
+\paragraph{Host shared library (\num{66} C ABI entry points)}
+The Arduino-free firmware modules (\tkpath{kinematics.cpp}, \tkpath{joints.cpp}, \tkpath{link.cpp}, \tkpath{gait.cpp}, \tkpath{sensing.cpp}, \tkpath{safety.cpp}, and \tkpath{tx_pace.cpp}) plus a thin host shim (\tkpath{firmware/host/dog1_host.cpp}) build into a content-hashed shared library (\texttt{libdog1fw}) under \texttt{-std=c++17} \texttt{-O2} \texttt{-fPIC} \texttt{-shared} and \texttt{-Wall} \texttt{-Wextra} \texttt{-Wdouble-promotion} \texttt{-Werror}, bound into Python via \num{66}~C~ABI symbols using \texttt{ctypes} (\tkpath{sim/firmware_lib.py}:37, 141). One compiler boundary is tracked explicitly: Teensy's \texttt{arm-none-eabi-g++} build defaults to fused multiply-add contraction (\texttt{-ffp-contract=fast}), whereas ISO \texttt{-std=c++17} on the host disables contraction, producing $\ge 1$-ULP divergence on \num{66} of \num{4000} balance-filter steps; ARM Cortex-M7 Thumb-2 disassembly confirmed zero FMA instructions inside \texttt{jointPoseAllowed()} and \texttt{armPoseAllowed()}.
+
+\paragraph{Parametric closed-chain MJCF model}
+On each launch, the XML generator (\tkpath{sim/model.py}:170\nobreakdash--289) builds the MuJoCo model dynamically from \tkpath{cad/parameters.py} with no committed MJCF file to drift. The model integrates with \texttt{implicitfast} at $\Delta t = \tkqty{1}{\milli\second}$ and comprises \num{21} rigid bodies and \num{21} MuJoCo joints: one 6-DOF floating torso (\texttt{freejoint}), \num{12} actuated capstan hinges, and \num{8} passive linkage hinges (\texttt{nq}~$= 27$ generalized positions, \texttt{nv}~$= 26$ generalized velocities, \texttt{nu}~$= 12$ control inputs). Four bilateral 3D \texttt{<connect>} equality constraints (\texttt{solref="0.004~1"}) close the four coaxial five-bar knee linkages, reducing the mechanism to $6 + 12 = 18$ independent kinematic mobilities. Across \num{1200} random feasible leg poses (\num{300} per leg), MuJoCo forward kinematics matches the compiled C++ firmware within \tkqty{0.0003}{\milli\meter} peak foot error and \tkqty{0.0002}{\milli\meter} peak knee-closure residual.
+
+Position actuators mirror the motor-side PD mapping in \cref{eq:odrive_gains} with $K_{\mathrm{p}} = \tkqty{80}{\newton\meter\per\radian}$, $K_{\mathrm{v}} = \tkqty{1}{\newton\meter\second\per\radian}$, reflected rotor armature \tkqty{0.003}{\kilo\gram\meter\squared}, and actuator force range $\pm\tkqty{9.4176}{\newton\meter}$ (\cref{eq:torque_cap}). Critically, the MJCF omits joint \texttt{range} and \texttt{ctrlrange} hard stops so out-of-envelope poses exercise the firmware's software joint guard identically to hardware. Foot spheres use contact friction \num{1.0} and \texttt{solref="0.008~1"}. Virtual sensing attaches an IMU, a single-ray ToF rangefinder at $(200, 0, 30)\,\tkunit{\milli\meter}$ pitched $-\tkqty{20}{\degree}$, four foot touch sensors, and a $1280 \times 720$, \tkqty{120}{\degree} diagonal-FOV camera at $(195, 0, 65)\,\tkunit{\milli\meter}$ pitched $-\tkqty{15}{\degree}$ (verified via \tkpath{sim/virtual_camera.py} to $\le\tkqty{0.1}{\milli\meter}$ pose error, $\le\tkqty{0.1}{\degree}$ orientation error, and $\text{PSNR} \ge \tkqty{28}{\decibel}$ over \texttt{/video}).
+
+The total simulated mass at commit~\texttt{3b88c5e} is \tkqty{7.53}{\kilo\gram}, which lies \tkqty{15.8}{\percent} below the bottom-up CAD mass budget of \tkqty{8.94}{\kilo\gram} established in the companion mechanical monograph~\cite{tk2026p13} (equivalently, the CAD budget is $+\tkqty{18.7}{\percent}$ above the simulated mass)---a discrepancy analyzed in \cref{sec:unverified_hardware}. To test the full operator stack end-to-end, \tkpath{sim/sim_server.py}:343 mounts the unmodified Raspberry Pi bridge (\tkpath{server.py}) over an OS \texttt{socketpair}, allowing the unchanged browser application to arm, drive, disarm, and view simulated MJPEG video over real WebSocket frames.
+
+\subsection{Trot gait, balance, obstacle stop, and contact}
+
+The compiled gait generator couples a diagonal trot schedule with balance-coupled half-step clamping (\cref{fig:fig_mujoco_trot_gait_diagram}), pitch-compensated ToF obstacle stopping, and dual-path foot-contact detection.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig08_trot_gait_analytic.pdf}
+  \caption{The committed diagonal trot keeps commanded foot paths inside a \tkqty{100}{\milli\meter} half-step envelope that tightens linearly to \tkqty{70}{\milli\meter} under a \tkqty{30}{\milli\meter} CoM balance shift. Panel~(a): footfall phase schedule over two \tkqty{0.5}{\second} cycles (duty factor \num{0.5}; FL+BR at phase \num{0}, FR+BL at phase \num{0.5}). Panel~(b): side-view trajectory about $(\pm 230, \pm 182.5, -280)\,\tkunit{\milli\meter}$ (\tkqty{40}{\milli\meter} peak lift at \tkqty{500}{\milli\meter\per\second} and \tkqty{600}{\milli\meter\per\second}, giving \tkqty{62.5}{\milli\meter} and \tkqty{75.0}{\milli\meter} half-steps) with the \tkqty{100}{\milli\meter} limit (vermilion) and \tkqty{70}{\milli\meter} balance clamp (grey). Computed analytically; not a simulated or hardware path.}
+  \label{fig:fig_mujoco_trot_gait_diagram}
+\end{figure}
+
+\paragraph{Diagonal trot generator}
+The firmware gait generator (\tkpath{firmware/src/gait.cpp}:12, 20\nobreakdash--26, 95\nobreakdash--109) runs a symmetric diagonal trot with period $T = \tkqty{0.5}{\second}$ (\tkqty{2}{\hertz}), duty factor $\beta = 0.5$, and phase offsets $\phi_{\text{FL}} = \phi_{\text{BR}} = 0$ and $\phi_{\text{FR}} = \phi_{\text{BL}} = 0.5$ around neutral foot coordinates $(\pm 230, \pm 182.5, -280)\,\tkunit{\milli\meter}$. Velocity inputs are NaN-scrubbed, proportionally norm-clamped to $\|(v_x, v_y)\|_2 \le \tkqty{600}{\milli\meter\per\second}$ and $|\omega_z| \le \tkqty{1.0}{\radian\per\second}$ (preventing diagonal commands from overshooting the five-bar spread limit), and smoothed with a \tkqty{0.25}{\second} first-order filter.
+
+For a leg experiencing planar commanded foot velocity $\mathbf{v}_{\text{leg}}$, the nominal half-step vector $\mathbf{s}_0 = \frac{1}{2}\beta T \mathbf{v}_{\text{leg}} = (\tkqty{0.125}{\second})\,\mathbf{v}_{\text{leg}}$ (\tkqty{62.5}{\milli\meter} at \tkqty{500}{\milli\meter\per\second} and \tkqty{75.0}{\milli\meter} at \tkqty{600}{\milli\meter\per\second}) is norm-clamped against the current horizontal center-of-mass (CoM) balance shift $\mathbf{b} = (b_x, b_y)$:
+\begin{equation}
+\label{eq:half_step_clamp}
+  \|\mathbf{s}\|_2 \le \max\!\bigl(0,\ \tkqty{100}{\milli\meter} - \|\mathbf{b}\|_2\bigr),
+\end{equation}
+yielding a \tkqty{70}{\milli\meter} half-step bound at a \tkqty{30}{\milli\meter} single-axis balance shift. During stance ($u \in [0, 1)$ over the first half-cycle), the foot sweeps linearly from $+\mathbf{s}$ to $-\mathbf{s}$ at $z = 0$; during swing ($u \in [0, 1)$ over the second half-cycle), it follows a smooth cycloid (\cref{eq:cycloid_swing}) with peak lift $h_{\text{lift}} = \tkqty{40}{\milli\meter}$:
+\begin{equation}
+\label{eq:cycloid_swing}
+\begin{aligned}
+  \mathbf{p}_{\text{swing}}(u) &= \left(2u - 1 - \frac{\sin(2\pi u)}{\pi}\right)\mathbf{s}, \\
+  z_{\text{swing}}(u) &= \frac{h_{\text{lift}}}{2}\bigl(1 - \cos(2\pi u)\bigr),
+\end{aligned}
+\end{equation}
+plotted analytically in \cref{fig:fig_mujoco_trot_gait_diagram}.
+
+\paragraph{Balance shift, obstacle stop, and dual-path contact}
+On inclined terrain, \tkpath{sensing.cpp} computes a body-frame CoM shift $b_x = (\tkqty{300}{\milli\meter})\tan\theta_{\text{pitch}}$ and $b_y = (\tkqty{300}{\milli\meter})\tan\phi_{\text{roll}}$, clamped per axis to $\pm\tkqty{30}{\milli\meter}$ and filtered with a \tkqty{0.3}{\second} time constant that decays smoothly to zero if the IMU becomes stale ($\ge\tkqty{50}{\milli\second}$).
+
+Forward obstacle protection relies on the VL53L1X ToF sensor mounted at $h = 300 + 30 = \tkqty{330}{\milli\meter}$ above flat ground and pitched $-\tkqty{20}{\degree}$ downward in \texttt{Short} distance mode with an $8 \times 8$ SPAD ROI ($\pm\tkqty{6.75}{\degree}$ half-FOV, giving level-ground lower-edge depression $\theta_0 = \tkqty{26.75}{\degree} \approx \tkqty{0.4669}{\radian}$). On level ground, the beam center intersects the floor \tkqty{907}{\milli\meter} ahead (\tkqty{965}{\milli\meter} slant), while the lower ROI edge intersects at \tkqty{655}{\milli\meter} horizontal (\tkqty{733.2}{\milli\meter} slant). Letting $\theta_{\text{up}}$ denote the nose-up body pitch angle, \tkpath{sensing.cpp}:34\nobreakdash--67 computes the pitch-compensated obstacle threshold
+\begin{equation}
+\label{eq:obstacle_thresh}
+\begin{aligned}
+  \theta_{\text{dep}} &= \min\!\left(\frac{\pi}{2},\, \theta_0 - \theta_{\text{up}}\right), \\
+  R_{\text{thresh}} &= \min\!\left(\tkqty{1000}{\milli\meter},\, \frac{\tkqty{330}{\milli\meter}}{\sin\theta_{\text{dep}}} - \tkqty{100}{\milli\meter}\right),
+\end{aligned}
+\end{equation}
+evaluating to \tkqty{633.2}{\milli\meter} when level (roughly \tkqty{1}{\second} of travel at \tkqty{600}{\milli\meter\per\second}) and failing closed to \tkqty{1000}{\milli\meter} whenever IMU pitch is \texttt{NaN}. Forward command velocity ($v_x > 0$) is zeroed (while lateral $v_y$ and yaw $\omega_z$ remain free) if a valid reading falls below $R_{\text{thresh}}$, whenever no valid Short-mode sample arrives within \tkqty{200}{\milli\second}, and for a \tkqty{500}{\milli\second} hysteresis clearance window afterward. Because \cref{eq:obstacle_thresh} holds $h = \tkqty{330}{\milli\meter}$ fixed without correcting for nose-down mount drop, steep downward pitches past $-\tkqty{21}{\degree}$ fail safely into a conservative obstacle stop.
+
+Complementing sensorless proprioceptive contact estimation~\cite{bledt2018contact} with direct footpad sensing, \texttt{FootContact} classifies a foot as loaded when its zeroed 12-bit FSR reading reaches $\ge 400$ \emph{or} its estimated leg actuator torque $|\tau_A| + |\tau_B|$ reaches $\ge\tkqty{2.0}{\newton\meter}$, releasing with hysteresis only when $\text{FSR} < 200$ \emph{and} torque $<\tkqty{1.0}{\newton\meter}$. Contact bits appear in telemetry status bits~1\nobreakdash--4 but do not yet drive gait phase transitions.
+
+\subsection{The locomotion check and the stride-reach hold}
+\label{sec:locomotion_check}
+
+The committed headless locomotion check (\tkpath{sim/dog1_sim.py}:37\nobreakdash--41) executes \num{15000} physics steps (\tkqty{15}{\second} at \tkqty{1}{\milli\second}) commanding $v_x = \tkqty{500}{\milli\meter\per\second}$ with proportional yaw heading hold. Passing requires forward travel $\ge\tkqty{5.0}{\meter}$, mean speed $\ge\tkqty{0.4}{\meter\per\second}$, per-axis body tilt $\max(|\phi|, |\theta|)$ within $\pm\tkqty{10}{\degree}$, minimum torso clearance $>\tkqty{150}{\milli\meter}$, and zero falls. Note that \tkpath{dog1_sim.py} checks per-axis tilt $\max(|\phi|, |\theta|)$ (\tkqty{2.45}{\degree} on the committed run), whereas the Teensy supervisor's runtime \texttt{Tilt} guard (\cref{sec:supervisor}) evaluates 3D inclination $\arccos(\cos\phi\cos\theta)$ (\tkqty{3.16}{\degree} on the same run).
+
+\Cref{fig:fig_mujoco_locomotion_check_trace} plots fresh executions at commit~\texttt{3b88c5e} for both the committed \tkqty{7.53}{\kilo\gram} model (\tkqty{6.48}{\meter} distance, \tkqty{432.18}{\milli\meter\per\second} mean speed, \tkqty{2.45}{\degree} per-axis tilt, \tkqty{189.6}{\milli\meter} minimum torso clearance sampled every \num{10} steps at \tkqty{100}{\hertz} in \tkpath{dog1_sim.py}:189 vs.\ \tkqty{189.45}{\milli\meter} true \tkqty{1}{\kilo\hertz} minimum, \tkqty{7.11}{\newton\meter} peak torque) and the uncommitted \tkqty{8.94}{\kilo\gram} CAD mass override (\tkqty{6.40}{\meter}, \tkqty{426.56}{\milli\meter\per\second}, \tkqty{7.88}{\newton\meter} peak torque).
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig09_locomotion_check_trace.pdf}
+  \caption{Fresh \tkqty{15}{\second} (\num{15000}-step) MuJoCo checks linked to compiled C++ firmware at commit~\texttt{3b88c5e} pass every gate at both \tkqty{7.53}{\kilo\gram} (\tkqty{6.48}{\meter}, \tkqty{7.11}{\newton\meter} peak, solid blue) and the \tkqty{8.94}{\kilo\gram} override (\tkqty{6.40}{\meter}, \tkqty{7.88}{\newton\meter} peak, dashed grey). Panels show (a)~distance, (b)~per-cycle max tilt, (c)~torso and swing-foot clearance, (d)~peak torque against the \tkqty{9.4176}{\newton\meter} limit, and (e)~foot contact. Rigid-gear, noiseless simulation only.}
+  \label{fig:fig_mujoco_locomotion_check_trace}
+\end{figure}
+
+Five explicit simulation idealizations keep every MuJoCo locomotion result strictly provisional~\cite{peng2018sim2real,hwangbo2019legged}:
+(i)~actuators model a rigid $9.6\,{:}\,1$ gear rather than a compliant Dyneema capstan transmission exhibiting rope stretch, creep, and slip~\cite{townsend1988cable,werkmeister2007capstan};
+(ii)~the model omits motor back-EMF torque-speed curves, bus-voltage sag, and CAN serialization jitter;
+(iii)~joint setpoints update at \tkqty{1}{\milli\second} intervals inside the check rather than at \tkqty{200}{\hertz} (\tkqty{5}{\milli\second} zero-order hold) over a shared CAN bus---enforcing \tkqty{200}{\hertz} setpoint hold under the \tkqty{8.94}{\kilo\gram} CAD mass override raises peak torque at \tkqty{500}{\milli\meter\per\second} from \tkqty{7.88}{\newton\meter} (\tkqty{91.0}{\percent}) to \tkqty{8.27}{\newton\meter} (\tkqty{95.5}{\percent} of the \tkqty{8.66}{\newton\meter} $K_{\mathrm{t}}$ ceiling, leaving \tkqty{4.5}{\percent} headroom before capstan losses) and exceeds \tkqty{8.66}{\newton\meter} at the \tkqty{600}{\milli\meter\per\second} speed cap (\tkqty{8.77}{\newton\meter} uncapped across \num{17} steps; \num{52} saturated steps when clamped at \tkqty{8.66}{\newton\meter}, while the \tkqty{4.33}{\newton\meter} commissioning cap trips \texttt{Following} at \tkqty{514}{\milli\second});
+(iv)~sensors are noiseless (and the interactive \tkpath{sim_server.py} holds standing pose in \texttt{Idle}/\texttt{Fault} like a bench stand rather than dropping limp); and
+(v)~locomotion performance is tuned specifically to $K_{\mathrm{p}} = \tkqty{80}{\newton\meter\per\radian}$, with $K_{\mathrm{p}} = \tkqty{320}{\newton\meter\per\radian}$ failing the \tkqty{0.4}{\meter\per\second} speed criterion.
+For provenance completeness, \cref{tab:T7_historical_locomotion} preserves historical locomotion outputs logged during earlier design milestones (\texttt{P} provenance only), quarantined separately from the fresh pinned-commit runs above.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Historical design-log locomotion values (\texttt{P} provenance from \texttt{docs/decisions.md}), quarantined separately from fresh pinned-commit executions. Fresh runs at commit~\texttt{3b88c5e} (\tkqty{6.48}{\meter} and \tkqty{7.11}{\newton\meter} peak at \tkqty{7.53}{\kilo\gram}; \tkqty{6.40}{\meter} and \tkqty{7.88}{\newton\meter} peak at \tkqty{8.94}{\kilo\gram}) appear in the accompanying figure.}
+  \label{tab:T7_historical_locomotion}
+  \begin{tkwidebox}%
+  \small
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.65in} >{\raggedright\arraybackslash}p{1.05in} r r c >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    Design-log configuration & Metric & Value & Limit & Prov. & Anchor \\
+    \midrule
+    \tkqty{7.53}{\kilo\gram}, \tkqty{9.4}{\newton\meter} cap & Mean speed & \tkqty{432.18}{\milli\meter\per\second} & $\ge\tkqty{400}{\milli\meter\per\second}$ & \texttt{P} & \tkpath{decisions.md}:1977 \\
+    & Max body tilt & \tkqty{2.5}{\degree} & $\le\tkqty{10.0}{\degree}$ & \texttt{P} & \tkpath{decisions.md}:1977 \\
+    & Min clearance & \tkqty{190}{\milli\meter} & $>\tkqty{150}{\milli\meter}$ & \texttt{P} & \tkpath{decisions.md}:1977 \\
+    & Peak / RMS torque & \num{7.1} / \tkqty{2.6}{\newton\meter} & $\le\tkqty{9.4176}{\newton\meter}$ & \texttt{P} & \tkpath{decisions.md}:1977 \\
+    \addlinespace[3pt]
+    \tkqty{8.37}{\kilo\gram}, \tkqty{12}{\newton\meter} (earlier) & Distance / speed & \tkqty{6.52}{\meter} / \tkqty{0.435}{\meter\per\second} & $\ge\tkqty{5.0}{\meter}$ & \texttt{P} & \tkpath{decisions.md}:1430 \\
+    & Tilt / clearance & \tkqty{2.0}{\degree} / \tkqty{188.8}{\milli\meter} & $\le\tkqty{10}{\degree}$ / $>\tkqty{150}{\milli\meter}$ & \texttt{P} & \tkpath{decisions.md}:1432 \\
+    \addlinespace[3pt]
+    \tkqty{600}{\milli\meter\per\second} trot check & Following error & \tkqty{0.098}{\radian} & $<\tkqty{0.15}{\radian}$ & \texttt{P} & \tkpath{decisions.md}:2174 \\
+    \bottomrule
+  \end{tabularx}%
+  \end{tkwidebox}
+\end{table}
+
+\paragraph{The stride-reach hold (sole strict expected failure)}
+Exactly one test out of \num{137} in the committed software test suite (\tkpath{tests/test_firmware.py}:1429) is marked as a strict expected failure (\texttt{@pytest.mark.xfail(strict=True)}). It documents an intentional workspace reachability trade-off distinct from the \tkqty{70}{\milli\meter} gait half-step clamp of \cref{eq:half_step_clamp}: at the maximum \tkqty{30}{\milli\meter} CoM balance shift, the inscribed convex joint polytope leaves only approximately \tkqty{10.6}{\milli\meter} of legal half-stride, causing \num{28} of \num{48} combined balance-plus-trot test cases to step outside the joint workspace. Rather than shrinking nominal level-ground stride or admitting illegal poses, the firmware's joint guard rejects out-of-workspace targets and holds the last legal pose, so the operational cost is uneven or shortened steps on steep slopes rather than a mechanical self-collision or singularity.

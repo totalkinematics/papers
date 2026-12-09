@@ -1,0 +1,708 @@
+{
+  "what": "Facts drawn in Figure 1(b), read from dog1 at the pinned commit by exact source text",
+  "pin": "3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a",
+  "repo": "dog1",
+  "command": "python figures/src/fig01_stack.py --repo build/dog1",
+  "constants": {
+    "CONTROL_RATE_HZ": {
+      "value": 1000,
+      "file": "cad/parameters.py",
+      "line": 50,
+      "what": "firmware control loop rate",
+      "text": "CONTROL_RATE_HZ = 1000         # firmware control loop (IK, gait, safety)"
+    },
+    "CAN_BAUD": {
+      "value": 1000000,
+      "file": "cad/parameters.py",
+      "line": 51,
+      "what": "CAN bit rate",
+      "text": "CAN_BAUD = 1000000"
+    },
+    "CAN_COMMAND_RATE_HZ": {
+      "value": 200,
+      "file": "cad/parameters.py",
+      "line": 52,
+      "what": "position setpoint rate per drive",
+      "text": "CAN_COMMAND_RATE_HZ = 200      # Set_Input_Pos per driver; bus load budget in D22"
+    },
+    "COMMAND_TIMEOUT_MS": {
+      "value": 300,
+      "file": "cad/parameters.py",
+      "line": 55,
+      "what": "Teensy command watchdog",
+      "text": "COMMAND_TIMEOUT_MS = 300       # no command for this long: stop and hold stance"
+    },
+    "DRIVER_HEARTBEAT_MS": {
+      "value": 100,
+      "file": "cad/parameters.py",
+      "line": 59,
+      "what": "drive heartbeat period",
+      "text": "DRIVER_HEARTBEAT_MS = 100      # heartbeat period set on each driver (D22)"
+    },
+    "LINK_BAUD": {
+      "value": 460800,
+      "file": "cad/parameters.py",
+      "line": 83,
+      "what": "Pi 4 UART3 to Teensy Serial1 baud",
+      "text": "LINK_BAUD = 460800             # Pi 4 UART3 <-> Teensy Serial1 (spec 4.3, D2)"
+    },
+    "TELEMETRY_RATE_HZ": {
+      "value": 50,
+      "file": "cad/parameters.py",
+      "line": 84,
+      "what": "Teensy telemetry rate",
+      "text": "TELEMETRY_RATE_HZ = 50"
+    },
+    "STREAM_PORT": {
+      "value": 8765,
+      "file": "cad/parameters.py",
+      "line": 85,
+      "what": "Pi 4 and simulator WebSocket port",
+      "text": "STREAM_PORT = 8765             # Pi 4 and simulator WebSocket port (D25, D31)"
+    },
+    "APP_COMMAND_PERIOD_MS": {
+      "value": 50,
+      "file": "cad/parameters.py",
+      "line": 86,
+      "what": "browser command period",
+      "text": "APP_COMMAND_PERIOD_MS = 50     # app command rate, 6 per COMMAND_TIMEOUT_MS (D32)"
+    },
+    "IMU_RATE_HZ": {
+      "value": 400,
+      "file": "cad/parameters.py",
+      "line": 102,
+      "what": "IMU rate",
+      "text": "IMU_RATE_HZ = 400              # spec 4.3, BNO086 game rotation vector"
+    },
+    "TOF_PERIOD_MS": {
+      "value": 40,
+      "file": "cad/parameters.py",
+      "line": 107,
+      "what": "time-of-flight period",
+      "text": "TOF_PERIOD_MS = 40             # 25 Hz: >= TOF_TIMING_BUDGET_US + 4 ms guard (ST VL53L1X UM2510; spec 4.3 had 50 Hz)"
+    },
+    "DRIVER_WATCHDOG_S": {
+      "value": 0.1,
+      "file": "cad/parameters.py",
+      "line": 58,
+      "what": "per-drive watchdog",
+      "text": "DRIVER_WATCHDOG_S = 0.1        # each driver goes idle this long after the last frame addressed to it (D38)"
+    }
+  },
+  "limits_json": {
+    "command_period_ms": {
+      "file": "app/src/limits.json",
+      "lines": [
+        25,
+        25
+      ],
+      "what": "generated from APP_COMMAND_PERIOD_MS",
+      "text": [
+        "\"command_period_ms\": 50,"
+      ],
+      "value": 50
+    },
+    "command_timeout_ms": {
+      "file": "app/src/limits.json",
+      "lines": [
+        26,
+        26
+      ],
+      "what": "generated from COMMAND_TIMEOUT_MS",
+      "text": [
+        "\"command_timeout_ms\": 300,"
+      ],
+      "value": 300
+    },
+    "telemetry_rate_hz": {
+      "file": "app/src/limits.json",
+      "lines": [
+        27,
+        27
+      ],
+      "what": "generated from TELEMETRY_RATE_HZ",
+      "text": [
+        "\"telemetry_rate_hz\": 50,"
+      ],
+      "value": 50
+    },
+    "stream_port": {
+      "file": "app/src/limits.json",
+      "lines": [
+        30,
+        30
+      ],
+      "what": "generated from STREAM_PORT",
+      "text": [
+        "\"stream_port\": 8765"
+      ],
+      "value": 8765
+    }
+  },
+  "anchors": {
+    "app_header": {
+      "file": "app/src/main.js",
+      "lines": [
+        1,
+        2
+      ],
+      "what": "browser app: keyboard and gamepad driving",
+      "text": [
+        "// dog1 control app (decisions D32): connection, arming, gait picker, keyboard",
+        "// and gamepad driving, per-joint sliders, live camera and telemetry."
+      ]
+    },
+    "app_escape": {
+      "file": "app/src/main.js",
+      "lines": [
+        1045,
+        1045
+      ],
+      "what": "Escape disarms from any focus",
+      "text": [
+        "if (k === \"escape\") {  // the keyboard stop works from any focus and with any modifier (C30, Audit 2026-12-07)"
+      ]
+    },
+    "app_gamepad_disarm": {
+      "file": "app/src/main.js",
+      "lines": [
+        1130,
+        1130
+      ],
+      "what": "a gamepad button disarms",
+      "text": [
+        "if (edge(1)) disarmNow();"
+      ]
+    },
+    "bridge_driver": {
+      "file": "firmware/pi/dog1_pi/server.py",
+      "lines": [
+        4,
+        6
+      ],
+      "what": "one driver; later clients are passive viewers",
+      "text": [
+        "The first /control client is the driver; later ones only receive telemetry until",
+        "they explicitly stop/take over or reconnect after the driver disconnects (passive",
+        "viewers are never auto-promoted on disconnect, so an armed robot enters D22"
+      ]
+    },
+    "bridge_no_commands": {
+      "file": "firmware/pi/dog1_pi/server.py",
+      "lines": [
+        8,
+        8
+      ],
+      "what": "the bridge never makes commands of its own",
+      "contains": "The bridge never makes commands of its own:",
+      "line_sha256": "7d3abbd19909822adf043f78e3d263e265a184a46769599aeec2ba6d659fb85b"
+    },
+    "link_framing": {
+      "file": "firmware/pi/dog1_pi/link.py",
+      "lines": [
+        3,
+        4
+      ],
+      "what": "SLIP framing around a packet that ends in CRC-16",
+      "text": [
+        "SLIP framing (END 0xC0, ESC 0xDB, ESC_END 0xDC, ESC_ESC 0xDD) around a packet",
+        "that ends in CRC-16/CCITT-FALSE, little endian. The pytest suite checks this"
+      ]
+    },
+    "teensy_modes": {
+      "file": "firmware/include/safety.h",
+      "lines": [
+        25,
+        25
+      ],
+      "what": "supervisor modes",
+      "text": [
+        "enum class Mode : uint8_t { Idle = 0, Active = 1, Holding = 2, Fault = 3 };"
+      ],
+      "names": [
+        "Idle",
+        "Active",
+        "Holding",
+        "Fault"
+      ]
+    },
+    "drive_count": {
+      "file": "firmware/include/joints.h",
+      "lines": [
+        13,
+        13
+      ],
+      "what": "one CAN drive per joint",
+      "text": [
+        "constexpr uint8_t kNodeCount = kLegCount * kJointsPerLeg;"
+      ],
+      "value": 12
+    },
+    "sim_server_doc": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        7,
+        12
+      ],
+      "what": "same endpoints as the robot; the Pi's own Bridge; a socket pair in place of the Teensy carries the link bytes",
+      "text": [
+        "The app connects to ws://HOST:PORT/video and /control exactly as it does to the",
+        "robot. Those endpoints are the Pi's own Bridge (firmware/pi/dog1_pi/server.py).",
+        "Where the Teensy would be, the simulated robot sits on the other end of a",
+        "socket pair that carries the D23 link bytes. It runs the firmware's supervisor",
+        "(command watchdog, enable edge), gait, IK, joint guard and sensing (D26) on the",
+        "MuJoCo model (D27) in real time, and renders the front camera (D30)."
+      ]
+    },
+    "sim_bridge_import": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        43,
+        43
+      ],
+      "what": "the simulator imports the bridge itself",
+      "text": [
+        "from dog1_pi.server import Bridge, start_server  # noqa: E402"
+      ]
+    },
+    "sim_bridge_instance": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        355,
+        355
+      ],
+      "what": "and instantiates it",
+      "text": [
+        "self.bridge = Bridge("
+      ]
+    },
+    "sim_socketpair": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        343,
+        343
+      ],
+      "what": "the link bytes cross a socket pair",
+      "text": [
+        "a, b = socket.socketpair()"
+      ]
+    },
+    "sim_drives_healthy": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        234,
+        234
+      ],
+      "what": "simulated drives are always healthy",
+      "text": [
+        "if now % 10 == 0:  # simulated drivers: always healthy, in closed loop while armed"
+      ]
+    },
+    "host_library_doc": {
+      "file": "sim/firmware_lib.py",
+      "lines": [
+        1,
+        1
+      ],
+      "what": "the firmware's own C++ code compiled into a host library",
+      "contains": "the firmware's pure C++ code as a host library (decisions D26).",
+      "line_sha256": "7e5323bd9c70e235034b23ce63cb8c759774392999f16437b56e867f01362629"
+    },
+    "host_library_same_code": {
+      "file": "sim/firmware_lib.py",
+      "lines": [
+        3,
+        3
+      ],
+      "what": "the simulator calls the same kinematics, joint guard, gait and sensing code",
+      "text": [
+        "The simulator calls the same kinematics, joint guard, gait and sensing code"
+      ]
+    },
+    "host_library_shim": {
+      "file": "sim/firmware_lib.py",
+      "lines": [
+        4,
+        4
+      ],
+      "what": "the calls go through the C shim firmware/host/dog1_host.cpp",
+      "contains": "through firmware/host/dog1_host.cpp.",
+      "line_sha256": "a39cd1ba167dfd385eb693fc8f746610ebd0abb39832b286e01e3c028fd4bc7b"
+    },
+    "host_library_ctypes": {
+      "file": "sim/firmware_lib.py",
+      "lines": [
+        13,
+        13
+      ],
+      "what": "loaded in process through ctypes",
+      "text": [
+        "import ctypes"
+      ]
+    },
+    "host_library_sources": {
+      "file": "sim/firmware_lib.py",
+      "lines": [
+        27,
+        27
+      ],
+      "what": "firmware sources compiled into the host library",
+      "text": [
+        "SOURCES = [FW / \"src\" / f\"{n}.cpp\" for n in (\"kinematics\", \"joints\", \"link\", \"gait\", \"sensing\", \"safety\", \"tx_pace\")] + ["
+      ],
+      "firmware_sources": [
+        "kinematics",
+        "joints",
+        "link",
+        "gait",
+        "sensing",
+        "safety",
+        "tx_pace"
+      ],
+      "host_shim": "firmware/host/dog1_host.cpp"
+    },
+    "model_generated": {
+      "file": "sim/model.py",
+      "lines": [
+        1,
+        1
+      ],
+      "what": "the MuJoCo model is generated from the CAD parameters",
+      "text": [
+        "\"\"\"Generate the dog1 MuJoCo model (MJCF) from cad/parameters.py (decisions D27)."
+      ]
+    },
+    "sim_imports_mujoco": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        33,
+        33
+      ],
+      "what": "the simulator server imports MuJoCo",
+      "text": [
+        "import mujoco  # noqa: E402"
+      ]
+    },
+    "sim_imports_host_library": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        44,
+        44
+      ],
+      "what": "and the host library, into the same process",
+      "text": [
+        "from sim import firmware_lib as fw  # noqa: E402"
+      ]
+    },
+    "sim_imports_controller": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        46,
+        46
+      ],
+      "what": "and the controller that steps the model",
+      "text": [
+        "from sim.dog1_sim import Controller  # noqa: E402"
+      ]
+    },
+    "sim_supervisor": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        146,
+        146
+      ],
+      "what": "the firmware supervisor, called through the host library",
+      "text": [
+        "self.sup = fw.Supervisor(int(P.COMMAND_TIMEOUT_MS), int(P.DRIVER_FEEDBACK_TIMEOUT_MS))"
+      ]
+    },
+    "sim_supervisor_update": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        242,
+        242
+      ],
+      "what": "updated on every simulator tick",
+      "text": [
+        "mode = self.sup.update(now)"
+      ]
+    },
+    "sim_follow_errors": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        289,
+        289
+      ],
+      "what": "the firmware's following-error check reads the model's joint state",
+      "text": [
+        "err = fw.follow_errors(targets, self.data.qpos[self.qadr], self.data.qvel[self.dadr])"
+      ]
+    },
+    "sim_controller_ik": {
+      "file": "sim/dog1_sim.py",
+      "lines": [
+        107,
+        107
+      ],
+      "what": "firmware IK through the host library",
+      "text": [
+        "r = fw.ik(i, feet[i]) if joints is None else np.asarray(joints[leg], dtype=float)"
+      ]
+    },
+    "sim_controller_step_targets": {
+      "file": "sim/dog1_sim.py",
+      "lines": [
+        113,
+        113
+      ],
+      "what": "firmware joint-target stepping",
+      "text": [
+        "nxt, reached, rej = fw.step_targets(cur, req, have, self.dt, settling=settling)"
+      ]
+    },
+    "sim_controller_ctrl": {
+      "file": "sim/dog1_sim.py",
+      "lines": [
+        118,
+        118
+      ],
+      "what": "the stepped targets become the model's actuator inputs",
+      "text": [
+        "self.data.ctrl[idx] = v"
+      ],
+      "occurrences": 2
+    },
+    "sim_controller_mj_step": {
+      "file": "sim/dog1_sim.py",
+      "lines": [
+        119,
+        119
+      ],
+      "what": "and the model steps",
+      "text": [
+        "mujoco.mj_step(self.model, self.data)"
+      ],
+      "occurrences": 2
+    },
+    "sim_robot_doc": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        105,
+        106
+      ],
+      "what": "the simulated Teensy and robot",
+      "text": [
+        "\"\"\"The simulated Teensy and robot. Physics, firmware logic and rendering all run",
+        "on this thread (the GL context belongs to it).\"\"\""
+      ]
+    },
+    "sim_link_codec": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        38,
+        42
+      ],
+      "what": "the Pi's own Python link codec (dog1_pi.link)",
+      "text": [
+        "from dog1_pi.link import (  # noqa: E402",
+        "ACK_CMD_VALID, ACK_SYNC_VALID, FLAG_CLEAR_FAULT, FLAG_ENABLE, FLAG_RESUME,",
+        "STATUS_CONTACT_FL, STATUS_OBSTACLE_STOP, STATUS_SELF_TEST_OK,",
+        "Command, GaitMode, SlipDecoder, Sync, Telemetry, to_mrad,",
+        ")"
+      ]
+    },
+    "sim_decodes_command": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        200,
+        200
+      ],
+      "what": "each command is decoded with the Pi's Python codec",
+      "text": [
+        "c = Command.decode(packet)"
+      ]
+    },
+    "sim_decodes_sync": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        210,
+        210
+      ],
+      "what": "and each Sync barrier",
+      "text": [
+        "s = Sync.decode(packet)"
+      ]
+    },
+    "sim_holdback": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        250,
+        250
+      ],
+      "what": "the applied echo is held back while the firmware supervisor has an arm pending",
+      "text": [
+        "if not self.sup.arm_pending():"
+      ]
+    },
+    "sim_applied_echo": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        252,
+        252
+      ],
+      "what": "the applied command sequence echo, mirrored in Python",
+      "text": [
+        "self.applied_cmd_seq = self.rx_cmd_seq"
+      ]
+    },
+    "sim_telemetry_send": {
+      "file": "sim/sim_server.py",
+      "lines": [
+        321,
+        321
+      ],
+      "what": "telemetry packed in Python and sent over the socket pair",
+      "text": [
+        "self.link.send(t.encode())"
+      ]
+    },
+    "host_entry_points": {
+      "file": "firmware/host/dog1_host.cpp",
+      "lines": [
+        34,
+        230
+      ],
+      "what": "C entry points of the host library",
+      "count": 66,
+      "first": "extern \"C\" {",
+      "last": "}  // extern \"C\"",
+      "names": [
+        "dog1_fk",
+        "dog1_ik",
+        "dog1_allowed",
+        "dog1_neutral",
+        "dog1_dj_new",
+        "dog1_dj_free",
+        "dog1_dj_reading",
+        "dog1_dj_heartbeat",
+        "dog1_dj_joint",
+        "dog1_dj_rate",
+        "dog1_dj_command",
+        "dog1_dj_may_clear",
+        "dog1_dj_idle_clearable",
+        "dog1_dj_lost",
+        "dog1_dj_kept",
+        "dog1_dj_seen",
+        "dog1_dj_fresh",
+        "dog1_follow_error",
+        "dog1_arm_pose_allowed",
+        "dog1_step_targets",
+        "dog1_guard",
+        "dog1_gait_new",
+        "dog1_gait_free",
+        "dog1_gait_reset",
+        "dog1_gait_step",
+        "dog1_gait_moving",
+        "dog1_gait_phase",
+        "dog1_gait_in_swing",
+        "dog1_balance_new",
+        "dog1_balance_free",
+        "dog1_balance_update",
+        "dog1_obstacle_threshold",
+        "dog1_obstacle_new",
+        "dog1_obstacle_free",
+        "dog1_obstacle_reading",
+        "dog1_obstacle_blocked",
+        "dog1_body_tilt_rad",
+        "dog1_joint_torque_from_iq",
+        "dog1_contact_new",
+        "dog1_contact_free",
+        "dog1_contact_update",
+        "dog1_sup_new",
+        "dog1_sup_free",
+        "dog1_sup_command",
+        "dog1_sup_heartbeat",
+        "dog1_sup_encoder",
+        "dog1_sup_arm_pose",
+        "dog1_sup_limits",
+        "dog1_sup_motion",
+        "dog1_sup_turn_lost",
+        "dog1_sup_clear_fault",
+        "dog1_sup_update",
+        "dog1_sup_fault",
+        "dog1_sup_fault_node",
+        "dog1_sup_follow_peak",
+        "dog1_sup_follow_peak_node",
+        "dog1_sup_closed_loop_confirmed",
+        "dog1_sup_arm_pending",
+        "dog1_tx_new",
+        "dog1_tx_free",
+        "dog1_tx_wrote",
+        "dog1_tx_next",
+        "dog1_tx_targets_sent",
+        "dog1_tx_aborted",
+        "dog1_tx_queued",
+        "dog1_tx_room"
+      ],
+      "rule": "top-level definitions named dog1_* inside the extern \"C\" block",
+      "ctypes_signatures": {
+        "file": "sim/firmware_lib.py",
+        "line": 37,
+        "count": 66,
+        "missing_from_signatures": [],
+        "not_defined": []
+      }
+    },
+    "licence": {
+      "file": "README.md",
+      "lines": [
+        180,
+        181
+      ],
+      "what": "README licence statement",
+      "text": [
+        "No licence has been chosen yet; all rights reserved by the owner until one is",
+        "added."
+      ]
+    }
+  },
+  "derived": {
+    "app_command_rate_hz": 20,
+    "tof_rate_hz": 25,
+    "drive_heartbeat_hz": 10,
+    "can_mbit_s": 1.0,
+    "control_rate_khz": 1.0,
+    "mode_count": 4,
+    "drive_count": 12,
+    "entry_point_count": 66
+  },
+  "checks": {
+    "four_modes": true,
+    "twelve_drives": true,
+    "entry_points_66": true,
+    "whole_rates": true,
+    "socket_pair_carries_link_bytes": true,
+    "pi_own_bridge": true,
+    "host_library_has_safety": true,
+    "model_steps_in_process": true,
+    "sim_robot_is_simulated_teensy": true,
+    "sim_echo_after_holdback": true,
+    "host_library_without_main_cpp": true
+  },
+  "file_sha256": {
+    "cad/parameters.py": "6cdbf157f8043390d0e0d1a0744231ed3d5a8d1224449bc8db7153fab7abf838",
+    "app/src/limits.json": "2a56bf86ee3661d2b0ba8eafe81758af0b629e7e0a4fe274aab080ea1b9f5ce6",
+    "app/src/main.js": "7367f0d993803930dcd15110bb4a291464d6dd5d14fd46abc9a279ad627ec504",
+    "firmware/pi/dog1_pi/server.py": "e93c174ec9f108375dacdcc0e743a4c517fe733a44564bfe8b257632086b96ad",
+    "firmware/pi/dog1_pi/link.py": "954b6511f40137bdc94729793be16c7eb154e9acda34b047fca7def1d661b73a",
+    "firmware/include/safety.h": "4d1e9f6d3ea8c37780d7d13afda332662530b8a5c68d89f53de1fd058de604f3",
+    "firmware/include/kinematics.h": "28dbd5298e08787ed22387426b4732dc7e804b1426dc9a5ca11aa1ea512b4060",
+    "firmware/include/joints.h": "c09c2ab3744b69f63b56f6976b8fc1ca57293fbed0ca53edb036169c38692b46",
+    "sim/sim_server.py": "e57edce581dd5f9630dcd05c43823e226d36e9d49dc78b26f47fa27981e29926",
+    "sim/firmware_lib.py": "2a8d2b29290f584afc3730807a4727d71de14fba231b8e4fd99a2d1e861098de",
+    "sim/model.py": "d6b7b0db6c2e0b27ec7dfaf567bcffc8ad9772348978c226d17e875973bc98ac",
+    "firmware/host/dog1_host.cpp": "8b03d6e3b8426e0f78aa16151e1fd4c38d822ae82f8738901f3feb83693a9926",
+    "README.md": "2fc6f2253e17f846eccf44bdb005bb5c8ced1ba62f6883df9ca50f2045527b1c",
+    "sim/dog1_sim.py": "f40dafd888ada440efbcab3b49ffcc7453b4c1b22262e8a71b9f75d6d6a501db"
+  }
+}

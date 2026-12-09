@@ -1,0 +1,119 @@
+{
+  "schema": "tk-plate/1",
+  "stem": "hand1-tkmodel-iso",
+  "type": "P2",
+  "honesty": "digital render of repository geometry; not a photograph",
+  "sources": [
+    {
+      "repo": "totalkinematics.tech",
+      "commit": "65bfe3ff23459f53cadc77438bb33fa7ee69eec7",
+      "path": "public/hand1/model.json",
+      "sha256": "5fd970ef88bc2f43fc8bae43f6bf880cff10da60798ec7ea15bbd7259746103e",
+      "licence": "original"
+    },
+    {
+      "repo": "totalkinematics.tech",
+      "commit": "65bfe3ff23459f53cadc77438bb33fa7ee69eec7",
+      "path": "public/hand1/model.bin.gz",
+      "sha256": "a614e3b615c577f23b48d6e32f4926c1ca27657919bb4c7eff76bde93f44eedd",
+      "licence": "original"
+    },
+    {
+      "repo": "totalkinematics.tech",
+      "commit": "65bfe3ff23459f53cadc77438bb33fa7ee69eec7",
+      "path": "public/hand1/motion.json",
+      "sha256": "8dd6750e64bf4df645fdbff89d12b27e7287d2293eba8fd253cdbc01abfc16ba",
+      "licence": "original"
+    },
+    {
+      "repo": "totalkinematics.tech",
+      "commit": "65bfe3ff23459f53cadc77438bb33fa7ee69eec7",
+      "path": "public/hand1/motion.bin.gz",
+      "sha256": "8255ee07f1fa9a862be8f8001362b7e919e602a0df9bf83d10a3ffa27922e73e",
+      "licence": "original"
+    }
+  ],
+  "upstream_pin": {
+    "repo": "hand1",
+    "commit": "0ddae41736a52a4de7b53a2df3276da64f28c712"
+  },
+  "pose": {
+    "source": "public/hand1/motion.bin.gz (frame 0 of 150 at 30 Hz, open-hand preset)",
+    "joints_rad": {
+      "index_mcp_abd": 0.0,
+      "index_mcp_flex": 0.0,
+      "index_pip_flex": 0.0,
+      "middle_mcp_abd": 0.0,
+      "middle_mcp_flex": 0.0,
+      "middle_pip_flex": 0.0,
+      "ring_mcp_abd": 0.0,
+      "ring_mcp_flex": 0.0,
+      "ring_pip_flex": 0.0,
+      "pinky_mcp_abd": 0.0,
+      "pinky_mcp_flex": 0.0,
+      "pinky_pip_flex": 0.0,
+      "thumb_cmc_rot": 0.0,
+      "thumb_cmc_abd": 0.0,
+      "thumb_mcp_flex": 0.0,
+      "wrist_pitch": 0.0,
+      "wrist_yaw": 0.0,
+      "forearm_roll": 0.0
+    }
+  },
+  "camera": {
+    "projection": "orthographic",
+    "direction": [
+      1.0,
+      -1.0,
+      0.6
+    ],
+    "up": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "fovy_deg": null
+  },
+  "lights": {
+    "key_camera": [
+      -0.45,
+      0.55,
+      0.7
+    ],
+    "fill_ratio": 0.0,
+    "ambient": 0.0,
+    "specular": 0.0
+  },
+  "tones": {
+    "default": "neutral",
+    "subject": "subject",
+    "bought_in": "metal"
+  },
+  "edges": {
+    "crease_deg": null,
+    "brep_segments": 20780,
+    "depth_eps_mm": 0.05,
+    "silhouette_pt": 0.9,
+    "crease_pt": 0.5
+  },
+  "colormap": null,
+  "output": {
+    "width_in": 4.6,
+    "height_in": 2.8433,
+    "dpi": 300,
+    "supersample": 2,
+    "formats": [
+      "pdf",
+      "png"
+    ]
+  },
+  "command": "PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 python -B figures/gen_plate_hand1_tkmodel.py --asset-dir \"${TOTALKINEMATICS_PORTAL_REPO:-../../../totalkinematics.tech}/public/hand1\"",
+  "tools": {
+    "python": "3.12.13",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "pillow": "13.0.0",
+    "tk_plot_style": "1.0"
+  }
+}

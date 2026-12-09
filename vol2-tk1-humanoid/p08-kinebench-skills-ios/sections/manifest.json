@@ -1,0 +1,479 @@
+{
+  "paper_id": "p08-kinebench-skills-ios",
+  "volume": "vol2-tk1-humanoid",
+  "title": "KineBench, Embodied Skills, MCP Control, and the Strict-Concurrency TK1Face iOS Companion",
+  "subtitle": "Pre-Fabrication Benchmark Parity, Fail-Closed Manipulation and Locomotion, Adversarial Data Defenses, and Swift Complete-Concurrency Companion Engineering for the tk1 Humanoid",
+  "section_files": [
+    "00_meta_and_abstract.tex",
+    "01_introduction.tex",
+    "02_related_work.tex",
+    "03_methodology.tex",
+    "04_experiments.tex",
+    "05_conclusion.tex",
+    "06_appendix.tex"
+  ],
+  "sections": [
+    {
+      "file": "00_meta_and_abstract.tex",
+      "word_count": 299,
+      "figures_defined": [],
+      "tables_defined": [],
+      "citations_used": []
+    },
+    {
+      "file": "01_introduction.tex",
+      "word_count": 1425,
+      "figures_defined": [
+        "fig:tk1_kinebench_iso"
+      ],
+      "tables_defined": [],
+      "citations_used": [
+        "afzal2020challenges",
+        "anthropic2024mcp",
+        "bray2017rfc8259",
+        "garcia2020robotics",
+        "geminirobotics2025",
+        "gregor2022se0337",
+        "greshake2023indirect",
+        "huang2023voxposer",
+        "ichter2023saycan",
+        "james2020rlbench",
+        "lattner2021se0302",
+        "li2023behavior1k",
+        "liang2023codeaspolicies",
+        "mccall2021se0306",
+        "monniaux2008pitfalls",
+        "schulman2017ppo",
+        "tao2025maniskill3",
+        "tk2026p01",
+        "tk2026p04",
+        "tk2026p05",
+        "tk2026p06",
+        "tk2026p07",
+        "todorov2012mujoco"
+      ]
+    },
+    {
+      "file": "02_related_work.tex",
+      "word_count": 1390,
+      "figures_defined": [],
+      "tables_defined": [],
+      "citations_used": [
+        "afzal2020challenges",
+        "ahn2020robel",
+        "anthropic2024mcp",
+        "avizienis2004dependable",
+        "bacchelli2013expectations",
+        "bray2017rfc8259",
+        "cadene2026lerobot",
+        "chi2025berkeleyhumanoidlite",
+        "cihan2025automated",
+        "davis2018redos",
+        "fu2024mobilealoha",
+        "geminirobotics2025",
+        "goldberg1991floating",
+        "gregor2022se0337",
+        "greshake2023indirect",
+        "hirschmuller2008sgm",
+        "huang2023voxposer",
+        "ichter2023saycan",
+        "james2020rlbench",
+        "jimenez2024swebench",
+        "keselman2017realsense",
+        "lattner2021se0302",
+        "leveson2012safer",
+        "li2023behavior1k",
+        "liang2023codeaspolicies",
+        "liao2025berkeleyhumanoid",
+        "liu2023evalplus",
+        "luckcuck2019formal",
+        "lynch2017modernrobotics",
+        "mccall2021se0306",
+        "mees2022calvin",
+        "monniaux2008pitfalls",
+        "nakamura1986dls",
+        "ore2017dimensional",
+        "shi2025toddlerbot",
+        "tao2025maniskill3",
+        "therobotstudio2024soarm100",
+        "timperley2018crashing",
+        "tk2026p01",
+        "todorov2012mujoco",
+        "yang2024sweagent",
+        "yu2020metaworld",
+        "zhao2023aloha",
+        "zitkovich2023rt2"
+      ]
+    },
+    {
+      "file": "03_methodology.tex",
+      "word_count": 12168,
+      "figures_defined": [
+        "fig:mcp_skill_architecture",
+        "fig:skill_safety_pipeline",
+        "fig:kinebench_episode_lifecycle",
+        "fig:kinebench_scoring_decision_flow",
+        "fig:tk1face_concurrency_protocol_depth_guard"
+      ],
+      "tables_defined": [
+        "tab:branch_provenance",
+        "tab:mcp_tools_by_branch",
+        "tab:kinebench_tasks",
+        "tab:adversarial_defenses_kb",
+        "tab:adversarial_defenses_phone",
+        "tab:tk1face_ownership"
+      ],
+      "citations_used": [
+        "bray2017rfc8259",
+        "goldberg1991floating",
+        "gregor2022se0337",
+        "greshake2023indirect",
+        "hirschmuller2008sgm",
+        "keselman2017realsense",
+        "lattner2021se0302",
+        "lynch2017modernrobotics",
+        "mccall2021se0306",
+        "nakamura1986dls",
+        "radford2023whisper",
+        "tk2026p06",
+        "tk2026p07",
+        "todorov2012mujoco"
+      ]
+    },
+    {
+      "file": "04_experiments.tex",
+      "word_count": 3244,
+      "figures_defined": [
+        "fig:kinebench_validation_matrix"
+      ],
+      "tables_defined": [
+        "tab:verification_boundary",
+        "tab:test_inventory"
+      ],
+      "citations_used": [
+        "tk2026p05",
+        "tk2026p06"
+      ]
+    },
+    {
+      "file": "05_conclusion.tex",
+      "word_count": 841,
+      "figures_defined": [],
+      "tables_defined": [],
+      "citations_used": [
+        "peng2018sim2real",
+        "tk2026p05",
+        "tk2026p06",
+        "tk2026p07",
+        "tobin2017domain",
+        "wilson1927probable"
+      ]
+    },
+    {
+      "file": "06_appendix.tex",
+      "word_count": 4031,
+      "figures_defined": [
+        "fig:arkit_sensor_lifecycle_state_machine",
+        "fig:review_council_score_trajectory"
+      ],
+      "tables_defined": [
+        "tab:app_tasks",
+        "tab:app_tool_schemas",
+        "tab:app_json_cache",
+        "tab:app_wire_protocol",
+        "tab:app_repro_commands",
+        "tab:r9_r10_findings",
+        "tab:open_majors_freeze"
+      ],
+      "citations_used": [
+        "bacchelli2013expectations",
+        "bray2017rfc8259",
+        "cihan2025automated",
+        "goel2025greatmodels",
+        "kim2025correlated",
+        "panickssery2024self",
+        "tk2026p01",
+        "tk2026p02"
+      ]
+    }
+  ],
+  "total_word_count": 23398,
+  "figures": [
+    {
+      "figure_id": "tk1-kinebench-iso",
+      "label": "fig:tk1_kinebench_iso",
+      "file": "figures/plates/tk1-kinebench-iso.pdf",
+      "section_file": "01_introduction.tex"
+    },
+    {
+      "figure_id": "fig_mcp_skill_architecture",
+      "label": "fig:mcp_skill_architecture",
+      "file": "figures/fig_mcp_skill_architecture.pdf",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "figure_id": "fig_skill_safety_pipeline",
+      "label": "fig:skill_safety_pipeline",
+      "file": "figures/fig_skill_safety_pipeline.pdf",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "figure_id": "fig_kinebench_episode_lifecycle",
+      "label": "fig:kinebench_episode_lifecycle",
+      "file": "figures/fig_kinebench_episode_lifecycle.pdf",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "figure_id": "fig_kinebench_scoring_decision_flow",
+      "label": "fig:kinebench_scoring_decision_flow",
+      "file": "figures/fig_kinebench_scoring_decision_flow.pdf",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "figure_id": "fig_tk1face_concurrency_protocol_depth_guard",
+      "label": "fig:tk1face_concurrency_protocol_depth_guard",
+      "file": "figures/fig_tk1face_concurrency_protocol_depth_guard.pdf",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "figure_id": "fig_kinebench_validation_matrix",
+      "label": "fig:kinebench_validation_matrix",
+      "file": "figures/fig_kinebench_validation_matrix.pdf",
+      "section_file": "04_experiments.tex"
+    },
+    {
+      "figure_id": "fig_arkit_sensor_lifecycle_state_machine",
+      "label": "fig:arkit_sensor_lifecycle_state_machine",
+      "file": "figures/fig_arkit_sensor_lifecycle_state_machine.pdf",
+      "section_file": "06_appendix.tex"
+    },
+    {
+      "figure_id": "fig_review_council_score_trajectory",
+      "label": "fig:review_council_score_trajectory",
+      "file": "figures/fig_review_council_score_trajectory.pdf",
+      "section_file": "06_appendix.tex"
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "branch_provenance",
+      "label": "tab:branch_provenance",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "table_id": "mcp_tools_by_branch",
+      "label": "tab:mcp_tools_by_branch",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "table_id": "kinebench_tasks",
+      "label": "tab:kinebench_tasks",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "table_id": "adversarial_defenses_kb",
+      "label": "tab:adversarial_defenses_kb",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "table_id": "adversarial_defenses_phone",
+      "label": "tab:adversarial_defenses_phone",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "table_id": "tk1face_ownership",
+      "label": "tab:tk1face_ownership",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "table_id": "verification_boundary",
+      "label": "tab:verification_boundary",
+      "section_file": "04_experiments.tex"
+    },
+    {
+      "table_id": "test_inventory",
+      "label": "tab:test_inventory",
+      "section_file": "04_experiments.tex"
+    },
+    {
+      "table_id": "app_tasks",
+      "label": "tab:app_tasks",
+      "section_file": "06_appendix.tex"
+    },
+    {
+      "table_id": "app_tool_schemas",
+      "label": "tab:app_tool_schemas",
+      "section_file": "06_appendix.tex"
+    },
+    {
+      "table_id": "app_json_cache",
+      "label": "tab:app_json_cache",
+      "section_file": "06_appendix.tex"
+    },
+    {
+      "table_id": "app_wire_protocol",
+      "label": "tab:app_wire_protocol",
+      "section_file": "06_appendix.tex"
+    },
+    {
+      "table_id": "app_repro_commands",
+      "label": "tab:app_repro_commands",
+      "section_file": "06_appendix.tex"
+    },
+    {
+      "table_id": "r9_r10_findings",
+      "label": "tab:r9_r10_findings",
+      "section_file": "06_appendix.tex"
+    },
+    {
+      "table_id": "open_majors_freeze",
+      "label": "tab:open_majors_freeze",
+      "section_file": "06_appendix.tex"
+    }
+  ],
+  "citations": {
+    "master_bib": "_design_system/master_references.bib",
+    "supplement_bib": "literature/p08_supplement.bib",
+    "unique_keys_count": 58,
+    "missing_keys_count": 0,
+    "keys": [
+      "afzal2020challenges",
+      "ahn2020robel",
+      "anthropic2024mcp",
+      "avizienis2004dependable",
+      "bacchelli2013expectations",
+      "bray2017rfc8259",
+      "cadene2026lerobot",
+      "chi2025berkeleyhumanoidlite",
+      "cihan2025automated",
+      "davis2018redos",
+      "fu2024mobilealoha",
+      "garcia2020robotics",
+      "geminirobotics2025",
+      "goel2025greatmodels",
+      "goldberg1991floating",
+      "gregor2022se0337",
+      "greshake2023indirect",
+      "hirschmuller2008sgm",
+      "huang2023voxposer",
+      "ichter2023saycan",
+      "james2020rlbench",
+      "jimenez2024swebench",
+      "keselman2017realsense",
+      "kim2025correlated",
+      "lattner2021se0302",
+      "leveson2012safer",
+      "li2023behavior1k",
+      "liang2023codeaspolicies",
+      "liao2025berkeleyhumanoid",
+      "liu2023evalplus",
+      "luckcuck2019formal",
+      "lynch2017modernrobotics",
+      "mccall2021se0306",
+      "mees2022calvin",
+      "monniaux2008pitfalls",
+      "nakamura1986dls",
+      "ore2017dimensional",
+      "panickssery2024self",
+      "peng2018sim2real",
+      "radford2023whisper",
+      "schulman2017ppo",
+      "shi2025toddlerbot",
+      "tao2025maniskill3",
+      "therobotstudio2024soarm100",
+      "timperley2018crashing",
+      "tk2026p01",
+      "tk2026p02",
+      "tk2026p04",
+      "tk2026p05",
+      "tk2026p06",
+      "tk2026p07",
+      "tobin2017domain",
+      "todorov2012mujoco",
+      "wilson1927probable",
+      "yang2024sweagent",
+      "yu2020metaworld",
+      "zhao2023aloha",
+      "zitkovich2023rt2"
+    ]
+  },
+  "validation_summary": {
+    "tex_files_checked": 7,
+    "balanced_braces_and_environments": true,
+    "zero_unescaped_specials": true,
+    "zero_non_ascii_characters": true,
+    "zero_path_or_username_leaks": true,
+    "zero_reviewer_codename_leaks": true,
+    "broken_refs": 0,
+    "figure_label_parity": "9/9",
+    "table_label_parity": "15/15"
+  },
+  "pinned_repository_constants": {
+    "kinebench_ios_branch": {
+      "base_commit": "a48b3d02",
+      "freeze_commit": "96587d73",
+      "diff_summary": "13 files changed, +1441/-235 lines",
+      "open_majors_at_freeze": 3,
+      "post_freeze_rounds_disclosed": [
+        "R22 (930a3d4)",
+        "R23 (49907e1)",
+        "R24 (1645598)"
+      ],
+      "t1_validate_cells_ok": "21/21",
+      "t1_seer_pick_named_solved": "3/6",
+      "t1_iphoneos_swift5_swift6_files": 12,
+      "ios_loc_total": {
+        "a48b3d02": 1079,
+        "96587d73": 1240
+      },
+      "skills_phone_loc": 847,
+      "skills_vision_loc": 387,
+      "skills_check_loc": 321
+    },
+    "skills_mcp_branch": {
+      "base_commit": "edfd7ab4",
+      "freeze_commit": "7197f8e3",
+      "diff_summary": "10 files changed, +1867/-521 lines",
+      "open_majors_at_freeze": 8,
+      "post_freeze_rounds_disclosed": [
+        "R11 (ae0c1314: 3/6/6, 1 critical, 11 majors)",
+        "R12 follow-up (0d2970ca)"
+      ],
+      "skills_robot_loc": 5674,
+      "skills_kinematics_loc": 376,
+      "skills_vision_loc": 541,
+      "skills_phone_loc": 523,
+      "skills_check_loc": 454,
+      "skills_speech_loc": 158,
+      "arm_poses_reachable": "471/1170 targets (2750 poses)",
+      "standstill_torque_floors_Nm": {
+        "RS02": 4.246,
+        "RS00": 2.547,
+        "EL05": 0.778
+      },
+      "el05_peak_Nm": 0.766,
+      "el05_gate_pct": 98.4
+    },
+    "cross_branch_t1_audit": {
+      "sidecar": "figures/data/t1_cross_branch_audit.json",
+      "oracle_cells_pass_height_none": "17/21",
+      "oracle_cells_pass_exact_height": "18/21",
+      "seer_exceeds_max_width_0_05m": "2/6",
+      "seer_grasp_plan_height_none": "5/6",
+      "seer_grasp_plan_exact_height": "3/6"
+    },
+    "test_inventory_static": {
+      "modules_total": 30,
+      "functions_total": 478,
+      "core_audit_modules": 10,
+      "core_audit_functions": {
+        "base": 294,
+        "freeze": 304
+      },
+      "additional_p08_modules": 20,
+      "additional_p08_functions": 174,
+      "strict_xfail_decorators": 6,
+      "strict_xfail_items": 7
+    }
+  }
+}

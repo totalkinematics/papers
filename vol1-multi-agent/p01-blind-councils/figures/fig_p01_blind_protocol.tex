@@ -1,0 +1,131 @@
+% Figure 2: Strictly blind cross-family council protocol (native TikZ, 4.6 in measure)
+% Uses tk_series.sty house palette, fonts (\tkfigfont, \tkfigticks), and styles
+% (tk hairline, tk leader, tk dot, tk label) with square corners throughout.
+\begin{tikzpicture}[x=1in, y=1in]
+% Pin exact 4.60 in width (all ink strictly inside x = 0.02..4.58)
+\useasboundingbox (0,0) rectangle (4.60, 3.50);
+% Scoped Inter (Regular/Italic/Bold) at exact 8 bp / 7 bp matching tk_plot_style.py
+% (paper-local override for m013/m108 without editing _design_system/tk_series.sty).
+\renewcommand\tkfigfont{\tkfiginter\fontsize{8bp}{9.5bp}\selectfont}%
+\renewcommand\tkfigticks{\tkfiginter\fontsize{7bp}{8.5bp}\selectfont}%
+\newcommand\tkInv[1]{{\tkfiginter\fontsize{8bp}{9.5bp}\selectfont\itshape I}\raisebox{-0.20ex}{\tkfiginter\fontsize{7bp}{8.5bp}\selectfont #1}}%
+\newcommand\tkInvB[1]{{\tkfiginter\fontsize{8bp}{9.5bp}\selectfont\bfseries\itshape I}\raisebox{-0.20ex}{\tkfiginter\fontsize{7bp}{8.5bp}\selectfont\bfseries #1}}%
+
+% ---- Top flow diagram (y = 1.80 .. 3.48) ----
+% Fixer box: x = 0.02..0.76 (w=0.74, center x=0.39, y=2.68)
+\draw[tk hairline, fill=tktint] (0.02, 2.40) rectangle (0.76, 2.96);
+\node[tk label, font=\tkfigfont\bfseries, anchor=base] at (0.39, 2.77) {Fixer agent};
+\node[tk label, font=\tkfigticks, text=tkslatedeep, anchor=base] at (0.39, 2.63) {commits {\itshape σ}({\itshape t})};
+\node[tk label, font=\tkfigticks, text=tkslatedeep, anchor=base] at (0.39, 2.50) {on slice {\itshape s}};
+
+% Fan-out trunk & branches (fan spine x = 1.52, seats start x = 1.64)
+% Channel 0.76..1.52 (54.7 pt) clears I1/I4 labels by >= 5 pt on both sides.
+\draw[tk leader, line width=0.6pt, -{Stealth[length=3.5pt, width=2.4pt]}]
+  (0.76, 2.68) -- (1.64, 2.68);
+\node[tk dot] at (1.52, 2.68) {};
+\draw[tk leader, line width=0.6pt, -{Stealth[length=3.5pt, width=2.4pt]}]
+  (1.52, 2.68) -- (1.52, 3.11) -- (1.64, 3.11);
+\draw[tk leader, line width=0.6pt, -{Stealth[length=3.5pt, width=2.4pt]}]
+  (1.52, 2.68) -- (1.52, 2.25) -- (1.64, 2.25);
+\node[tk label, font=\tkfigticks, anchor=south] at (1.14, 2.72) {\tkInv{1} commit {\itshape σ}({\itshape t})};
+\node[tk label, font=\tkfigticks, anchor=north] at (1.14, 2.64) {\tkInv{4} neutral};
+
+% Seat boxes: x = 1.64..2.96 (w=1.32), h=0.35, y centers 3.11, 2.68, 2.25
+% Seat N (Neon)
+\draw[tk hairline, fill=tktint] (1.64, 2.935) rectangle (2.96, 3.285);
+\fill[tkcobalt] (1.75, 3.17) circle[radius=0.030];
+\node[tk label, font=\tkfigfont\bfseries, anchor=west] at (1.82, 3.17) {Gemini 4 Neon};
+\node[tk label, font=\tkfigticks, text=tkslatedeep, anchor=west] at (1.82, 3.03) {budget: xhigh};
+
+% Seat C (Carbon)
+\draw[tk hairline, fill=tktint] (1.64, 2.505) rectangle (2.96, 2.855);
+\fill[tkgreen] (1.72, 2.71) rectangle (1.78, 2.77);
+\node[tk label, font=\tkfigfont\bfseries, anchor=west] at (1.82, 2.74) {Gemini 4 Carbon};
+\node[tk label, font=\tkfigticks, text=tkslatedeep, anchor=west] at (1.82, 2.60) {budget: high};
+
+% Seat O (Opus)
+\draw[tk hairline, fill=tktint] (1.64, 2.075) rectangle (2.96, 2.425);
+\fill[tkvermilion] (1.75, 2.35) -- (1.716, 2.28) -- (1.784, 2.28) -- cycle;
+\node[tk label, font=\tkfigfont\bfseries, anchor=west] at (1.82, 2.31) {Claude Opus 5.5};
+\node[tk label, font=\tkfigticks, text=tkslatedeep, anchor=west] at (1.82, 2.17) {budget: max};
+
+% I2 above seats, I3 below seats
+\node[tk label, font=\tkfigticks, anchor=base] at (2.30, 3.36)
+  {\tkInv{2} strictly blind: no prior or sibling reports};
+\node[tk label, font=\tkfigticks, anchor=base] at (2.30, 1.94)
+  {\tkInv{3} fresh read-only clone per seat};
+
+% Merge spine x = 3.08, gate starts x = 3.70 (0.62 in clear channel)
+\draw[tk leader, line width=0.6pt]
+  (2.96, 3.11) -- (3.08, 3.11) -- (3.08, 2.25) -- (2.96, 2.25);
+\draw[tk leader, line width=0.6pt, -{Stealth[length=3.5pt, width=2.4pt]}]
+  (2.96, 2.68) -- (3.70, 2.68);
+\node[tk dot] at (3.08, 2.68) {};
+\node[tk label, font=\tkfigticks, text=tkslatedeep, align=center, anchor=north, inner sep=0pt]
+  at (3.39, 2.60) {score 0--10,\\verdict,\\counts, IDs};
+
+% Council gate box: x = 3.70..4.58 (w=0.88), y = 2.40..2.96
+\draw[draw=tkink, line width=0.6pt, fill=tktint] (3.70, 2.40) rectangle (4.58, 2.96);
+\node[tk label, font=\tkfigfont\bfseries, anchor=base] at (4.14, 2.71) {Council gate};
+\node[tk label, font=\tkfigticks, text=tkslatedeep, anchor=base] at (4.14, 2.55) {10/10/10?};
+
+% Yes exit terminating at Merge / release node
+\draw[tk hairline, fill=tktint] (3.70, 3.30) rectangle (4.58, 3.49);
+\node[tk label, font=\tkfigticks, anchor=base] at (4.14, 3.365) {Merge / release};
+\draw[tk leader, line width=0.6pt, -{Stealth[length=3.5pt, width=2.4pt]}]
+  (4.14, 2.96) -- (4.14, 3.30);
+\node[tk label, font=\tkfigticks, anchor=east] at (4.08, 3.19) {yes: opens};
+\node[tk label, font=\tkfigticks, text=tkslatedeep, anchor=east] at (4.08, 3.06) {0 of 176 blind};
+
+% No feedback loop
+\draw[tk leader, line width=0.6pt, -{Stealth[length=3.5pt, width=2.4pt]}]
+  (4.14, 2.40) -- (4.14, 1.80) -- (0.39, 1.80) -- (0.39, 2.40);
+\node[tk label, font=\tkfigticks, anchor=west] at (4.20, 2.12) {no};
+\node[tk label, font=\tkfigticks, anchor=north] at (2.27, 1.76)
+  {union of seat-scoped findings returns to fixer for round {\itshape t}+1};
+
+% ---- Invariant summary grid (2x2, y = 0.86 .. 1.56; explicit line breaks, zero hyphenation) ----
+\draw[tk hairline] (0.02, 1.56) -- (4.58, 1.56);
+\node[tk label, font=\tkfigticks, anchor=north west, align=left, inner sep=0pt] at (0.02, 1.50)
+  {\tkInvB{1} \textbf{commit identity:} 0 SHA mismatches in 193\\complete triplets};
+\node[tk label, font=\tkfigticks, anchor=north west, align=left, inner sep=0pt] at (2.36, 1.50)
+  {\tkInvB{2} \textbf{strict blindness:} empty prior-report list,\\no sibling access};
+\node[tk label, font=\tkfigticks, anchor=north west, align=left, inner sep=0pt] at (0.02, 1.18)
+  {\tkInvB{3} \textbf{read-only isolation:} ephemeral clone,\\bytecode writes disabled};
+\node[tk label, font=\tkfigticks, anchor=north west, align=left, inner sep=0pt] at (2.36, 1.18)
+  {\tkInvB{4} \textbf{neutral metadata:} anchoring cues purged\\from prompts and commits};
+
+% ---- Dispatch strip (625 dispatches, x = 0.06 .. 4.54, width = 4.48 in) ----
+% 74/625 * 4.48 = 0.5304 in -> x = 0.5904
+% 83/625 * 4.48 = 0.5949 in -> x = 0.6549
+\fill[tkhair] (0.06, 0.42) rectangle (0.5904, 0.58);
+\fill[tkslate] (0.5904, 0.42) rectangle (0.6549, 0.58);
+\fill[tkslatedeep] (0.6549, 0.42) rectangle (4.54, 0.58);
+\draw[tk leader, line width=0.6pt] (0.06, 0.42) rectangle (4.54, 0.58);
+
+\node[tk label, font=\tkfigticks] at (0.325, 0.50) {74};
+\node[tk label, font=\tkfigticks, text=tkpaper] at (2.597, 0.50) {542 blind};
+
+% Cutoff rule at x = 0.6549
+\draw[draw=tkink, line width=0.8pt] (0.6549, 0.42) -- (0.6549, 0.72);
+\node[tk label, font=\tkfigticks, anchor=west, inner sep=0pt] at (0.71, 0.69)
+  {cutoff 2026-12-07 15:37 EST};
+
+% 60-degree house leader to 9 transitional (x = 0.6227, y = 0.50)
+\draw[tk leader] (0.6227, 0.50) -- (0.495, 0.72);
+\node[tk dot] at (0.6227, 0.50) {};
+\node[tk label, font=\tkfigticks, anchor=east, inner sep=0pt] at (0.46, 0.70) {9 trans.};
+
+% Right-aligned retry & error summary
+\node[tk label, font=\tkfigticks, text=tkslatedeep, anchor=east, inner sep=0pt] at (4.54, 0.69)
+  {0 raw errors, 16 retries (2.56\%)};
+
+% X-axis ticks (0..600)
+\foreach \v in {0, 100, 200, 300, 400, 500, 600} {
+  \pgfmathsetmacro\xt{0.06 + \v / 625.0 * 4.48}
+  \draw[tk leader, line width=0.6pt] (\xt, 0.42) -- (\xt, 0.375);
+  \node[tk label, font=\tkfigticks, text=tkslatedeep, anchor=north, inner sep=1pt] at (\xt, 0.36) {\v};
+}
+\node[tk label, anchor=north, inner sep=0pt] at (2.30, 0.16)
+  {logged seat dispatches (count, launch order)};
+\end{tikzpicture}

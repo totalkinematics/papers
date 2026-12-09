@@ -1,0 +1,218 @@
+% =============================================================================
+% Appendices A, B, and C
+% =============================================================================
+
+\section{Bench, special, and undocumented torque classes}
+\label{app:torque_schedule}
+
+Complementing the nine on-robot torque rows in \cref{tab:T1_torque_schedule}, this appendix documents the remaining fastening classes: bench-fixture actuator joints, special non-actuator joints, and manual-coverage gaps.
+Bench fixtures experience repeated assembly and teardown across actuator screening, so \tkpath{cad/bench.py} holds all eight bench actuator classes to the stricter $0.50$ wet strip-utilization ceiling (\cref{tab:T1b_bench_schedule}).
+Under the committed dry socket factor $K_{\mathrm{clamp,sock}} = 0.20$ ($\mu = 0.1395$), all eight bench rows clear their stall, peak, or axial-separation criteria.
+When re-evaluated at the unified dry friction upper bound $\mu_{\max} = 0.150$ ($K = 0.2124$, $+6.2\%$; \cref{tab:T2_nut_factor_model}), two tight bench socket sites shrink noticeably: \texttt{X02}\,$\to$\,\texttt{RS03} (\tkqty{0.80}{\newton\meter}) drops from \tkqty{13.68}{\newton\meter} to \tkqty{12.88}{\newton\meter} ($-0.9\%$ below \tkqty{13.0}{\newton\meter} stall), and the \texttt{C4a} \texttt{RS03} proof lever (\tkqty{0.75}{\newton\meter}) drops from \tkqty{938}{\newton} to \tkqty{883}{\newton} against \tkqty{877}{\newton} ($1.007\times$).
+Raising \texttt{X02}\,$\to$\,\texttt{RS03} to \tkqty{0.85}{\newton\meter} ahead of Order~1 restores \tkqty{13.69}{\newton\meter} $> \tkqty{13.0}{\newton\meter}$ at $K = 0.2124$ while keeping wet strip at $0.367 \le 0.50$.
+
+\begin{table}[tbp]
+  \centering
+  \caption{All eight bench-fixture actuator torque classes stay strictly below the 0.50 wet strip cap under committed tolerances at commit \texttt{744e8cc}.
+  Abbreviations: pk~vendor peak torque, sep.~axial separation. Provenance: committed code and docstrings.}
+  \label{tab:T1b_bench_schedule}
+  \small\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.26in} l S[table-format=1.2] S[table-format=1.3] S[table-format=1.2] S[table-format=1.2,table-space-text-pre={$\le\,$}] >{\raggedright\arraybackslash}X l l@{}}
+    \toprule
+    Bench joint / site & Head & {$T$} & {$K_s$} & {$K_c$} & {Strip} & Dry hold / criterion & Lock & Source \\
+                       &      & {(\tkunit{\newton\meter})} & & & {(cap 0.50)} & & & \\
+    \midrule
+    \texttt{X02}\,$\to$\,\texttt{RS03}/\texttt{RS02} (C4) & Sock M4 & 0.80 & 0.140 & 0.20 & {$\le\,$}0.36 & \tkqty{13.68}{\newton\meter} vs.\ 13; \tkqty{10.80}{\newton\meter} vs.\ 6 stall & 243 & \tkpath{bench.py}:87 \\
+    \texttt{X02}+\texttt{X10}\,$\to$\,\texttt{RS06} (sort) & Sock M4 & 0.65 & 0.140 & 0.20 & 0.47 & \tkqty{8.77}{\newton\meter} $> 8.0$ stall; \tkqty{24}{\mega\pascal} \mbox{PA6-CF} & 243 & \tkpath{bench.py}:92 \\
+    \texttt{C4a} lever \texttt{X14}+\texttt{X15} (sort) & Sock M4 & 0.75 & 0.140 & 0.20 & {$\le\,$}0.48 & \tkqty{938}{\newton} $> 877$ (\texttt{RS03}), \tkqty{556}{\newton} (\texttt{RS02}) & 243 & \tkpath{bench.py}:97 \\
+    \texttt{X01}\,$\to$\,\texttt{RS03} and \texttt{X07}\nobreakdash--\texttt{X09} & Csk M4 & 1.20 & 0.175 & 0.28 & 0.39 & \tkqty{63.0}{\newton\meter} $> 60$ pk; $5.25\times$ \tkqty{204}{\newton} sep. & 243 & \tkpath{bench.py}:102 \\
+    \texttt{X08}\,$\to$\,\texttt{RS00} housing (6\tkby) & Csk M3 & 0.35 & 0.175 & 0.28 & 0.37 & \tkqty{9.37}{\newton\meter} ($2.60\times$ stall, $1.87\times$ rated) & 243 & \tkpath{bench.py}:108 \\
+    \texttt{X02} M4 into \texttt{X12} (thru) & Sock M4 & 1.20 & 0.140 & 0.20 & 0.40 & \tkqty{16.20}{\newton\meter} $> \tkqty{14.0}{\newton\meter}$ \texttt{RS00} pk & 243 & \tkpath{bench.py}:245 \\
+    \texttt{X12}\,$\to$\,\texttt{RS00} output (6\tkby) & Sock M3 & 0.40 & 0.140 & 0.20 & 0.42 & \tkqty{8.10}{\newton\meter} ($2.25\times$ \tkqty{3.6}{\newton\meter} C4 stall) & 243 & \tkpath{build.py}:164 \\
+    \texttt{C3} \texttt{EL05} gauge (sort) & Sock M4 & 0.20 & 0.140 & 0.20 & 0.42 & Finger-tight static gauge ($\le \tkqty{0.2}{\newton\meter}$) & None & \tkpath{bench.py}:72 \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+Beyond actuator flanges, \cref{tab:T1b_special_schedule} consolidates the ten special non-actuator fastening classes defined across code and \tkpath{docs/build.md} together with the eight \tkpath{cad/out/fasteners.csv} rows that currently lack explicit torque or snug-by-hand entries in the assembly manual.
+Separating brass inserts, clinch nuts, nylon locknuts, and sensor mounts into explicit torque ceilings prevents field-assembly damage to printed polymers and thin sheet metal while keeping the remaining eight manual omissions visible ahead of Order~1.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Special non-actuator fastening classes (top) and the eight \texttt{fasteners.csv} rows omitted from the build guide's torque section (bottom, marked with asterisks where checked only in unit tests at \texttt{test\_audit\_20261207\_cad.py}:3469--3475).
+  Provenance: C~code, P~build manual, A~analytical check.}
+  \label{tab:T1b_special_schedule}
+  \small\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.10}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.28in} l S[table-format=2.1,table-space-text-pre={$\le\,$},table-space-text-post={$^*$}] >{\raggedright\arraybackslash}X l l c@{}}
+    \toprule
+    Joint / site & Fastener & {$T$ (\tkunit{\newton\meter})} & Strength / assembly status & Lock & Source & Prov. \\
+    \midrule
+    \texttt{X02} clamp brass inserts & Sock M5\tkby 12+W & {$\le\,$}1.5 & Short L-key; prevents \mbox{PA6-CF} spin-out & None & \tkpath{bench.py}:113 & C, P \\
+    \texttt{H04}\,$\to$\,\texttt{H02} brass inserts & Sock M3\tkby 8 & {$\le\,$}0.4 & Short L-key; \tkqty{2.0}{\milli\meter} PA12 wall & None & \tkpath{phone.py}:142 & C, P \\
+    \texttt{P04} fuse DIN rail (2\tkby) & Sock M4\tkby 8+2W & 1.5 & \texttt{PEM S-M4-0} ($0.63\,T_{\mathrm{out}}$); \tkqty{1.015}{\milli\meter} min clear & 222 & \tkpath{torso.py}:769 & C, P \\
+    \texttt{T07} IMU\,$\to$\,\texttt{P04} & Sock M3\tkby 14+W & {Snug} & Clamps \tkqty{8.0}{\milli\meter} PETG into \texttt{PEM S-M3-1} & 222 & \tkpath{build.md}:339 & P \\
+    Leg idler axles (8\tkby) & Sock M6\tkby 16 & 4.0 & Carries \texttt{626-2RS} / \texttt{F626-2RS} radial load & 243 & \tkpath{build.md}:326 & P \\
+    Hoist eyes (\texttt{T01}+\texttt{T02}) & Hex M8\tkby 16+W & 12.0 & \tkqty{5.663}{\milli\meter} full thread ($\ge 0.70D$) incl.\ M8 W tol & 243 & \tkpath{build.py}:732 & C, A \\
+    Stand/wheels M8 & M8\tkby 20/30, T-nut & 12.0 & $0.25\times$ proof; protects 6063 T-slot thread & 243/None & \tkpath{stand.py}:47 & C, P \\
+    Sheet through-bolts (M3) & ISO~7380 M3 & 1.0 & Nylon-insert locknut retention & None & \tkpath{build.md}:336 & P \\
+    Sheet through-bolts (M4) & ISO~7380 M4 & 2.2 & Nylon-insert locknut retention & None & \tkpath{build.md}:336 & P \\
+    RealSense D435i (2\tkby) & Bare M3\tkby 6 & 0.4 & Intel Fig.~\mbox{10-9} ($\le \tkqty{3.0}{\milli\meter}$ reach) & None & \tkpath{build.py}:1235 & C, P \\
+    \texttt{BNO085} and \texttt{S02} plywood & M2.5\tkby 6 / M6\tkby 35 & {Snug} & Self-cut PETG; avoid crushing plywood & None & \tkpath{build.md}:337 & P \\
+    \midrule
+    \multicolumn{7}{@{}l}{\emph{Eight \texttt{fasteners.csv} rows omitted from \texttt{docs/build.md}:326--347}} \\
+    \addlinespace[2pt]
+    Thigh/shin standoffs (28\tkby) & Csk M4\tkby 12 & 2.2{$^*$} & \tkqty{10.0}{\milli\meter} thread; standoff alloy unverified & 243 & \tkpath{fasteners.csv} & A \\
+    Ankle sides \texttt{L08/09} (16\tkby) & Csk M3\tkby 10 & 1.0{$^*$} & 8/leg; \texttt{L08}/\texttt{L09} held by Owner~\texttt{D8} & 243 & \tkpath{fasteners.csv} & A \\
+    Six print/servo rows (38\tkby) & M2\nobreakdash--M5 (6 rows) & {---} & \texttt{X13} (4), \texttt{X03} (4), \texttt{DD11} (2), \texttt{A07}/\texttt{H02} (16), \texttt{H01} (4), M2 (8) & {---} & \tkpath{fasteners.csv} & A \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\section{Exact conical nut-factor (\texorpdfstring{$K_{\mathrm{csk}}$}{K\_csk}) derivation and sensitivity}
+\label{app:kcsk_derivation}
+
+Consider an ISO metric screw of nominal diameter $d$, pitch $P$, ISO~724 pitch diameter $d_2 = d - 0.64952\,P$, and flank half-angle $\beta = \tkqty{30}{\degree}$ tightened to axial preload $F_M$.
+Advancing against axial tension $F_M$ over lead angle $\phi = \arctan(P / (\pi d_2))$ with thread-flank friction $\mu_t$ requires torque
+\begin{equation}
+\begin{split}
+  M_G &= F_M \frac{d_2}{2}\tan(\phi + \rho') \\
+      &\approx F_M\left[\frac{P}{2\pi} + \frac{d_2\,\mu_t}{2\cos\beta}\right] = F_M\left[\frac{P}{2\pi} + \frac{d_2\,\mu_t}{\sqrt{3}}\right],
+\end{split}
+\end{equation}
+where $\sec(\tkqty{30}{\degree})/2 = 1/\sqrt{3}$ ($0.577350$) and the second-order term $\mu_t \tan\phi \ll 1$ is neglected per Motosh~\cite{motosh1976bolts} and VDI~2230 Part~1~\cite{vdi2015vdi2230}.
+Under the screw head, let the conical bearing frustum have included angle $\lambda$ (half-angle $\alpha = \lambda/2$) spanning bore $d_h$ to outer diameter $d_k$ at arithmetic mean diameter $D_w = (d_k + d_h)/2$.
+Axial equilibrium requires normal force $dN = dF_M / {\sin\alpha}$ and friction $\mu_b\,dN = (\mu_b/{\sin\alpha})\,dF_M$; integrating at radius $D_w/2$ gives
+\begin{equation}
+  M_K = F_M\,\frac{D_w\,\mu_b}{2\sin\alpha},
+\end{equation}
+so $(M_G + M_K)/(F_M d)$ yields \eqref{eq:vdi2230_exact}, with wedge factor $1$ for flat ISO~4762 sockets ($\alpha = \tkqty{90}{\degree}$) and $1/{\sin(\tkqty{45}{\degree})} = \sqrt{2} = 1.414214$ for \tkqty{90}{\degree} ISO~10642 heads.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Conical seating raises exact VDI~2230 nut factors by $1.243\times$ to $1.333\times$ across the full M3 and M4 head tolerance bands ($1.291\times$ to $1.333\times$ at $d_{k,\max}$; $\mu = 0.0909$, $0.1395$, $0.1500$; ISO~724 $d_2 = \tkqty{2.675}{\milli\meter}$ M3, $\tkqty{3.545}{\milli\meter}$ M4; ratio evaluated at $\mu = 0.1500$).}
+  \label{tab:kcsk_sensitivity}
+  \small
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}X S[table-format=1.2] S[table-format=1.3] S[table-format=1.4] S[table-format=1.4] S[table-format=1.4] S[table-format=1.3,table-space-text-post={$\times$}]@{}}
+    \toprule
+    Thread and head geometry & {$d_k$ (\tkunit{\milli\meter})} & {$D_w$ (\tkunit{\milli\meter})} & {$K_{0.091}$} & {$K_{0.140}$} & {$K_{0.150}$} & {Ratio} \\
+    \midrule
+    M3 ISO~4762 socket          & 5.50 & 4.450 & 0.1407 & 0.2018 & 0.2150 & 1.000{$\times$} \\
+    M3 ISO~10642 csk (max $d_k$) & 6.72 & 5.060 & 0.1817 & 0.2647 & 0.2826 & 1.315{$\times$} \\
+    \midrule
+    M4 ISO~4762 socket          & 7.00 & 5.750 & 0.1397 & 0.1995 & 0.2124 & 1.000{$\times$} \\
+    M4 ISO~10642 csk (min $d_k$) & 7.53 & 6.015 & 0.1710 & 0.2476 & 0.2641 & 1.243{$\times$} \\
+    M4 ISO~10642 csk (nom $d_k$) & 8.00 & 6.250 & 0.1748 & 0.2534 & 0.2703 & 1.273{$\times$} \\
+    M4 ISO~10642 csk (max $d_k$) & 8.96 & 6.730 & 0.1825 & 0.2652 & 0.2831 & 1.333{$\times$} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\Cref{tab:kcsk_sensitivity} evaluates \eqref{eq:vdi2230_exact} using tabulated 3-decimal ISO~724 pitch diameters ($d_2 = \tkqty{2.675}{\milli\meter}$ for M3 and \tkqty{3.545}{\milli\meter} for M4) across the ISO~10642 M4 head band ($d_k = 7.53$, $8.00$, and \tkqty{8.96}{\milli\meter}):
+(1)~at reference $\mu = 0.0909$ wet and $0.1500$ dry, \eqref{eq:vdi2230_exact} yields $K_{\mathrm{csk,nom}} = 0.1748$ (matching $0.175$) and $K_{\mathrm{csk,max}} = 0.2831$, which the adopted $0.28$ rounds by $-1.1\%$ (covering $\mu \le 0.1482$ at $d_{k,\mathrm{theo}}$ while \texttt{A01} still yields \tkqty{17.17}{\newton\meter} $> \tkqty{17.0}{\newton\meter}$ at $0.2831$);
+(2)~on undowelled \texttt{A01} at \tkqty{1.8}{\newton\meter}, dry hold spans \qtyrange{17.17}{19.63}{\newton\meter} from $(d_{k,\max},\, \mu = 0.150)$ to $(d_{k,\min},\, \mu = 0.1395)$, staying above \texttt{RS02}'s \tkqty{17.0}{\newton\meter} peak; and
+(3)~on \texttt{L10}/\texttt{A03}/\texttt{W05}\,$\to$\,\texttt{RS00} housings (\tkqty{0.6}{\newton\meter}), dry hold is \tkqty{15.92}{\newton\meter} ($> \tkqty{14.0}{\newton\meter}$ peak) and wet flat-collar strip reaches $0.60\times$ ($0.481\times$ at $0.175$), so blind reach governs.
+
+Two higher-order refinements bound the remaining modeling sensitivity of \eqref{eq:vdi2230_exact} and \eqref{eq:strip_capacity}.
+First, integrating uniform contact pressure over the conical frustum replaces $D_w = (d_k + d_h)/2$ with
+\begin{equation}
+  D_{w,\mathrm{press}} = \frac{2}{3}\frac{d_k^3 - d_h^3}{d_k^2 - d_h^2} = \tkqty{6.976}{\milli\meter}
+  \qquad (d_k = \tkqty{8.96}{\milli\meter},\; d_h = \tkqty{4.50}{\milli\meter}),
+\end{equation}
+raising $K_{\mathrm{csk,max}}(\mu = 0.150)$ from $0.2831$ to $0.2896$ and lowering \texttt{A01}'s \tkqty{1.80}{\newton\meter} static dry hold to \tkqty{16.78}{\newton\meter} ($< \tkqty{17.0}{\newton\meter}$); recentering \texttt{A01} to \tkqty{1.90}{\newton\meter} restores \tkqty{17.71}{\newton\meter} at $K_{\mathrm{press}} = 0.2896$ with $0.640\times$ wet strip.
+Second, replacing the $0.60\,\pi d L_e$ strip-area factor with exact ISO~965 6g/6H minimum-material internal shear ratios ($0.5885$ on M3, $0.6182$ on M4, $0.6365$ on M5) nudges M3 \texttt{W06} strip utilization from $0.685\times$ to $0.698\times$ as coded (and from $0.741\times$ to $0.755\times$ under the \mbox{ISO~2768-1} \tkqty{\pm 0.20}{\milli\meter} step), while Alexander's~\cite{alexander1977threaded} nut-dilation ($C_2$) and thread-bending ($C_3$) knockdowns ($\approx 0.85\text{--}0.95$) underscore why shallow aluminum threads on \texttt{W06} and \texttt{EL05} require conservative pre-fabrication margins and bench torque-tension verification in step~\texttt{C4}.
+
+\section{Evidence ledger, verification trajectory, and figure reproduction}
+\label{app:evidence_ledger}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig10_review_trajectory.pdf}
+  \caption{Twelve CAD-specification verification rounds converged to 8/8/8 across all three independent seats in Rounds~11 and~12 with zero critical findings after Round~6, while never reaching the unanimous 10/10 pass threshold.
+  (a)~Per-seat scores out of 10 with direct seat labels.
+  (b)~Per-round critical and major finding counts summed over all three seats.
+  All scores evaluate software and CAD artifacts only.}
+  \label{fig:fig10_review_trajectory}
+\end{figure}
+
+\Cref{fig:fig10_review_trajectory} tracks twelve verification rounds on \texttt{tk1}'s CAD spec across all 36 R1\nobreakdash--R12 rows in \tkpath{council_scores.tsv} (extracted by \tkpath{freeze_data.py}).
+Scores move non-monotonically: the Round~2 dip to 3/10 reflected early tolerance and geometry bugs, whereas Seat~A's Round~6 and Round~7 dips to 3/10 stemmed from stale \tkpath{tools.harness} output and outdated \tkqty{21.76}{\kilo\gram} mass prose in \tkpath{docs/build.md}:889.
+Round~4 raised three critical findings (all from Seat~B) and Round~5 raised none; only one critical finding appeared after Round~4 (in Round~6, from Seat~A), dropping permanently to zero from Round~7 onward, yet no round achieved a unanimous pass.
+Because each round evaluates an immutable git snapshot independently across three seats, regressions in documentation parity or un-regenerated manifests immediately depress that seat's score even after structural geometry stabilizes.
+All three seats converged to 8/10 with zero critical findings in Rounds~11 and~12, leaving only the open major items analyzed in \cref{sec:results_margins} ahead of Order~1 procurement.
+
+\subsection{Master evidence ledger}
+\label{app:ledger_tables}
+
+To make every metric independently verifiable, \cref{tab:T3_ledger_part1} anchors each architecture, dimensional-stack, and preload-constant value to its provenance tag, pinned commit SHA, and repository path.
+Provenance tags distinguish committed CAD code~(C), unit tests~(T), source docstrings~(D), generated manifests or build plans~(P), isolated verification runs~(G), and closed-form analytical probes~(A).
+Each row records the exact printed value, its originating commit SHA (\texttt{744e8cc} or baseline \texttt{b3ff6c8}), and the repository-relative file path and line range so an independent reviewer can audit any claim without searching the codebase.
+Every entry in Part~I resolves against read-only files in the pinned robot checkout at \texttt{744e8cc}, so regenerating the CAD exports reproduces every tabulated dimension, mass total, tolerance-stack constant, and nut-factor ordering verbatim; Part~I spans the mechanical architecture, sizing helpers, and preload model of \cref{sec:architecture,sec:sizing,sec:preload}.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Master evidence ledger (Part~I: architecture, sizing, and preload claims) anchoring values to provenance codes, commit SHAs, and repository paths.
+  Provenance: C~code, T~test, D~docstring, P~plan/manifest, A~analytical.}
+  \label{tab:T3_ledger_part1}
+  \small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.08}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.30in} >{\raggedright\arraybackslash}X c l >{\raggedright\arraybackslash}p{1.88in}@{}}
+    \toprule
+    Claim / metric & Value & Prov. & SHA & Repo-relative anchor \\
+    \midrule
+    Plan vs.\ \mbox{B-Rep} envelope & \qtylist{1120;1040;432;244}{\milli\meter}; \qtylist{1123.0;1036.1;432.0;238.1}{\milli\meter} & P, C & \texttt{744e8cc} & \tkpath{docs/plan.md}:22; \mbox{B-Rep} bbox \\
+    Base heights (legs/crouch/lower) & \qtylist{0.505;0.496;0.495}{\meter} & C, A & \texttt{744e8cc} & \tkpath{spec/robot.py}:67\nobreakdash--74, 378\nobreakdash--394 \\
+    Waist plane \tkpath{WAIST_Z} & \tkqty{86.5}{\milli\meter} & C & \texttt{744e8cc} & \tkpath{spec/robot.py}:62 \\
+    Mass cap / CSV / JSON & \tkqty{21.88}{\kilo\gram} / \tkqty{21.7745}{\kilo\gram} / \tkqty{21.773442}{\kilo\gram} & C, P & \texttt{744e8cc} & \tkpath{spec/robot.py}:446; \tkpath{tools/mass_table.csv} \\
+    Embedded reserve & \tkqty{0.450}{\kilo\gram} (\texttt{P02} 0.130, \texttt{L01} 2\tkby 0.160) & C & \texttt{744e8cc} & \tkpath{spec/robot.py}:446; \tkpath{cad/assembly.py} \\
+    Module masses (T/L/W/S) & \qtylist{9.690;12.083;5.103;8.028}{\kilo\gram} & P & \texttt{744e8cc} & \tkpath{assets/inertials.json} (\tkqty{18725}{\byte}) \\
+    Empty \tkpath{weighed_g} rows & 91 / 91 data rows (lines~2\nobreakdash--92) & P & \texttt{744e8cc} & \tkpath{tools/mass_table.csv}:2\nobreakdash--92 \\
+    Custom / bought / fasteners & 56 (88) / 45 (92) / 60 (730; 534 legged) & P & \texttt{744e8cc} & \tkpath{cad/out/parts.csv}, \tkpath{fasteners.csv} \\
+    Legged fastener mass & \tkqty{792.4}{\gram} exact (\tkqty{792.16}{\gram} CSV sum) & C, P & \texttt{744e8cc} & \tkpath{tools/mass_table.csv}:90; \tkpath{fasteners.csv} \\
+    4040 columns (\texttt{W}/\texttt{S}) & \tkqty{539}{\milli\meter} (538.80) / \tkqty{551}{\milli\meter} (550.54) & C & \texttt{744e8cc} & \tkpath{cad/wheels.py}:24\nobreakdash--35, 72, 207 \\
+    Bench-reaming stock & \tkqty{0.2}{\milli\meter} (\tkpath{undersize_bores}) & C & \texttt{744e8cc} & \tkpath{cad/lib/build.py}:1477\nobreakdash--1520 \\
+    M4 vendor cone minor & \tkqty{4.04}{\milli\meter} (M3-in-M4 \tkqty{+0.64}{\milli\meter}) & C & \texttt{744e8cc} & \tkpath{cad/lib/build.py}:112; \tkpath{cad/bench.py}:149 \\
+    Waist tab torque / catch & \tkqty{1.5}{\newton\meter} / \tkqty{272.03}{\newton} / $6.89\times$ ($0.633\,T_{\mathrm{out}}$) & C, D & \texttt{744e8cc} & \tkpath{cad/waist.py}:21\nobreakdash--79 \\
+    Nut-factor ordering & $0.14 < 0.175 < 0.20 < 0.28$ & C, T & \texttt{744e8cc} & \tkpath{cad/lib/build.py}:1237\nobreakdash--1260 \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+Part~II completes the master evidence ledger for preload margins, verification gates, mutation results, and open blockers.
+Each entry pairs the exact numerical quantity reported in \cref{sec:preload,sec:census,sec:geometry,sec:sim_parity,sec:results} with its originating Python source, test suite, or isolated review gate across baseline commit \texttt{b3ff6c8} and target commit \texttt{744e8cc} (\cref{tab:T3_ledger_part2}), keeping closed defects and open pre-procurement blockers jointly auditable.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Master evidence ledger (Part~II: preload results, verification gates, and audit findings).
+  Provenance: C~code, T~test, P~plan, G~isolated verification gate, A~analytical check.}
+  \label{tab:T3_ledger_part2}
+  \small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.30in} >{\raggedright\arraybackslash}X c l >{\raggedright\arraybackslash}p{1.88in}@{}}
+    \toprule
+    Claim / metric & Value & Prov. & SHA & Repo-relative anchor \\
+    \midrule
+    Exact M4 $K_{\mathrm{sock}}$ / $K_{\mathrm{csk,max}}$ & 0.1397--0.2124 / 0.1825--0.2831 & A & \texttt{744e8cc} & Exact \eqref{eq:vdi2230_exact}; \cref{tab:kcsk_sensitivity} \\
+    Aluminum shear strength & \tkqty{186.0}{\mega\pascal} (\mbox{6061-T6} reference) & C & \texttt{744e8cc} & \tkpath{cad/lib/build.py}:1278, 1368 \\
+    \texttt{A01} window (code / probe) & 1.763--2.079\,\tkunit{\newton\meter} (1.8); 1.598--2.080\,\tkunit{\newton\meter} & C, A & \texttt{744e8cc} & \tkpath{cad/lib/build.py}:159; \tkpath{cad/arm.py}:103\nobreakdash--145 \\
+    Undowelled \texttt{L14}/\texttt{W03}\nobreakdash--\texttt{W07} & \tkqty{8.10}{\newton\meter} vs.\ \tkqty{14.0}{\newton\meter} lim, \tkqty{8.54}{\newton\meter} CoP & A & \texttt{744e8cc} & \tkpath{cad/leg.py}:854; \tkpath{cad/wheels.py}:177 \\
+    \mbox{ISO~2768-m} \tkqty{\pm 0.20}{\milli\meter} step & \texttt{W06} $0.741\times$; \texttt{L02} $0.706\times$; \texttt{RS00} \tkqty{4.820}{\milli\meter} & A & \texttt{744e8cc} & \tkpath{cad/lib/build.py}:150; \texttt{W06/A03/L10/L02} \\
+    Undocumented rows & 8 rows (28\tkby standoffs, 16\tkby ankle, etc.) & A & \texttt{744e8cc} & \tkpath{docs/build.md}:326\nobreakdash--347; \tkpath{fasteners.csv} \\
+    Hoist eye incl.\ M8 W tol & $L_{\mathrm{full,min}} = \tkqty{5.663}{\milli\meter}$ (req.\ \tkqty{5.60}{\milli\meter}) & A & \texttt{744e8cc} & \tkpath{cad/lib/build.py}:732\nobreakdash--767 \\
+    \mbox{B-Rep} clash (\tkqty{2.0}{\milli\meter\cubed}) & 138 poses, 0 problems (\tkqty{562}{\second}; \tkqty{627}{\second}) & G & \texttt{b3ff6c8}, \texttt{744e8cc} & \tkpath{cad/check.py}:20, 145, 209\nobreakdash--324 \\
+    Static torque (hip roll) & 11/11 ok; 12.47--12.48 / \tkqty{13.00}{\newton\meter} (\tkqty{96}{\percent}) & G, P & \texttt{744e8cc} & \tkpath{tools/torque_check.py}; \tkpath{docs/plan.md}:165 \\
+    CAD-to-MJCF parity & 32/32 \texttt{"cad"}; \tkqty{17107}{\byte}; 26 Gate~B items & C, T & \texttt{744e8cc} & \tkpath{cad/export.py}:45\nobreakdash--95; \tkpath{sim/model.py}:64\nobreakdash--135 \\
+    Export determinism & 195 files (85 STEP, 40 DXF, 14 PDF, 56 PNG) & G & \texttt{b3ff6c8}, \texttt{744e8cc} & \tkpath{cad/export.py} \\
+    \texttt{pytest} and mutation gates & R11: 748 (51-file), 32/32 mut; R12: 795 / 703, 5 \texttt{xfail} & G & \texttt{b3ff6c8}, \texttt{744e8cc} & \tkpath{tests/test_audit_20261207_cad.py} \\
+    Verification ledger totals & 12 CAD rounds (36); 187 \texttt{tk1}; 604 series total & G & \texttt{744e8cc} & \tkpath{council_scores.tsv}; R12 reports (8/8/8) \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\subsection{Pinned evidence commits and figure regeneration}
+\label{app:repro_commands}
+
+Every robot-repository citation refers to a pinned commit whose full 40-character SHA appears below alongside deterministic figure regeneration commands (relative to \tkpath{vol2-tk1-humanoid/p05-tk1-cad-vdi2230/}):
+\begin{description}[leftmargin=0pt,itemsep=1pt,font=\normalfont\itshape]
+  \item[Pinned commits:] {\raggedright primary \texttt{744e8cc02dbf9c0f8e2f43c10afbf1364e660847}; baseline \texttt{b3ff6c84b4b655f1c027839cb307af530ca3d90c}.\par}
+  \item[CAD plates (\cref{fig:hero,fig:tk1_waist_exploded}):] {\raggedright extract \mbox{B-Rep} meshes from a \texttt{744e8cc} checkout via \tkpath{figures/src/_tk1_geom.py}, set \tkpath{TK_MESH_CACHE}, and run \tkpath{plate_tk1_assembly_hero.py} and \tkpath{plate_tk1_waist_exploded.py}.\par}
+  \item[Data graphics:] {\raggedright run \texttt{fig08} (\cref{fig:fig08_mass_budget}), \texttt{fig09} (\cref{fig:fig09_fastener_census}), \texttt{fig03} (\cref{fig:fig03_strip_margin_census}), \texttt{fig04} (\cref{fig:fig04_friction_hold_margin}), \texttt{fig05} (\cref{fig:fig05_a01_torque_window}), and \texttt{fig10} (\cref{fig:fig10_review_trajectory}) in \tkpath{figures/src/} against \tkpath{figures/data/}.\par}
+  \item[Native diagrams (\cref{fig:fig02_kcsk_wedge_mechanics,fig:fig06_mjcf_parity_pipeline}):] {\raggedright compiled directly by Tectonic from inline TikZ sources in \tkpath{sections/05_dual_bound_preload_model.tex} and \tkpath{sections/08_cad_to_simulation_parity.tex}.\par}
+\end{description}

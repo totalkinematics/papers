@@ -1,0 +1,69 @@
+% =============================================================================
+% Section 2: Related Work
+% =============================================================================
+\section{Related work}\label{sec:related}
+
+The engineering behind \texttt{totalkinematics.tech} connects four literatures: open-hardware provenance and robotics verification, compact 3D geometry transmission with line-drawing rendering, interface-smell detection, and browser verification of security policies and accessibility.
+Rather than proposing an isolated file format or test runner, we link these layers across a four-robot portfolio and measure where committed artifacts still escape their guards.
+
+\subsection{Open-hardware provenance and robotics artifact verification}\label{sec:related_provenance}
+
+Open-hardware standards emphasize the transparent release of native CAD models, bills of materials, assembly guides, and versioned documentation~\citep{oshwa2012bestpractices,pearce2012building,bonvoisin2018openometer,bonvoisin2020standardisation,dinspec3105_1_2020}.
+Prominent open robotics platforms, including Berkeley Humanoid Lite~\citep{chi2025berkeleyhumanoidlite}, Solo~8~\citep{grimminger2020solo}, LEAP Hand~\citep{shaw2023leaphand}, ORCA Hand~\citep{christoph2025orcahand}, DOGlove~\citep{zhang2025doglove}, and LeRobot~\citep{cadene2026lerobot}, publish CAD files and simulation assets alongside project websites.
+Our companion monograph~\citep{tk2026p15} extends hardware-honest automated verification to six open-source 3D-printable robot builds.
+
+Empirical studies show that artifact drift remains widespread across robotics software.
+\citet{ore2017dimensional} documented widespread physical-unit and dimensional defects across \num{5.9}~million lines of robotics code, while \citet{tola2024urdf} catalogued kinematic, inertial, and mesh-reference defects across public URDF repositories.
+\citet{afzal2020challenges} and \citet{garcia2020robotics} identified simulation-to-code divergence and brittle toolchains as recurring barriers to dependable robotic software~\citep{avizienis2004dependable,luckcuck2019formal}.
+
+The verification literature relies on differential testing~\citep{mckeeman1998differential}, mutation analysis~\citep{jia2011mutation,petrovic2022practical}, simulation-based fault detection~\citep{timperley2018crashing}, and floating-point discipline~\citep{goldberg1991floating,monniaux2008pitfalls} to expose silent numerical and schema bugs.
+At the packaging layer, RFC~1952~\citep{deutsch1996gzip} defines modification timestamps (\texttt{MTIME}) and host operating-system bytes (\texttt{OS}, offset~9) that make identical gzip payloads differ between macOS and Linux unless normalized.
+Similarly, RFC~8259~\citep{bray2017rfc8259} forbids \texttt{NaN} and \texttt{Infinity} in JSON, yet Python emits them unless \texttt{allow\_nan=False} is enforced, and JavaScript overflows \texttt{1e999} to \texttt{Infinity}.
+Few robotics pipelines carry these guarantees to a public multi-robot web portal: exported meshes, motion clips, replays, and benchmark prose rarely embed 40-character commits, cross-artifact locks, or audits of pre-hardening committed bytes.
+We apply packaging determinism, commit provenance, and cross-artifact locking across a four-repository web pipeline and measure every remaining gap.
+
+\subsection{Compact geometry transmission and line drawing}\label{sec:related_graphics}
+
+Interactive web delivery of multi-link CAD assemblies balances geometric fidelity, transfer size, decoder simplicity, and visual clarity.
+\citet{deering1995geometry} introduced per-axis quantization, delta prediction across coherent vertices, and entropy coding for triangle meshes.
+Modern web standards such as glTF~2.0 with \texttt{KHR\_mesh\_quantization}~\citep{khronos2020meshquant} adopt integer grids to avoid WebAssembly decoders while halving raw coordinate widths relative to 32-bit floats.
+General-purpose containers optimize broad scene-graph exchange rather than robotics provenance or B-Rep line fidelity.
+They do not require a 40-character upstream CAD commit or assert CAD-to-MuJoCo kinematic parity at export.
+Instead, they recover feature lines post-hoc from tessellated triangles rather than kernel topology.
+
+Technical illustration research shows that hidden-line and feature-edge views communicate articulated geometry more clearly than shaded plastic meshes alone.
+\citet{saito1990comprehensible} combined geometric buffer discontinuities with contour lines to convey shape and depth.
+\citet{agrawala2003assembly} and \citet{li2008exploded} demonstrated how clean structural line work and occlusion ordering aid mechanical assembly comprehension.
+When feature edges are reconstructed from triangles, curved cylinders and fillets show facets unless triangle counts are inflated.
+By contrast, \texttt{tkmodel} pulls drawing edges from the OpenCASCADE B-Rep before tessellation and strips periodic closure seams.
+It feeds a two-pass hidden-line WebGL2 renderer and binds every asset to an analytic error bound and source commit.
+Consistent with our evidence scope, we position \texttt{tkmodel} qualitatively and make no compression-superiority claim over glTF~2.0 or Draco.
+
+\subsection{Interface presentation failures, code review, and UI-smell detection}\label{sec:related_uismell}
+
+Automated front-end quality assurance has focused on visual regressions and responsive layout failures.
+\citet{mahajan2015html} localized HTML presentation failures by comparing oracle renderings against browser output, while \citet{walsh2017layout} detected responsive layout bugs across viewport widths without pixel oracles.
+In software engineering, studies of modern code review~\citep{bacchelli2013expectations} and automated assistants~\citep{cihan2025automated} highlight the trade-off between noisy static rules and high-latency human inspection.
+Concurrently, multi-model LLM studies document self-preference bias~\citep{panickssery2024self} and correlated within- and cross-family errors~\citep{goel2025greatmodels,kim2025correlated}, motivating blind cross-family panels~\citep{verga2024poll,tk2026p01}.
+
+Existing layout detectors do not target the aesthetic and copy anti-patterns introduced during machine-assisted front-end drafting.
+Recurring tells include decorative pulsing dots beside static labels, ambient purple blur orbs, rounded thick left stripes, emoji chrome, hype slogans, and leaked build-stack copy.
+Our linter encodes eight patterns across twelve deterministic lexical branches with mandatory suppression reasons and line-scoped editor hints.
+Using a two-tier lexical and semantic pipeline leaves cross-file stylesheet aesthetics and subtle copy over-claims to independent review rather than brittle regular expressions.
+
+\subsection{Content Security Policy, fault injection, and accessibility verification}\label{sec:related_security}
+
+Empirical Content Security Policy studies show that host allowlists are bypassed by JSONP endpoints, open redirects, and script-hosting libraries.
+\citet{weichselbaum2016csp} demonstrated that practical cross-site scripting (XSS) defense requires nonce- or hash-based \texttt{script-src} policies free of \texttt{'unsafe-inline'} and \texttt{'unsafe-eval'}.
+On static framework sites, hand-copied script hashes break whenever an inline bootstrap changes.
+Parsing HTML with naive regular expressions both misses HTML5 lexical rules and risks catastrophic backtracking~\citep{davis2018redos}.
+Our portal avoids both hazards by coupling a linear HTML5 state-machine scanner to Astro's \texttt{astro:build:done} hook and asserting served headers over local edge emulation.
+
+Dependable robotics portals must also survive network faults, GPU context resets, and accessibility requirements.
+Following chaos-engineering fault injection~\citep{basiri2016chaos}, our suite injects lost WebGL contexts, aborted binary fetches, HTTP~404/503 asset errors, and blocked module scripts.
+Throughout each injected fault, the harness asserts zero console errors and zero post-disposal retry leaks.
+On accessibility, W3C WCAG~2.1~\citep{w3c2018wcag21} sets contrast floors of \tkratio{4.5}{1} for normal text (Success Criterion (SC)~1.4.3) and \tkratio{3.0}{1} for non-text UI components (SC~1.4.11).
+It also requires pause controls for moving content (SC~2.2.2) and respect for user motion settings (SC~2.3.3).
+On embodied evaluation, KineBench~\citep{tk2026p08} sits alongside RLBench~\citep{james2020rlbench}, BEHAVIOR-1K~\citep{li2023behavior1k}, Meta-World~\citep{yu2020metaworld}, and ManiSkill3~\citep{tao2025maniskill3}.
+It exposes robot tools over the Model Context Protocol (MCP)~\citep{anthropic2024mcp}.
+Because tool-using agents can fabricate completion or suffer prompt confusion~\citep{greshake2023indirect}, both KineBench's MuJoCo harness~\citep{todorov2012mujoco} and our build-time check derive benchmark cards solely from simulator-grounded records.

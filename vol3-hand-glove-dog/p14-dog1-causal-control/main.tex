@@ -1,0 +1,82 @@
+% =============================================================================
+% Total Kinematics Technical Series -- Volume III, Paper 14 of 16
+% Build: tectonic --keep-logs main.tex
+% =============================================================================
+\documentclass[11pt]{article}
+% Suppress benign load-order warnings emitted when tk_series loads mathtools before unicode-math.
+\PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
+\usepackage{tk_series}
+
+\AtBeginDocument{\def\blacksquare{\mdlgblksquare}\def\square{\mdlgwhtsquare}}
+% Comma grouping (matching figures) and tight non-stretchable inter-unit product.
+\sisetup{
+  group-separator={,},
+  group-minimum-digits=4,
+  group-digits=integer,
+  inter-unit-product=\ensuremath{\cdot},
+}
+\DeclareSIUnit\byte{B}
+\DeclareSIUnit\bit{bit}
+\DeclareSIUnit\kibibyte{KiB}
+\DeclareSIUnit\frame{frames}
+\DeclareSIUnit\turn{turn}
+\DeclareSIUnit\baud{baud}
+\DeclareSIUnit\fps{fps}
+\hyphenation{Teensy FlexCAN MuJoCo WebSocket ODrive SLIP Section Table Figure Equation Proposition Appendix}
+
+% Keep \tkpath upright in italic contexts, prevent U+2236 math-ratio colons
+% in URLs/paths, and break only at slashes or hyphens (never at dots or underscores).
+\DeclareUrlCommand\tkpath{\urlstyle{tt}\def\UrlFont{\normalfont\ttfamily}}
+\renewcommand\UrlFont{\normalfont\ttfamily}
+\makeatletter
+\g@addto@macro\UrlOrds{\do\:}
+\g@addto@macro\UrlBreaks{\do\-}
+\makeatother
+
+\tkpdfmeta{dog1 Causal Embedded/Pi Control, WebSocket Safety Latches, and MuJoCo Locomotion}{Total Kinematics Technical Series Contributors}
+\tkseriesheader{Vol.~III}{Paper 14}{dog1 Causal Control \& MuJoCo}
+
+\begin{document}
+
+\tktitleblock
+  {\texttt{dog1} Causal Embedded/Pi Control, WebSocket Safety Latches, and MuJoCo Locomotion}
+  {End-to-End Causal Acknowledgements, Deterministic \tkqty{1}{\kilo\hertz} Supervision, and Host-Compiled Firmware Simulation Across Four Control Tiers}
+  {Total Kinematics Technical Series Contributors}
+  {December 2026}
+  {https://github.com/totalkinematics/papers}
+  {Volume~III, Paper~14 of~16; evidence pin \texttt{3b88c5e}}
+
+\tkteaser[fig:fig_hero_dog1_stance]{figures/plates/dog1-stance-hero.png}{\tkwidewidth}{Four-tier causal control enclosure (blue) mounted atop the twelve-joint capstan-drive \texttt{dog1} chassis at neutral stance. Digital render of all \num{28} committed STEP assemblies (\texttt{dog1/stl/step/}, commit \texttt{3b88c5e}, \num{53} placed instances, perspective three-quarter view; motors, bearings, rope, fasteners, boards, and battery pack omitted). Not a photograph; no hardware has been ordered, printed, or assembled.}
+
+\begingroup
+\renewcommand\title[1]{}
+\renewcommand\author[1]{}
+\renewcommand\date[1]{}
+\input{sections/00_meta_and_abstract}
+\endgroup
+
+\begin{tkhonesty}
+\tkhardwarestatement
+\end{tkhonesty}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_system_architecture}
+\input{sections/04_causal_safety_mechanisms}
+\input{sections/05_mujoco_locomotion}
+\input{sections/06_adversarial_verification}
+\input{sections/07_limitations_and_honesty}
+\input{sections/08_conclusion}
+
+\bibliographystyle{unsrtnat}
+\bibliography{../../_design_system/master_references}
+
+\appendix
+\input{sections/09_appendix}
+
+\subsection{Resolved typefaces}
+The build resolves the five series typefaces listed below directly from the Tectonic font bundle without fallback.
+
+\medskip
+\noindent\tkfontreport
+\end{document}

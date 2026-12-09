@@ -1,0 +1,575 @@
+{
+  "plotting_plan": [
+    {
+      "figure_id": "fig_hero_four_repo_build_dag",
+      "title": "From four robot repositories to one static portal: the tkmodel/Astro zero-drift build DAG, with automated gates, manual export edges and hand-typed copy drawn differently",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Hero plate, main text, full text width. A left-to-right directed acyclic graph in five columns. Column 1, sources: four robot repositories, each tagged 'pinned commit': tk1 (a modular humanoid), hand1 (a tendon-driven hand and forearm), glove1 (a 13-DOF exoskeleton glove designed to drive hand1) and dog1 (a rope-driven quadruped); tk1 also supplies the benchmark episode log, the simulation used to replay the pick task, and brand vector files. Column 2, offline exporters run by hand at a pinned commit: one exporter per robot and a scene exporter, all built on one shared binary-format module, plus a benchmark derivation script and a manual copy of the brand files. Vermillion gate glyphs sit on the exporter edges for the four export-time checks: full 40-character source commit, CAD-to-simulation fidelity assertions, triangle and byte budgets, and the cross-artifact commit lock. Column 3, committed artifacts: for each robot a JSON manifest and a gzipped binary for the model and for the motion; the scene pair; the benchmark data file; the pinned brand files; and the hand-typed specification copy (12 values). Column 4, build and verification: type check, static build of two pages, build-coupled CSP hashing into the headers file, 28 Python test cases, 22 Node tests, a local edge emulation and 23 browser checks. Column 5, delivery: manual deployment to an edge static-asset host, and the browser runtime (tk1 loaded eagerly; hand1, glove1, dog1 and the scene loaded lazily by an intersection observer with a 200% root margin; decompression with DecompressionStream; up to four attempts per file with 1, 2 and 4 s backoff). Edge styles: solid for automated and gated edges, dashed for manual steps (exports, brand copy, deployment), dotted for hand-typed copy that no check binds. A light gray band marks the continuous-integration boundary, which encloses only columns 3 and 4: CI runs no exporter, no deployment and no UI-smell linter. Hollow reddish-purple triangles mark the measured drift points of Section 5 (abbreviated tk1 commit, stale scene pin, unprovenanced benchmark data, pins behind upstream heads, pre-normalization archive headers, hand-typed copy). No logos, brand marks, domain names or screenshots.",
+      "aspect_ratio": "21:9"
+    },
+    {
+      "figure_id": "fig_tkmodel_encoding_pipeline",
+      "title": "The tkmodel encoding: B-rep tessellation and drawing edges, 16-bit per-mesh quantization, stride-3 delta coding and deterministic gzip, decoded in the browser",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Main text, full width. A left-to-right pipeline with the exact parameters as box annotations. (1) B-rep to triangles: CAD-kernel tessellation with linear tolerance 0.2 mm for custom parts, 0.4 mm for vendor parts and 0.6 mm for tk1 actuators, angular tolerance 0.35 rad. (2) Drawing edges taken from B-rep edges rather than recovered from the mesh: seam edges stripped, minimum lengths 0.4, 1.5 and 2.5 mm by part class, curves sampled with clip(length/3, 4, 64) segments. (3) Per-mesh quantization of positions to a 16-bit grid (65,535 steps) over the mesh bounding box; worst-case error span/131,070, i.e. 3.81 µm for a 0.5 m span (analytic). (4) Delta coding of interleaved xyz rows (stride 3), wrapped into the integer type and undone in the browser with modular prefix sums. (5) 16-bit indices, switching to 32-bit only for meshes above 65,535 vertices (WebGL2 primitive restart); instancing with 4x4 column-major matrices; meters and Z-up, rotated to Y-up at load. (6) gzip at level 9 with mtime 0 and the operating-system header byte forced to Unix (0x03); a 4-byte zero prefix is inserted whenever a payload would otherwise begin with the gzip magic bytes. (7) Browser: retried fetch, a two-byte magic test that decides whether the bytes still need decompression (a transport may already have decoded them), DecompressionStream, decode, and two-pass hidden-line rendering (occluding faces offset behind crisp edges). An inset strip shows one vertex row before and after quantization and delta coding. Units on every number.",
+      "aspect_ratio": "16:9"
+    },
+    {
+      "figure_id": "fig_asset_bytes_and_budgets",
+      "title": "Committed asset sizes: raw versus gzipped bytes for the four robot models, their motions and the recorded scene, against the byte budgets the exporters assert",
+      "plot_type": "plot",
+      "data_source": "experimental_log.md",
+      "objective": "Main text, single column. Horizontal grouped bars on a log10 byte axis, one group per committed archive: tk1, hand1, glove1 and dog1 model and motion archives, and the scene archive (nine rows). Gray bar = raw payload bytes, blue bar = committed gzipped bytes; label each row with its reduction in percent (tk1 model 74.3%, hand1 model 80.7%, glove1 model 77.4%, dog1 model 73.5%; motions and scene from the log). Vermillion dashed gates at 1,500,000 B on the glove1 and dog1 model rows (the only model byte budgets the exporters assert) and at 3,000,000 B on the scene row; rows without an asserted budget carry a small gray 'no budget' tag. A right-hand text column gives triangles and drawing segments per model (tk1 436,708 / 52,720; hand1 127,346 / 20,780; glove1 33,610 / 11,010; dog1 59,947 / 11,318) against the 150,000-triangle budget asserted for glove1 and dog1. Caption totals: 3,714,057 B committed from 11,391,764 B raw (67.4% smaller; 75.9% smaller for the four geometry archives). All values are file sizes, decompressed lengths and manifest fields read from the pinned commit.",
+      "aspect_ratio": "3:2"
+    },
+    {
+      "figure_id": "fig_mechanism_artifact_matrix",
+      "title": "Zero-drift coverage: eight mechanisms against the portal's artifacts, separating checks on committed data, checks that run only at export, and measured drift",
+      "plot_type": "diagram",
+      "data_source": "both",
+      "objective": "Main text, full width. A coverage matrix. Rows are the eight mechanisms (full-commit provenance, cross-artifact commit lock, CAD-to-simulation fidelity assertions, deterministic gzip, benchmark copy derivation, build-coupled CSP hashing, brand-file hash pinning, legacy-name guard); columns are the artifacts (tk1 model, tk1 motion, hand1, glove1, dog1, scene, benchmark data, brand files, headers file, specification copy). Cell glyphs: filled bluish-green circle = checked against the committed bytes on every test or build run; filled blue square = checked only when an exporter runs (protects future exports, not committed data); hollow reddish-purple triangle = the mechanism exists but the committed artifact measurably predates or violates it; blank = no mechanism applies. Required cells from experimental_log.md: provenance on tk1 model and tk1 motion is a triangle (7-character commit); the lock on the scene is a triangle (exported 154 commits before the tk1 model pin); deterministic gzip on all nine archives is a triangle (pre-normalization header byte); provenance on the benchmark data is a triangle (no source block) while derivation on the benchmark data is a circle (the build throws on a mismatch); brand pinning is a circle for the hash, annotated 'byte-equality half skipped in CI'; CSP hashing on the headers file is a circle; the legacy-name guard is a circle on the benchmark data and the specification copy, annotated 'names only', and blank on the manifests, archives, brand files and headers file, which lie outside the directories it reads; no mechanism checks any of the 12 specification values. A footer row marks which cells CI exercises. The plotting job derives every cell from the mechanism and drift tables, never by hand.",
+      "aspect_ratio": "16:9"
+    },
+    {
+      "figure_id": "fig_pin_staleness_snapshot",
+      "title": "Provenance drift at a dated snapshot: commits between each artifact's recorded source commit and its repository head, with commit-format compliance",
+      "plot_type": "plot",
+      "data_source": "experimental_log.md",
+      "objective": "Main text, single column. Dot-and-stem plot, one row per artifact source; x = commits between the recorded source commit and the source repository's head at a dated snapshot, counted with read-only git on local clones. Rows: tk1 model and motion (0 behind the tk1 build-branch head), hand1 (22), glove1 (26), dog1 (30), the scene (its tk1 commit is 154 commits older than the tk1 model pin it is displayed with, which the current lock would refuse; axis break between 35 and 150), and the benchmark data (no recorded commit; hollow triangle in an 'unknown' slot). Marker fill encodes commit format: filled = full 40-character commit; half-filled = abbreviated 7-character commit (tk1 model and motion); hollow = none. Annotate the dog1 row: its pin is the last common ancestor of the two dog1 branches under concurrent audit (CAD and documentation; firmware, simulation and app), so neither branch's later fixes are shown. The caption states the snapshot date and that nothing in CI computes this plot.",
+      "aspect_ratio": "4:3"
+    },
+    {
+      "figure_id": "fig_ui_smell_taxonomy",
+      "title": "Deterministic UI-smell taxonomy: eight rules and twelve detector branches by scope (markup classes, interface copy, stylesheets, whole file) and severity",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Main text, full width. A grid with four scope columns (markup class lists, interface copy, stylesheets, whole file) and eight rule rows: monospace eyebrow, context leakage, fake telemetry pulse, aurora purple, fat accent stripe, emoji interface chrome, marketing copy, and the 'tasteful AI' trap. Each of the twelve detector branches is a box in its scope cell: solid vermillion outline for error severity (9 branches), dashed orange outline for warning severity (3 branches). Branches: monospace eyebrow as a utility-class combination (warn) and as tactical or numbered eyebrow text (error); context leakage (error); a pulsing status dot near static status text outside status pages (error) and telemetry banner copy (error); a glowing orb (error) and an indigo-violet gradient (warn); an accent stripe in markup (error) and in a stylesheet within a 13-line window (error); 31 emoji code points used as interface chrome (error); four marketing-copy patterns (error); a file-level trap that fires on at least two of four signals, one of them a background-color or serif signal (warn). A footer strip lists the file policy (7 markup and 2 stylesheet extensions, 15 skipped directories, test files skipped; built-in defaults that the harness policy file repeats unchanged) and the suppression grammar: an inline marker that must carry a reason, or a file-level marker within the first 10 lines. Rule text only; no example screenshots.",
+      "aspect_ratio": "16:9"
+    },
+    {
+      "figure_id": "fig_two_tier_lint_architecture",
+      "title": "Two-tier UI auditing: a deterministic lexical linter, run as a command-line gate and an advisory editor hook, plus semantic review for smells that need context",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Main text, single column. Two stacked tiers. Tier 1, deterministic: (a) a zero-dependency command-line linter with diff, staged, stdin-file, line-range, JSON and warn-only modes and three exit codes (1 when error findings remain, 0 when clean or in warn-only mode, 2 when the git query behind diff or staged mode fails); (b) an advisory post-edit hook that runs the linter in JSON warn-only mode on the edited lines, shows at most six findings, uses a 5 s subprocess timeout inside the 10 s hook timeout set in the harness policy file, and never blocks the edit. Tier 2, semantic: review by independent blind reviewers for smells that need context. Between the tiers, one worked blind spot: a monospace uppercase eyebrow style bundled into a semantic class in a stylesheet and applied by class name is lexically invisible to the utility-class rule. Bottom strip: the five harness tests (golden smelly and clean files; reason-required suppressions; a line-scoped file-level rule; diff mode from subdirectories with untracked files and a symlinked entry point; the hook under a stripped PATH). A gray annotation: neither tier runs in the portal's CI, and the portal repository contains no suppression markers.",
+      "aspect_ratio": "3:4"
+    },
+    {
+      "figure_id": "fig_browser_check_matrix",
+      "title": "Browser verification: 23 checks against a local edge emulation, by viewport and mode, with the failure conditions every browser check shares",
+      "plot_type": "plot",
+      "data_source": "both",
+      "objective": "Main text, full width. A check-by-condition matrix. 23 rows grouped as security and delivery (headers, CSP, no silent 404 (a harness self-test), analytics beacon); WebGL and network resilience (context restored, load retried, drag released, pixel ratio, dispose aborts, reverse-scroll plot, fetch parallel, shared materials); layout (breakpoint, short viewport, mobile mission); motion and progressive enhancement (reduced-motion idle, reduced-motion live, console reachable, no-JS reduced, motion pause, reveal fallback); the hero scroll cue with a contrast floor of 3.0; and benchmark accessibility. Columns are conditions: HTTP only; 1440x900 default; device pixel ratio 2; 920x480; 899, 900 and 901 px breakpoint widths; 1440x600; 390x844; 320x568; reduced motion; no JavaScript; blocked module script; injected faults (lost WebGL context, failed fetch, aborted load). Cells mark coverage, read from the check source at the pinned commit (idea.md). If and only if a Lane-A run log for the pinned commit exists, fill each row bluish green (pass) or vermillion (fail) and put the run timestamp in the caption (experimental_log.md); otherwise render coverage only and state 'pass state not logged'. A side bar lists the failure conditions all 22 browser checks share: any page error, console error or CSP violation.",
+      "aspect_ratio": "21:9"
+    },
+    {
+      "figure_id": "fig_verification_layers",
+      "title": "Verification layers and the CI boundary: 28 Python test cases, 22 Node tests, a type check and 23 browser checks run in CI, while exporters, deployment and the UI-smell linter run outside it",
+      "plot_type": "diagram",
+      "data_source": "both",
+      "objective": "Single column; main text if space allows, otherwise appendix. A layered stack, bottom to top: exporter self-assertions (run only when an exporter runs); 28 Python test cases from 17 functions (format, provenance, determinism, brand pins); 22 Node tests (13 for the CSP scanner, 9 for benchmark copy derivation); the type check; the static build with CSP hashing; 23 browser checks against the local edge emulation. A vertical CI bracket covers the layers CI runs (all but the exporter self-assertions), annotated with the CI job's eleven steps (three setup actions and eight commands), mutable action tags and unpinned Python test packages. A detached box at the side holds the harness UI-smell linter and its five tests, outside the portal repository. Counts are test-definition counts (idea.md); pass or fail appears only from Lane-A logs (experimental_log.md).",
+      "aspect_ratio": "4:3"
+    },
+    {
+      "figure_id": "fig_csp_hash_flow",
+      "title": "Build-coupled Content Security Policy: inline scripts are hashed from the built pages into the headers file in the same build, then asserted over HTTP",
+      "plot_type": "diagram",
+      "data_source": "idea.md",
+      "objective": "Main text or appendix, full width. A flow diagram. The static build ends; a build-done hook scans every built page with an HTML5-aware scanner (executable script types including module, importmap and speculationrules; entity-decoded URL attributes); it rejects anything a hash cannot allow (event-handler attributes, srcdoc attributes, javascript: URLs), hashes each inline script with SHA-256, substitutes the hashes for the single placeholder in the headers template (exactly one occurrence required), and rejects any header line of 2000 characters or more. The local edge emulation then serves the build, and the headers check asserts over HTTP on four paths: script-src holds a hash and neither unsafe-inline nor unsafe-eval; default-src, object-src, base-uri, form-action and frame-ancestors directives are present; one-year HSTS with subdomains; nosniff; frame denial; a same-origin opener policy; a strict-origin-when-cross-origin referrer policy; a Permissions-Policy header; immutable one-year caching for hashed assets; and noindex only on preview hosts. A vermillion annotation on the policy box: style-src still allows unsafe-inline, and no check asserts it.",
+      "aspect_ratio": "16:9"
+    },
+    {
+      "figure_id": "fig_review_rounds",
+      "title": "Blind review record for the portal: three rounds by three reviewer seats, with the paper's pinned commit not yet reviewed",
+      "plot_type": "plot",
+      "data_source": "experimental_log.md",
+      "objective": "Appendix, single column. Scores out of 10 per review round for three blind reviewer seats A, B and C, distinguished by marker (circle, square, triangle) and line dash, never by hue: round 1 8/8/9, round 2 9/10/10, round 3 9/8/9, each at a different pinned commit. The round at the paper's pinned commit is drawn as three hollow reddish-purple placeholders labeled 'not yet reviewed', with no score. y-axis from 6 to 10. No reviewer identities, model names or finding labels.",
+      "aspect_ratio": "4:3"
+    }
+  ],
+  "intro_related_work_plan": {
+    "introduction_strategy": {
+      "hook_hypothesis": "A group that designs several robots at once publishes them through one web page, and every model, walk cycle and number on that page is a claim about a specific commit of a specific repository; without enforcement the page drifts from its sources within days, and a visitor cannot tell a current design from a stale one, or a simulation from hardware.",
+      "problem_gap_hypothesis": "Reproducible-build practice makes binaries traceable to their sources and web 3D formats make geometry compact, but neither covers the whole chain from CAD and simulation repositories to a public page: provenance of exported geometry and motion, consistency between separately exported artifacts, byte-level determinism of compressed assets, prose that restates numbers, security headers coupled to the pages actually built, and interface quality. Interface checkers exist for accessibility and layout failures, but not for the recognizable visual and copy patterns of machine-drafted interfaces, and browser test suites are rarely reported with the exact conditions they cover. Above all, papers describe mechanisms; few measure where their own committed artifacts escape them.",
+      "search_directions": [
+        "reproducible builds software provenance supply chain artifact verification",
+        "3D mesh geometry compression quantization predictive coding web delivery CAD visualization",
+        "Content Security Policy deployment hash-based inline scripts empirical study",
+        "automated detection of visual design smells and presentation failures in user interfaces",
+        "automated accessibility testing reduced motion end-to-end browser test suites"
+      ]
+    },
+    "related_work_strategy": {
+      "overview": "Position the portal at the intersection of reproducible builds and provenance, compact geometry and line-drawing visualization on the web, automated detection of interface smells, and browser verification of security headers and accessibility. The contribution is not a new format, protocol or test framework but an end-to-end zero-drift discipline for publishing CAD and simulation artifacts of several robots, a deterministic and suppressible interface-smell linter, and a measured audit of where the committed artifacts escape the mechanisms, reported with the hardware that does not yet exist.",
+      "subsections": [
+        {
+          "subsection_title": "2.1 Reproducible Builds and Software Provenance",
+          "methodology_cluster": "Bit-for-bit reproducible builds; sources of build non-determinism; provenance attestation and supply-chain frameworks; functional package management",
+          "sota_investigation_mission": "Survey reproducible-builds practice (independent rebuilds compared byte for byte), the non-determinism it removes (timestamps, file ordering, archive metadata, build paths), provenance frameworks that bind artifacts to source revisions and build steps, and purely functional deployment models.",
+          "limitation_hypothesis": "These methods target compiled software packages and their build steps; they do not address data artifacts exported from CAD and simulation repositories, consistency between separately exported artifacts, numbers restated in prose, or the case where committed data predates the determinism fixes added to its exporter.",
+          "limitation_search_queries": [
+            "reproducible builds bit-for-bit independent verification software packages",
+            "sources of nondeterminism in builds timestamps archive metadata compression headers",
+            "software supply chain provenance attestation source revision binding"
+          ],
+          "bridge_to_our_method": "We apply the same discipline to a data pipeline (full 40-character source commits in every manifest, a cross-artifact commit lock and fixed gzip metadata) and then measure where the committed data predates or violates each mechanism."
+        },
+        {
+          "subsection_title": "2.2 Compact Geometry and Line-Drawing Visualization on the Web",
+          "methodology_cluster": "Geometry compression (quantization, predictive or delta coding, entropy coding); standard web 3D transmission formats; silhouette, feature-edge and hidden-line rendering",
+          "sota_investigation_mission": "Survey geometry compression from early quantize-and-predict schemes to current web transmission formats and their mesh-compression extensions, and line-drawing rendering of CAD models (silhouettes, feature lines, hidden-line removal).",
+          "limitation_hypothesis": "General-purpose formats optimize size and generality, not provenance; CAD drawing edges are usually recovered from tessellated meshes rather than carried from the B-rep; few report a worst-case quantization error tied to the source model or record the source revision in the asset.",
+          "limitation_search_queries": [
+            "geometry compression vertex quantization predictive coding triangle meshes",
+            "web 3D model transmission format mesh compression extension evaluation",
+            "hidden line rendering feature edges silhouettes CAD models real time"
+          ],
+          "bridge_to_our_method": "tkmodel carries B-rep drawing edges, per-mesh 16-bit quantization with an analytic error bound and the source commit in one artifact; we compare it with standard web 3D formats only qualitatively and make no size-superiority claim."
+        },
+        {
+          "subsection_title": "2.3 Detecting Interface Smells: Linters, Design Violations and Presentation Failures",
+          "methodology_cluster": "Code-smell detection and static analysis; stylesheet analysis; GUI design-violation and visual design-smell detection; presentation and layout failure detection; catalogs of deceptive interface patterns",
+          "sota_investigation_mission": "Survey rule-based smell detection and linters, stylesheet maintenance analysis, detectors of GUI design violations against mock-ups or design guidelines, presentation and layout failure detection for web pages, automated crawls for deceptive interface patterns, and benchmarks of machine-generated front-end code.",
+          "limitation_hypothesis": "Existing detectors target functional layout failures, guideline violations in mobile interfaces, accessibility or code structure; we found no work that turns the recognizable visual and copy patterns of machine-drafted interfaces into deterministic rules with mandatory suppression reasons and line-scoped editor feedback.",
+          "limitation_search_queries": [
+            "visual design smells user interface design guidelines automated detection",
+            "GUI design violation detection mock-up implementation",
+            "code smell detection rules static analysis linter false positives"
+          ],
+          "bridge_to_our_method": "Our linter encodes eight such patterns as twelve deterministic branches with mandatory suppression reasons, runs as a command-line gate and an advisory post-edit hook, and is paired with semantic review for what lexical rules cannot see."
+        },
+        {
+          "subsection_title": "2.4 Browser Verification: Security Headers, Accessibility and Motion",
+          "methodology_cluster": "Content Security Policy deployment and bypass studies; end-to-end browser testing and flakiness; automated accessibility evaluation; reduced-motion and pause requirements",
+          "sota_investigation_mission": "Survey empirical CSP studies (allow-list bypasses, nonce and hash policies, unsafe-inline prevalence), automated accessibility evaluation tools and their coverage, layout failure detection across viewports, and flaky end-to-end browser tests.",
+          "limitation_hypothesis": "CSP studies find policies weakened by unsafe-inline or hand-maintained hashes; automated accessibility checkers cover a fraction of success criteria and rarely exercise motion, pause or no-script states; browser suites are rarely published with the viewport, motion and fault conditions they exercise.",
+          "limitation_search_queries": [
+            "Content Security Policy deployment study unsafe-inline nonce hash effectiveness",
+            "automated web accessibility evaluation tools coverage success criteria",
+            "end-to-end browser tests flaky tests empirical analysis"
+          ],
+          "bridge_to_our_method": "We couple script hashes to the build that produced the pages, assert the headers over HTTP, and publish a 23-check matrix naming the viewport, motion, script and fault condition each check exercises, while stating which pass states are not yet logged."
+        }
+      ]
+    }
+  },
+  "section_plan": [
+    {
+      "section_title": "Abstract",
+      "subsections": [
+        {
+          "subsection_title": "Abstract Content",
+          "content_bullets": [
+            "Context (idea.md): a static two-page web portal (anonymized for review) publishes CAD models, simulated motions, a simulated pick task and benchmark results for four design-stage robots (a modular humanoid, a tendon-driven hand, an exoskeleton glove and a rope-driven quadruped), drawn from four source repositories.",
+            "Problem (idea.md): every model, number and sentence on such a page restates some commit of some repository; without enforcement the page drifts from its sources, between its own artifacts, at the byte level and in its copy, and machine-assisted editing adds a second failure mode, the recognizable patterns of machine-drafted interfaces.",
+            "Method (idea.md): a compact binary format (tkmodel) with B-rep drawing edges, 16-bit per-mesh quantization and stride-3 delta coding; eight zero-drift mechanisms (full 40-character source commits, a cross-artifact commit lock, CAD-to-simulation fidelity assertions, deterministic gzip, benchmark copy derivation, build-coupled CSP hashing, brand-file hash pinning and a legacy-name guard); a deterministic UI-smell linter with eight rules and twelve detector branches, run as a command-line gate and an advisory editor hook; and 23 browser checks against a local edge emulation.",
+            "Results (experimental_log.md): nine committed archives total 3,714,057 bytes from 11,391,764 raw (67.4% smaller; 75.9% for geometry); CI is configured to run 28 Python test cases, 22 Node tests and the 23 browser checks, while exporters, deployment and the linter run outside it; a read-only audit measures eleven drift gaps, including hand1, glove1 and dog1 pins 22, 26 and 30 commits behind their heads at a dated snapshot, a scene exported from a tk1 commit 154 commits older than the tk1 model shown beside it, and all nine archives predating the gzip header normalization; three blind review rounds scored 8/8/9, 9/10/10 and 9/8/9, and the pinned commit is not yet reviewed.",
+            "Honesty (idea.md): no hardware for any of the four robots has been ordered, printed or assembled; every model, walk and benchmark trace is CAD or physics simulation, as the portal itself states; four copy-level phrases that still over-claim are reported, and pass states without a committed run log are reported as pending."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "3. System and Build DAG",
+      "subsections": [
+        {
+          "subsection_title": "3.1 Four Robots, One Static Portal",
+          "content_bullets": [
+            "Robots (idea.md): tk1, a modular humanoid; hand1, a tendon-driven hand and forearm; glove1, a 13-DOF exoskeleton glove designed to drive hand1; dog1, a rope-driven quadruped. Each lives in its own repository with its own CAD, simulation and documentation, and each is labeled on the portal as in design and simulation.",
+            "What a visitor sees (idea.md): hidden-line CAD models of all four robots, each with a looping simulated motion; a 42.45 s simulated pick task replayed as a sequence of the robot's tool calls (stand, look, locate, walk, point head, pick, show face) with an emulated depth point cloud (850 frames at 20 fps, 69,560 points); and benchmark results for tk1 (an oracle and a null policy over six tasks).",
+            "Stack (idea.md): static output of a component framework (Astro 7.4.12) with two pages (index and 404); three.js 0.187.0 for WebGL2 rendering; GSAP 3.15.1 and Lenis 1.3.27 for scroll animation; Playwright 1.65.1 and wrangler 4.163.0 for verification; Node 22.23.4 or later; deployment to an edge static-asset host with a custom 404 page.",
+            "Scale (experimental_log.md): the scripts directory holds 15 files, including a 460-line shared format module, five exporters of 252 to 754 lines, a 231-line CSP integration, a 200-line benchmark derivation script and a 1,645-line browser-check harness; the committed public assets are 28 files totaling 4,075,063 bytes."
+          ],
+          "citation_hints": [
+            "Todorov, Erez and Tassa (MuJoCo: A Physics Engine for Model-Based Control)",
+            "technical documentation introducing 'three.js' (JavaScript 3D library over WebGL)",
+            "technical documentation introducing 'Astro' (static site framework)",
+            "Khronos Group (WebGL 2.0 Specification)"
+          ]
+        },
+        {
+          "subsection_title": "3.2 The Build DAG",
+          "content_bullets": [
+            "Offline exports (idea.md): a developer runs each exporter against a local clone of a robot repository at a chosen commit; the exporter reads the CAD and simulation sources, asserts fidelity and budgets, and writes a JSON manifest and a gzipped binary for the model and for the motion into the portal repository, recording the source commit.",
+            "Derived artifacts (idea.md): the scene exporter replays the pick task through tk1's tool interface in simulation and requires the tk1 model's recorded commit; the benchmark script converts tk1 episode logs into a data module whose copy the build re-derives; brand files are copied by hand and pinned by hash; 12 specification values are typed into a copy module by hand.",
+            "Build and verification (idea.md): type check, static build, CSP hashing when the build ends, Python and Node unit tests, a local edge emulation and the 23 browser checks; deployment is a separate manual step.",
+            "Runtime (idea.md): tk1 loads eagerly; the other three robots and the scene load lazily within two viewport heights (intersection observer, 200% root margin); manifests and binaries are fetched in parallel with up to four attempts each (1, 2 and 4 s backoff), and per-load abort controllers cancel in-flight reads and backoff timers on disposal.",
+            "Reference fig_hero_four_repo_build_dag."
+          ],
+          "citation_hints": [
+            "W3C (Intersection Observer)",
+            "WHATWG (Compression Streams Standard)",
+            "Deutsch (GZIP File Format Specification Version 4.3)"
+          ]
+        },
+        {
+          "subsection_title": "3.3 The CI Boundary",
+          "content_bullets": [
+            "CI (idea.md): on every push to the main branch and every pull request, one 15-minute Ubuntu job with read-only repository permissions runs, in order: dependency install from the lockfile, type check, Node tests, static build, Python 3.12 with the Python tests, browser installation, and the 23 browser checks against the local edge emulation, which is polled for up to 60 s before the checks start.",
+            "Outside CI (idea.md): the exporters (they need the CAD kernel and the robot repositories), deployment, the UI-smell linter, and any comparison against upstream heads; CI therefore checks committed artifacts only through tests that read them and never regenerates them.",
+            "Consequence (idea.md): export-time mechanisms protect future exports, not bytes already committed; Section 5 measures where the two differ."
+          ],
+          "citation_hints": [
+            "Koishybayev et al. (Characterizing the Security of GitHub CI Workflows)",
+            "Decan et al. (On the Use of GitHub Actions in Software Development Repositories)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "4. Zero-Drift Mechanisms",
+      "subsections": [
+        {
+          "subsection_title": "4.1 The tkmodel Format",
+          "content_bullets": [
+            "Encoding (idea.md): CAD-kernel tessellation with linear tolerances of 0.2, 0.4 and 0.6 mm (custom parts, vendor parts, tk1 actuators) and a 0.35 rad angular tolerance; drawing edges taken from the B-rep with seams stripped, minimum lengths of 0.4, 1.5 and 2.5 mm and clip(length/3, 4, 64) segments per curve; per-mesh 16-bit quantization; stride-3 delta coding undone with modular prefix sums; 32-bit indices only above 65,535 vertices; 4x4 column-major instance matrices; meters, Z-up.",
+            "Error bound (idea.md): quantizing a span to 65,535 steps bounds the per-axis position error by span/131,070, which is 3.81 µm for a 0.5 m mesh; this is analytic, not measured on rendered output.",
+            "Transport (idea.md): the edge host does not compress binary responses, so archives ship gzipped and the browser decompresses with DecompressionStream; a 4-byte zero prefix keeps any payload from beginning with the gzip magic, so a two-byte test tells an archive from bytes a transport already decoded.",
+            "Sizes (experimental_log.md): the four model archives total 2,256,172 bytes from 9,376,196 raw (75.9% smaller); all nine archives total 3,714,057 bytes from 11,391,764 raw (67.4% smaller); the scene archive is 1,199,681 bytes against its 3,000,000-byte budget; tk1 carries 436,708 triangles and 52,720 drawing segments.",
+            "Scope (idea.md): the format exists to carry drawing edges, a recorded source commit and fidelity assertions in one artifact; we report no head-to-head size comparison with standard web 3D formats and claim none.",
+            "Reference fig_tkmodel_encoding_pipeline and fig_asset_bytes_and_budgets."
+          ],
+          "citation_hints": [
+            "Deering (Geometry Compression)",
+            "Touma and Gotsman (Triangle Mesh Compression)",
+            "Maglo et al. (3D Mesh Compression: Survey, Comparisons, and Emerging Trends)",
+            "Saito and Takahashi (Comprehensible Rendering of 3-D Shapes)",
+            "Isenberg et al. (A Developer's Guide to Silhouette Algorithms for Polygonal Models)"
+          ]
+        },
+        {
+          "subsection_title": "4.2 Provenance Pins and the Cross-Artifact Lock",
+          "content_bullets": [
+            "Full-commit contract (idea.md): the shared module accepts only 40-character lowercase hexadecimal commits and reads them from the source clone; a syntax-tree test asserts that all five exporters call that reader, and the benchmark script enforces the same format.",
+            "Rejected inputs (experimental_log.md): the provenance test rejects five malformed commits (a 7-character abbreviation, 40 uppercase characters, a non-hexadecimal string, an empty string and a missing value).",
+            "Cross-artifact lock (idea.md): a motion-only tk1 export and the scene export refuse to run unless the committed tk1 model manifest records the same commit, so the walk, the scene and the model cannot silently describe different revisions of the robot.",
+            "Reference fig_mechanism_artifact_matrix."
+          ],
+          "citation_hints": [
+            "Torres-Arias et al. (in-toto: Providing Farm-to-Table Guarantees for Bits and Bytes)",
+            "Lamb and Zacchiroli (Reproducible Builds: Increasing the Integrity of Software Supply Chains)",
+            "research paper or technical report introducing 'SLSA' (Supply-chain Levels for Software Artifacts)"
+          ]
+        },
+        {
+          "subsection_title": "4.3 CAD-to-Simulation Fidelity Assertions and Budgets",
+          "content_bullets": [
+            "Per-robot assertions (idea.md): each exporter compares its exported link poses with the source kinematics before writing: under 1 mm for tk1 and the scene; under 5 µm forward-kinematics error and under 0.3 mm mesh bounding-box error for hand1; under 1 µm with clash and pinch checks for glove1; under 10 µm at the joint pins plus parity with the firmware's forward kinematics for dog1.",
+            "Motion assertions (idea.md): dog1's simulated average speed must lie within 0.005 m/s of the 0.43 m/s stated in its README, and its walking loop must close within 1.0 mm and 5 degrees; tk1's walking loop must close in orientation within 10 degrees across all links.",
+            "Budgets (idea.md): glove1 and dog1 must stay within 150,000 triangles and 1,500,000 bytes of gzipped model; the scene archive within 3,000,000 bytes; the tk1 and hand1 exporters assert no byte budget.",
+            "Boundary (idea.md): these assertions run only when an exporter runs; they are export-time guarantees about future artifacts, not tests of committed ones."
+          ],
+          "citation_hints": [
+            "Todorov, Erez and Tassa (MuJoCo: A Physics Engine for Model-Based Control)"
+          ]
+        },
+        {
+          "subsection_title": "4.4 Deterministic Packaging, Derived Copy and Pinned Files",
+          "content_bullets": [
+            "Deterministic gzip (idea.md): archives are written at compression level 9 with mtime 0, and the RFC 1952 operating-system byte (offset 9) is forced to Unix (0x03), so archives written on different host systems are byte-identical; a unit test checks the magic, flags, mtime and operating-system byte and that the payload round-trips.",
+            "Derived benchmark copy (idea.md): the benchmark section's task cards and scores are generated from the data module by a typed builder that throws on any mismatch between the data and the copy it implies, so the build fails rather than publishing an inconsistent claim.",
+            "Pinned brand files (idea.md): the brand vector files are pinned by SHA-256 to a recorded tk1 commit; a second test compares them byte for byte with a sibling tk1 checkout when one is present.",
+            "Legacy-name guard (idea.md): a test fails if retired project names or non-canonical capitalizations reappear in the portal's README, sources and scripts.",
+            "Unit tests (experimental_log.md): 28 Python test cases from 17 test functions (three parametrized: four angle-wrap cases, five malformed commits, five exporters) and 22 Node tests (13 for the CSP scanner, 9 for benchmark derivation)."
+          ],
+          "citation_hints": [
+            "Deutsch (GZIP File Format Specification Version 4.3)",
+            "Lamb and Zacchiroli (Reproducible Builds: Increasing the Integrity of Software Supply Chains)",
+            "Gebru et al. (Datasheets for Datasets)"
+          ]
+        },
+        {
+          "subsection_title": "4.5 Build-Coupled Content Security Policy",
+          "content_bullets": [
+            "Mechanism (idea.md): when the static build ends, an integration scans every built page with an HTML5-aware scanner that knows the executable script types (including module, importmap and speculationrules) and decodes character entities in URL attributes; it refuses pages that only unsafe-inline could allow (event-handler attributes, srcdoc attributes, javascript: URLs), hashes each inline script with SHA-256, and writes the hashes into the one placeholder of the headers template; a template with zero or several placeholders, or any header line of 2000 characters or more, fails the build.",
+            "Why (idea.md): a hash copied in by hand blocks its script the day the script changes, so policy and pages must come from the same build.",
+            "HTTP assertions (idea.md): the headers check fetches four paths and requires a hashed script-src with neither unsafe-inline nor unsafe-eval; default-src, object-src, base-uri, form-action and frame-ancestors directives; one-year HSTS with subdomains; nosniff; frame denial; a same-origin opener policy; a strict-origin-when-cross-origin referrer policy; a Permissions-Policy header; immutable one-year caching for hashed assets; and noindex only on preview hosts.",
+            "Residual (idea.md): style-src still allows unsafe-inline, and no check asserts the style policy.",
+            "Reference fig_csp_hash_flow."
+          ],
+          "citation_hints": [
+            "Weichselbaum et al. (CSP Is Dead, Long Live CSP! On the Insecurity of Whitelists and the Future of Content Security Policy)",
+            "Calzavara, Rabitti and Bugliesi (Content Security Problems? Evaluating the Effectiveness of Content Security Policy in the Wild)",
+            "W3C (Content Security Policy Level 3)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "5. Measured Drift Gaps",
+      "subsections": [
+        {
+          "subsection_title": "5.1 Audit Protocol",
+          "content_bullets": [
+            "Scope (idea.md): a read-only audit of the portal repository at the pinned commit: manifest fields, file sizes, decompressed lengths and gzip headers of every committed archive; read-only commit counts on local clones of the four source repositories at a dated snapshot; and a line-anchored reading of every exporter, test and check.",
+            "What the audit does not do (idea.md): it re-runs no exporter (that needs the CAD kernel); the re-export experiment (all five exporters at the recorded pins on two host systems, then byte and geometry comparison with the committed archives) is specified for Lane A and reported only if run (experimental_log.md, conditional).",
+            "Classes (idea.md): eleven gaps in five classes: provenance, byte-level determinism, copy, schema and integrity, and toolchain and audit coverage."
+          ],
+          "citation_hints": [
+            "Lamb and Zacchiroli (Reproducible Builds: Increasing the Integrity of Software Supply Chains)"
+          ]
+        },
+        {
+          "subsection_title": "5.2 Provenance Drift",
+          "content_bullets": [
+            "Abbreviated tk1 commit (experimental_log.md): the committed tk1 model and motion manifests record a 7-character commit under a legacy repository label, which the 40-character contract now rejects; the contract checks the exporters, not the committed manifests: one of the 28 Python test cases passes that exact 7-character value to the writer and expects a rejection, while no test reads the manifests themselves. The third review round had already flagged the abbreviated commit and the legacy repository label in the committed assets; the 13 commits that followed hardened the exporters and the writer test but neither re-exported nor tested the committed assets, so the finding persists in the committed bytes at the pinned commit.",
+            "Stale scene (experimental_log.md): the scene records a tk1 commit 154 commits older than the tk1 model pin it is displayed with; the current lock would refuse to export it, and the current exporter also inserts a head-centering call after the first walk that the committed scene lacks, so the scene predates both the lock and the exporter it would now come from.",
+            "Unprovenanced benchmark data (experimental_log.md): the committed benchmark data has no source block at all, although the derivation script now writes one, and it carries six tasks while the builder supports a seventh.",
+            "Upstream drift (experimental_log.md): at the snapshot, the hand1, glove1 and dog1 pins are 22, 26 and 30 commits behind their repositories' default-branch heads (about four and a half days of development), and nothing in CI reports it; the dog1 pin is the last common ancestor of the two dog1 branches under concurrent audit, so neither branch's later fixes are shown.",
+            "Reference fig_pin_staleness_snapshot and fig_mechanism_artifact_matrix."
+          ],
+          "citation_hints": [
+            "Aghajani et al. (Software Documentation Issues Unveiled)",
+            "Torres-Arias et al. (in-toto: Providing Farm-to-Table Guarantees for Bits and Bytes)"
+          ]
+        },
+        {
+          "subsection_title": "5.3 Byte, Copy and Schema Drift",
+          "content_bullets": [
+            "Pre-normalization archives (experimental_log.md): all nine committed archives have mtime 0 and the maximum-compression flag but carry operating-system byte 0x13 (decimal 19, consistent with the code zlib writes on Apple hosts) instead of the normalized 0x03; the normalization was added to the exporter after the last commit of every archive, so a re-export would differ from the committed bytes at least in that header byte; byte identity is therefore a property only exports made after the normalization can have, and the two-host re-export that would test it is a Lane-A run.",
+            "Hand-typed copy (experimental_log.md): 12 specification values (three per robot) are typed into the copy module, whose header comment says every number comes from the owning repository at the recorded commit; no test binds them. Example: dog1's displayed trot speed, 0.43 m/s, is the README's 15 s average that the exporter checks to 0.005 m/s, while the displayed loop walks at 0.4417 m/s over four strides; both are defensible, and no check says which the copy means.",
+            "Schema gap (idea.md): the scene exporter can emit spherical props that the runtime's prop types do not model, so a sphere would render as a box with undefined dimensions; the committed scene has no spheres, so the gap is latent.",
+            "Integrity gap (idea.md): the loader never compares the decoded length with the byte count the manifest records, so a manifest and an archive from different exports are not detected by length."
+          ],
+          "citation_hints": [
+            "Deutsch (GZIP File Format Specification Version 4.3)",
+            "Wen et al. (A Large-Scale Empirical Study on Code-Comment Inconsistencies)"
+          ]
+        },
+        {
+          "subsection_title": "5.4 Toolchain and Audit-Coverage Drift",
+          "content_bullets": [
+            "CI toolchain (idea.md): CI uses mutable action tags and installs its Python test packages unpinned, so the same commit can run under different tools on different days.",
+            "Skipped equality (idea.md): the brand byte-equality test needs a sibling tk1 checkout and skips in CI, where only the hash pin runs.",
+            "Linter outside the portal, with a lexical blind spot (idea.md): the UI-smell linter lives in the authors' development harness; the portal has no script or CI step for it and contains no suppression markers, so it runs only as editor feedback; and where it does run, the eyebrow rule matches utility-class combinations in markup, while the portal bundles an equivalent monospace uppercase style into a semantic stylesheet class that no lexical rule can attribute to the eyebrow pattern."
+          ],
+          "citation_hints": [
+            "Koishybayev et al. (Characterizing the Security of GitHub CI Workflows)",
+            "Ohm et al. (Backstabber's Knife Collection: A Review of Open Source Software Supply Chain Attacks)"
+          ]
+        },
+        {
+          "subsection_title": "5.5 Code Checks versus Data Checks",
+          "content_bullets": [
+            "Pattern (idea.md): four of the eleven gaps (the abbreviated commit, the stale scene, the unprovenanced benchmark data and the pre-normalization archives) share one cause: the code that writes the artifact now carries a mechanism, the committed artifact predates it, and the mechanism runs only when an exporter runs, which CI never does; the other seven sit where no mechanism reaches (upstream freshness, hand-typed copy, schema and length checks, CI pinning, the skipped equality test and linter wiring). The mechanisms that read committed bytes on every run (benchmark copy derivation, brand-file hashes and CSP hashing) would fail CI rather than ship drift; whether they pass at the pinned commit awaits the Lane-A run (experimental_log.md, conditional).",
+            "Proposed remedies, not implemented (idea.md): a CI job that re-validates committed manifests against the current contract (40-character commits, matching locks, normalized headers, recorded byte counts); a scheduled freshness report against upstream heads; re-export at the recorded pins on two host systems with byte comparison; and binding the 12 hand-typed values to their sources.",
+            "Claim discipline (idea.md): 'zero drift' names the target the mechanisms enforce for new exports; the paper claims it for no committed artifact the audit flags."
+          ],
+          "citation_hints": [
+            "Lamb and Zacchiroli (Reproducible Builds: Increasing the Integrity of Software Supply Chains)",
+            "Dolstra, de Jonge and Visser (Nix: A Safe and Policy-Free System for Software Deployment)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "6. Deterministic UI-Smell Auditing",
+      "subsections": [
+        {
+          "subsection_title": "6.1 Rules and Detectors",
+          "content_bullets": [
+            "Motivation (idea.md): in our experience, interfaces drafted with code-generation assistants converge on recognizable patterns (monospace uppercase eyebrows, pulsing fake telemetry, purple glow backdrops, thick accent stripes, emoji as interface chrome, performative marketing copy, and copy that leaks build or prompt context); a deterministic linter makes them visible at edit time.",
+            "Rules (idea.md): eight rules implemented as twelve detector branches, nine at error and three at warning severity: monospace eyebrow (utility-class combination, warn; tactical or numbered eyebrow text, error); context leakage (error); fake telemetry pulse (pulsing dot near static status text outside status pages, error; banner copy, error); aurora purple (glow orb, error; indigo-violet gradient, warn); fat accent stripe (markup, error; stylesheet within a 13-line window, error); emoji interface chrome (31 code points, error); marketing copy (four patterns, error); 'tasteful AI' trap (file level, at least two of four signals, warn).",
+            "Implementation (idea.md): a 559-line zero-dependency module with a programmatic scan function; 7 markup and 2 stylesheet extensions, 15 skipped directories and skipped test files, as built-in defaults that an optional policy file may override (the harness policy file repeats them unchanged).",
+            "Reference fig_ui_smell_taxonomy."
+          ],
+          "citation_hints": [
+            "Johnson (Lint, a C Program Checker)",
+            "Moha et al. (DECOR: A Method for the Specification and Detection of Code and Design Smells)",
+            "Yang et al. (Don't Do That! Hunting Down Visual Design Smells in Complex UIs against Design Guidelines)",
+            "Si et al. (Design2Code: How Far Are We From Automating Front-End Engineering?)"
+          ]
+        },
+        {
+          "subsection_title": "6.2 Suppression, Scoping and Exit Semantics",
+          "content_bullets": [
+            "Suppression (idea.md): an inline marker suppresses a finding only with a written reason (a bare marker is rejected, and a test enforces this); a file-level marker must sit within the first 10 lines.",
+            "Scoping (idea.md): diff, staged, stdin-file and line-range modes restrict findings to changed lines, and the file-level rule still fires when the range covers only its second signal; JSON output feeds tools.",
+            "Exit semantics (idea.md): exit 1 when error findings remain, 0 when clean or in warn-only mode, and 2 when the git query behind diff or staged mode fails, so the linter can serve as a gate without conflating 'smelly' with 'broken'.",
+            "Tests (experimental_log.md): five harness tests cover golden smelly and clean files, reason-required suppressions, the line-scoped file-level rule, diff mode from subdirectories with untracked files and a symlinked entry point, and the hook under a stripped PATH."
+          ],
+          "citation_hints": [
+            "Johnson (Lint, a C Program Checker)",
+            "Mesbah and Mirshokraie (Automated Analysis of CSS Rules to Support Style Maintenance)"
+          ]
+        },
+        {
+          "subsection_title": "6.3 Two Tiers: Gate, Advisory Hook and Semantic Review",
+          "content_bullets": [
+            "Advisory hook (idea.md): after each edit, a post-edit hook runs the linter in JSON warn-only mode on the edited snippet's lines, shows at most six findings, bounds the linter with a 5 s subprocess timeout inside the 10 s timeout that the harness policy file registers for the post-edit hook, hardens its interpreter lookup, and always lets the edit proceed; it adds no rules of its own.",
+            "Gate (idea.md): the same command line can block a commit or a CI job on error findings; the portal does not yet use it as one.",
+            "Semantic tier (idea.md): smells that need context (the stylesheet-bundled eyebrow style, over-claiming copy) are left to independent blind review rather than to more regular expressions.",
+            "Reference fig_two_tier_lint_architecture."
+          ],
+          "citation_hints": [
+            "Moran et al. (Automated Reporting of GUI Design Violations for Mobile Apps)",
+            "Mathur et al. (Dark Patterns at Scale: Findings from a Crawl of 11K Shopping Websites)"
+          ]
+        },
+        {
+          "subsection_title": "6.4 Applying the Audit to the Portal",
+          "content_bullets": [
+            "Static reading (experimental_log.md): a manual reading of the portal's stylesheets finds one of the four file-level signals (a display serif face), below the two-signal threshold; the per-rule finding count from running the linter on the pinned commit is a Lane-A measurement and is reported only if run (conditional).",
+            "Blind spot (idea.md): the semantic-class eyebrow style of Section 5.4 is the worked example of what the lexical tier cannot see.",
+            "Copy smells found by review (idea.md): the four over-claiming phrases of Section 8.1 were found by reading, not by a rule, which motivates a future copy-honesty rule tier."
+          ],
+          "citation_hints": [
+            "Yang et al. (Don't Do That! Hunting Down Visual Design Smells in Complex UIs against Design Guidelines)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "7. Browser Verification",
+      "subsections": [
+        {
+          "subsection_title": "7.1 Harness and Failure Semantics",
+          "content_bullets": [
+            "Harness (idea.md): one script runs 23 named checks against the built portal served by a local edge emulation; the headers check uses plain HTTP, and the other 22 drive Chromium with software WebGL at a default 1440x900 viewport.",
+            "Shared failure conditions (idea.md): every browser check fails on any page error, console error or CSP violation, in addition to its own assertions; naming an unknown check in the filter fails the run, so a typo cannot silently skip checks.",
+            "Supporting scripts (idea.md): a screenshot script captures 15 desktop and 12 mobile views for review, and a social-card renderer writes a 1200x630 image."
+          ],
+          "citation_hints": [
+            "technical documentation introducing 'Playwright' (browser automation)",
+            "Luo et al. (An Empirical Analysis of Flaky Tests)"
+          ]
+        },
+        {
+          "subsection_title": "7.2 The 23-Check Coverage Matrix",
+          "content_bullets": [
+            "Security and delivery (idea.md): security headers on four paths; CSP with every model and the recorded run loaded under the policy plus 404 page metadata; a harness self-test that a 404 for a missing asset surfaces as a recorded problem; and the edge-injected analytics beacon, emulated locally, loading and reporting under the policy.",
+            "WebGL and network resilience (idea.md): rendering resumes after a lost WebGL context; a failed load is retried; drags release correctly; device pixel ratio 2; disposal aborts in-flight loads; reverse scrolling replays the drawing animation at 920x480; manifests and binaries fetch in parallel; at most three shared materials.",
+            "Layout (idea.md): breakpoint behavior at 899, 900 and 901 px; a 1440x600 short viewport; the mission copy at 390x844 and 320x568.",
+            "Motion and progressive enhancement (idea.md): reduced-motion idle (hero drag disabled, and zero frames drawn in 1.5 s of idle at two scroll positions under the reduced-motion preference); live switching of the reduced-motion preference; the tool-call console reachable in six cells (two viewports by animated, reduced and no-script); no-script with reduced motion; the in-page motion pause; content visible when reveal scripts fail.",
+            "Contrast and accessibility (idea.md): the reduced-motion hero scroll cue must keep a contrast ratio of at least 3.0:1, from computed styles and from rendered pixels; the benchmark checks cover carousel semantics, arrow-key tab switching that ignores modifier shortcuts, ARIA state updated before focus moves, 24 px minimum targets, a first-focusable pause control of at least 44 px with a pressed state, and tick contrast of at least 3.2:1 at load.",
+            "Pass state (experimental_log.md, conditional): no run log is committed for the pinned commit; pass or fail is reported only from a Lane-A run, and earlier pass counts from the development log are not used as results.",
+            "Reference fig_browser_check_matrix."
+          ],
+          "citation_hints": [
+            "Walsh, Kapfhammer and McMinn (Automated Layout Failure Detection for Responsive Web Pages without an Explicit Oracle)",
+            "Mahajan and Halfond (Detection and Localization of HTML Presentation Failures Using Computer Vision-Based Techniques)"
+          ]
+        },
+        {
+          "subsection_title": "7.3 Motion, Progressive Enhancement and Contrast",
+          "content_bullets": [
+            "Pause and reduced motion (idea.md): one live reduced-motion listener plus an in-page pause control (WCAG 2.2.2) stop WebGL rendering at zero idle frames; staged reveal, console and deck elements are hidden only after script adds the corresponding ready class, so blocked scripts, no-script and print show all content.",
+            "Contrast (experimental_log.md, analytic from the design tokens with the WCAG relative-luminance formula): primary text 16.50, 15.82 and 15.01 to 1 on the three dark surfaces; muted labels 5.49, 5.26 and 4.99 to 1 (above the 4.5 to 1 text threshold); the accent 6.36, 6.10 and 5.78 to 1; the unselected track 3.44 to 1 and the selected tick 3.63 to 1 on the secondary surface (above the 3 to 1 non-text threshold).",
+            "Limits (idea.md): contrast is computed from tokens, not measured on rendered pixels except for the hero cue check; no screen-reader user study was run."
+          ],
+          "citation_hints": [
+            "W3C (Web Content Accessibility Guidelines (WCAG) 2.2)",
+            "W3C (Media Queries Level 5)",
+            "Vigo, Brown and Conway (Benchmarking Web Accessibility Evaluation Tools: Measuring the Harm of Sole Reliance on Automated Tests)"
+          ]
+        },
+        {
+          "subsection_title": "7.4 Verification Layers and Unlogged Pass States",
+          "content_bullets": [
+            "Layers (idea.md): exporter self-assertions (outside CI); 28 Python test cases; 22 Node tests; the type check; the static build with CSP hashing; 23 browser checks; plus the harness linter's five tests outside the portal repository.",
+            "What is logged (experimental_log.md): test definitions and counts are verified at the pinned commit; no pass or fail log for any suite is committed, so the paper reports pass states only from a fresh Lane-A run of the exact commit (conditional).",
+            "Reference fig_verification_layers."
+          ],
+          "citation_hints": [
+            "Luo et al. (An Empirical Analysis of Flaky Tests)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "8. Limitations and Hardware Honesty",
+      "subsections": [
+        {
+          "subsection_title": "8.1 Simulation Only",
+          "content_bullets": [
+            "Hardware status (idea.md): no hardware for any of the four robots has been ordered, printed or assembled; every model is CAD, every motion and the pick task are physics simulations, and the benchmark traces are simulated; the portal's own mission copy says so, and each robot is labeled as in design and simulation, with qualifiers (CAD, BOM, firmware, simulated) on six of the twelve specification labels; the other six are unqualified design attributes (actuator, joint and printed-part counts and a fingertip description).",
+            "Copy-level gaps (idea.md): four phrases still over-claim: the page's meta description says hardware is built; one hand1 fact label counts printed parts without a CAD qualifier; the benchmark section omits 'simulated'; and tool results in the replayed pick task describe distances as measured by an on-robot phone tracker although the simulator supplied them."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "8.2 Evidence Limits",
+          "content_bullets": [
+            "Unlogged results (idea.md): no committed pass or fail log exists for the Python, Node or browser suites at the pinned commit; the linter has not been run on the pinned commit for this paper; the build output inspected was produced minutes before the pinned commit and must be rebuilt before its sizes are quoted.",
+            "Unreviewed pin (experimental_log.md): three blind review rounds scored 8/8/9, 9/10/10 and 9/8/9 at earlier commits; the pinned commit, 35 commits ahead of the main branch and not yet merged, has not been reviewed.",
+            "Single case (idea.md): one portal and four robots from one group; 'upstream head' means the local default-branch head at the snapshot; no quantitative comparison with standard web 3D formats or other linters is made."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "8.3 Threats to Validity",
+          "content_bullets": [
+            "Moving target (idea.md): commit counts change as the source repositories advance; the snapshot date is reported and all counts must be re-measured for the camera-ready version.",
+            "Author-maintained tools (idea.md): the authors maintain the linter and the checks they evaluate; review scores are expert-style code and design reviews, not user studies.",
+            "Anonymization (idea.md): brand marks, domain names and screenshots are withheld for review; the drift findings do not depend on them."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "9. Conclusion",
+      "subsections": [
+        {
+          "subsection_title": "Conclusion Content",
+          "content_bullets": [
+            "Summary (idea.md): one static portal publishes four design-stage robots through a compact edge-carrying format, eight zero-drift mechanisms, a deterministic two-tier UI-smell audit and 23 browser checks, all stated with their code anchors and limits.",
+            "Finding (experimental_log.md): of the eleven measured gaps, four are committed artifacts that predate the export-time mechanism now guarding the code that writes them, and seven lie where no mechanism reaches; the mechanisms that read committed bytes on every build would fail CI rather than ship drift, and their pass state at the pinned commit awaits a logged run.",
+            "Next (idea.md): move export-time contracts into CI as data checks, add upstream freshness reporting, run the two-host re-export experiment, wire the linter into CI as a gate, and close the four copy-level honesty gaps; no robot hardware exists yet, and the portal must keep saying so."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "Appendix",
+      "subsections": [
+        {
+          "subsection_title": "A.1 tkmodel Byte Layout and Decoder",
+          "content_bullets": [
+            "Layout (idea.md): manifest fields (source repository and commit, frame, layout, triangle and segment counts, byte count, meshes and links); 4-byte-aligned chunks for quantized positions, delta-coded indices and edge segments; per-mesh bounding boxes; instance matrices; motion clips with frame rate, frame count and per-link transforms.",
+            "Decoder (idea.md): retried fetch, magic test, DecompressionStream, modular prefix sums, 16- or 32-bit index selection, Z-up to Y-up rotation, two-pass hidden-line rendering.",
+            "Reference fig_tkmodel_encoding_pipeline."
+          ],
+          "citation_hints": [
+            "Deutsch (GZIP File Format Specification Version 4.3)",
+            "WHATWG (Compression Streams Standard)"
+          ]
+        },
+        {
+          "subsection_title": "A.2 The 23 Browser Checks",
+          "content_bullets": [
+            "Table (idea.md): every check's name, line range in the harness, viewport, motion and script mode, injected fault, and primary assertion, in harness order.",
+            "Run record (experimental_log.md, conditional): commit, run timestamp, browser build and per-check outcome from the Lane-A run, or the statement that no run is logged.",
+            "Reference fig_browser_check_matrix."
+          ],
+          "citation_hints": [
+            "technical documentation introducing 'Playwright' (browser automation)"
+          ]
+        },
+        {
+          "subsection_title": "A.3 UI-Smell Rule Reference",
+          "content_bullets": [
+            "Rules (idea.md): for each of the twelve branches, its scope, severity, trigger pattern in words, a synthetic positive and negative example (no portal or brand text), and the suppression it accepts.",
+            "Reference fig_ui_smell_taxonomy and fig_two_tier_lint_architecture."
+          ],
+          "citation_hints": [
+            "Johnson (Lint, a C Program Checker)"
+          ]
+        },
+        {
+          "subsection_title": "A.4 Review Record and Reproduction Protocol",
+          "content_bullets": [
+            "Review record (experimental_log.md): three rounds by three blind reviewer seats, 8/8/9, 9/10/10 and 9/8/9, each at a different commit; the pinned commit, 13 commits after the third round, not yet reviewed. Fixes claimed for third-round findings (scoped 404 handling in the browser checks, export-time full-commit enforcement, browser checks in CI, contrast floors) are code facts at the pinned commit, not reviewer-confirmed.",
+            "Reproduction (idea.md): clean clone at the pinned commit (hash withheld for review); lockfile install; type check, Node and Python tests, build and the 23 checks; linter run with JSON output; read-only commit counts against the source repositories; gzip header dump of every archive; and the two-host re-export experiment.",
+            "Reference fig_review_rounds and fig_verification_layers."
+          ],
+          "citation_hints": []
+        }
+      ]
+    }
+  ]
+}

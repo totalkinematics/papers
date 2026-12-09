@@ -1,0 +1,37 @@
+{
+  "figure": "fig_kinebench_scoring_decision_flow",
+  "tex": "sections/03_methodology.tex (figure, width=\\linewidth)",
+  "size_in": [
+    4.6,
+    3.48
+  ],
+  "tier": "T2 (repository-documented); schematic of kinebench/tasks.py scorers at 96587d73",
+  "badges": [],
+  "command": "python3 -B make_fig_kinebench_scoring_decision_flow.py",
+  "sources": [
+    {
+      "repo": "tk1 robot, branch tk1-sim-kinebench-ios",
+      "commit": "96587d73015638c4521bfad0fd30270375505a1e",
+      "path": "kinebench/tasks.py",
+      "role": "all physical scorers and 96587d73 two-stage count parser (lines 571-585)"
+    }
+  ],
+  "printed_values": [
+    {
+      "text": "settle 1.0 s",
+      "source": "kinebench/tasks.py@a48b3d02:378"
+    },
+    {
+      "text": "count: no settle; w in {1, 2, 3}; 96587d73 two-stage parser",
+      "source": "kinebench/tasks.py@96587d73:571-585"
+    },
+    {
+      "text": "grasp / placement / walking ground-truth checks",
+      "source": "kinebench/tasks.py@96587d73"
+    }
+  ],
+  "simplifications": [
+    "Non-finite or diverged states return score 0; errored episodes leave the success denominator."
+  ],
+  "discrepancies_with_tex": []
+}

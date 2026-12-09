@@ -1,0 +1,135 @@
+% =============================================================================
+% Section 4: Verification and Experimental Evaluation
+% =============================================================================
+\section{Verification and experimental evaluation}
+\label{sec:experiments}
+
+Because no physical tk1 hardware exists and no live frontier-model API runs have been executed, this section evaluates what can be established pre-fabrication. We define the verification boundary and active \tkcode{xfail} holds (\S\ref{sec:setup_tiers}), then report T1 task validity and cross-branch compatibility (\S\ref{sec:task_validity}) alongside the T1 perception-only baseline (\S\ref{sec:seer_baseline}). We conclude with static contract test coverage (\S\ref{sec:contract_tests}), adversarial-input containment and Swift typechecking (\S\ref{sec:adversarial_robustness}), and simulation skill-safety regressions (\S\ref{sec:skill_regressions}); longitudinal audit provenance appears in Appendix~\ref{app:provenance}.
+
+\subsection{Setup, evidence tiers, and verification boundary}
+\label{sec:setup_tiers}
+
+Every quantitative claim in this section carries one of three evidence tiers:
+\begin{itemize}
+  \item \emph{T1 (Re-executed):} run specifically for this paper from clean git archives with stored execution logs and JSON sidecars in \tkcode{figures/data/} (\tkcode{t1_validation_96587d73.json} and \tkcode{t1_cross_branch_audit.json}).
+  \item \emph{T2 (Repository-documented):} pinned directly in repository source, technical documentation (\tkcode{docs/kinebench.md}, \tkcode{docs/software.md}), and deterministic regression test assertions.
+  \item \emph{T3 (Independent audit-reported):} executed and reported by independent code audits across review rounds, not independently re-executed here.
+\end{itemize}
+Our T1 verification runs against clean git archives of commit \tkcode{96587d73} (archive SHA-256 \tkcode{c0b7b9d9}, reach digest \tkcode{fdf5a105293b93a1}) and commit \tkcode{7197f8e3} (archive SHA-256 \tkcode{77947481}; commands in Appendix~\ref{app:repro}) on Python~3.12.13, MuJoCo~4.0.1 (\tkqty{0.002}{\second} timestep, \tkcode{implicitfast}, elliptic cone, \tkcode{impratio=10}, \tkcode{noslip_iterations=10}, jaw friction~1.5; \S\ref{sec:architecture}), NumPy~2.5.5, Pydantic~2.14.3, Apple Swift~6.4.2, and iPhoneOS SDK~27.2. Skills-branch mechanisms are pinned to committed tree \tkcode{7197f8e3} (10 files, $+1{,}867/{-}521$ lines, succeeding \tkcode{edfd7ab4}; Table~\ref{tab:branch_provenance}). Table~\ref{tab:verification_boundary} draws the exact verification boundary across all seven software subsystems.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{Software simulation, unit-test, and iPhoneOS typecheck coverage spans all seven subsystems, whereas signed \tkcode{.ipa} builds, physical iPhone runs, physical robot hardware execution, and live frontier-model APIs remain unexecuted (\emph{no}) across every subsystem. Columns: \emph{Sim} = MuJoCo simulation; \emph{Unit} = host unit/harness tests; \emph{iOS tc} = \tkcode{iphoneos} SDK \tkcode{swiftc -typecheck}.}
+  \label{tab:verification_boundary}
+  \small
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.05in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.15in} @{}}
+    \toprule
+    Subsystem & Sim (MuJoCo) & Unit / host harness & iOS typecheck \\
+    \midrule
+    MCP server & yes, T1/T2 (\tkcode{validate}, \tkcode{test_kinebench}) & yes, T2 (\tkcode{test_mcp_errors}) & no \\
+    Embodied skills & yes, T1/T2 (cross-branch, \tkcode{test_skills}) & yes, T2 (skills audit suite) & no \\
+    KineBench & yes, T1/T2 (\tkcode{validate}, \tkcode{seer}) & yes, T2 (KB regression) & no \\
+    Phone client & yes, T2 (\tkcode{SimPhone}) & yes, T2 (\tkcode{test_phone}) & no \\
+    TK1Face logic & no & yes, T2 (macOS \tkcode{swiftc}) & yes, T1 (Swift 5 \& 6) \\
+    TK1Face app & no & no & yes, T1 (Swift 5 \& 6) \\
+    LLM adapters$^\dagger$ & yes, T2 (stand-ins only) & yes, T2 (\tkcode{FakeClaude}/\tkcode{FakeChat}) & no \\
+    \midrule
+    \multicolumn{4}{@{} >{\raggedright\arraybackslash}p{\tkwidewidth} @{}}{$^\dagger$LLM adapters run exclusively against scripted stand-in clients; signed \tkcode{.ipa}, physical iPhone, physical hardware, and live APIs are \emph{no} for all seven rows.} \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+Across the repository test suite, six \tkcode{pytest.mark.xfail(strict=True)} decorators (seven parametrized test items across both branches) record active hardware and firmware holds that remain visible and uncontradicted:
+\begin{enumerate}
+  \item \emph{Baseline carry hip torque (Paper~08 scope):} in \tkcode{tests/test_arm_poses.py} (lines~68\nobreakdash--71, both branches), single-leg stance holding \tkqty{0.5}{\kilo\gram} in the standard \tkcode{carry} pose drives \tkcode{left_hip_roll} (\tkcode{RS03}) to \tkqty{13.28}{\newton\meter} cyclic torque against the \tkqty{13.00}{\newton\meter} gate ($+2.2\%$). A companion test asserts \tkcode{left_hip_roll} is the sole exceeding joint.
+  \item \emph{Actuator torque limit (Paper~08 scope):} the skills audit suite (line~1760, commit \tkcode{7197f8e3}) holds the Option~B firmware \tkcode{Param.LIMIT_TORQUE} (\tkcode{0x700B}) motor-register contract pending bench validation on physical actuators.
+  \item \emph{Output-flange thread depth}~\cite{tk2026p05}\emph{:} in \tkcode{tests/test_actuator_interfaces.py} (lines~105\nobreakdash--125, two parametrized items, both branches), vendor STEP versus 2-D drawing thread-depth discrepancies hold on \tkcode{RS02} (\tkqty{6.0}{\milli\meter} vs.\ \tkqty{7.0}{\milli\meter}) and \tkcode{RS06} (\tkqty{4.7}{\milli\meter} vs.\ \tkqty{6.0}{\milli\meter}), awaiting commissioning step~C3.
+  \item \emph{Servo-rail fuse interrupting capacity (hardware-power suite, line~71; both branches, electrical hold}~\cite{tk2026p06}\emph{):} the \tkqty{12}{\volt} \tkcode{0997005.WXN} MINI fuse (\tkqty{1}{\kilo\ampere} limit vs.\ \tkqty{1.1}{\kilo\ampere}\nobreakdash--\tkqty{1.9}{\kilo\ampere} pack fault current), awaiting \tkcode{KLKD005} before step~C7.
+  \item \emph{Structural CAD holds (hardware-CAD suite, lines~197 and 223; two decorators, both branches, mechanical holds}~\cite{tk2026p05}\emph{):} \tkcode{L08}/\tkcode{L09} M3 cone breakout clearance and \tkcode{P04} battery strap-slot clearances pending pre-fabrication CAD sign-off.
+\end{enumerate}
+Three conditional \tkcode{pytest.skip} gates also govern host reproducibility: the CAD import hook (\tkcode{tests/conftest.py}, lines~53\nobreakdash--68, promoted to hard failure via \tkcode{TK1_REQUIRE_CAD=1}), the macOS/Xcode \tkcode{xcrun} and \tkcode{iphoneos} SDK check on Linux hosts, and \tkcode{DEFAULT_POLICY.exists()} for \tkcode{assets/policies/walk.onnx} (present in all audited trees).
+
+\subsection{Task validity and cross-branch compatibility}
+\label{sec:task_validity}
+
+Before a benchmark can evaluate frontier models, every task-seed pair must satisfy two validity invariants through the deployed tool interface: solvability by a privileged oracle and non-triviality under inaction. Running \tkcode{python -m kinebench validate --seeds 3} executes \tkcode{OracleAgent} and \tkcode{NullAgent} on all seven tasks across seeds 0\nobreakdash--2 (21 task-seed cells). A cell is marked \tkcode{ok} if and only if neither episode errors (\tkcode{_is_errored}), the oracle succeeds (\tkcode{score = 1.0, success = True}), and the null agent fails (\tkcode{success = False}); any \tkcode{BAD} cell causes \tkcode{validate} to exit with status~1. Complementing \tkcode{validate}, \tkcode{tests/test_kinebench.py} runs parametrized oracle-pass and null-fail assertions at \tkcode{seed = 3} (marked \tkcode{@pytest.mark.slow}, T2).
+
+In our T1 execution at commit \tkcode{96587d73} (Figure~\ref{fig:kinebench_validation_matrix}), \emph{all 21 of 21 task-seed cells pass} (\tkcode{oracle} score 1.0, \tkcode{null} score 0.0, zero errors). Standing manipulation oracles take deterministic robot-seconds across seeds 0\nobreakdash--2: \tkcode{pick-named} and \tkcode{nearest-hand} need \tkqty{15.8}{\second} (3~calls), \tkcode{place-on-pad} \tkqty{22.8}{\second} (4~calls), \tkcode{sort-two} \tkqty{42.7}{\second} (6~calls), and \tkcode{count} \tkqty{0.0}{\second} (1~call). Bipedal tasks vary with sampled distances (\tkcode{walk-to-ball}: \tkqty{12.8}{\second}\nobreakdash--\tkqty{14.0}{\second}, 3~calls; \tkcode{walk-and-pick}: \tkqty{25.5}{\second}\nobreakdash--\tkqty{26.2}{\second}, 4~calls), and every \tkcode{null} run ends in \tkqty{0.0}{\second} with 1~call. Independent audits (T3, Appendix~\ref{app:provenance}) likewise recorded 21/21 \tkcode{validate} cells \tkcode{ok} at commits \tkcode{a48b3d02} and \tkcode{96587d73}. Because three seeds per task yield a Clopper\nobreakdash--Pearson 95\% upper failure bound of 63.2\% for 0/3 failures, \tkcode{docs/kinebench.md} complements this smoke gate with 20-seed contact-scoring sweeps (0/20 failures across seeds 0\nobreakdash--19 of all four grip tasks, tightening the 95\% upper bound to 13.9\%, T2). Validity confirms kinematic reachability and non-triviality; it does not measure frontier-model capability, and summary tables always print \tkcode{count}'s $1/3$ chance floor on the top row.
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig_kinebench_validation_matrix.pdf}
+  \caption{All 21 KineBench oracle/null validity cells pass at commit \tkcode{96587d73} (T1), while the perception-only \tkcode{seer} baseline solves 3 of 6 \tkcode{pick-named} scenes (simulation only; no physical hardware exists). Top matrix: each task-seed cell splits horizontally into \tkcode{oracle} (left, pale sage-green fill = \tkcode{success = True}, score~1.0) and \tkcode{null} (right, diagonal slate-hatched white = \tkcode{success = False}, score~0.0), displaying verified score, robot-seconds, and tool calls from \tkcode{t1_validation_96587d73.json} (reach digest \tkcode{fdf5a105293b93a1}). Bottom strip: T1 \tkcode{seer} runs across seeds 0\nobreakdash--5 (\tkcode{s0}\nobreakdash--\tkcode{s2} pass in \tkqty{17.5}{\second}; \tkcode{s3}\nobreakdash--\tkcode{s5} miss in \tkqty{15.9}{\second}, \tkqty{4.7}{\second}, and \tkqty{11.6}{\second}; 10 calls each). Validity establishes solvability and non-triviality rather than frontier-model difficulty.}
+  \label{fig:kinebench_validation_matrix}
+\end{figure*}
+
+\paragraph{Offline T1 cross-branch compatibility audit (\tkcode{96587d73} $\to$ \tkcode{7197f8e3})}
+To quantify split-brain merge risk before combining the branches, we replayed every \tkcode{pick} and \tkcode{place} target generated by the 21 \tkcode{96587d73} oracle runs (15 manipulation cells comprising 27 manipulation operations, plus 6 non-manipulation cells) directly through commit \tkcode{7197f8e3}'s \tkcode{grasp_plan} and \tkcode{place_plan} planners (\tkcode{figures/data/t1_cross_branch_audit.json}, T1). With \tkcode{height=None} (triggering \tkcode{7197f8e3}'s fail-closed \tkqty{0.50}{\meter} clearance envelope), \emph{17 of 21 cells pass} (11 of 15 manipulation cells; 22 of 27 operations). Supplying exact prop heights rescues two operations (\tkcode{place-on-pad} seed~0 \tkcode{place} and seed~2 \tkcode{pick}), raising pass rate to \emph{18 of 21 cells} (12 of 15 manipulation cells; 24 of 27 operations). The three cells that still fail (\tkcode{place-on-pad} seeds~1\nobreakdash--2 \tkcode{place} and \tkcode{sort-two} seed~0 \tkcode{place}, all near the front table edge at $x \in \{0.17, 0.18\}\,\tkunit{\meter}$) are rejected by \tkcode{7197f8e3}'s stricter retraction, sag, and uprightness checks, confirming quantitatively why branch integration requires regenerating the reach cache and re-verifying all oracle cells under a new comparability epoch.
+
+\subsection{A perception-only scripted baseline}
+\label{sec:seer_baseline}
+
+To verify that the 13-tool surface is usable without privileged coordinates, \tkcode{SeeingAgent} (\tkcode{seer}) drives \tkcode{pick-named} using only \tkcode{stand}, \tkcode{point_head}, \tkcode{look("depth")}, five \tkcode{locate} calls, and \tkcode{pick}. Executing \tkcode{python -m kinebench run --agent seer --tasks pick-named --seeds 6} at commit \tkcode{96587d73} (T1, bottom strip of Figure~\ref{fig:kinebench_validation_matrix}) reproduces the repository baseline (\tkcode{docs/kinebench.md}, line~99, T2): \emph{3 of 6 scenes solved}, with 10 tool calls and zero errors per episode. Seeds 0, 1, and~2 succeed in \tkqty{17.5}{\second} each (holding the yellow block, blue block, and green can). Seeds 3, 4, and~5 miss with the target unheld (red can in \tkqty{15.9}{\second}, blue can in \tkqty{4.7}{\second} after early refusal, and yellow bottle in \tkqty{11.6}{\second}), demonstrating both visual-to-grasp executability and the fragility of minimal RGB chromaticity segmentation.
+
+Testing the six recorded \tkcode{seer} \tkcode{pick} calls against commit \tkcode{7197f8e3} in our T1 cross-branch audit (\tkcode{figures/data/t1_cross_branch_audit.json}) confirms the integration hazard in \tkcode{kinebench/agents.py} (lines~126\nobreakdash--128): \tkcode{seer} clips estimated object width to $[0.01, 0.07]\,\tkunit{\meter}$ and omits \tkcode{height} despite computing \tkcode{top[2]} and \tkcode{table[2]}. Two of six seeds---seed~4 (blue can) and seed~5 (yellow bottle), both clipped at \tkqty{0.07}{\meter}---exceed \tkcode{7197f8e3}'s tighter \tkcode{MAX_WIDTH = 0.05 m} (\tkcode{mcp_server/server.py}, line~440) and fail Pydantic validation before \tkcode{Robot.pick} runs. Even after clamping width to \tkqty{0.05}{\meter}, \tkcode{grasp_plan} accepts 5 of 6 seeds with \tkcode{height=None} (seed~5 fails) but only 3 of 6 with exact prop heights (seeds~0, 2, and~5 fail) because narrow width estimates (\tkqty{0.02}{\meter}\nobreakdash--\tkqty{0.03}{\meter}) push $\rho = h/w > 2.5$ into Eq.~\eqref{eq:upright_cone}'s stricter uprightness cone while \tkcode{height=None} still returns $0.70$. \tkcode{seer} makes no claim beyond \tkcode{pick-named} and is not a language-model score.
+
+\subsection{Interface parity and tool-contract tests}
+\label{sec:contract_tests}
+
+Four contract properties are pinned by automated test definitions (T2):
+\begin{enumerate}
+  \item \emph{Schema parity:} \tkcode{test_kinebench.py} verifies that \tkcode{Episode.tools()} exposes \tkcode{mcp.server.list_tools()} minus \tkcode{say} and \tkcode{listen} plus \tkcode{finish}, blocking schema drift within a repository commit.
+  \item \emph{Stand-in adapter loops:} \tkcode{ClaudeAgent} and \tkcode{ChatCompletionsAgent} execute full episodes against scripted stand-ins (\tkcode{FakeClaude}, \tkcode{FakeChat}), exercising inline JPEG returns, tool errors, malformed JSON accounting, and token-limit \tkcode{AgentError} isolation without live API calls.
+  \item \emph{MCP server contracts:} \tkcode{test_mcp_errors.py}, \tkcode{test_mcp_cameras.py}, and the MCP regression suite under \tkcode{tests/} pin verbatim \tkcode{Failed: <reason>} transparency, full-disk non-fatal logging during \tkcode{stop}, \tkcode{NaN} $\to$ \tkcode{null} serialization, \tkcode{walk_armed} redaction, \tkcode{json.dumps}-quoted \tkcode{listen} transcripts, tool-to-skill bound parity, schema-refusal logging, pre-start cancellation lock release, and \tkcode{attach} concurrency safety.
+  \item \emph{Static test inventory:} Table~\ref{tab:test_inventory} reports exact AST counts of \tkcode{def test_*} functions across both code branches. We separate the 10 core/audit modules (294 functions across \tkcode{a48b3d02} and \tkcode{edfd7ab4}, growing to 304 across \tkcode{96587d73} and \tkcode{7197f8e3}) from 20 additional Paper~08-scoped skill, vision, IK, commissioning, and safety test modules (174 functions), totaling 30 modules and 478 test functions. These figures are static source counts, \emph{not} execution pass counts.
+\end{enumerate}
+
+\begin{table*}[tbp]
+  \centering
+  \caption{Thirty Paper~08-scoped automated test modules define 478 \tkcode{def test_*} functions across the two unmerged branches (static source counts, \emph{not} execution pass counts; neutral aliases used for audit suites). The 20 additional skills-branch modules comprise nine named suites (\tkcode{test_check.py}, \tkcode{test_grasp.py}, \tkcode{test_uvc.py}, \tkcode{test_abort.py}, \tkcode{test_arm_poses.py}, \tkcode{test_carry.py}, \tkcode{test_look.py}, \tkcode{test_safety_boundary.py}, and \tkcode{test_walk.py}; 61 functions) plus 11 anonymized skill regression suites (113 functions).}
+  \label{tab:test_inventory}
+  \small
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.70in} l S[table-format=3.0] S[table-format=3.0] >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    Test module (or alias) & Branch & {\tkcode{a48b}/\tkcode{edfd}} & {\tkcode{9658}/\tkcode{7197}} & Scope and verified properties (T2 definitions) \\
+    \midrule
+    \tkcode{tests/test_kinebench.py} & KB/iOS & 9 & 9 & 7-task oracle/null (\tkcode{seed=3}); parity; \tkcode{FakeClaude}/\tkcode{FakeChat}; \tkcode{seer} \\
+    KineBench regression & KB/iOS & 6 & 6 & \tkcode{SERVING}/\tkcode{CLOSED}; contact scoring; settle time; \tkcode{nearest-hand} \\
+    \tkcode{tests/test_phone.py} & KB/iOS & 12 & 12 & Wire protocol (\tkcode{FakeApp}); stale frames; \tkcode{SimPhone}; \tkcode{base_on_floor} \\
+    Phone/iOS regression & KB/iOS & 38 & 39 & macOS \tkcode{swiftc} harnesses; \tkcode{iphoneos} tc; \tkcode{REASONS}; array/DAG/\tkcode{MaskedArray} \\
+    Sim/KB/iOS audit suite & KB/iOS & 85 & 87 & JSONL, surrogates, reach cache, settle, iOS depth \& \tkcode{SensorsController}, \tkcode{count} \\
+    \midrule
+    \tkcode{tests/test_skills.py} & Skills & 7 & 7 & Core \tkcode{pick}, \tkcode{place}, \tkcode{walk_to}, \tkcode{locate}, \tkcode{point_head} behaviors \\
+    \tkcode{tests/test_mcp_cameras.py} & Skills & 1 & 1 & Lazy camera failure isolation \\
+    \tkcode{tests/test_mcp_errors.py} & Skills & 4 & 4 & \tkcode{guarded_tool} transparency and call-log guarantees \\
+    MCP regression suite & Skills & 10 & 10 & Full-disk \tkcode{stop}, \tkcode{NaN}$\to$\tkcode{null}, redaction, quoting, cancel, \tkcode{attach} \\
+    Skills audit suite & Skills & 122 & 129 & Skill regressions incl.\ MuJoCo replays, ray carving, sag, parked, swept back \\
+    \midrule
+    \emph{Subtotal (10 core/audit)} & \emph{Both} & {294} & {304} & \emph{KB/iOS 150 $\to$ 153 (\tkcode{96587d73}) + Skills 144 $\to$ 151 (\tkcode{7197f8e3})} \\
+    20 additional P08 modules & Skills & {---} & 174 & Walk (38), \tkcode{check} (20), vision (14), sim (13), grasp (8), UVC (8), IK/safety \\
+    \midrule
+    Total P08 scope (30 mods) & Both & {---} & 478 & Static \tkcode{def test_*} source count (not an execution pass count) \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+\subsection{Adversarial-input robustness}
+\label{sec:adversarial_robustness}
+
+Tables~\ref{tab:adversarial_defenses_kb} and~\ref{tab:adversarial_defenses_phone} enumerate all 24 adversarial-input classes across JSONL parsing, reach caching, Python array coercion, phone wire decoding, and TK1Face. Three regression harnesses landed at commit \tkcode{96587d73} (T2 test definitions), complemented by our T1 iPhoneOS compiler verification:
+\begin{enumerate}
+  \item \emph{iOS depth-guard and \tkcode{SensorsController} harness:} compiles the pure-logic Swift files on macOS under Swift~5 complete strict concurrency with warnings as errors (Appendix~\ref{app:repro}), testing them both directly on a \tkcode{.userInitiated} GCD queue and over loopback TCP through \tkcode{LineServer} and \tkcode{RobotResponder}. It refuses 600-deep nested objects and arrays, depth-9 objects, and 600-deep UTF-16LE objects cleanly without crashing the \tkqty{512}{\KiB} worker stack. It simultaneously accepts depth-8 objects and \tkcode{face} captions holding 600 \texttt{\{} characters and escaped quotes (\texttt{\textbackslash"}, \texttt{\textbackslash\textbackslash"}), then confirms live \tkcode{pose} and \tkcode{status} replies on the same and fresh connections. Independently, our T1 iPhoneOS SDK~27.2 typecheck confirms all 12 Swift files exit~0 with zero diagnostics under both Swift~5 and Swift~6 modes.
+  \item \emph{Python array-like shield suite:} verifies explicit refusal of \tkcode{MaskedArray} inputs (all-masked, partial, unmasked, nested, and via \tkcode{__array__}) alongside single-pass isolation against mutating \tkcode{__float__} hooks and sibling leaf mutation. It also rejects depth-bypass and binary DAG bombs (\tkcode{[d62, w62]}, \tkcode{dag40}, \tkcode{empty_dag40}), catches lying \tkcode{__len__} hooks, and enforces total \tkcode{ValueError} containment of dunder exceptions.
+  \item \emph{Numeric normalization suite for \tkcode{count}:} verifies acceptance of \tkcode{2.0} and trailing periods alongside refusal of \tkcode{"2.5"}, negatives, hedged lists, and boolean \textup{\texttt{finish(\{"answer": true\})}}.
+\end{enumerate}
+
+\subsection{Skill-safety regressions in simulation}
+\label{sec:skill_regressions}
+
+Independent audit of skills commit \tkcode{edfd7ab4} (T3) uncovered two critical silent failures reproduced directly in MuJoCo scenes. First, \tkcode{pick} ignored an already parked arm, swept through the adjacent bottle, knocked it over, and still reported success. Second, omitting \tkcode{height} disabled object-collision checks on \tkcode{pick} approach and post-\tkcode{place} retraction, letting \tkcode{place} return \tkcode{ok} with the bottle lying roughly \tkqty{13}{\centi\meter} away. Two lesser defects accompanied them: straight-back clearance failed open when a parked record omitted dimensions, and six \tkcode{can_tuck=True} returns skipped \tkcode{_torso_sag_safe}.
+
+Committed successor \tkcode{7197f8e3} (+1,867/${-}$521 lines across 10 files) addresses all four defects with 129 regression test functions in the skills audit suite (T2). It adds \tkcode{rpc_set_parked} persistence, parked-side \tkcode{pick} and \tkcode{skills/check.py} refusals, analytic swept-box straight-back clearance, \tkcode{_sync_parked_motion}, coaxial 3-D back-in, and \tkcode{_sag_unstick_pose}. Fail-closed \tkcode{MAX_HEIGHT = 0.50 m} envelopes tighten \tkcode{assets/arm_poses.json} from 551 targets (3,250 poses) to 471 targets (2,750 poses) and expose the \tkcode{EL05} \tkqty{0.766}{\newton\meter} versus \tkqty{0.7785}{\newton\meter} standstill margin cliff. Subsequent audit of \tkcode{7197f8e3} logged 8 open major findings (T3), notably showing that \tkcode{grasp_plan} and \tkcode{place_plan} pass raw \tkcode{height} into Eq.~\eqref{eq:upright_cone} so \tkcode{height=None} still returns $0.70$. Full defect lineage, open major summaries, and post-freeze rounds appear in Appendix~\ref{app:provenance}.

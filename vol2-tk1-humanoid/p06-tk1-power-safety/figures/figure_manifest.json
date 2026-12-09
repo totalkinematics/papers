@@ -1,0 +1,4358 @@
+{
+ "paper": {
+  "volume": "vol2-tk1-humanoid",
+  "slug": "p06-tk1-power-safety",
+  "working_title": "Power, Actuation, and Safety Supervision for the tk1 Humanoid"
+ },
+ "generator": "figures/gen_figures.py",
+ "command": "cd figures && P06_ROBOT_REPO=<robot checkout at 14990fa5> python -W error gen_figures.py",
+ "robot_commit": "14990fa59d98bf824002a00e6d40039211186d16",
+ "commits": [
+  {
+   "short": "14990fa5",
+   "sha": "14990fa59d98bf824002a00e6d40039211186d16",
+   "role": "pinned commit for every figure; reviewed in R22"
+  },
+  {
+   "short": "eaddb6e",
+   "sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d",
+   "role": "reviewed in R21; source of the @eaddb6e ghosts"
+  },
+  {
+   "short": "f493f1b",
+   "sha": "f493f1b9287daa868661fd1c1d3e9565af401065",
+   "role": "reviewed in R20"
+  },
+  {
+   "short": "baeb2e6",
+   "sha": "baeb2e6676b839c7a34fcb11f4e69d295485bbc7",
+   "role": "reviewed in R19"
+  }
+ ],
+ "style": {
+  "module": "_design_system/tk_plot_style.py",
+  "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+  "font": "Inter, embedded as TrueType (pdf.fonttype 42)",
+  "widths_in": {
+   "wide": 6.5,
+   "text": 4.6
+  },
+  "dpi": 300,
+  "label_pt": 8.0,
+  "tick_pt": 7.0,
+  "min_text_pt": 7.0,
+  "text_colours": [
+   "#15171C",
+   "#3A4150"
+  ],
+  "background": "#FFFFFF",
+  "grid": "#E2E6EC",
+  "axis_pt": 0.6
+ },
+ "environment": {
+  "python": "3.12.13",
+  "matplotlib": "3.11.2",
+  "numpy": "2.5.5",
+  "pillow": "13.0.0"
+ },
+ "provenance_classes": [
+  "committed-code",
+  "committed-test",
+  "docstring",
+  "plan-doc",
+  "reviewer-gate",
+  "reviewer-probe",
+  "author-check"
+ ],
+ "ledger_columns": [
+  "figure",
+  "quantity",
+  "value",
+  "label",
+  "anchor",
+  "commit_sha"
+ ],
+ "visual_inspection_method": "Each PNG was read at 300 dpi, whole and in zoomed crops, as a journal art director would: clipped, overlapping or stroke-crossed text; text under 7 pt or set in a hue; label, leader and arrow placement; grayscale and colour-blind legibility; wording against the banned list; every number against the paper and its sources. Problems were fixed in the script and the figure re-rendered and re-read until none were left.",
+ "summary": {
+  "figures": 10,
+  "provenance_rows": 413,
+  "flags": 60,
+  "visual_inspection_current": 10
+ },
+ "notes": [
+  "Provenance rows carry the T5 evidence-ledger columns (13_appendices.tex:71-107): figure, quantity, value, label (one of the seven classes in 01_introduction.tex:78-79), anchor, commit_sha.",
+  "commit_sha is the full SHA of the robot commit a row's anchor cites: the @sha tag on a robot-repository path (lowlevel/, tests/, docs/, sysid/), else the pinned commit. Rows citing only council reports, paper sections, the design plan or the score table carry null; their anchors name the file and line.",
+  "Sidecars: --sidecars writes figures/<stem>.provenance.json with the same T5 ledger rows as figure_manifest.json.",
+  "Vendored data: figures/data/council_tk1_power_bom_docs_r01_r22.tsv holds all 64 longitudinal scores plotted in Figure 10 for archival self-containment.",
+  "Print scale: all wide figures (6.5 in) are included via \\tkwidegraphic at 100 % scale; fig09 (4.6 in) is included at width=\\linewidth; fig10 (4.6 in) is included at width=\\linewidth.",
+  "Heights follow the content: fig01, fig02, fig03, fig04, fig05, fig06, fig07, fig08, fig09, fig10 are taller than the initial design heights, and each entry's height_note and flags document the geometry.",
+  "Print order: LaTeX numbers the floats fig01, fig02, fig03, fig04, fig05, fig08, fig06, fig07, fig09, fig10, so fig08 prints as Figure 6, fig06 prints as Figure 7, fig07 prints as Figure 8; the stems keep their original identifiers.",
+  "Renders are deterministic: neither the PDFs nor the PNGs carry timestamps, so the same inputs and library versions reproduce every file byte for byte (sha256 under files)."
+ ],
+ "figures": [
+  {
+   "stem": "fig01_power_architecture",
+   "print_number": 1,
+   "script": "figures/fig01_power_architecture.py",
+   "pdf": "figures/fig01_power_architecture.pdf",
+   "png": "figures/fig01_power_architecture.png",
+   "width_class": "wide",
+   "size_in": [
+    6.5,
+    3.85
+   ],
+   "dpi": 300,
+   "design_height_in": 2.79,
+   "height_note": "the 21:9 design height cannot hold the schematic, both stop lanes, the dump-band inset and the quoted rationale at 7 pt; 3.85 in keeps every label clear",
+   "latex": {
+    "include": "sections/02_system_overview.tex:12",
+    "span": "sections/02_system_overview.tex:10-16 (figure*, \\tkwidegraphic; caption :13-14)",
+    "environment": "figure*",
+    "options": "",
+    "print_width_in": 6.5,
+    "print_scale": 1.0
+   },
+   "files": {
+    "pdf": {
+     "bytes": 53711,
+     "sha256": "b10ce9b232016351b7843182497bd443105e135859a706e9ffba2d723f92561e",
+     "pages": 1,
+     "media_box_pt": [
+      468.0,
+      277.2
+     ],
+     "fonts": [
+      "Inter-Bold",
+      "Inter-Italic",
+      "Inter-Regular"
+     ],
+     "truetype_programs": 4,
+     "other_font_programs": 0,
+     "type3_fonts": 0
+    },
+    "png": {
+     "bytes": 457418,
+     "sha256": "dc0baa314b75b342be678dbfa4e49248bb4779c831cd1a21c64a449cda16f068",
+     "mode": "RGB",
+     "pixels": [
+      1950,
+      1155
+     ],
+     "dpi": [
+      299.999,
+      299.999
+     ]
+    }
+   },
+   "checks": {
+    "tk_style_warnings": 0,
+    "text_audit": "passed",
+    "geometry_audit": "not requested by the script",
+    "allowed_overlaps": 0,
+    "file_checks": "passed"
+   },
+   "render_notes": [
+    "fig01 drawn; margins callout bottom over pack block 0.38, notes last baseline over lane labels 0.12, notes last baseline over the FRM01 block 0.05, C5 note over footer 0.23, top of branch text under canvas top 0.47"
+   ],
+   "sources": [
+    "docs/bom.md",
+    "docs/build.md",
+    "docs/harness.md",
+    "lowlevel/powerboard.py",
+    "lowlevel/safety.py",
+    "tests/test_neon_2026_12_hardware_power.py"
+   ],
+   "provenance_counts": {
+    "committed-code": 5,
+    "committed-test": 1,
+    "docstring": 2,
+    "plan-doc": 27,
+    "author-check": 3
+   },
+   "provenance": [
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "pack",
+     "value": "12S LiPo: 2 x CNHL 6S 5000 mAh 40C",
+     "label": "plan-doc",
+     "anchor": "docs/bom.md:143",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "pack full charge",
+     "value": "50.4 V",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:76-77",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "bench supply",
+     "value": "Mean Well LRS-600-48, 48 V 12.5 A 600 W",
+     "label": "plan-doc",
+     "anchor": "docs/bom.md:74",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "bench full charge",
+     "value": "48.0 V",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:76-77",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "tether fuse",
+     "value": "20 A MINI 0997020.WXN at the supply end",
+     "label": "plan-doc",
+     "anchor": "docs/bom.md:55; docs/harness.md:110",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "never both at once",
+     "value": "never connect the supply and a pack at the same time; the tether's XT90 takes the packs' series-lead place on the fuse lead",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:976-978; docs/harness.md:75",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "main fuse",
+     "value": "50 A: JLLN050 Class T with packs, MAXI 0999050.ZXN on the bench",
+     "label": "plan-doc",
+     "anchor": "docs/bom.md:55, :147; docs/build.md:944-948",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "fuse ahead of the key",
+     "value": "the fuse block sits ahead of the XT90-S key",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:949; docs/harness.md:76",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "loop key",
+     "value": "XT90-S, breaks + only",
+     "label": "plan-doc",
+     "anchor": "docs/bom.md:63; docs/harness.md:76-77",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "power board",
+     "value": "RobStride power board V1.3",
+     "label": "plan-doc",
+     "anchor": "docs/bom.md:59",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "total trip",
+     "value": "20 A stand, 40 A legs or wheels; one total over four branches, a trip latches all four",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:81-86",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "factory trip",
+     "value": "80 A",
+     "label": "docstring",
+     "anchor": "lowlevel/safety.py:87; docs/build.md:728",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "trip rationale (quoted)",
+     "value": "1 ohm trunk short draws 48 A, 2.3 kW, nothing opens",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:728-730; lowlevel/safety.py:87-88",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "1 ohm short at 48 V",
+     "value": "48 A, 2.3 kW",
+     "label": "author-check",
+     "anchor": "docs/build.md:729-730",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "dump resistor",
+     "value": "Arcol HS100, 10 ohm, 100 W, on PRE/DIS_R",
+     "label": "plan-doc",
+     "anchor": "docs/bom.md:57; docs/harness.md:78",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "dump fuse",
+     "value": "3 A MINI 0997003.WXN",
+     "label": "plan-doc",
+     "anchor": "docs/bom.md:52; docs/harness.md:78",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "CAN link",
+     "value": "board CAN LINK to the hub's can4",
+     "label": "plan-doc",
+     "anchor": "docs/harness.md:87",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "servo converter",
+     "value": "RSDW60G-12, 18-75 V in, isolated 12 V 5 A",
+     "label": "plan-doc",
+     "anchor": "docs/bom.md:146; docs/build.md:772",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "servo tee",
+     "value": "board side of the key, through a 5 A MINI 0997005.WXN",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:772-773; docs/harness.md:79",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "servos",
+     "value": "4 STS3215: left and right gripper, neck pan and tilt",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:775-778",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "servo feed vs stops",
+     "value": "the e-stop and RC stop do not cut the servo converter",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:779-780",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "C5",
+     "value": "MINI breaks 1 kA; a short past it draws 1.1-1.9 kA; owner decision",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:952-964",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "C5 test",
+     "value": "strict xfail",
+     "label": "committed-test",
+     "anchor": "tests/test_neon_2026_12_hardware_power.py:71-77",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "hardware lane",
+     "value": "board 5 V -> e-stop NC 2 -> cutoff 2 -> RC relay COM-NO -> FRM01 trigger",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:676-678; docs/harness.md:86, :93",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "FRM01 output",
+     "value": "NC output on the board's e-stop terminal, which cuts motor power while closed",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:678; docs/harness.md:95",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "FRM01 setting",
+     "value": "function 10, T1 = 0.3 s",
+     "label": "plan-doc",
+     "anchor": "docs/bom.md:61; docs/build.md:686-688",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "e-stop",
+     "value": "IDEC XW1E 2NC",
+     "label": "plan-doc",
+     "anchor": "docs/bom.md:54",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "thermal cutoffs",
+     "value": "SEKI ST-22 100 C NC, both strapped to the dump resistor",
+     "label": "plan-doc",
+     "anchor": "docs/bom.md:60; docs/build.md:485",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "RC relay",
+     "value": "5 V PWM relay, COM-NO in the trigger loop",
+     "label": "plan-doc",
+     "anchor": "docs/bom.md:58; docs/build.md:754-758",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "board 5 V",
+     "value": "feeds the stop chain only",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:762-763; docs/harness.md:86",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "software lane inputs",
+     "value": "e-stop NC 1 GPIO 4, cutoff 1 GPIO 6, RC ch 5 GPIO 5",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:666-668, :759; docs/harness.md:88",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "software lane action",
+     "value": "damps on any open input; motor power off 2 s after a hot cutoff 1",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:116, :372-373, :652-679",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "C7",
+     "value": "same 100 C part, either may open first; owner decision",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:680-683",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "dump offsets",
+     "value": "DUMP_START 6.0 V, DUMP_STOP 2.0 V",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:78-81",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "pack dump band",
+     "value": "52.4-56.4 V",
+     "label": "author-check",
+     "anchor": "lowlevel/powerboard.py:76-81 (50.4 + 2.0, + 6.0)",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "bench dump band",
+     "value": "50.0-54.0 V",
+     "label": "author-check",
+     "anchor": "lowlevel/powerboard.py:76-81 (48.0 + 2.0, + 6.0)",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "LRS-600-48 lowest trip",
+     "value": "55.2 V (trip 55.2-64.8 V, latches)",
+     "label": "docstring",
+     "anchor": "lowlevel/powerboard.py:82-83",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig01_power_architecture",
+     "quantity": "dump-band hazards",
+     "value": "tethered pack clamp starts above 55.2 V; bench clamp on a 50.4 V pack would not end",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:998-1003",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    }
+   ],
+   "flags": [
+    "Chain order follows docs/build.md:949 and harness.md:76 (50 A fuse ahead of the XT90-S key).",
+    "The two sources are drawn as alternative plugs into the fuse lead's one XT90 input (build.md:976-977): the tether keeps the 50 A fuse and the XT90-S key in circuit.",
+    "Height 3.85 in against the 2.79 in design height."
+   ],
+   "visual_inspection": {
+    "status": "current",
+    "inspected_png_sha256": "dc0baa314b75b342be678dbfa4e49248bb4779c831cd1a21c64a449cda16f068",
+    "result": "Whole view clean (R2): 5,000 mA·h, +2.0 V to +6.0 V, 5 V right-aligned cleanly, dashed 55.2 V line stops above full-charge label; zero overlaps or edge crowding."
+   }
+  },
+  {
+   "stem": "fig02_can_frame_layout",
+   "print_number": 2,
+   "script": "figures/fig02_can_frame_layout.py",
+   "pdf": "figures/fig02_can_frame_layout.pdf",
+   "png": "figures/fig02_can_frame_layout.png",
+   "width_class": "wide",
+   "size_in": [
+    6.5,
+    5.02
+   ],
+   "dpi": 300,
+   "design_height_in": 3.66,
+   "height_note": "three panels with the bursts, the sequence-ID callout and the decode table need 5.02 in at 7 pt; taller than the 16:9 design height",
+   "latex": {
+    "include": "sections/03_board_protocol.tex:12",
+    "span": "sections/03_board_protocol.tex:10-16 (figure*, \\tkwidegraphic; caption :13-14)",
+    "environment": "figure*",
+    "options": "",
+    "print_width_in": 6.5,
+    "print_scale": 1.0
+   },
+   "files": {
+    "pdf": {
+     "bytes": 60421,
+     "sha256": "44186386bba77b6c490654f8bbbb442346ae4fb424b54ffd54835872216f2cc7",
+     "pages": 1,
+     "media_box_pt": [
+      468.0,
+      361.44
+     ],
+     "fonts": [
+      "Inter-Bold",
+      "Inter-Italic",
+      "Inter-Regular"
+     ],
+     "truetype_programs": 5,
+     "other_font_programs": 0,
+     "type3_fonts": 0
+    },
+    "png": {
+     "bytes": 574121,
+     "sha256": "8481979db83e2ed4ae3a19cc0062caf3a16fe4d2dbd153f7083cf9c48b381478",
+     "mode": "RGB",
+     "pixels": [
+      1950,
+      1506
+     ],
+     "dpi": [
+      299.999,
+      299.999
+     ]
+    }
+   },
+   "checks": {
+    "tk_style_warnings": 0,
+    "text_audit": "passed",
+    "geometry_audit": "not requested by the script",
+    "allowed_overlaps": 0,
+    "file_checks": "passed"
+   },
+   "render_notes": [
+    "fig02 drawn; last baseline 0.10 in above the bottom of 5.02"
+   ],
+   "sources": [
+    "lowlevel/powerboard.py",
+    "tests/test_powerboard_clamp.py",
+    "lowlevel/safety.py",
+    "docs/build.md"
+   ],
+   "provenance_counts": {
+    "committed-code": 17,
+    "committed-test": 1,
+    "docstring": 4,
+    "plan-doc": 1,
+    "author-check": 3
+   },
+   "provenance": [
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "POWER_ID, HOST_ID",
+     "value": "0xAA, 0xFD",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:31-32",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "ON, OFF",
+     "value": "0xA1, 0xA0",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:34",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "VOLTS_ORDER",
+     "value": "\"<H\" (low byte first)",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:35-43",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "Type codes",
+     "value": "1 CONTROL, 2 QUERY, 3 STATUS, 4 BRANCH_CURRENTS, 5 VERSION, 6 AUTO_REPORT, 7 READ_PARAM, 8 WRITE_PARAM",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:131-139",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "types 4 and 5",
+     "value": "enum entries only: no builder, no parser",
+     "label": "author-check",
+     "anchor": "lowlevel/powerboard.py:131-139 (grep: no other use)",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "Param registers",
+     "value": "0x6004, 0x6006, 0x8001, 0x8003, 0x8004; floats 0x8001/0x8003/0x8004",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:142-149, :212",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "0x6004 meaning",
+     "value": "1 disables the board's RF remote",
+     "label": "docstring",
+     "anchor": "lowlevel/powerboard.py:143",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "0x8003 meaning",
+     "value": "pack full-charge voltage; dumps above +6 V, stops at +2 V",
+     "label": "docstring",
+     "anchor": "lowlevel/powerboard.py:148",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "0x8001 accepted range",
+     "value": "10.0-80.0 A",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:242",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "FAULTS",
+     "value": "15 names, bits 0-14",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:152-168",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "host request ID",
+     "value": "(type << 24) | 0xAA, payload padded to 8 bytes",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:181-182",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "CONTROL bytes",
+     "value": "0 12 V, 1 motor, 2 24 V, 3 restart, 4 clear faults",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:185-197",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "CONTROL docstring",
+     "value": "byte 3 restarts, byte 4 clears; which ends a latched stop is learnt at C1",
+     "label": "docstring",
+     "anchor": "lowlevel/powerboard.py:192",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "WRITE_PARAM / READ_PARAM payloads",
+     "value": "\"<H2x\" + \"<f\"/\"<I\"; \"<H\"",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:216-225",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "reply ID",
+     "value": "0x0700AAFD",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:246-252",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "reply decode",
+     "value": "type 7; echo (low byte 0xAA) rejected; register bytes 0-1; value from byte 4; ID bits 8-23 unread",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:255-268",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "reply matching",
+     "value": "per-register FIFO of in-flight reads; no sequence ID",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1653-1654, :2189-2192",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "re-setup burst",
+     "value": "R 0x8003, R 0x8001, W 0x8003, W 0x8001, W 0x6004 = 1, AUTO_REPORT",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2289-2296, :351-362",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "bench baseline burst",
+     "value": "R 0x8001, W 0x8001, W 0x6004 = 1, AUTO_REPORT; 0x8003 waits for bench confirmation",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2241-2266 (docstring :2242-2244)",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "STATUS layout",
+     "value": "volts bytes 0-1, 2-3 (/100); byte 4 temperature; fault word bytes 5-7 little-endian, bit 22 motor power; current = ID bits 8-23 / 100; ID bits 0-7 unread",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2327-2340",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "48.00 V read high first",
+     "value": "0xC012 = 49,170 -> 491.70 V, outside 15-70 V",
+     "label": "author-check",
+     "anchor": "lowlevel/powerboard.py:35, :44-45 (docstring gives 491.7 V)",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "38.60 V read high first",
+     "value": "0x140F = 5,135 -> 51.35 V, inside 15-70 V",
+     "label": "author-check",
+     "anchor": "lowlevel/powerboard.py:35, :41-43",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "valid status range",
+     "value": "15.0-70.0 V",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:67-68",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "C2 byte-order check",
+     "value": "settled from C1's raw log (c0 12 = low byte first)",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:793",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "0x8003 factory default (tests, build doc)",
+     "value": "58 V",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:259, :270, :299; docs/build.md:792",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig02_can_frame_layout",
+     "quantity": "0x8003 factory default (code comments, V1B)",
+     "value": "60.0 V",
+     "label": "docstring",
+     "anchor": "lowlevel/powerboard.py:2233-2234, :2287; tests/test_powerboard_clamp.py:7727, :7742",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    }
+   ],
+   "flags": [
+    "The 0x8003 factory default disagrees between sources (58 V vs 60.0 V); drawn as unresolved, as the caption says."
+   ],
+   "visual_inspection": {
+    "status": "current",
+    "inspected_png_sha256": "8481979db83e2ed4ae3a19cc0062caf3a16fe4d2dbd153f7083cf9c48b381478",
+    "result": "Whole view clean (R2): bare bold (a)/(b)/(c) panel labels (titles in caption), bit-range labels clear tall ticks, increased box padding gives crisp air in all cells."
+   }
+  },
+  {
+   "stem": "fig03_monitor_state_machine",
+   "print_number": 3,
+   "script": "figures/fig03_monitor_state_machine.py",
+   "pdf": "figures/fig03_monitor_state_machine.pdf",
+   "png": "figures/fig03_monitor_state_machine.png",
+   "width_class": "wide",
+   "size_in": [
+    6.5,
+    4.6
+   ],
+   "dpi": 300,
+   "design_height_in": 3.66,
+   "height_note": "taller than the 16:9 design height so all 26 edges keep a direct label with no crossings",
+   "latex": {
+    "include": "sections/04_monitor_state_machine.tex:13",
+    "span": "sections/04_monitor_state_machine.tex:11-17 (figure*, \\tkwidegraphic; caption :14-15)",
+    "environment": "figure*",
+    "options": "",
+    "print_width_in": 6.5,
+    "print_scale": 1.0
+   },
+   "files": {
+    "pdf": {
+     "bytes": 49534,
+     "sha256": "4f9f73fea82a7c4db64d804d57a4252b735fc25c9882aa9391d7c00369b9df4f",
+     "pages": 1,
+     "media_box_pt": [
+      468.0,
+      331.2
+     ],
+     "fonts": [
+      "Inter-Bold",
+      "Inter-Italic",
+      "Inter-Regular"
+     ],
+     "truetype_programs": 4,
+     "other_font_programs": 0,
+     "type3_fonts": 0
+    },
+    "png": {
+     "bytes": 398056,
+     "sha256": "77ccf12cf0e34892a49dd144c4a67430ed2dd10ab475a020542a525b808edbc5",
+     "mode": "RGB",
+     "pixels": [
+      1950,
+      1380
+     ],
+     "dpi": [
+      299.999,
+      299.999
+     ]
+    }
+   },
+   "checks": {
+    "tk_style_warnings": 0,
+    "text_audit": "passed",
+    "geometry_audit": "passed",
+    "allowed_overlaps": 0,
+    "file_checks": "passed"
+   },
+   "render_notes": [
+    "fig03: 26 edges; edges, guards, from/to, findings and anchors match Table A1 (26 rows)"
+   ],
+   "sources": [
+    "lowlevel/powerboard.py@14990fa5",
+    "lowlevel/powerboard.py@eaddb6e",
+    "lowlevel/safety.py@14990fa5",
+    "docs/build.md@14990fa5",
+    "sections/13_appendices.tex (Table A1)",
+    "council-r22-tk1-power-bom-docs-{opus,carbon,neon}.md",
+    "council-r21-tk1-power-bom-docs-{opus,neon}.md"
+   ],
+   "provenance_counts": {
+    "committed-code": 53,
+    "reviewer-probe": 9
+   },
+   "provenance": [
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "S0 steady",
+     "value": "set up, nothing pending",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1876-2155",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "S1 verify read",
+     "value": "every VERIFY_EVERY",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2100-2109",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "S2 querying",
+     "value": "at most every QUERY_EVERY",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2110-2118",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "S3 setup owed",
+     "value": "after a restart or a silence",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1887-1914",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "S4 bench source not confirmed",
+     "value": "composite of S4a, S4b, S4c",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2037-2099",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "S4a confirmation window open",
+     "value": "-",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2037-2078, :1813-1824",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "S4b baseline sent",
+     "value": "flag",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2091-2099, :2241-2266",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "S4c hover watch armed",
+     "value": "flag",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1979-1983, :2011-2012",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "S5 re-setup burst",
+     "value": "-",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2082-2090, :2268-2306",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "S6 awaiting read-back",
+     "value": "-",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2177-2227",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "S7 BusError retry",
+     "value": "every QUERY_EVERY",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2297-2306, :2255-2263",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "pending fill",
+     "value": "S3, S4, S5, S7; S6 while a written read is queued",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1720-1738, :1769-1772; lowlevel/safety.py:826-833",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "L1 source refused",
+     "value": "50.4 V clamp + setup_error; cleared by a silence restart (E7)",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1826-1874, :1887-1895 (clear :1891)",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "L2 key_cycle_owed",
+     "value": "persisted; cleared by acknowledge_key_cycle or --wait-cycle",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2157-2163, :1192-1309, :948-1037",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "L3 readback_lost",
+     "value": "advisory; until daemon restart",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1692-1718; docs/build.md:1037-1043",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "L4 persist error",
+     "value": "no reset in code",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2157-2169, :1682",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "L4 quoted message",
+     "value": "could not persist ... shut the PC down and pull the XT90-S key for 5 s",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2165-2167",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "blocking latches",
+     "value": "L1, L2, L4 through board_block",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:826-833",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "board_block gates",
+     "value": "stand, walk, set_velocity, set_arms",
+     "label": "committed-code",
+     "anchor": "lowlevel/control.py:493, :524; lowlevel/daemon.py:594, :620",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E11d origin",
+     "value": "any state while source = bench",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1789-1798",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E0 no configure reply",
+     "value": "start -> S3 (else S0)",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1686-1689, 1887",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E1 every 10.0 s",
+     "value": "S0 -> S1",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2100-2109",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E2 read matches",
+     "value": "S1 -> S0",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2209-2213, 2227",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E3 read differs",
+     "value": "S1 -> S3",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2214-2226",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E4 board quiet",
+     "value": "any -> S2",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2110-2118",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E5 reply, no restart",
+     "value": "S2 -> S0",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1906-1908",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E6 restart detected",
+     "value": "S2 -> S3",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1909-1914",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E7 gap > silence",
+     "value": "any -> S3",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1887-1905",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E8 source = bench",
+     "value": "S3 -> S4",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1813-1824, 2037-2078",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E9 baseline sent",
+     "value": "S4a -> S4b",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2091-2099, 2241-2266",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E10 bench confirmed",
+     "value": "S4 -> S5",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1821-1824, 2083-2090",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E11a out-of-range frame",
+     "value": "S4a -> S4c",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1979-1983, 2011-2012",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E11b out of range 0.8 s",
+     "value": "S4 -> L1",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1984-1993, 2007-2010",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E11c hover 2.4 s",
+     "value": "S4c -> L1",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1800-1811, 1855-1874, 1994-1995",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E11d high 1.6 s / 3.2 s",
+     "value": "any bench -> L1",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1790-1798, 1838-1853, 1984-1986",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E12 source = pack",
+     "value": "S3 -> S5",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2082-2090",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E13 burst sent",
+     "value": "S5 -> S6",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2289-2296",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E14 BusError",
+     "value": "S5/S4b -> S7",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2255-2263, 2297-2306",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E15 retry due",
+     "value": "S7 -> S3/S4",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2088, 2097",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E16 read-back matches",
+     "value": "S6 -> S0",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2177-2208",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E17 read-back differs",
+     "value": "S6 -> L2",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2157-2163, 2193-2207",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E18 written read lost",
+     "value": "S6 -> L3",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1692-1718",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "E19 persist fails",
+     "value": "L2 -> L4",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2164-2169",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "L2 exit boot ID / 5 s silence",
+     "value": "L2 -> S0",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:948-1037, 1192-1309",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "Ghost 1 expired by query",
+     "value": "S6 -> L3 @eaddb6e",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1721-1736@eaddb6e (expire call :1725)",
+     "commit_sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "Ghost 2 read skipped",
+     "value": "S5 @eaddb6e",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2214-2215@eaddb6e",
+     "commit_sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "VERIFY_EVERY",
+     "value": "10.0 s",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1514",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "QUERY_EVERY",
+     "value": "1.0 s",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1510",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "BENCH_REGEN_WINDOW",
+     "value": "0.8 s",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1517",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "BENCH_CONFIRM_TIMEOUT",
+     "value": "2.4 s",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1523",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "BENCH_HIGH_DUTY_MIN / BENCH_HIGH_WINDOW",
+     "value": "1.6 s / 3.2 s",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1532, :1529",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "KEY_CYCLE_MIN_SILENCE",
+     "value": "5.0 s",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:62",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "FULL_CHARGE[PACK]",
+     "value": "50.4 V",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:76",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "R22-A-5 on E3",
+     "value": "open",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:170",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "R22-A-2 on E11a",
+     "value": "open",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:121",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "R22-B-2 / C-2 on E11c",
+     "value": "open",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:76; council-r22-tk1-power-bom-docs-neon.md:67",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "[T,F] on E16 and E18 (R22-A-1, B-1, C-1)",
+     "value": "open, all three seats",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:55; council-r22-tk1-power-bom-docs-carbon.md:26; council-r22-tk1-power-bom-docs-neon.md:27",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "R22-A-3 on E17",
+     "value": "open",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:146",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "R22-A-4 on L2 exit",
+     "value": "open",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:156",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "R21-A-1 (Ghost 1)",
+     "value": "replaced at 14990fa5",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-opus.md:49-56",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "R21-C-1 (Ghost 2)",
+     "value": "replaced at 14990fa5",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-neon.md:31",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig03_monitor_state_machine",
+     "quantity": "R21-A-2 (note under E11c)",
+     "value": "hover-timeout message at eaddb6e",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-opus.md:101",
+     "commit_sha": null
+    }
+   ],
+   "flags": [
+    "Finding ids are set in ink beside the mauve hollow triangle (house text-colour rule), not in purple as the design plan asks.",
+    "Height 4.60 in against the 3.66 in design height, so every edge keeps a direct label.",
+    "Layout departs from the plan's grid and fig03_layout.json is not produced: latches run L4 (top right), L2, L3, L1 so no edges cross; E15 is drawn as a fork, E14 as a merge, and E4/E7 as one 'any state' bus.",
+    "L2 exit's guard 'boot ID / 5 s silence' is 21 characters (plan limit 18), as in Table A1.",
+    "The [T,F] triangles on E16 and E18 are abbreviated; the key defines [T,F] as R22-A-1, B-1, C-1 (Table A1: 'Open [T,F] (all 3 seats)').",
+    "Ghost edges carry no triangle; R21-A-2 (a diagnostics finding, not an edge) is a slatedeep note under E11c.",
+    "Ghosts are drawn slate dashed rather than hair grey: hair has 1.57:1 contrast on white, slate 4.84:1 (WCAG 1.4.11 asks 3:1 for graphics).",
+    "S6's partial pending fill is a lower-left half fill, explained in the key.",
+    "board_block is cited as lowlevel/safety.py:826-833; 04_monitor_state_machine.tex:69 cites safety.py:819-833 (which adds _board_reasons :819-824).",
+    "E11d leaves an 'any bench state' origin: _sustained_bench_overvoltage (:1789-1798) runs whenever source = bench, not only inside S4.",
+    "L1, L3 and L4 clearing actions are written inside their boxes, not drawn as exit arrows: only L2's exit is a Table A1 row, and the caption promises one edge per row.",
+    "The double-border key reads 'blocking latch (board_block)', as the caption does. board_block gates stand, walk, set_velocity and set_arms (lowlevel/control.py:493, :524; lowlevel/daemon.py:594, :620); 04_monitor_state_machine.tex:76 names only stand, walk and set_arms while citing daemon.py:594, which is rpc_set_velocity."
+   ],
+   "visual_inspection": {
+    "status": "current",
+    "inspected_png_sha256": "77ccf12cf0e34892a49dd144c4a67430ed2dd10ab475a020542a525b808edbc5",
+    "result": "Whole view clean (R2): horizontal arrow labels lifted for crisp clearance, key cites Sec. 10, all 26 edges verified against merged longtable Table A1. Geometry audit passed."
+   }
+  },
+  {
+   "stem": "fig04_prewrite_readback_timing",
+   "print_number": 4,
+   "script": "figures/fig04_prewrite_readback_timing.py",
+   "pdf": "figures/fig04_prewrite_readback_timing.pdf",
+   "png": "figures/fig04_prewrite_readback_timing.png",
+   "width_class": "wide",
+   "size_in": [
+    6.5,
+    5.2
+   ],
+   "dpi": 300,
+   "design_height_in": 4.33,
+   "height_note": "taller than the 3:2 design height: eight lanes keep 0.12 in bars, two reply sub-rows and 7 pt text, and the two callouts sit under the time axis",
+   "latex": {
+    "include": "sections/05_prewrite_readback_fifo.tex:13",
+    "span": "sections/05_prewrite_readback_fifo.tex:11-18 (figure*, \\tkwidegraphic; caption :14-16)",
+    "environment": "figure*",
+    "options": "",
+    "print_width_in": 6.5,
+    "print_scale": 1.0
+   },
+   "files": {
+    "pdf": {
+     "bytes": 61173,
+     "sha256": "fba9b486be0e8c1270012fee8116185724982ba498f350b2cf4a1af76458d631",
+     "pages": 1,
+     "media_box_pt": [
+      468.0,
+      374.4
+     ],
+     "fonts": [
+      "Inter-Bold",
+      "Inter-Italic",
+      "Inter-Regular"
+     ],
+     "truetype_programs": 5,
+     "other_font_programs": 0,
+     "type3_fonts": 0
+    },
+    "png": {
+     "bytes": 640039,
+     "sha256": "e744f6c4e04e7e4812ead796b7c29ae269a03cff9f063d71c6a6bb5621337c5e",
+     "mode": "RGB",
+     "pixels": [
+      1950,
+      1560
+     ],
+     "dpi": [
+      299.999,
+      299.999
+     ]
+    }
+   },
+   "checks": {
+    "tk_style_warnings": 0,
+    "text_audit": "passed",
+    "geometry_audit": "passed",
+    "allowed_overlaps": 0,
+    "file_checks": "passed"
+   },
+   "render_notes": [
+    "fig04: H 5.20 in, callouts 3.16 + 3.08 in (hl=0.93 hr=1.24, quote 6 lines), 13 stall calls, 34 printed numbers with provenance; caption and section 05 carry all 25 checked strings; quote matches lowlevel/powerboard.py:2189-2192 at 14990fa5"
+   ],
+   "sources": [
+    "lowlevel/powerboard.py@14990fa5",
+    "lowlevel/powerboard.py@eaddb6e",
+    "tests/test_powerboard_clamp.py@14990fa5",
+    "sections/05_prewrite_readback_fifo.tex",
+    "council-r22-tk1-power-bom-docs-carbon.md",
+    "council-r22-tk1-power-bom-docs-neon.md",
+    "council-r22-tk1-power-bom-docs-opus.md",
+    "council-r21-tk1-power-bom-docs-neon.md",
+    "council-r21-tk1-power-bom-docs-opus.md"
+   ],
+   "provenance_counts": {
+    "committed-code": 18,
+    "committed-test": 21,
+    "reviewer-probe": 8,
+    "author-check": 4
+   },
+   "provenance": [
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "READ_REPLY_TIMEOUT",
+     "value": "1.0 s",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:64",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "BENCH_REGEN_WINDOW",
+     "value": "0.8 s",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1517",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "_setup_frames() writes",
+     "value": "W 0x8003, W 0x8001, W 0x6004 = 1, auto_report(True)",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:351-362",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "_set_up_again() reads both registers before the burst",
+     "value": "R 0x8003, R 0x8001 (targets 0x8003, 0x8001)",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2268-2291 (:2289-2290)",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "_PendingRead fields",
+     "value": "wanted, sent_at, written",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1550-1557",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "Monitor._reads",
+     "value": "one deque per register, oldest entry first",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1653",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "_prepare_pre_write_read()",
+     "value": "always sends READ_PARAM and appends an F entry",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2229-2239",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "T after the baseline 0x8001 write leaves the socket",
+     "value": "pending_trip.written = True",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2252-2253",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "T after each re-setup write leaves the socket",
+     "value": "pending_reads[idx].written = True",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2293-2296",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "each reply pops the oldest entry",
+     "value": "queue.popleft()",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2183",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "reply with no written entry left",
+     "value": "return without a record (discarded)",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2186-2188",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "bottom-left callout",
+     "value": "lowlevel/powerboard.py:2189–2192 quoted verbatim",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2189-2192",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "_expire_reads()",
+     "value": "pops head entries at READ_REPLY_TIMEOUT; an F entry sets nothing",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1701-1717",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "expiry runs only in poll()",
+     "value": "after the received replies are handled",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1876, :2036",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "setup_pending at 14990fa5",
+     "value": "no expiry",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1720-1738",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "second read skipped at eaddb6e",
+     "value": "if param in self._reads: return",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py@eaddb6e:2214-2215",
+     "commit_sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "eaddb6e docstring",
+     "value": "'always caught'",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py@eaddb6e:2208-2213",
+     "commit_sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "stall expiry at eaddb6e",
+     "value": "setup_pending called _expire_reads(self._now())",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py@eaddb6e:1725",
+     "commit_sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "R22Board test double",
+     "value": "replies carry the register value at send time; defaults clamp 48.0, trip 20.0; drop, delay, hold and ENOBUFS hooks",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7613-7673",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "V1B trip",
+     "value": "overcurrent = 20.0 (20 A)",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7718",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "V1B first entry",
+     "value": "now = 10.0 (t = 0 at 10.00 s)",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7724",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "V1B first reply",
+     "value": "20.0 A, delayed to 10.85 (t = 0.85)",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7723",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "V1B brownout",
+     "value": "board falls back to 60.0 V / 80.0 A",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7727-7728",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "V1B re-setup",
+     "value": "10.80 (t = 0.80); second reply 80.0 A delayed to 11.20 (t = 1.20)",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7733-7734",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "V1B read times",
+     "value": "[10.0, 10.8]",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7737",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "V1B polls",
+     "value": "10.85, 11.05, 11.20",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7738-7741",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "V1B end state",
+     "value": "key_cycle_owed names 80 A and 60.0 V; readback_lost None; state file {clamp, trip}; board_block set",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7742-7745",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "[F,T] timeout",
+     "value": "READ_REPLY_TIMEOUT patched to 2.0 s",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7826",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "[F,T] board",
+     "value": "R22Board(trip=80.0): 80.0 A replies",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7828",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "[F,T] first entry",
+     "value": "now = 5.0 (t = 0 at 5.00 s); reply dropped; BusError on the write, so E0 F",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7838",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "[F,T] retry entry",
+     "value": "hold_all_reads; now = 6.0 (t = 1.00); E1 T",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7843",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "[F,T] poll",
+     "value": "held 80.0 A reply polled at 6.05 (t = 1.05): pops E0, checks E1; owed '80 A'",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7849-7853",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "[F,T] end",
+     "value": "state file has trip; E1 stays queued",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7854-7855",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "[T,T] queue (0x8003)",
+     "value": "48.0 V @ 5.00 T, 50.4 V @ 6.00 T, built directly",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7865-7866",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "[T,T] reply",
+     "value": "48.0 V reply injected with no read, polled at 6.05: owed 48.0 V and 50.4 V; file clamp wants 50.4",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7867-7872",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "stall board",
+     "value": "R22Board(clamp=60.0, trip=80.0)",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7876",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "stall start",
+     "value": "now = 8.5 (t = 0 at 8.50 s), both replies already received",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7885",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "stall calls",
+     "value": "13 board_block()/report() calls, 8.6 s to 9.8 s, no poll()",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7891-7896",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "stall drain",
+     "value": "poll() at 9.8 s (t = 1.30) handles 80.0 A: owed; board_block() = owed",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7898-7902",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "(b) R21 Seat C V1B_DELAYED probe",
+     "value": "39/200 BENCH seeds: W 20 A over 80 A with the read skipped, reply 20.0 A agrees",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-neon.md:31-65",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "(f) stall expiry ghost at eaddb6e",
+     "value": "expired at 1.0 s by setup_pending",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-opus.md:49, :74-80",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "(e) Seat B [T,F] trace",
+     "value": "E0 at 5.0 (reply dropped); re-setup 5.80 with ENOBUFS on the 0x8001 write; 20.0 A reply at 5.85 pops E0 clean; E1 F expires at 6.80 (t = 1.80); four indicators empty",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:26-74",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "Candidate 1 (loss_sensitive)",
+     "value": "silent losses 4/5,000 -> 0 on (e); fails (e') & Regime A (9 viol.)",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:74; figures/verify_fifo_bmc.py",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "(e′) reordered trace",
+     "value": "E1's 20.0 A reply at 5.85 pops E0; E0's 80.0 A reply at 5.90 pops E1 (F) and is discarded; zero dropped frames",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-neon.md:42-45",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "Candidate 3 (target inheritance)",
+     "value": "false cleans 6/2,000 -> 0 on (e'); 0 viol. in Regime A, fails Regime B (9 viol.)",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-neon.md:47, :49-65; figures/verify_fifo_bmc.py",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "Candidate 2 (ambiguous flag)",
+     "value": "0 viol. in Regime A, fails Regime B (9 viol., 12 benign warn)",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:55-108; figures/verify_fifo_bmc.py",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "Strict serialized (|Q_p| <= 1)",
+     "value": "0 viol. in Regimes A & B (142 disc. states, 1,639 Regime-A zones, 2,221 Regime-B zones; Sec. 5.5)",
+     "label": "author-check",
+     "anchor": "figures/verify_fifo_bmc.py; sections/05_prewrite_readback_fifo.tex (Table 2)",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "R22-B-1, R22-C-1",
+     "value": "open findings (major): silent obligation loss",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md, council-r22-tk1-power-bom-docs-neon.md",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "lane origins",
+     "value": "t = 0 at 10.00 s (b, c), 5.00 s (d to e′), 8.50 s (f)",
+     "label": "author-check",
+     "anchor": "tests/test_powerboard_clamp.py:7724, :7838, :7885",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "(b) drawing",
+     "value": "reconstruction of the eaddb6e path on the V1B clock",
+     "label": "author-check",
+     "anchor": "lowlevel/powerboard.py@eaddb6e:2214-2215",
+     "commit_sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d"
+    },
+    {
+     "figure": "fig04_prewrite_readback_timing",
+     "quantity": "brownout mark",
+     "value": "drawn at t = 0.025, between the 10.00 and 10.05 polls",
+     "label": "author-check",
+     "anchor": "tests/test_powerboard_clamp.py:7724-7729",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    }
+   ],
+   "flags": [
+    "Height is set from the callouts (about 4.8 in) against the 4.33 in design height: eight lanes keep 0.12 in bars, two reply sub-rows and 7 pt text.",
+    "Queue entries are drawn as lifeline bars instead of the plan's per-event chip rows, which collided at 7 pt; reply-window bands were dropped because no key or caption explains them.",
+    "Per-event absolute times are replaced by one origin per lane (printed under the lane name) and a shared relative axis.",
+    "Lane (b) is an author-check reconstruction of the eaddb6e path from the Round 21 Seat C V1B_DELAYED probe; eaddb6e already had _PendingRead.written.",
+    "Lanes (b)-(f) show only the 0x8001 queue except (d') (0x8003); lane (a) shows both. The 0x8003 results (60.0 V) appear only in the end chips.",
+    "The brownout is drawn at t = 0.025, between the 10.00 and 10.05 polls; the R21 probe says 'during the 0.8 s confirm'.",
+    "(d') runs under the 2.0 s patch with a reply the test injects, so it has no in-flight line.",
+    "The plan cites the Seat C fix as neon :65; it spans council-r22-...-neon.md:49-65.",
+    "Section 05 cites the stall drain as :1721-1725, a docstring; the drain is poll() (:1876) and its expiry call (:2036).",
+    "The plan's 'also compared' continuations are written as text on the lanes.",
+    "The retry burst after 6.80 in (e) is not drawn.",
+    "Seat A's fifo_probe4 case (c) (ENOBUFS on W 0x8003) is not drawn; (e) follows Seat B (ENOBUFS on W 0x8001).",
+    "Pop arrows are 0.7 pt rather than the plan's 0.4 pt so they read at print size.",
+    "Probe T bars use a 25 % cobalt tint and a dashed outline so probes never look committed.",
+    "The (b) end chip is vermilion ('blind overwrite') rather than the plan's grey 'no record'.",
+    "In (f) the entry sits on the upper level so the 13 call dots sit under their label; the 13th call and the poll share t = 1.30, so the pop arrow passes the last dot.",
+    "In (d) and (d') the retry entry E1 is drawn with an open right end: it is still queued when the test ends.",
+    "13_appendices.tex:11 promises figures/*.provenance.json sidecars; provenance lives in figure_manifest.json (gen_figures.py --sidecars writes them on request)."
+   ],
+   "visual_inspection": {
+    "status": "current",
+    "inspected_png_sha256": "e744f6c4e04e7e4812ead796b7c29ae269a03cff9f063d71c6a6bb5621337c5e",
+    "result": "Whole view clean (R2): Inter math subscript |Q_p| <= 1, exact timed DBM BMC repair summaries, snug top-aligned callout boxes without bottom void. Geometry audit passed."
+   }
+  },
+  {
+   "stem": "fig05_bench_confirm_windows",
+   "print_number": 5,
+   "script": "figures/fig05_bench_confirm_windows.py",
+   "pdf": "figures/fig05_bench_confirm_windows.pdf",
+   "png": "figures/fig05_bench_confirm_windows.png",
+   "width_class": "wide",
+   "size_in": [
+    6.5,
+    4.22
+   ],
+   "dpi": 300,
+   "design_height_in": 3.66,
+   "height_note": "four stacked rows plus a notes column and the V5 inset need 4.22 in; taller than the 16:9 design height",
+   "latex": {
+    "include": "sections/06_bench_confirmation.tex:13",
+    "span": "sections/06_bench_confirmation.tex:11-17 (figure*, \\tkwidegraphic; caption :14-15)",
+    "environment": "figure*",
+    "options": "",
+    "print_width_in": 6.5,
+    "print_scale": 1.0
+   },
+   "files": {
+    "pdf": {
+     "bytes": 56443,
+     "sha256": "ff0945717537c1c3e7bfefa6f95c28737efaa1e8d4506fe36adad4a9d98d2aab",
+     "pages": 1,
+     "media_box_pt": [
+      468.0,
+      303.84
+     ],
+     "fonts": [
+      "Inter-Bold",
+      "Inter-Italic",
+      "Inter-Regular"
+     ],
+     "truetype_programs": 4,
+     "other_font_programs": 0,
+     "type3_fonts": 0
+    },
+    "png": {
+     "bytes": 415278,
+     "sha256": "3b413382c71ad063716017a6432130c704ec930f8dc6c124c307b3a0ed210dcf",
+     "mode": "RGB",
+     "pixels": [
+      1950,
+      1266
+     ],
+     "dpi": [
+      299.999,
+      299.999
+     ]
+    }
+   },
+   "checks": {
+    "tk_style_warnings": 0,
+    "text_audit": "passed",
+    "geometry_audit": "not requested by the script",
+    "allowed_overlaps": 0,
+    "file_checks": "passed"
+   },
+   "render_notes": [],
+   "sources": [
+    "tests/test_powerboard_clamp.py",
+    "lowlevel/powerboard.py",
+    "lowlevel/safety.py",
+    "council-r22-tk1-power-bom-docs-{opus,carbon,neon}.md"
+   ],
+   "provenance_counts": {
+    "committed-code": 7,
+    "committed-test": 10,
+    "docstring": 1,
+    "reviewer-gate": 1,
+    "reviewer-probe": 1,
+    "author-check": 6
+   },
+   "provenance": [
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "braking (d, p) patterns",
+     "value": "46",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7015-7016",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "braking false latches",
+     "value": "0/46 (clamp_writes == [], setup_error is None)",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7030",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "drawn braking pattern",
+     "value": "(d, p) = (0.7 s, 0.75 s), largest d/p of 46",
+     "label": "author-check",
+     "anchor": "tests/test_powerboard_clamp.py:7015, :7024-7029",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "drawn braking peak length",
+     "value": "0.70 s (longest over all 46 patterns: 0.70 s)",
+     "label": "author-check",
+     "anchor": "tests/test_powerboard_clamp.py:7024-7029",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "V5 inputs",
+     "value": "49.02 V, then round(49.00 + U(-0.02, 0.02), 4); Random(42); 600 frames at 0.05 s",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:6113-6118, :6130-6133",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "V5 frames above 49.0 V up to x = 2.4 s",
+     "value": "25 of 49",
+     "label": "author-check",
+     "anchor": "tests/test_powerboard_clamp.py:6113-6133",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "V5 longest run of readings <= 49.0 V up to x = 2.4 s",
+     "value": "7 frames",
+     "label": "author-check",
+     "anchor": "tests/test_powerboard_clamp.py:6113-6133",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "V5 50.4 V writes",
+     "value": "exactly one, at x <= 2.55 s",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:6138-6139",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "V5 refusal blocks the robot",
+     "value": "setup_error set; assert_blocked",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:6140-6141",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "3c inputs",
+     "value": "0.0 V and 48.0 V alternating, 70 frames at 0.05 s (35 + 35)",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7159-7161",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "3c 50.4 V write",
+     "value": "exactly one, at x <= 2.55 s",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7163-7164",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "3c refusal wording",
+     "value": "contains 'intermittently', not 'VOLTS_ORDER'",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7165",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "N inputs",
+     "value": "800 frames at 5 ms; 0.0 V when step % 60 == 0, else 48.0 V",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7915-7917",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "N out-of-range / in-range frames",
+     "value": "14 / 786",
+     "label": "author-check",
+     "anchor": "tests/test_powerboard_clamp.py:7915-7917",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "N outcome",
+     "value": "one 50.4 V write; setup_error names 'intermittently', 'outside 15 to 70 V', 'CAN', not 'VOLTS_ORDER'; board_block == setup_error; no time bound",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7919-7925",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "FULL_CHARGE",
+     "value": "pack 50.4 V, bench 48.0 V",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:76",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "SUPPLY_LOWEST_TRIP",
+     "value": "55.2 V",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:82",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "BENCH_MAX_INPUT",
+     "value": "49.0 V",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:84",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "BENCH_REGEN_WINDOW",
+     "value": "0.8 s",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1517",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "BENCH_CONFIRM_TIMEOUT",
+     "value": "2.4 s",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1523",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "BENCH_SETTLED_INPUT",
+     "value": "48.5 V",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1537",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "cumulative high record clears at <= 48.5 V",
+     "value": "between braking bumps",
+     "label": "docstring",
+     "anchor": "lowlevel/powerboard.py:1538-1540, :1612",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "valid status range",
+     "value": "15.0-70.0 V",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:67-68",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "confirm timer arms at the first post-restart frame (x = 0, rows 2-4)",
+     "value": "code reading",
+     "label": "author-check",
+     "anchor": "lowlevel/powerboard.py:1876-1904, :1927-1934, :1940-1945, :1982-1983, :2009-2010",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "R22-B-2 / R22-C-2",
+     "value": "open minor: hover-timeout OOR wording",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:76; -neon.md:67",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig05_bench_confirm_windows",
+     "quantity": "R22-A-2",
+     "value": "open minor: per-frame OOR arming untested (HOVER_OOR_NOT_ARMED survives)",
+     "label": "reviewer-gate",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:121-129",
+     "commit_sha": null
+    }
+   ],
+   "flags": [
+    "Inputs are regenerated in pure Python from the committed tests and outcomes are the tests' own assertions; row (a) is live monitoring with no silence restart.",
+    "OOR strip sits on top of each panel as the caption states."
+   ],
+   "visual_inspection": {
+    "status": "current",
+    "inspected_png_sha256": "3b413382c71ad063716017a6432130c704ec930f8dc6c124c307b3a0ed210dcf",
+    "result": "Whole view clean (R2): bare bold (a)-(d) labels eliminate OOR tick collision, 1.2 pt data traces and bound lines, centered x-axis title with generous clearance, panel (a) polyline clipped to T_MAX so PDF bounds stay strictly inside [72, 540] pt."
+   }
+  },
+  {
+   "stem": "fig06_latch_hierarchy",
+   "print_number": 7,
+   "script": "figures/fig06_latch_hierarchy.py",
+   "pdf": "figures/fig06_latch_hierarchy.pdf",
+   "png": "figures/fig06_latch_hierarchy.png",
+   "width_class": "wide",
+   "size_in": [
+    6.5,
+    5.68
+   ],
+   "dpi": 300,
+   "design_height_in": 3.66,
+   "height_note": "taller than the 3.66 in design height: six tiers in three columns, the e-stop chain, the 15-check strip and the key need the room at 7 pt with no overlaps",
+   "latex": {
+    "include": "sections/08_latch_hierarchy.tex:14",
+    "span": "sections/08_latch_hierarchy.tex:12-18 (figure*, \\tkwidegraphic; caption :15-16)",
+    "environment": "figure*",
+    "options": "",
+    "print_width_in": 6.5,
+    "print_scale": 1.0
+   },
+   "files": {
+    "pdf": {
+     "bytes": 54206,
+     "sha256": "185dbf385332304f92f99bf022480993e5d7b366d0affce1be07a22763164c58",
+     "pages": 1,
+     "media_box_pt": [
+      468.0,
+      408.96
+     ],
+     "fonts": [
+      "Inter-Bold",
+      "Inter-Italic",
+      "Inter-Regular"
+     ],
+     "truetype_programs": 4,
+     "other_font_programs": 0,
+     "type3_fonts": 0
+    },
+    "png": {
+     "bytes": 689683,
+     "sha256": "ccc38c1916eb38850087e75405ce3eb609137068a869c0c7f175edf5bfc1e7f0",
+     "mode": "RGB",
+     "pixels": [
+      1950,
+      1704
+     ],
+     "dpi": [
+      299.999,
+      299.999
+     ]
+    }
+   },
+   "checks": {
+    "tk_style_warnings": 0,
+    "text_audit": "passed",
+    "geometry_audit": "passed",
+    "allowed_overlaps": 0,
+    "file_checks": "passed"
+   },
+   "render_notes": [
+    "fig06: H 5.68 in, 5 tiers + chain, 3 strip rows, 1 key rows, 30 printed numbers with provenance; caption and section 08 carry all 10 checked strings; all 51 anchors re-read at 14990fa5"
+   ],
+   "sources": [
+    "lowlevel/safety.py@14990fa5",
+    "lowlevel/powerboard.py@14990fa5",
+    "lowlevel/real.py@14990fa5",
+    "lowlevel/control.py@14990fa5",
+    "lowlevel/daemon.py@14990fa5",
+    "docs/build.md@14990fa5",
+    "docs/bom.md@14990fa5",
+    "tests/test_neon_2026_12_hardware_power.py@14990fa5",
+    "sections/08_latch_hierarchy.tex",
+    "council-r22-tk1-power-bom-docs-opus.md",
+    "council-r22-tk1-power-bom-docs-carbon.md",
+    "council-r22-tk1-power-bom-docs-neon.md"
+   ],
+   "provenance_counts": {
+    "committed-code": 44,
+    "committed-test": 2,
+    "docstring": 4,
+    "plan-doc": 8,
+    "reviewer-probe": 4,
+    "author-check": 6
+   },
+   "provenance": [
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "L3 readback_lost",
+     "value": "pre-write read-back lost; advisory, never blocks",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1692-1718",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "L3 clears",
+     "value": "daemon restart (restart tk1-daemon)",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:1037-1043",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "[T,F] queue-loss finding (R22-A-1, R22-B-1, R22-C-1)",
+     "value": "open, all three seats",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:55; council-r22-tk1-power-bom-docs-carbon.md:26; council-r22-tk1-power-bom-docs-neon.md:27",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "dump resistor hot",
+     "value": "RESISTOR_HOT refuses stand and wake until cutoff 1 closes",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:847-848",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "battery_low",
+     "value": "43.2 V: a pack below it refuses stand (blocked() via reset())",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:65, :588-592, :531-550",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "battery_low clears",
+     "value": "a reading at or above 43.2 V",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:588-592",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "L1 bench refusal",
+     "value": "bench confirm fails -> 50.4 V clamp (pack full charge) and setup_error",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1826-1838, :76",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "R22-A-2",
+     "value": "open",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:121-129",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "R22-B-2 / R22-C-2",
+     "value": "open",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:76; council-r22-tk1-power-bom-docs-neon.md:67",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "L1 clears",
+     "value": "board silent for more than 3.0 s",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1887-1895; lowlevel/real.py:237-241",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "L2 key_cycle_owed",
+     "value": "a read-back reply differs from the written target",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2193-2207",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "L2 clears",
+     "value": "sysid.bench power-key-cycled, then the next daemon start",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1192-1309, :1649",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "R22-A-4",
+     "value": "open",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:156",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "L4 sticky setup_error",
+     "value": "the Monitor's persist of L2 raised OSError",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2157-2169, :1682, :1769-1772",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "L4 clears",
+     "value": "daemon restart (no reset in code)",
+     "label": "author-check",
+     "anchor": "lowlevel/powerboard.py:1682, :1769-1772",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "board_block() refusals (L1, L2, L4)",
+     "value": "stand, walk, set_velocity, set_arms",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:819-833; lowlevel/control.py:493, :524; lowlevel/daemon.py:594, :620",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "watchdog-path stand checks",
+     "value": "checks 2, 11 and 14 (IMU bridge, battery report, 0x7028)",
+     "label": "author-check",
+     "anchor": "lowlevel/safety.py:845-846, :858-860, :879-925",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "temperature_trip",
+     "value": "110 C; a winding above it damps",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:47, :398",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "winding trip clears",
+     "value": "stand at or below 110 C (the trip is a strict >)",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:398, :531-550",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "cutoff 1 open",
+     "value": "10 packets = 50 ms at 200 per s, then damp",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:111-115, :769-770; docs/build.md:671-672",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "cutoff 1 damp clears",
+     "value": "cutoff 1 closes; stand",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:847-848, :531-550",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "battery_trip",
+     "value": "40.8 V; a pack below it damps",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:63, :380",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "battery damp clears",
+     "value": "stand at or above 43.2 V",
+     "label": "author-check",
+     "anchor": "lowlevel/safety.py:531-550, :588-592",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "L1, L2 and L4 damp a running robot",
+     "value": "board_fault = setup_error or owed",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:773-776",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "command, feedback and IMU timeouts",
+     "value": "0.050 s = 50 ms each",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:28, :40-41, :385, :389, :407",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "bridge_gyro_stale_periods",
+     "value": "3 periods of 5 ms; the bridge then goes silent and the IMU timeout damps",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:107-110",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "battery_timeout",
+     "value": "3.0 s without a battery report damps",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:71, :374-376",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "data faults clear",
+     "value": "fresh data; stand",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:531-550",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "resistor_cut_after",
+     "value": "2.0 s with cutoff 1 open, then power off",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:116-120, :650-675; docs/build.md:673-674",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "resistor cut clears",
+     "value": "cutoff 1 closes; power-clear; stand",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:673-674",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "battery_cut_after",
+     "value": "60 s after the first fresh reading below 40.8 V",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:91-96, :606-648",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "battery cut clears",
+     "value": "a fresh reading at or above 43.2 V; power-clear",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:606-626, :849-850",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "stop_cut_timeout",
+     "value": "0.6 s: stop pressed and power still on latches wiring_fault",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:100-102, :688-707",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "wiring_fault clears",
+     "value": "daemon restart",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:299-300, :704-705",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "FAULTS bits 1 and 2",
+     "value": "power-chip overtemperature (bit 1), board overtemperature (bit 2)",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:152-168",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "FAULTS on the host",
+     "value": "decoded only; the board's own action is not documented",
+     "label": "author-check",
+     "anchor": "lowlevel/powerboard.py:2339, :2345",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "branch_overcurrent_stand / branch_overcurrent_legs",
+     "value": "20 A / 40 A, a total over all four branches; all four latch off until power is reapplied",
+     "label": "docstring",
+     "anchor": "lowlevel/safety.py:81-90",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "DUMP_START / DUMP_STOP",
+     "value": "dump above clamp + 6 V (6.0); stop below clamp + 2 V (2.0)",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:78-81",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "dump resistor",
+     "value": "HS100 10 ohm",
+     "label": "plan-doc",
+     "anchor": "docs/bom.md:57",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "board's own cutoff",
+     "value": "20 V; its clear is not documented",
+     "label": "docstring",
+     "anchor": "lowlevel/safety.py:92-96",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "actuator's own fault",
+     "value": "135 to 145 C; its clear is not documented",
+     "label": "docstring",
+     "anchor": "lowlevel/safety.py:48",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "LRS-600-48 overvoltage trip",
+     "value": "55.2 to 64.8 V, latches; its clear is not documented",
+     "label": "docstring",
+     "anchor": "lowlevel/powerboard.py:82-83",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "fuses",
+     "value": "50 A pack Class T; 50 A MAXI and 20 A MINI (tether); 5 A servo-feed MINI; 3 A dump",
+     "label": "plan-doc",
+     "anchor": "docs/bom.md:147, :55, :148, :52",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "5 A servo-feed fuse",
+     "value": "breaks 1 kA; a short past it draws 1.1 to 1.9 kA (strict xfail)",
+     "label": "committed-test",
+     "anchor": "tests/test_neon_2026_12_hardware_power.py:71-80; docs/bom.md:148",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "owner decision (C5)",
+     "value": "the strict xfail on the 5 A fuse's interrupt rating",
+     "label": "committed-test",
+     "anchor": "tests/test_neon_2026_12_hardware_power.py:71-80",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "actuator_watchdog",
+     "value": "0.100 s = 100 ms at 0x7028; the actuator drops to reset; re-enabled on stand",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:30-33, :879-925",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "e-stop chain",
+     "value": "board 5 V -> e-stop NC 2 -> cutoff 2 (100 C) -> RC relay COM-NO -> FRM01 (T1 = 0.3 s) -> board e-stop terminal",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:675-678; docs/bom.md:54, :58, :60, :61",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "cutoffs 1 and 2",
+     "value": "one SEKI ST-22 100 C part, plus or minus 5 C",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:680-683; docs/bom.md:60",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "owner decision (C7)",
+     "value": "if cutoff 2 opens first, power is cut 0.3 s later with no damping",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:680-683",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "FRM01 off-delay relay",
+     "value": "function 10, T1 = 0.3 s",
+     "label": "plan-doc",
+     "anchor": "docs/build.md:686-688; docs/bom.md:61",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "stop cut timing",
+     "value": "software expects power off within 0.6 s; the relay cuts after about 0.3 s",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:100-102",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "stand-check order (1 to 15)",
+     "value": "SafeRobot.reset() checks in source order; 5 to 10 are Supervisor.blocked() called at :852",
+     "label": "author-check",
+     "anchor": "lowlevel/safety.py:835-927, :570-595",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "check 1",
+     "value": "telemetry read failed (TELEMETRY_FAILED)",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:843-844",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "check 2",
+     "value": "IMU bridge silent (BRIDGE_SILENT)",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:845-846",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "check 3",
+     "value": "dump resistor hot (RESISTOR_HOT)",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:847-848",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "check 4",
+     "value": "battery cut latched",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:849-850",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "check 5",
+     "value": "wiring_fault",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:579-580",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "check 6",
+     "value": "volts not finite (not math.isfinite(battery.volts))",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:581-582",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "check 7",
+     "value": "setup_error (L1, L4)",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:583-584",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "check 8",
+     "value": "battery outside 15 to 70 V",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:67-68, :585-587",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "check 9",
+     "value": "below 43.2 V (battery_low)",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:588-592",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "check 10",
+     "value": "key_cycle_owed (L2)",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:593-594",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "check 11",
+     "value": "no battery report within 3.0 s (battery_missing)",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:858-860",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "check 12",
+     "value": "motor power off (the power board latched the stop)",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:861-875",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "check 13",
+     "value": "CAN bus fault",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:876-878",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "check 14",
+     "value": "0x7028 must read 100 ms",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:879-925",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "check 15",
+     "value": "joint, IMU or battery fault (Supervisor.reset())",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:927, :531-550",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig06_latch_hierarchy",
+     "quantity": "footer",
+     "value": "designed behavior at 14990fa5; none of it has run on hardware",
+     "label": "author-check",
+     "anchor": "sections/08_latch_hierarchy.tex:17",
+     "commit_sha": null
+    }
+   ],
+   "flags": [
+    "Height 5.68 in, set by the content, against the 3.66 in design height. With the caption (about 2.47 in with its skip) the float needs about 8.15 in: more than the 0.85 top fraction (about 7.05 in), so figure*[t] cannot place it, but it fits a float page (text height about 8.3 in); use [p] or [tp].",
+    "Trip values are set in ink, and all labels meet the 7 pt house minimum.",
+    "Open issues use Table 5 identifiers (O1-O5) and owner decisions (C5, C7).",
+    "The advisory row (L3) is drawn above the six tiers and is not counted as one.",
+    "The strip follows SafeRobot.reset() in source order (lowlevel/safety.py:835-927)."
+   ],
+   "visual_inspection": {
+    "status": "current",
+    "inspected_png_sha256": "ccc38c1916eb38850087e75405ce3eb609137068a869c0c7f175edf5bfc1e7f0",
+    "result": "Whole view clean (R2): increased leader jog clearance below tier rule, merged C7 note run removes stray spacing. Geometry audit passed."
+   }
+  },
+  {
+   "stem": "fig07_fault_coverage",
+   "print_number": 8,
+   "script": "figures/fig07_fault_coverage.py",
+   "pdf": "figures/fig07_fault_coverage.pdf",
+   "png": "figures/fig07_fault_coverage.png",
+   "width_class": "wide",
+   "size_in": [
+    6.5,
+    4.77
+   ],
+   "dpi": 300,
+   "design_height_in": 3.66,
+   "height_note": "taller than the 3.66 in design height: the 12-campaign ledger with outcome lines, the 12 x 12 matrix with nine footnotes and the two-column inset need the room at 7 pt with no overlaps",
+   "latex": {
+    "include": "sections/09_verification.tex:13",
+    "span": "sections/09_verification.tex:11-17 (figure*, \\tkwidegraphic; caption :14-15)",
+    "environment": "figure*",
+    "options": "",
+    "print_width_in": 6.5,
+    "print_scale": 1.0
+   },
+   "files": {
+    "pdf": {
+     "bytes": 60951,
+     "sha256": "95b3677311854fc7981786b9210544943e2a9aa51851b45cbf41294eb8a62889",
+     "pages": 1,
+     "media_box_pt": [
+      468.0,
+      343.44
+     ],
+     "fonts": [
+      "Inter-Bold",
+      "Inter-Italic",
+      "Inter-Regular"
+     ],
+     "truetype_programs": 5,
+     "other_font_programs": 0,
+     "type3_fonts": 0
+    },
+    "png": {
+     "bytes": 698842,
+     "sha256": "7303b5ef58de50d04b9fcaff8421817dfd73b654e15513e2dae83f66658b11b1",
+     "mode": "RGB",
+     "pixels": [
+      1950,
+      1431
+     ],
+     "dpi": [
+      299.999,
+      299.999
+     ]
+    }
+   },
+   "checks": {
+    "tk_style_warnings": 0,
+    "text_audit": "passed",
+    "geometry_audit": "passed",
+    "allowed_overlaps": 0,
+    "file_checks": "passed"
+   },
+   "render_notes": [
+    "fig07: H 4.77 in, 12 campaigns + 1 sub-row, 12 x 12 matrix (row pitch 0.11), 36 guide stubs, 39 printed numbers with provenance; caption and section 09 carry all 20 checked strings; all 49 test anchors re-read at 14990fa5; C1 body (201 lines) identical at eaddb6e; all 58 report anchors re-read"
+   ],
+   "sources": [
+    "tests/test_powerboard_clamp.py@14990fa5",
+    "tests/test_powerboard_clamp.py@eaddb6e",
+    "sections/09_verification.tex",
+    "outlines/design_plan.md",
+    "council-r20-tk1-power-bom-docs-opus.md",
+    "council-r20-tk1-power-bom-docs-neon.md",
+    "council-r21-tk1-power-bom-docs-opus.md",
+    "council-r21-tk1-power-bom-docs-carbon.md",
+    "council-r21-tk1-power-bom-docs-neon.md",
+    "council-r22-tk1-power-bom-docs-opus.md",
+    "council-r22-tk1-power-bom-docs-carbon.md",
+    "council-r22-tk1-power-bom-docs-neon.md"
+   ],
+   "provenance_counts": {
+    "committed-test": 13,
+    "docstring": 1,
+    "plan-doc": 4,
+    "reviewer-gate": 2,
+    "reviewer-probe": 31,
+    "author-check": 9
+   },
+   "provenance": [
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "(a) log axis",
+     "value": "seeds (count, log scale), ticks at 100, 300, 1,000, 3,000 and 10,000",
+     "label": "plan-doc",
+     "anchor": "outlines/design_plan.md:727",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "(a) ticks column",
+     "value": "printed only where a source reports ticks; en dash = not reported; n/a for named test cases",
+     "label": "plan-doc",
+     "anchor": "outlines/design_plan.md:730-734; sections/09_verification.tex:41-52",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "(a) commit groups",
+     "value": "f493f1b: F3, F4; eaddb6e: F5, F6, F7; 14990fa5: F1, F12, F2, F8, F9, F10, F11 (committed first; iter. 20, 21, 22)",
+     "label": "plan-doc",
+     "anchor": "outlines/design_plan.md:723-726; sections/09_verification.tex:41-52",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "campaigns drawn",
+     "value": "T3 rows 1-12; the mutation row (13) is drawn in fig09",
+     "label": "plan-doc",
+     "anchor": "outlines/design_plan.md:830; sections/09_verification.tex:53, :58",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C1 seeds",
+     "value": "600 seeds: range(600)",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:6584, :6659",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C1 steps",
+     "value": "280 steps of dt 0.05 s (14.0 s) per seed",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:6673, :6689",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C1 ticks",
+     "value": "168,000 = 600 x 280, the author's product (printed in italics)",
+     "label": "author-check",
+     "anchor": "sections/09_verification.tex:24, :41; tests/test_powerboard_clamp.py:6659, :6689",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C1 outcome",
+     "value": "passes in every seat's pytest gate (799, 796 and 769 passed)",
+     "label": "reviewer-gate",
+     "anchor": "sections/09_verification.tex:41; council-r22-tk1-power-bom-docs-opus.md:36; council-r22-tk1-power-bom-docs-carbon.md:15; council-r22-tk1-power-bom-docs-neon.md:13",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C1 history",
+     "value": "test body identical at eaddb6e and 14990fa5 (git show)",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:6583-6779@eaddb6e,14990fa5; sections/09_verification.tex:24",
+     "commit_sha": [
+      "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d",
+      "14990fa59d98bf824002a00e6d40039211186d16"
+     ]
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C1 scenarios",
+     "value": "10 named fault scenarios",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:6646-6657",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C2",
+     "value": "46 periodic arm-braking patterns on a 48.0 V bench supply; 0/46 false latches",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:6965-6968",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C3 seeds",
+     "value": "3,000-seed randomized state-machine fuzzer",
+     "label": "reviewer-probe",
+     "anchor": "council-r20-tk1-power-bom-docs-neon.md:19",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C3 outcome",
+     "value": "25/3,000 lost obligations (brownout during retry/confirmation)",
+     "label": "reviewer-probe",
+     "anchor": "council-r20-tk1-power-bom-docs-neon.md:43",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C4 seeds",
+     "value": "1,200 seeds per side, on f493f1b and on R19 (2,400 runs)",
+     "label": "reviewer-probe",
+     "anchor": "council-r20-tk1-power-bom-docs-opus.md:26",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "F4 outcome",
+     "value": "f493f1b never wrote 48.0 V onto a fitted pack; baeb2e6 did in 2 of 400 swap seeds",
+     "label": "reviewer-probe",
+     "anchor": "council-r20-tk1-power-bom-docs-opus.md:38",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C5",
+     "value": "3,100 seeds, 380 ticks each, 1,178,000 ticks; 0 invariant violations across all 3,100 seeds",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-carbon.md:22",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C5 invariants",
+     "value": "not itemized in the report",
+     "label": "author-check",
+     "anchor": "council-r21-tk1-power-bom-docs-carbon.md:22; sections/09_verification.tex:45",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C6 seeds",
+     "value": "200 BENCH + 200 12S pack seeds",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-neon.md:22",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C6 BENCH outcome",
+     "value": "39/200 seeds with blind 80.0 A -> 20.0 A overwrites without a pre-write read",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-neon.md:65",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C6 pack outcome",
+     "value": "0/200 erroneous 48.0 V writes on a 12S pack",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-neon.md:115",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C7",
+     "value": "14 black-box scenarios (A-N), all fail closed",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-opus.md:36-37",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C7 braking bumps",
+     "value": "0/141 deterministic and 0/150 randomized",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-opus.md:158",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C8",
+     "value": "6,000-seed general fuzzer; 0 setup_pending mutations (its invariant assertion)",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-neon.md:16, :84",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C9",
+     "value": "2,000-seed targeted fuzzer; 6/2,000 silent false-cleans, all [T,F]",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-neon.md:16, :47",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C10 seeds",
+     "value": "8,500+ seeds across three fuzzer models",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:17",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C10 pack writes",
+     "value": "0/8,500 seeds wrote 48.0 V onto a >= 48.8 V pack",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:96",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C10 bounded TX queue",
+     "value": "5,000-seed fuzzer; 4/5,000 silent losses on seeds 874, 2219, 3524, 3948 (SILENT_OBLIGATION_LOSS)",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:34, :74",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C10 ticks",
+     "value": "1,500+ ticks count stall fuzzing only, so the ticks cell is an en dash",
+     "label": "author-check",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:94",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C11",
+     "value": "fifo_probe.py and fifo_probe4.py, cases (a)-(d)",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:23, :67, :71-90, :114",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C11 outcome",
+     "value": "case (c) loses both key_cycle_owed and readback_lost",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:67, :81-85, :101",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C12 cases",
+     "value": "FIFO cases 1a, 1b, 1c, 1d (i), 1d (ii) and [T,T]; stall (2); Scenario N OOR (3)",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7592-7926 (:7682, :7711, :7747, :7782-7783, :7824, :7864-7866, :7874, :7904)",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "C12 outcome",
+     "value": "passes in every seat's gate; no [T,F] case",
+     "label": "reviewer-gate",
+     "anchor": "sections/09_verification.tex:25, :52",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "matrix C1",
+     "value": "F: post-silence and hot swaps, walking dips, braking spikes (docstring); F*: sub-silence brownout; r*: OOR frames (docstring only); r: BusError (one 0x6004 write), dropped READ (a down board drops reads; dead buses)",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:6584-6588, :6623-6624, :6632-6634, :6675-6680, :6724-6727, :6733-6735",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "matrix C2",
+     "value": "F: braking bump",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:6967-6968",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "matrix C3",
+     "value": "r: brownout during retry/confirmation (sub- and post-silence), 48.0 V bench + transient spikes, dead bus",
+     "label": "reviewer-probe",
+     "anchor": "council-r20-tk1-power-bom-docs-neon.md:43, :93",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "matrix C4",
+     "value": "F: hot pack swap (swap seeds)",
+     "label": "reviewer-probe",
+     "anchor": "council-r20-tk1-power-bom-docs-opus.md:38",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "matrix C5",
+     "value": "F: sub- and post-silence brownouts, hot pack swaps, walking-load dips, bench braking bumps, out-of-range glitches, partial BusErrors, loopback echoes, dropped/delayed READ_PARAM replies",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-carbon.md:22",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "matrix C6",
+     "value": "F: dropped and delayed reads; r: brownouts with varying silence, BusErrors",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-neon.md:65",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "matrix C7",
+     "value": "F: braking bumps, a BusError at every frame; r: brownouts, source swaps, mute boards",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-opus.md:36-37",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "matrix C8",
+     "value": "r*: control-loop stalls >= 1.0 s named beside the 6,000-seed assertion",
+     "label": "author-check",
+     "anchor": "council-r22-tk1-power-bom-docs-neon.md:84",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "matrix C9",
+     "value": "r: BusError (handoff/BusError-targeted)",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-neon.md:16",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "matrix C10",
+     "value": "F: bounded TX queue, control-loop stall; r: sub-silence brownout; r*: BusError and dropped READ from the [T,F] trace",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:17, :31-34, :94, :95",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "matrix C11",
+     "value": "F: sub-silence brownout, dropped pre-write reply, BusError",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:66-67",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "matrix C12",
+     "value": "F: sub- and post-silence brownouts, OOR frames, BusError, dropped or delayed replies, control-loop stall",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:7598-7605, :7657, :7693, :7698, :7747-7748, :7838, :7874, :7884, :7904",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "note 1",
+     "value": "sub-silence gaps of 0.45 to 2.8 s end on the pack with params 50.4 V, 80 A (factory trip) and 0; bus_error_brownout also resets in place",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:6679-6680, :6724-6727, :6733-6735",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "note 2",
+     "value": "sub-silence brownout detection verified when zero BusErrors occur",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:95",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "note 3",
+     "value": "the docstring names OOR frames; no scenario emits one",
+     "label": "author-check",
+     "anchor": "tests/test_powerboard_clamp.py:6588, :6646-6779",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "note 4",
+     "value": "the only injected send failure: BusError on the 0x6004 (REMOTE_CONTROL) write",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:6601, :6632-6634, :6719",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "note 5",
+     "value": "C10's BusError and dropped-reply cells rest on its [T,F] trace",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:31-34",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "note 6",
+     "value": "C1 asserts at most 7 queries/s (TX query flood): an oracle",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:6776-6779",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "note 7",
+     "value": "FuzzBoard appends each READ_PARAM reply at once",
+     "label": "committed-test",
+     "anchor": "tests/test_powerboard_clamp.py:6627-6629",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "note 8",
+     "value": "dropped/delayed replies, never reordered ones",
+     "label": "author-check",
+     "anchor": "council-r21-tk1-power-bom-docs-carbon.md:22; council-r21-tk1-power-bom-docs-neon.md:65; tests/test_powerboard_clamp.py:7598",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "note 9",
+     "value": "control-loop stalls named beside the 6,000-seed invariant assertion",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-neon.md:84",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "(c) C5",
+     "value": "3,100 seeds, 1,178,000 ticks; invariants not itemized; 0 invariant violations across all 3,100 seeds",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-carbon.md:22",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "(c) C6 BENCH",
+     "value": "200 seeds, ticks not reported; checks a pre-write read before each overcurrent write; 39/200 seeds with blind 80.0 A -> 20.0 A overwrites",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-neon.md:22, :65",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "(c) shared classes",
+     "value": "brownouts, BusErrors, dropped or delayed replies",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-carbon.md:22; council-r21-tk1-power-bom-docs-neon.md:65",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "(c) hypothesis",
+     "value": "the two campaigns checked different properties",
+     "label": "author-check",
+     "anchor": "outlines/design_plan.md:812",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "(c) note",
+     "value": "14990fa5 later gave each parameter its own pending-read FIFO (the single-slot _reads became a per-parameter deque)",
+     "label": "docstring",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:30; tests/test_powerboard_clamp.py:7595-7599",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "foot line",
+     "value": "C1 and C12 pass at 14990fa5 and neither reports the [T,F] loss; C9, C10 and C11 found it",
+     "label": "author-check",
+     "anchor": "sections/09_verification.tex:25, :49-52",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig07_fault_coverage",
+     "quantity": "footer",
+     "value": "every campaign simulated; reviewer probes ran on isolated clones and are not committed",
+     "label": "author-check",
+     "anchor": "sections/09_verification.tex:15, :59",
+     "commit_sha": null
+    }
+   ],
+   "flags": [
+    "Height 4.77 in, set by the content, against the 3.66 in design height. With the caption (about 2.20 in with its skip) the float needs about 6.97 in: within the 0.85 top fraction (about 7.05 in), so figure*[t] can place it.",
+    "Campaign identifiers renamed F1-F12 (Table 4) to avoid collision with commissioning gates C1-C9a.",
+    "F8 reads '(its stated check)' and F9 'same run as F8'.",
+    "The figure draws 12 campaigns (F1-F12); F13 (mutation runs) is drawn in fig09."
+   ],
+   "visual_inspection": {
+    "status": "current",
+    "inspected_png_sha256": "7303b5ef58de50d04b9fcaff8421817dfd73b654e15513e2dae83f66658b11b1",
+    "result": "Whole view clean (R2): bare bold (a)-(c) labels, greyscale-safe hollow green vs solid vermilion bars and upward/downward probe triangles, lifted ticks header, explicit unit."
+   }
+  },
+  {
+   "stem": "fig08_key_cycle_state_file",
+   "print_number": 6,
+   "script": "figures/fig08_key_cycle_state_file.py",
+   "pdf": "figures/fig08_key_cycle_state_file.pdf",
+   "png": "figures/fig08_key_cycle_state_file.png",
+   "width_class": "wide",
+   "size_in": [
+    6.5,
+    3.75
+   ],
+   "dpi": 300,
+   "design_height_in": 2.79,
+   "height_note": "taller than the 21:9 design height so the four columns keep 7 pt text, orthogonal connectors and no overlaps",
+   "latex": {
+    "include": "sections/07_key_cycle_persistence.tex:13",
+    "span": "sections/07_key_cycle_persistence.tex:11-17 (figure*, \\tkwidegraphic; caption :14-15)",
+    "environment": "figure*",
+    "options": "",
+    "print_width_in": 6.5,
+    "print_scale": 1.0
+   },
+   "files": {
+    "pdf": {
+     "bytes": 42378,
+     "sha256": "5143ae52e4f97aca5b8ddd88044f0bcd552167845699484f7aaae4e616581229",
+     "pages": 1,
+     "media_box_pt": [
+      468.0,
+      270.0
+     ],
+     "fonts": [
+      "Inter-Bold",
+      "Inter-Italic",
+      "Inter-Regular"
+     ],
+     "truetype_programs": 3,
+     "other_font_programs": 0,
+     "type3_fonts": 0
+    },
+    "png": {
+     "bytes": 475651,
+     "sha256": "6914e0dfa6ce819ef3bcf6c699d8a33e84167e02e49cbb366adb0ac204735392",
+     "mode": "RGB",
+     "pixels": [
+      1950,
+      1125
+     ],
+     "dpi": [
+      299.999,
+      299.999
+     ]
+    }
+   },
+   "checks": {
+    "tk_style_warnings": 0,
+    "text_audit": "passed",
+    "geometry_audit": "passed",
+    "allowed_overlaps": 0,
+    "file_checks": "passed"
+   },
+   "render_notes": [
+    "fig08: 11 boxes, 11 connectors, 7 printed numbers with provenance; caption and section 07 carry all 16 checked strings"
+   ],
+   "sources": [
+    "lowlevel/powerboard.py@14990fa5",
+    "lowlevel/safety.py@14990fa5",
+    "sysid/bench.py@14990fa5",
+    "lowlevel/control.py@14990fa5",
+    "lowlevel/daemon.py@14990fa5",
+    "docs/build.md@14990fa5",
+    "sections/07_key_cycle_persistence.tex",
+    "council-r22-tk1-power-bom-docs-opus.md",
+    "council-r13-tk1-power-bom-docs-{opus,carbon}.md"
+   ],
+   "provenance_counts": {
+    "committed-code": 45,
+    "docstring": 2,
+    "plan-doc": 1,
+    "reviewer-gate": 1,
+    "reviewer-probe": 1,
+    "author-check": 1
+   },
+   "provenance": [
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "state file path",
+     "value": "key-cycle-owed in systemd StateDirectory=tk1",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:46-47",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "state file contract",
+     "value": "persisted before WRITE_PARAM; cleared only by acknowledge_key_cycle()",
+     "label": "docstring",
+     "anchor": "lowlevel/powerboard.py:48-56",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "configure() reads the held 0x8003 and 0x8001",
+     "value": "validate=False",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1459-1462",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "configure() persists before the first frame",
+     "value": "record_key_cycle_owed() then bus.send",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1466-1482",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "clamp_test() persists before its 0x8003 write",
+     "value": "record :509, send :511, rollback :512-515",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:487-526",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "overcurrent_test() persists before its 0x8001 write",
+     "value": "record :552, send :554, rollback :555-558",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:533-569",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "OSError while persisting",
+     "value": "raised before any bus.send (no frame is sent)",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1477-1482, :1078-1080",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "BusError on the 0x8003 frame",
+     "value": "snapshot restored",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1481-1486",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "BusError on the 0x8001 frame",
+     "value": "snapshot restored, clamp re-recorded (trip undone, clamp kept)",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1487-1493",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "Monitor persists on a differing read-back reply",
+     "value": "_read_reply() -> _persist_record()",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2177-2208, :2157-2163",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "record_key_cycle_owed() on a rejected record",
+     "value": "raises OSError (refusing to overwrite)",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1078-1080",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "record_key_cycle_owed() merge",
+     "value": "clamp and trip entries merged",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1081-1083",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "entry fields",
+     "value": "wanted, reason; stored if known; boot_id if known and the flag is set",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1071-1075",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "CLAMP_NEEDS_KEY_CYCLE / TRIP_NEEDS_KEY_CYCLE",
+     "value": "True / True",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:658, :660",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "_write_state() steps",
+     "value": "mkstemp in daemon state dir, write, flush, fsync(fd), chmod 0644, os.replace",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:881-902 (mkstemp :891, fsync :895-897, chmod :898, replace :899)",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "file mode",
+     "value": "0644",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:898",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "parent state directory must exist (default path)",
+     "value": "raises otherwise",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:883-889",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "parent-directory fsync",
+     "value": "absent",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:881-902",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "'open durability gap'",
+     "value": "the paper's stated limitation",
+     "label": "plan-doc",
+     "anchor": "sections/07_key_cycle_persistence.tex:48",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "_MAX_STATE_BYTES",
+     "value": "16,384 bytes",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:751",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "_inspect_state() rejects symlinks",
+     "value": "O_NOFOLLOW -> ELOOP",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:765-770",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "_inspect_state() rejects non-regular files",
+     "value": "EOPNOTSUPP / ENXIO; S_ISREG",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:771-772, :791-792",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "_inspect_state() rejects files over the limit",
+     "value": "over 16,384 bytes",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:795-818",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "_inspect_state() rejects non-finite JSON values",
+     "value": "parse_constant=_reject_json_constant",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:820-821, :238",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "_inspect_state() rejects other keys",
+     "value": "keys must be a non-empty subset of clamp, trip",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:828",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "a rejected file still blocks",
+     "value": "load_key_cycle_owed() returns the error",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1090-1092",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "L2 key_cycle_owed loaded at Monitor start",
+     "value": "load_key_cycle_owed()",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1649",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "L2 set by the Monitor",
+     "value": "_persist_record()",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2158",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "L4 persist error",
+     "value": "the Monitor's record raised OSError",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:2164-2169",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "L4 reset",
+     "value": "none in code (sticky setup_error)",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1682, :1769-1772",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "board_block()",
+     "value": "setup_error or key_cycle_owed",
+     "label": "committed-code",
+     "anchor": "lowlevel/safety.py:819-833",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "board_block() gates",
+     "value": "stand, walk, set_velocity, set_arms",
+     "label": "committed-code",
+     "anchor": "lowlevel/control.py:493, :524; lowlevel/daemon.py:594, :620",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "sysid.bench power-key-cycled",
+     "value": "runs acknowledge_key_cycle()",
+     "label": "committed-code",
+     "anchor": "sysid/bench.py:31-33, :1540-1590",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "24 V rail",
+     "value": "PC on the board's 24 V output; the key pull reboots it",
+     "label": "docstring",
+     "anchor": "lowlevel/powerboard.py:58-61",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "default path boot_id check",
+     "value": "refuse if the current boot_id equals a recorded one",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1291-1301",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "no boot_id: operator-confirmed",
+     "value": "boot ID unavailable, or the record had none",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1302-1307",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "--wait-cycle",
+     "value": "wall-powered PC (or PC powered ahead of the key)",
+     "label": "committed-code",
+     "anchor": "sysid/bench.py:1155-1161",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "KEY_CYCLE_MIN_SILENCE",
+     "value": "5.0 s",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:62",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "witness timeout",
+     "value": "120 s (120.0)",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:954, :1201",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "STATUS reply after the silence",
+     "value": "required",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1000-1015",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "--wait-cycle skips the boot_id check",
+     "value": "evidence is the witnessed silence",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1284-1285",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "R22-A-4",
+     "value": "any CAN outage of 5.0 s or more passes as a key pull (open)",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:156",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "--reset-corrupt",
+     "value": "malformed regular file only",
+     "label": "committed-code",
+     "anchor": "sysid/bench.py:1162-1168; lowlevel/powerboard.py:1217-1223",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "--reset-corrupt with --wait-cycle",
+     "value": "witness, read registers, unlink",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1232-1236",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "--reset-corrupt without --wait-cycle",
+     "value": "fresh boot_id-stamped pending record",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1141-1189; sysid/bench.py:1540-1590",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "record unlinked",
+     "value": "after 0x8003 and 0x8001 read back finite, in range and at any recorded wanted value",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1103-1125, :1247-1283, :1308",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "CLAMP_TOLERANCE (wanted-value match)",
+     "value": "0.05",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:656",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "registers",
+     "value": "0x8003 discharge (clamp), 0x8001 overcurrent (trip)",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:146-147",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "next daemon start loads no L2",
+     "value": "restart procedure after power-key-cycled",
+     "label": "committed-code",
+     "anchor": "lowlevel/powerboard.py:1649; docs/build.md:1008-1017",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "footer",
+     "value": "no state file written on the robot computer; power-loss behavior untested",
+     "label": "author-check",
+     "anchor": "sections/07_key_cycle_persistence.tex:14",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig08_key_cycle_state_file",
+     "quantity": "R13 Seat A on the directory fsync",
+     "value": "called the missing fsync harmless",
+     "label": "reviewer-gate",
+     "anchor": "council-r13-tk1-power-bom-docs-opus.md:207",
+     "commit_sha": null
+    }
+   ],
+   "flags": [
+    "Height 3.75 in against the 2.79 in (21:9) design height so all four columns keep 7 pt text, orthogonal connectors and no overlaps.",
+    "witness_power_cycle() needs min_silent_probes = max(2, int(5.0 // 0.5)) = 10 unanswered probes at the 5.0 s default (lowlevel/powerboard.py:963); 07_key_cycle_persistence.tex:42 says 'at least 2'. The figure prints neither count.",
+    "The default path accepts 'operator-confirmed' evidence when the boot ID is unavailable or the record has none (lowlevel/powerboard.py:1302-1307); drawn as a slatedeep note.",
+    "With --wait-cycle the boot_id check is skipped (lowlevel/powerboard.py:1284-1285): the witnessed silence is the only evidence. --wait-cycle also covers a PC powered ahead of the key (sysid/bench.py:1155-1161); the row says 'wall-powered PC'.",
+    "board_block() gates four commands: stand, walk, set_velocity and set_arms (lowlevel/control.py:493, :524; lowlevel/daemon.py:594, :620). The paper and the code's own refusal message (lowlevel/powerboard.py:1270, docs/build.md:1026) name only stand, walk and set_arms.",
+    "The caption cites lowlevel/powerboard.py:47-56; the path constant starts at :46 (DEFAULT_KEY_CYCLE_STATE), as 07_key_cycle_persistence.tex:22 cites (:46-56).",
+    "The missing parent-directory fsync is drawn as an open durability gap (slate dashed, no triangle: it is the paper's stated limitation, not an open council finding). Round 13 Seat A called it harmless (council-r13-...-opus.md:207); Round 13 Seat B claimed a directory fsync exists (council-r13-...-carbon.md:173), which the code does not do.",
+    "L4 (persist error) is drawn although the caption omits it: it is how a failed Monitor persist blocks (lowlevel/powerboard.py:2164-2169; lowlevel/safety.py:819-833).",
+    "L2 in memory clears only at the next daemon start (Monitor.key_cycle_owed is set at :1649 and :2158 and never cleared in process; docs/build.md:1008-1017 restarts the daemon); 07_key_cycle_persistence.tex:38 says L2 clears only through acknowledge_key_cycle().",
+    "The text's limitation that a plain 'sudo reboot' rotates boot_id (07_key_cycle_persistence.tex:49) is not drawn.",
+    "07_key_cycle_persistence.tex:26 cites the rollback as :1481-1499; the rollback is :1481-1493 and :1494-1499 raise PowerSetupFailed.",
+    "--reset-corrupt without --wait-cycle does not unlink: it writes a boot_id-stamped pending record (lowlevel/powerboard.py:1141-1189) that the default path clears after a reboot. The row says so; the arrow to 'record unlinked' is the shared end state."
+   ],
+   "visual_inspection": {
+    "status": "current",
+    "inspected_png_sha256": "6914e0dfa6ce819ef3bcf6c699d8a33e84167e02e49cbb366adb0ac204735392",
+    "result": "Whole view clean: StateDirectory=tk1 and daemon state dir replace absolute host paths, 16,384 bytes formatted, O5 marker clean. Geometry audit passed."
+   }
+  },
+  {
+   "stem": "fig09_verification_gates",
+   "print_number": 9,
+   "script": "figures/fig09_verification_gates.py",
+   "pdf": "figures/fig09_verification_gates.pdf",
+   "png": "figures/fig09_verification_gates.png",
+   "width_class": "text",
+   "size_in": [
+    4.6,
+    3.62
+   ],
+   "dpi": 300,
+   "design_height_in": 3.45,
+   "height_note": "six gate rows, the open-issue row, the key and the footer need 3.62 in at 7 pt; the 4:3 design height is 3.45 in",
+   "latex": {
+    "include": "sections/09_verification.tex:79",
+    "span": "sections/09_verification.tex:77-83 (figure, width=\\linewidth; caption :80-81)",
+    "environment": "figure",
+    "options": "width=\\linewidth",
+    "print_width_in": 4.6,
+    "print_scale": 1.0
+   },
+   "files": {
+    "pdf": {
+     "bytes": 45850,
+     "sha256": "b5c99dce273de55e55071aa0ac59fbf328b6872d79953602917106213b2f8f63",
+     "pages": 1,
+     "media_box_pt": [
+      331.2,
+      260.64
+     ],
+     "fonts": [
+      "Inter-Bold",
+      "Inter-Italic",
+      "Inter-Regular"
+     ],
+     "truetype_programs": 4,
+     "other_font_programs": 0,
+     "type3_fonts": 0
+    },
+    "png": {
+     "bytes": 220484,
+     "sha256": "480b199f18e6c266d9c84eb24c411369aca62fed74c136e65a558ae7e438bb8c",
+     "mode": "RGB",
+     "pixels": [
+      1380,
+      1086
+     ],
+     "dpi": [
+      299.999,
+      299.999
+     ]
+    }
+   },
+   "checks": {
+    "tk_style_warnings": 0,
+    "text_audit": "passed",
+    "geometry_audit": "passed",
+    "allowed_overlaps": 0,
+    "file_checks": "passed"
+   },
+   "render_notes": [
+    "fig09 drawn"
+   ],
+   "sources": [
+    "council-r22-tk1-power-bom-docs-opus.md",
+    "council-r22-tk1-power-bom-docs-carbon.md",
+    "council-r22-tk1-power-bom-docs-neon.md"
+   ],
+   "provenance_counts": {
+    "reviewer-gate": 14,
+    "reviewer-probe": 6
+   },
+   "provenance": [
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "lint, Seat A",
+     "value": "ruff check --no-cache .: All checks passed (0 errors)",
+     "label": "reviewer-gate",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:34",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "lint, Seat B",
+     "value": "0 errors",
+     "label": "reviewer-gate",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:13",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "lint, Seat C",
+     "value": "0 errors",
+     "label": "reviewer-gate",
+     "anchor": "council-r22-tk1-power-bom-docs-neon.md:10",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "generator + X13.step parity, Seat A",
+     "value": "IDENTICAL; both boolean differences 0",
+     "label": "reviewer-gate",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:35, :38",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "generator + X13.step parity, Seat B",
+     "value": "byte-exact; sym_diff 0",
+     "label": "reviewer-gate",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:14",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "generator + X13.step parity, Seat C",
+     "value": "byte-exact; sym_diff 0",
+     "label": "reviewer-gate",
+     "anchor": "council-r22-tk1-power-bom-docs-neon.md:11-12",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "pytest, Seat A",
+     "value": "799 passed, 3 strict xfail, 43 files",
+     "label": "reviewer-gate",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:36",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "pytest, Seat B",
+     "value": "796 passed, 3 strict xfail, 46 suites",
+     "label": "reviewer-gate",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:15",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "pytest, Seat C",
+     "value": "769 passed, 3 strict xfail, 48 suites",
+     "label": "reviewer-gate",
+     "anchor": "council-r22-tk1-power-bom-docs-neon.md:13",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "path hygiene",
+     "value": "0 leaks in every seat",
+     "label": "reviewer-gate",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:37; council-r22-tk1-power-bom-docs-carbon.md:16; council-r22-tk1-power-bom-docs-neon.md:14",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "mutants, Seat A",
+     "value": "19/21 killed; 2 survive",
+     "label": "reviewer-gate",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:39",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "mutants, Seat B",
+     "value": "9/9",
+     "label": "reviewer-gate",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:17",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "mutants, Seat C",
+     "value": "22/22",
+     "label": "reviewer-gate",
+     "anchor": "council-r22-tk1-power-bom-docs-neon.md:18",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "stateful fuzzing, Seat A",
+     "value": "deterministic probes only; no fuzzer listed",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:22-28",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "stateful fuzzing, Seat B",
+     "value": "8,500+ seeds",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:17",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "stateful fuzzing, Seat C",
+     "value": "6,000 + 2,000 seeds",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-neon.md:16",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "R22-A-1",
+     "value": "minor",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:55-56",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "R22-B-1",
+     "value": "major",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-carbon.md:26-27",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "R22-C-1",
+     "value": "major",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-neon.md:27-28",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig09_verification_gates",
+     "quantity": "Seat A survivors",
+     "value": "HOVER_OOR_NOT_ARMED (R22-A-2), TARGETS_LAST_ONLY (R22-A-3)",
+     "label": "reviewer-gate",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:121-129, :146-149",
+     "commit_sha": null
+    }
+   ],
+   "flags": [
+    "Height 3.62 in against the 3.45 in (4:3) design height."
+   ],
+   "visual_inspection": {
+    "status": "current",
+    "inspected_png_sha256": "480b199f18e6c266d9c84eb24c411369aca62fed74c136e65a558ae7e438bb8c",
+    "result": "Whole view clean (R2): hollow diamond distinguishes Run A 19/21 (2 survive) partial mutation gate, uniform left-aligned value grid, 3-glyph key. Geometry audit passed."
+   }
+  },
+  {
+   "stem": "fig10_council_trajectory",
+   "print_number": 10,
+   "script": "figures/fig10_council_trajectory.py",
+   "pdf": "figures/fig10_council_trajectory.pdf",
+   "png": "figures/fig10_council_trajectory.png",
+   "width_class": "text",
+   "size_in": [
+    4.6,
+    3.92
+   ],
+   "dpi": 300,
+   "design_height_in": 3.45,
+   "height_note": "three stacked small-multiple strips plus docstring claim strip at 4.6 in house text width",
+   "latex": {
+    "include": "sections/13_appendices.tex:122",
+    "span": "sections/13_appendices.tex:120-126 (figure, width=\\linewidth; caption :123-124)",
+    "environment": "figure",
+    "options": "width=\\linewidth",
+    "print_width_in": 4.6,
+    "print_scale": 1.0
+   },
+   "files": {
+    "pdf": {
+     "bytes": 41650,
+     "sha256": "8547c84a383d7d5b5fb4cb6e4634313e74d3e263eaefb22161d8454015e52290",
+     "pages": 1,
+     "media_box_pt": [
+      331.2,
+      282.24
+     ],
+     "fonts": [
+      "Inter-Bold",
+      "Inter-Italic",
+      "Inter-Regular"
+     ],
+     "truetype_programs": 4,
+     "other_font_programs": 0,
+     "type3_fonts": 0
+    },
+    "png": {
+     "bytes": 169481,
+     "sha256": "94823bef45628bae0fbc32e60ffd5ac8372f847770c8b1fa66e00ef65b812244",
+     "mode": "RGB",
+     "pixels": [
+      1380,
+      1176
+     ],
+     "dpi": [
+      299.999,
+      299.999
+     ]
+    }
+   },
+   "checks": {
+    "tk_style_warnings": 0,
+    "text_audit": "passed",
+    "geometry_audit": "passed",
+    "allowed_overlaps": 0,
+    "file_checks": "passed"
+   },
+   "render_notes": [
+    "loaded 64 scores from figures/data/council_tk1_power_bom_docs_r01_r22.tsv"
+   ],
+   "sources": [
+    "figures/data/council_tk1_power_bom_docs_r01_r22.tsv",
+    "council-r22-tk1-power-bom-docs-{opus,carbon,neon}.md",
+    "council-r21-tk1-power-bom-docs-{carbon,neon}.md",
+    "council-r3-tk1-power-bom-docs-{opus,carbon,neon}.md",
+    "council-r10-tk1-power-bom-docs-opus.md",
+    "lowlevel/powerboard.py@eaddb6e",
+    "lowlevel/powerboard.py@14990fa5"
+   ],
+   "provenance_counts": {
+    "docstring": 2,
+    "reviewer-gate": 5,
+    "reviewer-probe": 3,
+    "author-check": 1
+   },
+   "provenance": [
+    {
+     "figure": "fig10_council_trajectory",
+     "quantity": "audit scores iter. 1-22, Runs A-C",
+     "value": "64 scores; iter. 1 Runs A and B have no score",
+     "label": "reviewer-gate",
+     "anchor": "figures/data/council_tk1_power_bom_docs_r01_r22.tsv",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig10_council_trajectory",
+     "quantity": "iter. 10 Run A",
+     "value": "9/10 (source row verified against report)",
+     "label": "reviewer-gate",
+     "anchor": "council-r10-tk1-power-bom-docs-opus.md:62",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig10_council_trajectory",
+     "quantity": "iter. 3, all three runs",
+     "value": "10/10 across all three runs",
+     "label": "reviewer-gate",
+     "anchor": "council-r3-tk1-power-bom-docs-opus.md:46-47; council-r3-tk1-power-bom-docs-carbon.md:23-24; council-r3-tk1-power-bom-docs-neon.md:36-37",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig10_council_trajectory",
+     "quantity": "iter. 21 Run B",
+     "value": "10/10 at @eaddb6e",
+     "label": "reviewer-gate",
+     "anchor": "council-r21-tk1-power-bom-docs-carbon.md:26-27",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig10_council_trajectory",
+     "quantity": "iter. 21 Run C probe (F6)",
+     "value": "39/200 seeds with blind 80.0 A -> 20.0 A overwrite",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-neon.md:65",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig10_council_trajectory",
+     "quantity": "H5 (@eaddb6e skip)",
+     "value": "major finding replaced at 14990fa5",
+     "label": "reviewer-probe",
+     "anchor": "council-r21-tk1-power-bom-docs-neon.md:31-32",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig10_council_trajectory",
+     "quantity": "iter. 22 scores",
+     "value": "9 / 8 / 8 across Runs A, B, C",
+     "label": "reviewer-gate",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:42-43; council-r22-tk1-power-bom-docs-carbon.md:20-21; council-r22-tk1-power-bom-docs-neon.md:21-22",
+     "commit_sha": null
+    },
+    {
+     "figure": "fig10_council_trajectory",
+     "quantity": "@eaddb6e docstring claim",
+     "value": "'always caught'",
+     "label": "docstring",
+     "anchor": "lowlevel/powerboard.py:2208-2213@eaddb6e",
+     "commit_sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d"
+    },
+    {
+     "figure": "fig10_council_trajectory",
+     "quantity": "@eaddb6e claim replaced",
+     "value": "phrase absent at 14990fa5",
+     "label": "author-check",
+     "anchor": "lowlevel/powerboard.py@14990fa5",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig10_council_trajectory",
+     "quantity": "14990fa5 docstring claims",
+     "value": "'can never lose obligations', 'never clobber'",
+     "label": "docstring",
+     "anchor": "lowlevel/powerboard.py:1552-1553, :2230-2235",
+     "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+    },
+    {
+     "figure": "fig10_council_trajectory",
+     "quantity": "O1 [T,F] open probes",
+     "value": "F9, F10, F11; open at 14990fa5",
+     "label": "reviewer-probe",
+     "anchor": "council-r22-tk1-power-bom-docs-opus.md:55-56; council-r22-tk1-power-bom-docs-carbon.md:26-27; council-r22-tk1-power-bom-docs-neon.md:27-28",
+     "commit_sha": null
+    }
+   ],
+   "flags": [
+    "Three stacked small-multiple strips at 4.6 in house text width; reads vendored TSV figures/data/council_tk1_power_bom_docs_r01_r22.tsv.",
+    "Excludes post-pin iterations (> 22) and separate blind re-audit slice."
+   ],
+   "visual_inspection": {
+    "status": "current",
+    "inspected_png_sha256": "94823bef45628bae0fbc32e60ffd5ac8372f847770c8b1fa66e00ef65b812244",
+    "result": "Whole view clean (R2): three stacked small-multiple strips (1.2 pt, distinct markers), regular step-3 ticks, clean top leaders, hairline-separated claim strip. Geometry passed."
+   }
+  }
+ ]
+}

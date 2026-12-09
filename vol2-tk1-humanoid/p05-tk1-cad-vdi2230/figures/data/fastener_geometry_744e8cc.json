@@ -1,0 +1,115 @@
+{
+ "schema": "tk-freeze/1",
+ "robot_commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+ "purpose": "M4 screw-head geometry and the four nut-factor constants drawn in fig02",
+ "read_with": "python ast on the committed source text; no robot module was imported or executed",
+ "nut_factors": {
+  "NUT_FACTOR_STRIP_SOCKET": {
+   "value": 0.14,
+   "anchor": "cad/lib/build.py:1237",
+   "doc": "Conservative lower-bound nut factor K for ISO 4762 flat-collar socket-head thread-strip checks (wet Loctite 243 / as-received black-oxide 12.9 steel screws into 6061-T6 aluminum; mu ~ 0.091). Because preload F = T / (K * d) increases as K decreases, strip checks must use K_min (OPUS-R10-2, NEON-R11-1, OPUS-R11-1)."
+  },
+  "NUT_FACTOR_CLAMP_SOCKET": {
+   "value": 0.2,
+   "anchor": "cad/lib/build.py:1241",
+   "doc": "Conservative upper-bound nut factor K for ISO 4762 flat-collar socket-head minimum preload, friction, bending-separation, and hoist catch-load checks (dry/unlubricated steel-on-metal upper bound; mu ~ 0.14). Because F = T / (K * d) decreases as K increases, clamp checks must use K_max (OPUS-R10-2, NEON-R11-1, OPUS-R11-1)."
+  },
+  "NUT_FACTOR_STRIP_COUNTERSUNK": {
+   "value": 0.175,
+   "anchor": "cad/lib/build.py:1245",
+   "doc": "Conservative lower-bound nut factor K_csk for ISO 10642 90° countersunk flat-head thread-strip checks under VDI 2230 / ECSS-E-HB-32-23A: the 90° cone multiplies under-head bearing friction by 1/sin(45°) = sqrt(2), raising K from 0.14 (flat collar at mu=0.091) to ~0.175 (nominal dk) / ~0.183 (max dk). Using 0.175 is the conservative strip lower bound (NEON-R11-1, OPUS-R11-1)."
+  },
+  "NUT_FACTOR_CLAMP_COUNTERSUNK": {
+   "value": 0.28,
+   "anchor": "cad/lib/build.py:1250",
+   "doc": "Conservative upper-bound nut factor K_csk for ISO 10642 90° countersunk flat-head clamp and friction-torque checks under VDI 2230: covers dry steel-on-aluminum 90° cone friction (mu=0.14..0.15 -> K_csk = 0.254..0.283 across nominal to max ISO 10642 head diameters; NEON-R11-1, OPUS-R11-1)."
+  }
+ },
+ "nut_factor_function": "cad/lib/build.py:1260",
+ "ordering_assert": {
+  "anchor": "tests/test_audit_20261207_cad.py:2886",
+  "test": "test_r7_worst_case_short_engagement_flat_head_bottom_gap_and_output_strip_margins",
+  "text": "and b.NUT_FACTOR_STRIP_SOCKET < b.NUT_FACTOR_STRIP_COUNTERSUNK < b.NUT_FACTOR_CLAMP_SOCKET < b.NUT_FACTOR_CLAMP_COUNTERSUNK"
+ },
+ "screw_M4": {
+  "fields": {
+   "clearance": 4.5,
+   "tap_drill": 3.3,
+   "countersink": 9.2,
+   "head": 7.6,
+   "head_height": 4.0
+  },
+  "anchor": "cad/lib/build.py:98",
+  "table_anchor": "cad/lib/build.py:94",
+  "field_docs": {
+   "countersink": "Cut diameter for a 90° flat head, ISO 10642.",
+   "head": "Counterbore diameter for a socket head cap screw, ISO 4762."
+  }
+ },
+ "iso_10642_head_M4": {
+  "value": 8.96,
+  "anchor": "cad/lib/build.py:124",
+  "doc": "ISO 10642 flat head, theoretical head diameter, mm: the widest a head can be at the face."
+ },
+ "iso_10642_head_min_M4": {
+  "value": 7.53,
+  "anchor": "cad/lib/build.py:126",
+  "doc": "ISO 10642 flat head, smallest actual head diameter, mm: such a head sits deepest in its cone."
+ },
+ "pitch_M4": {
+  "value": 0.7,
+  "anchor": "cad/lib/build.py:528",
+  "doc": "ISO 261 coarse thread pitch."
+ },
+ "head_seat": {
+  "anchor": "cad/lib/build.py:130",
+  "returns": "(major - ISO_10642_HEAD[thread]) / 2.0",
+  "doc": "How far under the face an ISO 10642 head sits in a 90 degree cone `major` mm across. Negative: it stands proud."
+ },
+ "thread_diameter": {
+  "anchor": "cad/lib/build.py:139",
+  "returns": "float(thread[1:])"
+ },
+ "socket_head_M4": {
+  "value": [
+   7.0,
+   3.0
+  ],
+  "anchor": "cad/lib/fastener_mass.py:37",
+  "doc": "ISO 4762: head diameter dk and hex socket size s. The head is one thread diameter tall."
+ },
+ "flat_head_M4": {
+  "value": 8.0,
+  "anchor": "cad/lib/fastener_mass.py:55",
+  "doc": "ISO 10642: nominal head diameter. The head is a 90 degree cone inside the screw's length."
+ },
+ "sources": [
+  {
+   "repo": "robot",
+   "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "path": "cad/lib/build.py",
+   "sha256": "73e3397d08f6e792b8635b3207470e867f5e0a044510fc7167ee7dfa655fab16",
+   "git_blob": "0cdd7a45f110c172fcf39a1084e740d5afa0ad52",
+   "bytes": 77756,
+   "role": "nut-factor constants, SCREWS, ISO 10642 head table, pitch, head_seat (fig02)"
+  },
+  {
+   "repo": "robot",
+   "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "path": "cad/lib/fastener_mass.py",
+   "sha256": "ac5f8e4ad50f4d1f2fdfc4ac6c5ebf5dadd02965149a6277efb1d070415d54ab",
+   "git_blob": "93c61fb996fb3fea2c8d4409fa97a006f17cb4df",
+   "bytes": 20550,
+   "role": "ISO 4762 and ISO 10642 head dimensions (fig02)"
+  },
+  {
+   "repo": "robot",
+   "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "path": "tests/test_audit_20261207_cad.py",
+   "sha256": "4e5b6f461fd8c4d4de1aeee2a6074ba0d77689ba4243b009b49a5e900531ac75",
+   "git_blob": "58c42c0e571721d3da8a8b067c993dffa2134430",
+   "bytes": 206985,
+   "role": "nut-factor ordering assert (fig02)"
+  }
+ ]
+}

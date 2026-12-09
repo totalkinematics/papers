@@ -1,0 +1,818 @@
+{
+  "intro_related_work_plan": {
+    "introduction_strategy": {
+      "hook_hypothesis": "The tk1 power board ships with an 80 A overcurrent trip, and that trip is a total over all four actuator branches. tk1's 14 AWG trunks and XT30 plugs are good for about 15 A, so a trunk shorting through 1 ohm at a joint draws 48 A: under that trip and under the 50 A pack fuse (lowlevel/safety.py:83-88, docstring). The host therefore rewrites the trip to 20 A (stand) or 40 A (legs or wheels) at every start. A new setting may not act until the XT90-S key is pulled (TRIP_NEEDS_KEY_CYCLE = True, lowlevel/powerboard.py:660), so the host must remember every write it could not confirm. Open with the R22 [T,F] trace (reviewer-probe, found by all three seats). A dropped read reply and a BusError within one second let the monitor overwrite a reverted 80 A with 20 A while recording neither the key-cycle obligation nor the advisory readback_lost warning. That happened at a commit where every reviewer gate was green and one seat had killed 22 of 22 targeted mutants.",
+      "problem_gap_hypothesis": "Runtime-assurance and power-supervision designs assume the supervisor can observe the state it guards. The tk1 board breaks that assumption three ways. Its request-reply protocol has no sequence ID, so replies are matched to requests by arrival order. Its register writes may need a power cycle to act. And its byte order is unmeasured until bench check C2. The host's knowledge of the board is therefore itself uncertain and has to be bookkept. Gap hypothesis (write it as 'we are not aware of' until the literature search confirms it): no published robot power-supervision work treats unconfirmed configuration writes as obligations that must be conserved, or shows how fault-injection campaigns with zero violations coexist with obligation-loss defects. The thesis: correctness at this layer is a bookkeeping property, and attribution ambiguity must never discharge an obligation. Seed and tick counts measure exploration, not whether the oracle checks that property.",
+      "search_directions": [
+        "Simplex architecture and runtime assurance: verified fallback controllers, decision modules, and what they assume about observable plant state",
+        "SOTER and other runtime-assurance frameworks for robotics software",
+        "formal specification and verification surveys for autonomous robotic systems, focusing on runtime monitors",
+        "power distribution, protection, and regenerative energy handling in electrically actuated legged robots (MIT Cheetah, Mini Cheetah, open humanoids)",
+        "emergency-stop architectures for mobile and legged robots: hardware stop chains with delay relays versus software damping",
+        "CAN request-reply semantics without sequence numbers: ISO 11898-1 frame ordering and Linux SocketCAN transmit-queue and error (ENOBUFS) behaviour",
+        "crash consistency of application-level atomic updates (write, fsync, rename) and the role of a directory fsync",
+        "property-based and stateful model-based random testing (QuickCheck lineage)",
+        "chaos engineering and fault injection as a verification practice",
+        "mutation testing adequacy, survivor analysis, and mutation testing in industrial practice",
+        "the test-oracle problem: why exploration metrics (seeds, coverage, mutant kills) do not bound missed defects",
+        "empirical studies of bugs and testing practice in robotics and cyber-physical systems"
+      ]
+    },
+    "related_work_strategy": {
+      "overview": "Four clusters, each closed by a bridge sentence: (1) runtime assurance and safety supervision; (2) power architecture of electrically actuated legged robots; (3) ID-free request-reply protocols and crash-consistent persistence; (4) testing methodology (property-based, chaos, mutation, differential, and empirical robotics and CPS testing studies). Safety standards (IEC 60204-1 stop categories, ISO 13849-1, ISO 13482, IEC 61508) are cited for vocabulary only, after verification. P06 claims no compliance with any of them.",
+      "subsections": [
+        {
+          "subsection_title": "Runtime assurance and safety supervision",
+          "methodology_cluster": "Simplex-style runtime assurance, safety monitors, and formal methods for robot supervisors",
+          "sota_investigation_mission": "Summarize how Simplex (Sha, 2001) and SOTER (Desai et al., DSN 2019) switch to a verified fallback, and what each assumes about observing plant state. Find how the formal-methods survey for autonomous robots (luckcuck2019formal) classifies runtime monitors. Check whether any of them treats pending actuator-configuration writes, or the register state of a third-party power device, as monitored state.",
+          "limitation_hypothesis": "These frameworks assume the monitor sees the state it guards. A board that answers reads in arrival order without a sequence ID, and whose writes may need a key cycle to act, breaks that assumption: the monitor's knowledge is itself uncertain and must be tracked.",
+          "limitation_search_queries": [
+            "Simplex architecture using simplicity to control complexity Sha 2001",
+            "SOTER runtime assurance framework robotics DSN 2019",
+            "runtime monitoring partially observable state robot safety supervisor",
+            "formal specification and verification of autonomous robotic systems survey"
+          ],
+          "bridge_to_our_method": "The tk1 monitor fails closed on whatever it cannot confirm. An unconfirmed write becomes a persisted key_cycle_owed obligation that blocks stand, walk and set_arms, and a lost read-back raises an advisory warning. The paper reports where this bookkeeping still leaks (the [T,F] loss)."
+        },
+        {
+          "subsection_title": "Power systems of electrically actuated legged robots",
+          "methodology_cluster": "Electrical architecture, protection and regeneration handling in legged robot platforms",
+          "sota_investigation_mission": "Summarize what MIT Cheetah (seok2015cheetah) and Mini Cheetah (katz2019minicheetah) report about bus voltage, power distribution, regenerated energy and protection. Look for open humanoid or quadruped builds that document branch overcurrent protection, dump resistors, e-stop chains, or the software that configures third-party power boards.",
+          "limitation_hypothesis": "Platform papers present the power architecture as fixed hardware. They rarely report the software that configures third-party protection devices, or what happens when that configuration silently reverts after a brownout.",
+          "limitation_search_queries": [
+            "MIT Cheetah design electrically actuated legged robot power electronics",
+            "Mini Cheetah power distribution regenerative braking bus voltage",
+            "humanoid robot battery management emergency stop architecture",
+            "regenerative energy dump resistor bus overvoltage legged robot"
+          ],
+          "bridge_to_our_method": "P06 documents the configuration layer: a discharge clamp per source (50.4 V pack, 48.0 V bench), a total branch trip per lower module (20 A stand, 40 A legs or wheels), and the rules that tie both to physical key cycles."
+        },
+        {
+          "subsection_title": "ID-free request-reply protocols and crash-consistent persistence",
+          "methodology_cluster": "CAN frame semantics, Linux SocketCAN behaviour, and application-level crash consistency",
+          "sota_investigation_mission": "From ISO 11898-1 and the SocketCAN documentation, establish what ordering and delivery guarantees a host gets for request-reply traffic without sequence IDs, and what a send error means for frames already queued. From Pillai et al. (OSDI 2014), establish which atomic-update idioms are crash consistent, and when a directory fsync is required.",
+          "limitation_hypothesis": "Without sequence IDs, replies can only be attributed by arrival order, so every drop or reorder is ambiguous. Crash-consistency studies target server workloads and do not discuss safety records that must survive power loss on an embedded robot computer.",
+          "limitation_search_queries": [
+            "ISO 11898-1 CAN data link layer frame ordering guarantees",
+            "SocketCAN transmit queue ENOBUFS error handling",
+            "all file systems are not created equal crash consistency OSDI 2014",
+            "atomic rename fsync parent directory durability"
+          ],
+          "bridge_to_our_method": "tk1's queue attributes replies oldest first, and its own comment admits there is no sequence ID (lowlevel/powerboard.py:2189-2192). Its state file uses mkstemp, fsync and replace with no parent-directory fsync (:881-902). P06 states both as assumptions, with test evidence, not as guarantees."
+        },
+        {
+          "subsection_title": "Testing methodology for safety-critical robot software",
+          "methodology_cluster": "Property-based and stateful testing, chaos engineering, mutation analysis, differential testing, and empirical robotics and CPS testing studies",
+          "sota_investigation_mission": "Summarize what each strand claims about test adequacy: QuickCheck-style random testing (claessen2000quickcheck), chaos engineering (basiri2016chaos), mutation analysis (jia2011mutation; petrovic2022practical for industrial practice), differential testing (mckeeman1998differential), and CPS and robotics testing studies (timperley2018crashing; afzal2020challenges). Look for evidence that high mutant kill rates or large random campaigns miss defects their oracle does not encode.",
+          "limitation_hypothesis": "Adequacy metrics (seeds, ticks, mutant kill rate, line coverage) measure exploration, not the oracle. A campaign finds only what its invariants check.",
+          "limitation_search_queries": [
+            "mutation testing survey adequacy analysis",
+            "practical mutation testing at scale industrial",
+            "chaos engineering principles fault injection production",
+            "oracle problem in software testing survey",
+            "robotics software testing challenges empirical study"
+          ],
+          "bridge_to_our_method": "P06 reports the tk1 power campaigns as a ledger. At eaddb6e, Carbon's 3,100 seeds (1,178,000 ticks) found 0 invariant violations, while Neon's 200 BENCH seeds on the same commit found blind 80 A to 20 A overwrites in 39. At 14990fa, Neon killed 22 of 22 mutants, yet all three seats found the [T,F] loss."
+        }
+      ]
+    }
+  },
+  "plotting_plan": [
+    {
+      "figure_id": "fig01_power_architecture",
+      "title": "tk1 power and stop architecture as designed: two sources, one power board, four branches, two stop paths",
+      "plot_type": "diagram",
+      "data_source": "At 14990fa: docs/bom.md:55-72 (fuses, dump resistor, thermal cutoffs, FRM01 timer relay, XT90-S loop key, C1 branch-load kit); docs/build.md:485 (cutoff roles), :666-683 (two stop paths and the matched-cutoff owner decision), :759 (RC channel 5 to the bridge), :772-773 (servo-converter tee and its 5 A MINI), :977 (never connect supply and pack together), :998-1007 (key-cycle rule); docs/harness.md:78-95 (dump lead, stop chain, FRM01 trigger loop); lowlevel/powerboard.py:31-32, :76-89 (IDs, clamp, dump and supply-trip constants); lowlevel/safety.py:81-90 (branch trips and the R4-PW-6 rationale).",
+      "objective": "Single-line diagram. Left: the two sources, which are never connected together. The 12S pack runs through the XT90-S loop key (breaks + only) and a 50 A MAXI fuse; the LRS-600-48 bench supply runs through the tether's 20 A MINI. Centre: the power board (V1.3, the revision held in cad/vendor) with four actuator branches under one total overcurrent trip (20 A stand, 40 A legs or wheels; factory 80 A), the 10 ohm HS100 dump resistor on its discharge terminals through a 3 A fuse, its e-stop terminal, and the host on can4. The servo converter (RSDW60G-12) tees off on the board side of the key through a 5 A MINI. Right: the stop layer in two lanes. Hardware lane: e-stop NC 2, cutoff 2 and the RC relay in series into the FRM01 timer relay (function 10, T1 = 0.3 s), which drives the board's e-stop. Software lane: e-stop NC 1 on bridge GPIO 4, cutoff 1 on GPIO 6 and RC channel 5 on GPIO 5, into SafeRobot, which damps and then commands motor power off. Inset: the dump band for each source (pack starts at 56.4 V and stops at 52.4 V; bench 54.0 and 50.0 V; author-check from FULL_CHARGE plus DUMP_START and DUMP_STOP), drawn against the LRS-600-48's lowest overvoltage trip of 55.2 V (docstring, Mean Well datasheet 2025-09-12). The inset shows why the clamp must follow the source.",
+      "aspect_ratio": "21:9",
+      "placement": "full text width, top of page 2 (System overview); an optional page-1 teaser crops fig04 lanes (c) and (e) instead",
+      "evidence_anchors": [
+        "docs/bom.md:55-72",
+        "docs/build.md:485",
+        "docs/build.md:666-683",
+        "docs/build.md:772-773",
+        "docs/build.md:998-1007",
+        "docs/harness.md:78-95",
+        "lowlevel/powerboard.py:76-89",
+        "lowlevel/safety.py:81-90"
+      ],
+      "honesty_note": "A design diagram, not a photograph or a measured schematic. No part has been ordered, wired or energised. Fuse, relay and supply behaviour comes from datasheets and the BOM and is untested. Two items are drawn as open owner decisions: the matched 100 °C cutoffs and the servo-feed fuse rating (strict xfail C5)."
+    },
+    {
+      "figure_id": "fig02_can_frame_layout",
+      "title": "Power-board CAN protocol: frame types, parameter registers, and the missing sequence ID",
+      "plot_type": "diagram",
+      "data_source": "lowlevel/powerboard.py at 14990fa: :31-32 (POWER_ID 0xAA, HOST_ID 0xFD), :35-44 (VOLTS_ORDER and its docstring, VOLTS_RANGE), :131-149 (Type 1-8; registers 0x6004, 0x6006, 0x8001, 0x8003, 0x8004), :152-168 (15 FAULTS bits), :216, :224, :252 (write_param, read_param, reply ID), :181-209 (frame builder, CONTROL, QUERY, AUTO_REPORT), :255-268 (reply decode and loopback-echo rejection), :2327-2351 (parse_status and the test-side status builder), :351-362 (_setup_frames); lowlevel/safety.py:67-75 (range guard, 0x8004 auto-report interval); docs/build.md:793 (C2 byte-order step).",
+      "objective": "(a) Arbitration: host 0xFD and board 0xAA, and the eight frame types, with host-to-board types in blue and board-to-host types in orange; BRANCH_CURRENTS (4) and VERSION (5) are enum entries with no parser in the committed code, so they are drawn grey. (b) READ_PARAM and WRITE_PARAM payloads with their register and value fields, and a callout: there is no sequence ID, so replies are matched to requests by arrival order. Under it, the six-frame re-setup burst: READ 0x8003, READ 0x8001, WRITE 0x8003, WRITE 0x8001, WRITE 0x6004 = 1, AUTO_REPORT on. (c) STATUS layout (battery voltage in data bytes 0-1 and motor-bus voltage in bytes 2-3, both in hundredths of a volt; total current in ID bits 8-23; lowlevel/powerboard.py:2327-2336), with the battery-voltage field drawn in both candidate byte orders. Inset (author-check): a true 48.0 V read in the wrong order decodes to 491.70 V, which the 15-70 V guard rejects; a true 38.6 V decodes to 51.35 V, which the guard accepts. The caption quotes the VOLTS_ORDER docstring verbatim and does not paraphrase its band count. Callout: bench check C2 settles the byte order from the raw log (docs/build.md:793).",
+      "aspect_ratio": "16:9",
+      "placement": "full text width, Section 3",
+      "evidence_anchors": [
+        "lowlevel/powerboard.py:31-44",
+        "lowlevel/powerboard.py:131-168",
+        "lowlevel/powerboard.py:216-252",
+        "lowlevel/powerboard.py:351-362",
+        "lowlevel/safety.py:67-75",
+        "docs/build.md:793"
+      ],
+      "honesty_note": "The protocol as implemented from the vendor manual held in the repository. Byte order, reply ordering and timing are unmeasured until C1 and C2. The factory-default discharge setting appears as 58 V in tests/test_powerboard_clamp.py:259-299 and docs/build.md:792, and as 60.0 V in code comments (lowlevel/powerboard.py:2233, :2287), the R22 test V1B and reviewer probes. The figure flags this and does not pick one."
+    },
+    {
+      "figure_id": "fig03_monitor_state_machine",
+      "title": "The R22 monitor state machine: what the host believes about the board, and what clears each belief",
+      "plot_type": "diagram",
+      "data_source": "lowlevel/powerboard.py at 14990fa: Monitor :1560-2325, poll :1876-2155, _expire_reads :1701-1718, setup_pending :1720-1738, report :1740-1752, _persist_record :2157-2169, _read_reply :2177-2227, _send_bench_baseline :2241-2266, _set_up_again :2268-2324; lowlevel/safety.py:819-833 (board_block). Open-finding markers come from council-r22-tk1-power-bom-docs-opus.md, council-r22-tk1-power-bom-docs-carbon.md and council-r22-tk1-power-bom-docs-neon.md.",
+      "objective": "Ten states: S0 steady; S1 verify read in flight; S2 querying a silent board; S3 setup owed; S4a bench confirm window; S4b bench baseline sent; S4c hover watch armed (S4b and S4c are orthogonal flags inside the S4 composite, not exclusive states); S5 re-setup in flight; S6 awaiting read-back; S7 BusError retry. Four latches: L1 source refused; L2 key_cycle_owed; L3 readback_lost; L4 persist error. Edges E0-E19 carry an id and a short guard on the figure; their file:line anchors go to Appendix Table A1 (full edge table in design_plan.md, fig03). Blocking latches get a vermillion double border: board_block returns setup_error (which already includes setup_pending) or key_cycle_owed. Advisory L3 is sky blue and dashed. Hollow purple triangles mark open R22 findings on the edges they touch: [T,F] on E16 and E18 (all three seats); the hover-timeout mislabel on E11c (NEON-R22-2, CARBON-R22-2); the untested per-frame out-of-range arming on E11a (OPUS-R22-2); the unpinned multi-target loop on E17 (OPUS-R22-3); discarded verify evidence on E3 (OPUS-R22-5); and --wait-cycle accepting any outage of 5 s or more on L2's clear path (OPUS-R22-4). R21 findings that the R22 commit addresses appear as grey ghosts.",
+      "aspect_ratio": "16:9",
+      "placement": "full text width, Section 4",
+      "evidence_anchors": [
+        "lowlevel/powerboard.py:1560-2325",
+        "lowlevel/powerboard.py:1876-2155",
+        "lowlevel/powerboard.py:1740-1752",
+        "lowlevel/powerboard.py:2177-2227",
+        "lowlevel/powerboard.py:2268-2324",
+        "lowlevel/safety.py:819-833"
+      ],
+      "honesty_note": "The author derived the states and labels by reading the code at 14990fa (author-check). They are not generated from the code. Every edge cites a line range a reader can check. Markers show reviewer findings; none of the proposed R22 fixes is committed."
+    },
+    {
+      "figure_id": "fig04_prewrite_readback_timing",
+      "title": "The pre-write read-back FIFO: seven timing lanes from the nominal burst to the open [T,F] loss",
+      "plot_type": "timing diagram",
+      "data_source": "Committed tests in tests/test_powerboard_clamp.py at 14990fa: V1B :7711-7745, [F,T] :7824-7855, [T,T] :7857-7872, stall :7874-7902. Code: lowlevel/powerboard.py:1550-1557, :1653, :1701-1718, :2177-2239, :2241-2306. Older code: the R21 skip at lowlevel/powerboard.py:2214-2215@eaddb6e. Reviewer traces: council-r21-tk1-power-bom-docs-neon.md:65 (39/200), council-r22-tk1-power-bom-docs-carbon.md:26-74, council-r22-tk1-power-bom-docs-neon.md:27-65, council-r22-tk1-power-bom-docs-opus.md:55-120.",
+      "objective": "One shared time axis in seconds and one lane per scenario. Blue up-ticks are READ and WRITE frames, orange down-ticks are replies, and a 1.0 s READ_REPLY_TIMEOUT bar sits behind every pending read. The queue is drawn as chips above each lane, oldest first (T = the write has left the socket, F = it has not). Lanes: (a) nominal six-frame re-setup burst. (b) R21 skip ghost, in grey, @eaddb6e: the pre-write read is skipped and 80 A is overwritten blind with 20 A (39/200 Neon BENCH seeds, reviewer-probe). (c) V1B, committed: baseline read at 10.0 answered late at 10.85 with 20.0 A; brownout to 60.0 V and 80.0 A; setup read at 10.80 answered at 11.20 with 80.0 A; ends with key_cycle_owed naming 80 A and 60.0 V. (d) [F,T], committed, with the timeout patched to 2.0 s as the test does, plus a [T,T] differing-targets sub-lane. (e) [T,F], reviewer probe (Carbon's production-default trace): baseline at 5.0 with its read reply dropped; re-setup reads at 5.80, then ENOBUFS before the re-setup's 0x8001 write leaves the socket (Carbon's harness fails the 0x8001 write; Opus fails the first write, 0x8003; Neon notes either gives the same queue); the 20.0 A reply at 5.85 pops T; F expires silently at 6.80; key_cycle_owed, readback_lost, the state file and board_block all end empty. (e') Neon's zero-drop reordered variant: the setup read's 20 A reply pops the baseline entry, and the baseline's 80 A reply then pops the setup entry and is discarded. (f) Stall test: 1.3 s of board_block and report calls with replies queued, drained at 9.8 s before expiry; an OPUS-R21-1 ghost shows the R21 expiry it replaced. Margin notes: the 0.8 s bench-regen window sits inside the 1.0 s timeout by design; an assumption box quotes the in-order comment (:2189-2192); the three candidate fixes (loss_sensitive, ambiguous, promotion) are listed, none committed.",
+      "aspect_ratio": "3:2",
+      "placement": "full text width, Section 5 (key figure)",
+      "evidence_anchors": [
+        "tests/test_powerboard_clamp.py:7711-7745",
+        "tests/test_powerboard_clamp.py:7824-7872",
+        "tests/test_powerboard_clamp.py:7874-7902",
+        "lowlevel/powerboard.py:2177-2239",
+        "lowlevel/powerboard.py:2289-2297",
+        "council-r22-tk1-power-bom-docs-carbon.md:34",
+        "council-r22-tk1-power-bom-docs-neon.md:27-65"
+      ],
+      "honesty_note": "Lanes (c), (d) and (f) replay committed tests. Lanes (b), (e) and (e') are reviewer-probe traces, drawn hollow and labelled as probes. All times are simulated clock values, not bus measurements. The [T,F] loss is open at 14990fa."
+    },
+    {
+      "figure_id": "fig05_bench_confirm_windows",
+      "title": "Bench-source confirmation: bus-voltage traces from committed tests against the confirmation windows",
+      "plot_type": "line plot (time series; Lane A replay)",
+      "data_source": "Lane A replay of committed tests at 14990fa: braking bumps tests/test_powerboard_clamp.py:6965-6968 (46 patterns), hover trace :6111-6141 (Random(42), 600 steps at 49.00 ± 0.02 V), intermittent out-of-range case 3c :7150-7165, Scenario N :7904-7925. Thresholds and windows from lowlevel/powerboard.py:76-89 and :1510-1537.",
+      "objective": "Four stacked rows on one time axis, each showing the voltage trace a committed test feeds the monitor. Horizontal rules: 48.0 V bench full charge, 48.5 V BENCH_SETTLED_INPUT, 49.0 V BENCH_MAX_INPUT, 50.4 V pack full charge, and 55.2 V supply lowest trip (vermillion dashed). Shaded spans: BENCH_REGEN_WINDOW 0.8 s; BENCH_HIGH_DUTY_MIN 1.6 s within BENCH_HIGH_WINDOW 3.2 s; BENCH_CONFIRM_TIMEOUT 2.4 s. Each row ends in an outcome chip: '48.0 V written (bench confirmed)' or '50.4 V written plus setup_error (refused, fail-closed)'. The braking-bump row shows one representative pattern and the count from the test docstring: 0 false latches in 46.",
+      "aspect_ratio": "16:9",
+      "placement": "full text width, Section 6",
+      "evidence_anchors": [
+        "tests/test_powerboard_clamp.py:6965-6968",
+        "tests/test_powerboard_clamp.py:6111-6141",
+        "tests/test_powerboard_clamp.py:7150-7165",
+        "tests/test_powerboard_clamp.py:7904-7925",
+        "lowlevel/powerboard.py:1510-1537"
+      ],
+      "honesty_note": "The traces are test inputs, not measurements of the LRS-600-48 or the pack. The replay runs in Lane A on a clean clone; writing agents never run it. A refusal outcome is the code's fail-closed choice (the 50.4 V clamp), not a claim about how the hardware behaves."
+    },
+    {
+      "figure_id": "fig06_latch_hierarchy",
+      "title": "Thermal, battery and watchdog latches by tier: what trips, what acts, and what clears it",
+      "plot_type": "diagram (grid)",
+      "data_source": "At 14990fa: lowlevel/safety.py:28-150 (Limits fields with their docstrings) and :819-833 (board_block); lowlevel/powerboard.py:76-89, :152-168 (FAULTS), :656-660 (key-cycle flags), :1192-1309 (acknowledge_key_cycle), :1692-1718 (readback_lost); docs/bom.md:55-61; docs/build.md:485, :666-683, :1036-1043; docs/harness.md:86-95; tests/test_neon_2026_12_hardware_power.py:71-80 (strict xfail C5).",
+      "objective": "A grid with three columns (thermal; battery and power; watchdog and timing) and six tiers from top to bottom: software refusal (stand, walk or set_arms refused); software damp; software cut through the board (motor power off); board firmware protection (FAULTS bits, the total branch trip); device self-protection (LRS-600-48 overvoltage latch, fuses); and the hardware chain (the FRM01-delayed e-stop). A thin advisory band above the six tiers holds readback_lost, which never blocks. Each cell names its trigger and action and carries a 'clears when' tag. Examples: key_cycle_owed clears only through acknowledge_key_cycle; readback_lost clears on daemon restart; the branch trip latches all four branches off until power is reapplied; the ST-22 cutoff resets automatically. Cells whose clearing condition is not documented say 'not documented'. Two races are drawn. Both cutoffs are the same 100 °C part, so the software damp and the hardware cut about 0.3 s later race each other (owner decision, docs/build.md:680-683). And software expects the board to report motor power off within stop_cut_timeout = 0.6 s, against the relay's 0.3 s. The servo-feed fuse is marked with its strict xfail: it breaks 1 kA against a prospective 1.1-1.9 kA. A strip under the grid shows the stand-refusal order inferred from safety.py (author-check) and notes that readback_lost never blocks.",
+      "aspect_ratio": "16:9",
+      "placement": "full text width, Section 8",
+      "evidence_anchors": [
+        "lowlevel/safety.py:28-150",
+        "lowlevel/safety.py:819-833",
+        "lowlevel/powerboard.py:152-168",
+        "lowlevel/powerboard.py:656-660",
+        "docs/bom.md:60-61",
+        "docs/build.md:666-683",
+        "docs/build.md:1036-1043",
+        "tests/test_neon_2026_12_hardware_power.py:71-80"
+      ],
+      "honesty_note": "Every cell is a designed behaviour in code or docs; none has been exercised on hardware. Device self-protection cells (the LRS-600-48 trip band, fuse ratings) come from datasheets cited in the BOM and are unmeasured. The refusal order is the author's reading of the code."
+    },
+    {
+      "figure_id": "fig07_fault_coverage",
+      "title": "Fault-injection campaigns on the power monitor: seeds, ticks, fault classes and outcomes by commit",
+      "plot_type": "dot-matrix plot (campaign ledger), fault-class matrix, and oracle inset",
+      "data_source": "T3_campaign_ledger. Committed fuzzer: tests/test_powerboard_clamp.py:6583-6779. Council reports, cited by bare name and line: council-r20-tk1-power-bom-docs-neon.md:19, :43, :93; council-r20-tk1-power-bom-docs-opus.md:26, :38, :251; council-r21-tk1-power-bom-docs-carbon.md:22; council-r21-tk1-power-bom-docs-neon.md:22, :65, :115; council-r21-tk1-power-bom-docs-opus.md:36, :158; council-r22-tk1-power-bom-docs-carbon.md:17, :34, :74, :96; council-r22-tk1-power-bom-docs-neon.md:16, :47, :84; council-r22-tk1-power-bom-docs-opus.md:23, :55-120.",
+      "objective": "Headline: a tick count is not coverage; what a campaign finds depends on its oracle. (a) Ledger: one row per campaign, grouped by commit (f493f1b, eaddb6e, 14990fa), with x = seeds on a log axis. Ticks are printed only where the source reports them: 1,178,000 for Carbon R21, and 168,000 for the committed fuzzer (author-check, 600 × 280). Marker shape shows provenance: a filled circle for a committed test, a hollow purple triangle for a reviewer probe. A direct label gives the outcome, in bluish green ('0 violations') or vermillion ('n failing': 25/3,000, 39/200, 6/2,000, 4/5,000). (b) A fault-class by campaign matrix. Rows: sub-silence brownout, post-silence brownout, hot pack swap, walking-load dip, braking bump, out-of-range glitch, partial BusError, bounded TX queue, loopback echo, dropped READ reply, delayed or reordered reply, control-loop stall. A filled cell means the source names that class. An empty cell means the source does not name it; never read it as 'not covered'. (c) Oracle inset at eaddb6e: 3,100 seeds, 1,178,000 ticks and 0 invariant violations (Carbon) beside 200 BENCH seeds with 39 blind overwrites (Neon), on the same commit.",
+      "aspect_ratio": "16:9",
+      "placement": "full text width, Section 9",
+      "evidence_anchors": [
+        "tests/test_powerboard_clamp.py:6583-6779",
+        "council-r21-tk1-power-bom-docs-carbon.md:22",
+        "council-r21-tk1-power-bom-docs-neon.md:65",
+        "council-r22-tk1-power-bom-docs-neon.md:16",
+        "council-r22-tk1-power-bom-docs-carbon.md:34"
+      ],
+      "honesty_note": "Every campaign except the committed fuzzer and the braking-bump test is a reviewer probe run on an isolated copy; the scripts are not in the repository. Never estimate a tick count the source does not report. Carbon's R21 report does not itemise its invariants, so the inset compares outcomes, not oracles."
+    },
+    {
+      "figure_id": "fig08_key_cycle_state_file",
+      "title": "Persisting a key-cycle obligation: from an unconfirmed write to a cleared record",
+      "plot_type": "pipeline diagram",
+      "data_source": "lowlevel/powerboard.py at 14990fa: KEY_CYCLE_STATE contract :47-56, _inspect_state :754-871 (O_NOFOLLOW :765, size cap :793-801), _write_state :881-902, witness_power_cycle :948-1037 (minimum silence 5.0 s :953, timeout 120.0 s :954), acknowledge_key_cycle :1192-1309 (boot-ID check :1293, legacy record :1307), configure :1442-1507 (persist before send :1477-1480, rollback :1481-1499). sysid/bench.py:31-33 and :1156-1168 (operator commands). docs/build.md:1030-1043.",
+      "objective": "Left to right. Trigger: a pre-write read-back differs from the wanted value, or configure is about to write. Record: configure persists before it sends; the monitor persists when a reply shows a difference. Atomic write: mkstemp, fsync, chmod 0644, replace; the missing parent-directory fsync is drawn as an open gap. Enforcement: board_block refuses stand, walk and set_arms, and status shows power_board.key_cycle_owed. Clearing, by three operator paths: power-key-cycled with a changed boot ID; --wait-cycle, which witnesses at least 5 s of CAN silence within 120 s; and --reset-corrupt for a malformed regular file. Callouts: a null status means no write is pending in the record, not proof that a key cycle happened (docs/build.md:1034-1035); OPUS-R22-4 (--wait-cycle accepts any CAN outage of 5 s or more as a key pull) as a hollow purple triangle on that path; the inputs the inspector rejects (symlinks, non-regular files, oversize files, non-finite values).",
+      "aspect_ratio": "21:9",
+      "placement": "full text width, Section 7",
+      "evidence_anchors": [
+        "lowlevel/powerboard.py:47-56",
+        "lowlevel/powerboard.py:754-902",
+        "lowlevel/powerboard.py:948-1037",
+        "lowlevel/powerboard.py:1192-1309",
+        "lowlevel/powerboard.py:1442-1507",
+        "sysid/bench.py:1156-1168",
+        "docs/build.md:1030-1043"
+      ],
+      "honesty_note": "Describes code paths only. No state file has been written on the robot computer, and filesystem behaviour under real power loss is untested. The missing parent-directory fsync is a stated gap; the crash-consistency source (Pillai et al.) must be verified before it is cited."
+    },
+    {
+      "figure_id": "fig09_verification_gates",
+      "title": "R22 verification gates by reviewer seat: lint, parity, test-suite and path gates pass in every seat, yet all three seats found the [T,F] loss",
+      "plot_type": "gate matrix (dot table)",
+      "data_source": "council-r22-tk1-power-bom-docs-opus.md:34-39, :45, :48-51, :55-56, :121-129, :146-149; council-r22-tk1-power-bom-docs-carbon.md:13-17, :22, :26-27; council-r22-tk1-power-bom-docs-neon.md:10-18, :23, :27-28.",
+      "objective": "Rows: lint (ruff), generator byte parity with X13 STEP parity, pytest under TK1_REQUIRE_CAD=1, path hygiene, mutation, and stateful fuzzing. Columns: Opus, Carbon, Neon. Each cell is a reviewer-gate diamond with its number. Pytest: 799 passed and 3 strict xfails over 43 files (Opus), 796 and 3 over 46 suites (Carbon), 769 and 3 over 48 suites (Neon); a bracket marks these as not comparable because the scopes differ. Mutation: 19 of 21 killed (Opus; the survivors are the evidence for two Opus findings: TARGETS_LAST_ONLY for OPUS-R22-3 and HOVER_OOR_NOT_ARMED for OPUS-R22-2), 9 of 9 targeted (Carbon), 22 of 22 (Neon). A final row, set off by a rule, lists each seat's open findings at the same commit: CARBON-R22-1 major, NEON-R22-1 major and OPUS-R22-1 minor, all the same [T,F] loss.",
+      "aspect_ratio": "4:3",
+      "placement": "single column (CVPR) or 0.6 text width (ICLR), Section 9",
+      "evidence_anchors": [
+        "council-r22-tk1-power-bom-docs-opus.md:36",
+        "council-r22-tk1-power-bom-docs-opus.md:39",
+        "council-r22-tk1-power-bom-docs-carbon.md:13-17",
+        "council-r22-tk1-power-bom-docs-neon.md:13",
+        "council-r22-tk1-power-bom-docs-neon.md:18"
+      ],
+      "honesty_note": "Gate numbers are reviewer-gate values from isolated copies, not CI. Pytest totals differ by scope; never compare, sum or average them."
+    },
+    {
+      "figure_id": "fig10_council_trajectory",
+      "title": "Council scores for the tk1 power, BOM and docs track, R1-R22",
+      "plot_type": "line plot (three seats)",
+      "data_source": "council_scores.tsv in the audit scratch area: the rows for tk1 power-bom-docs, rounds R1-R22. Finding IDs come from the round reports, cited by bare name.",
+      "objective": "Score against round, y from 5 to 10, one thin ink line per seat. Seats are told apart by marker and dash, not hue, because hue is reserved for meaning. Missing scores (Opus and Carbon at R1) are gaps. Annotations: R3, the only round with every seat at 10; R21, where Carbon scored 10 PASS on the same commit where Neon found the 39/200 skip; R22, Opus 9, Carbon 8, Neon 8 with the [T,F] loss open. A small strip under the axis records the claim ladder: the R21 docstring's 'always caught' (lowlevel/powerboard.py:2208-2213@eaddb6e), contradicted by NEON-R21-1's reviewer probes and replaced at 14990fa; and the R22 docstrings' 'can never lose obligations' and 'never clobber' (:1552-1553, :2230-2235), contradicted by the [T,F] reviewer probes and still open.",
+      "aspect_ratio": "16:9",
+      "placement": "Appendix B",
+      "evidence_anchors": [
+        "council_scores.tsv (tk1 power-bom-docs rows)",
+        "lowlevel/powerboard.py:1552-1553",
+        "lowlevel/powerboard.py:2230-2235",
+        "lowlevel/powerboard.py:2208-2215@eaddb6e"
+      ],
+      "honesty_note": "Scores are LLM reviewer judgments, not ground truth, and the seats used different gate scopes. Lines join rounds only for readability."
+    }
+  ],
+  "section_plan": [
+    {
+      "section_title": "Introduction",
+      "subsections": [
+        {
+          "subsection_title": "An obligation the power board can forget",
+          "content_bullets": [
+            "Hook: the board ships with an 80 A total branch trip over wiring good for about 15 A. A 1 ohm short at a joint draws 48 A, under the trip and under the 50 A pack fuse (lowlevel/safety.py:83-88). The host lowers the trip at every start, and because a write may not act until a key cycle (lowlevel/powerboard.py:658-660), it must persist every cycle it is owed.",
+            "Motivating failure: the R22 [T,F] trace (fig04 lane e). A dropped reply plus a BusError within 1 s, and the monitor records neither key_cycle_owed nor readback_lost. Reviewer-probe, found by all three seats, open at 14990fa.",
+            "Thesis: obligation conservation. No event, including an ambiguous reply attribution, may discharge an obligation without evidence."
+          ],
+          "citation_hints": [
+            "seok2015cheetah",
+            "katz2019minicheetah",
+            "luckcuck2019formal"
+          ]
+        },
+        {
+          "subsection_title": "Contributions, evidence pin, and hardware honesty",
+          "content_bullets": [
+            "Contributions: (1) a fail-closed host-side monitor for an ID-free third-party power board, with blocking and advisory latches and persisted key-cycle obligations; (2) the pre-write read-back queue and its lineage across three review rounds, with committed tests and the open residual; (3) a campaign ledger that separates exploration (seeds, ticks, mutants) from the oracle; (4) an explicit list of the hardware unknowns the design depends on.",
+            "Evidence pin: robot repository at 14990fa (round R22). The R22 council is complete and every R22 finding is open.",
+            "Hardware honesty: no tk1 hardware has been ordered, printed, machined, wired, assembled or energised. Every result comes from code, committed tests, documentation, or adversarial review by LLM reviewer seats."
+          ],
+          "citation_hints": [
+            "claessen2000quickcheck",
+            "jia2011mutation"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "System overview",
+      "subsections": [
+        {
+          "subsection_title": "Two sources that must never meet",
+          "content_bullets": [
+            "The 12S pack (XT90-S loop key, 50 A MAXI) and the LRS-600-48 tether (20 A MINI) are never connected together (docs/build.md:977). fig01 left.",
+            "The discharge clamp follows the source: 50.4 V for the pack, 48.0 V for the bench (lowlevel/powerboard.py:76). Dump bands (author-check): pack 56.4 V to 52.4 V, bench 54.0 V to 50.0 V, against the supply's lowest trip of 55.2 V (docstring :82-83).",
+            "Why the key-cycle rule exists: a tethered session on the pack clamp would not start dumping until 56.4 V, above the supply's lowest trip; on the bench clamp, a full pack rests at 50.4 V, above the 50 V stop point, so a dump that started would not end (docs/build.md:998-1007)."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "Branch protection is a total, not per branch",
+          "content_bullets": [
+            "0x8001 is a total over all four branches, and a trip latches all four off until power is reapplied (lowlevel/safety.py:83-86). Settings: 20 A on the stand, 40 A for legs or wheels; factory 80 A. Rationale R4-PW-6 at :87-88. The legs figure stands until the C9 power log (:89-90).",
+            "Fuses: 50 A MAXI and 20 A MINI, rated 58 V DC (docs/bom.md:55). The servo converter tees off on the board side of the key through a 5 A MINI (docs/build.md:772-773). That fuse breaks 1 kA against a prospective 1.1-1.9 kA, recorded as strict xfail C5 (tests/test_neon_2026_12_hardware_power.py:71-80)."
+          ],
+          "citation_hints": [
+            "Littelfuse MINI and MAXI datasheets (verify)"
+          ]
+        },
+        {
+          "subsection_title": "Two stop paths",
+          "content_bullets": [
+            "Software path: e-stop NC 1 on bridge GPIO 4, cutoff 1 on GPIO 6, and RC channel 5 on GPIO 5 (docs/build.md:666-668, :759). SafeRobot damps, then commands motor power off. Software requires the board to report motor power off within stop_cut_timeout = 0.6 s (lowlevel/safety.py:100-102).",
+            "Hardware path: e-stop NC 2, cutoff 2 and the RC relay feed the FRM01 timer relay (function 10, T1 = 0.3 s; docs/bom.md:61), which drives the board e-stop and cuts with no damping (docs/build.md:668-683).",
+            "Owner decision: both cutoffs are the same 100 °C ST-22. The docs note that a lower-temperature cutoff 1 would always damp first, and record the matched parts as an owner decision (docs/build.md:680-683)."
+          ],
+          "citation_hints": [
+            "IEC 60204-1 stop categories (verify)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "Board protocol",
+      "subsections": [
+        {
+          "subsection_title": "Frames, registers and faults",
+          "content_bullets": [
+            "IDs 0xAA (board) and 0xFD (host); eight frame types; registers 0x6004 (RF remote), 0x6006, 0x8001 (trip), 0x8003 (clamp), 0x8004 (report interval); 15 FAULTS bits (lowlevel/powerboard.py:31-32, :131-168). fig02.",
+            "Setup frames: write the clamp, write the trip, disable the RF remote, enable auto-report (:351-362). The re-setup burst reads both settings first: six frames (:2289-2296)."
+          ],
+          "citation_hints": [
+            "ISO 11898-1 (verify)",
+            "SocketCAN documentation (verify)"
+          ]
+        },
+        {
+          "subsection_title": "What the protocol cannot tell the host",
+          "content_bullets": [
+            "No sequence ID: replies are attributed by arrival order, as the code's own comment says (:2189-2192).",
+            "VOLTS_ORDER is unknown until C2 (docs/build.md:793). The 15-70 V guard rejects 48.0 V decoded as 491.7 V (lowlevel/safety.py:67-70); worked values in the fig02 inset (author-check).",
+            "The factory-default clamp appears as 58 V and as 60.0 V in different sources (see terminology_notes). Report both; do not resolve."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "Monitor state machine",
+      "subsections": [
+        {
+          "subsection_title": "Restart detection and re-setup",
+          "content_bullets": [
+            "A board is counted as restarted on a CAN gap longer than the silence threshold (:1887) or a mismatching verify read (:2209-2227; verify every 10 s, :2100-2109). Either sets setup owed and leads to a re-setup burst (fig03 E3, E7, E12).",
+            "Bench sources first pass confirmation (S4a): the baseline burst writes the trip, RF-off and auto-report while 0x8003 waits (:2241-2266). Details in Section 6."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "The key-cycle rule",
+          "content_bullets": [
+            "CLAMP_NEEDS_KEY_CYCLE and TRIP_NEEDS_KEY_CYCLE are both True (:658-660). A pre-write read that differs from the wanted value becomes key_cycle_owed and is persisted (:2196-2206, :2157-2169). It clears only through acknowledge_key_cycle (:1192-1309)."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "Blocking versus advisory",
+          "content_bullets": [
+            "report() folds setup_pending into setup_error (:1740-1752). board_block returns setup_error or key_cycle_owed (lowlevel/safety.py:826-833). Callers in lowlevel/daemon.py:594, :620 and lowlevel/control.py:493, :524 refuse stand, walk and set_arms.",
+            "readback_lost is advisory: status shows it, and it clears on daemon restart (docs/build.md:1036-1043). fig03 draws L1 and L2 blocking and L3 advisory."
+          ],
+          "citation_hints": [
+            "Sha 2001 Simplex (verify)",
+            "Desai 2019 SOTER (verify)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "The pre-write read-back queue (FIFO)",
+      "subsections": [
+        {
+          "subsection_title": "Lineage across three review rounds",
+          "content_bullets": [
+            "R20 (f493f1b): _written_params skipped pre-write reads on retry and confirmation. Found as CARBON-R20-1 and NEON-R20-1, the latter in 25/3,000 seeds; split rate limiters clobbered written entries (CARBON-R20-2, NEON-R20-2).",
+            "R21 (eaddb6e): a skip remained across handoffs under 1.0 s, with blind 80.0 A to 20.0 A overwrites in 39/200 BENCH seeds (NEON-R21-1, council-r21-tk1-power-bom-docs-neon.md:65), beside a docstring that said 'always caught' (lowlevel/powerboard.py:2208-2213@eaddb6e).",
+            "R22 (14990fa): one FIFO queue per parameter. The commit message says it addresses NEON-R21-1, NEON-R21-2, OPUS-R21-1 and OPUS-R21-2."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "R22 queue design",
+          "content_bullets": [
+            "_PendingRead holds wanted, sent_at, and written (default False) (:1550-1557); the queue is a dict of deques keyed by Param (:1653).",
+            "Every write is preceded by a fresh READ (:2229-2239). written turns True only after the write leaves the socket (:2252-2253, :2293-2296).",
+            "A reply pops the oldest entry. If no written entry remains, the reply is discarded (:2183-2188); otherwise it is checked against every distinct written target, oldest first (:2189-2206).",
+            "On expiry, the head is dropped. Only a written entry raises readback_lost (:1701-1718)."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "Tests that pin it",
+          "content_bullets": [
+            "V1B (:7711-7745), [F,T] (:7824-7855), [T,T] (:7857-7872), stall (:7874-7902) and Scenario N (:7904-7925), drawn in fig04 lanes (c), (d) and (f).",
+            "Mutation: Neon killed 22/22 R22 mutants; Opus killed 19/21, and the survivor TARGETS_LAST_ONLY shows the multi-target loop is not pinned (OPUS-R22-3)."
+          ],
+          "citation_hints": [
+            "jia2011mutation",
+            "petrovic2022practical"
+          ]
+        },
+        {
+          "subsection_title": "The open [T,F] loss",
+          "content_bullets": [
+            "Mechanism (Carbon's production-default trace, council-r22-tk1-power-bom-docs-carbon.md:34): 5.0 s baseline read's reply dropped, 20 A write sent [T]; 5.80 s re-setup reads sent, then ENOBUFS before its 0x8001 write leaves the socket [T,F]; 5.85 s the 20.0 A reply pops T and matches; 6.80 s F expires silently. All four outcomes end empty.",
+            "Neon's reordered variant reaches the same loss with no dropped frame, if replies arrive out of order (council-r22-tk1-power-bom-docs-neon.md:27-65).",
+            "Severity split: major (Carbon), major (Neon), minor (Opus). Opus's bounds: it needs a reversion, a drop and a BusError within 1 s, and the LRS-600-48 limits current on the bench. But the overlap window opens on every bench re-setup (council-r22-tk1-power-bom-docs-opus.md:55-120). Report the disagreement; do not adjudicate it."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "Candidate fixes and the claim ladder",
+          "content_bullets": [
+            "Three fixes are proposed and none is committed: a loss_sensitive flag (Carbon: 4 to 0 of 5,000 seeds), an ambiguous flag (Opus: fixcheck on the four probe cases), and promotion of the next entry (Neon: 6 to 0 of 2,000).",
+            "Claim ladder: the R21 'always caught' and the R22 'can never lose obligations' (:1552-1553) and 'never clobber' (:2230-2235) were each contradicted by reviewer probes within one round. Proposed rule: docstrings state mechanisms, not guarantees."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "Bench confirmation windows",
+      "subsections": [
+        {
+          "subsection_title": "Telling a bench supply from a pack",
+          "content_bullets": [
+            "On a supply the right clamp is 48.0 V. On a full pack the same clamp stops dumping at 50.0 V, below the pack's 50.4 V rest, so a dump that started would not end. The safe fallback is 50.4 V plus setup_error (fig03 E11b and E11c).",
+            "Windows and thresholds: BENCH_REGEN_WINDOW 0.8 s, BENCH_HIGH_DUTY_MIN 1.6 s of BENCH_HIGH_WINDOW 3.2 s, BENCH_CONFIRM_TIMEOUT 2.4 s, BENCH_SETTLED_INPUT 48.5 V, BENCH_MAX_INPUT 49.0 V (:84, :1517-1537). fig05.",
+            "Evidence. Committed: braking bumps 0/46 false latches (:6965-6968), the hover trace, case 3c and Scenario N. Reviewer: 0/8,500 seeds wrote 48.0 V onto a pack of 48.8 V or more (Carbon R22, :96); 0/200 on a 12S pack (Neon R21, :115); braking bumps 0/141 deterministic and 0/150 randomised (Opus R21, :158).",
+            "Open minors: the hover-timeout message mislabels zero-in-range bursts (NEON-R22-2, CARBON-R22-2), and the per-frame out-of-range arming at :1982-1983 is untested (OPUS-R22-2)."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "Persisting key-cycle obligations",
+      "subsections": [
+        {
+          "subsection_title": "State file, operator paths, and gaps",
+          "content_bullets": [
+            "Contract (:47-56), write path (:881-902), inspector (:754-871), and configure's persist-before-send with rollback (:1477-1499). fig08.",
+            "Operator paths (sysid/bench.py:31-33, :1156-1168): power-key-cycled with a boot-ID check (:1293); --wait-cycle (at least 5 s of silence within 120 s, :953-954); --reset-corrupt.",
+            "Gaps: no parent-directory fsync; a null status is not proof of a key cycle (docs/build.md:1034-1035); OPUS-R22-4."
+          ],
+          "citation_hints": [
+            "Pillai et al. OSDI 2014 (verify)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "Latch hierarchy",
+      "subsections": [
+        {
+          "subsection_title": "Tiers, triggers and clearing conditions",
+          "content_bullets": [
+            "fig06 and T2: thermal (winding trip 110 °C; cutoff 1 needs 10 packets, 50 ms, before damping, then a cut after 2.0 s; cutoff 2 in the hardware chain), battery and power (43.2 V stand floor; damp at 40.8 V and cut after 60 s; total branch trip; clamp and dump; key_cycle_owed; readback_lost; source refusal), watchdog and timing (command 50 ms; actuator watchdog 100 ms; battery query at 2.2 s and damp at 3.0 s of silence; bridge debounce 15 ms; gyro stale after 3 periods; stop_cut_timeout 0.6 s).",
+            "Inferred stand-refusal order (author-check) and the note that readback_lost never blocks."
+          ],
+          "citation_hints": [
+            "ISO 13849-1 (verify)",
+            "IEC 61508 (verify)"
+          ]
+        },
+        {
+          "subsection_title": "Races and unconfirmed device behaviour",
+          "content_bullets": [
+            "The matched 100 °C cutoffs race software damping against the hardware cut. The 0.6 s software check sits against the relay's 0.3 s. The LRS-600-48 trip latches somewhere in 55.2-64.8 V (docstring :83). The servo-feed fuse interrupt rating is short (C5)."
+          ],
+          "citation_hints": [
+            "Mean Well LRS-600-48 datasheet 2025-09-12 (verify)"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "Verification",
+      "subsections": [
+        {
+          "subsection_title": "Committed tests",
+          "content_bullets": [
+            "The 600-seed committed fuzzer over 10 scenarios against an idealised FuzzBoard (:6583-6779; 168,000 ticks, author-check), plus the R22 block (:7592-7926). None of them exercises [T,F]."
+          ],
+          "citation_hints": [
+            "claessen2000quickcheck"
+          ]
+        },
+        {
+          "subsection_title": "Reviewer campaigns",
+          "content_bullets": [
+            "fig07 and T3: thirteen campaigns, grouped by commit, with outcomes and anchors. State plainly that the probes are not committed."
+          ],
+          "citation_hints": [
+            "basiri2016chaos",
+            "mckeeman1998differential"
+          ]
+        },
+        {
+          "subsection_title": "Gates and mutation",
+          "content_bullets": [
+            "fig09: the gate matrix per seat at 14990fa, with pytest scopes marked not comparable."
+          ],
+          "citation_hints": [
+            "petrovic2022practical"
+          ]
+        },
+        {
+          "subsection_title": "What the campaigns say about oracles",
+          "content_bullets": [
+            "3,100 seeds with 0 violations against 39/200 on the same commit, and 22/22 mutants killed against a three-seat [T,F] finding. Exploration without an obligation oracle cannot see obligation loss. Recommend an explicit conservation invariant: every written entry ends either matched or reported."
+          ],
+          "citation_hints": [
+            "Barr et al. 2015 oracle problem survey (verify)",
+            "timperley2018crashing",
+            "afzal2020challenges"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "Review history and open findings",
+      "subsections": [
+        {
+          "subsection_title": "Findings by round and current status",
+          "content_bullets": [
+            "T4: the R20 group, the four R21 findings, and the open R22 findings. Use 'addressed by commit X; verified by the next round's seats' rather than 'fixed'. Every R22 finding stays open until an R23 council completes.",
+            "fig10 trajectory in Appendix B; no round since R3 has had every seat at 10."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "Limitations",
+      "subsections": [
+        {
+          "subsection_title": "What only hardware can settle",
+          "content_bullets": [
+            "Hardware unknowns: VOLTS_ORDER; how long a write takes to act, and whether settings survive a restart; the FRM01 function-10 power-up behaviour; RC relay boot order; LRS-600-48 overcurrent behaviour; fuse-holder ratings; SocketCAN ordering and BusError semantics.",
+            "Test boards are idealised (FuzzBoard at :6627-6636; R22Board at :7613-7673). The reviewers are LLM seats with different scopes. Probes are not committed. Flash endurance: the bench refusal path can write 12 trip and 6 clamp settings in 30 s, and endurance is unknown (council-r21-tk1-power-bom-docs-opus.md:249)."
+          ],
+          "citation_hints": [
+            "afzal2020challenges"
+          ]
+        }
+      ]
+    },
+    {
+      "section_title": "Conclusion",
+      "subsections": [
+        {
+          "subsection_title": "Conservation over coverage",
+          "content_bullets": [
+            "Supervisor correctness at this layer is bookkeeping. Attribution ambiguity must not discharge obligations. Report campaigns by oracle, not by size. The [T,F] loss stays open until a fix and a regression test are committed and reviewed."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "Appendices",
+      "subsections": [
+        {
+          "subsection_title": "A. Evidence ledger; B. Council trajectory; C. Full Limits table",
+          "content_bullets": [
+            "A: T5, built from the figure sidecars. B: fig10. C: every Limits field in lowlevel/safety.py:28-150 with its docstring, labelled committed-code."
+          ],
+          "citation_hints": []
+        }
+      ]
+    }
+  ],
+  "tk_series_extensions": {
+    "available_bib_keys": [
+      "seok2015cheetah",
+      "katz2019minicheetah",
+      "claessen2000quickcheck",
+      "basiri2016chaos",
+      "jia2011mutation",
+      "petrovic2022practical",
+      "mckeeman1998differential",
+      "timperley2018crashing",
+      "afzal2020challenges",
+      "luckcuck2019formal"
+    ],
+    "bib_sources": [
+      "../../../_design_system/lit_deep_subsystems.bib: seok2015cheetah, katz2019minicheetah, claessen2000quickcheck, basiri2016chaos",
+      "../../../paper1-blind-council-scaling/literature/lit_verification.bib: jia2011mutation, petrovic2022practical, mckeeman1998differential",
+      "../../../paper3-robotics-builds/literature/lit_cps.bib: timperley2018crashing, afzal2020challenges, luckcuck2019formal",
+      "Dedup caution (unverified): some keys may also appear in other volume bib files. Merge on key and keep one record."
+    ],
+    "citations_to_verify_before_use": [
+      "Sha 2001, Simplex architecture (using simplicity to control complexity)",
+      "Desai et al. 2019, SOTER runtime assurance (DSN)",
+      "Hughes 2016, experiences with QuickCheck in industry",
+      "Pillai et al. 2014, crash consistency of application-level update protocols (OSDI)",
+      "Barr et al. 2015, the oracle problem in software testing (IEEE TSE)",
+      "Avizienis et al. 2004, basic concepts and taxonomy of dependable computing (IEEE TDSC)",
+      "Leveson, Engineering a Safer World (MIT Press; take the year from the verified record)",
+      "ISO 11898-1 (CAN data link layer); Linux SocketCAN documentation",
+      "IEC 60204-1 (stop categories); ISO 13849-1; ISO 13482; IEC 61508",
+      "Mean Well LRS-600-48 datasheet (the code cites the 2025-09-12 revision); Littelfuse MINI and MAXI fuse datasheets"
+    ],
+    "design_plan": "design_plan.md in this directory (P06 visual deltas, per-figure build specs, table typography, honesty checklist). The base visual system is shared with P05: section 1 of ../../p05-tk1-cad-vdi2230/outlines/design_plan.md.",
+    "evidence_pin": {
+      "repository": "tk1 robot repository (Total Kinematics)",
+      "branch": "audit20261207/tk1-power-bom-docs-r22",
+      "sha": "14990fa59d98bf824002a00e6d40039211186d16",
+      "base_sha": "167fc7ea797dfa9ff0da4bd24c9c9eb73943a87b",
+      "prior_round_sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d",
+      "older_round_sha": "f493f1b9287daa868661fd1c1d3e9565af401065",
+      "commit_range": "167fc7e..14990fa: 66 commits, 0 merges, 54 files, +19,438 / -3,898 lines (git rev-list and shortstat, author-check). Carbon's R22 header says 59 commits; use the git count.",
+      "council_status_at_outline_time": "R22 (14990fa): Opus 9, Carbon 8, Neon 8, all NEEDS_WORK. One defect is open in three seats: the [T,F] queue loss (CARBON-R22-1 major, NEON-R22-1 major, OPUS-R22-1 minor). Also open: one hover-timeout mislabel (NEON-R22-2 and CARBON-R22-2, minor), OPUS-R22-2 (minor, untested per-frame out-of-range arming), and improvements OPUS-R22-3, OPUS-R22-4 and OPUS-R22-5. None of the proposed fixes is committed. R21 (eaddb6e): Opus 9 NEEDS_WORK, Carbon 10 PASS with no findings, Neon 8 NEEDS_WORK (NEON-R21-1 major). The R22 seats report the R21 fixes as verified, with the [T,F] residual inside the new queue.",
+      "follow_up_pin": "Re-pin to R23 only after its council completes; until then every R22 finding is open.",
+      "anchor_convention": "Line anchors default to 14990fa. The suffix @eaddb6e or @f493f1b marks older code. Between eaddb6e and 14990fa only lowlevel/powerboard.py (+68 / -47) and tests/test_powerboard_clamp.py (+449 / -19) differ; every other file is identical. Reports are cited by bare file name and line.",
+      "repin_rule": "Before writing prose, re-pin to the latest audited SHA whose council has completed, and refresh every number tagged committed-test, reviewer-gate or reviewer-probe."
+    },
+    "evidence_cautions": [
+      "evidence/carbon_audit.md (in this paper's directory) has errors; do not copy numbers from it. Its diffstat is wrong. It names fields that do not exist (_pending_reads, target, _last_brownout_at). It cites a 168 ms / 132 ms latency budget that is not in the pinned docs/plan.md. It gives FRM01 'mode 4' (docs/bom.md:61 says function 10). Its 'KSD301 75 C', '96 J' and '460 J' do not appear in the repository. Its gate claims (738 passed, 12/12 mutants, 500 seeds / 125,000 ticks) cannot be traced. Its finding attributions disagree with the R22 commit message (Carbon R21 had no findings). It garbles the TX and RX IDs, and names an Arduino Nano Every bridge (the docs specify an ESP32-C3 with a BNO085).",
+      "carbon_audit.md also warns that a simulation branch (96587d7) carries a different safety.py. Unverified; never mix anchors across branches.",
+      "evidence/dossier.md predates the R22 commit: its 'uncommitted R22' wording and its R21 line numbers are outdated. Use the anchors in this outline.",
+      "The 'sixteen narrow bands' sentence in the VOLTS_ORDER docstring (lowlevel/powerboard.py:36-43) is quoted, never re-derived in prose; the figure script prints its own band count for the interval it plots.",
+      "Unverified and dropped: '150 mm plate' and '200 C hot spot' resistor figures. Do not use them.",
+      "Reviewer reports contain absolute scratch paths; quote only their findings and line numbers, never their paths."
+    ],
+    "hardware_honesty": "No physical tk1 hardware has been ordered, printed, machined, wired, assembled or energised. The power board, fuses, timer relay, thermal cutoffs, dump resistor, packs and LRS-600-48 exist in this paper only as BOM lines, datasheet values, a vendor-manual protocol and code. None of the bench checks in docs/build.md (C1 onward) has been run. Every result comes from committed code and tests, documentation, or adversarial review by LLM reviewer seats.",
+    "provenance_labels": {
+      "committed-code": "A constant or function at the pinned SHA, cited as file:line (for example READ_REPLY_TIMEOUT = 1.0 at lowlevel/powerboard.py:64).",
+      "committed-test": "An assertion in a committed test, cited as file:line (for example V1B's oc_read_times == [10.0, 10.8] at tests/test_powerboard_clamp.py:7737).",
+      "docstring": "A value stated in a committed docstring or comment (for example the LRS-600-48 trip band of 55.2-64.8 V at lowlevel/powerboard.py:83). The figure script recomputes it when it is arithmetic, and quotes it verbatim when it is a datasheet or design claim.",
+      "plan-doc": "A value stated in docs/build.md, docs/bom.md, docs/harness.md or docs/plan.md (for example FRM01 function 10, T1 = 0.3 s at docs/bom.md:61).",
+      "reviewer-gate": "A gate a council seat ran on an isolated copy: pytest counts, ruff, generator byte parity, X13 STEP parity, mutation kill counts.",
+      "reviewer-probe": "An ad hoc script a council seat ran (fuzzers, fifo_probe4, scenario harnesses). Never presented as a committed test; always drawn hollow.",
+      "author-check": "Arithmetic or code reading by the outline author from committed inputs: the dump bands, the VOLTS_ORDER decodes, 600 × 280 = 168,000 committed-fuzzer ticks, the inferred refusal order, the fig03 state labels, and the commit count. The figure script must recompute each one and print it to the sidecar."
+    },
+    "terminology_notes": {
+      "FIFO": "The per-parameter queue Monitor._reads, a dict of deques of _PendingRead keyed by Param (lowlevel/powerboard.py:1653). It is not SCHED_FIFO scheduling in lowlevel/daemon.py, and not the named-pipe refusal test.",
+      "obligation": "A fact the host must not forget: a write that may not act until a key cycle (key_cycle_owed), or a read-back whose reply was lost (readback_lost).",
+      "obligation conservation": "The paper's thesis property: no event, including an ambiguous reply attribution, may discharge an obligation without evidence.",
+      "[T,F]": "The queue contents for one parameter, oldest first. T means the write left the socket (written); F means the read was sent but its write was not.",
+      "re-setup burst": "_set_up_again: READ 0x8003, READ 0x8001, WRITE 0x8003, WRITE 0x8001, WRITE 0x6004 = 1, AUTO_REPORT on. Six frames (lowlevel/powerboard.py:2289-2296 with :351-362).",
+      "baseline burst": "_send_bench_baseline: READ 0x8001, WRITE 0x8001, WRITE 0x6004 = 1, AUTO_REPORT on. Four frames, sent while 0x8003 waits for bench confirmation (:2248-2254).",
+      "key cycle": "Pulling the XT90-S loop key for at least 5 s so the board loses power (KEY_CYCLE_MIN_SILENCE = 5.0, :62).",
+      "seats": "The three LLM reviewer seats of the council: Opus, Carbon and Neon. The names are model personas, and their scores are judgments.",
+      "S and L labels": "fig03 state and latch labels assigned by the author; they are not code identifiers.",
+      "factory defaults": "The board's out-of-box settings: an 80 A trip, and a discharge clamp given as 58 V in tests/test_powerboard_clamp.py:259-299 and docs/build.md:792 but as 60.0 V in code comments (lowlevel/powerboard.py:2233, :2287), test V1B and reviewer probes. Not resolved here."
+    },
+    "cross_paper_notes": [
+      "P05 and P06 share one visual system (P05 design_plan.md section 1). P06 uses the filled square only for the Carbon seat in fig10, matching the seat markers of P05 fig10 (Opus solid line and circle, Carbon dashed line and square, Neon dotted line and triangle, all ink). It appears nowhere else in P06, because P05 uses the square for countersunk heads.",
+      "Paper 1 (blind council scaling) studies reviewer-seat diversity. P06 supplies a concrete case where a perfect mutant kill (22/22) coexisted with a defect that all three seats found by probing. Cross-cite; do not duplicate the analysis.",
+      "The three strict owner-decision xfails at R22 are C5 (servo-feed fuse, in P06 scope) and D8 and D7 (ankle countersinks and P04 strap slots, in P05 scope).",
+      "Any simulation-branch paper must re-pin its own safety.py; do not reuse P06 anchors there."
+    ],
+    "table_plan": [
+      {
+        "table_id": "T1_power_constants",
+        "title": "Power, clamp and monitor constants at 14990fa",
+        "columns": [
+          "quantity",
+          "value",
+          "anchor",
+          "label"
+        ],
+        "rows": [
+          {"q": "board ID / host ID", "v": "0xAA / 0xFD", "src": "lowlevel/powerboard.py:31-32", "label": "committed-code"},
+          {"q": "accepted battery reading", "v": "15.0-70.0 V", "src": "lowlevel/powerboard.py:44; lowlevel/safety.py:67-68", "label": "committed-code"},
+          {"q": "key-cycle minimum silence", "v": "5.0 s", "src": "lowlevel/powerboard.py:62", "label": "committed-code"},
+          {"q": "READ_REPLY_TIMEOUT", "v": "1.0 s", "src": "lowlevel/powerboard.py:64", "label": "committed-code"},
+          {"q": "full-charge clamp, pack / bench", "v": "50.4 / 48.0 V", "src": "lowlevel/powerboard.py:76", "label": "committed-code"},
+          {"q": "dump start / stop offsets", "v": "+6.0 / +2.0 V", "src": "lowlevel/powerboard.py:78-81", "label": "committed-code"},
+          {"q": "dump band, pack / bench", "v": "56.4 to 52.4 V / 54.0 to 50.0 V", "src": "from :76-79", "label": "author-check"},
+          {"q": "supply lowest overvoltage trip", "v": "55.2 V (band 55.2-64.8 V, latches)", "src": "lowlevel/powerboard.py:82-83", "label": "committed-code; band docstring"},
+          {"q": "bench maximum input", "v": "49.0 V", "src": "lowlevel/powerboard.py:84", "label": "committed-code"},
+          {"q": "stand floor / damp threshold", "v": "43.2 / 40.8 V", "src": "lowlevel/safety.py:63-66; lowlevel/powerboard.py:89", "label": "committed-code"},
+          {"q": "accepted trip range", "v": "10.0-80.0 A", "src": "lowlevel/powerboard.py:242", "label": "committed-code"},
+          {"q": "total branch trip, stand / legs or wheels", "v": "20 / 40 A (factory 80 A)", "src": "lowlevel/safety.py:81-88", "label": "committed-code; factory value docstring"},
+          {"q": "clamp / trip need key cycle", "v": "True / True", "src": "lowlevel/powerboard.py:658-660", "label": "committed-code"},
+          {"q": "query / verify period", "v": "1.0 / 10.0 s", "src": "lowlevel/powerboard.py:1510-1514", "label": "committed-code"},
+          {"q": "bench regen / confirm timeout", "v": "0.8 / 2.4 s", "src": "lowlevel/powerboard.py:1517-1523", "label": "committed-code"},
+          {"q": "bench high window / duty minimum", "v": "3.2 / 1.6 s", "src": "lowlevel/powerboard.py:1529-1532", "label": "committed-code"},
+          {"q": "bench settled input", "v": "48.5 V", "src": "lowlevel/powerboard.py:1537", "label": "committed-code"},
+          {"q": "power-cycle witness timeout", "v": "120.0 s", "src": "lowlevel/powerboard.py:954", "label": "committed-code"},
+          {"q": "stop-cut report deadline (software) / delay relay (hardware)", "v": "0.6 s / about 0.3 s", "src": "lowlevel/safety.py:100-102; docs/bom.md:61", "label": "committed-code; plan-doc"},
+          {"q": "fuses: pack / tether / servo feed", "v": "50 A MAXI / 20 A MINI / 5 A MINI (servo feed breaks 1 kA)", "src": "docs/bom.md:55; docs/build.md:772-773; tests/test_neon_2026_12_hardware_power.py:66-68", "label": "plan-doc; committed-test"},
+          {"q": "dump resistor / fuse", "v": "HS100 10 ohm / 3 A", "src": "docs/bom.md:57; docs/harness.md:78", "label": "plan-doc"},
+          {"q": "thermal cutoff", "v": "SEKI ST-22, 100 °C, normally closed, auto reset", "src": "docs/bom.md:60", "label": "plan-doc"}
+        ],
+        "provenance": "committed-code unless the label says otherwise; derived dump bands are author-check, recomputed by the table script"
+      },
+      {
+        "table_id": "T2_latch_hierarchy",
+        "title": "Latches by path and tier, with clearing conditions",
+        "columns": [
+          "path",
+          "tier",
+          "trigger",
+          "action",
+          "clears when",
+          "anchor",
+          "label"
+        ],
+        "rows": [
+          {"path": "thermal", "tier": "software damp (latched trip)", "trigger": "winding above 110 °C (actuator's own fault at 135-145 °C)", "action": "supervisor latches damping: _fault returns the temperature reason and filter sets Mode.DAMPING with tripped = True", "clears": "a later reset (stand) succeeds only once _fault no longer reports the temperature (lowlevel/safety.py:531-550)", "src": "lowlevel/safety.py:47-48, :398-399, :517-522, :531-550", "label": "committed-code"},
+          {"path": "thermal", "tier": "software damp then cut", "trigger": "cutoff 1 open for 10 bridge packets (50 ms)", "action": "RESISTOR_HOT: damp; motor power off after 2.0 s if still open; cut retried every 2.0 s; stand and power-clear refused while it stays hot (docs/build.md:673-674, plan-doc)", "clears": "stand and actuator wake refused until cutoff 1 closes again (code comment, lowlevel/safety.py:847-848)", "src": "lowlevel/safety.py:111-123, :847-848; docs/build.md:666-674", "label": "committed-code"},
+          {"path": "thermal", "tier": "hardware chain", "trigger": "cutoff 2 opens at 100 °C", "action": "stop loop, FRM01 delay 0.3 s, board e-stop, no damping", "clears": "cutoff resets automatically (docs/bom.md:60); which CONTROL byte (restart or clear faults) ends a latched stop is learnt at bench check C1 (lowlevel/powerboard.py:192, docstring)", "src": "docs/build.md:668-683; docs/bom.md:60-61; lowlevel/powerboard.py:192", "label": "plan-doc"},
+          {"path": "thermal", "tier": "board firmware", "trigger": "power-chip or board overtemperature bit (FAULTS bits 1-2)", "action": "fault names parsed into the status, listed in the monitor report and printed by the bench; no host refusal keyed to board fault bits or board temperature found at the pin", "clears": "not documented", "src": "lowlevel/powerboard.py:152-168, :1744, :2332-2339; sysid/bench.py:653, :1397", "label": "committed-code; absence author-check"},
+          {"path": "battery", "tier": "software refusal", "trigger": "pack below 43.2 V", "action": "no new stand or walk", "clears": "non-latching: a reading of 43.2 V or more", "src": "lowlevel/safety.py:65-66", "label": "committed-code"},
+          {"path": "battery", "tier": "software damp then cut", "trigger": "pack below 40.8 V", "action": "damp; motor power off after 60 s unless a charged pack is seen; cut retried every 2.0 s", "clears": "the count ends only when a charged pack (43.2 V or more) is seen; a rebound above 40.8 V does not end it", "src": "lowlevel/safety.py:63-64, :91-99", "label": "committed-code"},
+          {"path": "battery", "tier": "software refusal (blocking latch)", "trigger": "pre-write read differs from the wanted value", "action": "key_cycle_owed persisted; board_block refuses stand, walk, set_arms", "clears": "only acknowledge_key_cycle (power-key-cycled)", "src": "lowlevel/powerboard.py:1192-1309, :2157-2206; lowlevel/safety.py:826-833", "label": "committed-code"},
+          {"path": "battery", "tier": "software advisory", "trigger": "a written read-back unanswered within 1.0 s", "action": "readback_lost shown in status; never blocks", "clears": "daemon restart", "src": "lowlevel/powerboard.py:1692-1718; docs/build.md:1036-1043", "label": "committed-code; plan-doc"},
+          {"path": "battery", "tier": "software refusal (blocking latch)", "trigger": "bench confirmation fails (out of range, sustained overvoltage, hover timeout)", "action": "50.4 V clamp written plus setup_error", "clears": "a silence restart (gap above silence, 3.0 s by default) resets the refusal and re-runs the source check", "src": "lowlevel/powerboard.py:1838-1874, :1984-1995, :1887-1895", "label": "committed-code"},
+          {"path": "battery", "tier": "software refusal (blocking latch)", "trigger": "recording key_cycle_owed fails with OSError", "action": "sticky persist error merged into setup_error, with the operator message 'could not persist pending power-board key-cycle record (...); shut the PC down and pull the XT90-S key for 5 s'; board_block refuses stand, walk, set_arms", "clears": "never reset in code (assigned only at :1682 and :2165); a new monitor, that is a daemon restart, starts without it", "src": "lowlevel/powerboard.py:1682, :1769-1772, :2157-2169; lowlevel/safety.py:826-833", "label": "committed-code; restart behaviour author-check"},
+          {"path": "battery", "tier": "board firmware", "trigger": "total branch current above 20 or 40 A", "action": "all four branches latched off", "clears": "power reapplied", "src": "lowlevel/safety.py:83-86", "label": "docstring"},
+          {"path": "battery", "tier": "board firmware", "trigger": "bus above clamp + 6 V", "action": "dumps into the 10 ohm resistor", "clears": "stops below clamp + 2 V", "src": "lowlevel/powerboard.py:78-81", "label": "docstring"},
+          {"path": "battery", "tier": "board firmware", "trigger": "pack voltage down to the board's own cutoff, 20 V", "action": "the board's own cutoff acts; what it switches is not documented. Damping alone leaves the computer, cameras and servo converter draining about 30 W, so the operator is told to pull the key", "clears": "not documented", "src": "lowlevel/safety.py:91-96", "label": "docstring"},
+          {"path": "battery", "tier": "device self-protection", "trigger": "LRS-600-48 output in its 55.2-64.8 V trip band", "action": "supply latches off", "clears": "not documented in code", "src": "lowlevel/powerboard.py:82-83", "label": "docstring"},
+          {"path": "battery", "tier": "device self-protection", "trigger": "short past a fuse", "action": "fuse opens (servo feed: breaks 1 kA against a prospective 1.1-1.9 kA, strict xfail C5)", "clears": "fuse replaced", "src": "docs/bom.md:55; tests/test_neon_2026_12_hardware_power.py:71-80", "label": "plan-doc; committed-test"},
+          {"path": "watchdog", "tier": "software damp", "trigger": "no fresh command for 50 ms (feedback and IMU timeouts also 50 ms)", "action": "damp", "clears": "a later reset (stand) that finds no block and no fault (lowlevel/safety.py:531-550, :835-927)", "src": "lowlevel/safety.py:28-29, :40-41, :531-550", "label": "committed-code"},
+          {"path": "watchdog", "tier": "device self-protection", "trigger": "actuator CAN watchdog 0x7028 at 100 ms, read back before every stand", "action": "actuator resets on its own if the daemon stops sending; the supervisor damps first", "clears": "the stand path re-enables the actuators and refuses until each reads 0x7028 back at 100 ms (lowlevel/safety.py:879-925)", "src": "lowlevel/safety.py:30-33, :879-925", "label": "committed-code"},
+          {"path": "watchdog", "tier": "software damp", "trigger": "no board report for 3.0 s (query sent at 2.2 s)", "action": "battery rules count as blind; damp", "clears": "a fresh board reading, then a successful reset; until then reset refuses with no battery reading (lowlevel/safety.py:552-560, :858-860)", "src": "lowlevel/safety.py:71-80, :552-560, :858-860", "label": "committed-code"},
+          {"path": "watchdog", "tier": "software damp", "trigger": "no new gyro report for 3 periods of 5 ms, so the bridge firmware stops sending (its e-stop and cutoff 1 flags change only after 3 samples, 15 ms)", "action": "bridge silent; damp", "clears": "the bridge reporting again, then a successful reset; until then reset refuses with BRIDGE_SILENT (lowlevel/safety.py:845-846)", "src": "lowlevel/safety.py:103-110, :845-846", "label": "committed-code"},
+          {"path": "watchdog", "tier": "software check of hardware", "trigger": "stop pressed but motor power still reported on after 0.6 s", "action": "latches wiring_fault and trips to damping (the hardware stop path is named as failed)", "clears": "latched until the daemon restarts; reset refuses meanwhile (docstring, lowlevel/safety.py:299-300)", "src": "lowlevel/safety.py:100-102, :299-300, :688-707", "label": "committed-code"}
+        ],
+        "provenance": "committed-code from lowlevel/safety.py and lowlevel/powerboard.py at 14990fa, plus plan-doc from docs/; cells marked 'not documented' must be traced or left as they are, never filled by guess"
+      },
+      {
+        "table_id": "T3_campaign_ledger",
+        "title": "Fault-injection campaigns on the power monitor, by commit",
+        "columns": [
+          "campaign",
+          "commit",
+          "seeds or cases",
+          "ticks",
+          "faults named",
+          "outcome",
+          "anchor",
+          "label"
+        ],
+        "rows": [
+          {"campaign": "committed stateful fuzzer", "commit": "eaddb6e and 14990fa (unchanged)", "seeds": "600", "ticks": "168,000 (600 × 280)", "faults": "10 scenarios on an idealised FuzzBoard", "outcome": "passes in every seat's pytest gate", "src": "tests/test_powerboard_clamp.py:6583-6779", "label": "committed-test; ticks author-check"},
+          {"campaign": "braking-bump test", "commit": "14990fa", "seeds": "46 patterns", "ticks": "not reported", "faults": "braking bumps on a 48.0 V supply", "outcome": "0 false latches", "src": "tests/test_powerboard_clamp.py:6965-6968", "label": "committed-test"},
+          {"campaign": "Neon R20 fuzzer", "commit": "f493f1b", "seeds": "3,000 (plus 1,000 on a proposed fix)", "ticks": "not reported", "faults": "brownouts during retry and confirmation, among others", "outcome": "25/3,000 lost obligations; 0 on the proposed fix", "src": "council-r20-tk1-power-bom-docs-neon.md:19, :43, :93", "label": "reviewer-probe"},
+          {"campaign": "Opus R20 differential fuzz", "commit": "f493f1b against R19", "seeds": "1,200 per side (2,400 runs)", "ticks": "not reported", "faults": "pack swaps, among others", "outcome": "HEAD never wrote 0x8003 = 48.0 onto a fitted pack; R19 did in 2 of 400 swap seeds; 0 crashes", "src": "council-r20-tk1-power-bom-docs-opus.md:26, :38, :251", "label": "reviewer-probe"},
+          {"campaign": "Carbon R21 chaos fuzzer", "commit": "eaddb6e", "seeds": "3,100 (100 on APFS + 3,000 in memory)", "ticks": "1,178,000 (380 per seed)", "faults": "sub- and post-silence brownouts to factory defaults, hot pack swaps, walking-load dips, braking bumps, 0.0 V and 491.7 V glitches, partial BusErrors, loopback echoes, dropped or delayed replies", "outcome": "0 invariant violations (invariants not itemised)", "src": "council-r21-tk1-power-bom-docs-carbon.md:22", "label": "reviewer-probe"},
+          {"campaign": "Neon R21 fuzzer", "commit": "eaddb6e", "seeds": "400 (200 BENCH + 200 12S pack)", "ticks": "not reported", "faults": "varying silence, dropped or delayed reads, brownouts, BusErrors", "outcome": "blind 80.0 A to 20.0 A overwrites in 39/200 BENCH seeds; 0/200 48.0 V writes on a pack", "src": "council-r21-tk1-power-bom-docs-neon.md:22, :65, :115", "label": "reviewer-probe"},
+          {"campaign": "Opus R21 black-box scenarios", "commit": "eaddb6e", "seeds": "14 scenarios (A-N); braking bumps 141 + 150", "ticks": "not reported", "faults": "restarts, brownouts, bench supply faults, braking bumps", "outcome": "all 14 fail closed; braking bumps 0/141 deterministic, 0/150 randomised", "src": "council-r21-tk1-power-bom-docs-opus.md:36, :158", "label": "reviewer-probe"},
+          {"campaign": "Neon R22 general fuzzer", "commit": "14990fa", "seeds": "6,000", "ticks": "not reported", "faults": "general stateful monitor faults", "outcome": "0 mutations inside setup_pending (invariant assertion)", "src": "council-r22-tk1-power-bom-docs-neon.md:16, :84", "label": "reviewer-probe"},
+          {"campaign": "Neon R22 targeted handoff fuzzer", "commit": "14990fa", "seeds": "2,000", "ticks": "not reported", "faults": "baseline and setup handoffs with BusErrors", "outcome": "6/2,000 silent false-cleans, all on [T,F] (0 without [T,F]); 0/2,000 with the proposed fix", "src": "council-r22-tk1-power-bom-docs-neon.md:16, :47, :65", "label": "reviewer-probe"},
+          {"campaign": "Carbon R22 fuzzers", "commit": "14990fa", "seeds": "8,500+ over three models, including 5,000 with a bounded TX queue", "ticks": "not reported", "faults": "includes SocketCAN bounded-TX-queue modelling", "outcome": "4/5,000 silent obligation loss (seeds 874, 2219, 3524, 3948), 0 with the proposed fix; 0/8,500 wrote 48.0 V onto a pack of 48.8 V or more", "src": "council-r22-tk1-power-bom-docs-carbon.md:17, :34, :74, :96", "label": "reviewer-probe"},
+          {"campaign": "Opus R22 FIFO probes", "commit": "14990fa", "seeds": "fifo_probe and fifo_probe4, cases (a)-(d)", "ticks": "not reported", "faults": "dropped replies and BusErrors on overlapping baseline and re-setup reads", "outcome": "case (c) loses key_cycle_owed and readback_lost", "src": "council-r22-tk1-power-bom-docs-opus.md:23, :55-120", "label": "reviewer-probe"},
+          {"campaign": "R22 committed regression block", "commit": "14990fa", "seeds": "V1, V1B, V2B, [F,T], [T,T], stall, Scenario N", "ticks": "not applicable", "faults": "handoffs, brownouts, stalls, out-of-range bursts", "outcome": "passes in every seat's gate; no [T,F] case", "src": "tests/test_powerboard_clamp.py:7592-7926", "label": "committed-test"},
+          {"campaign": "mutation (R22, per seat)", "commit": "14990fa", "seeds": "21 / 9 / 22 mutants", "ticks": "not applicable", "faults": "source mutants of the queue and out-of-range guards", "outcome": "Opus 19/21 (TARGETS_LAST_ONLY and HOVER_OOR_NOT_ARMED survive); Carbon 9/9; Neon 22/22", "src": "council-r22-tk1-power-bom-docs-opus.md:39; council-r22-tk1-power-bom-docs-carbon.md:17; council-r22-tk1-power-bom-docs-neon.md:18", "label": "reviewer-gate"}
+        ],
+        "provenance": "every row cites a committed test or a council report line; 'not reported' is never replaced by an estimate"
+      },
+      {
+        "table_id": "T4_findings_and_status",
+        "title": "Power-monitor review findings, R20-R22, and their status at 14990fa",
+        "columns": [
+          "finding",
+          "round",
+          "severity",
+          "summary",
+          "status at 14990fa",
+          "anchor"
+        ],
+        "rows": [
+          {"id": "CARBON-R20-1 / NEON-R20-1", "round": "R20", "sev": "major", "summary": "_written_params skips the pre-write read on retry and confirmation, dropping key_cycle_owed", "status": "addressed at eaddb6e; residual found as NEON-R21-1", "src": "council-r20-tk1-power-bom-docs-carbon.md:24; council-r20-tk1-power-bom-docs-neon.md:28"},
+          {"id": "CARBON-R20-2 / NEON-R20-2", "round": "R20", "sev": "major", "summary": "split rate limiters clobber unexpired written reads", "status": "addressed at eaddb6e", "src": "council-r20-tk1-power-bom-docs-carbon.md:102; council-r20-tk1-power-bom-docs-neon.md:56"},
+          {"id": "OPUS-R20-1", "round": "R20", "sev": "major", "summary": "cumulative rule above 49 V falsely latches a pack refusal on a genuine 48 V tether", "status": "addressed at eaddb6e", "src": "council-r20-tk1-power-bom-docs-opus.md:53"},
+          {"id": "OPUS-R20-2, OPUS-R20-3, OPUS-R20-4, CARBON-R20-3, NEON-R20-3", "round": "R20", "sev": "minor", "summary": "transient out-of-range latch, stale docstrings and dead branches, surviving mutants", "status": "addressed at eaddb6e per its commit message: OPUS-R20-2 by tracking out-of-range frames during bench confirmation; NEON-R20-3, CARBON-R20-3, OPUS-R20-3 and OPUS-R20-4 by deleting an unreachable branch and dead resets, syncing docstrings and adding mutant-killer tests", "src": "council-r20-tk1-power-bom-docs-opus.md:125, :170, :196; council-r20-tk1-power-bom-docs-carbon.md:169; council-r20-tk1-power-bom-docs-neon.md:74"},
+          {"id": "NEON-R21-1", "round": "R21", "sev": "major", "summary": "pre-write read skipped across handoffs under 1.0 s; 39/200 blind overwrites", "status": "addressed by the R22 FIFO; the [T,F] residual is open", "src": "council-r21-tk1-power-bom-docs-neon.md:31, :65"},
+          {"id": "NEON-R21-2", "round": "R21", "sev": "minor", "summary": "out-of-range mutants M08, M22, M13 survive", "status": "killed at 14990fa (Carbon 9/9, Neon 22/22)", "src": "council-r21-tk1-power-bom-docs-neon.md:77"},
+          {"id": "OPUS-R21-1", "round": "R21", "sev": "minor", "summary": "setup_pending expires read-backs before the bus drains", "status": "setup_pending is read-only at 14990fa; Neon's 6,000-seed check", "src": "council-r21-tk1-power-bom-docs-opus.md:49"},
+          {"id": "OPUS-R21-2", "round": "R21", "sev": "minor", "summary": "hover timeout on intermittent out-of-range frames blames VOLTS_ORDER", "status": "message changed; its new wording is NEON-R22-2 / CARBON-R22-2", "src": "council-r21-tk1-power-bom-docs-opus.md:101"},
+          {"id": "CARBON-R22-1 / NEON-R22-1 / OPUS-R22-1", "round": "R22", "sev": "major / major / minor", "summary": "[T,F] queue loses key_cycle_owed and readback_lost", "status": "open; three fixes proposed, none committed", "src": "council-r22-tk1-power-bom-docs-carbon.md:26; council-r22-tk1-power-bom-docs-neon.md:27; council-r22-tk1-power-bom-docs-opus.md:55"},
+          {"id": "NEON-R22-2 / CARBON-R22-2", "round": "R22", "sev": "minor", "summary": "hover-timeout message mislabels zero-in-range bursts and hides later out-of-range glitches", "status": "open", "src": "council-r22-tk1-power-bom-docs-neon.md:67; council-r22-tk1-power-bom-docs-carbon.md:76"},
+          {"id": "OPUS-R22-2", "round": "R22", "sev": "minor", "summary": "per-frame out-of-range arming (:1982-1983) untested; mutant survives", "status": "open", "src": "council-r22-tk1-power-bom-docs-opus.md:121"},
+          {"id": "OPUS-R22-3", "round": "R22", "sev": "improvement", "summary": "multi-target loop in _read_reply not pinned by any test", "status": "open", "src": "council-r22-tk1-power-bom-docs-opus.md:146"},
+          {"id": "OPUS-R22-4", "round": "R22", "sev": "improvement", "summary": "--wait-cycle accepts any CAN outage of 5 s or more as a key pull", "status": "open", "src": "council-r22-tk1-power-bom-docs-opus.md:156"},
+          {"id": "OPUS-R22-5", "round": "R22", "sev": "improvement", "summary": "a mismatching verify read discards the evidence it read", "status": "open", "src": "council-r22-tk1-power-bom-docs-opus.md:170"}
+        ],
+        "provenance": "council reports by bare name and heading line; status wording follows the R22 commit message and the R22 seats' verified-sound sections, never 'fixed'"
+      },
+      {
+        "table_id": "T5_evidence_ledger",
+        "title": "Evidence ledger: every number printed in a figure or table",
+        "columns": [
+          "figure or table",
+          "quantity",
+          "value",
+          "label",
+          "anchor",
+          "SHA"
+        ],
+        "rows": [],
+        "provenance": "built by concatenating the figure and table sidecars (figures/*.provenance.json); empty until the figure build runs"
+      }
+    ]
+  }
+}

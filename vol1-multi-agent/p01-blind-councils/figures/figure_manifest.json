@@ -1,0 +1,658 @@
+{
+  "schema": "tk-figure-manifest/1",
+  "paper": {
+    "id": "P01",
+    "slug": "p01-blind-councils",
+    "volume": "vol1-multi-agent",
+    "title": "Strictly Blind Cross-Family Adversarial Councils: Error Orthogonality, Cooperative Blocker Attribution, and Anchoring Suppression in Autonomous Multi-Repository Engineering"
+  },
+  "paths_relative_to": "the paper directory, <t3>/projects/papers/vol1-multi-agent/p01-blind-councils",
+  "path_placeholder": "<t3> is the T3 workspace root; no absolute path is recorded here or embedded in any figure file",
+  "generated": "2026-12-09",
+  "generator": {
+    "driver": "figures/gen_figures.py",
+    "shared_module": "figures/p01_common.py",
+    "style_module": "../../_design_system/tk_plot_style.py",
+    "command": "cd figures && PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg <t3>/projects/robot/.venv/bin/python -W error::UserWarning gen_figures.py [name ...]",
+    "standalone": "each figures/fig_p01_*.py also runs on its own with the same environment",
+    "versions": {
+      "python": "3.12.13",
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pillow": "13.0.0",
+      "tk_plot_style": "1.0"
+    }
+  },
+  "style": {
+    "module": "../../_design_system/tk_plot_style.py via p01_common.setup_style (apply_tk_style) and tk_figure('wide')",
+    "rubric": "../../_design_system/visual_rubric.md",
+    "width_in": {
+      "wide": 6.5,
+      "text": 4.6
+    },
+    "bbox": "fixed hand-laid canvas; never bbox_inches='tight'; nothing rescaled",
+    "font": "Inter Regular / Italic / Bold, TrueType subsets embedded (pdf.fonttype 42); mathtext rm, it, bf and cal mapped to Inter",
+    "font_sizes_pt": {
+      "labels": 8,
+      "ticks_and_annotations": 7,
+      "floor": 7
+    },
+    "background": "#FFFFFF",
+    "grid": "#E2E6EC dashed",
+    "axes": "0.6 pt, no top or right spines",
+    "text_inks": {
+      "ink": "#15171C",
+      "slatedeep": "#3A4150",
+      "slate": "#6A7282",
+      "cobalt": "#2C5896",
+      "amberdeep": "#8C5E14",
+      "white": "#FFFFFF only on fills with contrast >= 4.5:1"
+    },
+    "seats": {
+      "N": "Gemini 4 Neon: cobalt #2C5896, marker o, solid line",
+      "C": "Gemini 4 Carbon: green #1F8A6C, marker s, dotted line (1.2, 1.6)",
+      "O": "Claude Opus 5.5: vermilion #C4572A, marker ^, dashed line (4.0, 2.0)"
+    },
+    "labelling": "direct labels, no legend boxes, no titles; leaders at LEADER_ANGLES_DEG, never vertical",
+    "png": "300 dpi, RGB, white background"
+  },
+  "data_sources": {
+    "ledger": {
+      "path": "<t3>/scratch/2026-12-07-tk-full-audit/council_scores.tsv",
+      "override": "P01_COUNCIL_TSV",
+      "access": "read-only",
+      "corpus_lock": "2026-12-08 18:58:26 EST: physical lines 2-594 (593 raw data lines, header on line 1); later lines are post-snapshot and ignored",
+      "excluded_lines": {
+        "278": "column-shifted tk1/power-bom-docs R10 Opus row (commit 4a86aa6)",
+        "296": "continuation of line 295 (NUL split in the glove1/firmware-app R17 Neon note)",
+        "299": "continuation of line 298 (NUL split in the glove1/firmware-app R17 Opus note)"
+      },
+      "cohorts": {
+        "complete_triplets": "logged rounds with all three seats (193)",
+        "canonical_blind": "T_B: complete rounds whose ledger note contains 'blind' for any seat (176), including the two boundary rounds",
+        "strict_blind": "T_S: T_B without the keyword false positive and the hybrid round (174)",
+        "pre_blind": "T_P: complete rounds outside T_B (17)",
+        "clean_pre_blind": "the manuscript's clean zero-of-three pre-blind cohort: T_P plus hand1/cad-guide R1 (18); 174 + 18 + 1 hybrid = 193"
+      },
+      "asserted_totals": {
+        "reviews": 590,
+        "reviews_by_seat": {
+          "N": 200,
+          "C": 196,
+          "O": 194
+        },
+        "logged_rounds": 200,
+        "complete_triplets": 193,
+        "canonical_blind_triplets": 176,
+        "strict_blind_triplets": 174,
+        "pre_blind_triplets": 17,
+        "clean_pre_blind_triplets": 18,
+        "scores_of_10": 60,
+        "incomplete_rounds": 7
+      },
+      "boundary_rounds": {
+        "keyword_false_positive": "hand1/cad-guide R1 (0/3 seats blind)",
+        "hybrid": "dog1/firmware-pi-sim-app R4 (Neon and Carbon anchored, Opus blind)",
+        "natural_ab": "commit 55b916e: tk1/power-bom-docs R3 anchored vs tk1/power-bom-docs-blind R1 blind"
+      }
+    },
+    "dispatch_log": {
+      "path": "<t3>/scratch/2026-12-07-tk-full-audit/council_tasks.json",
+      "override": "P01_COUNCIL_TASKS",
+      "access": "read-only",
+      "used_by": [
+        "fig_p01_blind_protocol"
+      ]
+    },
+    "manuscript": "sections/*.tex (read-only): captions, table values asserted by every script, and the resampling statistics quoted in Figure 4",
+    "evidence": "evidence/carbon_vol1_audit.md (read-only): consistent with the lock totals (593 / 590 / 193 / 176), 625 dispatches with 16 retries, the Neon-Carbon PASS_10 table [[10, 13], [11, 142]] (kappa_max 0.948) and the Carbon-Opus C/M table [[44, 74], [13, 45]]",
+    "resampling": "no figure resamples; BCa and slice-cluster intervals and the Delta kappa_QW test are quoted (Figure 4 only)"
+  },
+  "checks": {
+    "date": "2026-12-09",
+    "driver_run": "gen_figures.py over all 6 Matplotlib figures (Fig 2 is native TikZ at 4.6 in): exit 0, every UserWarning fatal, 0 warnings, 0 log notices, 0 PDF text spans < 6.95 pt, and 0 overlapping rendered PDF text spans (verified post-save by p01_common.audit_pdf_spans via PyMuPDF rawdict); each figure wrote <name>.pdf and <name>.png at native width (6.5 in wide or 4.6 in text measure), RGB PNG at 300 dpi, 0 path leaks",
+    "determinism": "repeated full-suite runs and per-script runs produce byte-identical files (inspected_sha256 below)",
+    "fonts": "every PDF embeds only Inter subsets (Regular in all seven; Italic and Bold where used) as Type0 / CIDFontType2 with FontFile2, no Type 3 fonts; Creator 'tk_plot_style 1.0 (Total Kinematics Technical Series)'",
+    "path_leaks": "0 absolute local paths: no macOS or Linux home-directory prefix and no T3 workspace path in any .py, .pdf (including decompressed streams), .png (including text chunks) or this manifest",
+    "colour_vision": "grey-scale, protan, deutan and tritan renderings (Machado et al. 2009, full severity, applied in linear RGB) viewed side by side for all 7 figures; every categorical distinction survives through a letter, name, marker, dash or position. Carbon green and Opus vermilion are nearly isoluminant (L* 51.3 vs 50.4; Delta E 1.0 in grey-scale), so no figure relies on that pair's fill",
+    "hardware_honesty": "no figure depicts or implies built, printed or energized hardware; every figure shows logged review data or the review protocol",
+    "figure_sync_verified": "all six Matplotlib figures and the native TikZ protocol diagram regenerated, audited, and visually inspected against locked corpus values"
+  },
+  "visual_inspection_method": "full 300 dpi PNG read end to end, then zoomed inspection after every change; pc.audit_text enforces text inks, the 7 pt floor (including banning sub-7 pt mathtext scripts), pairwise text overlaps using exact unhinted PDF advances, and page margins; pc.audit_pdf_spans verifies every rendered PDF text span >= 6.95 pt and zero span overlaps via PyMuPDF rawdict",
+  "figures": [
+    {
+      "id": "fig_p01_teaser_means_gates",
+      "number": "Figure 1",
+      "title": "Similar means, different misses",
+      "latex_label": "fig:p01_teaser_means_gates",
+      "included_in": {
+        "file": "sections/01_introduction.tex",
+        "lines": "30-39",
+        "environment": "figure[tbp]",
+        "command": "\\tkwidegraphic{figures/fig_p01_teaser_means_gates.pdf}"
+      },
+      "pdf": "figures/fig_p01_teaser_means_gates.pdf",
+      "png": "figures/fig_p01_teaser_means_gates.png",
+      "script": "figures/fig_p01_teaser_means_gates.py",
+      "size_in": {
+        "width": 6.5,
+        "height": 2.48
+      },
+      "size_pt": {
+        "width": 468.0,
+        "height": 178.56
+      },
+      "dpi": 300,
+      "png_px": [
+        1950,
+        744
+      ],
+      "png_mode": "RGB",
+      "bytes": {
+        "pdf": 31693,
+        "png": 131702
+      },
+      "inspected_sha256": {
+        "pdf": "eaae5c2c9504c3faafbbabf4460a065cf6fffe9f276cb289f67c26da0d58cc81",
+        "png": "8d6dd6cb79cdab64d9ededd86f85df29094ce0b941482b62f2d4d70a6fb248c2"
+      },
+      "panels": {
+        "a": "per-seat score histograms (Neon, Carbon, Opus; scores 3-10) with mean markers 8.26 / 8.19 / 8.22, 10/10 counts 23 / 21 / 1, Opus's 102 nines and a bracket over the 8 scores <= 4 (all Opus); omnibus tests reported in prose and Table 16",
+        "b": "UpSet of Critical/Major flags over the 139 flagged rounds (37 unflagged): Carbon only 35, Neon only 8, Opus only 6, N+C 39, N+O 7, C+O 6, all three 38; totals 92 / 118 / 57",
+        "c": "rounds by the set of seats awarding 10/10: none 141, Neon only 13, Carbon only 11, Opus only 1, N+C 10, N+O / C+O / all three 0; Opus withholds on all 10 rounds where both Gemini seats award 10/10"
+      },
+      "provenance": {
+        "cohort": "canonical blind cohort T_B, 176 identical-commit triplets",
+        "recomputed_and_asserted": [
+          "score histograms, seat means, 10/10 counts, Opus 9-count and the 8 scores <= 4",
+          "Friedman chi2_F and p (scipy.stats.friedmanchisquare); Cochran's Q and p",
+          "Critical/Major UpSet signature counts and per-seat totals",
+          "10/10 subset counts and per-seat totals"
+        ],
+        "asserted_against": [
+          "tab:p01_seat_profiles (Section 4)",
+          "tab:p01_omnibus_holm (Appendix B)",
+          "tab:p01_venn_decompositions (Section 5)"
+        ],
+        "quoted_from_manuscript": []
+      },
+      "visual_inspection": {
+        "status": "passed",
+        "date": "2026-12-09",
+        "method": "see visual_inspection_method",
+        "text_audit": {
+          "texts": 82,
+          "min_page_margin_in": 0.017
+        },
+        "colour_vision": "seat panels are named; in panels b and c seat identity is carried by the dot-matrix rows, so the green/vermilion pair (same grey) never has to be read from fill",
+        "fixes": [
+          "label collisions in panel a resolved by repositioning",
+          "upright exponent in 3.10 x 10^-6",
+          "typographic apostrophe in Cochran's",
+          "chi2_F set with a thin space before '='",
+          "redundant bottom statistics footers removed so caption and plot do not duplicate each other",
+          "R5: moved panel c 'Opus withholds on all 10' callout beside the N+C bar with a 45-degree house leader completely clear of the bar count label '10' and gridlines (m010)"
+        ]
+      },
+      "format": "matplotlib"
+    },
+    {
+      "id": "fig_p01_blind_protocol",
+      "number": "Figure 2",
+      "title": "Strictly blind council protocol",
+      "latex_label": "fig:p01_blind_protocol",
+      "included_in": {
+        "file": "sections/03_protocol_and_methodology.tex",
+        "lines": "28-35",
+        "environment": "figure[tbp]",
+        "command": "\\input{figures/fig_p01_blind_protocol}"
+      },
+      "script": "figures/fig_p01_blind_protocol.py",
+      "size_in": {
+        "width": 4.6,
+        "height": 3.5
+      },
+      "size_pt": {
+        "width": 331.2,
+        "height": 252.0
+      },
+      "panels": {
+        "diagram": "fixer agent commits sigma(t) on slice s; I1/I4 on the fan-out; three parallel seats (Gemini 4 Neon xhigh, Gemini 4 Carbon high, Claude Opus 5.5 max) under I2 and I3; returned fields (score 0-10, verdict, severity counts, seat-scoped finding IDs) into the council gate (unanimous 10/10/10?); yes: opens into a Merge / release terminal node (0 of 176 blind rounds); no: the union of seat-scoped findings returns to the fixer",
+        "invariants": "four cards I1-I4; I1 states 0 SHA mismatches in 193 complete triplets",
+        "dispatch_strip": "625 logged seat dispatches in launch order: 74 pre-blind, 9 transitional, 542 blind after the 2026-12-07 15:37 EST cutoff; 0 raw dispatch errors, 16 retries (2.56%)"
+      },
+      "provenance": {
+        "from_manuscript_text": "seat roster, reasoning budgets, invariant wording and returned fields (Section 3.1)",
+        "recomputed_and_asserted": [
+          "I1: 0 SHA mismatches over the 193 complete triplets (ledger)",
+          "gate: 0 of the 176 blind rounds are unanimous 10/10/10 (ledger)",
+          "dispatch log at the corpus lock: 625 total, 83 before and 542 after the cutoff, 9 transitional, 16 retries (2.56%), 0 raw errors (p01_common.dispatch_counts)"
+        ],
+        "reconstructed": "the transitional window is explicitly defined in Section 3.1 as opening at the first dispatch of the control slice tk1/power-bom-docs-blind (R1, 2026-12-07 14:58:45 EST) through 15:37:00 EST, reproducing the published 74 / 9 / 542 split exactly",
+        "dispatch_source_last_run": "dispatch log at the corpus lock (the published constants are a fallback used, and reported, only when the log is missing)",
+        "asserted_against": [
+          "Section 3.1 (dispatch accounting, invariants)"
+        ],
+        "quoted_from_manuscript": []
+      },
+      "visual_inspection": {
+        "status": "passed",
+        "date": "2026-12-09",
+        "method": "see visual_inspection_method",
+        "text_audit": {
+          "texts": 47,
+          "min_page_margin_in": 0.03
+        },
+        "colour_vision": "seats carry names and distinct glyphs (circle, square, triangle); the dispatch strip is a neutral ramp with white text only on the dark 542 segment",
+        "fixes": [
+          "vertical leader to the 9-dispatch segment replaced by a 60 degree callout (one of the house leader angles)",
+          "gate box narrowed (1.28 in) so the returned-fields label fits",
+          "white text restricted to the '542 blind' label",
+          "redrawn in native TikZ at exact 4.6 in measure using tk_series.sty house styles (tk hairline, tk leader, tk dot, tk label) with square corners, generous label-to-trunk clearance, and unhyphenated invariant notes",
+          "R3: raised invariant subscripts (I1-I4) and seat effort tags to >= 7.0 pt Inter and terminated the yes: opens arrow at a Merge / release terminal node",
+          "R5: scoped Inter Regular/Italic/Bold at exact 8.00 bp and 7.00 bp across all TikZ nodes and replaced Libertinus Math sigma(t), s, t+1 with Inter glyphs (m013)"
+        ]
+      },
+      "format": "tikz",
+      "source": "figures/fig_p01_blind_protocol.tex",
+      "source_bytes": 7689,
+      "source_sha256": "ce2b2178439f28d93a97665fdf7f906a245cf7132a6e680104ed4875adaf0b4b",
+      "verifier_script": "figures/fig_p01_blind_protocol.py"
+    },
+    {
+      "id": "fig_p01_campaign_score_grid",
+      "number": "Figure 3",
+      "title": "Full campaign score atlas",
+      "latex_label": "fig:p01_campaign_score_grid",
+      "included_in": {
+        "file": "sections/03_protocol_and_methodology.tex",
+        "lines": "110-117",
+        "environment": "figure[tbp]",
+        "command": "\\tkwidegraphic{figures/fig_p01_campaign_score_grid.pdf}"
+      },
+      "pdf": "figures/fig_p01_campaign_score_grid.pdf",
+      "png": "figures/fig_p01_campaign_score_grid.png",
+      "script": "figures/fig_p01_campaign_score_grid.py",
+      "size_in": {
+        "width": 6.5,
+        "height": 5.67
+      },
+      "size_pt": {
+        "width": 468.0,
+        "height": 408.24
+      },
+      "dpi": 300,
+      "png_px": [
+        1950,
+        1701
+      ],
+      "png_mode": "RGB",
+      "bytes": {
+        "pdf": 44238,
+        "png": 582504
+      },
+      "inspected_sha256": {
+        "pdf": "633adfcf3ac219732badaae7514b4b24ad8cf76a2efab780aa2ea5995dddc3f7",
+        "png": "d688b515e0c8f973ec31ff17885d5c890ff2b1d2b68c88c5a27187efd2c89379"
+      },
+      "panels": {
+        "grid": "all 590 locked reviews: 13 slices x 3 seat rows (N, C, O) x slice rounds R1-R32; scores 3-9 on a neutral ramp with digits, score-10 cells in seat hue without a digit, 10 outlined blank cells for the missing seats of the 7 incomplete rounds",
+        "annotations": "pre-blind brackets, dashed bracket on the hybrid dog1/firmware-pi-sim-app R4, dagger on the hand1/cad-guide R1 keyword false positive, 3-seat right-facing bracket spanning N/C/O of tk1/power-bom-docs-blind linking commit 55b916e anchored (10/10/10) and blind (7/7/9)",
+        "key": "set in the empty tk1 rows right of round 21"
+      },
+      "provenance": {
+        "cohort": "all 590 locked reviews (200 logged rounds)",
+        "recomputed_and_asserted": [
+          "per-repository slices, reviews, logged rounds, complete, blind and strict triplets",
+          "10 missing seat cells in 7 incomplete rounds; 8 scores <= 4, all Opus; 60 scores of 10; the only unanimous 10/10/10 round is pre-blind",
+          "boundary rounds: hand1/cad-guide R1 (7/8/7), dog1/firmware-pi-sim-app R4 (10/10/7, commit 1c56657), 55b916e anchored 10/10/10 vs blind 7/7/9"
+        ],
+        "asserted_against": [
+          "tab:p01_corpus (Section 3)",
+          "Section 3 cohort boundary cases"
+        ],
+        "quoted_from_manuscript": [],
+        "colour": "scores 3-9: p01_common.neutral_ramp(), 7 monotonic steps drawn strictly from house design-system tokens (TK_PALETTE grid/hair/slate/slatedeep/ink and TK_PLATE_TONES neutral[3]/metal[3], #E2E6EC to #15171C); WCAG 2.1 digit contrast >= 4.84:1 on every step with zero paper-local hexes"
+      },
+      "visual_inspection": {
+        "status": "passed",
+        "date": "2026-12-09",
+        "method": "see visual_inspection_method",
+        "text_audit": {
+          "texts": 675,
+          "min_page_margin_in": 0.004
+        },
+        "colour_vision": "rows are lettered N / C / O; in grey-scale score-10 cells match the score-4/5 steps in lightness, and the missing digit (stated in the key) keeps them distinct",
+        "fixes": [
+          "repository band spacing constants corrected",
+          "the audit allows exactly one overlap pair: the dagger and the '7' of hand1/cad-guide R1",
+          "digits hidden under the cell collection fixed (text zorder 6)",
+          "framed colorbar with ticks, limits (3-9) and units at 5.67 in height",
+          "key entry vertical spacing unified across all single-line and two-line legend rows",
+          "R3: migrated 7-stop score ramp strictly to house TK_PALETTE/TK_PLATE_TONES tokens (0 paper-local hexes) and replaced single-row 55b916e connector with a 3-seat bracket spanning N/C/O",
+          "R4: aligned incomplete round, hybrid round, and keyword false positive legend labels verbatim with Figure 7"
+        ]
+      },
+      "format": "matplotlib"
+    },
+    {
+      "id": "fig_p01_agreement_family",
+      "number": "Figure 4",
+      "title": "Pairwise agreement within and across model families through four lenses",
+      "latex_label": "fig:p01_agreement_family",
+      "included_in": {
+        "file": "sections/04_calibration_and_orthogonality.tex",
+        "lines": "93-102",
+        "environment": "figure[tbp]",
+        "command": "\\tkwidegraphic{figures/fig_p01_agreement_family.pdf}"
+      },
+      "pdf": "figures/fig_p01_agreement_family.pdf",
+      "png": "figures/fig_p01_agreement_family.png",
+      "script": "figures/fig_p01_agreement_family.py",
+      "size_in": {
+        "width": 6.5,
+        "height": 1.94
+      },
+      "size_pt": {
+        "width": 468.0,
+        "height": 139.68
+      },
+      "dpi": 300,
+      "png_px": [
+        1950,
+        582
+      ],
+      "png_mode": "RGB",
+      "bytes": {
+        "pdf": 32461,
+        "png": 129560
+      },
+      "inspected_sha256": {
+        "pdf": "26eca277246ca873828cfbdef36e3d2cf79c3a023f15d2dcbb54df2306ae591a",
+        "png": "ebc415fd1978215b3698a88b487741c7a697fd8c73a49a7a22ff25f27ba88c3e"
+      },
+      "panels": {
+        "a": "MAE per pair: BCa 95% (thick), slice-cluster 95% (thin), trimmed MAE tick (n = 168, the 8 Opus scores <= 4 removed)",
+        "b": "kappa_QW (filled, BCa 95%), Spearman rho (open), trimmed kappa_QW tick; intra - pooled cross Delta kappa_QW = +0.168 (p = 0.0152, p_Holm = 0.0304) reported in prose and Table 16",
+        "c": "PASS_10: Cohen's kappa (filled), raw agreement A^o (open), Byrt kappa_max tick (0.948, 0.073, 0.081)",
+        "d": "Critical/Major: kappa against kappa_max (Carbon-Opus 30.8% of 0.381, Fisher p = 0.0594) and Jaccard J (open)"
+      },
+      "provenance": {
+        "cohort": "canonical blind cohort T_B, 176 identical-commit triplets",
+        "recomputed_and_asserted": [
+          "MAE, kappa_QW and Spearman rho per pair, and their tail-trimmed values (n = 168)",
+          "PASS_10 and Critical/Major 2x2 tables, Cohen's kappa, Byrt kappa_max, raw agreement, Jaccard J, Fisher p"
+        ],
+        "asserted_against": [
+          "tab:p01_pairwise_irr",
+          "tab:p01_byrt_kappa",
+          "Section 4.2"
+        ],
+        "quoted_from_manuscript": [
+          "MAE BCa 95% and slice-cluster 95% intervals (B = 10,000; K = 13) - tab:p01_pairwise_irr",
+          "kappa_QW BCa 95% intervals - tab:p01_pairwise_irr",
+          "intra - pooled cross Delta kappa_QW = +0.168, p = 0.0152, Holm p = 0.0304 - Section 4.2"
+        ],
+        "tolerances": "none (Section 4.2 trimmed Carbon-Opus MAE updated to exact rounded 0.815)"
+      },
+      "visual_inspection": {
+        "status": "passed",
+        "date": "2026-12-09",
+        "method": "see visual_inspection_method",
+        "text_audit": {
+          "texts": 64,
+          "min_page_margin_in": 0.022
+        },
+        "colour_vision": "every pair is labelled intra-family or cross-family under its name; colour is redundant",
+        "fixes": [
+          "x-axis label that ran off the page moved inside",
+          "raw-string \\u2264 rendering bug fixed",
+          "thin space in kappa_max = 0.948; tick decimals unified",
+          "white halos where gridlines cross labels",
+          "right content edge 6.41 in; en dashes in pair names; Cohen's; italic n",
+          "kappa_QW whiskers set to true BCa 95% intervals and redundant statistics footers removed",
+          "R3: replaced all sub-7 pt mathtext scripts (QW, o, max) with 7 pt Inter pc.rich() runs and aligned panel b/c x-label baselines to panels a/d",
+          "R4: rendered all four panel x-labels and multi-run annotations in pure plain Inter (0.000 pt baseline drift across panels a-d)",
+          "R5: measured pc.rich() advances with unhinted FT2Font/PDF backend metrics (0.00-0.02 pt drift; zero '(' spacing residue or 'QW'/',' overlap; m012)"
+        ]
+      },
+      "format": "matplotlib"
+    },
+    {
+      "id": "fig_p01_breadth_gate_shapley",
+      "number": "Figure 5",
+      "title": "Breadth against gate stringency across the seven council subsets, and exact three-player Shapley attribution",
+      "latex_label": "fig:p01_breadth_gate_shapley",
+      "included_in": {
+        "file": "sections/05_coverage_and_shapley.tex",
+        "lines": "103-110",
+        "environment": "figure[tbp]",
+        "command": "\\includegraphics{figures/fig_p01_breadth_gate_shapley.pdf}"
+      },
+      "pdf": "figures/fig_p01_breadth_gate_shapley.pdf",
+      "png": "figures/fig_p01_breadth_gate_shapley.png",
+      "script": "figures/fig_p01_breadth_gate_shapley.py",
+      "size_in": {
+        "width": 4.6,
+        "height": 4.95
+      },
+      "size_pt": {
+        "width": 331.2,
+        "height": 356.4
+      },
+      "dpi": 300,
+      "png_px": [
+        1380,
+        1485
+      ],
+      "png_mode": "RGB",
+      "bytes": {
+        "pdf": 40388,
+        "png": 170350
+      },
+      "inspected_sha256": {
+        "pdf": "93565ef204246d3b15e315c57482dd8faae112009d03dc70d5a0075455952c82",
+        "png": "c495f539aee1b1b718c7202800b4c1e75652c839b9dd8f150da295971df45927"
+      },
+      "panels": {
+        "a": "7 subset columns O, N, C, N+O, C+O, N+C, N+C+O joined by an UpSet matrix: Critical/Major coverage gamma_C(S) of 139 flagged rounds with Wilson 95% intervals (dots: 41.0, 66.2, 84.9, 74.8, 94.2, 95.7, 100.0) above unanimous PASS_10 gate openings of 176 rounds (bars: 1, 23, 21, 0, 0, 10, 0); adding Opus to N+C: C/M +6 of 139, openings 10 -> 0",
+        "b": "exact three-player Shapley shares phi_m (%) for Non-pass gate (n = 176), Strict-defect (n = 174), Critical/Major (n = 139) and Critical-only (n = 25)"
+      },
+      "provenance": {
+        "cohort": "canonical blind cohort T_B, 176 identical-commit triplets",
+        "recomputed_and_asserted": [
+          "C/M coverage counts and percentages for all 7 subsets, with Wilson 95% intervals",
+          "contested-pass gate openings per subset",
+          "Shapley shares for the 4 targets"
+        ],
+        "asserted_against": [
+          "tab:p01_subset_coverage",
+          "tab:p01_shapley"
+        ],
+        "quoted_from_manuscript": [],
+        "tolerances": "none (contested-pass Wilson uppers updated to exact rounded 18.8 and 3.1)",
+        "ordering": "within each subset size, columns are ordered by increasing C/M coverage (puts N+C next to N+C+O)"
+      },
+      "visual_inspection": {
+        "status": "passed",
+        "date": "2026-12-09",
+        "method": "see visual_inspection_method",
+        "text_audit": {
+          "texts": 76,
+          "min_page_margin_in": 0.018
+        },
+        "colour_vision": "every Shapley bar carries its seat letter; subset identity in panel a comes from the dot matrix",
+        "fixes": [
+          "header collision fixed by right-aligning 'Wilson 95% CI'",
+          "italic n in the target labels",
+          "stacked two-panel layout at exact 4.6 in text measure with exact-rounded Wilson intervals",
+          "R3: converted panel b category labels to sentence case (Non-pass gate, Strict-defect, Critical/Major, Critical-only) and replaced sub-7 pt C/m subscripts with 7 pt Inter pc.rich() runs",
+          "R5: migrated pc.rich() Greek/subscript runs to plain Inter with exact unhinted PDF advances (0.00-0.02 pt drift; m012)"
+        ]
+      },
+      "format": "matplotlib"
+    },
+    {
+      "id": "fig_p01_anchoring_regressions",
+      "number": "Figure 6",
+      "title": "Anchoring under blind review, normalized campaign trajectories and adjacent-round fix regressions",
+      "latex_label": "fig:p01_anchoring_regressions",
+      "included_in": {
+        "file": "sections/06_anchoring_and_regressions.tex",
+        "lines": "78-86",
+        "environment": "figure[tbp]",
+        "command": "\\tkwidegraphic{figures/fig_p01_anchoring_regressions.pdf}"
+      },
+      "pdf": "figures/fig_p01_anchoring_regressions.pdf",
+      "png": "figures/fig_p01_anchoring_regressions.png",
+      "script": "figures/fig_p01_anchoring_regressions.py",
+      "size_in": {
+        "width": 6.5,
+        "height": 4.46
+      },
+      "size_pt": {
+        "width": 468.0,
+        "height": 321.12
+      },
+      "dpi": 300,
+      "png_px": [
+        1950,
+        1338
+      ],
+      "png_mode": "RGB",
+      "bytes": {
+        "pdf": 52816,
+        "png": 327828
+      },
+      "inspected_sha256": {
+        "pdf": "5ba5baa5c936f15276f9bef158a726d05680445ab8eb6e78c7d09ed97a24c8ec",
+        "png": "0f948780099d22c36507ab6bab4f523eac8f1ae6bc30480f1814f218389d8c40"
+      },
+      "panels": {
+        "a": "early rounds r <= 4: any-seat 10/10 rate, pre-blind 47.1% (8/17) vs blind 8.3% (2/24), Wilson 95% whiskers, Fisher p = 0.0083; strict defects per round, one dot per round, means 6.00 vs 13.92, Mann-Whitney p = 1.06e-4; direct-labelled findings strip for natural A/B on commit 55b916e, anchored R3 (10/10/10) with 0 findings vs blind R1 (7/7/9) with 8 Major, 8 Minor, 1 Improvement",
+        "b": "mean triplet score by normalized progress quintile (192 triplets, 12 slices, 37-41 per quintile): triplet-weighted 8.16 -> 8.33 peak -> 8.27; slice-equal 7.74 -> 8.18",
+        "c": "incidence over the 177 strict adjacent transitions with Wilson 95% intervals and exact k/n; Major or Minor rises 59.9% (106/177); >= 9/9/9 -> min below 9 52.4% (22/42)"
+      },
+      "provenance": {
+        "cohort": "panel a: round-matched early rounds (blind n = 24, pre-blind n = 17); panel b: 192 complete triplets of the 12 multi-round slices; panel c: 177 strict adjacent transitions",
+        "recomputed_and_asserted": [
+          "panel a rates, counts, Fisher p, defect means and Mann-Whitney p (asymptotic two-sided, no continuity correction, which reproduces the paper)",
+          "A/B scores and finding counts on 55b916e",
+          "quintile sizes, triplet-weighted and slice-equal means",
+          "all 14 transition incidences and conditional rates"
+        ],
+        "computed_here_from_printed_counts": "panel a Wilson intervals (8/17 and 2/24)",
+        "asserted_against": [
+          "tab:p01_blind_vs_preblind (Panels A and C)",
+          "tab:p01_longitudinal_quintiles",
+          "tab:p01_adjacent_regressions"
+        ],
+        "quoted_from_manuscript": [],
+        "tolerances": "none (tab:p01_adjacent_regressions updated to exact rounded 28.2% and 7.9%)"
+      },
+      "visual_inspection": {
+        "status": "passed",
+        "date": "2026-12-09",
+        "method": "see visual_inspection_method",
+        "text_audit": {
+          "texts": 95,
+          "min_page_margin_in": 0.022
+        },
+        "colour_vision": "panel b lines differ in lightness (ink vs mauve), dash, marker and direct label; panels a and c are monochrome",
+        "fixes": [
+          "assertion that the findings stack sums to 17",
+          "cramped panel c header fixed at 4.46 in height",
+          "upright exponent in 1.06 x 10^-4",
+          "in-figure chart titles removed, 3-tone neutral findings stack adopted, and panel a inset mini-table replaced by a matching direct-labelled findings strip",
+          "R3: replaced sub-7 pt mathtext exponent in 1.06 x 10^-4 with a 7 pt Inter pc.rich() superscript",
+          "R4: raised panel a Mann-Whitney exponent -4 to +3.00 pt over an 8 pt plain Inter base (eliminating 10-4 baseline collapse)",
+          "R5: fixed D001 and m012 in panel a Mann-Whitney label via exact unhinted PDF advances in pc.rich() (+0.39 pt clean clearance between '0' and '-4', zero overlaps, verified post-save by audit_pdf_spans)"
+        ]
+      },
+      "format": "matplotlib"
+    },
+    {
+      "id": "fig_p01_per_slice_trajectories",
+      "number": "Figure 7 (appendix)",
+      "title": "Per-slice score trajectories across the 12 multi-round engineering slices",
+      "latex_label": "fig:p01_per_slice_trajectories",
+      "included_in": {
+        "file": "sections/09_appendices.tex",
+        "lines": "175-182",
+        "environment": "figure[tbp]",
+        "command": "\\tkwidegraphic{figures/fig_p01_per_slice_trajectories.pdf}"
+      },
+      "pdf": "figures/fig_p01_per_slice_trajectories.pdf",
+      "png": "figures/fig_p01_per_slice_trajectories.png",
+      "script": "figures/fig_p01_per_slice_trajectories.py",
+      "size_in": {
+        "width": 6.5,
+        "height": 5.85
+      },
+      "size_pt": {
+        "width": 468.0,
+        "height": 421.2
+      },
+      "dpi": 300,
+      "png_px": [
+        1950,
+        1755
+      ],
+      "png_mode": "RGB",
+      "bytes": {
+        "pdf": 42620,
+        "png": 432045
+      },
+      "inspected_sha256": {
+        "pdf": "27c409d9653e8216c978fe5976619f3b97b896c022d0bc9c7e3d42939bd2f1c1",
+        "png": "9b7c319d0122d518ceabb34453ff02df9118dfa71db5b189af472c0d0808b753"
+      },
+      "panels": {
+        "small_multiples": "12 panels (4 rows x 3 columns) in repository order, x = slice round, y = seat score on the 0-10 rubric; Neon solid / Carbon dotted / Opus dashed lines with o / s / ^ markers; filled = protocol-blind, open = anchored; the control slice tk1/power-bom-docs-blind is omitted",
+        "annotations": "late-round divergence windows shaded (hand1/firmware-app R25-R31, dog1/firmware-pi-sim-app R22-R31); dagger on hand1/cad-guide R1; 'R4 hybrid' label; key with the hybrid glyph trio; lines break at the incomplete rounds inside a slice's span"
+      },
+      "provenance": {
+        "cohort": "192 complete triplets of the 12 multi-round slices (fill / open / mixed rounds: 173 / 18 / 1)",
+        "recomputed_and_asserted": [
+          "per-slice review, triplet, blind and strict counts, seat means, mean within-triplet spreads and 10/10 counts, including the total row",
+          "boundary rounds against Section 3; hand1/firmware-app R26, R28 and R31 against Section 7"
+        ],
+        "asserted_against": [
+          "tab:p01_per_slice (Appendix)",
+          "Section 3",
+          "Section 7"
+        ],
+        "quoted_from_manuscript": [],
+        "tolerances": "none (tab:p01_per_slice tk1/cad-spec Neon mean updated to exact rounded 7.45)",
+        "encoding_not_data": "seats are dodged horizontally by 24-28% of the round spacing, capped at 2.4 pt (1.00-1.03 pt with thinned markers in the three 30-round firmware panels, 1.84 pt in the two 20-round tk1 panels)"
+      },
+      "visual_inspection": {
+        "status": "passed",
+        "date": "2026-12-09",
+        "method": "see visual_inspection_method",
+        "text_audit": {
+          "texts": 105,
+          "min_page_margin_in": 0.021
+        },
+        "colour_vision": "seats differ in dash pattern and marker shape as well as hue; readable in grey-scale",
+        "fixes": [
+          "floating-point fuzz in label spreading",
+          "late-window label set flush right",
+          "key fitted with the hybrid glyph trio",
+          "open markers one stroke width smaller so they do not read larger",
+          "per-panel seat dodge instead of a fixed offset",
+          "direct series labels placed on panel 1 (tk1/cad-spec) and markers thinned in the three 30-round firmware panels to eliminate horizontal band merging",
+          "R3: normalized multi-round x-axis tick intervals to strictly uniform integer steps ([5,10,15,20] and [5,10,15,20,25,30])",
+          "R4: added broken-line key glyph for incomplete rounds and unified legend vocabulary verbatim with Figure 3",
+          "R5: raised all seat trajectory line weights from 0.8/0.62 pt to the house 1.2 pt data-line rule across all 12 panels including the three 30-round firmware slices (m009)"
+        ]
+      },
+      "format": "matplotlib"
+    }
+  ],
+  "manuscript_notes": [
+    "All six Matplotlib figures are included at exact 1:1 native width (\\tkwidegraphic at 6.5 in for Figs 1, 3, 4, 6, 7; bare \\includegraphics at 4.6 in for Fig 5); Figure 2 is rendered natively in TikZ at exact 4.6 in.",
+    "All figure datasets, rounding tolerances, BCa 95% intervals, Mann-Whitney conventions, and transitional dispatch splits are verified against the locked corpus and synchronized with the manuscript."
+  ]
+}

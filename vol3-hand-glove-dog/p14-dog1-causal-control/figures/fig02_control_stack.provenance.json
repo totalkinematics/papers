@@ -1,0 +1,247 @@
+{
+  "figure": "fig02_control_stack",
+  "width_in": 4.6,
+  "height_in": 3.1,
+  "png_px": [
+    1380,
+    930
+  ],
+  "png_dpi": 300,
+  "text_audit": "34 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+  "pin": "3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a",
+  "repo": "dog1",
+  "script": "figures/fig02_control_stack.py",
+  "kind": "schematic: four-tier control stack recorded from the pinned sources",
+  "data": {
+    "stack": {
+      "path": "figures/data/fig01_stack.json",
+      "sha256": "d437fd1ecf31f1d85d37510327c4f9abff8a667220d799edb463f705908a3ebc",
+      "recorder": "figures/src/fig01_stack.py",
+      "command": "python figures/src/fig01_stack.py --repo build/dog1",
+      "file_sha256": {
+        "cad/parameters.py": "6cdbf157f8043390d0e0d1a0744231ed3d5a8d1224449bc8db7153fab7abf838",
+        "app/src/limits.json": "2a56bf86ee3661d2b0ba8eafe81758af0b629e7e0a4fe274aab080ea1b9f5ce6",
+        "app/src/main.js": "7367f0d993803930dcd15110bb4a291464d6dd5d14fd46abc9a279ad627ec504",
+        "firmware/pi/dog1_pi/server.py": "e93c174ec9f108375dacdcc0e743a4c517fe733a44564bfe8b257632086b96ad",
+        "firmware/pi/dog1_pi/link.py": "954b6511f40137bdc94729793be16c7eb154e9acda34b047fca7def1d661b73a",
+        "firmware/include/safety.h": "4d1e9f6d3ea8c37780d7d13afda332662530b8a5c68d89f53de1fd058de604f3",
+        "firmware/include/kinematics.h": "28dbd5298e08787ed22387426b4732dc7e804b1426dc9a5ca11aa1ea512b4060",
+        "firmware/include/joints.h": "c09c2ab3744b69f63b56f6976b8fc1ca57293fbed0ca53edb036169c38692b46",
+        "sim/sim_server.py": "e57edce581dd5f9630dcd05c43823e226d36e9d49dc78b26f47fa27981e29926",
+        "sim/firmware_lib.py": "2a8d2b29290f584afc3730807a4727d71de14fba231b8e4fd99a2d1e861098de",
+        "sim/model.py": "d6b7b0db6c2e0b27ec7dfaf567bcffc8ad9772348978c226d17e875973bc98ac",
+        "firmware/host/dog1_host.cpp": "8b03d6e3b8426e0f78aa16151e1fd4c38d822ae82f8738901f3feb83693a9926",
+        "README.md": "2fc6f2253e17f846eccf44bdb005bb5c8ced1ba62f6883df9ca50f2045527b1c",
+        "sim/dog1_sim.py": "f40dafd888ada440efbcab3b49ffcc7453b4c1b22262e8a71b9f75d6d6a501db"
+      }
+    },
+    "sequence_encoding": {
+      "path": "figures/data/fig04_sequence.json",
+      "sha256": "a76bf06efebf3fd5548031b6bd1326cb21a5aaae01c8a3684db68168af527a43",
+      "recorder": "figures/src/fig04_sequence.py"
+    },
+    "recorded_from": "dog1@3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a by read-only git show; anchors found by exact source text"
+  },
+  "constants_drawn": {
+    "CONTROL_RATE_HZ": {
+      "value": 1000,
+      "anchor": "cad/parameters.py:50"
+    },
+    "CAN_BAUD": {
+      "value": 1000000,
+      "anchor": "cad/parameters.py:51"
+    },
+    "CAN_COMMAND_RATE_HZ": {
+      "value": 200,
+      "anchor": "cad/parameters.py:52"
+    },
+    "COMMAND_TIMEOUT_MS": {
+      "value": 300,
+      "anchor": "cad/parameters.py:55"
+    },
+    "LINK_BAUD": {
+      "value": 460800,
+      "anchor": "cad/parameters.py:83"
+    },
+    "TELEMETRY_RATE_HZ": {
+      "value": 50,
+      "anchor": "cad/parameters.py:84"
+    },
+    "STREAM_PORT": {
+      "value": 8765,
+      "anchor": "cad/parameters.py:85"
+    },
+    "APP_COMMAND_PERIOD_MS": {
+      "value": 50,
+      "anchor": "cad/parameters.py:86"
+    },
+    "IMU_RATE_HZ": {
+      "value": 400,
+      "anchor": "cad/parameters.py:102"
+    },
+    "TOF_PERIOD_MS": {
+      "value": 40,
+      "anchor": "cad/parameters.py:107"
+    },
+    "DRIVER_WATCHDOG_S": {
+      "value": 0.1,
+      "anchor": "cad/parameters.py:58"
+    }
+  },
+  "counts_drawn": {
+    "supervisor_modes": {
+      "value": 4,
+      "names": [
+        "Idle",
+        "Active",
+        "Holding",
+        "Fault"
+      ],
+      "anchor": "firmware/include/safety.h:25"
+    },
+    "drives": {
+      "value": 12,
+      "anchor": "firmware/include/joints.h:13"
+    },
+    "c_abi_entry_points": {
+      "value": 66,
+      "anchor": "firmware/host/dog1_host.cpp:34-230",
+      "rule": "top-level definitions named dog1_* inside the extern \"C\" block"
+    }
+  },
+  "elements": [
+    {
+      "drawn": "Browser app: client seq c; keyboard and gamepad driving; Escape disarms from any focus",
+      "anchors": [
+        "app/src/main.js:1-2",
+        "app/src/main.js:1045",
+        "app/src/main.js:1130",
+        "app/src/main.js:45 (sequence record)",
+        "app/src/main.js:197 (sequence record)"
+      ]
+    },
+    {
+      "drawn": "WebSocket JSON, 20 Hz commands (cobalt both ways)",
+      "anchors": [
+        "cad/parameters.py:86 (APP_COMMAND_PERIOD_MS)",
+        "app/src/limits.json:25 (command_period_ms)",
+        "app/src/main.js:197 (sequence record)",
+        "firmware/pi/dog1_pi/server.py:667 (sequence record)"
+      ]
+    },
+    {
+      "drawn": "Pi 4 bridge: 8-bit wire seq u, 1-255",
+      "anchors": [
+        "firmware/pi/dog1_pi/server.py:391-397 (sequence record)",
+        "firmware/pi/dog1_pi/server.py:399-487 (sequence record)",
+        "firmware/pi/dog1_pi/server.py:758-789 (sequence record)"
+      ]
+    },
+    {
+      "drawn": "WebSocket server, port 8765; one driver, passive viewers",
+      "anchors": [
+        "cad/parameters.py:85 (STREAM_PORT)",
+        "app/src/limits.json:30 (stream_port)",
+        "firmware/pi/dog1_pi/server.py:4-6"
+      ]
+    },
+    {
+      "drawn": "never makes commands of its own; simulator imports the same bridge",
+      "anchors": [
+        "firmware/pi/dog1_pi/server.py:8",
+        "sim/sim_server.py:43",
+        "sim/sim_server.py:355",
+        "sim/sim_server.py:7-12"
+      ]
+    },
+    {
+      "drawn": "UART, 460,800 baud, SLIP, CRC-16 / 50 Hz telemetry",
+      "anchors": [
+        "cad/parameters.py:83 (LINK_BAUD)",
+        "cad/parameters.py:84 (TELEMETRY_RATE_HZ)",
+        "app/src/limits.json:27 (telemetry_rate_hz)",
+        "firmware/pi/dog1_pi/link.py:3-4",
+        "firmware/pi/dog1_pi/server.py:758-789 (sequence record)",
+        "firmware/src/main.cpp:278-283 (sequence record)",
+        "firmware/src/main.cpp:610 (sequence record)",
+        "firmware/src/main.cpp:411-414 (sequence record)",
+        "firmware/pi/dog1_pi/server.py:519-588 (sequence record)"
+      ]
+    },
+    {
+      "drawn": "Teensy 4.1: applied seq echo a",
+      "anchors": [
+        "firmware/src/main.cpp:278-283 (sequence record)",
+        "firmware/src/main.cpp:610 (sequence record)",
+        "firmware/src/main.cpp:411-414 (sequence record)"
+      ]
+    },
+    {
+      "drawn": "1 kHz loop, four-mode supervisor",
+      "anchors": [
+        "cad/parameters.py:50 (CONTROL_RATE_HZ)",
+        "firmware/include/safety.h:25"
+      ]
+    },
+    {
+      "drawn": "300 ms command watchdog",
+      "anchors": [
+        "cad/parameters.py:55 (COMMAND_TIMEOUT_MS)",
+        "app/src/limits.json:26 (command_timeout_ms)"
+      ]
+    },
+    {
+      "drawn": "IMU 400 Hz, time of flight 25 Hz",
+      "anchors": [
+        "cad/parameters.py:102 (IMU_RATE_HZ)",
+        "cad/parameters.py:107 (TOF_PERIOD_MS)"
+      ]
+    },
+    {
+      "drawn": "CAN, 1 Mbit/s",
+      "anchors": [
+        "cad/parameters.py:51 (CAN_BAUD)"
+      ]
+    },
+    {
+      "drawn": "Twelve drives: 200 Hz position setpoints; 0.1 s watchdog on each drive",
+      "anchors": [
+        "firmware/include/joints.h:13",
+        "cad/parameters.py:52 (CAN_COMMAND_RATE_HZ)",
+        "cad/parameters.py:58 (DRIVER_WATCHDOG_S)"
+      ]
+    },
+    {
+      "drawn": "socket pair, same link bytes",
+      "anchors": [
+        "sim/sim_server.py:343",
+        "sim/sim_server.py:7-12",
+        "sim/sim_server.py:38-42",
+        "sim/sim_server.py:200",
+        "sim/sim_server.py:210",
+        "sim/sim_server.py:250",
+        "sim/sim_server.py:252",
+        "sim/sim_server.py:321"
+      ]
+    },
+    {
+      "drawn": "Simulated robot: firmware’s pure C++ code compiled as a host library; 66 C ABI entry points",
+      "anchors": [
+        "sim/sim_server.py:105-106",
+        "sim/firmware_lib.py:1",
+        "sim/firmware_lib.py:3",
+        "sim/firmware_lib.py:4",
+        "sim/firmware_lib.py:27",
+        "sim/firmware_lib.py:13",
+        "firmware/host/dog1_host.cpp:34-230 (top-level definitions named dog1_* inside the extern \"C\" block)"
+      ]
+    },
+    {
+      "drawn": "MuJoCo model: generated from the CAD parameters",
+      "anchors": [
+        "sim/model.py:1"
+      ]
+    }
+  ],
+  "flags": []
+}

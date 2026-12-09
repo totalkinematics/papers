@@ -1,0 +1,327 @@
+% Native TikZ hero diagram: Four-repository zero-drift build DAG (exact 6.5 x 3.25 in)
+\begin{tikzpicture}[
+  x=1in, y=1in,
+  font=\tkfigticks,
+  line cap=butt, line join=round,
+  >=Triangle,
+  tkbox/.style={
+    draw=tkslatedeep, fill=tkpaper, line width=0.6pt,
+    rounded corners=2.2pt, inner sep=0pt, outer sep=0pt
+  },
+  tkgate/.style={
+    draw=tkcobalt, fill=tkpaper, line width=0.7pt,
+    rounded corners=1.2pt, inner sep=0pt, outer sep=0pt,
+    minimum width=0.105in, minimum height=0.12in,
+    text height=5.1pt, text depth=0pt,
+    font=\tkfigticks\bfseries, text=tkink
+  },
+  tkgap/.style={
+    regular polygon, regular polygon sides=3,
+    draw=tkmauve, fill=tkpaper, line width=0.85pt,
+    inner sep=0pt, minimum size=4.6pt
+  },
+  tkarr/.style={draw=tkslatedeep, line width=0.7pt, -{Triangle[length=3.8pt,width=2.8pt]}},
+  tkarrdash/.style={tkarr, dash pattern=on 3.2pt off 1.8pt},
+  tkarrdot/.style={tkarr, dash pattern=on 1.1pt off 1.4pt},
+]
+\def\tktt{\fontsize{7.8}{9.2}\selectfont\ttfamily}
+\sisetup{mode=text}
+\useasboundingbox (0,0) rectangle (6.5,3.25);
+
+% Shaded CI boundary band behind Columns 3-4
+\fill[tktint, rounded corners=3.2pt] (2.485,0.225) rectangle (5.075,3.225);
+
+% Column headers
+\node[anchor=base west, inner sep=0pt, font=\tkfigfont\bfseries, text=tkink] at (0.04,3.095)
+  {\textcolor{tkcobalt}{1}\hspace{0.35em}Robot repos};
+\node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslate] at (0.04,2.965)
+  {CAD + sim only};
+
+\node[anchor=base west, inner sep=0pt, font=\tkfigfont\bfseries, text=tkink] at (0.95,3.095)
+  {\textcolor{tkcobalt}{2}\hspace{0.35em}Offline exporters};
+\node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslate] at (0.95,2.965)
+  {offline, outside CI};
+
+\node[anchor=base west, inner sep=0pt, font=\tkfigfont\bfseries, text=tkink] at (2.53,3.095)
+  {\textcolor{tkcobalt}{3}\hspace{0.35em}Committed artifacts};
+\node[tkgap] at (2.565,2.995) {};
+\node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkink] at (2.62,2.965)
+  {G5};
+\node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslate] at (2.82,2.965)
+  {{\tktt OS=0x13} in 9 {\tktt .bin.gz}};
+
+\node[anchor=base west, inner sep=0pt, font=\tkfigfont\bfseries, text=tkink] at (3.87,3.095)
+  {\textcolor{tkcobalt}{4}\hspace{0.35em}CI build and checks};
+\node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslate] at (3.87,2.965)
+  {GitHub Actions, {\tktt ci.yml}};
+
+\node[anchor=base west, inner sep=0pt, font=\tkfigfont\bfseries, text=tkink] at (5.20,3.095)
+  {\textcolor{tkcobalt}{5}\hspace{0.35em}Deploy and browser};
+\node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslate] at (5.20,2.965)
+  {production, outside CI};
+
+% Row geometry: 8 rows, top=2.89, pitch=0.295, box height=0.252
+% Centers cy_k = 2.764 - k*0.295 for k=0..7:
+% k=0: 2.764, k=1: 2.469, k=2: 2.174, k=3: 1.879, k=4: 1.584, k=5: 1.289, k=6: 0.994, k=7: 0.699
+% Row bottom y0_k = cy_k - 0.126, top y1_k = cy_k + 0.126
+
+% --- Column 1: Robot repos and plain sources (x=0.04..0.76) ---
+% tk1 spans rows 0-1 (y=2.343..2.890)
+\draw[tkbox] (0.04,2.343) rectangle (0.76,2.890);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (0.085,2.616)
+  {\textcolor{tkink}{\bfseries\tktt tk1}\\[-1pt]humanoid};
+
+% hand1 (row 2)
+\draw[tkbox] (0.04,2.048) rectangle (0.76,2.300);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (0.085,2.174)
+  {\textcolor{tkink}{\bfseries\tktt hand1}\\[-1pt]tendon hand};
+\node[tkgap] at (0.535,2.210) {};
+\node[anchor=west, inner sep=0pt, text=tkink] at (0.585,2.210) {G4};
+
+% glove1 (row 3)
+\draw[tkbox] (0.04,1.753) rectangle (0.76,2.005);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (0.085,1.879)
+  {\textcolor{tkink}{\bfseries\tktt glove1}\\[-1pt]teleop glove};
+\node[tkgap] at (0.535,1.915) {};
+\node[anchor=west, inner sep=0pt, text=tkink] at (0.585,1.915) {G4};
+
+% dog1 (row 4)
+\draw[tkbox] (0.04,1.458) rectangle (0.76,1.710);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (0.085,1.584)
+  {\textcolor{tkink}{\bfseries\tktt dog1}\\[-1pt]quadruped};
+\node[tkgap] at (0.535,1.620) {};
+\node[anchor=west, inner sep=0pt, text=tkink] at (0.585,1.620) {G4};
+
+% Plain sources (rows 5-7)
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (0.04,1.289)
+  {\textcolor{tkink}{{\tktt tk1} KineBench}\\[-1pt]JSONL logs};
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (0.04,0.994)
+  {\textcolor{tkink}{{\tktt tk1} brand}\\[-1pt]SVG files};
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (0.04,0.699)
+  {\textcolor{tkink}{Spec facts}\\[-1pt]3 per robot};
+
+% --- Column 2: Exporters (x=0.95..1.88) + Gate slots (x=1.925..) ---
+% Row 0: export_robot.py (C F L)
+\draw[tkarrdash] (0.76,2.764) -- (0.95,2.764);
+\draw[tkbox] (0.95,2.638) rectangle (1.88,2.890);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (0.995,2.764)
+  {\textcolor{tkink}{\bfseries\tktt export\_robot.py}\\[-1pt]252 lines};
+\draw[tkslatedeep, line width=0.7pt] (1.88,2.764) -- (2.395,2.764);
+\node[tkgate] at (1.965,2.764) {C};
+\node[tkgate] at (2.090,2.764) {F};
+\node[tkgate] at (2.340,2.764) {L};
+\draw[tkarr] (2.395,2.764) -- (2.53,2.764);
+
+% Row 1: export_scene.py (C F B L)
+\draw[tkarrdash] (0.76,2.469) -- (0.95,2.469);
+\draw[tkbox] (0.95,2.343) rectangle (1.88,2.595);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (0.995,2.469)
+  {\textcolor{tkink}{\bfseries\tktt export\_scene.py}\\[-1pt]505 lines};
+\draw[tkslatedeep, line width=0.7pt] (1.88,2.469) -- (2.395,2.469);
+\node[tkgate] at (1.965,2.469) {C};
+\node[tkgate] at (2.090,2.469) {F};
+\node[tkgate] at (2.215,2.469) {B};
+\node[tkgate] at (2.340,2.469) {L};
+\draw[tkarr] (2.395,2.469) -- (2.53,2.469);
+
+% Row 2: export_hand1.py (C F)
+\draw[tkarrdash] (0.76,2.174) -- (0.95,2.174);
+\draw[tkbox] (0.95,2.048) rectangle (1.88,2.300);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (0.995,2.174)
+  {\textcolor{tkink}{\bfseries\tktt export\_hand1.py}\\[-1pt]324 lines};
+\draw[tkslatedeep, line width=0.7pt] (1.88,2.174) -- (2.145,2.174);
+\node[tkgate] at (1.965,2.174) {C};
+\node[tkgate] at (2.090,2.174) {F};
+\draw[tkarr] (2.145,2.174) -- (2.53,2.174);
+
+% Row 3: export_glove1.py (C F B)
+\draw[tkarrdash] (0.76,1.879) -- (0.95,1.879);
+\draw[tkbox] (0.95,1.753) rectangle (1.88,2.005);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (0.995,1.879)
+  {\textcolor{tkink}{\bfseries\tktt export\_glove1.py}\\[-1pt]423 lines};
+\draw[tkslatedeep, line width=0.7pt] (1.88,1.879) -- (2.270,1.879);
+\node[tkgate] at (1.965,1.879) {C};
+\node[tkgate] at (2.090,1.879) {F};
+\node[tkgate] at (2.215,1.879) {B};
+\draw[tkarr] (2.270,1.879) -- (2.53,1.879);
+
+% Row 4: export_dog1.py (C F B)
+\draw[tkarrdash] (0.76,1.584) -- (0.95,1.584);
+\draw[tkbox] (0.95,1.458) rectangle (1.88,1.710);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (0.995,1.584)
+  {\textcolor{tkink}{\bfseries\tktt export\_dog1.py}\\[-1pt]754 lines};
+\draw[tkslatedeep, line width=0.7pt] (1.88,1.584) -- (2.270,1.584);
+\node[tkgate] at (1.965,1.584) {C};
+\node[tkgate] at (2.090,1.584) {F};
+\node[tkgate] at (2.215,1.584) {B};
+\draw[tkarr] (2.270,1.584) -- (2.53,1.584);
+
+% Row 5: kinebench.mjs (C)
+\draw[tkarrdash] (0.78,1.289) -- (0.95,1.289);
+\draw[tkbox] (0.95,1.163) rectangle (1.88,1.415);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (0.995,1.289)
+  {\textcolor{tkink}{\bfseries\tktt kinebench.mjs}\\[-1pt]200 lines};
+\draw[tkslatedeep, line width=0.7pt] (1.88,1.289) -- (2.020,1.289);
+\node[tkgate] at (1.965,1.289) {C};
+\draw[tkarr] (2.020,1.289) -- (2.53,1.289);
+
+% Row 6: manual copy (dashed)
+\draw[tkslatedeep, line width=0.7pt, dash pattern=on 3.2pt off 1.8pt] (0.76,0.994) -- (1.06,0.994);
+\node[anchor=center, inner sep=0pt, text=tkslate] at (1.415,0.994) {manual copy};
+\draw[tkarrdash] (1.77,0.994) -- (2.53,0.994);
+
+% Row 7: hand-typed (dotted)
+\draw[tkslatedeep, line width=0.7pt, dash pattern=on 1.1pt off 1.4pt] (0.76,0.699) -- (1.09,0.699);
+\node[anchor=center, inner sep=0pt, text=tkslate] at (1.415,0.699) {hand-typed};
+\draw[tkarrdot] (1.74,0.699) -- (2.53,0.699);
+
+% --- Column 3: Committed artifacts (x=2.53..3.68) ---
+% Row 0
+\draw[tkbox] (2.53,2.638) rectangle (3.68,2.890);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (2.575,2.764)
+  {\textcolor{tkink}{\bfseries\tktt public/tk1/}\\[-1pt]{\tktt robot @ 167fc7e}};
+\node[tkgap] at (3.445,2.800) {};
+\node[anchor=west, inner sep=0pt, text=tkink] at (3.495,2.800) {G1};
+
+% Row 1
+\draw[tkbox] (2.53,2.343) rectangle (3.68,2.595);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (2.575,2.469)
+  {\textcolor{tkink}{\bfseries\tktt public/scene/}\\[-1pt]{\tktt robot @ 314e369}};
+\node[tkgap] at (3.445,2.505) {};
+\node[anchor=west, inner sep=0pt, text=tkink] at (3.495,2.505) {G2};
+
+% Row 2
+\draw[tkbox] (2.53,2.048) rectangle (3.68,2.300);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (2.575,2.174)
+  {\textcolor{tkink}{\bfseries\tktt public/hand1/}\\[-1pt]{\tktt hand1 @ 0ddae41}};
+
+% Row 3
+\draw[tkbox] (2.53,1.753) rectangle (3.68,2.005);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (2.575,1.879)
+  {\textcolor{tkink}{\bfseries\tktt public/glove1/}\\[-1pt]{\tktt glove1 @ eeb437d}};
+
+% Row 4
+\draw[tkbox] (2.53,1.458) rectangle (3.68,1.710);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (2.575,1.584)
+  {\textcolor{tkink}{\bfseries\tktt public/dog1/}\\[-1pt]{\tktt dog1 @ 55c53c0}};
+
+% Row 5
+\draw[tkbox] (2.53,1.163) rectangle (3.68,1.415);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (2.575,1.289)
+  {\textcolor{tkink}{\bfseries\tktt kinebench.json}\\[-1pt]no {\tktt source} block};
+\node[tkgap] at (3.445,1.325) {};
+\node[anchor=west, inner sep=0pt, text=tkink] at (3.495,1.325) {G3};
+
+% Row 6
+\draw[tkbox] (2.53,0.868) rectangle (3.68,1.120);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (2.575,0.994)
+  {\textcolor{tkink}{\bfseries\tktt public/brand/}\\[-1pt]6 SVGs, SHA-256 pins};
+\node[tkgap] at (3.385,1.030) {};
+\node[anchor=west, inner sep=0pt, text=tkink] at (3.435,1.030) {G10};
+
+% Row 7
+\draw[tkbox] (2.53,0.573) rectangle (3.68,0.825);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (2.575,0.699)
+  {\textcolor{tkink}{\bfseries\tktt src/data/site.ts}\\[-1pt]12 hand-typed values};
+\node[tkgap] at (3.445,0.735) {};
+\node[anchor=west, inner sep=0pt, text=tkink] at (3.495,0.735) {G6};
+
+% --- Bus connecting Column 3 to Column 4 ---
+\draw[tkarr] (3.68,2.764) -- (3.87,2.764);
+\draw[tkslatedeep, line width=0.7pt, rounded corners=2.5pt]
+  (3.68,0.699) -- (3.775,0.699) -- (3.775,2.764);
+\foreach \cy in {2.469,2.174,1.879,1.584,1.289,0.994} {
+  \draw[tkslatedeep, line width=0.7pt] (3.68,\cy) -- (3.775,\cy);
+}
+
+% --- Column 4: CI build and checks (x=3.87..5.03, top=2.890, bot=0.573) ---
+% 5 boxes evenly spaced
+\draw[tkbox] (3.87,2.638) rectangle (5.03,2.890);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (3.915,2.764)
+  {\textcolor{tkink}{\bfseries\tktt npm run check}\\[-1pt]{\tktt astro check}, 30 files};
+
+\draw[tkbox] (3.87,2.150) rectangle (5.03,2.402);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (3.915,2.276)
+  {\textcolor{tkink}{\bfseries\tktt npm test}\\[-1pt]13 CSP + 9 KineBench};
+
+\draw[tkbox] (3.87,1.545) rectangle (5.03,1.914);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (3.915,1.730)
+  {\textcolor{tkink}{\bfseries\tktt npm run build}\\[-1pt]{\tktt index.html} + {\tktt 404.html}\\[-1pt]CSP →\,{\tktt dist/\_headers}};
+
+\draw[tkbox] (3.87,1.059) rectangle (5.03,1.311);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (3.915,1.185)
+  {\textcolor{tkink}{\bfseries\tktt pytest scripts -q}\\[-1pt]28 cases, brand pins};
+
+\draw[tkbox] (3.87,0.573) rectangle (5.03,0.825);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (3.915,0.699)
+  {\textcolor{tkink}{\bfseries 23 Playwright checks}\\[-1pt]on local {\tktt wrangler dev}};
+
+\draw[tkarr] (4.45,2.638) -- (4.45,2.402);
+\draw[tkarr] (4.45,2.150) -- (4.45,1.914);
+\draw[tkarr] (4.45,1.545) -- (4.45,1.311);
+\draw[tkarr] (4.45,1.059) -- (4.45,0.825);
+
+% --- Column 5: Deploy and browser (x=5.20..6.46) ---
+\draw[tkbox] (5.20,2.250) rectangle (6.46,2.890);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (5.245,2.570)
+  {\textcolor{tkink}{\bfseries Cloudflare Workers}\\[-1pt]Static Assets\\[-1pt]manual {\tktt wrangler deploy}\\[-1pt]serves {\tktt dist/\_headers}\\[-1pt]404 page, no Worker JS};
+
+% Dashed deploy jog from npm run build to Cloudflare Workers
+\draw[tkarrdash, rounded corners=3pt]
+  (5.03,1.730) -- (5.115,1.730) -- (5.115,2.570) -- (5.20,2.570);
+
+% Fetch arrow + note
+\draw[tkarr] (5.35,2.250) -- (5.35,1.760);
+\node[anchor=west, inner sep=0pt, align=left, text=tkslatedeep] at (5.42,2.005)
+  {{\tktt tk1} eager;\\[-1pt]others lazy at\\[-1pt]\tkqty{200}{\percent} root margin};
+
+% Browser runtime box (y=0.573..1.760)
+\draw[tkbox] (5.20,0.573) rectangle (6.46,1.760);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (5.245,1.720)
+  {\textcolor{tkink}{\bfseries Browser runtime}\\[0.5pt]
+   {\tktt stage.ts}, 858~L\\[-1pt]
+   \textcolor{tkslate}{ignores {\tktt manifest.bytes}}\\[-1pt]
+   {\tktt run.ts}, 298~L\\[-1pt]
+   \textcolor{tkslate}{{\tktt 'sphere'} drawn as box}\\[-1pt]
+   {\tktt Promise.all} pairs;\\[-1pt]
+   ≤\,4 tries, 1/2/4\,s backoff\\[-1pt]
+   abort on {\tktt pagehide};\\[-1pt]
+   {\tktt DecompressionStream};\\[-1pt]
+   ≤\,3 materials per model};
+\node[tkgap] at (6.245,1.565) {};
+\node[anchor=west, inner sep=0pt, text=tkink] at (6.295,1.565) {G8};
+\node[tkgap] at (6.245,1.335) {};
+\node[anchor=west, inner sep=0pt, text=tkink] at (6.295,1.335) {G7};
+
+% Band footer caption inside CI tint band
+\node[anchor=base west, inner sep=0pt, text=tkslatedeep] at (2.53,0.425)
+  {\textcolor{tkink}{\bfseries CI scope:} no exporter, no deployment, and};
+\node[anchor=base west, inner sep=0pt, text=tkslatedeep] (ciA) at (2.53,0.290) {no UI-smell linter};
+\node[tkgap] at ([xshift=6pt, yshift=2.2pt]ciA.base east) {};
+\node[anchor=base west, inner sep=0pt, text=tkslatedeep] (ciB) at ([xshift=10.8pt]ciA.base east) {\textcolor{tkink}{G11}; mutable action tags};
+\node[tkgap] at ([xshift=6pt, yshift=2.2pt]ciB.base east) {};
+\node[anchor=base west, inner sep=0pt, text=tkink] at ([xshift=10.8pt]ciB.base east) {G9};
+
+% Bottom legend bar
+\node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink] at (0.04,0.065) {Edges:};
+\draw[tkarr] (0.45,0.095) -- (0.63,0.095);
+\node[anchor=base west, inner sep=0pt, text=tkslatedeep] at (0.66,0.065) {auto};
+\draw[tkarrdash] (0.98,0.095) -- (1.16,0.095);
+\node[anchor=base west, inner sep=0pt, text=tkslatedeep] at (1.19,0.065) {manual};
+\draw[tkarrdot] (1.62,0.095) -- (1.80,0.095);
+\node[anchor=base west, inner sep=0pt, text=tkslatedeep] at (1.83,0.065) {unchecked};
+
+\node[tkgap] at (2.53,0.095) {};
+\node[anchor=base west, inner sep=0pt, text=tkslatedeep] at (2.59,0.065) {drift gap (\cref{sec:drift})};
+
+\node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink] at (3.70,0.065) {Gates:};
+\node[tkgate] at (4.14,0.095) {C};
+\node[anchor=base west, inner sep=0pt, text=tkslatedeep] at (4.22,0.065) {commit};
+\node[tkgate] at (4.73,0.095) {F};
+\node[anchor=base west, inner sep=0pt, text=tkslatedeep] at (4.81,0.065) {fidelity};
+\node[tkgate] at (5.30,0.095) {B};
+\node[anchor=base west, inner sep=0pt, text=tkslatedeep] at (5.38,0.065) {budget};
+\node[tkgate] at (5.89,0.095) {L};
+\node[anchor=base west, inner sep=0pt, text=tkslatedeep] at (5.97,0.065) {lock};
+
+\end{tikzpicture}

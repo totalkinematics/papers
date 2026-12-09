@@ -1,0 +1,84 @@
+% =============================================================================
+% Section 4: Monitor state machine
+% =============================================================================
+
+\section{Monitor state machine}
+\label{sec:monitor}
+
+Figure~\ref{fig:fig03_monitor_state_machine} abstracts \texttt{Monitor} (\tkpath{lowlevel/powerboard.py}:\penalty80{}1560\nobreakdash--2325; all power-board anchors below cite this file) into ten host-belief states (\mbox{\texttt{S0}--\texttt{S7}}, with composite \texttt{S4} factoring bench confirmation \texttt{S4a} alongside orthogonal flags \texttt{S4b} and \texttt{S4c}) and four latches (\mbox{\texttt{L1}--\texttt{L4}}).
+Every transition \mbox{\texttt{E0}--\texttt{E19}} is anchored to exact line ranges in Appendix~\ref{app:evidence}.
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig03_monitor_state_machine.pdf}
+  \caption{The online \texttt{Monitor} tracks board configuration beliefs across ten host states and four latches, blocking motion on \texttt{L1}, \texttt{L2}, and \texttt{L4} while keeping \texttt{L3} (\texttt{readback\_lost}) advisory.
+  Double borders denote blocking latches, the dashed border marks advisory \texttt{L3}, hollow triangles locate open issues \texttt{O1}--\texttt{O6} on the edges they affect, and dashed ghost edges mark replaced \texttt{@eaddb6e} paths.}
+  \label{fig:fig03_monitor_state_machine}
+\end{figure*}
+
+\subsection{Restart detection, dual-poll cadence, and two-stage re-setup}
+
+In production, \texttt{SafeRobot\allowbreak.command()} runs at \tkqty{250}{\hertz} (\tkqty{4}{\milli\second} period), calling \texttt{hardware\allowbreak.motor\_power()} and \texttt{hardware\allowbreak.battery()} in sequence (\tkpath{lowlevel/safety.py}:\penalty80{}762\nobreakdash--763).
+Each delegates to \texttt{\_board\allowbreak.poll()} (\tkpath{lowlevel/real.py}:\penalty80{}291\nobreakdash--297), invoking \texttt{Monitor\allowbreak.poll()} twice per \tkqty{250}{\hertz} (\tkqty{4}{\milli\second}) control tick (\num{500}~calls/s in paired bursts rather than uniform \tkqty{2}{\milli\second} sampling) under the daemon lock.
+Because \texttt{SocketCanBus\allowbreak.receive()} drains up to \texttt{RECEIVE\_MAX}~=~\texttt{256} frames per call without hardware timestamps, \texttt{poll()} assigns one monotonic timestamp \texttt{now} to every frame drained in a single call.
+Frames 1 through 255 of a kernel backlog therefore see $\Delta t = \texttt{now} - \texttt{\_contact} = \tkqty{0.0}{\second}$.
+Cumulative overvoltage tracking requires strictly positive bounded gaps ($0 < \Delta t \le \tkqty{0.40}{\second}$), and confirmation checks wall-clock duration $\texttt{now} - t_{\text{low}} \ge \tkqty{0.80}{\second}$.
+A drained burst of 256 stale frames can therefore never compress \tkqty{0.80}{\second} confirmation or \tkqty{1.60}{\second} cumulative overvoltage into one tick.
+
+A board brownout can erase volatile RAM settings---reverting to the \tkqty{80}{\ampere} trip, factory discharge clamp, RF remote enabled, and auto-report off---without raising a reset flag.
+\texttt{Monitor} therefore combines three independent restart detectors:
+\begin{enumerate}
+  \item \textit{Cold silence restart} (\texttt{E7}): Any CAN gap exceeding \tkqty{3.0}{\second} sets \texttt{\_setup\_owed}, \texttt{\_restart\_detected}, and \texttt{\_recheck\_source} to \texttt{True} (\tkpath{lowlevel/powerboard.py}:\penalty80{}1887\nobreakdash--1905). It clears prior source refusal (\texttt{L1}) and confirmation timers so a real power cycle into a newly connected source is evaluated afresh.
+  \item \textit{Short brownout, auto-report off} (\mbox{\texttt{E4}--\texttt{E6}}): After \texttt{query\_after}~=~\tkqty{2.2}{\second} without unsolicited frames, \texttt{poll()} sends \texttt{query\_status()} at most once per \texttt{QUERY\_EVERY}~=~\tkqty{1.0}{\second} (\texttt{S2}, :1906\nobreakdash--1914, 2110\nobreakdash--2118). Two consecutive query-answered status frames without unsolicited auto-report (\texttt{\_queried\_replies}~$\ge 2$) prove \texttt{AUTO\_REPORT} disabled across a brief (\tkqtyrange{0.1}{2.0}{\second}) brownout, entering \texttt{S3}.
+  \item \textit{Sub-silence reversion probe} (\mbox{\texttt{E1}--\texttt{E3}}): While steady (\texttt{S0}) with no setup owed and no reads queued, \texttt{poll()} reads \texttt{(0x8003, 0x8001, 0x6004)} every \texttt{VERIFY\_EVERY}~=~\tkqty{10.0}{\second} (\texttt{S1}, :2100\nobreakdash--2109, 2209\nobreakdash--2227). Any invalid value or mismatch exceeding \tkqty{0.05}{\volt} or \tkqty{0.05}{\ampere} (or integer inequality) moves via \texttt{E3} to \texttt{S3}. Mutual exclusion (\texttt{verify\_blocks\_setup}) holds re-setup writes while verify probes remain unexpired so pre-restart replies cannot mis-pair with pre-write reads. As open issue \texttt{O6} (Section~\ref{sec:review_history}) notes, \texttt{E3} currently discards the mismatching value it just read rather than reusing it as key-cycle evidence.
+\end{enumerate}
+
+In \texttt{S3}, pack mode (\texttt{PowerSource\allowbreak.PACK}) proceeds via \texttt{E12} to the six-frame re-setup burst (\texttt{S5}, \tkpath{lowlevel/powerboard.py}:\penalty80{}2268\nobreakdash--2306), whereas bench mode (\texttt{PowerSource\allowbreak.BENCH}) enters composite state \texttt{S4} (\texttt{E8}) to confirm bus voltage before writing \texttt{0x8003}~=~\tkqty{48.0}{\volt} (Section~\ref{sec:bench}).
+To avoid leaving a restarted board at factory \tkqty{80}{\ampere} and RF-enabled during the \tkqty{0.8}{\second} confirmation window, \texttt{\_send\_bench\_baseline()} (\texttt{E9}, \texttt{S4b}, :2241\nobreakdash--2266) immediately sends the four-frame clamp-independent baseline (\texttt{READ 0x8001}, \texttt{WRITE 0x8001}, \texttt{WRITE 0x6004}~=~$1$, \texttt{AUTO\_REPORT}~=~$1$).
+When confirmation succeeds (\texttt{E10}) or latches refusal (\mbox{\texttt{E11b}--\texttt{E11d}}), \texttt{\_set\_up\_again()} transmits the full six-frame burst ($\texttt{S5} \to \texttt{S6}$).
+Any \texttt{BusError} transitions to \texttt{S7} (\texttt{E14}) and retries every \texttt{QUERY\_EVERY}~=~\tkqty{1.0}{\second} (\texttt{E15}).
+Because the \tkqty{0.8}{\second} bench confirmation window is shorter than \texttt{READ\_REPLY\_TIMEOUT}~=~\tkqty{1.0}{\second}, the baseline burst (\texttt{S4b}) and re-setup burst (\texttt{S5}) routinely overlap inside one timeout window, creating the multi-entry queue regime analyzed in Section~\ref{sec:fifo}.
+
+\subsection{The key-cycle rule and the volatile-\texttt{0x8001} duality}
+
+Both activation flags (\texttt{CLAMP\_NEEDS\_KEY\_CYCLE} and \texttt{TRIP\_NEEDS\_KEY\_CYCLE}) default conservatively to \texttt{True} (:658\nobreakdash--664).
+Whenever any pre-write read reply returns a stored value $v_{\text{stored}}$ differing from target $v_{\text{wanted}}$ by more than \texttt{CLAMP\_TOLERANCE}~=~\texttt{0.05} (or returns a non-finite or out-of-range value), edge \texttt{E17} latches \texttt{L2} (\texttt{key\_cycle\_owed}).
+It then persists the obligation to \texttt{key-cycle-owed} inside the systemd state directory (\texttt{StateDirectory=tk1}) via \texttt{\_persist\_record()} (:2157\nobreakdash--2169).
+If persisting raises \texttt{OSError}, edge \texttt{E19} latches \texttt{L4}, a sticky blocking persist error instructing the operator to shut down the host and pull the \texttt{XT90-S} key for \tkqty{5}{\second}.
+
+A structural duality links \texttt{TRIP\_NEEDS\_KEY\_CYCLE} to whether physical V1.3 firmware holds \texttt{0x8001} in flash or volatile RAM (\tkpath{lowlevel/powerboard.py}:\penalty80{}660\nobreakdash--664):
+\begin{itemize}
+  \item If \texttt{0x8001} is \emph{volatile} (resetting to \tkqty{80}{\ampere} at power-off) while \texttt{TRIP\_NEEDS\_KEY\_CYCLE} stays \texttt{True}, every cold boot observes $v_{\text{stored}} = \tkqty{80}{\ampere} \neq \tkqty{20}{\ampere}$, latches \texttt{L2}, requires a key pull, and wipes \tkqty{20}{\ampere} back to \tkqty{80}{\ampere}---an un-clearable boot loop.
+  \item Conversely, a volatile \texttt{0x8001} register \emph{must} take effect immediately in RAM upon write; a register that resets at power-off yet requires a power cycle to take effect could never protect branches at \tkqty{20}{\ampere}.
+\end{itemize}
+This duality governs commissioning gate \texttt{C1} (\tkpath{docs/build.md}, \S8).
+Before setting \texttt{TRIP\_NEEDS\_KEY\_CYCLE}~=~\texttt{False}, operators verify both power-off retention (\texttt{power-overcurrent-test}, key pull, then \texttt{power-read-clamp}) and immediate trip timing.
+The trip test applies a switched \tkqty{4.1}{\ohm} load ($2 \times \tkqty{8.2}{\ohm}$ parallel \texttt{HS100}, drawing ${\approx}\,\tkqty{11.7}{\ampere}$ at \tkqty{48}{\volt}) against a \tkqty{10.0}{\ampere} test trip.
+
+\subsection{Blocking latches, advisory warnings, and key-out TX retention}
+\label{sec:monitor-blocking}
+
+The supervisor separates \emph{blocking} from \emph{advisory} monitor states strictly at the API boundary.
+\texttt{Monitor\allowbreak.report()} merges \texttt{setup\_pending()} into \texttt{setup\_error} (\tkpath{lowlevel/powerboard.py}:\penalty80{}1740\nobreakdash--1753), so \texttt{SafeRobot\allowbreak.board\_block()} (\tkpath{lowlevel/safety.py}:\penalty80{}819\nobreakdash--833) checks one blocking predicate:
+\begin{equation}
+  \begin{split}
+    \texttt{board\_block}() \neq \texttt{None}
+    \iff{} & (\texttt{setup\_error} \neq \texttt{None}) \\
+    & \lor\; (\texttt{setup\_pending}() \neq \texttt{None}) \\
+    & \lor\; (\texttt{key\_cycle\_owed} \neq \texttt{None}).
+  \end{split}
+  \label{eq:board-block}
+\end{equation}
+All four motion entry points---\texttt{stand}, \texttt{walk}, \texttt{set\_velocity}, and \texttt{set\_arms} (\tkpath{lowlevel/control.py}:\penalty80{}493, 524; \tkpath{lowlevel/daemon.py}:\penalty80{}594, 620)---refuse to start whenever~\eqref{eq:board-block} holds.
+Thus states \texttt{S3}, \texttt{S4}, \texttt{S5}, \texttt{S7}, state \texttt{S6} while any queue holds a \texttt{written}~=~\tflag{} entry, and latches \texttt{L1}, \texttt{L2}, and \texttt{L4} all block motion.
+
+By contrast, latch \texttt{L3} (\texttt{readback\_lost}, :1692\nobreakdash--1718) is deliberately \emph{advisory}.
+It appears prominently in \texttt{status} and clears only on daemon restart (\tkpath{docs/build.md}:\penalty80{}1036\nobreakdash--1043), without deadlocking \texttt{stand} if a read reply drops past \tkqty{1.0}{\second}.
+Consequently, Invariant~\ref{inv:conservation} in Section~\ref{sec:fifo} is a \emph{bookkeeping and diagnostic} conservation law (\texttt{key\_cycle\_owed} or operator-visible \texttt{readback\_lost}), not unconditional motion lockout on a mute bus; Section~\ref{sec:limitations-threats} analyzes the residual threat if cycle-only firmware echoes uncommitted shadow writes.
+
+One subtle SocketCAN boundary interaction arises during unpowered startup on \texttt{PowerSource\allowbreak.PACK}.
+Starting the daemon with the \texttt{XT90-S} loop key out transmits exactly eight CAN frames onto \texttt{can4}.
+Those eight frames comprise two \texttt{query\_status} probes (\texttt{RealHardware\allowbreak.\_open()} at \tkpath{lowlevel/real.py}:\penalty80{}228 and \texttt{configure()} at \tkpath{lowlevel/powerboard.py}:\penalty80{}1459), two pre-write \texttt{READ\_PARAM} frames (\texttt{0x8003} and \texttt{0x8001}, :1461\nobreakdash--1462), and four setup frames (:1463).
+Because $8 \le \texttt{txqueuelen} = 10$ (\tkpath{config/80-can.network}), the kernel CAN controller buffers all eight unacknowledged frames without raising \texttt{ENOBUFS}, returning \texttt{answered}~=~\texttt{False} and entering \texttt{S3} via \texttt{E0} (:1686\nobreakdash--1689).
+When the operator later inserts the loop key, those eight buffered frames flush ahead of the first \texttt{Monitor\allowbreak.poll()} status frame.
+On \texttt{PACK} this is benign because key insertion is itself a cold boot followed by re-verification, whereas on \texttt{BENCH} \texttt{configure()} refuses to send \tkqty{48.0}{\volt} without live in-range status frames.

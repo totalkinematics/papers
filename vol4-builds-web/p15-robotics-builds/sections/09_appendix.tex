@@ -1,0 +1,170 @@
+% =============================================================================
+% Paper 15 (Volume IV): Hardware-Honest Automated Verification for 3D-Printable
+% Robotics Builds
+% File: sections/09_appendix.tex
+% =============================================================================
+
+\appendix
+
+\section{Complete enumeration of \texttt{ValidationIssue} codes}
+\label{app:issue_codes}
+
+An AST scan of \tkpath{builds/so-101/tools/verify_servos.py} at \texttt{177f532} reconciles an earlier \tkpath{_add_issue}-only count of \num{36} at \texttt{569a0af}.
+That grep omitted two top-level \texttt{ValidationIssue} calls plus \texttt{FIELD\_TOO\_LONG} (added in \texttt{177f532}), giving \num{39} unique codes (\cref{tab:app_39_codes}; \textsc{sv}).
+
+{\small
+\setlength{\tabcolsep}{4.5pt}%
+\setlength\tkltw{\dimexpr\tkwidewidth-6\tabcolsep\relax}%
+\setlength\LTleft{\dimexpr(\linewidth-\tkwidewidth)/2\relax plus 1fill}%
+\setlength\LTright{\LTleft}%
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.125\tkltw}
+    >{\raggedright\arraybackslash}p{0.230\tkltw}
+    S[table-format=2.0, table-column-width=0.065\tkltw]
+    >{\raggedright\arraybackslash}p{0.580\tkltw}@{}}
+  \caption{All \num{39} diagnostic codes in the \texttt{so-101} servo validator at commit \texttt{177f532} (\textsc{sv}), grouped by construction path and exact source line numbers.}\label{tab:app_39_codes}\\
+  \toprule
+  \tklabel{Category} & \tklabel{Construction path} & {\tklabel{Count}} & \tklabel{Exact diagnostic codes and source lines} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{4}{@{}l@{}}{\small\itshape Table~\thetable\ (continued)}\\[2pt]
+  \toprule
+  \tklabel{Category} & \tklabel{Construction path} & {\tklabel{Count}} & \tklabel{Exact diagnostic codes and source lines} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Top-level structural & Direct \texttt{ValidationIssue(...)} & 2 & \tkpath{INVALID_MANIFEST} (line~1749), \tkpath{INVALID_BOM_HEADER} (line~2215). \\
+  \addlinespace[3pt]
+  Length-cap DoS guard & \tkpath{_add_issue(...)} (new in \texttt{177f532}) & 1 & \tkpath{FIELD_TOO_LONG} (line~2247, cell $> \num{512}$ chars). \\
+  \addlinespace[3pt]
+  Manifest and BOM structure & \tkpath{_add_issue(...)} & 10 & \tkpath{COUNTS_SERVOS_MISMATCH} (line~1803), \tkpath{DEPRECATED_SO100} (line~1413), \tkpath{INVALID_ARM_OR_JOINT} (line~1525), \tkpath{INVALID_BOM_ROW} (line~2230), \tkpath{INVALID_COUNT} (lines 1705, 2262, 2271, 2281), \tkpath{INVALID_COUNTS_MAP} (line~1791), \tkpath{INVALID_ENTRY} (line~1513), \tkpath{INVALID_REVISION} (line~1402), \tkpath{INVALID_SERVOS_LIST} (line~1779), \tkpath{MISCATEGORIZED_ROW} (lines 2293, 2305, 2362). \\
+  \addlinespace[3pt]
+  Slot, ID, and variant & \tkpath{_add_issue(...)} & 16 & \tkpath{DUPLICATE_JOINT_SLOT} (line~1558), \tkpath{DUPLICATE_SERVO_ID} (line~1580), \tkpath{FORBIDDEN_12V_C047} (lines 1294, 1656, 2448), \tkpath{FORBIDDEN_VARIANT} (lines 1330, 2457), \tkpath{GEAR_RATIO_MISMATCH} (lines 1379, 2347), \tkpath{INVALID_SERVO_ID} (line~1570), \tkpath{JOINT_NAME_MISMATCH} (line~1546), \tkpath{MISSING_JOINT_SLOT} (line~1676), \tkpath{MISSING_SERVOS} (line~1767), \tkpath{SERVO_ID_JOINT_MISMATCH} (line~1594), \tkpath{SKU_VARIANT_CONFLICT} (line~1304), \tkpath{UNKNOWN_VARIANT} (line~1353), \tkpath{UNSPECIFIED_VARIANT_TRAP} (lines 1317, 1340), \tkpath{WRONG_GEAR_RATIO} (line~1623), \tkpath{WRONG_JOINT_VARIANT} (line~1608), \tkpath{WRONG_VARIANT_COUNT} (line~1724). \\
+  \addlinespace[3pt]
+  Power, driver, and camera & \tkpath{_add_issue(...)} & 10 & \tkpath{INSUFFICIENT_PSU_CURRENT} (line~2424), \tkpath{MISSING_CAMERA} (line~1489), \tkpath{MISSING_DRIVER_BOARD} (line~1427), \tkpath{MISSING_POWER_SUPPLY} (line~1444), \tkpath{MISSING_PSU_CURRENT} (line~2415), \tkpath{MISSING_PSU_VOLTAGE} (lines 1457, 2394), \tkpath{MISSING_SERVO_VOLTAGE} (lines 1636, 2322), \tkpath{WRONG_PSU_VOLTAGE} (lines 1477, 2379, 2403, 2477), \tkpath{WRONG_SERVO_VOLTAGE} (line~2333), \tkpath{WRONG_VOLTAGE} (lines 1365, 1666). \\
+  \midrule
+  Total unique codes & AST-verified at \texttt{177f532} & 39 & 2 direct constructors + 37 \tkpath{_add_issue} codes. \\
+\end{longtable}}
+
+\section{Hexapod 21-family electrical pre-flight multiplicity}
+\label{app:preflight_21}
+
+In \tkpath{builds/hexapods/tools/hexapod_sim.py} (lines~\mbox{3098--3365}), the hexapod simulator implements \num{21} pre-flight check families (\cref{sec:model_hexapods}).
+They emit \num{20} findings (\texttt{10 FAIL}, \texttt{5 WARN}, \texttt{5 PASS}) on \tkpath{naive_design} and \num{33} (\texttt{0 FAIL}, \texttt{2 WARN}, \texttt{31 PASS}) on \tkpath{recommended_design}; \cref{tab:app_preflight_21} closes both totals directly via per-design instance counts (\mbox{\textsc{sv}~+~\textsc{mo}}).
+
+{\small
+\setlength{\tabcolsep}{4.5pt}%
+\setlength\tkltw{\dimexpr\tkwidewidth-8\tabcolsep\relax}%
+\setlength\LTleft{\dimexpr(\linewidth-\tkwidewidth)/2\relax plus 1fill}%
+\setlength\LTright{\LTleft}%
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.200\tkltw}
+    S[table-format=2.0, table-column-width=0.075\tkltw]
+    S[table-format=2.0, table-column-width=0.070\tkltw]
+    S[table-format=2.0, table-column-width=0.070\tkltw]
+    >{\raggedright\arraybackslash}p{0.585\tkltw}@{}}
+  \caption{Instantiation multiplicity of all \num{21} hexapod pre-flight families, closing both total finding counts: \num{20} on \texttt{naive\_design} (\texttt{10/5/5}) and \num{33} on \texttt{recommended\_design} (\texttt{0/2/31}; \textsc{sv} + \textsc{mo}). \tklabel{Naive} and \tklabel{Rec.} list emitted instances per design.}\label{tab:app_preflight_21}\\
+  \toprule
+  \tklabel{Multiplicity class} & {\tklabel{Fams}} & {\tklabel{Naive}} & {\tklabel{Rec.}} & \tklabel{Check identifiers and instantiation behavior} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{5}{@{}l@{}}{\small\itshape Table~\thetable\ (continued)}\\[2pt]
+  \toprule
+  \tklabel{Multiplicity class} & {\tklabel{Fams}} & {\tklabel{Naive}} & {\tklabel{Rec.}} & \tklabel{Check identifiers and instantiation behavior} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+  Per-rail loop (servo/wire) & 8 & 8 & 19 & \tkpath{rail.continuous}, \tkpath{wire.drop}, \tkpath{wire.ampacity} run on every rail ($3\times 1$ naive vs.\ $3\times 3$ rec.); \tkpath{rail.voltage}, \tkpath{rail.standing}, \tkpath{rail.burst}, \tkpath{rail.startup}, \tkpath{rail.all_stall} run on every servo-carrying rail ($5\times 1$ vs.\ $5\times 2$). \\
+  \addlinespace[3pt]
+  Per-rail loop (conditional) & 3 & 3 & 4 & \tkpath{logic.voltage} (when \tkpath{rail.feeds_logic}: 1 vs.\ 1), \tkpath{rail.input_voltage} (when \tkpath{max_input_v} is set: 1 vs.\ all 3 rails), and \tkpath{logic.isolation} (shared servo+logic rail: 1 vs.\ 0). \\
+  \addlinespace[3pt]
+  Global power and battery & 8 & 7 & 7 & \num{7} unconditional singletons (\tkpath{power.coverage}, \tkpath{battery.c_rating}, \tkpath{battery.headroom}, \tkpath{battery.runtime}, \tkpath{main.ampacity}, \tkpath{main.drop}, \tkpath{main.fuse}) plus conditional \tkpath{logic.rail} (0 on both, since a rail feeds logic). \\
+  \addlinespace[3pt]
+  MCU GPIO checks & 2 & 2 & 3 & \tkpath{gpio.pin} (1 per pin load: D13 LED on naive vs.\ D13 LED and D8 buzzer base on rec.) plus singleton \tkpath{gpio.total} (\tkqty{200}{\milli\ampere} cap). \\
+  \midrule
+  Total & 21 & 20 & 33 & $8+3+7+2 = 20$ findings (naive) and $19+4+7+3 = 33$ findings (recommended) across \num{21} unique families. \\
+\end{longtable}}
+
+\section{Frozen external portfolio snapshot versus post-audit Volumes~II--III figures}
+\label{app:portfolio_sync}
+
+To prevent cross-series readers from mistaking snapshot drift for contradiction, \cref{tab:app_portfolio_sync} compares the frozen ledger in \texttt{robotics-builds} against post-audit upstream robot repositories.
+\tkpath{TOTAL_KINEMATICS_PORTFOLIO.md} (in \tkpath{study/}), \texttt{README.md} (lines~\mbox{62--69}), and \tkpath{docs/dashboard.html} (lines~\mbox{383--386}) hold the frozen \texttt{177f532} snapshot.
+Post-audit figures come from the lead design monographs in Volumes~II--III~\cite{tk2026p04,tk2026p05,tk2026p09,tk2026p11,tk2026p13} (companion verification papers appear per platform in \cref{tab:app_portfolio_sync}) and Paper~16~\cite{tk2026p16}.
+Every external custom robot remains strictly pre-fabrication (\num{0} physical parts ordered or built).
+
+\begin{table*}
+  \centering
+  \small
+  \caption{Reconciliation between the frozen unvalidated external portfolio snapshot committed in \texttt{robotics-builds} at \texttt{177f532} and post-audit upstream custom-robot figures in Volumes~II--III and Paper~16 (\textsc{sv}).}
+  \label{tab:app_portfolio_sync}
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.15in}
+      >{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}X
+      >{\raggedright\arraybackslash}p{0.85in}@{}}
+    \toprule
+    \tklabel{External robot} & \tklabel{Frozen snapshot} & \tklabel{Post-audit Vol.~II--III and Paper~16} & \tklabel{Series ref.} \\
+    \midrule
+    \texttt{tk1} (humanoid) & \$\num{9535} parts / \$\num{13076} all-in; \tkqty{13.28}{\newton\metre} \tkpath{hip_roll}; \num{6} KineBench tasks & \$\num{9816} robot / \$\num{13497} build-ready; \tkqty{12.48}{\newton\metre} \tkpath{hip_roll}; \num{7} KineBench tasks & \cite{tk2026p05,tk2026p08,tk2026p16} \\
+    \texttt{hand1} (18-DOF hand) & \$\num{529.48} BOM; \num{54} unique STLs & \$\num{541.48} BOM; \num{55} unique STLs (\num{71} printable part instances) & \cite{tk2026p09,tk2026p10,tk2026p16} \\
+    \texttt{glove1} (exoskeleton) & \$\num{668.78} BOM; \qtyrange{188}{476}{\mega\pascal} peak carriage stress (print/wear hold) & \$\num{676.77} BOM; \qtyrange{188}{479}{\mega\pascal} peak carriage stress (hold remains active) & \cite{tk2026p11,tk2026p12,tk2026p16} \\
+    \texttt{dog1} (quadruped) & \tkqty{7.53}{\kilo\gram} CAD mass; \$\num{2370.53} BOM (motor order on hold) & \tkqty{8.94}{\kilo\gram} committed CAD mass; \$\num{2506.45} BOM & \cite{tk2026p13,tk2026p14,tk2026p16} \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+\section{Reproduction commands and count-class enumeration}
+\label{app:reproduction}
+
+All software-verified (\textsc{tv}) and model-output (\textsc{mo}) results reproduce from the \texttt{robotics-builds} root with standard-library \mbox{Python~$\ge 3.11$}, \texttt{pytest}, \texttt{ruff}, and a C++17 compiler.
+From a clean \texttt{177f532} checkout (prior baseline \texttt{569a0af}), run the repository-wide gates first (flags \texttt{--no-cache} and \texttt{-p} \texttt{no:cacheprovider} keep local checkouts read-only beyond \tkpath{ci.yml}):
+
+\begin{verbatim}
+# HEAD: 177f5321466af2eb2b7b1b5f2974819cef8ecad9
+# R11:  569a0af15d2a2637755ed87dfbe3b8c19dddfec8
+ruff check --no-cache .
+ROCKY_REQUIRE_CPP=1 pytest -p no:cacheprovider -q
+python3 tools/validate_repo.py --strict
+python3 tools/sync_docs.py --check
+python3 tools/order_planner.py --today 2026-12-08
+\end{verbatim}
+
+\noindent Per-platform CLI reports and pre-flight checks reproduce via:
+\begin{verbatim}
+python3 builds/so-101/tools/verify_servos.py \
+  --bom builds/so-101/bom.csv
+python3 builds/so-101/tools/verify_servos.py --checklist
+python3 builds/hexapods/tools/hexapod_sim.py \
+  --preflight --design naive    # exits 1 (10 FAIL)
+python3 builds/hexapods/tools/hexapod_sim.py \
+  --preflight --design recommended
+python3 builds/stringman/tools/room_calculator.py \
+  --length 4.27 --width 3.66 --height 2.44 --report
+\end{verbatim}
+
+\paragraph{Paper figure regeneration}
+From \tkpath{vol4-builds-web/p15-robotics-builds}, regenerate the five data figures (\tkpath{fig01}, \tkpath{fig03}--\tkpath{fig06}; individual scripts in \tkpath{figures/scripts/}), verify both native TikZ schematics (\tkpath{figures/tikz/}) and \tkpath{figures/figure_manifest.json}, and compile the manuscript via:
+\begin{verbatim}
+PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MPLBACKEND=Agg \
+  python3 -B figures/scripts/render_all.py
+tectonic --print --keep-logs --keep-intermediates main.tex
+\end{verbatim}
+
+\paragraph{Exhaustive count-class enumeration procedure (RQ1)}
+To check \cref{eq:count_invariance} against \tkpath{validate_manifest} in \tkpath{verify_servos.py} without changing the repo, enumerate all unique multiset permutations of (\mbox{$7\times\texttt{C001}$}, \mbox{$2\times\texttt{C044}$}, \mbox{$3\times\texttt{C046}$}; cardinality $12!/(7!\,2!\,3!) = \num{7920}$).
+Assign each tuple across all twelve slots---follower slots \mbox{1--6} (\mbox{\texttt{F1}--\texttt{F6}}) and leader slots \mbox{1--6} (\mbox{\texttt{L1}--\texttt{L6}})---with each variant's \tkqty{7.4}{\volt} nominal voltage and gear ratio $1/N(v)$.
+Run \tkpath{validate_manifest} on every manifest and tally reports returning \texttt{ok is True}.
+Only \num{1} of the \num{7920} count-equivalent layouts returns \texttt{ok is True}: the canonical upstream layout $\sigma^\star$.
+Every other layout (\num{7919} cases, including all \num{59} non-canonical leader permutations and all \num{41} distinct-variant pairwise swaps) fails (\texttt{ok is False}) with explicit diagnostics (\tkpath{WRONG_JOINT_VARIANT} and \tkpath{WRONG_GEAR_RATIO}).
+
+\section{Colophon and font report}
+\label{app:colophon}
+
+This monograph was typeset with Tectonic (XeTeX) using the shared Total Kinematics Technical Series design system (\tkpath{tk_series.sty}).
+The resolved typefaces embedded in this build are listed below.
+
+\begin{center}
+\tkfontreport
+\end{center}

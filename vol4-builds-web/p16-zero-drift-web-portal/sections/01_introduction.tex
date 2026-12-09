@@ -1,0 +1,61 @@
+% =============================================================================
+% Section 1: Introduction
+% =============================================================================
+\section{Introduction}\label{sec:intro}
+
+Open-source robotics projects rarely publish a single static artifact.
+Multi-platform programs develop CAD assemblies, bills of materials (BOMs), firmware, physics simulations, locomotion controllers, and benchmarks across separate Git repositories~\citep{bonvoisin2020standardisation,garcia2020robotics,tk2026p04}.
+When one public web portal presents those platforms, every interactive 3D model, gait clip, specification card, and benchmark table makes a claim about a specific upstream commit.
+Without mechanical checks across repository boundaries, published portals drift within days.
+A humanoid mesh lags behind the manipulation scene below it, prose quotes superseded BOM masses, and compressed binaries vary across host operating systems.
+Meanwhile, script edits break copied security headers, and draft copy blurs simulation with physical hardware.
+
+This drift sits in a gap between existing software-engineering practices.
+Open-hardware standards specify which technical files a project should release~\citep{oshwa2012bestpractices,dinspec3105_1_2020,bonvoisin2018openometer}.
+Robotics software surveys report wide inconsistencies across robot descriptions, physical units, and simulation interfaces~\citep{ore2017dimensional,afzal2020challenges,tola2024urdf}.
+On the web side, mesh quantization compresses triangle meshes~\citep{deering1995geometry,khronos2020meshquant}, and hash-based Content Security Policy (CSP) replaces brittle host allowlists~\citep{weichselbaum2016csp}.
+Yet none of these layers enforces an end-to-end chain from CAD kernels and MuJoCo episodes~\citep{todorov2012mujoco} through packaging, benchmark prose, HTTP headers, and browser tests.
+Systems papers also routinely describe enforcement code without measuring where their own committed artifacts still predate or escape those checks.
+
+Machine-assisted front-end editing creates a second, orthogonal hazard.
+TypeScript strictness, Astro compilation, and HTML validation miss the recurring tells of machine-drafted interfaces.
+Those tells include uppercase monospace eyebrows, pulsing dots beside static words, ambient purple blur orbs, and rounded thick left borders.
+They also include decorative emoji controls, generic marketing slogans, and leaked build-stack strings.
+Ad-hoc manual review lets regressions creep back across commits.
+Pure regular expressions either trigger excessive false positives or miss equivalent rules factored into custom stylesheets.
+
+We investigate both problems through an architectural study and read-only forensic audit of \texttt{totalkinematics.tech}.
+This static portal serves four design-stage robots of the Total Kinematics portfolio~\citep{tk2026p04} (\cref{fig:hero}) alongside our companion verification study of third-party printable builds~\citep{tk2026p15}.
+The portfolio comprises \texttt{tk1} (a \tkqty{1.12}{\meter}, \tkqty{21.8}{\kilo\gram} modular humanoid~\citep{tk2026p05,tk2026p06,tk2026p07,tk2026p08}) and \texttt{hand1} (an 18-DOF tendon-driven hand and forearm~\citep{tk2026p09,tk2026p10}).
+It also includes \texttt{glove1} (a 13-DOF exoskeleton teleoperation glove~\citep{tk2026p11,tk2026p12}) and \texttt{dog1} (a 12-DOF rope-driven capstan quadruped~\citep{tk2026p13,tk2026p14}).
+Built on Astro~7.4.12, Three.js~0.187.0, and Cloudflare Workers Static Assets with zero backend services or external telemetry, the portal advanced 35~commits from production \texttt{main} (\texttt{44df4e4}) to commit \texttt{65bfe3f} under multi-stage independent verification~\citep{tk2026p01}.
+
+Our audit separates \emph{export-time invariants} (checks active in exporter code for future runs) from \emph{committed-data invariants} (checks verified on frozen bytes under \tkpath{public/} and \tkpath{src/data/} at \texttt{65bfe3f}).
+We inspect committed manifests, decompressed payloads, RFC~1952 gzip headers~\citep{deutsch1996gzip}, local upstream clones, exporters, tests, and browser loaders line by line.
+This inspection shows both what the architecture enforces and where committed bytes escape it.
+
+\paragraph{Hardware-honesty scope}
+Hardware status for all four robots is stated in the honesty box above and audited in \cref{sec:hardware_honesty}.
+That audit covers \texttt{glove1}'s active \tkqty{479}{\mega\pascal} carriage hold~\citep{tk2026p11} and four residual portal phrases.
+
+\paragraph{Contributions}
+This monograph makes five engineering contributions:
+\begin{enumerate}
+  \item \emph{Zero-drift build architecture and \textup{\texttt{tkmodel}} format (\cref{sec:system,sec:mechanisms}):}
+  We formalize the four-repository build directed acyclic graph (DAG), a checkable zero-drift invariant (\cref{inv:zero_drift}), and the \texttt{tkmodel} container.
+  The container combines OpenCASCADE B-Rep edges, per-mesh 16-bit quantization (\mbox{$\le$\,\tkqty{3.82}{\micro\meter}} on a \tkqty{0.5}{\meter} link), stride-3 wrapping delta coding, and WebGL2 \texttt{0xFFFF} index promotion.
+  It adds a gzip magic-byte guard, RFC~1952 header normalization, and eight zero-drift mechanisms.
+  \item \emph{Unambiguous compression metrics and payload accounting (\cref{sec:mechanisms}):}
+  We account for all 28~committed files under \tkpath{public/} (\tkqty{4075063}{\byte} total).
+  Nine binary archives and nine JSON manifests total \tkqty{3833796}{\byte}, reported via compressed fraction, space savings, and compression \mbox{ratio}.
+  \item \emph{Forensic audit of eleven drift gaps and pre-release guards (\cref{sec:drift}):}
+  At commit \texttt{65bfe3f}, we measure four committed-data lag gaps and seven coverage boundaries.
+  We disclose a latent schema bug between \tkpath{scripts/export_scene.py} (lines~\mbox{389--390}) and \tkpath{src/scripts/run.ts} (lines~\mbox{12--13}, 186, and~\mbox{291--298}), where \texttt{'sphere'} props render as a $\text{diameter}\,{\times}\,\tkqty{1}{\meter}\,{\times}\,\tkqty{1}{\meter}$ box.
+  We also specify pre-release guards \texttt{C1} and \texttt{C2}.
+  \item \emph{Deterministic two-tier UI-smell auditing (\cref{sec:uismell}):}
+  We specify an 8-rule, 12-branch lexical linter (\tkpath{bin/lint-ui-smells.mjs}, 559~lines, zero dependencies) with mandatory suppression reasons and a 256-line post-edit hook (\tkpath{hooks/ui-smell-guard.py}).
+  We analyze its clean scan of \texttt{totalkinematics.tech} (zero findings across 14~UI files) and its lexical blind spot on custom stylesheet classes paired with Tier~2 review.
+  \item \emph{Edge-emulated 23-check browser suite and WCAG~2.1 proof (\cref{sec:browser} and \cref{app:checks}):}
+  We document all 23~Playwright Chromium checks executed against local \texttt{wrangler dev}, together with exact WCAG~2.1 proofs for opaque tokens and translucent scrims (\tkratio{4.70}{1} and \tkratio{4.64}{1} over solid bright wireframes).
+  Throughout, we separate statically verified test definitions from unlogged CI runs at \texttt{65bfe3f}.
+\end{enumerate}

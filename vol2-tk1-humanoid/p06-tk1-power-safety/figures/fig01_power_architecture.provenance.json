@@ -1,0 +1,318 @@
+{
+ "figure": "fig01_power_architecture",
+ "robot_commit": "14990fa59d98bf824002a00e6d40039211186d16",
+ "columns": [
+  "figure",
+  "quantity",
+  "value",
+  "label",
+  "anchor",
+  "commit_sha"
+ ],
+ "rows": [
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "pack",
+   "value": "12S LiPo: 2 x CNHL 6S 5000 mAh 40C",
+   "label": "plan-doc",
+   "anchor": "docs/bom.md:143",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "pack full charge",
+   "value": "50.4 V",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:76-77",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "bench supply",
+   "value": "Mean Well LRS-600-48, 48 V 12.5 A 600 W",
+   "label": "plan-doc",
+   "anchor": "docs/bom.md:74",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "bench full charge",
+   "value": "48.0 V",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:76-77",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "tether fuse",
+   "value": "20 A MINI 0997020.WXN at the supply end",
+   "label": "plan-doc",
+   "anchor": "docs/bom.md:55; docs/harness.md:110",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "never both at once",
+   "value": "never connect the supply and a pack at the same time; the tether's XT90 takes the packs' series-lead place on the fuse lead",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:976-978; docs/harness.md:75",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "main fuse",
+   "value": "50 A: JLLN050 Class T with packs, MAXI 0999050.ZXN on the bench",
+   "label": "plan-doc",
+   "anchor": "docs/bom.md:55, :147; docs/build.md:944-948",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "fuse ahead of the key",
+   "value": "the fuse block sits ahead of the XT90-S key",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:949; docs/harness.md:76",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "loop key",
+   "value": "XT90-S, breaks + only",
+   "label": "plan-doc",
+   "anchor": "docs/bom.md:63; docs/harness.md:76-77",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "power board",
+   "value": "RobStride power board V1.3",
+   "label": "plan-doc",
+   "anchor": "docs/bom.md:59",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "total trip",
+   "value": "20 A stand, 40 A legs or wheels; one total over four branches, a trip latches all four",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:81-86",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "factory trip",
+   "value": "80 A",
+   "label": "docstring",
+   "anchor": "lowlevel/safety.py:87; docs/build.md:728",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "trip rationale (quoted)",
+   "value": "1 ohm trunk short draws 48 A, 2.3 kW, nothing opens",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:728-730; lowlevel/safety.py:87-88",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "1 ohm short at 48 V",
+   "value": "48 A, 2.3 kW",
+   "label": "author-check",
+   "anchor": "docs/build.md:729-730",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "dump resistor",
+   "value": "Arcol HS100, 10 ohm, 100 W, on PRE/DIS_R",
+   "label": "plan-doc",
+   "anchor": "docs/bom.md:57; docs/harness.md:78",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "dump fuse",
+   "value": "3 A MINI 0997003.WXN",
+   "label": "plan-doc",
+   "anchor": "docs/bom.md:52; docs/harness.md:78",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "CAN link",
+   "value": "board CAN LINK to the hub's can4",
+   "label": "plan-doc",
+   "anchor": "docs/harness.md:87",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "servo converter",
+   "value": "RSDW60G-12, 18-75 V in, isolated 12 V 5 A",
+   "label": "plan-doc",
+   "anchor": "docs/bom.md:146; docs/build.md:772",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "servo tee",
+   "value": "board side of the key, through a 5 A MINI 0997005.WXN",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:772-773; docs/harness.md:79",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "servos",
+   "value": "4 STS3215: left and right gripper, neck pan and tilt",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:775-778",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "servo feed vs stops",
+   "value": "the e-stop and RC stop do not cut the servo converter",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:779-780",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "C5",
+   "value": "MINI breaks 1 kA; a short past it draws 1.1-1.9 kA; owner decision",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:952-964",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "C5 test",
+   "value": "strict xfail",
+   "label": "committed-test",
+   "anchor": "tests/test_neon_2026_12_hardware_power.py:71-77",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "hardware lane",
+   "value": "board 5 V -> e-stop NC 2 -> cutoff 2 -> RC relay COM-NO -> FRM01 trigger",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:676-678; docs/harness.md:86, :93",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "FRM01 output",
+   "value": "NC output on the board's e-stop terminal, which cuts motor power while closed",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:678; docs/harness.md:95",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "FRM01 setting",
+   "value": "function 10, T1 = 0.3 s",
+   "label": "plan-doc",
+   "anchor": "docs/bom.md:61; docs/build.md:686-688",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "e-stop",
+   "value": "IDEC XW1E 2NC",
+   "label": "plan-doc",
+   "anchor": "docs/bom.md:54",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "thermal cutoffs",
+   "value": "SEKI ST-22 100 C NC, both strapped to the dump resistor",
+   "label": "plan-doc",
+   "anchor": "docs/bom.md:60; docs/build.md:485",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "RC relay",
+   "value": "5 V PWM relay, COM-NO in the trigger loop",
+   "label": "plan-doc",
+   "anchor": "docs/bom.md:58; docs/build.md:754-758",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "board 5 V",
+   "value": "feeds the stop chain only",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:762-763; docs/harness.md:86",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "software lane inputs",
+   "value": "e-stop NC 1 GPIO 4, cutoff 1 GPIO 6, RC ch 5 GPIO 5",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:666-668, :759; docs/harness.md:88",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "software lane action",
+   "value": "damps on any open input; motor power off 2 s after a hot cutoff 1",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:116, :372-373, :652-679",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "C7",
+   "value": "same 100 C part, either may open first; owner decision",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:680-683",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "dump offsets",
+   "value": "DUMP_START 6.0 V, DUMP_STOP 2.0 V",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:78-81",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "pack dump band",
+   "value": "52.4-56.4 V",
+   "label": "author-check",
+   "anchor": "lowlevel/powerboard.py:76-81 (50.4 + 2.0, + 6.0)",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "bench dump band",
+   "value": "50.0-54.0 V",
+   "label": "author-check",
+   "anchor": "lowlevel/powerboard.py:76-81 (48.0 + 2.0, + 6.0)",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "LRS-600-48 lowest trip",
+   "value": "55.2 V (trip 55.2-64.8 V, latches)",
+   "label": "docstring",
+   "anchor": "lowlevel/powerboard.py:82-83",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig01_power_architecture",
+   "quantity": "dump-band hazards",
+   "value": "tethered pack clamp starts above 55.2 V; bench clamp on a 50.4 V pack would not end",
+   "label": "plan-doc",
+   "anchor": "docs/build.md:998-1003",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  }
+ ]
+}

@@ -1,0 +1,698 @@
+{
+  "paper_id": "p16-zero-drift-web-portal",
+  "volume": "vol4-builds-web",
+  "title": "Zero-Drift Multi-Robot Web Distribution and Deterministic UI-Smell Auditing",
+  "evidence_pin": {
+    "branch": "audit20261207/site-full-r4",
+    "head_sha": "65bfe3ff23459f53cadc77438bb33fa7ee69eec7",
+    "production_main_sha": "44df4e4",
+    "pre_hardening_r4_sha": "f5e4138a2bec3d59ab02a67ef4b73665c1a6fcfa",
+    "commits_ahead_of_main": 35,
+    "council_status": "Three earlier pre-hardening portal review passes complete; pinned commit 65bfe3f (+13 commits past the third pass) awaits post-hardening review and unified post-integration re-export"
+  },
+  "hardware_honesty_verified": true,
+  "section_files": [
+    {
+      "file": "00_meta_and_abstract.tex",
+      "headings": [
+        "Metadata and Abstract"
+      ],
+      "word_count": 324,
+      "figures_included": [],
+      "tables_defined": [],
+      "citekeys": []
+    },
+    {
+      "file": "01_introduction.tex",
+      "headings": [
+        "Introduction"
+      ],
+      "word_count": 919,
+      "figures_included": [],
+      "tables_defined": [],
+      "citekeys": [
+        "afzal2020challenges",
+        "bonvoisin2018openometer",
+        "bonvoisin2020standardisation",
+        "deering1995geometry",
+        "deutsch1996gzip",
+        "dinspec3105_1_2020",
+        "garcia2020robotics",
+        "khronos2020meshquant",
+        "ore2017dimensional",
+        "oshwa2012bestpractices",
+        "tk2026p01",
+        "tk2026p04",
+        "tk2026p05",
+        "tk2026p06",
+        "tk2026p07",
+        "tk2026p08",
+        "tk2026p09",
+        "tk2026p10",
+        "tk2026p11",
+        "tk2026p12",
+        "tk2026p13",
+        "tk2026p14",
+        "tk2026p15",
+        "todorov2012mujoco",
+        "tola2024urdf",
+        "weichselbaum2016csp"
+      ]
+    },
+    {
+      "file": "02_related_work.tex",
+      "headings": [
+        "Related work"
+      ],
+      "word_count": 1074,
+      "figures_included": [],
+      "tables_defined": [],
+      "citekeys": [
+        "afzal2020challenges",
+        "agrawala2003assembly",
+        "anthropic2024mcp",
+        "avizienis2004dependable",
+        "bacchelli2013expectations",
+        "basiri2016chaos",
+        "bonvoisin2018openometer",
+        "bonvoisin2020standardisation",
+        "bray2017rfc8259",
+        "cadene2026lerobot",
+        "chi2025berkeleyhumanoidlite",
+        "christoph2025orcahand",
+        "cihan2025automated",
+        "davis2018redos",
+        "deering1995geometry",
+        "deutsch1996gzip",
+        "dinspec3105_1_2020",
+        "garcia2020robotics",
+        "goel2025greatmodels",
+        "goldberg1991floating",
+        "greshake2023indirect",
+        "grimminger2020solo",
+        "james2020rlbench",
+        "jia2011mutation",
+        "khronos2020meshquant",
+        "kim2025correlated",
+        "li2008exploded",
+        "li2023behavior1k",
+        "luckcuck2019formal",
+        "mahajan2015html",
+        "mckeeman1998differential",
+        "monniaux2008pitfalls",
+        "ore2017dimensional",
+        "oshwa2012bestpractices",
+        "panickssery2024self",
+        "pearce2012building",
+        "petrovic2022practical",
+        "saito1990comprehensible",
+        "shaw2023leaphand",
+        "tao2025maniskill3",
+        "timperley2018crashing",
+        "tk2026p01",
+        "tk2026p08",
+        "tk2026p15",
+        "todorov2012mujoco",
+        "tola2024urdf",
+        "verga2024poll",
+        "w3c2018wcag21",
+        "walsh2017layout",
+        "weichselbaum2016csp",
+        "yu2020metaworld",
+        "zhang2025doglove"
+      ]
+    },
+    {
+      "file": "03_system_and_build_dag.tex",
+      "headings": [
+        "System architecture and multi-repository build DAG"
+      ],
+      "word_count": 2245,
+      "figures_included": [
+        "fig:fig_hero_four_repo_build_dag"
+      ],
+      "tables_defined": [
+        "tab:stack_and_trajectory",
+        "tab:hardening_trajectory"
+      ],
+      "citekeys": [
+        "tk2026p04",
+        "tk2026p05",
+        "tk2026p06",
+        "tk2026p07",
+        "tk2026p08",
+        "tk2026p09",
+        "tk2026p10",
+        "tk2026p11",
+        "tk2026p12",
+        "tk2026p13",
+        "tk2026p14"
+      ]
+    },
+    {
+      "file": "04_zero_drift_mechanisms.tex",
+      "headings": [
+        "Zero-drift mechanisms"
+      ],
+      "word_count": 5477,
+      "figures_included": [
+        "fig:fig_tkmodel_encoding_pipeline",
+        "fig:hand1_tkmodel_iso",
+        "fig:fig_asset_bytes_and_budgets",
+        "fig:fig_mechanism_artifact_matrix",
+        "fig:fig_csp_hash_flow"
+      ],
+      "tables_defined": [
+        "tab:asset_inventory",
+        "tab:exporter_gates"
+      ],
+      "citekeys": [
+        "agrawala2003assembly",
+        "anthropic2024mcp",
+        "bray2017rfc8259",
+        "davis2018redos",
+        "deering1995geometry",
+        "deutsch1996gzip",
+        "goldberg1991floating",
+        "greshake2023indirect",
+        "khronos2020meshquant",
+        "monniaux2008pitfalls",
+        "saito1990comprehensible",
+        "shepperd1978quaternion",
+        "tk2026p08",
+        "todorov2012mujoco",
+        "weichselbaum2016csp"
+      ]
+    },
+    {
+      "file": "05_measured_drift_gaps.tex",
+      "headings": [
+        "Measured drift gaps and pre-release remediation guards"
+      ],
+      "word_count": 2731,
+      "figures_included": [
+        "fig:fig_pin_staleness_snapshot"
+      ],
+      "tables_defined": [
+        "tab:upstream_sync",
+        "tab:drift_catalog"
+      ],
+      "citekeys": [
+        "tk2026p05",
+        "tk2026p06",
+        "tk2026p07",
+        "tk2026p08",
+        "tk2026p09",
+        "tk2026p10",
+        "tk2026p11",
+        "tk2026p12",
+        "tk2026p13",
+        "tk2026p14"
+      ]
+    },
+    {
+      "file": "06_deterministic_ui_smell_auditing.tex",
+      "headings": [
+        "Deterministic UI-smell auditing"
+      ],
+      "word_count": 1848,
+      "figures_included": [
+        "fig:fig_ui_smell_taxonomy",
+        "fig:fig_two_tier_lint_architecture"
+      ],
+      "tables_defined": [
+        "tab:ui_smells"
+      ],
+      "citekeys": [
+        "bacchelli2013expectations",
+        "cihan2025automated",
+        "davis2018redos",
+        "mahajan2015html",
+        "tk2026p01",
+        "walsh2017layout"
+      ]
+    },
+    {
+      "file": "07_browser_verification.tex",
+      "headings": [
+        "Browser verification, accessibility, and visual craft"
+      ],
+      "word_count": 2734,
+      "figures_included": [
+        "fig:fig_browser_check_matrix",
+        "fig:fig_verification_layers"
+      ],
+      "tables_defined": [
+        "tab:contrast_tokens"
+      ],
+      "citekeys": [
+        "basiri2016chaos",
+        "w3c2018wcag21"
+      ]
+    },
+    {
+      "file": "08_limitations_and_hardware_honesty.tex",
+      "headings": [
+        "Limitations, hardware honesty, and threats to validity"
+      ],
+      "word_count": 1105,
+      "figures_included": [],
+      "tables_defined": [],
+      "citekeys": [
+        "goel2025greatmodels",
+        "kim2025correlated",
+        "panickssery2024self",
+        "tk2026p04",
+        "tk2026p11",
+        "tk2026p12",
+        "todorov2012mujoco",
+        "verga2024poll"
+      ]
+    },
+    {
+      "file": "09_conclusion.tex",
+      "headings": [
+        "Conclusion"
+      ],
+      "word_count": 284,
+      "figures_included": [],
+      "tables_defined": [],
+      "citekeys": []
+    },
+    {
+      "file": "10_appendix.tex",
+      "headings": [
+        "\\texttt{tkmodel",
+        "Complete 23-check browser verification matrix",
+        "Twelve-branch deterministic UI-smell rule reference",
+        "Hardening record, reproduction protocol, and colophon"
+      ],
+      "word_count": 3726,
+      "figures_included": [],
+      "tables_defined": [
+        "tab:brand_svgs",
+        "tab:python_tests",
+        "tab:checks_23",
+        "tab:ui_smell_reference",
+        "tab:hardening_phases"
+      ],
+      "citekeys": [
+        "deutsch1996gzip",
+        "tk2026p01"
+      ]
+    }
+  ],
+  "total_word_count": 22467,
+  "figures": [
+    {
+      "figure_id": "tk1-portal-hero",
+      "label": "fig:hero",
+      "asset_path": "figures/plates/tk1-portal-hero.png",
+      "defined_in": "main.tex",
+      "referenced_in": [
+        "00_meta_and_abstract.tex",
+        "01_introduction.tex",
+        "03_system_and_build_dag.tex",
+        "10_appendix.tex"
+      ]
+    },
+    {
+      "figure_id": "fig_hero_four_repo_build_dag",
+      "label": "fig:fig_hero_four_repo_build_dag",
+      "asset_path": "figures/tikz/fig_hero_four_repo_build_dag",
+      "defined_in": "03_system_and_build_dag.tex",
+      "referenced_in": [
+        "03_system_and_build_dag.tex"
+      ]
+    },
+    {
+      "figure_id": "fig_tkmodel_encoding_pipeline",
+      "label": "fig:fig_tkmodel_encoding_pipeline",
+      "asset_path": "figures/tikz/fig_tkmodel_encoding_pipeline",
+      "defined_in": "04_zero_drift_mechanisms.tex",
+      "referenced_in": [
+        "04_zero_drift_mechanisms.tex",
+        "10_appendix.tex"
+      ]
+    },
+    {
+      "figure_id": "hand1-tkmodel-iso",
+      "label": "fig:hand1_tkmodel_iso",
+      "asset_path": "figures/plates/hand1-tkmodel-iso.pdf",
+      "defined_in": "04_zero_drift_mechanisms.tex",
+      "referenced_in": [
+        "04_zero_drift_mechanisms.tex",
+        "10_appendix.tex"
+      ]
+    },
+    {
+      "figure_id": "fig_asset_bytes_and_budgets",
+      "label": "fig:fig_asset_bytes_and_budgets",
+      "asset_path": "figures/fig_asset_bytes_and_budgets.pdf",
+      "defined_in": "04_zero_drift_mechanisms.tex",
+      "referenced_in": [
+        "04_zero_drift_mechanisms.tex"
+      ]
+    },
+    {
+      "figure_id": "fig_mechanism_artifact_matrix",
+      "label": "fig:fig_mechanism_artifact_matrix",
+      "asset_path": "figures/fig_mechanism_artifact_matrix.pdf",
+      "defined_in": "04_zero_drift_mechanisms.tex",
+      "referenced_in": [
+        "04_zero_drift_mechanisms.tex"
+      ]
+    },
+    {
+      "figure_id": "fig_csp_hash_flow",
+      "label": "fig:fig_csp_hash_flow",
+      "asset_path": "figures/tikz/fig_csp_hash_flow",
+      "defined_in": "04_zero_drift_mechanisms.tex",
+      "referenced_in": [
+        "04_zero_drift_mechanisms.tex"
+      ]
+    },
+    {
+      "figure_id": "fig_pin_staleness_snapshot",
+      "label": "fig:fig_pin_staleness_snapshot",
+      "asset_path": "figures/fig_pin_staleness_snapshot.pdf",
+      "defined_in": "05_measured_drift_gaps.tex",
+      "referenced_in": [
+        "05_measured_drift_gaps.tex",
+        "08_limitations_and_hardware_honesty.tex"
+      ]
+    },
+    {
+      "figure_id": "fig_ui_smell_taxonomy",
+      "label": "fig:fig_ui_smell_taxonomy",
+      "asset_path": "figures/fig_ui_smell_taxonomy.pdf",
+      "defined_in": "06_deterministic_ui_smell_auditing.tex",
+      "referenced_in": [
+        "06_deterministic_ui_smell_auditing.tex",
+        "10_appendix.tex"
+      ]
+    },
+    {
+      "figure_id": "fig_two_tier_lint_architecture",
+      "label": "fig:fig_two_tier_lint_architecture",
+      "asset_path": "figures/tikz/fig_two_tier_lint_architecture",
+      "defined_in": "06_deterministic_ui_smell_auditing.tex",
+      "referenced_in": [
+        "06_deterministic_ui_smell_auditing.tex",
+        "10_appendix.tex"
+      ]
+    },
+    {
+      "figure_id": "fig_browser_check_matrix",
+      "label": "fig:fig_browser_check_matrix",
+      "asset_path": "figures/fig_browser_check_matrix.pdf",
+      "defined_in": "07_browser_verification.tex",
+      "referenced_in": [
+        "07_browser_verification.tex",
+        "10_appendix.tex"
+      ]
+    },
+    {
+      "figure_id": "fig_verification_layers",
+      "label": "fig:fig_verification_layers",
+      "asset_path": "figures/tikz/fig_verification_layers",
+      "defined_in": "07_browser_verification.tex",
+      "referenced_in": [
+        "07_browser_verification.tex",
+        "10_appendix.tex"
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "stack_and_trajectory",
+      "label": "tab:stack_and_trajectory",
+      "defined_in": "03_system_and_build_dag.tex",
+      "referenced_in": [
+        "03_system_and_build_dag.tex"
+      ]
+    },
+    {
+      "table_id": "hardening_trajectory",
+      "label": "tab:hardening_trajectory",
+      "defined_in": "03_system_and_build_dag.tex",
+      "referenced_in": [
+        "03_system_and_build_dag.tex",
+        "08_limitations_and_hardware_honesty.tex"
+      ]
+    },
+    {
+      "table_id": "asset_inventory",
+      "label": "tab:asset_inventory",
+      "defined_in": "04_zero_drift_mechanisms.tex",
+      "referenced_in": [
+        "04_zero_drift_mechanisms.tex"
+      ]
+    },
+    {
+      "table_id": "exporter_gates",
+      "label": "tab:exporter_gates",
+      "defined_in": "04_zero_drift_mechanisms.tex",
+      "referenced_in": [
+        "04_zero_drift_mechanisms.tex"
+      ]
+    },
+    {
+      "table_id": "upstream_sync",
+      "label": "tab:upstream_sync",
+      "defined_in": "05_measured_drift_gaps.tex",
+      "referenced_in": [
+        "05_measured_drift_gaps.tex",
+        "08_limitations_and_hardware_honesty.tex"
+      ]
+    },
+    {
+      "table_id": "drift_catalog",
+      "label": "tab:drift_catalog",
+      "defined_in": "05_measured_drift_gaps.tex",
+      "referenced_in": [
+        "05_measured_drift_gaps.tex"
+      ]
+    },
+    {
+      "table_id": "ui_smells",
+      "label": "tab:ui_smells",
+      "defined_in": "06_deterministic_ui_smell_auditing.tex",
+      "referenced_in": [
+        "06_deterministic_ui_smell_auditing.tex"
+      ]
+    },
+    {
+      "table_id": "contrast_tokens",
+      "label": "tab:contrast_tokens",
+      "defined_in": "07_browser_verification.tex",
+      "referenced_in": [
+        "07_browser_verification.tex"
+      ]
+    },
+    {
+      "table_id": "brand_svgs",
+      "label": "tab:brand_svgs",
+      "defined_in": "10_appendix.tex",
+      "referenced_in": [
+        "10_appendix.tex"
+      ]
+    },
+    {
+      "table_id": "python_tests",
+      "label": "tab:python_tests",
+      "defined_in": "10_appendix.tex",
+      "referenced_in": [
+        "10_appendix.tex"
+      ]
+    },
+    {
+      "table_id": "checks_23",
+      "label": "tab:checks_23",
+      "defined_in": "10_appendix.tex",
+      "referenced_in": [
+        "10_appendix.tex"
+      ]
+    },
+    {
+      "table_id": "ui_smell_reference",
+      "label": "tab:ui_smell_reference",
+      "defined_in": "10_appendix.tex",
+      "referenced_in": [
+        "06_deterministic_ui_smell_auditing.tex",
+        "10_appendix.tex"
+      ]
+    },
+    {
+      "table_id": "hardening_phases",
+      "label": "tab:hardening_phases",
+      "defined_in": "10_appendix.tex",
+      "referenced_in": [
+        "10_appendix.tex"
+      ]
+    }
+  ],
+  "citations": {
+    "master_bib": "_design_system/master_references.bib",
+    "unique_keys_count": 63,
+    "missing_keys_count": 0,
+    "deprecated_alias_keys_count": 0,
+    "keys": [
+      "afzal2020challenges",
+      "agrawala2003assembly",
+      "anthropic2024mcp",
+      "avizienis2004dependable",
+      "bacchelli2013expectations",
+      "basiri2016chaos",
+      "bonvoisin2018openometer",
+      "bonvoisin2020standardisation",
+      "bray2017rfc8259",
+      "cadene2026lerobot",
+      "chi2025berkeleyhumanoidlite",
+      "christoph2025orcahand",
+      "cihan2025automated",
+      "davis2018redos",
+      "deering1995geometry",
+      "deutsch1996gzip",
+      "dinspec3105_1_2020",
+      "garcia2020robotics",
+      "goel2025greatmodels",
+      "goldberg1991floating",
+      "greshake2023indirect",
+      "grimminger2020solo",
+      "james2020rlbench",
+      "jia2011mutation",
+      "khronos2020meshquant",
+      "kim2025correlated",
+      "li2008exploded",
+      "li2023behavior1k",
+      "luckcuck2019formal",
+      "mahajan2015html",
+      "mckeeman1998differential",
+      "monniaux2008pitfalls",
+      "ore2017dimensional",
+      "oshwa2012bestpractices",
+      "panickssery2024self",
+      "pearce2012building",
+      "petrovic2022practical",
+      "saito1990comprehensible",
+      "shaw2023leaphand",
+      "shepperd1978quaternion",
+      "tao2025maniskill3",
+      "timperley2018crashing",
+      "tk2026p01",
+      "tk2026p04",
+      "tk2026p05",
+      "tk2026p06",
+      "tk2026p07",
+      "tk2026p08",
+      "tk2026p09",
+      "tk2026p10",
+      "tk2026p11",
+      "tk2026p12",
+      "tk2026p13",
+      "tk2026p14",
+      "tk2026p15",
+      "todorov2012mujoco",
+      "tola2024urdf",
+      "verga2024poll",
+      "w3c2018wcag21",
+      "walsh2017layout",
+      "weichselbaum2016csp",
+      "yu2020metaworld",
+      "zhang2025doglove"
+    ]
+  },
+  "validation_summary": {
+    "non_ascii_chars": 0,
+    "unbalanced_braces_or_envs": 0,
+    "dollar_math_parity_errors": 0,
+    "raw_unescaped_specials": 0,
+    "tabular_column_mismatches": 0,
+    "caption_macro_violations": 0,
+    "siunitx_errors": 0,
+    "broken_refs": 0,
+    "path_or_username_leaks": 0,
+    "reviewer_codename_leaks": 0,
+    "status": "PASS"
+  },
+  "forensic_audit_checklist": [
+    {
+      "id": "D1",
+      "severity": "MAJOR",
+      "status": "applied",
+      "where": "00_meta_and_abstract.tex, 01_introduction.tex, 04_zero_drift_mechanisms.tex, 05_measured_drift_gaps.tex, 08_limitations_and_hardware_honesty.tex, 09_conclusion.tex",
+      "summary": "Removed false end-to-end 'sphere' prop claim; disclosed scripts/export_scene.py:389-390 vs src/scripts/run.ts:12-13, 186, 291-298 client SphereGeometry gap (thing.size[2] undefined -> diameter x 1m x 1m Three.js BoxGeometry) and scheduled exhaustive switch + SphereGeometry contract fix."
+    },
+    {
+      "id": "D2",
+      "severity": "MODERATE",
+      "status": "applied",
+      "where": "00_meta_and_abstract.tex, 01_introduction.tex, 04_zero_drift_mechanisms.tex",
+      "summary": "Eliminated compression metric collision; standardized Table tab:asset_inventory and prose across Compressed Fraction f_gz=B_gz/B_raw (19.3%-26.5% models), Space Savings S_gz=1-B_gz/B_raw (73.5%-80.7% models; 75.9% agg models; 67.4% all 9 archives), Gzip Compression Ratio R_gz=B_raw/B_gz (3.77x to 5.19x quantized; 5.88x to 7.57x whole-archive vs uncompressed Float32), and apples-to-apples Float32+gzip-9 wire baseline (4,894,988 B vs 2,256,172 B = 2.17x / 53.9% net wire reduction)."
+    },
+    {
+      "id": "D3",
+      "severity": "MODERATE",
+      "status": "applied",
+      "where": "03_system_and_build_dag.tex, 05_measured_drift_gaps.tex, 08_limitations_and_hardware_honesty.tex",
+      "summary": "Synchronized cross-volume upstream robot status in Table tab:upstream_sync against Dec 8 evening commits (tk1 744e8cc0/96587d73/14990fa5 at 21.77 kg CAD against 21.88 kg TARGET_MASS_KG cap, hand1 764b939 at 55 STLs / 70 printable parts via CW/CCW servo_spool split and $541.48 BOM, glove1 3239eae at 13 backdrivable XL330-M077-T servos / $676.77 BOM + 479 MPa hold on 2.5 mm x 3.5 mm unfilleted finger-carriage bridge neck, dog1 27fecef at 8.94 kg CAD / $2,506.45 BOM) while preserving frozen committed public/*/model.json pins."
+    },
+    {
+      "id": "D4",
+      "severity": "MINOR",
+      "status": "applied",
+      "where": "00_meta_and_abstract.tex, 01_introduction.tex, 07_browser_verification.tex, 08_limitations_and_hardware_honesty.tex",
+      "summary": "Added exact worst-case alpha-composited scrim WCAG 2.1 proofs over solid #edebe5 wireframes in Table tab:contrast_tokens using exact 0.04045 sRGB cutoff (Design.astro:35 alpha=0.92 -> #1d1d1d -> 4.70:1; Intelligence.astro:71 alpha=0.94 -> #1e1e20 -> 4.64:1) and documented unscrolled Nav.astro spatial separation (camera shift: 0.17)."
+    },
+    {
+      "id": "D5",
+      "severity": "MINOR",
+      "status": "applied",
+      "where": "07_browser_verification.tex, 08_limitations_and_hardware_honesty.tex",
+      "summary": "Distinguished global.css:252-265 @media (max-height: 440px) sticky release from Intelligence.astro:219 (min-width: 901px, max-height: 760px) height rules and disclosed html.no-webgl / html.no-js 160svh / 240svh scroll-spacer trade-off."
+    },
+    {
+      "id": "D6",
+      "severity": "MODERATE",
+      "status": "applied",
+      "where": "01_introduction.tex, 05_measured_drift_gaps.tex, 06_deterministic_ui_smell_auditing.tex",
+      "summary": "Framed lint-ui-smells.mjs + ui-smell-guard.py + SKILL.md explicitly as a two-tier lexical (<50 ms) + semantic verification architecture, verified 0 findings across all 36 commits 44df4e4..65bfe3f and 12/12 programmatic scanContent() pass on tab:ui_smell_reference (including Rule 8 anchor clause), and analyzed the worked .mono stylesheet class blind spot (global.css:140-147) alongside Tier 2 semantic catches."
+    },
+    {
+      "id": "S3.2-C1-C2",
+      "severity": "MAJOR",
+      "status": "applied",
+      "where": "00_meta_and_abstract.tex, 01_introduction.tex, 05_measured_drift_gaps.tex, 09_conclusion.tex, 10_appendix.tex",
+      "summary": "Explicitly documented scheduled pre-release Guard C1 (dirty-tree git rejection in tkmodel.py and kinebench.mjs) and Guard C2 (stage.ts geometry.byteLength === manifest.bytes / content-addressed URLs against rolling-deploy skew + CI committed-asset provenance/OS=0x03 validator)."
+    },
+    {
+      "id": "S3.3-3.6",
+      "severity": "ENHANCEMENT",
+      "status": "applied",
+      "where": "04_zero_drift_mechanisms.tex, 05_measured_drift_gaps.tex",
+      "summary": "Included gzip 0x1f 0x8b collision probability (1/65536 without 4-byte zero prefix), degenerate-axis quantization guard, two-stage KineBench anti-hallucination scoring, export_robot.py:97 clash_solid tessellation nuance, and .github/workflows/ci.yml mutable action tag / unpinned pip boundary."
+    },
+    {
+      "id": "S4-BIB",
+      "severity": "CRITICAL",
+      "status": "applied",
+      "where": "all sections",
+      "summary": "Verified all 63 cited BibTeX keys (137 instances, including sibling tk2026p15) exist verbatim in _design_system/master_references.bib with 0 missing and 0 deprecated alias keys."
+    },
+    {
+      "id": "S5-HONESTY",
+      "severity": "CRITICAL",
+      "status": "applied",
+      "where": "00_meta_and_abstract.tex, 01_introduction.tex, 05_measured_drift_gaps.tex, 08_limitations_and_hardware_honesty.tex, 09_conclusion.tex",
+      "summary": "Enforced strict pre-fabrication hardware honesty across all four platforms, disclosed the four residual copy/metadata over-claims (Layout.astro:12 meta description, site.ts hand1 Printed parts & glove1 120 ms firmware label, KineBench header, simulated phone-tracker tool text), preserved glove1's 479 MPa pre-print hold, and recorded exact 0 xfail / 1 conditional pytest.skip accounting."
+    },
+    {
+      "id": "R4-PARITY",
+      "severity": "CRITICAL",
+      "status": "applied",
+      "where": "main.tex, sections/00-10, figures/tikz/*, figures/gen_fig_*.py",
+      "summary": "Closed all Round 4 paper-local factual, analytical, and typographic findings: true cold/warm 0-warning build, 17->6 .woff2 count, 6->12->13->13->24->28 pytest cases (3->9->10->10->13->17 funcs), hand1 55 STLs/70 prints, glove1 13 servos + 2.5x3.5 mm bridge neck, tk1 21.77 kg CAD / 21.88 kg cap, Float32+gzip-9 2.17x (53.9%) baseline, 36-commit UI-smell historical scan + 12/12 scanContent() branch verification, Float32Array <=0.03 um bound, 0 U+2236 URL colons, 0 hyphen stacks >=3, 0 page-turn hyphens, clean colophon."
+    }
+  ]
+}

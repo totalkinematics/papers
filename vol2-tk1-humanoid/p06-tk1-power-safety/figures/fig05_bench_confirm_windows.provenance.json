@@ -1,0 +1,222 @@
+{
+ "figure": "fig05_bench_confirm_windows",
+ "robot_commit": "14990fa59d98bf824002a00e6d40039211186d16",
+ "columns": [
+  "figure",
+  "quantity",
+  "value",
+  "label",
+  "anchor",
+  "commit_sha"
+ ],
+ "rows": [
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "braking (d, p) patterns",
+   "value": "46",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7015-7016",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "braking false latches",
+   "value": "0/46 (clamp_writes == [], setup_error is None)",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7030",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "drawn braking pattern",
+   "value": "(d, p) = (0.7 s, 0.75 s), largest d/p of 46",
+   "label": "author-check",
+   "anchor": "tests/test_powerboard_clamp.py:7015, :7024-7029",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "drawn braking peak length",
+   "value": "0.70 s (longest over all 46 patterns: 0.70 s)",
+   "label": "author-check",
+   "anchor": "tests/test_powerboard_clamp.py:7024-7029",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "V5 inputs",
+   "value": "49.02 V, then round(49.00 + U(-0.02, 0.02), 4); Random(42); 600 frames at 0.05 s",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:6113-6118, :6130-6133",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "V5 frames above 49.0 V up to x = 2.4 s",
+   "value": "25 of 49",
+   "label": "author-check",
+   "anchor": "tests/test_powerboard_clamp.py:6113-6133",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "V5 longest run of readings <= 49.0 V up to x = 2.4 s",
+   "value": "7 frames",
+   "label": "author-check",
+   "anchor": "tests/test_powerboard_clamp.py:6113-6133",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "V5 50.4 V writes",
+   "value": "exactly one, at x <= 2.55 s",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:6138-6139",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "V5 refusal blocks the robot",
+   "value": "setup_error set; assert_blocked",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:6140-6141",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "3c inputs",
+   "value": "0.0 V and 48.0 V alternating, 70 frames at 0.05 s (35 + 35)",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7159-7161",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "3c 50.4 V write",
+   "value": "exactly one, at x <= 2.55 s",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7163-7164",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "3c refusal wording",
+   "value": "contains 'intermittently', not 'VOLTS_ORDER'",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7165",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "N inputs",
+   "value": "800 frames at 5 ms; 0.0 V when step % 60 == 0, else 48.0 V",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7915-7917",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "N out-of-range / in-range frames",
+   "value": "14 / 786",
+   "label": "author-check",
+   "anchor": "tests/test_powerboard_clamp.py:7915-7917",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "N outcome",
+   "value": "one 50.4 V write; setup_error names 'intermittently', 'outside 15 to 70 V', 'CAN', not 'VOLTS_ORDER'; board_block == setup_error; no time bound",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7919-7925",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "FULL_CHARGE",
+   "value": "pack 50.4 V, bench 48.0 V",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:76",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "SUPPLY_LOWEST_TRIP",
+   "value": "55.2 V",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:82",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "BENCH_MAX_INPUT",
+   "value": "49.0 V",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:84",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "BENCH_REGEN_WINDOW",
+   "value": "0.8 s",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1517",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "BENCH_CONFIRM_TIMEOUT",
+   "value": "2.4 s",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1523",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "BENCH_SETTLED_INPUT",
+   "value": "48.5 V",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1537",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "cumulative high record clears at <= 48.5 V",
+   "value": "between braking bumps",
+   "label": "docstring",
+   "anchor": "lowlevel/powerboard.py:1538-1540, :1612",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "valid status range",
+   "value": "15.0-70.0 V",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:67-68",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "confirm timer arms at the first post-restart frame (x = 0, rows 2-4)",
+   "value": "code reading",
+   "label": "author-check",
+   "anchor": "lowlevel/powerboard.py:1876-1904, :1927-1934, :1940-1945, :1982-1983, :2009-2010",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "R22-B-2 / R22-C-2",
+   "value": "open minor: hover-timeout OOR wording",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-carbon.md:76; -neon.md:67",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig05_bench_confirm_windows",
+   "quantity": "R22-A-2",
+   "value": "open minor: per-frame OOR arming untested (HOVER_OOR_NOT_ARMED survives)",
+   "label": "reviewer-gate",
+   "anchor": "council-r22-tk1-power-bom-docs-opus.md:121-129",
+   "commit_sha": null
+  }
+ ]
+}

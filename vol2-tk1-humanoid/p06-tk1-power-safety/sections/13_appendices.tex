@@ -1,0 +1,197 @@
+% =============================================================================
+% Appendices A, B, and C
+% =============================================================================
+
+\section{Monitor state-machine transitions and evidence ledger}
+\label{app:evidence}
+
+All primary code, test, and document anchors pin to the repository branch and commits recorded below (verified via \texttt{git show}):
+\begin{itemize}[leftmargin=*, nosep, topsep=4pt]
+  \item \textit{Branch:} {\small\texttt{audit20261207/tk1-power-bom-docs-r22}}
+  \item \textit{Pinned commit (\texttt{14990fa5}):} {\small\texttt{14990fa59d98bf824002a00e6d40039211186d16}}
+  \item \textit{Baseline (\texttt{167fc7ea}):} {\small\texttt{167fc7ea797dfa9ff0da4bd24c9c9eb73943a87b}}
+\end{itemize}
+Table~\ref{tab:A1_monitor_edges} enumerates all 26 drawn transitions (\mbox{\texttt{E0}--\texttt{E19}}, \texttt{L2 exit}, and replaced \texttt{@eaddb6e} Ghosts~1--2) of Figure~\ref{fig:fig03_monitor_state_machine} from \tkpath{lowlevel/powerboard.py}, verified programmatically at figure build time.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\LTleft=0pt plus 1fill minus 1fill
+\LTright=0pt plus 1fill minus 1fill
+\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{0.58in} >{\raggedright\arraybackslash}p{0.96in} >{\raggedright\arraybackslash}p{1.05in} >{\raggedright\arraybackslash}p{\dimexpr\tkwidewidth-0.58in-0.96in-1.05in-0.94in-8\tabcolsep\relax} >{\raggedright\arraybackslash}p{0.94in} @{}}
+  \caption{All 26 drawn edges of the \texttt{Monitor} state machine map one-to-one to code guards in \texttt{lowlevel/powerboard.py} at commit \texttt{14990fa5}, with replaced \texttt{@eaddb6e} ghost paths retained for lineage.}\label{tab:A1_monitor_edges}%
+  \\
+  \toprule
+  \tklabel{Edge} & \tklabel{From $\to$ To} & \tklabel{Short guard} & \tklabel{Condition and code anchor (14990fa5)} & \tklabel{Issue / ghost} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{5}{@{}l}{\footnotesize\textcolor{tkslate}{\textsc{table~\thetable}~(continued)}}\\
+  \toprule
+  \tklabel{Edge} & \tklabel{From $\to$ To} & \tklabel{Short guard} & \tklabel{Condition and code anchor (14990fa5)} & \tklabel{Issue / ghost} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{5}{r@{}}{\footnotesize\textcolor{tkslate}{\textit{Continued on next page}}}\\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \texttt{E0} & start $\to$ \texttt{S3} (else \texttt{S0}) & no configure reply & \texttt{configure()} reads unanswered; initial report owes setup and read-back (:1686\nobreakdash--1689, 1887) & --- \\
+  \texttt{E1} & \texttt{S0} $\to$ \texttt{S1} & every \tkqty{10.0}{\second} & No setup owed, no reads queued, contact within silence (:2100\nobreakdash--2109) & --- \\
+  \texttt{E2} & \texttt{S1} $\to$ \texttt{S0} & read matches & Periodic verify read agrees within tolerance (:2209\nobreakdash--2213, 2227) & --- \\
+  \texttt{E3} & \texttt{S1} $\to$ \texttt{S3} & read differs & Mismatch sets setup owed and restart detected; read value discarded (:2214\nobreakdash--2226) & Open \texttt{O6} \\
+  \texttt{E4} & any $\to$ \texttt{S2} & board quiet & No contact for \texttt{query\_after}, at most every \texttt{QUERY\_EVERY} (:2110\nobreakdash--2118) & --- \\
+  \texttt{E5} & \texttt{S2} $\to$ \texttt{S0} & reply, no restart & Query answered without triggering restart threshold (:1906\nobreakdash--1908) & --- \\
+  \texttt{E6} & \texttt{S2} $\to$ \texttt{S3} & restart detected & Two consecutive query-answered reports prove \texttt{AUTO\_REPORT} off (:1909\nobreakdash--1914) & --- \\
+  \texttt{E7} & any $\to$ \texttt{S3} & gap $>$ silence & Cold silence restart ($> \tkqty{3.0}{\second}$); clears \texttt{L1} (:1887\nobreakdash--1905) & --- \\
+  \texttt{E8} & \texttt{S3} $\to$ \texttt{S4} & source = bench & Bench source requires voltage confirmation before \tkqty{48.0}{\volt} (:1813\nobreakdash--1824, 2037\nobreakdash--2078) & --- \\
+  \texttt{E9} & \texttt{S4a} $\to$ \texttt{S4b} & baseline sent & 4-frame clamp-independent baseline (\texttt{0x8001}, \texttt{0x6004}, auto-report) (:2091\nobreakdash--2099, 2241\nobreakdash--2266) & --- \\
+  \texttt{E10} & \texttt{S4} $\to$ \texttt{S5} & bench confirmed & Unbroken $\le \tkqty{49.0}{\volt}$ across \tkqty{0.8}{\second} (:1821\nobreakdash--1824, 2083\nobreakdash--2090) & --- \\
+  \texttt{E11a} & \texttt{S4a} $\to$ \texttt{S4c} & out-of-range frame & Per-frame OOR hover-watch arming (:1979\nobreakdash--1983, 2011\nobreakdash--2012) & Open \texttt{O3} \\
+  \texttt{E11b} & \texttt{S4} $\to$ \texttt{L1} & out of range \tkqty{0.8}{\second} & Continuous OOR or continuous $> \tkqty{49.0}{\volt}$ for \tkqty{0.8}{\second} (:1984\nobreakdash--1993, 2007\nobreakdash--2010) & --- \\
+  \texttt{E11c} & \texttt{S4c} $\to$ \texttt{L1} & hover \tkqty{2.4}{\second} & \texttt{BENCH\_CONFIRM\_TIMEOUT} reached (:1800\nobreakdash--1811, 1855\nobreakdash--1874, 1994\nobreakdash--1995) & Open \texttt{O2}; prev.\ \texttt{@eaddb6e} \\
+  \texttt{E11d} & any bench $\to$ \texttt{L1} & high \tkqty{1.6}{\second} / \tkqty{3.2}{\second} & Rolling cumulative sustained overvoltage latch (:1790\nobreakdash--1798, 1838\nobreakdash--1853, 1984\nobreakdash--1986) & --- \\
+  \texttt{E12} & \texttt{S3} $\to$ \texttt{S5} & source = pack & Pack source proceeds directly to \tkqty{50.4}{\volt} re-setup burst (:2082\nobreakdash--2090) & --- \\
+  \texttt{E13} & \texttt{S5} $\to$ \texttt{S6} & burst sent & Six-frame re-setup burst sent; entries promoted to \tflag{} (:2289\nobreakdash--2296) & --- \\
+  \texttt{E14} & \texttt{S5}/\texttt{S4b} $\to$ \texttt{S7} & \texttt{BusError} & Send fails (\texttt{ENOBUFS}); write failing after read leaves \fflag{} behind \tflag{} (:2255\nobreakdash--2263, 2297\nobreakdash--2306) & \tfqueue{} origin \\
+  \texttt{E15} & \texttt{S7} $\to$ \texttt{S3}/\texttt{S4} & retry due & Retry every \texttt{QUERY\_EVERY}~=~\tkqty{1.0}{\second} (:2088, 2097) & --- \\
+  \texttt{E16} & \texttt{S6} $\to$ \texttt{S0} & read-back matches & Pop oldest entry, compare distinct written targets (:2177\nobreakdash--2208) & Open \texttt{O1} (\tfqueue{}) \\
+  \texttt{E17} & \texttt{S6} $\to$ \texttt{L2} & read-back differs & Target mismatch persists \texttt{key\_cycle\_owed} via \texttt{\_persist\_record()} (:2157\nobreakdash--2163, 2193\nobreakdash--2207) & Open \texttt{O4} \\
+  \texttt{E18} & \texttt{S6} $\to$ \texttt{L3} & written read lost & Written head entry expires unanswered; \fflag{} entries expire silently (:1692\nobreakdash--1718) & Open \texttt{O1} (\tfqueue{}) \\
+  \texttt{E19} & \texttt{L2} $\to$ \texttt{L4} & persist fails & \texttt{OSError} while writing state file (:2164\nobreakdash--2169) & --- \\
+  \texttt{L2 exit} & \texttt{L2} $\to$ \texttt{S0} & boot ID / \tkqty{5}{\second} silence & \texttt{acknowledge\_key\_cycle()} or \texttt{--wait-cycle} (:948\nobreakdash--1037, 1192\nobreakdash--1309) & Open \texttt{O5} \\
+  Ghost~1 & \texttt{S6} $\to$ \texttt{L3} \texttt{@eaddb6e} & expired by query & \texttt{setup\_pending()} expired queued read-backs before \texttt{poll()} drained CAN (:1725\texttt{@eaddb6e}) & Replaced (\texttt{H7}) \\
+  Ghost~2 & \texttt{S5} \texttt{@eaddb6e} & read skipped & \texttt{if param in self.\_reads: return} (:2214\nobreakdash--2215\texttt{@eaddb6e}) & Replaced (\texttt{H5}) \\
+\end{longtable}
+\endgroup
+
+Table~\ref{tab:T5_evidence_ledger} indexes all 413 provenance records exported by \tkpath{figures/gen_figures.py} (\texttt{--sidecars}) to \tkpath{figure_manifest.json} and ten JSON sidecars in \tkpath{figures/} at commit \texttt{14990fa5}.
+Every constant, line anchor, and test count plotted across all ten figures traces by row ID and evidence class without host-specific paths; standalone scripts \tkpath{figures/verify_fifo_bmc.py} and \tkpath{figures/verify_oracle_ablation.py} reproduce Table~\ref{tab:repair_bmc} and the 1,800-seed oracle ablation deterministically.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\LTleft=0pt plus 1fill minus 1fill
+\LTright=0pt plus 1fill minus 1fill
+\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{@{} l >{\raggedright\arraybackslash}p{2.12in} S[table-format=3.0] >{\raggedright\arraybackslash}p{0.96in} >{\raggedright\arraybackslash}p{\dimexpr\tkwidewidth-0.30in-2.12in-0.44in-0.96in-8\tabcolsep\relax} @{}}
+  \caption{All ten figures trace 413 quantitative provenance records back to committed source, tests, or archived audit logs at pinned commit \texttt{14990fa5}, exported deterministically to per-figure provenance sidecars.}\label{tab:T5_evidence_ledger}%
+  \\
+  \toprule
+  \tklabel{Fig.} & \tklabel{Sidecar stem} & {\tklabel{Rows}} & \tklabel{Provenance classes} & \tklabel{Primary repository anchors} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{5}{@{}l}{\footnotesize\textcolor{tkslate}{\textsc{table~\thetable}~(continued)}}\\
+  \toprule
+  \tklabel{Fig.} & \tklabel{Sidecar stem} & {\tklabel{Rows}} & \tklabel{Provenance classes} & \tklabel{Primary repository anchors} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{5}{r@{}}{\footnotesize\textcolor{tkslate}{\textit{Continued on next page}}}\\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  1 & \tkpath{fig01_power_architecture} & 38 & C, T, D, L, A & \tkpath{docs/build.md}, \tkpath{docs/bom.md}, \tkpath{lowlevel/safety.py} \\
+  2 & \tkpath{fig02_can_frame_layout} & 26 & C, T, D, L, A & \tkpath{lowlevel/powerboard.py}, \tkpath{docs/build.md}:\penalty80{}792\nobreakdash--793 \\
+  3 & \tkpath{fig03_monitor_state_machine} & 62 & C, R & \tkpath{lowlevel/powerboard.py}:\penalty80{}1560\nobreakdash--2325, \tkpath{safety.py}:\penalty80{}826 \\
+  4 & \tkpath{fig04_prewrite_readback_timing} & 51 & C, T, R, A & \tkpath{powerboard.py}:\penalty80{}1550\nobreakdash--2296, \tkpath{test_powerboard_clamp.py} \\
+  5 & \tkpath{fig05_bench_confirm_windows} & 26 & C, T, D, G, R, A & \tkpath{test_powerboard_clamp.py}:\penalty80{}6111\nobreakdash--7925, \tkpath{powerboard.py} \\
+  6 & \tkpath{fig08_key_cycle_state_file} & 51 & C, D, L, G, R, A & \tkpath{lowlevel/powerboard.py}:\penalty80{}46\nobreakdash--1507, \tkpath{sysid/bench.py} \\
+  7 & \tkpath{fig06_latch_hierarchy} & 68 & C, T, D, L, R, A & \tkpath{lowlevel/safety.py}:\penalty80{}28\nobreakdash--927, \tkpath{docs/build.md}:\penalty80{}675\nobreakdash--688 \\
+  8 & \tkpath{fig07_fault_coverage} & 60 & T, D, L, G, R, A & \tkpath{test_powerboard_clamp.py}:\penalty80{}6583\nobreakdash--7926; audit logs \\
+  9 & \tkpath{fig09_verification_gates} & 20 & G, R & Independent clone gate logs (Runs~A, B, C) \\
+  10 & \tkpath{fig10_council_trajectory} & 11 & D, G, R, A & \tkpath{figures/data/council_tk1_power_bom_docs_r01_r22.tsv} \\
+  \midrule
+  \multicolumn{2}{@{}l}{\textit{Total emitted across 10 sidecars}} & 413 & All 7 classes & \tkpath{figure_manifest.json} and 10 sidecars (\tkpath{figures/}) \\
+\end{longtable}
+\endgroup
+\begin{tktablenotes}
+  All 413 rows pin to commit \texttt{14990fa5}, exported via \tkpath{figures/gen_figures.py} (\texttt{--sidecars}) and checked byte-for-byte against \tkpath{figure_manifest.json}. Class tags: C = committed-code; T = committed-test; D = docstring; L = plan-doc; G = reviewer-gate; R = reviewer-probe; A = author-check.
+\end{tktablenotes}
+
+\section{Longitudinal audit trajectory}
+\label{app:trajectory}
+
+Figure~\ref{fig:fig10_council_trajectory} plots the 22-iteration score trajectory across three independent audit runs (\texttt{A}, \texttt{B}, \texttt{C}; methodology in~\cite{tk2026p01}) together with the docstring claim ladder discussed in Section~\ref{sec:fifo-fixes}.
+All 64 score points are separated into three stacked per-run small multiples with distinct markers and uniform iteration ticks, vendored for archival self-containment in \tkpath{figures/data/council_tk1_power_bom_docs_r01_r22.tsv}.
+Three inflection points anchor the longitudinal evidence: iteration~3 reached unanimous 10/10 before online brownout recovery existed, iteration~21 (\texttt{@eaddb6e}) paired a 10/10 score in Run~B with 39/200 blind overwrites in Run~C's handoff probe (\texttt{F6}), and iteration~22 (\texttt{14990fa5}) converged on \tfqueue{} (\texttt{O1}) across all three runs.
+Plotting those falsified docstring claims directly under iterations~21 and~22 shows how universal comments repeatedly outpaced the tested fault model.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig10_council_trajectory.pdf}
+  \caption{Only iteration~3 attained 10/10 across all three audit runs, while iteration~21 (\texttt{@eaddb6e}) paired a 10/10 score with 39/200 blind overwrites and iteration~22 (\texttt{14990fa5}) surfaced \tfqueue{} across all three runs.
+  The lower strip aligns the falsified docstring claims of \texttt{@eaddb6e} and \texttt{14990fa5} with their corresponding commits.}
+  \label{fig:fig10_council_trajectory}
+\end{figure}
+
+\section{Complete frozen \texttt{Limits} specification}
+\label{app:limits}
+
+Table~\ref{tab:C1_limits} enumerates all 40 fields of the frozen \texttt{Limits} dataclass in \tkpath{lowlevel/safety.py}:\penalty80{}27\nobreakdash--160 at commit \texttt{14990fa5} (provenance: \emph{committed-code}), spanning actuator command timeouts, joint travel margins, winding thermal protection, battery bounds, power-board silence and overcurrent thresholds, stop-chain deadlines, arm stalls, and walk-arming windows.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\LTleft=0pt plus 1fill minus 1fill
+\LTright=0pt plus 1fill minus 1fill
+\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{1.78in} l S[table-format=3.3] l >{\raggedright\arraybackslash}p{\dimexpr\tkwidewidth-1.78in-0.42in-0.55in-0.42in-8\tabcolsep\relax} @{}}
+  \caption{All 40 frozen runtime limits in \texttt{lowlevel/safety.py} at commit \texttt{14990fa5} are immutable at import and unreachable from RPC or MCP endpoints.}\label{tab:C1_limits}%
+  \\
+  \toprule
+  \tklabel{Field} & \tklabel{Line} & {\tklabel{Value}} & \tklabel{Unit} & \tklabel{Committed engineering rationale} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{5}{@{}l}{\footnotesize\textcolor{tkslate}{\textsc{table~\thetable}~(continued)}}\\
+  \toprule
+  \tklabel{Field} & \tklabel{Line} & {\tklabel{Value}} & \tklabel{Unit} & \tklabel{Committed engineering rationale} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{5}{r@{}}{\footnotesize\textcolor{tkslate}{\textit{Continued on next page}}}\\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \tkpath{command_timeout} & :28 & 0.050 & \tkunit{\second} & Max age of fresh controller command before damping \\
+  \tkpath{actuator_watchdog} & :30 & 0.100 & \tkunit{\second} & Actuator CAN watchdog (\texttt{0x7028}), verified before every \texttt{stand} \\
+  \tkpath{frozen_daemon_limp} & :34 & 0.15 & \tkunit{\second} & \texttt{C7}/\texttt{C9} \texttt{kill -STOP} limp pass limit (\tkqty{0.100}{\second} + ${\approx}\,\tkqty{35}{\milli\second}$ drop) \\
+  \tkpath{feedback_timeout} & :40 & 0.050 & \tkunit{\second} & Max age of per-joint actuator feedback before damping \\
+  \tkpath{imu_timeout} & :41 & 0.050 & \tkunit{\second} & Max age of IMU packet while \texttt{balancing}~=~\texttt{True} \\
+  \tkpath{max_tilt} & :42 & 45.0 & \tkunit{\degree} & Stored as \texttt{math.radians(45.0)}; body tilt trip threshold \\
+  \tkpath{position_margin} & :43 & 0.02 & \tkunit{\radian} & Command clamp margin inside each joint's travel bounds \\
+  \tkpath{overtravel} & :45 & 0.10 & \tkunit{\radian} & Sensed position excursion outside bounds that trips supervisor \\
+  \tkpath{temperature_trip} & :47 & 110.0 & \tkunit{\celsius} & Winding trip below vendor hardware trips (\tkqtyrange{135}{145}{\celsius}) \\
+  \tkpath{speed_fraction} & :49 & 0.9 & --- & Trip above this fraction of actuator no-load speed \\
+  \tkpath{gain_headroom} & :51 & 3.0 & --- & Max command multiplier on joint default $k_p$ and $k_d$ \\
+  \tkpath{overload_trip} & :53 & 0.8 & --- & Fraction of vendor standstill curve tripping to damping \\
+  \tkpath{overload_walk} & :55 & 0.5 & --- & Fraction above which \texttt{walk} refuses and reports cooldown \\
+  \tkpath{cooling_time} & :59 & 600.0 & \tkunit{\second} & Unloaded thermal overload drain constant (quadratic margin) \\
+  \tkpath{battery_trip} & :63 & 40.8 & \tkunit{\volt} & \tkqty{3.4}{\volt}/cell under load; damps and starts cut countdown \\
+  \tkpath{battery_low} & :65 & 43.2 & \tkunit{\volt} & \tkqty{3.6}{\volt}/cell; refuses \texttt{stand} (\texttt{SafeRobot.reset()}) and holds \texttt{battery\_cut} (\texttt{walk()} does not re-check it) \\
+  \tkpath{battery_min} & :67 & 15.0 & \tkunit{\volt} & Lower bound of accepted \texttt{VOLTS\_RANGE} \\
+  \tkpath{battery_max} & :68 & 70.0 & \tkunit{\volt} & Upper bound of accepted \texttt{VOLTS\_RANGE} (rejects swapped \tkqty{491.7}{\volt}) \\
+  \tkpath{battery_timeout} & :71 & 3.0 & \tkunit{\second} & Power-board silence before battery rules count as blind and damp \\
+  \tkpath{battery_query_after} & :76 & 2.2 & \tkunit{\second} & Active status query threshold ($> \tkqty{2.0}{\second}$ max \texttt{0x8004} interval) \\
+  \tkpath{branch_overcurrent_stand} & :81 & 20.0 & \tkunit{\ampere} & Total 4-branch \texttt{0x8001} trip on stand (vs.\ \tkqty{80}{\ampere} factory) \\
+  \tkpath{branch_overcurrent_legs} & :82 & 40.0 & \tkunit{\ampere} & Total 4-branch \texttt{0x8001} trip on legs/wheels (until \texttt{C9} log) \\
+  \tkpath{battery_cut_after} & :91 & 60.0 & \tkunit{\second} & Countdown from $< \tkqty{40.8}{\volt}$ to motor-power cut (rebound-immune) \\
+  \tkpath{battery_cut_retry} & :97 & 2.0 & \tkunit{\second} & Retry cadence for cut command while \texttt{battery\_cut} latched \\
+  \tkpath{stop_cut_timeout} & :100 & 0.6 & \tkunit{\second} & Deadline for board motor-power-off after stop pressed (\texttt{wiring\_fault}) \\
+  \tkpath{bridge_debounce_samples} & :103 & 3 & pkt & Consecutive bridge samples (\tkqty{15}{\milli\second}) for e-stop/cutoff~1 change \\
+  \tkpath{bridge_gyro_stale_periods} & :107 & 3 & per. & \tkqty{5}{\milli\second} periods before bridge stops emitting on stale gyro \\
+  \tkpath{resistor_hot_packets} & :111 & 10 & pkt & Consecutive open cutoff~1 packets (\tkqty{50}{\milli\second}) to trip \texttt{RESISTOR\_HOT} \\
+  \tkpath{resistor_cut_after} & :116 & 2.0 & \tkunit{\second} & Damped lowering window before cutting motor power on hot resistor \\
+  \tkpath{resistor_cut_retry} & :121 & 2.0 & \tkunit{\second} & Retry cadence for cut command while cutoff~1 stays open \\
+  \tkpath{still_timeout} & :124 & 3.0 & \tkunit{\second} & Max wait for walk-to-stand stillness gate (\texttt{NOT\_STILL}) \\
+  \tkpath{overload_missed} & :130 & 5 & ticks & Missed \tkqty{4}{\milli\second} periods in window marking loop overloaded \\
+  \tkpath{overload_window} & :134 & 1.0 & \tkunit{\second} & Rolling window over which missed periods are summed \\
+  \tkpath{arm_lag_share} & :136 & 0.5 & --- & Fraction of reach clamp ($\tau_{\text{limit}}/k_p$) triggering arm stall timer \\
+  \tkpath{arm_stall_seconds} & :140 & 0.5 & \tkunit{\second} & Duration of low-speed arm lag before obstacle trip \\
+  \tkpath{arm_stall_speed} & :141 & 0.2 & \tkunit{\radian\per\second} & Speed threshold below which lagging arm counts as stalled \\
+  \tkpath{arm_speed_trip} & :145 & 4.5 & \tkunit{\radian\per\second} & $3\times \texttt{ARM\_SPEED}$; catches knocked or released arm joints \\
+  \tkpath{walk_arm_minutes} & :149 & 30.0 & \tkunit{\minute} & Default operator \texttt{arm-walk} authorization lifetime \\
+  \tkpath{walk_arm_max_minutes} & :150 & 60.0 & \tkunit{\minute} & Hard upper bound on \texttt{arm-walk} authorization lifetime \\
+  \tkpath{imu_trim_max} & :154 & 2.0 & \tkunit{\degree} & Max pitch/roll \texttt{imu\_trim} before requiring \texttt{T07} reseat \\
+\end{longtable}
+\endgroup

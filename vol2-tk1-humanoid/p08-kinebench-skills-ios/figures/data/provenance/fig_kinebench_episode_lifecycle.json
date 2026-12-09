@@ -1,0 +1,66 @@
+{
+  "figure": "fig_kinebench_episode_lifecycle",
+  "tex": "sections/03_methodology.tex (figure*, \\tkwidegraphic)",
+  "size_in": [
+    6.5,
+    3.97
+  ],
+  "tier": "T2 (repository-documented); schematic of kinebench/episode.py at 96587d73",
+  "badges": [],
+  "command": "python3 -B make_fig_kinebench_episode_lifecycle.py",
+  "sources": [
+    {
+      "repo": "tk1 robot, branch tk1-sim-kinebench-ios",
+      "commit": "96587d73015638c4521bfad0fd30270375505a1e",
+      "path": "kinebench/episode.py",
+      "role": "lifecycle (identical structure across a48b3d02 and 96587d73)"
+    },
+    {
+      "repo": "tk1 robot, branch tk1-sim-kinebench-ios",
+      "commit": "96587d73015638c4521bfad0fd30270375505a1e",
+      "path": "kinebench/agents.py",
+      "lines": "210-223, 342-345",
+      "role": "loop guard `while not episode.done`; think billing"
+    },
+    {
+      "repo": "tk1 robot, branch tk1-sim-kinebench-ios",
+      "commit": "96587d73015638c4521bfad0fd30270375505a1e",
+      "path": "kinebench/__main__.py",
+      "lines": "141-163",
+      "role": "run_one: agent.run, task.score, episode.record, close"
+    },
+    {
+      "repo": "tk1 robot, branch tk1-sim-kinebench-ios",
+      "commit": "96587d73015638c4521bfad0fd30270375505a1e",
+      "path": "kinebench/tasks.py",
+      "role": "settle calls in the scorers; count never settles; per-task budgets"
+    }
+  ],
+  "printed_values": [
+    {
+      "text": "setup(rng(seed)): props and ground truth in SimRobot",
+      "source": "kinebench/episode.py@a48b3d02:305-314"
+    },
+    {
+      "text": "tools() = list_tools() − {say, listen} + finish: 13 schemas",
+      "source": "kinebench/episode.py@a48b3d02:36 (HIDDEN), kinebench/episode.py@a48b3d02:38 (FINISH)"
+    },
+    {
+      "text": "think(s); step(1) per 4 ms tick, behaviour held",
+      "source": "kinebench/episode.py@a48b3d02:357-389; 1000 / 250"
+    },
+    {
+      "text": "n = 25 ticks (0.1 s), clamped to the budget",
+      "source": "kinebench/episode.py@a48b3d02:73; kinebench/episode.py@a48b3d02:70-117"
+    },
+    {
+      "text": "settle(1.0 s), once; count never settles",
+      "source": "kinebench/tasks.py@a48b3d02:378"
+    }
+  ],
+  "simplifications": [
+    "All dashed lifelines are broken around every rendered text box with >= 2.0 pt clearance.",
+    "The robot-time strip is schematic: segment lengths carry no data."
+  ],
+  "discrepancies_with_tex": []
+}

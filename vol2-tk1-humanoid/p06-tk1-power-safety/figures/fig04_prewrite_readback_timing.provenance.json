@@ -1,0 +1,422 @@
+{
+ "figure": "fig04_prewrite_readback_timing",
+ "robot_commit": "14990fa59d98bf824002a00e6d40039211186d16",
+ "columns": [
+  "figure",
+  "quantity",
+  "value",
+  "label",
+  "anchor",
+  "commit_sha"
+ ],
+ "rows": [
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "READ_REPLY_TIMEOUT",
+   "value": "1.0 s",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:64",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "BENCH_REGEN_WINDOW",
+   "value": "0.8 s",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1517",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "_setup_frames() writes",
+   "value": "W 0x8003, W 0x8001, W 0x6004 = 1, auto_report(True)",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:351-362",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "_set_up_again() reads both registers before the burst",
+   "value": "R 0x8003, R 0x8001 (targets 0x8003, 0x8001)",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2268-2291 (:2289-2290)",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "_PendingRead fields",
+   "value": "wanted, sent_at, written",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1550-1557",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "Monitor._reads",
+   "value": "one deque per register, oldest entry first",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1653",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "_prepare_pre_write_read()",
+   "value": "always sends READ_PARAM and appends an F entry",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2229-2239",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "T after the baseline 0x8001 write leaves the socket",
+   "value": "pending_trip.written = True",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2252-2253",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "T after each re-setup write leaves the socket",
+   "value": "pending_reads[idx].written = True",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2293-2296",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "each reply pops the oldest entry",
+   "value": "queue.popleft()",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2183",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "reply with no written entry left",
+   "value": "return without a record (discarded)",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2186-2188",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "bottom-left callout",
+   "value": "lowlevel/powerboard.py:2189–2192 quoted verbatim",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2189-2192",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "_expire_reads()",
+   "value": "pops head entries at READ_REPLY_TIMEOUT; an F entry sets nothing",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1701-1717",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "expiry runs only in poll()",
+   "value": "after the received replies are handled",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1876, :2036",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "setup_pending at 14990fa5",
+   "value": "no expiry",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1720-1738",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "second read skipped at eaddb6e",
+   "value": "if param in self._reads: return",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py@eaddb6e:2214-2215",
+   "commit_sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "eaddb6e docstring",
+   "value": "'always caught'",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py@eaddb6e:2208-2213",
+   "commit_sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "stall expiry at eaddb6e",
+   "value": "setup_pending called _expire_reads(self._now())",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py@eaddb6e:1725",
+   "commit_sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "R22Board test double",
+   "value": "replies carry the register value at send time; defaults clamp 48.0, trip 20.0; drop, delay, hold and ENOBUFS hooks",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7613-7673",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "V1B trip",
+   "value": "overcurrent = 20.0 (20 A)",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7718",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "V1B first entry",
+   "value": "now = 10.0 (t = 0 at 10.00 s)",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7724",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "V1B first reply",
+   "value": "20.0 A, delayed to 10.85 (t = 0.85)",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7723",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "V1B brownout",
+   "value": "board falls back to 60.0 V / 80.0 A",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7727-7728",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "V1B re-setup",
+   "value": "10.80 (t = 0.80); second reply 80.0 A delayed to 11.20 (t = 1.20)",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7733-7734",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "V1B read times",
+   "value": "[10.0, 10.8]",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7737",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "V1B polls",
+   "value": "10.85, 11.05, 11.20",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7738-7741",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "V1B end state",
+   "value": "key_cycle_owed names 80 A and 60.0 V; readback_lost None; state file {clamp, trip}; board_block set",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7742-7745",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "[F,T] timeout",
+   "value": "READ_REPLY_TIMEOUT patched to 2.0 s",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7826",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "[F,T] board",
+   "value": "R22Board(trip=80.0): 80.0 A replies",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7828",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "[F,T] first entry",
+   "value": "now = 5.0 (t = 0 at 5.00 s); reply dropped; BusError on the write, so E0 F",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7838",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "[F,T] retry entry",
+   "value": "hold_all_reads; now = 6.0 (t = 1.00); E1 T",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7843",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "[F,T] poll",
+   "value": "held 80.0 A reply polled at 6.05 (t = 1.05): pops E0, checks E1; owed '80 A'",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7849-7853",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "[F,T] end",
+   "value": "state file has trip; E1 stays queued",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7854-7855",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "[T,T] queue (0x8003)",
+   "value": "48.0 V @ 5.00 T, 50.4 V @ 6.00 T, built directly",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7865-7866",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "[T,T] reply",
+   "value": "48.0 V reply injected with no read, polled at 6.05: owed 48.0 V and 50.4 V; file clamp wants 50.4",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7867-7872",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "stall board",
+   "value": "R22Board(clamp=60.0, trip=80.0)",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7876",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "stall start",
+   "value": "now = 8.5 (t = 0 at 8.50 s), both replies already received",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7885",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "stall calls",
+   "value": "13 board_block()/report() calls, 8.6 s to 9.8 s, no poll()",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7891-7896",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "stall drain",
+   "value": "poll() at 9.8 s (t = 1.30) handles 80.0 A: owed; board_block() = owed",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7898-7902",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "(b) R21 Seat C V1B_DELAYED probe",
+   "value": "39/200 BENCH seeds: W 20 A over 80 A with the read skipped, reply 20.0 A agrees",
+   "label": "reviewer-probe",
+   "anchor": "council-r21-tk1-power-bom-docs-neon.md:31-65",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "(f) stall expiry ghost at eaddb6e",
+   "value": "expired at 1.0 s by setup_pending",
+   "label": "reviewer-probe",
+   "anchor": "council-r21-tk1-power-bom-docs-opus.md:49, :74-80",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "(e) Seat B [T,F] trace",
+   "value": "E0 at 5.0 (reply dropped); re-setup 5.80 with ENOBUFS on the 0x8001 write; 20.0 A reply at 5.85 pops E0 clean; E1 F expires at 6.80 (t = 1.80); four indicators empty",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-carbon.md:26-74",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "Candidate 1 (loss_sensitive)",
+   "value": "silent losses 4/5,000 -> 0 on (e); fails (e') & Regime A (9 viol.)",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-carbon.md:74; figures/verify_fifo_bmc.py",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "(e′) reordered trace",
+   "value": "E1's 20.0 A reply at 5.85 pops E0; E0's 80.0 A reply at 5.90 pops E1 (F) and is discarded; zero dropped frames",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-neon.md:42-45",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "Candidate 3 (target inheritance)",
+   "value": "false cleans 6/2,000 -> 0 on (e'); 0 viol. in Regime A, fails Regime B (9 viol.)",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-neon.md:47, :49-65; figures/verify_fifo_bmc.py",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "Candidate 2 (ambiguous flag)",
+   "value": "0 viol. in Regime A, fails Regime B (9 viol., 12 benign warn)",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-opus.md:55-108; figures/verify_fifo_bmc.py",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "Strict serialized (|Q_p| <= 1)",
+   "value": "0 viol. in Regimes A & B (142 disc. states, 1,639 Regime-A zones, 2,221 Regime-B zones; Sec. 5.5)",
+   "label": "author-check",
+   "anchor": "figures/verify_fifo_bmc.py; sections/05_prewrite_readback_fifo.tex (Table 2)",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "R22-B-1, R22-C-1",
+   "value": "open findings (major): silent obligation loss",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-carbon.md, council-r22-tk1-power-bom-docs-neon.md",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "lane origins",
+   "value": "t = 0 at 10.00 s (b, c), 5.00 s (d to e′), 8.50 s (f)",
+   "label": "author-check",
+   "anchor": "tests/test_powerboard_clamp.py:7724, :7838, :7885",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "(b) drawing",
+   "value": "reconstruction of the eaddb6e path on the V1B clock",
+   "label": "author-check",
+   "anchor": "lowlevel/powerboard.py@eaddb6e:2214-2215",
+   "commit_sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d"
+  },
+  {
+   "figure": "fig04_prewrite_readback_timing",
+   "quantity": "brownout mark",
+   "value": "drawn at t = 0.025, between the 10.00 and 10.05 polls",
+   "label": "author-check",
+   "anchor": "tests/test_powerboard_clamp.py:7724-7729",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  }
+ ]
+}

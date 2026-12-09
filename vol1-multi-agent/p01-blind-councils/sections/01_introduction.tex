@@ -1,0 +1,82 @@
+% =============================================================================
+% Section 1: Introduction
+% =============================================================================
+
+\section{Introduction}
+\label{sec:intro}
+
+Autonomous software engineering agents have progressed from single-file synthesis to repository-scale editing, testing, and repair \citep{jimenez2024swebench,yang2024sweagent,xia2025agentless,bouzenia2025repairagent}.
+As agents propose multi-file patches spanning mechanical, firmware, simulation, and software stacks, the binding reliability bottleneck shifts from patch generation to commit gating.
+A release gate must verify whether a revision satisfies its geometric, numerical, memory-safety, and specification invariants rather than merely passing an incomplete test suite \citep{liu2023evalplus,smith2015cure,qi2015analysis}.
+Large language model (LLM) evaluators are widely adopted as code judges because their preference scores correlate well with human annotators on chat benchmarks \citep{zheng2023mtbench}.
+Multi-model panels and juries have likewise been proposed to dilute individual evaluator bias \citep{verga2024poll}.
+
+Yet deploying an LLM reviewer as an autonomous release gate introduces four failure modes that average benchmark accuracy conceals.
+First, individual LLM judges exhibit self-recognition and self-preference favoring outputs from their own weights or family \citep{panickssery2024self}.
+They also suffer from position and verbosity biases \citep{wang2024fair,ye2025justice}, sycophantic deference to user expectations \citep{sharma2024sycophancy}, and cognitive anchoring on prior numerical cues \citep{tversky1974anchoring,echterhoff2024cognitive}.
+Second, frontier models frequently make correlated errors \citep{kim2025correlated,goel2025greatmodels}, echoing classic $N$-version programming experiments showing coincident failures across independent implementations \citep{avizienis1985nversion,knight1986experimental}.
+Third, LLMs struggle to self-correct without independent external feedback \citep{huang2024cannotselfcorrect,kamoi2024selfcorrection}, while interactive debate lets reviewers conform at high token cost without reliably beating independent ensembles \citep{smit2024mad}.
+Fourth, field evidence from multi-repository engineering campaigns---measuring how blind cross-family reviewers disagree on identical commits across dozens of fix rounds---remains scarce.
+
+In this monograph---Volume~I, Paper~01 of the Total Kinematics Technical Series---we test whether strictly blind, cross-family adversarial councils overcome single-seat blind spots in an operational autonomous engineering campaign.
+Our empirical corpus spans six pre-fabrication repositories: \tkpath{tk1}, \tkpath{hand1}, \tkpath{glove1}, \tkpath{dog1}, \tkpath{robotics-builds}, and \tkpath{site}.
+The \tkpath{site} repository hosts the \mbox{\tkpath{totalkinematics.tech}} portal (see \cref{sec:limitations-hardware} for hardware status).
+Across 13 logged slice keys (12 multi-round engineering workstreams plus one single-round blind control), the repositories span parametric OpenCASCADE and CadQuery geometry, C++17 firmware with sanitizers and differential replay, and MuJoCo simulation with PPO training.
+They also cover a Swift~6 iOS client, electrical safety state machines, bills of materials (BOMs), 73-page build guides, and static web distribution \citep{tk2026p04,tk2026p05,tk2026p06,tk2026p07,tk2026p08,tk2026p09,tk2026p10,tk2026p11,tk2026p12,tk2026p13,tk2026p14,tk2026p15,tk2026p16}.
+At every council round, three independent seats---Gemini~4 Neon ($\mathrm{N}$), Gemini~4 Carbon ($\mathrm{C}$), and Claude~Opus~5.5 ($\mathrm{O}$)---audit the identical commit SHA in ephemeral read-only clones.
+Seats have zero access to prior-round or sibling reports, and score-anchoring cues are stripped from prompts and commit metadata.
+A commit clears the council gate only on a unanimous 10/10 (\texttt{PASS\_10}) verdict across all three seats; otherwise, the union of seat-scoped findings returns to the fixer.
+
+\begin{figure}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig_p01_teaser_means_gates.pdf}
+  \caption{Similar seat means conceal starkly divergent merge gates and defect discovery across the canonical blind cohort ($n = 176$ identical-commit triplets).
+  \textbf{a},~Score histograms on the \mbox{0--10} rubric with downward mean triangles; Opus accounts for all eight scores $\le 4$ and places 102 scores at 9/10.
+  \textbf{b},~UpSet intersections of Critical/Major flags over the 139 council-flagged blind rounds (37 rounds drew no Critical/Major flag); only 38 rounds draw three-way consensus while 49 are single-seat catches.
+  \textbf{c},~Blind rounds by the subset of seats awarding 10/10 (141 rounds drew zero 10/10 awards); zero rounds pass unanimously, and Opus alone blocks all 10 dual-Gemini passes.
+  All counts are council-relative.}
+  \label{fig:p01_teaser_means_gates}
+\end{figure}
+
+\Cref{fig:p01_teaser_means_gates} summarizes the central finding of our 590-review corpus lock (193 complete triplets, 176 canonical blind triplets, and 174 strict all-three-blind triplets).
+Evaluated solely by average rubric score, the three seats appear interchangeable: their blind-cohort means span just 0.07 points (8.26 for Neon, 8.19 for Carbon, and 8.22 for Opus; paired Friedman $\chi^{2}_{F} = 4.21$, $p = 0.122$).
+Beneath that mean parity, gate behavior and defect discovery diverge sharply (\cref{sec:calibration-means}).
+Neon and Carbon award 10/10 in 23/176 (13.1\%) and 21/176 (11.9\%) blind rounds that at least one sibling rejects, whereas Opus awards 10/10 on only 1/176 (0.6\%; Cochran's $Q = 25.37$, $p_{\mathrm{Holm}} = 9.29 \times 10^{-6}$).
+Conversely, across the 139 blind rounds with at least one Critical or Major flag, Carbon flags 118/139 (84.9\%, including 35 sole catches) and Neon flags 92/139 (66.2\%, including 9/25 sole Critical catches).
+Opus flags only 57/139 (41.0\%) at the Critical/Major tier, yet logs the most Minor (347) and Improvement (178) items.
+Crucially, Opus acts as sole blocker on all 10 blind rounds in which both Gemini seats awarded 10/10 (extending to all 11 such rounds in post-snapshot verification).
+
+Analyzing cross-family disagreement requires avoiding a classic reliability trap: under skewed marginal prevalence, Cohen's $\kappa$ collapses toward zero even when raw agreement exceeds 86\% \citep{feinstein1990paradox,byrt1993bias}.
+Because Opus passes only 1/176 blind rounds, attainable cross-family \texttt{PASS\_10} kappa cannot exceed $\kappa_{\max} = +0.0732$ (Neon--Opus) or $+0.0809$ (Carbon--Opus), so $\kappa = -0.0110$ gives no evidence of anti-agreement (exact null probability \mbox{86.9\%--88.1\%}, Fisher $p = 1.000$).
+We resolve this paradox by pairing exact $[\kappa_{\min}, \kappa_{\max}]$ bounds with two non-degenerate analyses.
+First, we evaluate quadratic-weighted ordinal agreement $\kappa_{\mathrm{QW}}$ alongside exact $2^{176}$ sign-flip and $2^{13}$ slice-cluster permutation tests on pairwise MAE.
+Second, we evaluate binary Critical/Major Cohen's $\kappa$, where base rates are balanced (52.3\%, 67.0\%, 32.4\%) and Carbon--Opus normalized agreement drops to $\kappa/\kappa_{\max} = 30.8\%$ ($\kappa = 0.1174$ of $\kappa_{\max} = 0.3811$, Fisher $p = 0.0594$).
+
+\paragraph{Contributions}
+This monograph makes six empirical and methodological contributions within the Volume~I multi-agent engineering trilogy:
+\begin{enumerate}
+  \item \emph{Strictly blind cross-family council protocol.}
+  \Cref{sec:protocol} defines four operational invariants: commit identity ($I_{1}$), strict blindness ($I_{2}$), read-only clone isolation ($I_{3}$), and prompt neutrality ($I_{4}$).
+  It also introduces council-relative gate metrics, a three-tier status ladder (\emph{reported}, \emph{fixer-closed}, \emph{council-confirmed}), and a locked 590-review corpus with byte-level hygiene checks.
+  \item \emph{Mean-parity, tail-divergence calibration analysis.}
+  Using paired omnibus tests, $B = 10{,}000$ BCa bootstrap intervals, and Holm--Bonferroni control, \cref{sec:calibration-means} shows that equal seat means coexist with sharply divergent pass rates, severity allocations, and hard vetoes.
+  \item \emph{Prevalence-safe cross-model orthogonality.}
+  \Cref{sec:calibration-family,sec:calibration-byrt} quantify intra-family and cross-family disagreement via exact $2^{N}$ sign-flip tests, $2^{13}$ slice-cluster tests, tail-trimmed sensitivity checks, Byrt $\kappa_{\max}$ ceilings on \texttt{PASS\_10}, and binary Critical/Major $\kappa$.
+  This separates marginal threshold divergence from conditional error independence while explicitly naming family-versus-effort and self-preference confounds.
+  \item \emph{Cooperative Shapley blocker and coverage attribution.}
+  \Cref{sec:shapley} evaluates all seven non-empty subsets across four targets and computes exact three-player Shapley shares, showing that Critical/Major breadth, Critical-only spotting, and gate stringency separate across seats.
+  \item \emph{Anchoring suppression and adjacent-round fix regressions.}
+  Combining a same-commit natural A/B (\texttt{55b916e}), a hybrid round (\texttt{1c56657}), and round-matched ($r \le 4$) contrasts, \cref{sec:anchoring} shows lower premature pass rates under blind review (8.3\% vs.\ 47.1\% at the round level; $19.3\times$ lower at the clustered review level).
+  Across 177 strict adjacent fix transitions ($r \to r+1$), 59.9\% show higher Major or Minor defect counts and 52.4\% drop below 9/9/9 after reaching $\ge 9/9/9$.
+  \item \emph{Commit-level forensic blind spots and epilogue.}
+  Six case studies examine executable defects across Swift networking, NumPy C-API boundaries, non-convex 3D hulls, CAN power-board fuzzing (including a \emph{beneficial surviving mutant}, \texttt{M14}), and ergonomic traps (\cref{sec:cases}).
+  Together with post-snapshot results through 601 reviews---including an eleventh Opus sole block on \texttt{glove1/firmware-}\allowbreak\texttt{app} R33---these cases show why green CI suites and single-seat 10/10 verdicts still miss executable defects.
+\end{enumerate}
+
+\paragraph{Series scope and companions}
+This monograph examines council protocol design, cross-family calibration and orthogonality, Shapley coverage attribution, anchoring suppression, adjacent regression rates, and commit-level verification blind spots.
+Companion Paper~02 \citep{tk2026p02} models the \emph{Local Patch Divergence Trap} longitudinally across \tkpath{hand1/firmware-app} \mbox{R25--R31} (to the R32 reset \texttt{336cc74}) and \tkpath{robotics-builds/full} \mbox{R9--R12} (\texttt{177f532}).
+Companion Paper~03 \citep{tk2026p03} formalizes the two-lane workstation concurrency model, shared request-quota queuing, and host telemetry snapshots from the campaign.
+Volumes~\mbox{II--IV} monographs \citep{tk2026p04,tk2026p05,tk2026p06,tk2026p07,tk2026p08,tk2026p09,tk2026p10,tk2026p11,tk2026p12,tk2026p13,tk2026p14,tk2026p15,tk2026p16} detail the mechanical, electrical, firmware, simulation, and web engineering across the six repositories.
+All conclusions remain observational and council-relative because no external human defect oracle covers all 590 commits.
+Every validity boundary and pre-fabrication limit is cataloged explicitly in \cref{sec:limitations}.

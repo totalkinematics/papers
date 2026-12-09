@@ -1,0 +1,52 @@
+{
+  "figure": "fig_review_council_score_trajectory",
+  "tex": "sections/06_appendix.tex (figure*, \\tkwidegraphic)",
+  "size_in": [
+    6.5,
+    4.69
+  ],
+  "tier": "T3 (independent audit provenance; not system capability measurements)",
+  "badges": [],
+  "command": "python3 -B make_fig_review_council_score_trajectory.py --kb-through 21 --skills-through 10",
+  "sources": [
+    {
+      "path": "figures/data/council_scores_p08.json",
+      "made_by": "extract_council_scores.py --tsv <council_scores.tsv>",
+      "source": "council_scores.tsv (blind-review score table of the 2026-12-07 audit; read-only)",
+      "source_sha256": "4b3521bf5af34d8265326ae2dbb31514426ca0cfa5a34c46ae66c72a96dd7e57",
+      "source_bytes": 341494,
+      "rows_kept": 105,
+      "rows_skipped_malformed": 2,
+      "seat_rule": "seats A-C = lexicographic order of the raw reviewer identifiers (identifiers not stored)"
+    }
+  ],
+  "printed_values": [
+    {
+      "text": "panel a: KineBench/iOS branch, Rounds 1-21 through 96587d73",
+      "source": "council_scores_p08.json lane kinebench, rounds <= 21; Round 21 reviewed sha 96587d7"
+    },
+    {
+      "text": "panel a scores span 7-10; 0 critical findings; PASS_10 at Round 7 seat C and Round 8 seat B",
+      "source": "council_scores_p08.json"
+    },
+    {
+      "text": "Round 20 (a48b3d02): 8, 9, 9; Round 21 (96587d73): 9, 8, 8 (3 majors)",
+      "source": "council_scores_p08.json"
+    },
+    {
+      "text": "panel b: Skills/MCP branch, Rounds 1-10 through 7197f8e3",
+      "source": "council_scores_p08.json lane skills, rounds <= 10; Round 10 reviewed sha 7197f8e"
+    },
+    {
+      "text": "panel b scores span 3-8; critical findings in Rounds 1, 2, 7, 8, 9; Round 9 (edfd7ab4): 4, 8, 7; Round 10 (7197f8e3): 7, 7, 7 (8 majors)",
+      "source": "council_scores_p08.json"
+    }
+  ],
+  "post_freeze_rounds_in_ledger": "kinebench Round 22 at 930a3d4: seats A 9, B 10, C 9; kinebench Round 23 at 49907e1: seats A 10, B 9, C 9; kinebench Round 24 at 1645598: seats A 9, B 9, C 10; skills Round 11 at ae0c131: seats A 3, B 6, C 6",
+  "simplifications": [
+    "Critical and major counts are summed over seats A-C per round and not deduplicated.",
+    "Markers are offset horizontally within a round so equal scores remain distinct.",
+    "Post-freeze ledger rounds (KineBench R22-R24 and Skills R11 at ae0c131) are documented in Appendix G."
+  ],
+  "discrepancies_with_tex": []
+}

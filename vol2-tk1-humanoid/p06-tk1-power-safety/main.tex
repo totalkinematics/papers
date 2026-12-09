@@ -1,0 +1,106 @@
+% =============================================================================
+% Total Kinematics Technical Series — Volume II, Paper 06 of 16
+% Build: tectonic --print --keep-logs --keep-intermediates main.tex
+% =============================================================================
+\documentclass[11pt]{article}
+\PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
+\usepackage{tk_series}
+\AtBeginDocument{\def\blacksquare{\mdlgblksquare}\def\square{\mdlgwhtsquare}}
+
+\usepackage{longtable}
+\usepackage{threeparttable}
+\usepackage{makecell}
+
+\sisetup{
+  group-digits=integer,
+  group-minimum-digits=4,
+  group-separator={,},
+  range-phrase=\text{--},
+  range-units=single
+}
+\makeatletter
+\@ifundefined{qtyrange}%
+  {\newcommand\tkqtyrange{\SIrange}}%
+  {\newcommand\tkqtyrange{\qtyrange}}
+\def\UrlBreaks{\do\/\do\-}
+\def\UrlBigBreaks{\do\/}
+\g@addto@macro\UrlSpecials{%
+  \do\:{\text{:}}%
+  \do\_{\penalty50\text{\_}}%
+  \do\.{\penalty200\text{.}}%
+}
+\makeatother
+\mathchardef\UrlBreakPenalty=50
+\mathchardef\UrlBigBreakPenalty=50
+\def\UrlMuskip{0mu plus 1mu}
+
+\hyphenation{EEPROM RobStride SocketCAN CadQuery Figure Section Appendix}
+\newcommand{\tfqueue}{\texttt{[T,F]}}
+\newcommand{\tflag}{\texttt{T}}
+\newcommand{\fflag}{\texttt{F}}
+\relpenalty=700
+\binoppenalty=1000
+\setlist{beginpenalty=10000}
+
+\DeclareRobustCommand{\texttt}[1]{%
+  \ifmmode\text{\upshape\ttfamily #1}\else{\upshape\ttfamily\exhyphenpenalty=100\def\_{\hspace{0pt}\penalty50\textunderscore}#1}\fi%
+}
+\pdfstringdefDisableCommands{\def\texttt#1{#1}}
+
+\newenvironment{tktablenotes}%
+  {\par\addvspace{5pt}\noindent\begin{minipage}{\textwidth}\small\setlength{\parindent}{0pt}\setlength{\parskip}{2pt}\ignorespaces}%
+  {\end{minipage}\par}
+
+\renewenvironment{figure*}[1][tbp]{\begin{figure}[#1]}{\end{figure}}
+\renewenvironment{table*}[1][tbp]{\begin{table}[#1]}{\end{table}}
+
+\tkpdfmeta{Power, Actuation, and Safety Supervision for the tk1 Humanoid}{Total Kinematics Technical Series Contributors}
+\tkseriesheader{Vol.~II}{Paper 06}{tk1 Power-Board Safety Supervision}
+
+\begin{document}
+
+\tktitleblock
+  {Power, Actuation, and Safety Supervision for the tk1 Humanoid}
+  {Obligation Conservation and Fail-Closed Boundaries Under Sequence-ID-Free Bus Protocols}
+  {Total Kinematics Technical Series Contributors}
+  {December 2026}
+  {https://github.com/totalkinematics/papers}
+  {Volume~II, Paper~06 of~16}
+
+\begingroup
+\renewcommand\title[1]{}
+\renewcommand\author[1]{}
+\renewcommand\date[1]{}
+\input{sections/00_meta_and_abstract}
+\endgroup
+
+\begin{tkhonesty}
+\tkhardwarestatement
+\end{tkhonesty}
+
+\input{sections/01_introduction}
+\input{sections/02_system_overview}
+\input{sections/03_board_protocol}
+\input{sections/04_monitor_state_machine}
+\input{sections/05_prewrite_readback_fifo}
+\input{sections/06_bench_confirmation}
+\input{sections/07_key_cycle_persistence}
+\input{sections/08_latch_hierarchy}
+\input{sections/09_verification}
+\input{sections/10_review_history}
+\input{sections/11_related_work}
+\input{sections/12_limitations_and_conclusion}
+
+\FloatBarrier
+\bibliographystyle{unsrtnat}
+\bibliography{../../_design_system/master_references}
+
+\FloatBarrier
+\appendix
+\input{sections/13_appendices}
+
+\FloatBarrier
+\section*{Colophon and font audit}
+\tkfontreport
+
+\end{document}

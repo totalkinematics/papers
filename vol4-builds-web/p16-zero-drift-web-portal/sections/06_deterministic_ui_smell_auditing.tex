@@ -1,0 +1,106 @@
+% =============================================================================
+% Section 6: Deterministic UI-Smell Auditing
+% =============================================================================
+\section{Deterministic UI-smell auditing}\label{sec:uismell}
+
+Machine-drafted visual and copy anti-patterns pass type checkers and responsive layout tests~\citep{walsh2017layout,mahajan2015html}, motivating a two-tier audit that pairs a fast lexical linter with independent semantic review.
+Common tells include pulsing dots beside static labels, leaked build-stack strings (``Built with Astro \& Tailwind''), numbered tactical eyebrows, and ambient purple glow orbs.
+They also include rounded thick left borders, decorative emoji controls, hype slogans, and ``tasteful AI'' palette templates (\cref{fig:fig_ui_smell_taxonomy}).
+Our empirical claims for the lexical tier cover deterministic regression detection, historical false-positive silence across the portal's commits, and branch-level synthetic verification rather than corpus-wide precision or recall.
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig_ui_smell_taxonomy.pdf}
+  \caption{Nine of twelve deterministic UI-smell branches exit non-zero (code~1) at \texttt{error} severity when invoked as a standalone CLI or pre-commit gate, while three report advisory warnings across four lexical scopes; portal CI at commit \texttt{65bfe3f} does not yet invoke the linter (Gap~G11). Rule-by-scope mapping of \texttt{bin/lint-ui-smells.mjs} (solid vermilion outlines = \texttt{error}, dashed amber = \texttt{warn}), paired with file-extension defaults and the mandatory-reason suppression grammar.}
+  \label{fig:fig_ui_smell_taxonomy}
+\end{figure*}
+
+\subsection{Eight-rule, twelve-branch taxonomy and lexical scope}\label{sec:uismell_taxonomy}
+
+The deterministic tier lives in a zero-dependency 559-line Node module (\tkpath{bin/lint-ui-smells.mjs}) exposing a CLI and programmatic scanner.
+A shared workspace policy (\texttt{policy.json}) covers 7~markup extensions (\texttt{.tsx}, \texttt{.jsx}, \texttt{.html}, \texttt{.htm}, \texttt{.vue}, \texttt{.svelte}, \texttt{.astro}) and 2~stylesheet extensions (\texttt{.css}, \texttt{.scss}).
+It skips 15~vendor or build directories (\texttt{node\_modules}, \texttt{.git}, \texttt{.next}, \texttt{dist}, \texttt{build}, \texttt{out}, \texttt{coverage}, \texttt{\_\_tests\_\_}, \texttt{\_\_mocks\_\_}, \texttt{.turbo}, \texttt{.vercel}, \texttt{.nuxt}, \texttt{.svelte-kit}, \texttt{.astro}, \texttt{vendor}).
+Test files (\texttt{*.test.*}, \texttt{*.spec.*}) are also skipped unless targeted explicitly.
+
+To keep scan complexity linear ($O(N)$) and free of regex backtracking~\citep{davis2018redos}, \texttt{stripBlockComments()} first replaces block comments (\texttt{\{/* */\}}, \texttt{<!-- -->}, and \texttt{/* */}) with space-padded newlines while preserving line numbers.
+The scanner skips plain JavaScript comment lines unless they mimic tactical \texttt{// 01 -} eyebrows.
+It extracts visible copy via five patterns in \texttt{extractUiTextSegments()}: text between tags (\texttt{>text<}), trailing open-tag text, leading close-tag text, bare multiline text nodes, and 16~UI copy props.
+Those props are \texttt{title}, \texttt{subtitle}, \texttt{label}, \texttt{heading}, \texttt{tagline}, \texttt{description}, \texttt{placeholder}, \texttt{eyebrow}, \texttt{badge}, \texttt{cta}, \texttt{buttonText}, \texttt{emptyText}, \texttt{helperText}, \texttt{caption}, \texttt{statusText}, and \texttt{aria-label}.
+All eight rules span twelve detector branches---nine \texttt{error} and three \texttt{warn} branches across four lexical scopes.
+
+\subsection{Reason-required suppressions, line scoping, and exit semantics}\label{sec:uismell_suppression}
+
+Static linters fail in practice when developers silence exceptions with opaque pragmas or when editing one line emits unrelated legacy noise~\citep{bacchelli2013expectations,cihan2025automated}.
+The linter \texttt{lint-ui-smells.mjs} avoids both pitfalls via three contracts:
+\begin{enumerate}
+  \item \emph{Reason-required suppressions:} Inline exemptions require a written rationale after the marker \mbox{\texttt{ui-smell-ok: <reason>}} on the finding line or above.
+  File-level exemptions within the first 10~lines require a rationale after \mbox{\texttt{ui-smell-ok-file: <reason>}}; bare markers fail validation.
+  \item \emph{Line-scoped incremental analysis:} Six CLI flags govern scope and output: \texttt{--diff}, \texttt{--staged}, \texttt{--stdin-file}, \texttt{--lines}, \texttt{--json}, and \texttt{--warn-only}.
+  Under \texttt{--lines}, the whole-file rule (\texttt{tasteful-ai-trap}; see \cref{tab:ui_smells} for every rule's trigger, safeguard, and Tier~2 complement) still inspects file-wide signals so an edit adding the second signal fires when its line lies in range.
+
+\begin{table*}[tbp]
+\centering
+\caption{Every lexical detector pairs narrow syntactic triggers with explicit false-positive safeguards, delegating cross-file styling and domain over-claims to Tier~2 review. Eight-rule, twelve-branch taxonomy of \texttt{bin/lint-ui-smells.mjs} (559~lines, zero dependencies).}
+\label{tab:ui_smells}
+\small
+\tkwide{%
+\begin{tabularx}{\tkwidewidth}{@{}r >{\raggedright\arraybackslash}p{1.34in} >{\raggedright\arraybackslash}p{0.78in} L >{\raggedright\arraybackslash}p{1.42in}@{}}
+\toprule
+\# & Rule ID (branches) & Scope / sev. & Deterministic trigger logic & Safeguard and Tier~2 complement \\
+\midrule
+1 & \texttt{monospace-eyebrow} (2) & Markup (\texttt{warn}); copy (\texttt{error}) & \emph{Style:} \texttt{font-mono} + \texttt{uppercase} + \texttt{tracking-*} + \texttt{text-(xs|[9|10|11]px)} on \texttt{span/p/div/label}. \emph{Copy:} \texttt{// 01 -}, \texttt{01 //}, \texttt{// SYSTEM STATUS}. & Preserves tabular data; Tier~2 audits custom CSS classes (\cref{sec:uismell_portal}). \\
+2 & \texttt{context-leakage} (1) & Copy (\texttt{error}) & Stack or prompt leakage (\texttt{built with astro/react/wasm}, \texttt{written in vscode/vim}, \texttt{no backend required}, \texttt{real services, no mocks}). & Scoped to extracted UI copy; skips code comments. \\
+3 & \texttt{fake-telemetry-pulse} (2) & Markup, copy (\texttt{error}) & \emph{Dot:} \texttt{animate-(ping|pulse)} + \texttt{rounded-full} + \texttt{\{w,h,size\}-\{1,1.5,2,2.5,3\}} within $-3$ to $+4$~lines of static word (no in-flight word). \emph{Copy:} \texttt{system ready}. & Auto-suppressed on \texttt{status}, \texttt{health}, \texttt{uptime}, \texttt{monitor} files. \\
+4 & \texttt{aurora-purple-slop} (2) & Markup, CSS (\texttt{err}/\texttt{warn}) & \emph{Orb (\textup{\texttt{error}}):} \texttt{blur-3xl} + \texttt{rounded-full} + purple/violet/cyan + positioned. \emph{Grad.\ (\textup{\texttt{warn}}):} indigo/violet utility or \texttt{135deg} hex. & Separates deliberate accents from ambient glow orbs. \\
+5 & \texttt{fat-accent-stripe} (2) & Markup, CSS (\texttt{error}) & \emph{Markup:} \texttt{border-l-(4|8|[3-9]px)} + \texttt{rounded-md} to \texttt{3xl} same line. \emph{CSS:} \texttt{border-left: [3-9]px+ solid} in $\pm 6$~lines of radius. & Permits \tkqty{1}{\px} dividers and unrounded borders. \\
+6 & \texttt{emoji-ui-chrome} (1) & Chrome (\texttt{error}) & Any of 31~emojis in \texttt{h1}--\texttt{h6}, \texttt{button}, \texttt{a}, \texttt{label}, \texttt{th}, \texttt{nav}, or copy props (\texttt{title}, \texttt{cta}, \texttt{buttonText}). & Ignores body prose and tables outside chrome. \\
+7 & \texttt{marketing-slop-copy} (1) & Copy (\texttt{error}) & Hype verbs (\texttt{revolutionize}, \texttt{synergize}, 5~peers), ``It's not just a \ldots\ --- it's \ldots'', \texttt{experience the power of}. & Enforces literal copy; Tier~2 catches subtle over-claims. \\
+8 & \texttt{tasteful-ai-trap} (1) & Whole file (\texttt{warn}) & Composite: \mbox{$\ge$\,2} of 4~signals (\texttt{oatmeal-bg}, \texttt{editorial-serif}, \texttt{jetbrains-mono}, \texttt{terracotta-sage}), including \texttt{oatmeal-bg} or \texttt{editorial-serif}. & Portal hits 1/4 (\texttt{Instrument Serif}) $\to$ 0~warnings. \\
+\bottomrule
+\end{tabularx}}
+\end{table*}
+
+  \item \emph{Three-way gate exit semantics:} The CLI returns \texttt{0} when clean, advisory-only, or run with \texttt{--warn-only}.
+  It returns \texttt{1} when any unsuppressed \texttt{error} holds, and \texttt{2} when the git query behind \texttt{--diff} or \texttt{--staged} fails.
+  Separating exit~\texttt{1} (smell found) from exit~\texttt{2} (VCS error) lets CI fail closed without hiding toolchain faults.
+\end{enumerate}
+Five automated harness tests cover the linter and hook (automated test evidence), verifying golden smelly and clean fixtures, bare-suppression rejection, line-scoped composite firing, nested-directory \texttt{--diff} with untracked files and symlinks, and hook execution under a stripped \texttt{PATH}.
+
+\subsection{Two-tier architecture: gate, advisory hook, and semantic review}\label{sec:uismell_twotier}
+
+\Cref{fig:fig_two_tier_lint_architecture} shows how the lexical linter pairs with interactive editing and semantic review.
+In Tier~1a, developers or CI jobs run \texttt{lint-ui-smells.mjs} as a blocking CLI gate on diffs.
+In Tier~1b, a 256-line post-edit hook (\tkpath{hooks/ui-smell-guard.py}) runs on \texttt{Edit}, \texttt{Write}, and \texttt{MultiEdit}.
+It extracts edited line ranges via \texttt{find\_snippet\_line\_ranges()} and invokes \texttt{lint-ui-smells.mjs} with \texttt{--json}, \texttt{--warn-only}, and \mbox{\texttt{--lines <ranges>}} under a \tkqty{5}{\second} subprocess timeout inside the \tkqty{10}{\second} policy limit.
+The hook hardens Node lookup under stripped \texttt{PATH}, stays silent on non-UI or clean edits, and caps feedback at \mbox{\texttt{MAX\_FINDINGS = 6}}.
+It logs internal failures quietly and always exits \texttt{0} so advisory notes never block editing.
+Avoiding AST parsing and cross-file CSS resolution keeps Tier~1b under \tkqty{50}{\milli\second} on typical edits.
+
+\begin{figure}[tbp]
+  \centering
+  \input{figures/tikz/fig_two_tier_lint_architecture}
+  \caption{Pairing a sub-50-ms lexical linter (Tier~1) with independent semantic review (Tier~2) closes stylesheet blind spots that syntactic markup rules cannot see. Tier~1 combines a blocking CLI gate (exit codes 0, 1, 2) and an advisory post-edit hook (at most 6 findings, \tkqty{5}{\second} subprocess timeout inside \tkqty{10}{\second}), while Tier~2 inspects custom CSS classes like \texttt{.mono} and hardware-honesty phrasing; neither tier currently runs inside portal CI.}
+  \label{fig:fig_two_tier_lint_architecture}
+\end{figure}
+
+Tier~2 pairs lexical checks with independent semantic review guided by an 86-line UI-craft audit checklist and blind cross-family panels~\citep{tk2026p01}.
+This division reflects soundness versus completeness.
+Lexical rules lock syntactic regressions at low latency, while semantic review evaluates custom stylesheets, decorative chrome analogies, and hardware-honesty copy.
+
+\subsection{Application to \texttt{totalkinematics.tech}: zero findings observed and worked blind spots}\label{sec:uismell_portal}
+
+Running \mbox{\texttt{lint-ui-smells.mjs src/}} at commit \texttt{65bfe3f} yields \emph{zero findings across all 14~UI files} (\texttt{.astro} and \texttt{.css}), with no \texttt{ui-smell-ok:} markers anywhere in \tkpath{src/} (automated test evidence).
+To test false-positive stability across portal history, we also scanned every commit in the 36-commit span \mbox{\texttt{44df4e4}--\texttt{65bfe3f}} (including all six phase checkpoints \texttt{44df4e4}, \texttt{c1ad63d}, \texttt{d8993cd}, \texttt{2169275}, \texttt{f5e4138}, and \texttt{65bfe3f}; 13 to 14~UI files per commit): \texttt{scanContent()} emitted zero findings across all 36~commits, confirming zero false positives across the dark-theme trajectory (while noting that portal commits never contained raw machine-drafted slop).
+Separately, executing all twelve synthetic positive/negative pairs in \cref{tab:ui_smell_reference} directly through \texttt{scanContent()} passes 12/12 (every positive triggers its target rule and severity; every clean negative emits zero findings).
+Because the linter lives outside portal CI, no CI run log is archived, and we did not evaluate a hand-labeled external corpus.
+Three concrete observations clarify how both tiers operate on \texttt{totalkinematics.tech}:
+\begin{enumerate}
+  \item \emph{Composite threshold avoids false positives on dark engineering themes:} The stylesheet \tkpath{src/styles/global.css} loads \texttt{Instrument Serif}, firing 1~of 4~signals (\texttt{editorial-serif}) in Rule~8 (\texttt{tasteful-ai-trap}).
+  Because the portal pairs it with obsidian surfaces (\texttt{\#0b0b0c}), \texttt{IBM Plex Mono}, and signal orange (\texttt{\#ff5b2e}) rather than a second Rule~8 signal (\texttt{oatmeal-bg}, \texttt{jetbrains-mono}, or \texttt{terracotta-sage}), the \mbox{$\ge$\,2\nobreakdash-signal} rule (anchored on \texttt{oatmeal-bg} or \texttt{editorial-serif}) stays quiet.
+  \item \emph{Worked lexical blind spot (custom CSS class):} Rule~1's style branch inspects markup utility classes rather than external CSS definitions.
+  In \tkpath{src/styles/global.css} (lines~\mbox{140--147}), class \texttt{.mono} sets \texttt{var(--mono)} at \tkqty{11}{\px} uppercase with \texttt{0.04em} letter spacing on functional controls.
+  These controls include the \mbox{\texttt{01}--\texttt{04}} KineBench counters, skip link, pause toggle, and footer.
+  A markup scanner is blind to \texttt{.mono} by design; confirming that \texttt{.mono} serves functional orientation rather than decorative eyebrow clutter belongs to Tier~2.
+  \item \emph{Concrete Tier~2 semantic catches:} Before commit \texttt{ce3a042}, Tier~2 review stripped three decorative macOS traffic-light dots (a \texttt{.lights} span holding three empty \texttt{<i>} tags) from the \texttt{\#intelligence} console header.
+  Reviewers also tightened prose in \texttt{Layout.astro} and \texttt{Research.astro}, and semantic reading surfaced the four residual hardware-honesty phrases audited in \cref{sec:limitations}.
+\end{enumerate}

@@ -1,0 +1,51 @@
+{
+  "figure": "fig_kinebench_validation_matrix",
+  "tex": "sections/04_experiments.tex (figure*, \\tkwidegraphic)",
+  "size_in": [
+    6.5,
+    3.43
+  ],
+  "tier": "T1 (re-executed offline MuJoCo validation and seer baseline at 96587d73) + T2 (task bodies/budgets)",
+  "badges": [],
+  "command": "python3 -B make_fig_kinebench_validation_matrix.py",
+  "sources": [
+    {
+      "path": "figures/data/t1_validation_96587d73.json",
+      "sha256": "50834bc471aeeddf8a9d488c6fe0b4be77a47545d015e6a746b62052137e5048",
+      "commit": "96587d73015638c4521bfad0fd30270375505a1e",
+      "reach_digest": "fdf5a105293b93a1",
+      "versions": {
+        "python": "3.12.13",
+        "mujoco": "4.0.1",
+        "numpy": "2.5.5",
+        "pydantic": "2.14.3",
+        "mcp": "installed",
+        "swiftc": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
+        "iphoneos_sdk": "27.2"
+      }
+    },
+    {
+      "path": "figures/data/p08_constants.json",
+      "commit": "96587d73015638c4521bfad0fd30270375505a1e"
+    },
+    {
+      "path": "sections/04_experiments.tex",
+      "lines": "60-80"
+    }
+  ],
+  "printed_values": [
+    {
+      "text": "21/21 validate cells ok with exact T1 score, robot_seconds, tool_calls",
+      "source": "figures/data/t1_validation_96587d73.json validate.cells"
+    },
+    {
+      "text": "seer pick-named seeds 0-5 T1: s0-s2 1.0 (17.5 s, 10 calls), s3 0.0 (15.9 s), s4 0.0 (4.7 s), s5 0.0 (11.6 s)",
+      "source": "figures/data/t1_validation_96587d73.json seer.rows"
+    }
+  ],
+  "simplifications": [
+    "All 21 oracle/null cells and all 6 seer pick-named episodes come verbatim from T1 execution at 96587d73.",
+    "Every seer episode ran 10 tool calls (stand, point_head, look, 5x locate, pick, finish)."
+  ],
+  "discrepancies_with_tex": []
+}

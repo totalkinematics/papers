@@ -1,0 +1,123 @@
+% =============================================================================
+% Paper 14 (Volume III): dog1 Causal Embedded/Pi Control, WebSocket Safety
+% Latches, and MuJoCo Locomotion
+% File: sections/03_system_architecture.tex
+% =============================================================================
+
+\section{System architecture}
+\label{sec:system_architecture}
+
+\texttt{dog1} separates human interaction, video streaming, network bridging, hard-timed \tkqty{1}{\kilo\hertz} supervision, and brushless field-oriented control across four asynchronous tiers bound together by deterministic binary and JSON wire protocols and single-source parameter generation. All architectural details below reflect the verified codebase at commit~\texttt{3b88c5e}; as disclosed in \cref{sec:introduction}, the embedded firmware and companion bridge have been compiled and executed strictly on host workstations and in simulation and have never been flashed onto physical target hardware.
+
+\subsection{Four tiers, rates, and transports}
+
+\Cref{fig:fig_four_tier_control_stack} summarizes the four tiers, their message rates, the three sequence spaces, and the parallel simulation path linking the Arduino-free production firmware sources.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig02_control_stack.pdf}
+  \caption{Four asynchronous tiers thread three sequence spaces from browser commands to twelve CAN drives, mirrored by a software-in-the-loop lane linking the compiled C++ firmware (\num{66}~C~ABI entry points) and generated MuJoCo model behind the unmodified Pi~4 bridge and browser app. Hardware lane (left) has never been flashed or wired.}
+  \label{fig:fig_four_tier_control_stack}
+\end{figure}
+
+\paragraph{Tier~1: zero-build browser operator application}
+The operator console is implemented as zero-build ES modules served without a package manager or bundler (\tkpath{app/serve.mjs} on Node~22+, zero npm dependencies). All DOM updates use \texttt{textContent} rather than \texttt{innerHTML}, authentication query tokens (\texttt{?token=}) are scrubbed from the browser address bar via \texttt{history.replaceState}, and deterministic UI-smell linting~\cite{tk2026p16} reports zero findings. While holding the active driver lease, the application transmits JSON~\cite{bray2017rfc8259} command frames every \tkqty{50}{\milli\second} (\tkqty{20}{\hertz}---six frames per \tkqty{300}{\milli\second} microcontroller watchdog window). Driving uses physical key codes (\tkpath{KeyW/A/S/D/Q/E}) rather than layout-sensitive characters, clears held drive keys on any modifier key, locks out driving and arming whenever the browser tab is hidden or unfocused, and filters gamepads with a \num{0.12} stick deadzone plus a release-before-press button latch carried across focus changes and reconnects. Pressing \texttt{Escape} triggers an immediate disarm from any DOM focus or modifier state.
+
+\paragraph{Tier~2: sandboxed Pi~4 WebSocket bridge}
+The Python service (\tkpath{firmware/pi/dog1_pi/server.py}) exposes a single RFC~6455 WebSocket~\cite{fette2011rfc6455} port (port~8765) multiplexing two endpoints: \texttt{/control} for JSON commands and telemetry, and \texttt{/video} for hardware-encoded V4L2 M2M MJPEG frames (up to \tkqty{30}{\fps} at $1280 \times 720$). On the serial side, the bridge opens Pi~4 UART3 via \tkpath{/proc/device-tree/aliases/uart3} at \tkqty{460800}{\baud} 8N1 (\tkqty{21.70}{\micro\second} per byte) in raw, non-blocking, exclusive (\texttt{TIOCEXCL}) mode and flushes stale kernel buffers via \texttt{tcflush(\allowbreak TCIOFLUSH)}.
+
+The installer (\tkpath{firmware/pi/setup_pi.sh}) enforces security and privilege isolation structurally: it refuses execution as \texttt{root}, writes a 128-bit random hexadecimal token to the Pi service token file under \texttt{umask~077} (\texttt{mode~600}) without printing it to stdout, and runs under a hardened \texttt{systemd} sandbox (a \tkqty{512}{\mebi\byte} \texttt{MemoryMax} cap, \texttt{NoNewPrivileges}, strict \texttt{ProtectSystem}, \texttt{ProtectHome}, \texttt{PrivateTmp}, and an empty capability bounding set). Non-loopback bindings refuse to start without a token file; token validation uses constant-time \texttt{hmac.compare\_digest}, while tokenless loopback binds (used by the simulation server) validate the HTTP \texttt{Origin} header, rejecting duplicate \texttt{Origin} headers, non-HTTP schemes, and non-loopback hosts with HTTP~403.
+
+Authority follows a strict single-driver lease with passive viewers. Crucially, \emph{passive viewers are never auto-promoted} when a driver disconnects: auto-promoting a disarmed viewer tab would emit \texttt{enable:false} within \tkqty{50}{\milli\second} and collapse a standing robot into limp \texttt{Idle} instead of allowing the microcontroller watchdog to transition cleanly into closed-loop \texttt{Holding}. Viewers are blocked from sending \texttt{enable}, \texttt{resume}, \texttt{clear\_fault}, or \texttt{Sync} frames, yet any client's plain stop (\texttt{flags~==~0}) writes immediately to the serial descriptor before awaiting and seizes the driver lease, placing the displaced driver under a \tkqty{0.5}{\second} demotion grace (\texttt{DEMOTED\_GRACE\_S}) so its in-flight disarmed keepalives cannot bounce control back. To prevent slow peers from stalling control, \texttt{/control} skips telemetry broadcasts whenever a client's write buffer reaches \tkqty{16}{\kibibyte} (below the library's \tkqty{32}{\kibibyte} high-water mark), \texttt{/video} drops frames whenever its write buffer is non-empty and drains unsolicited client frames (closing with code~1008), and a custom non-blocking WebSocket connection subclass aborts transports immediately on \texttt{pause\_writing()}, reaping vanished wireless peers within the \tkqty{5}{\second} ping interval $+$ \tkqty{5}{\second} timeout $+$ \tkqty{2}{\second} close bound ($\le\tkqty{12}{\second}$). If camera initialization fails, the bridge degrades cleanly to \texttt{/control}-only operation. Most importantly, \emph{the bridge never synthesizes motion or energizing commands}.
+
+\paragraph{Tier~3: Teensy~4.1 hard-timed \tkqty{1}{\kilo\hertz} supervisor}
+The primary controller targets a Teensy~4.1 (NXP \texttt{i.MX~RT1062} ARM Cortex-M7, C++20) executing a deterministic \tkqty{1}{\kilo\hertz} (\tkqty{1}{\milli\second}) control and supervision loop and emitting \tkqty{50}{\hertz} telemetry frames. Onboard sensing comprises a BNO086 inertial measurement unit on \texttt{SPI0} at \tkqty{3}{\mega\hertz} (\tkqty{400}{\hertz} game rotation vector), a VL53L1X time-of-flight (ToF) rangefinder on Arduino \texttt{Wire} (\texttt{I2C0} logical bus, mapped to the NXP \texttt{i.MX~RT1062} hardware peripheral \texttt{LPI2C1} on pins~18 and~19, \texttt{GPIO6[17:16]}) at \tkqty{400}{\kilo\hertz} sampled every \tkqty{40}{\milli\second} (\tkqty{25}{\hertz}), and four FSR402 footpad resistive dividers on analog channels \texttt{A0}\nobreakdash--\texttt{A3}. Per-pass ingestion caps of \num{64} CAN frames and \num{256} UART bytes prevent bursty traffic from starving the \tkqty{1}{\kilo\hertz} loop. Diagnostics stream at \tkqty{1}{\hertz} over USB CDC via a non-blocking \num{384}-byte stack formatter (worst-case \tkqty{301}{\byte}) that writes only when \texttt{availableForWrite()} is at least the message length (\texttt{>=~len}, \tkpath{firmware/include/usb_report.h}:52), eliminating Teensy's \tkqty{120}{\milli\second} blocking USB CDC transmit timeout---which would otherwise exceed the motor drives' \tkqty{100}{\milli\second} CAN watchdog.
+
+\paragraph{Tier~4: twelve brushless capstan drives}
+Twelve MKS XDrive Mini motor controllers running ODrive firmware \texttt{v0.5.1} (CANSimple protocol, 11-bit standard arbitration IDs, nodes~1\nobreakdash--12) execute inner \tkqty{8}{\kilo\hertz} field-oriented control loops using 14-bit AS5047P SPI magnetic encoders over a \tkqty{1}{\mega\bit\per\second} CAN bus. Each drive receives \tkqty{200}{\hertz} position setpoints (\texttt{Set\_Input\_Pos}), responds to \tkqty{100}{\hertz} encoder-estimate and \tkqty{25}{\hertz} phase-current ($I_q$) remote transmission requests (RTR), emits \tkqty{10}{\hertz} heartbeats, and enforces an independent \tkqty{0.1}{\second} on-drive hardware CAN watchdog that drops the axis limp upon bus silence. Node~1 additionally answers \tkqty{2}{\hertz} bus-voltage polls monitoring the shared \tkqty{24}{\volt} supply (under-voltage fault below \tkqty{18.0}{\volt}, low-battery telemetry flag below \tkqty{20.4}{\volt}, \tkqty{2.0}{\second} stale fail-safe).
+
+The drive configuration script (\tkpath{firmware/xdrive_config.py}) maps the MuJoCo joint impedance gains ($K_{\mathrm{p}} = \tkqty{80}{\newton\meter\per\radian}$, $K_{\mathrm{v}} = \tkqty{1}{\newton\meter\second\per\radian}$) through the capstan transmission ratio $N = 9.6$ and nominal mechanical efficiency $\eta = 0.9$ into motor-side ODrive gains:
+\begin{equation}
+\label{eq:odrive_gains}
+\begin{aligned}
+  G_{\text{j/m}} &= \frac{N^2 \eta}{2\pi} \approx \num{13.2009}\,\frac{\mathrm{N{\cdot}m{\cdot}s/rad}}{\mathrm{N{\cdot}m/(turn/s)}}, \\
+  k_{\mathrm{vel}} &= \frac{K_{\mathrm{v}}}{G_{\text{j/m}}} \approx \num{0.07575}, \qquad k_{\mathrm{pos}} = \frac{K_{\mathrm{p}}}{K_{\mathrm{v}}} = \num{80.0}.
+\end{aligned}
+\end{equation}
+The configurator parks each board's unused second axis at node~63 with heartbeats disabled (preventing stock \texttt{v0.5.1} duplicate node-1 collisions), sets \num{14} pole pairs, a \tkqty{20.6}{\ampere} current ceiling (\tkqty{10.3}{\ampere} in commissioning mode), a \tkqty{30.0}{\turn\per\second} velocity ceiling (above the \tkqty{22.9}{\turn\per\second} slew cap and \tkqty{11.2}{\turn\per\second} peak trot speed, avoiding stock \texttt{v0.5.1}'s \tkqty{2}{\turn\per\second} default trip), arms the \tkqty{0.1}{\second} watchdog timeout prior to enabling it, and verifies every parameter by read-back within relative tolerance $\max(10^{-5}, 10^{-4}|v|)$.
+
+\subsection{The CAN tier: frame budget, errata, strict FIFO transmit, and deterministic sensor buses}
+
+Maintaining a deterministic \tkqty{1}{\kilo\hertz} loop across twelve drives and two serial sensors requires bounding worst-case wire bandwidth, eliminating hardware mailbox reordering, and isolating peripheral stalls from the main tick. We quantify the committed CAN schedule, document the FlexCAN3 errata mitigations, and bound sensor-bus recovery latency below.
+
+\paragraph{Steady-state frame budget}
+Because ODrive \texttt{v0.5.1} does not broadcast encoder estimates spontaneously, the Teensy polls them explicitly via remote frames. Summing the committed message rates across $M = 12$ drives yields:
+\begin{align}
+  R_{\text{TX}} &= 12(200 + 100 + 25) + 2 = \tkqty{3902}{\frame\per\second}, \label{eq:can_tx} \\
+  R_{\text{RX}} &= 12(100 + 25 + 10) + 2  = \tkqty{1622}{\frame\per\second}, \label{eq:can_rx}
+\end{align}
+for a combined steady-state rate of $R_{\text{tot}} = \tkqty{5524}{\frame\per\second}$ (\cref{eq:can_tx,eq:can_rx}), plotted by message class in \cref{fig:fig_can_bus_frame_budget} and itemized by CANSimple arbitration identifier in \cref{tab:T5_can_identifiers}. Under ISO~11898-1~\cite{iso11898_1_2015} standard 11-bit framing, a worst-case 8-byte data frame spans \num{108} unstuffed frame bits plus up to $\lfloor(98-1)/4\rfloor = 24$ stuff bits (\num{132} wire bits) plus \num{3} inter-frame-space bits, or \tkqty{135}{\micro\second} at \tkqty{1}{\mega\bit\per\second}. Using worst-case stuffing allowances of roughly \num{130} bits per data frame and \num{50} bits per remote frame, the design log estimates a steady-state bus load of approximately \tkqty{600}{\kilo\bit\per\second} (\tkqty{60}{\percent} of \tkqty{1}{\mega\bit\per\second}). Because no physical CAN bus capture has been recorded, this figure is strictly a design estimate rather than measured utilization.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig03_can_frame_budget.pdf}
+  \caption{Twelve ODrive nodes generate \tkqty{5524}{\frame\per\second} at \tkqty{1}{\mega\bit\per\second} (\num{3902} transmitted plus \num{1622} received), leaving an estimated \tkqty{40}{\percent} bus-load margin before safety traffic. The annotated \tkqty{600}{\kilo\bit\per\second} (\tkqty{60}{\percent}) load is the design log's worst-case bit-stuffing estimate; no physical bus capture exists, and event-driven \texttt{Fault} e-stops (\tkqty{100}{\milli\second}) and \texttt{Idle} clears (\tkqty{50}{\milli\second}) are omitted.}
+  \label{fig:fig_can_bus_frame_budget}
+\end{figure}
+
+\begin{table}[tbp]
+  \centering
+  \caption{CANSimple arbitration identifiers ($\text{ID} = (\text{node} \ll 5) \mid \text{cmd}$) and steady-state 12-drive frame-budget arithmetic (\texttt{C}/\texttt{A} provenance; bit-load estimate carries \texttt{P} provenance from \texttt{docs/decisions.md}, lines~1911--1916). Nodes map FL~1--3, FR~4--6, BL~7--9, and BR~10--12 in order ab/ad, motor~A, motor~B.}
+  \label{tab:T5_can_identifiers}
+  \begin{tkwidebox}%
+  \small
+  \begin{tabularx}{\tkwidewidth}{@{}l l >{\raggedright\arraybackslash}X c l S[table-format=4.0] S[table-format=4.0] c@{}}
+    \toprule
+    Message class & Cmd ID & Direction & Nodes & Rate/node & {\shortstack[r]{TX\\(\tkunit{\frame\per\second})}} & {\shortstack[r]{RX\\(\tkunit{\frame\per\second})}} & Prov. \\
+    \midrule
+    \texttt{Heartbeat} & \texttt{0x01} & Drive $\to$ Teensy & 1\nobreakdash--12 & \tkqty{10}{\hertz} & 0 & 120 & \texttt{C} \\
+    \texttt{Estop} & \texttt{0x02} & Teensy $\to$ Drive & 1\nobreakdash--12 & \tkqty{10}{\hertz} (Fault) & {---} & {---} & \texttt{C} \\
+    \texttt{Set\_Axis\_State} & \texttt{0x07} & Teensy $\to$ Drive & 1\nobreakdash--12 & Event / \tkqty{10}{\hertz} & {---} & {---} & \texttt{C} \\
+    \texttt{Get\_Encoder\_Estimates} & \texttt{0x09} & RTR $+$ reply & 1\nobreakdash--12 & \tkqty{100}{\hertz} & 1200 & 1200 & \texttt{C} \\
+    \texttt{Set\_Input\_Pos} & \texttt{0x0C} & Teensy $\to$ Drive & 1\nobreakdash--12 & \tkqty{200}{\hertz} & 2400 & 0 & \texttt{C} \\
+    \texttt{Get\_Iq} & \texttt{0x14} & RTR $+$ reply & 1\nobreakdash--12 & \tkqty{25}{\hertz} & 300 & 300 & \texttt{C} \\
+    \texttt{Get\_Vbus\_Voltage} & \texttt{0x17} & RTR $+$ reply & 1 only & \tkqty{2}{\hertz} & 2 & 2 & \texttt{C} \\
+    \texttt{Clear\_Errors} & \texttt{0x18} & Teensy $\to$ Drive & 1\nobreakdash--12 & Event / \tkqty{10}{\hertz} & {---} & {---} & \texttt{C} \\
+    \midrule
+    \multicolumn{5}{@{}l}{Steady-state total (\tkqty{5524}{\frame\per\second}; design est.\ $\approx\tkqty{600}{\kilo\bit\per\second}$, \tkqty{60}{\percent} of \tkqty{1}{\mega\bit\per\second})} & 3902 & 1622 & \texttt{A}/\texttt{P} \\
+    \bottomrule
+  \end{tabularx}%
+  \end{tkwidebox}
+\end{table}
+
+\paragraph{Transmit pacing and strict single-mailbox FIFO}
+Multi-mailbox CAN peripherals arbitrate pending transmissions by lowest arbitration ID unless configured otherwise, letting a lower-ID \texttt{Set\_Axis\_State} (\texttt{0x07}) frame overtake an earlier \texttt{Set\_Input\_Pos} (\texttt{0x0C}) frame and arm a drive onto a stale setpoint (\cref{tab:T5_can_identifiers}). To guarantee FIFO wire ordering, \texttt{dog1}'s FlexCAN3 driver in \tkpath{firmware/lib/can_hw/src/can_hw.cpp} routes every transmitted frame through a software \texttt{TxPacer} (\num{40} frames held, \num{28} reserved for the 24-frame \texttt{Fault} $\to$ \texttt{Idle} clear-and-idle burst, draining at no less than \tkqty{5000}{\frame\per\second}, or \tkqty{5.0}{\frame\per\milli\second}, well above the \tkqty{3902}{\frame\per\second} periodic load), into a 64-entry software outbox, and finally into a \emph{single} hardware transmit mailbox (\texttt{MB9}) backed by a 63-slot software ring (\num{64} total queued slots $\ge 40$). Periodic telemetry and setpoint polling pauses whenever safety or mode frames occupy the outbox or an arm awaits confirmation. On receive, FlexCAN3's hardware RX FIFO (\texttt{MB0}\nobreakdash--\texttt{MB7}) pushes frames via an interrupt into a 256-slot single-producer/single-consumer ring stamped with ISR millisecond timestamps clamped wrap-safely against loop jitter.
+
+\paragraph{NXP \textup{\texttt{i.MX~RT1062}} silicon errata and vendor ISR isolation}
+Three hardware-level concurrency hazards documented in NXP's \texttt{i.MX~RT1060} Reference Manual and Chip Errata (\texttt{IMXRT1060RM}/\texttt{IMXRT1060CE}) on the FlexCAN3 block are mitigated directly in \tkpath{can_hw.cpp} (verified against NXP specifications, ARM Cortex-M7 Thumb-2 disassembly, and mock register harnesses, though not yet verified on live silicon):
+\begin{enumerate}
+  \item \emph{Erratum \textup{\texttt{ERR005829}} (first-mailbox arbitration stall):} With the RX FIFO enabled (\texttt{RFFN=0}), \texttt{MB8} is the lowest free mailbox; writing \texttt{TX\_ONCE} right before an arbitration scan can stall single-mailbox transmission. The driver permanently reserves \texttt{MB8} as an inactive dummy mailbox, transmits exclusively from \texttt{MB9}, and writes \texttt{TX\_INACTIVE} (\texttt{0x08000000}) \emph{twice} consecutively to \texttt{MB8} after every \texttt{MB9} activation (confirmed as two uncoalesced \texttt{str.w} stores in compiled Thumb-2 disassembly).
+  \item \emph{Erratum \textup{\texttt{ERR009527}} (transmit abort wedge):} Enabling \texttt{MCR[AEN]} and writing \texttt{TX\_ABORT} during active transmission or overload can wedge the sole transmit mailbox permanently, starving emergency stops. During freeze initialization, the driver explicitly clears \texttt{MCR[AEN]} (verified via \texttt{bic.w} in disassembly) and never writes \texttt{TX\_ABORT}. Instead, \texttt{abortTx()} flushes the software ring under an interrupt guard (\texttt{NVIC\_DISABLE\_IRQ} with \texttt{dsb}/\texttt{isb}) and allows at most one already-arbitrating wire frame ($\le\tkqty{135}{\micro\second}$) to finish before emergency-stop frames stream out in strict FIFO order.
+  \item \emph{Vendor ISR \textup{\texttt{IMASK1[15:8]}} masking:} Before chaining to the vendor \texttt{FlexCAN\_T4} interrupt handler, \texttt{dog1}'s ISR wrapper services \texttt{MB9}\nobreakdash--\texttt{MB15}, saves \texttt{IMASK1}, clears bits~15\nobreakdash--8, invokes the vendor handler strictly over \texttt{MB0}\nobreakdash--\texttt{MB7} (RX FIFO), restores \texttt{IMASK1[15:8]}, and services \texttt{MB9}\nobreakdash--\texttt{MB15} again. This closes a race in which the vendor handler previously consumed spilled RTR replies and left \texttt{MB9} wedged.
+\end{enumerate}
+
+\paragraph{Event-driven safety traffic (``Idle means idle'')}
+Upon entering \texttt{Fault}, the firmware aborts pending transmissions, empties the outbox, resets the pacer reserve, and repeats \texttt{Estop} (\texttt{0x02}) to all twelve drives every \tkqty{100}{\milli\second}. In \texttt{Idle}, the firmware alternates every \tkqty{50}{\milli\second} (\tkqty{100}{\milli\second} per class) between \texttt{Set\_Axis\_State(IDLE)} and selective \texttt{Clear\_Errors}, issuing \texttt{Clear\_Errors} \emph{only} to drives reporting solely watchdog (\texttt{0x800}) or e-stop (\texttt{0x4000}) bits. Real electrical or encoder faults therefore remain visibly latched rather than being silently wiped in \texttt{Idle}---the repository's ``Idle means idle'' rule.
+
+\paragraph{Bounded-latency sensor buses (\textup{\texttt{LPI2C1}} and \textup{\texttt{SPI0}})}
+Standard Arduino sensor libraries can block for tens to hundreds of milliseconds on a bus glitch, tripping the motor drives' \tkqty{100}{\milli\second} CAN watchdog. On \texttt{LPI2C1} (\texttt{I2C0} logical bus, pins~18 and~19), \tkpath{tof_hw.cpp} overrides stock Teensy \texttt{Wire} defaults by setting \texttt{MCFGR1~=~PRESCALE(0)~|~TIMECFG} (monitoring both \texttt{SCL} and \texttt{SDA} low) and \texttt{MCFGR3~=~PINLOW(47)}, enforcing a $47 \times 256 / \tkqty{24}{\mega\hertz} = \tkqty{501.3}{\micro\second}$ hardware stuck-bus timeout, gated by three status-register checks (requiring stop-detected \texttt{SDF=1} with zero error flags after reads). If the VL53L1X stalls holding \texttt{SDA} low, \texttt{recoverLpi2cNonBlocking()} (\tkpath{tof_hw.cpp}:135\nobreakdash--171) pulses \texttt{MCR\_RST}, pre-clears \texttt{GPIO6\_DR\_CLEAR} strictly before configuring \texttt{SCL} (pin~19) as \texttt{OUTPUT\_OPENDRAIN} (eliminating push-pull \texttt{HIGH} shoot-through glitches, verified in Thumb-2 disassembly), clocks up to \num{9} recovery pulses (\tkqty{5}{\micro\second} low, \tkqty{5}{\micro\second} high) stopping immediately once \texttt{SDA} releases, then switches \texttt{SDA} (pin~18) to \texttt{OUTPUT\_OPENDRAIN} after releasing high (\tkpath{tof_hw.cpp}:155\nobreakdash--157) to emit \texttt{START+STOP}. Explicit \texttt{delayMicroseconds()} waits total $\le\tkqty{99}{\micro\second}$ ($\le\tkqty{100}{\micro\second}$ including $\approx\tkqty{1}{\micro\second}$\nobreakdash--\tkqty{2}{\micro\second} GPIO, \texttt{MCR\_RST}, and \texttt{Wire.begin()} overhead, staying below \tkqty{10}{\percent} of one \tkqty{1}{\milli\second} tick).
+
+Similarly, \tkpath{imu_hw.cpp} binds directly to the CEVA SH-2 driver (per the CEVA SH-2 Reference Manual) over \texttt{SPI0} (\tkqty{3}{\mega\hertz}, \texttt{SPI\_MODE3}) to bypass SparkFun's blocking \tkqty{500}{\milli\second} interrupt wait, drives reset pin~8 strictly open-drain (pre-cleared via \texttt{GPIO7\_DR\_CLEAR}, limiting bench-ground current to $\le\tkqty{0.5}{\milli\ampere}$), and runs a post-confirmation silent-hang watchdog (\tkqty{500}{\milli\second} timeout, \num{3} fast reset attempts followed by \tkqty{2.0}{\second} slow retries). Crucially, the recovery attempt counter resets to zero \emph{only} upon decoding a finite, non-zero-norm ($\|q\|^2 > 10^{-12}$) game-rotation-vector quaternion---never on feature-command acknowledgements---preventing a degraded IMU from defeating retry backoff.
+
+\subsection{Single-source parameters and generated limits}
+
+All robot geometry, joint limits, bus rates, safety thresholds, and sensor timings live in a single Python file, \tkpath{cad/parameters.py} (\cref{app:parameters_anchors}), avoiding the cross-file drift common in multi-language robot stacks~\cite{ore2017dimensional,tola2024urdf}. During PlatformIO pre-build, \tkpath{firmware/gen_params.py} emits the git-ignored C++ header \tkpath{dog1_params.h} under \tkpath{firmware/include/} (enforcing ST~UM2510 VL53L1X timing invariants via strict exceptions rather than silent clamping), while \tkpath{app/gen_limits.py} writes the committed browser limits file \tkpath{app/src/limits.json}. The MuJoCo simulator (\tkpath{sim/model.py}) generates its XML model directly from the same module at runtime with no committed MJCF file.
+
+Both generators provide a \texttt{--check} drift gate enforced in CI. Because \tkpath{dog1_params.h} is intentionally git-ignored and generated during firmware builds, a clean clone must run the firmware build (or invoke \tkpath{gen_params.py} directly) before checking drift with \texttt{--check}. All firmware sources compile cleanly under \texttt{-Wall}, \texttt{-Wextra}, \texttt{-Wdouble-\allowbreak promotion}, and \texttt{-Werror} for both the Teensy~4.1 target and the host shared library with zero warnings. Defensive C++ integer and floating-point hygiene (unsigned modular timer deltas \texttt{(now\_ms - last\_ms) >= timeout\_ms}, explicit signed cast intervals, NaN-rejecting checks \texttt{!(x <= lim)}, and saturating integer packers) addresses known C/C++ integer-overflow hazards~\cite{dietz2015integer}; however, unlike companion Volume~III firmware repositories in this series~\cite{tk2026p10,tk2026p12}, \texttt{dog1} does \emph{not} run AddressSanitizer or UndefinedBehaviorSanitizer builds (\cref{sec:unverified_hardware}).
+
+Shared limits guaranteed identically across firmware, browser, and simulator include the peak joint torque ceiling
+\begin{equation}
+\label{eq:torque_cap}
+  \tau_{\max} = \tkqty{1.09}{\newton\meter} \times 9.6 \times 0.9 = \tkqty{9.4176}{\newton\meter}
+\end{equation}
+(contrasted with the \tkqty{8.66}{\newton\meter} $K_{\mathrm{t}}$-based limit at \tkqty{20.6}{\ampere} tracked for bench verification), joint slew ceilings of \tkqty{15.0}{\radian\per\second} during nominal motion and \tkqty{1.0}{\radian\per\second} during post-arm settling, and unified VL53L1X \texttt{Short} distance mode (\tkqty{33}{\milli\second} timing budget, \tkqty{40}{\milli\second} / \tkqty{25}{\hertz} period, $8 \times 8$ SPAD ROI) harmonized identically across CAD documentation, Teensy firmware, browser limits, and MuJoCo simulation.

@@ -1,0 +1,252 @@
+% =============================================================================
+% Appendix (A -- G)
+% =============================================================================
+\section{Task specifications, verbatim prompts, and oracle sequences}
+\label{app:tasks}
+
+Table~\ref{tab:app_tasks} expands Table~\ref{tab:kinebench_tasks} with verbatim prompts from \tkcode{kinebench/tasks.py} (\tkcode{a48b3d02} and \tkcode{96587d73}), exact physical scorer thresholds, and oracle tool sequences. Every physical target and placement pad is filtered through \tkcode{_graspable} and \tkcode{_placeable} so every seeded scene is solvable by construction through the 13 benchmark tools.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{Each of the seven KineBench tasks pairs a verbatim natural-language prompt with deterministic ground-truth thresholds and a minimal oracle tool sequence (\tkcode{kinebench/tasks.py}, commits \tkcode{a48b3d02} and \tkcode{96587d73}). The six physical tasks settle once for \tkqty{1.0}{\second} before scoring; \tkcode{count} skips settling.}
+  \label{tab:app_tasks}
+  \footnotesize
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{} l l S[table-format=3.0] S[table-format=2.0] >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.28in} @{}}
+    \toprule
+    Task ID & Body & {Time (s)} & {Calls} & Verbatim prompt template & Exact scorer thresholds & Oracle sequence \\
+    \midrule
+    \tkcode{pick-named} & \tkcode{STAND} & 240 & 40 & ``Pick up the \textup{\texttt{\{colour\}}} \textup{\texttt{\{kind\}}} and hold it.'' & Settle \tkqty{1.0}{\second}; lift $> 0.55 + h/2 + \tkqty{0.03}{\meter}$; \mbox{\tkcode{by_robot}} \& not \mbox{\tkcode{by_other}}; distractors $\le \tkqty{0.05}{\meter}$ \& $< \tkqty{15}{\degree}$; running & \tkcode{stand} $\to$ \mbox{\tkcode{pick(target)}} $\to$ \mbox{\tkcode{finish("done")}} \\
+    \tkcode{place-on-pad} & \tkcode{STAND} & 240 & 40 & ``Put the \textup{\texttt{\{item.label\}}} on the \textup{\texttt{\{pad.colour\}}} square pad, standing up.'' & Settle \tkqty{1.0}{\second}; $|x-x_p|, |y-y_p| < \tkqty{0.035}{\meter}$; $|z-(0.554+h/2)| < \tkqty{0.01}{\meter}$; $\|v\| < \tkqty{0.02}{\meter\per\second}$; upright; released; running & \tkcode{stand} $\to$ \tkcode{pick} $\to$ \tkcode{place} $\to$ \mbox{\tkcode{finish("done")}} \\
+    \tkcode{count} & \tkcode{STAND} & 120 & 40 & ``How many \textup{\texttt{\{colour\}}} objects are on the table in front of you? Answer with finish, giving just the number.'' & No settle; finite state; unique integer ($\le 6$ whole digits; \tkcode{96587d73} allows all-zero frac $\le 6$ digits) $= w \in \{1,2,3\}$; chance $1/3$ & \mbox{\tkcode{finish(str(w))}} \\
+    \tkcode{nearest-hand} & \tkcode{STAND} & 240 & 40 & ``Pick up whichever object on the table is nearest your \textup{\texttt{\{side\}}} hand, and hold it.'' & Reuses \tkcode{pick-named} settled scorer; 2-D gap $> \tkqty{0.04}{\meter}$ from $(0,\pm 0.17)$ (\tkqty{3.34}{\centi\meter} hanging, \tkqty{0.51}{\centi\meter} after \mbox{\tkcode{stand()}}) & \tkcode{stand} $\to$ \mbox{\tkcode{pick(target)}} $\to$ \mbox{\tkcode{finish("done")}} \\
+    \tkcode{sort-two} & \tkcode{STAND} & 360 & 60 & ``Put each block on the pad of its own colour: ...'' & Settle \tkqty{1.0}{\second}; both blocks satisfy \tkcode{_placed} (on pad, released, still, upright) and running; partial $k/2$ ($0.5$ if faulted) & \tkcode{stand} $\to$ $2\times$(\tkcode{pick}, \tkcode{place}) $\to$ \tkcode{finish} \\
+    \tkcode{walk-to-ball} & \tkcode{LEGS} & 240 & 40 & ``Walk over to the orange ball and stop within half a metre of it.'' & Settle \tkqty{1.0}{\second}; no fall ($\le \tkqty{40}{\degree}$ tilt, $z \ge \tkqty{0.28}{\meter}$); ball moved $\le \tkqty{0.05}{\meter}$; gap $< \tkqty{0.56}{\meter}$; standing, $\|v_{\mathrm{root}}\| < \tkqty{0.02}{\meter\per\second}$, running & \tkcode{stand} $\to$ \tkcode{walk_to} (scaled, \tkcode{atan2}) $\to$ \tkcode{finish} \\
+    \tkcode{walk-and-pick} & \tkcode{LEGS} & 240 & 40 & ``Walk up to the table, pick up the \textup{\texttt{\{target.label\}}} and hold it.'' & Single \tkqty{1.0}{\second} settle; no fall; \tkcode{pick-named} checks; \tkcode{behaviour=="stand"} and $\|v_{\mathrm{root}}\| < \tkqty{0.02}{\meter\per\second}$ & \tkcode{stand} $\to$ \tkcode{walk_to} ($d-\tkqty{0.02}{\meter}$) $\to$ \tkcode{pick} $\to$ \tkcode{finish} \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+\section{Complete MCP tool schemas and bounds by branch}
+\label{app:tool_schemas}
+
+Table~\ref{tab:app_tool_schemas} documents every parameter, execution mode, lock discipline, and return contract across the 14 tools exposed by \tkcode{mcp_server/server.py} on both unmerged branches, together with KineBench's \tkcode{finish} schema. As described in \S\ref{sec:episode_scoring}, KineBench hides \tkcode{say} and \tkcode{listen} and intercepts \tkcode{finish(answer: str)} directly inside \tkcode{Episode.call} before \tkcode{mcp.server.call_tool}.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{All 14 MCP tools enforce uniform lock and error semantics across both branches, with tighter \tkcode{walk_to} and \tkcode{pick} bounds on the skills branch ($\Delta$, bold). Audio tools \tkcode{say} and \tkcode{listen} ($^\dagger$) are hidden in KineBench; \tkcode{finish} ($^\ddagger$) is added solely by \tkcode{Episode.tools()}.}
+  \label{tab:app_tool_schemas}
+  \footnotesize
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{} l c c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    Tool & Async & Lock & KineBench branch (\tkcode{96587d73}) & Skills branch (\tkcode{7197f8e3}) & Return / contract \\
+    \midrule
+    \tkcode{get_status} & no & no & \emph{(none)} & \emph{(none)} & Strict JSON telemetry; redacts arm path; exposes \tkcode{call_log_error} \\
+    \tkcode{look} & no & no & \tkcode{camera: str = "depth"} & \tkcode{camera: str = "depth"} & JPEG (q=85); 5 sim cams (no sim wrists) \\
+    \tkcode{locate} & no & no & \tkcode{u, v: Finite} ($640\times 480$) & \tkcode{u, v: Finite} ($640\times 480$) & Base $(x,y,z)$ from $7\times 7$ median depth \\
+    \tkcode{stand} & yes & yes & \emph{(none)} & \emph{(none)} & \tkcode{"Done: standing"} or \tkcode{"Failed: ..."} \\
+    \tkcode{point_head} & yes & yes & \tkcode{pan_degrees}, \tkcode{tilt_degrees: Finite = 0.0} & \tkcode{pan_degrees}, \tkcode{tilt_degrees: Finite = 0.0} & Daemon clamps $\pm \tkqty{69}{\degree}$ pan, $\pm \tkqty{34}{\degree}$ tilt \\
+    \tkcode{walk_to} & yes & yes & \tkcode{forward, left: [-2, 2]}; \textbf{\tkcode{heading: Finite}} & \tkcode{forward, left: [-2, 2]}; \textbf{\tkcode{heading}: $[\tkqty{-90}{\degree}, \tkqty{90}{\degree}]$ ($\Delta$)} & Obstacle-checked walk + mandatory final \tkcode{stand} \\
+    \tkcode{turn} & yes & yes & \tkcode{degrees: Finite} $[\tkqty{-90}{\degree}, \tkqty{90}{\degree}]$ & \tkcode{degrees: Finite} $[\tkqty{-90}{\degree}, \tkqty{90}{\degree}]$ & Calls \mbox{\tkcode{walk_to(0, 0, degrees)}} \\
+    \tkcode{pick} & yes & yes & \tkcode{x, y, z: Finite}; \textbf{\tkcode{width}: $[0.01, 0.07]$; no \tkcode{height}} & \tkcode{x, y, z: Finite}; \textbf{\tkcode{width}: $[0.01, 0.05]$; \tkcode{height}: $[0.01, 0.50]$ $|$ \tkcode{None} ($\Delta$)} & Grasps, weighs, checks hold; \tkcode{7197f8e3} omits \tkcode{height} $\to$ \tkqty{0.50}{\meter} envelope \\
+    \tkcode{place} & yes & yes & \tkcode{x, y, z: Finite} & \tkcode{x, y, z: Finite} & Lowers to $z + \tkqty{0.01}{\meter}$, checks arrival, releases, retracts/parks \\
+    \tkcode{release} & yes & yes & \tkcode{hand: Literal["left","right"]} & \tkcode{hand: Literal["left","right"]} & Opens gripper, clears \tkcode{held}/\tkcode{payload}, stows if clear \\
+    \tkcode{say}$^\dagger$ & no & no & \tkcode{text: str} ($\le 800$) & \tkcode{text: str} ($\le 800$) & Piper+\tkcode{aplay} or \tkcode{espeak-ng --stdin} (process-group kill) \\
+    \tkcode{listen}$^\dagger$ & no & no & \tkcode{seconds: Finite = 5.0} & \tkcode{seconds: Finite = 5.0} (clamped $[1, 15]\,\tkunit{\second}$) & \tkcode{arecord} + \tkcode{whisper.cpp}, warning prefix \& \tkcode{json.dumps} \\
+    \tkcode{show_face} & no & no & \tkcode{expression}: 6 literals; \tkcode{text} ($\le 120$) & \tkcode{expression}: 6 literals; \tkcode{text} ($\le 120$) & Sends expression \& caption to \tkcode{Phone.face} / \tkcode{SimPhone} \\
+    \tkcode{stop} & no & no & \emph{(none)} & \emph{(none)} & Immediate \mbox{\tkcode{link.call("stop")}}; bypasses \tkcode{_motion} \\
+    \tkcode{finish}$^\ddagger$ & --- & --- & \tkcode{answer: str} (intercepted) & \emph{(KineBench only)} & Ends episode; bypasses Pydantic \& \tkcode{mcp_calls.jsonl} \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+\section{Strict-JSON and reach-cache guards}
+\label{app:json_cache}
+
+Table~\ref{tab:app_json_cache} lists every RFC~8259~\cite{bray2017rfc8259} JSONL and reach-cache guard implemented in \tkcode{kinebench/}. Reach-cache entries follow two canonical key grammars (after mapping $-0.0 \to 0.0$):
+\begin{align}
+  k_{\mathrm{grasp}} &= \textup{\texttt{g:<side>:<x>:<y>:<kind>:<half\_h>:<width>}}, \label{eq:key_g} \\
+  k_{\mathrm{place}} &= \textup{\texttt{p:<side>:<x>:<y>:<kind>:<half\_h>:<width>:<top>}}. \label{eq:key_p}
+\end{align}
+The cache file \tkcode{kinebench-reach-<digest16>.json} hashes the raw bytes of six source files (\tkcode{spec/actuators.py}, \tkcode{spec/robot.py}, \tkcode{spec/kinematics.py}, \tkcode{skills/kinematics.py}, \tkcode{skills/robot.py}, and \tkcode{kinebench/tasks.py}) with the height tuple \tkcode{TABLE_TOP:DROP:STAND.base_height}. Tests redirect the cache directory through \tkcode{TK1_REACH_CACHE_DIR} (defaulting to \tkcode{$XDG_CACHE_HOME/tk1} or \tkcode{.cache/tk1} under \tkcode{Path.home()}) and clear it with \tkcode{_reset_reach_cache(path)}.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{Ten RFC~8259 JSONL and SHA-256 reach-cache invariants harden every persisted benchmark log and cache file (\tkcode{kinebench/}, commits \tkcode{a48b3d02} and \tkcode{96587d73}).}
+  \label{tab:app_json_cache}
+  \small
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.05in} >{\raggedright\arraybackslash}p{1.45in} >{\raggedright\arraybackslash}p{1.02in} >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    Guard & Constant / symbol & Source file & Enforced invariant \\
+    \midrule
+    Finite floats & \tkcode{_parse_finite_float}, \tkcode{allow_nan=False} & \tkcode{agents.py}, \tkcode{__main__.py} & Rejects \tkcode{NaN}, $\pm\infty$, and binary64 overflow (\tkcode{1e309}) on read and write \\
+    Duplicate keys & \tkcode{_reject_duplicate_keys} & \tkcode{agents.py} & Rejects repeated object keys at any level via \tkcode{object_pairs_hook} \\
+    LF/CRLF split & \tkcode{newline=""}, LF + $\le 1$ CR & \tkcode{__main__.py} & Preserves valid JSON chars \tkcode{U+2028}, \tkcode{U+2029}, \tkcode{U+0085} without splitting lines \\
+    ASCII blank skip & \textup{\texttt{line.strip(" \textbackslash t")}} & \tkcode{__main__.py} & Refuses lines holding non-ASCII whitespace instead of ignoring them \\
+    Iterative depth & \tkcode{MAX_ARG_DEPTH = 64} (root 72) & \tkcode{episode.py}, \tkcode{__main__.py} & Explicit stack blocks \tkcode{RecursionError} DoS in JSON and \tkcode{mcp._plain} \\
+    Surrogates & \tkcode{_clean_utf8_tree}, \tkcode{_assert_valid_utf8} & \tkcode{episode.py}, \tkcode{__main__.py} & Replaces \textup{\texttt{[\textbackslash ud800-\textbackslash udfff]}} with \tkcode{U+FFFD} on write; rejects on load \\
+    Fallback/schema & \tkcode{_fallback_record}, \tkcode{_validate_record} & \tkcode{episode.py}, \tkcode{__main__.py} & Guarantees valid JSONL per episode; validates rows with \tkcode{path:lineno} errors \\
+    Markdown escape & \tkcode{_md_cell} & \tkcode{__main__.py} & Escapes \tkcode{|} and collapses CR/LF in report cells; tabulates unknown tasks \\
+    Content digest & \tkcode{_reach_digest} (16-hex SHA-256) & \tkcode{tasks.py} & Hashes 6 kinematic/planner files + scene heights; auto-invalidates on edit \\
+    Regex \& atomic & \tkcode{_REACH_KEY_RE}, \tkcode{0o700}/\tkcode{0o600} & \tkcode{tasks.py} & Checks Eqs.~\eqref{eq:key_g}\nobreakdash--\eqref{eq:key_p} + \tkcode{bool}; \tkcode{mkstemp} + \tkcode{fchmod} + \tkcode{os.replace}; lock freed in IK \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+\section{TK1Face wire protocol and verbatim refusal reasons}
+\label{app:wire_protocol}
+
+Table~\ref{tab:app_wire_protocol} specifies all five newline-delimited JSON operations served on TCP~8766 (\tkcode{RobotLink.swift} at \tkcode{a48b3d02}; split across \tkcode{RobotProtocol.swift} and \tkcode{Sensors.swift} at \tkcode{96587d73}) together with the seven refusal strings allowlisted in \tkcode{skills/phone.py} (\tkcode{REASONS}). Any peer refusal outside this exact allowlist is suppressed and replaced with a fixed diagnostic so an untrusted local-network device cannot inject instructions into tool outputs.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{All five TCP~8766 JSON-lines replies emit fixed key sets (\tkcode{Sensors.swift} and \tkcode{RobotProtocol.swift} at \tkcode{96587d73}) paired with a seven-string client refusal allowlist (\tkcode{skills/phone.py} \tkcode{REASONS}). Requests are capped at \tkqty{64}{\KiB} and nesting depth~8.}
+  \label{tab:app_wire_protocol}
+  \small
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{} l >{\raggedright\arraybackslash}p{1.45in} >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    Op & Request keys & Exact success reply keys (\tkcode{"ok": true}) and behavioural notes \\
+    \midrule
+    \tkcode{face} & \tkcode{op}, \tkcode{id}, \tkcode{expression}, \tkcode{text} & \tkcode{id}, \tkcode{ok}; mutates \mbox{\tkcode{@MainActor}} \tkcode{Face} (6 expressions); Python client caps caption at 120 chars \\
+    \tkcode{photo} & \tkcode{op}, \tkcode{id} & \tkcode{id}, \tkcode{ok}, \tkcode{camera} (\tkcode{"rear"}), \tkcode{width}, \tkcode{height}, \tkcode{intrinsics}, \tkcode{jpeg}, \tkcode{age}; stale frames send \tkcode{id}, \tkcode{ok}, \tkcode{age} only \\
+    \tkcode{depth} & \tkcode{op}, \tkcode{id} & \tkcode{id}, \tkcode{ok}, \tkcode{width}, \tkcode{height}, \tkcode{intrinsics}, \tkcode{depth}, \tkcode{transform}, \tkcode{age}; low-confidence LiDAR $\to$ \tkcode{Float32.nan}; stale sends \tkcode{id}, \tkcode{ok}, \tkcode{age} \\
+    \tkcode{pose} & \tkcode{op}, \tkcode{id} & \tkcode{id}, \tkcode{ok}, \tkcode{transform}, \tkcode{tracking}, \tkcode{session}, \tkcode{age}; client pins to first \tkcode{session} UUID after \mbox{\tkcode{new_origin()}} \\
+    \tkcode{status} & \tkcode{op}, \tkcode{id} & \tkcode{id}, \tkcode{ok}, \tkcode{mount} (\tkcode{"head"}), \tkcode{battery}, \tkcode{thermal}, \tkcode{faces}; battery read via short \mbox{\tkcode{@MainActor}} hop \\
+    \midrule
+    \multicolumn{3}{@{} >{\raggedright\arraybackslash}p{\tkwidewidth} @{}}{Verbatim allowlisted refusal reasons (\tkcode{skills/phone.py} \tkcode{REASONS} $\equiv$ \tkcode{ios/TK1Face}): (1)~\tkcode{"the camera session is interrupted"}; (2)~\tkcode{"no camera frame yet"}; (3)~\tkcode{"no LiDAR depth yet"}; (4)~\tkcode{"the phone's reply held a number that is not finite"}; (5)~\tkcode{"the phone could not encode its reply"}; (6)~\tkcode{"the request is not a JSON object"}; (7)~\tkcode{"the app has no such expression"}; plus \tkcode{"unknown op <op>"}.} \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+\section{ARKit sensor lifecycle state machine}
+\label{app:ownership}
+
+\mbox{Figure}~\ref{fig:arkit_sensor_lifecycle_state_machine} depicts the ARKit sensor lifecycle state machine in \tkcode{ios/TK1Face/SensorsState.swift}. It includes the lock-guarded \tkcode{SensorsController<Frame>} wrapper added at commit \tkcode{96587d73}. Complete concurrency annotations and LOC counts across all 12 companion Swift files appear in Table~\ref{tab:tk1face_ownership} (\S\ref{sec:tk1face}); pure-logic transition tests execute directly on macOS (T2), while all 12 source files pass T1 iPhoneOS SDK typechecking.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_arkit_sensor_lifecycle_state_machine.pdf}
+  \caption{ARKit lifecycle transitions in \tkcode{SensorsState.swift} discard pre-reset frames (\tkqty{0.25}{\second}), apply exponential retry backoff ($\min(10, 2^{n-1})\,\tkunit{\second}$), mint a fresh world UUID after \tkqty{10}{\second} of relocalizing, and gate stale frames outside $[-0.02, 0.2]\,\tkunit{\second}$ (macOS pure-logic tests [T2], iPhoneOS Swift~5/6 typechecked [T1], never run on an iPhone).}
+  \label{fig:arkit_sensor_lifecycle_state_machine}
+\end{figure}
+
+\section{Reproduction commands and pinned commit matrix}
+\label{app:repro}
+
+Table~\ref{tab:app_repro_commands} summarizes the verification targets, pinned commits, and recorded evidence status; the shell listing below provides the exact commands run from clean git archives. Machine-generated T1 sidecars (\tkcode{figures/data/t1_validation_96587d73.json} and \tkcode{figures/data/t1_cross_branch_audit.json}) record the pinned commit SHAs, git archive SHA-256 hashes, Python, MuJoCo, NumPy, Pydantic, \tkcode{swiftc}, and iPhoneOS SDK versions, reach-cache digest (\tkcode{fdf5a105293b93a1}), and every episode and planner metric.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{Pinned commits and verification status across all ten deterministic reproduction targets (T1 sidecars stored in \tkcode{figures/data/t1_validation_96587d73.json} and \tkcode{figures/data/t1_cross_branch_audit.json}; exact shell invocations appear in the listing below).}
+  \label{tab:app_repro_commands}
+  \small
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.65in} >{\raggedright\arraybackslash}p{1.28in} >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    Verification target & Pinned commit(s) & Recorded status and evidence tier \\
+    \midrule
+    Task catalog (\tkcode{list}) & \tkcode{a48b3d02}, \tkcode{96587d73} & 7 tasks verified (T1/T2) \\
+    Per-seed validity (21 cells) & \tkcode{96587d73} & 21/21 \tkcode{ok}, 0 errors (T1) \\
+    \tkcode{seer} baseline (6 seeds) & \tkcode{96587d73} & 3/6 solved, 10 calls/ep (T1/T2) \\
+    Cross-branch planner audit & \tkcode{96587d73}, \tkcode{7197f8e3} & 18/21 oracle (exact $h$), 17/21 (\tkcode{None}); 2/6 \tkcode{seer} $> \tkqty{0.05}{\meter}$ (T1) \\
+    Summary report (\tkcode{report}) & \tkcode{a48b3d02}, \tkcode{96587d73} & Strict RFC~8259 JSONL + chance row (T2) \\
+    KineBench / phone tests & \tkcode{a48b3d02}, \tkcode{96587d73} & 150 $\to$ 153 test functions defined (T2) \\
+    Skills / MCP tests & \tkcode{edfd7ab4}, \tkcode{7197f8e3} & 144 $\to$ 151 core + 174 extra functions (T2) \\
+    macOS Swift logic harness & \tkcode{96587d73} & Pure-Swift depth \& controller tests (T2) \\
+    iPhoneOS Swift~5 typecheck & \tkcode{96587d73} & Exit~0, 0 diagnostics across 12 files (T1) \\
+    iPhoneOS Swift~6 typecheck & \tkcode{96587d73} & Exit~0, 0 diagnostics across 12 files (T1) \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+\noindent\begin{minipage}{\linewidth}
+\begin{small}
+\begin{verbatim}
+# 1. Task catalog, 21-cell validity, seer baseline, and report
+python -m kinebench list
+python -m kinebench validate --seeds 3
+python -m kinebench run --agent seer --tasks pick-named \
+  --seeds 6 --out <dir>
+python -m kinebench report <records.jsonl>
+
+# 2. KineBench/phone and Skills/MCP pytest suites
+pytest tests/test_kinebench.py tests/test_phone.py
+pytest tests/test_skills.py tests/test_mcp_cameras.py \
+  tests/test_mcp_errors.py
+
+# 3. macOS Swift harness and iPhoneOS Swift 5 / Swift 6 checks
+xcrun swiftc -O -swift-version 5 -strict-concurrency=complete \
+  -warnings-as-errors <pure_swift_files> <harness.swift>
+xcrun --sdk iphoneos swiftc -typecheck \
+  -target arm64-apple-ios18.0 -swift-version 5 \
+  -warn-concurrency -warnings-as-errors ios/TK1Face/*.swift
+xcrun --sdk iphoneos swiftc -typecheck \
+  -target arm64-apple-ios18.0 -swift-version 6 \
+  -strict-concurrency=complete -warnings-as-errors \
+  ios/TK1Face/*.swift
+\end{verbatim}
+\end{small}
+\end{minipage}
+
+\section{Audit provenance, open majors, and post-freeze rounds}
+\label{app:provenance}
+
+Extending practices from modern and automated peer code review~\cite{bacchelli2013expectations,cihan2025automated} to strictly blind multi-seat adversarial review~\cite{tk2026p01,tk2026p02}, both unmerged code branches underwent iterative audits across three independent anonymized reviewer seats (A, B, and C). In each round, every seat audited one pinned commit blind, assigned a 0\nobreakdash--10 quality score and verdict (\tkcode{NEEDS_WORK} or \tkcode{PASS_10}), and enumerated findings by severity (\emph{critical}, \emph{major}, \emph{minor}, \emph{improvement}); each subsequent fix round added deterministic regression tests per finding. Reviewer verdicts and reviewer-run commands are classified strictly as T3 process provenance and never substitute for T1 system measurements. This paper pins its code freeze to commit \tkcode{96587d73} (KineBench/iOS Round~21) and commit \tkcode{7197f8e3} (Skills/MCP Round~10).
+
+Table~\ref{tab:r9_r10_findings} records the four \tkcode{edfd7ab4} (Round~9) findings and their committed \tkcode{7197f8e3} (Round~10) fixes, and Table~\ref{tab:open_majors_freeze} enumerates all open major findings remaining at both code-freeze commits (3 at \tkcode{96587d73}, 8 at \tkcode{7197f8e3}) alongside the post-freeze commits that targeted them.
+
+\begin{table*}[tbp]
+  \centering
+  \caption{All four Round-9 findings at commit \tkcode{edfd7ab4} (T3) received committed fixes and regression tests at commit \tkcode{7197f8e3} (10 files, $+1{,}867/{-}521$ lines), whose subsequent blind review logged 8 open major findings (scores 7, 7, 7; Table~\ref{tab:open_majors_freeze}).}
+  \label{tab:r9_r10_findings}
+  \small
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{} l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.28in} @{}}
+    \toprule
+    ID & Sev. & \tkcode{edfd7ab4} behaviour (T3) & Committed \tkcode{7197f8e3} fix & Regression test tail \\
+    \midrule
+    \tkcode{R9-A1} & Crit. & \tkcode{pick} ignored parked arm, tipped bottle, returned ok & Persist tuple via \tkcode{rpc_set_parked}; refuse \tkcode{pick} on parked side; \tkcode{_sync_parked_motion} & \tkcode{parked_arm_persist_and_pick_refusal} \\
+    \tkcode{R9-A2} & Crit. & Omitting \tkcode{height} dropped object checks; bottle tipped \tkqty{13}{\centi\meter} away & Fail-closed \tkcode{MAX_HEIGHT = 0.50 m} envelopes (471/1,170 targets, 2,750 poses); upright cone still open on \tkcode{None} & \tkcode{omitted_height_fail_closed_envelope} \\
+    \tkcode{R9-A3} & Minor & Straight-back check failed open when parked dims omitted & Fail closed to \tkcode{(0.05, 0.50) m}; analytic swept-box \tkcode{_straight_back_clear} & \tkcode{swept_straight_back_no_tunneling} \\
+    \tkcode{R9-A4} & Impr. & Six \tkcode{can_tuck=True} returns bypassed \tkcode{_torso_sag_safe} & Live post-move sag re-check + \tkcode{_sag_unstick_pose} half-chord recovery & \tkcode{live_sag_reverify_and_unstick} \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+\begin{table*}[tbp]
+  \centering
+  \caption{All 11 open major findings logged at the two paper code-freeze commits (\tkcode{96587d73}: 3 majors; \tkcode{7197f8e3}: 8 majors; T3) were subsequently targeted in post-freeze repository commits \tkcode{930a3d4} and \tkcode{ae0c1314} (disclosed below).}
+  \label{tab:open_majors_freeze}
+  \small
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{} l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.82in} @{}}
+    \toprule
+    Freeze commit & Count & Open major findings logged at code freeze (T3) & Follow-up \\
+    \midrule
+    \tkcode{96587d73} (KB/iOS R21) & 3 (B:1, C:2) & (1)~Non-exclusive same-second KineBench run folders could clobber \tkcode{episodes.jsonl}; (2)~\tkcode{skills/phone.py} array-coercion complexity and empty $(0, W)$ depth-map edge cases; (3)~\tkcode{sim/train/ppo.py} checkpoint key/type allowlists and test modularity & \tkcode{930a3d4} (R22) \\
+    \tkcode{7197f8e3} (Skills R10) & 8 (A:2, B:2, C:4) & (1)~Raw \tkcode{height=None} returned $0.70$ in Eq.~\eqref{eq:upright_cone} and untruthful failure hints; (2)~slender tall-bottle placing exceeded static tipping cone $\arctan(w/h)$; (3)~tall-bottle (\tkqty{0.30}{\meter}) retraction gravity-lag torso exit and open-jaw centering; (4)~\tkcode{STAND} parked-arm recovery hinted \tkcode{walk_to(-0.2)} without depth clearance; (5)~shy-open release (\tkqty{1.25}{\radian}) did not persist parked state; (6)~non-holonomic \tkcode{WHEELS} straight-back tolerance and FOV-clipped overhead strip false stops; (7)~\tkcode{reach_check} stow outside \tkcode{@_abortable}, \tkcode{_walk} finally masking \tkcode{Cancelled}/\tkcode{Stopped}, \tkcode{_rollout_step} vs.\ linear \tkcode{path_in_torso}, and \tkcode{_sag_unstick_pose} table-dip check; (8)~\tkcode{ControlLoop.set_parked} validation and \tkcode{sysid.bench.Guard} non-finite checks & \tkcode{ae0c1314} (R11) \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table*}
+
+Figure~\ref{fig:review_council_score_trajectory} plots per-round scores and findings through the paper's code-freeze commits \tkcode{96587d73} (KineBench/iOS Rounds~1\nobreakdash--21) and \tkcode{7197f8e3} (Skills/MCP Rounds~1\nobreakdash--10). Across the KineBench/iOS branch through Round~21, scores spanned 7\nobreakdash--10 with zero criticals, two \tkcode{PASS_10} verdicts (Round~7 seat~C, Round~8 seat~B), scores 8, 9, and~9 at \tkcode{a48b3d02}, and scores 9, 8, and~8 with 3 major findings at \tkcode{96587d73}. On the skills/MCP branch through Round~10, scores spanned 3\nobreakdash--8 with criticals in Rounds~1, 2, 7, 8, and~9 (\tkcode{edfd7ab4}: scores 4, 8, and~7, driven by seat~A's two critical silent manipulation failures), followed by scores 7, 7, and~7 with 8 major findings at \tkcode{7197f8e3}.
+
+\paragraph{Post-freeze ledger disclosure}
+The repository provenance ledger (\tkcode{figures/data/council_scores_p08.json}) also records four post-freeze rounds executed after commits \tkcode{96587d73} and \tkcode{7197f8e3}. On the KineBench/iOS branch, Rounds~22\nobreakdash--24 (\tkcode{930a3d4}: scores 9, 10, 9; \tkcode{49907e1}: 10, 9, 9; \tkcode{1645598}: 9, 9, 10) closed all three R21 majors and reported zero critical and zero major findings across all three rounds, focusing on PPO checkpoint hardening alongside exclusive KineBench run folders and exact-\tkcode{ndarray} phone coercion. Conversely, on the skills/MCP branch, Round~11 (\tkcode{ae0c1314}) closed the eight R10 majors but introduced a regression in the new empty-retract open-jaw centering and tall-bottle/parked-recovery logic, dropping audit scores to \emph{3, 6, and~6 with 1 critical and 11 major findings} (later targeted by post-ledger commit \tkcode{0d2970ca}). Disclosing this post-freeze dip alongside substantial inter-seat dispersion~\mbox{\cite{panickssery2024self,goel2025greatmodels,kim2025correlated}} underscores why blind multi-seat review serves as an adversarial defect generator feeding deterministic regression suites rather than a monotonic convergence certificate or standalone capability metric.
+
+\begin{figure*}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig_review_council_score_trajectory.pdf}
+  \caption{Blind three-seat audits through the paper's code-freeze commits show sustained 8\nobreakdash--9 scores across 21 KineBench/iOS rounds through \tkcode{96587d73} (panel~a; zero criticals) versus recurring critical and major findings across 10 skills/MCP rounds through \tkcode{7197f8e3} (panel~b; T3 process provenance, not capability measurements). Seats A (circles, solid), B (squares, dashed), and C (triangles, dotted) score each pinned commit on 0\nobreakdash--10; stars mark \tkcode{PASS_10} verdicts, and lower strips count reported critical (vermilion hatch) and major (grey) findings per round (not deduplicated across seats). Post-freeze KineBench Rounds~22\nobreakdash--24 and the skills Round~11 regression (\tkcode{ae0c1314}, scores 3/6/6, 1 critical) are disclosed in text.}
+  \label{fig:review_council_score_trajectory}
+\end{figure*}

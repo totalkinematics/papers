@@ -1,0 +1,497 @@
+{
+ "figure": "fig07_fault_coverage",
+ "robot_commit": "14990fa59d98bf824002a00e6d40039211186d16",
+ "columns": [
+  "figure",
+  "quantity",
+  "value",
+  "label",
+  "anchor",
+  "commit_sha"
+ ],
+ "rows": [
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "(a) log axis",
+   "value": "seeds (count, log scale), ticks at 100, 300, 1,000, 3,000 and 10,000",
+   "label": "plan-doc",
+   "anchor": "outlines/design_plan.md:727",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "(a) ticks column",
+   "value": "printed only where a source reports ticks; en dash = not reported; n/a for named test cases",
+   "label": "plan-doc",
+   "anchor": "outlines/design_plan.md:730-734; sections/09_verification.tex:41-52",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "(a) commit groups",
+   "value": "f493f1b: F3, F4; eaddb6e: F5, F6, F7; 14990fa5: F1, F12, F2, F8, F9, F10, F11 (committed first; iter. 20, 21, 22)",
+   "label": "plan-doc",
+   "anchor": "outlines/design_plan.md:723-726; sections/09_verification.tex:41-52",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "campaigns drawn",
+   "value": "T3 rows 1-12; the mutation row (13) is drawn in fig09",
+   "label": "plan-doc",
+   "anchor": "outlines/design_plan.md:830; sections/09_verification.tex:53, :58",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C1 seeds",
+   "value": "600 seeds: range(600)",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:6584, :6659",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C1 steps",
+   "value": "280 steps of dt 0.05 s (14.0 s) per seed",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:6673, :6689",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C1 ticks",
+   "value": "168,000 = 600 x 280, the author's product (printed in italics)",
+   "label": "author-check",
+   "anchor": "sections/09_verification.tex:24, :41; tests/test_powerboard_clamp.py:6659, :6689",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C1 outcome",
+   "value": "passes in every seat's pytest gate (799, 796 and 769 passed)",
+   "label": "reviewer-gate",
+   "anchor": "sections/09_verification.tex:41; council-r22-tk1-power-bom-docs-opus.md:36; council-r22-tk1-power-bom-docs-carbon.md:15; council-r22-tk1-power-bom-docs-neon.md:13",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C1 history",
+   "value": "test body identical at eaddb6e and 14990fa5 (git show)",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:6583-6779@eaddb6e,14990fa5; sections/09_verification.tex:24",
+   "commit_sha": [
+    "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d",
+    "14990fa59d98bf824002a00e6d40039211186d16"
+   ]
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C1 scenarios",
+   "value": "10 named fault scenarios",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:6646-6657",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C2",
+   "value": "46 periodic arm-braking patterns on a 48.0 V bench supply; 0/46 false latches",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:6965-6968",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C3 seeds",
+   "value": "3,000-seed randomized state-machine fuzzer",
+   "label": "reviewer-probe",
+   "anchor": "council-r20-tk1-power-bom-docs-neon.md:19",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C3 outcome",
+   "value": "25/3,000 lost obligations (brownout during retry/confirmation)",
+   "label": "reviewer-probe",
+   "anchor": "council-r20-tk1-power-bom-docs-neon.md:43",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C4 seeds",
+   "value": "1,200 seeds per side, on f493f1b and on R19 (2,400 runs)",
+   "label": "reviewer-probe",
+   "anchor": "council-r20-tk1-power-bom-docs-opus.md:26",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "F4 outcome",
+   "value": "f493f1b never wrote 48.0 V onto a fitted pack; baeb2e6 did in 2 of 400 swap seeds",
+   "label": "reviewer-probe",
+   "anchor": "council-r20-tk1-power-bom-docs-opus.md:38",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C5",
+   "value": "3,100 seeds, 380 ticks each, 1,178,000 ticks; 0 invariant violations across all 3,100 seeds",
+   "label": "reviewer-probe",
+   "anchor": "council-r21-tk1-power-bom-docs-carbon.md:22",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C5 invariants",
+   "value": "not itemized in the report",
+   "label": "author-check",
+   "anchor": "council-r21-tk1-power-bom-docs-carbon.md:22; sections/09_verification.tex:45",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C6 seeds",
+   "value": "200 BENCH + 200 12S pack seeds",
+   "label": "reviewer-probe",
+   "anchor": "council-r21-tk1-power-bom-docs-neon.md:22",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C6 BENCH outcome",
+   "value": "39/200 seeds with blind 80.0 A -> 20.0 A overwrites without a pre-write read",
+   "label": "reviewer-probe",
+   "anchor": "council-r21-tk1-power-bom-docs-neon.md:65",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C6 pack outcome",
+   "value": "0/200 erroneous 48.0 V writes on a 12S pack",
+   "label": "reviewer-probe",
+   "anchor": "council-r21-tk1-power-bom-docs-neon.md:115",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C7",
+   "value": "14 black-box scenarios (A-N), all fail closed",
+   "label": "reviewer-probe",
+   "anchor": "council-r21-tk1-power-bom-docs-opus.md:36-37",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C7 braking bumps",
+   "value": "0/141 deterministic and 0/150 randomized",
+   "label": "reviewer-probe",
+   "anchor": "council-r21-tk1-power-bom-docs-opus.md:158",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C8",
+   "value": "6,000-seed general fuzzer; 0 setup_pending mutations (its invariant assertion)",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-neon.md:16, :84",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C9",
+   "value": "2,000-seed targeted fuzzer; 6/2,000 silent false-cleans, all [T,F]",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-neon.md:16, :47",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C10 seeds",
+   "value": "8,500+ seeds across three fuzzer models",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-carbon.md:17",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C10 pack writes",
+   "value": "0/8,500 seeds wrote 48.0 V onto a >= 48.8 V pack",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-carbon.md:96",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C10 bounded TX queue",
+   "value": "5,000-seed fuzzer; 4/5,000 silent losses on seeds 874, 2219, 3524, 3948 (SILENT_OBLIGATION_LOSS)",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-carbon.md:34, :74",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C10 ticks",
+   "value": "1,500+ ticks count stall fuzzing only, so the ticks cell is an en dash",
+   "label": "author-check",
+   "anchor": "council-r22-tk1-power-bom-docs-carbon.md:94",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C11",
+   "value": "fifo_probe.py and fifo_probe4.py, cases (a)-(d)",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-opus.md:23, :67, :71-90, :114",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C11 outcome",
+   "value": "case (c) loses both key_cycle_owed and readback_lost",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-opus.md:67, :81-85, :101",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C12 cases",
+   "value": "FIFO cases 1a, 1b, 1c, 1d (i), 1d (ii) and [T,T]; stall (2); Scenario N OOR (3)",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7592-7926 (:7682, :7711, :7747, :7782-7783, :7824, :7864-7866, :7874, :7904)",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "C12 outcome",
+   "value": "passes in every seat's gate; no [T,F] case",
+   "label": "reviewer-gate",
+   "anchor": "sections/09_verification.tex:25, :52",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "matrix C1",
+   "value": "F: post-silence and hot swaps, walking dips, braking spikes (docstring); F*: sub-silence brownout; r*: OOR frames (docstring only); r: BusError (one 0x6004 write), dropped READ (a down board drops reads; dead buses)",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:6584-6588, :6623-6624, :6632-6634, :6675-6680, :6724-6727, :6733-6735",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "matrix C2",
+   "value": "F: braking bump",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:6967-6968",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "matrix C3",
+   "value": "r: brownout during retry/confirmation (sub- and post-silence), 48.0 V bench + transient spikes, dead bus",
+   "label": "reviewer-probe",
+   "anchor": "council-r20-tk1-power-bom-docs-neon.md:43, :93",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "matrix C4",
+   "value": "F: hot pack swap (swap seeds)",
+   "label": "reviewer-probe",
+   "anchor": "council-r20-tk1-power-bom-docs-opus.md:38",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "matrix C5",
+   "value": "F: sub- and post-silence brownouts, hot pack swaps, walking-load dips, bench braking bumps, out-of-range glitches, partial BusErrors, loopback echoes, dropped/delayed READ_PARAM replies",
+   "label": "reviewer-probe",
+   "anchor": "council-r21-tk1-power-bom-docs-carbon.md:22",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "matrix C6",
+   "value": "F: dropped and delayed reads; r: brownouts with varying silence, BusErrors",
+   "label": "reviewer-probe",
+   "anchor": "council-r21-tk1-power-bom-docs-neon.md:65",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "matrix C7",
+   "value": "F: braking bumps, a BusError at every frame; r: brownouts, source swaps, mute boards",
+   "label": "reviewer-probe",
+   "anchor": "council-r21-tk1-power-bom-docs-opus.md:36-37",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "matrix C8",
+   "value": "r*: control-loop stalls >= 1.0 s named beside the 6,000-seed assertion",
+   "label": "author-check",
+   "anchor": "council-r22-tk1-power-bom-docs-neon.md:84",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "matrix C9",
+   "value": "r: BusError (handoff/BusError-targeted)",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-neon.md:16",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "matrix C10",
+   "value": "F: bounded TX queue, control-loop stall; r: sub-silence brownout; r*: BusError and dropped READ from the [T,F] trace",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-carbon.md:17, :31-34, :94, :95",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "matrix C11",
+   "value": "F: sub-silence brownout, dropped pre-write reply, BusError",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-opus.md:66-67",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "matrix C12",
+   "value": "F: sub- and post-silence brownouts, OOR frames, BusError, dropped or delayed replies, control-loop stall",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:7598-7605, :7657, :7693, :7698, :7747-7748, :7838, :7874, :7884, :7904",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "note 1",
+   "value": "sub-silence gaps of 0.45 to 2.8 s end on the pack with params 50.4 V, 80 A (factory trip) and 0; bus_error_brownout also resets in place",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:6679-6680, :6724-6727, :6733-6735",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "note 2",
+   "value": "sub-silence brownout detection verified when zero BusErrors occur",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-carbon.md:95",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "note 3",
+   "value": "the docstring names OOR frames; no scenario emits one",
+   "label": "author-check",
+   "anchor": "tests/test_powerboard_clamp.py:6588, :6646-6779",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "note 4",
+   "value": "the only injected send failure: BusError on the 0x6004 (REMOTE_CONTROL) write",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:6601, :6632-6634, :6719",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "note 5",
+   "value": "C10's BusError and dropped-reply cells rest on its [T,F] trace",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-carbon.md:31-34",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "note 6",
+   "value": "C1 asserts at most 7 queries/s (TX query flood): an oracle",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:6776-6779",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "note 7",
+   "value": "FuzzBoard appends each READ_PARAM reply at once",
+   "label": "committed-test",
+   "anchor": "tests/test_powerboard_clamp.py:6627-6629",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "note 8",
+   "value": "dropped/delayed replies, never reordered ones",
+   "label": "author-check",
+   "anchor": "council-r21-tk1-power-bom-docs-carbon.md:22; council-r21-tk1-power-bom-docs-neon.md:65; tests/test_powerboard_clamp.py:7598",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "note 9",
+   "value": "control-loop stalls named beside the 6,000-seed invariant assertion",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-neon.md:84",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "(c) C5",
+   "value": "3,100 seeds, 1,178,000 ticks; invariants not itemized; 0 invariant violations across all 3,100 seeds",
+   "label": "reviewer-probe",
+   "anchor": "council-r21-tk1-power-bom-docs-carbon.md:22",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "(c) C6 BENCH",
+   "value": "200 seeds, ticks not reported; checks a pre-write read before each overcurrent write; 39/200 seeds with blind 80.0 A -> 20.0 A overwrites",
+   "label": "reviewer-probe",
+   "anchor": "council-r21-tk1-power-bom-docs-neon.md:22, :65",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "(c) shared classes",
+   "value": "brownouts, BusErrors, dropped or delayed replies",
+   "label": "reviewer-probe",
+   "anchor": "council-r21-tk1-power-bom-docs-carbon.md:22; council-r21-tk1-power-bom-docs-neon.md:65",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "(c) hypothesis",
+   "value": "the two campaigns checked different properties",
+   "label": "author-check",
+   "anchor": "outlines/design_plan.md:812",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "(c) note",
+   "value": "14990fa5 later gave each parameter its own pending-read FIFO (the single-slot _reads became a per-parameter deque)",
+   "label": "docstring",
+   "anchor": "council-r22-tk1-power-bom-docs-carbon.md:30; tests/test_powerboard_clamp.py:7595-7599",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "foot line",
+   "value": "C1 and C12 pass at 14990fa5 and neither reports the [T,F] loss; C9, C10 and C11 found it",
+   "label": "author-check",
+   "anchor": "sections/09_verification.tex:25, :49-52",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig07_fault_coverage",
+   "quantity": "footer",
+   "value": "every campaign simulated; reviewer probes ran on isolated clones and are not committed",
+   "label": "author-check",
+   "anchor": "sections/09_verification.tex:15, :59",
+   "commit_sha": null
+  }
+ ]
+}

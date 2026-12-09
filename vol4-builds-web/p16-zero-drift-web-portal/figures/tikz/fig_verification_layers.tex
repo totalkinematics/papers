@@ -1,0 +1,86 @@
+% Native TikZ diagram: Six-layer verification pyramid and CI boundary (4.6 in wide)
+\begin{tikzpicture}[
+  x=1in, y=1in,
+  font=\tkfigticks,
+  line cap=butt, line join=round,
+  tkbox/.style={
+    draw=tkslatedeep, fill=tkpaper, line width=0.6pt,
+    rounded corners=2.4pt, inner sep=0pt, outer sep=0pt
+  },
+  tkboxdash/.style={
+    tkbox, dash pattern=on 3.2pt off 1.8pt
+  },
+]
+\def\tktt{\fontsize{7.8}{9.2}\selectfont\ttfamily}
+\useasboundingbox (0,0) rectangle (4.6,3.02);
+
+% Stepped verification pyramid centered at x=1.39 (base width 2.70, step 0.065/side)
+% Layer 1 (dashed, outside CI): y=0.25..0.72 (h=0.47), w=2.70 -> x=0.04..2.74
+\draw[tkboxdash] (0.04,0.25) rectangle (2.74,0.72);
+\node[anchor=center, align=center, text=tkslatedeep] at (1.39,0.485)
+  {\textcolor{tkink}{\bfseries Offline exporter self-assertions}\\[-0.5pt]
+   CAD-to-sim fidelity asserts and\\[-0.5pt]
+   triangle/byte budgets, \textcolor{tkamberdeep}{outside CI}};
+
+% Layer 2: y=0.77..1.16 (h=0.39), w=2.57 -> x=0.105..2.675
+\draw[tkbox] (0.105,0.77) rectangle (2.675,1.16);
+\node[anchor=center, align=center, text=tkslatedeep] at (1.39,0.965)
+  {\textcolor{tkink}{\bfseries 28 Python test cases (17 functions)}\\[-0.5pt]
+   3 parametrized (4 + 5 + 5); 1 conditional skip};
+
+% Layer 3: y=1.21..1.60 (h=0.39), w=2.44 -> x=0.17..2.61
+\draw[tkbox] (0.17,1.21) rectangle (2.61,1.60);
+\node[anchor=center, align=center, text=tkslatedeep] at (1.39,1.405)
+  {\textcolor{tkink}{\bfseries 22 Node unit tests}\\[-0.5pt]
+   13 CSP scanner + 9 KineBench derivation};
+
+% Layer 4: y=1.65..2.04 (h=0.39), w=2.31 -> x=0.235..2.545
+\draw[tkbox] (0.235,1.65) rectangle (2.545,2.04);
+\node[anchor=center, align=center, text=tkslatedeep] at (1.39,1.845)
+  {\textcolor{tkink}{\bfseries Strict Astro/TypeScript check}\\[-0.5pt]
+   {\tktt astro check} over 30 files};
+
+% Layer 5: y=2.09..2.48 (h=0.39), w=2.18 -> x=0.30..2.48
+\draw[tkbox] (0.30,2.09) rectangle (2.48,2.48);
+\node[anchor=center, align=center, text=tkslatedeep] at (1.39,2.285)
+  {\textcolor{tkink}{\bfseries Static build + SHA-256 CSP}\\[-0.5pt]
+   inline-script hashes into {\tktt dist/\_headers}};
+
+% Layer 6 (top): y=2.53..2.92 (h=0.39), w=2.05 -> x=0.365..2.415
+\draw[tkbox] (0.365,2.53) rectangle (2.415,2.92);
+\node[anchor=center, align=center, text=tkslatedeep] at (1.39,2.725)
+  {\textcolor{tkink}{\bfseries 23 Playwright browser checks}\\[-0.5pt]
+   Chromium against local {\tktt wrangler dev}};
+
+% CI bracket spanning layers 2-6
+\draw[tkslatedeep, line width=0.6pt]
+  (2.78,0.77) -- (2.84,0.77) -- (2.84,2.92) -- (2.78,2.92);
+
+% CI summary text (x=2.93..4.56)
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (2.93,2.92)
+  {\textcolor{tkink}{\bfseries GitHub Actions CI}\\[0.5pt]
+   {\tktt ci.yml}, 71 lines\\[-0.5pt]
+   11 steps: 3 setup actions,\\[-0.5pt]
+   8 shell commands\\[3.5pt]
+   push to {\tktt main} and every PR\\[-0.5pt]
+   {\tktt permissions: contents read}\\[3.5pt]
+   15\,min job, 10\,min checks step\\[-0.5pt]
+   60\,s readiness poll (120\,\texttimes\,0.5\,s)\\[-0.5pt]
+   Node~24, Python~3.12\\[3.5pt]
+   \textcolor{tkink}{\bfseries Unpinned toolchain (G9)}\\[-0.5pt]
+   {\tktt checkout@v4}, {\tktt setup-node@v4},\\[-0.5pt]
+   {\tktt setup-python@v5} (mutable tags);\\[-0.5pt]
+   {\tktt pip install numpy pytest}};
+
+% Detached external linter panel beside Layer 1 (x=2.87..4.56, y=0.25..0.72)
+\draw[tkboxdash] (2.87,0.25) rectangle (4.56,0.72);
+\node[anchor=north west, inner sep=0pt, align=left, text=tkslatedeep] at (2.93,0.642)
+  {\textcolor{tkink}{\bfseries External UI-smell linter}\\[-0.5pt]
+   {\tktt bin/lint-ui-smells.mjs} and its\\[-0.5pt]
+   5 harness tests; no CI job (G11)};
+
+% Footer note
+\node[anchor=base west, inner sep=0pt, text=tkslate] at (0.04,0.065)
+  {Counts are test definitions at {\tktt 65bfe3f}. No CI log is committed, so no pass state is drawn.};
+
+\end{tikzpicture}

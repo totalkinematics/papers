@@ -1,0 +1,125 @@
+{
+  "pin": "3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a",
+  "files": {
+    "firmware/pi/dog1_pi/link.py": "73b2c1649dd00b55e5a31a09395b1a76f3fabbc9",
+    "firmware/include/link.h": "7d125efb103aba3f28e133d558f23c4c8cf07900",
+    "firmware/src/link.cpp": "251cd3bc6861a58edfcc1dfc40f05551d1793a66",
+    "firmware/pi/dog1_pi/server.py": "95a1838a0f971732f267fe894d224b8435e24efa",
+    "firmware/pi/dog1_pi/config.py": "000d68dd115be6a1875342ae6659b0a32f860ac5",
+    "firmware/src/main.cpp": "c5673248917accbc18b2ff1e4edc79c32fdb5a0d"
+  },
+  "struct_formats": {
+    "Command": "<4B3h12h",
+    "Sync": "<2B",
+    "Telemetry": "<7B2hH12h3B"
+  },
+  "lengths_B": {
+    "Command": 34,
+    "Sync": 2,
+    "Telemetry": 40,
+    "crc": 2
+  },
+  "slip": {
+    "END": "0xC0",
+    "ESC": "0xDB",
+    "ESC_END": "0xDC",
+    "ESC_ESC": "0xDD"
+  },
+  "framed": {
+    "Command": {
+      "packet_with_crc_B": 36,
+      "framed_worst_B": 74,
+      "framed_worst_B_alt": 74
+    },
+    "Sync": {
+      "packet_with_crc_B": 4,
+      "framed_worst_B": 10,
+      "framed_worst_B_alt": 10
+    },
+    "Telemetry": {
+      "packet_with_crc_B": 42,
+      "framed_worst_B": 86,
+      "framed_worst_B_alt": 86
+    }
+  },
+  "crc": {
+    "name": "CRC-16/CCITT-FALSE",
+    "poly": "0x1021",
+    "init": "0xFFFF",
+    "msb_first": true,
+    "final_xor": "0x0000",
+    "input": "123456789",
+    "check": "0x29B1",
+    "byte_order": "little endian (low byte first)"
+  },
+  "max_packet_B": 64,
+  "cap_check": {
+    "64_B_packet_decoded": true,
+    "65_B_packet_discarded": true
+  },
+  "flags": {
+    "enable": 1,
+    "clear_fault": 2,
+    "resume": 4
+  },
+  "gait": {
+    "stand": 0,
+    "trot": 1,
+    "joint": 2
+  },
+  "status_bits": {
+    "obstacle_stop": 0,
+    "contact_FL_FR_BL_BR": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "self_test_ok": 5,
+    "battery_low": 6,
+    "imu_stale": 7
+  },
+  "ack_flags_bits": {
+    "cmd_ack_valid": 0,
+    "sync_ack_valid": 1
+  },
+  "baud": 460800,
+  "annulment": {
+    "trailer": "ESC 0x00 END",
+    "bytes": "DB 00 C0",
+    "per_frame": {
+      "Command": {
+        "framed_B": 41,
+        "split_points": 40,
+        "splits_mid_escape": 3,
+        "partial_frames_dropped": 40,
+        "next_frame_decoded": 40
+      },
+      "Sync": {
+        "framed_B": 7,
+        "split_points": 6,
+        "splits_mid_escape": 1,
+        "partial_frames_dropped": 6,
+        "next_frame_decoded": 6
+      },
+      "Telemetry": {
+        "framed_B": 48,
+        "split_points": 47,
+        "splits_mid_escape": 4,
+        "partial_frames_dropped": 47,
+        "next_frame_decoded": 47
+      }
+    }
+  },
+  "sources": {
+    "trailer": "firmware/pi/dog1_pi/server.py:348",
+    "unstarted_frames_dropped": "firmware/pi/dog1_pi/server.py:352",
+    "wire_seq_never_0": "firmware/pi/dog1_pi/server.py:394",
+    "telemetry_seq_counter": "firmware/src/main.cpp:397",
+    "baud": "firmware/pi/dog1_pi/config.py:14",
+    "cap_comment": "firmware/include/link.h:46",
+    "crc16": "firmware/pi/dog1_pi/link.py:73",
+    "slip_decoder": "firmware/pi/dog1_pi/link.py:223"
+  },
+  "csv_sha256": "b5bfce38ebffb19dad606bba4b004750353231f7f9ccf88a2651bd32a32a24bc"
+}

@@ -1,0 +1,341 @@
+{
+  "figure": "fig04_supervisor_statechart",
+  "width_in": 6.5,
+  "height_in": 3.98,
+  "png_px": [
+    1950,
+    1194
+  ],
+  "png_dpi": 300,
+  "text_audit": "68 strings: house colours, >= 7 pt, Inter, inside canvas, no overlaps",
+  "pin": "3b88c5e07cf5c11d6a1c69b6bb6e98f58f2cbc8a",
+  "repo": "dog1",
+  "script": "figures/fig04_supervisor_statechart.py",
+  "data": {
+    "path": "figures/data/fig03_supervisor.json",
+    "sha256": "c5dffbcfdfec75e65c5b4e68c991a1ae3133fccc2bdbadb96422ecb91d577b0a"
+  },
+  "recorder": "figures/src/fig03_supervisor.py",
+  "source_blob_sha256": {
+    "firmware/src/safety.cpp": "aebf472b9dd7967b45a06e5c5ce3a7587fc7af2b6cd9f348365549854b7d7ea1",
+    "firmware/include/safety.h": "4d1e9f6d3ea8c37780d7d13afda332662530b8a5c68d89f53de1fd058de604f3",
+    "firmware/src/main.cpp": "8506c6e8f4bc6719f3a9788a64d726a8ab505175a580153089217561018bdd83",
+    "firmware/src/joints.cpp": "94c3db002b9d83b9c57a33af3a8a49e5f515ce243e089cb88760ed176794d09f",
+    "firmware/include/joints.h": "c09c2ab3744b69f63b56f6976b8fc1ca57293fbed0ca53edb036169c38692b46",
+    "firmware/include/kinematics.h": "28dbd5298e08787ed22387426b4732dc7e804b1426dc9a5ca11aa1ea512b4060",
+    "firmware/src/sensing.cpp": "63030ec5e62c70a217e0b0c1eee21c79648f28147701a304c3dda5b3047655ab",
+    "cad/parameters.py": "6cdbf157f8043390d0e0d1a0744231ed3d5a8d1224449bc8db7153fab7abf838",
+    "firmware/gen_params.py": "e3287baab5751105f4ede8e125a9da982ec665b879f51800caa350e8d8716554"
+  },
+  "edges": [
+    {
+      "n": 1,
+      "from": "Idle",
+      "to": "Active",
+      "label": "enable rises in Idle; four guards; ordered closed-loop handoff",
+      "anchors": [
+        "firmware/src/safety.cpp:45-47 trigger: rising enable in Idle",
+        "firmware/src/safety.cpp:228-249 arm in update(): guards, then Active",
+        "firmware/src/safety.cpp:232 wait until every drive is heard after a clear",
+        "firmware/src/safety.cpp:116-126 drives fresh and error free",
+        "firmware/src/joints.cpp:156-159 pose scaled by ARM_POSE_SCALE inside the envelope",
+        "firmware/src/sensing.cpp:75 IMU fresh only within IMU_STALE_MS; otherwise the tilt is unknown (NaN)",
+        "firmware/src/main.cpp:433-440 entry action: capture and send targets, closed loop afterwards",
+        "firmware/src/main.cpp:628-632 closed-loop request once the targets left"
+      ]
+    },
+    {
+      "n": 2,
+      "from": "Idle",
+      "to": "Fault",
+      "label": "arm refused: a guard fails",
+      "anchors": [
+        "firmware/src/safety.cpp:234-241 refused arm: drives, pose, unknown tilt, tilt"
+      ]
+    },
+    {
+      "n": 3,
+      "from": "Active",
+      "to": "Holding",
+      "label": "outage >= 300 ms; re-latch enable and resume",
+      "anchors": [
+        "firmware/src/safety.cpp:272-280 outage or latched timeout: re-latch enable and resume, hold"
+      ]
+    },
+    {
+      "n": 4,
+      "from": "Holding",
+      "to": "Active",
+      "label": "resume rises; enable high, no disarm pending",
+      "anchors": [
+        "firmware/src/safety.cpp:51-53 trigger: rising resume while enabled, no disarm pending",
+        "firmware/src/safety.cpp:307-311 resume in update()"
+      ]
+    },
+    {
+      "n": 5,
+      "from": "armed",
+      "to": "Idle",
+      "label": "enable low while armed (latched)",
+      "anchors": [
+        "firmware/src/safety.cpp:39-44 trigger: enable low latches a disarm while armed",
+        "firmware/src/safety.cpp:262-271 Active: disarm, checked before the timeout branch",
+        "firmware/src/safety.cpp:293-301 Holding: disarm"
+      ]
+    },
+    {
+      "n": 6,
+      "from": "armed",
+      "to": "Fault",
+      "label": "runtime fault while armed",
+      "anchors": [
+        "firmware/src/safety.cpp:254-261 Active: drives, closed loop, tilt, following",
+        "firmware/src/safety.cpp:285-292 Holding: the same checks",
+        "firmware/src/safety.cpp:85-96 drive out of closed loop",
+        "firmware/src/safety.cpp:151-185 shared not-level timer; following error summed over the window"
+      ]
+    },
+    {
+      "n": 7,
+      "from": "Fault",
+      "to": "Idle",
+      "label": "clear fault; turn not lost, all drives answer",
+      "anchors": [
+        "firmware/src/safety.cpp:128-134 clear request latched only if the turn is kept",
+        "firmware/src/safety.cpp:322-340 clear in update(): every drive answers; awaiting-clear starts"
+      ]
+    },
+    {
+      "n": 8,
+      "from": "any",
+      "to": "Fault",
+      "label": "any mode: drive restart (turn lost), permanent until reboot",
+      "anchors": [
+        "firmware/src/safety.cpp:187-191 permanent latch, then Fault",
+        "firmware/src/safety.cpp:198-208 enterFault",
+        "firmware/src/main.cpp:241 called from heartbeat handling in any mode",
+        "firmware/src/main.cpp:249 called from encoder handling in any mode",
+        "firmware/src/joints.cpp:99 heartbeat gap of DRIVER_RESTART_GAP_MS or more",
+        "firmware/src/joints.cpp:105 post-silence heartbeat without the watchdog bit"
+      ]
+    }
+  ],
+  "latch_table": [
+    {
+      "latch": "arm request",
+      "member": "arm_request_",
+      "set_when": "rising enable in Idle",
+      "cleared_when": "used; enable low; outage",
+      "set_at": "firmware/src/safety.cpp:46",
+      "cleared_at": "firmware/src/safety.cpp:22,40,202,225,233,252,265,277,283,295,305,308,320,331"
+    },
+    {
+      "latch": "resume request",
+      "member": "resume_request_",
+      "set_when": "rising resume in Holding",
+      "cleared_when": "used; enable low; outage",
+      "set_at": "firmware/src/safety.cpp:52",
+      "cleared_at": "firmware/src/safety.cpp:23,41,203,219,253,266,278,296,306,309,314,332"
+    },
+    {
+      "latch": "disarm request",
+      "member": "disarm_requested_",
+      "set_when": "enable low while armed",
+      "cleared_when": "Idle reached",
+      "set_at": "firmware/src/safety.cpp:43",
+      "cleared_at": "firmware/src/safety.cpp:204,220,263,273,294,315"
+    },
+    {
+      "latch": "command timed out",
+      "member": "command_timed_out_",
+      "set_when": "first frame after ≥ 300 ms, Active",
+      "cleared_when": "next update",
+      "set_at": "firmware/src/safety.cpp:30",
+      "cleared_at": "firmware/src/safety.cpp:34,205,221,264,274,284,316"
+    },
+    {
+      "latch": "clear request",
+      "member": "clear_requested_",
+      "set_when": "clear fault in Fault, turn kept",
+      "cleared_when": "next update",
+      "set_at": "firmware/src/safety.cpp:133",
+      "cleared_at": "firmware/src/safety.cpp:206,323"
+    },
+    {
+      "latch": "turn lost",
+      "member": "turn_lost_",
+      "set_when": "heartbeat returns after ≥ 1 s gap, or back without 0x800",
+      "cleared_when": "never; reboot only",
+      "set_at": "firmware/src/safety.cpp:189",
+      "cleared_at": "firmware/src/safety.cpp:none"
+    },
+    {
+      "latch": "awaiting clear",
+      "member": "awaiting_clear_",
+      "set_when": "Fault → Idle clear",
+      "cleared_when": "heartbeat ≥ 15 ms later",
+      "set_at": "firmware/src/safety.cpp:334",
+      "cleared_at": "firmware/src/safety.cpp:64,207"
+    },
+    {
+      "latch": "closed loop seen",
+      "member": "closed_loop_seen_",
+      "set_when": "closed-loop heartbeat while armed",
+      "cleared_when": "next arm",
+      "set_at": "firmware/src/safety.cpp:70",
+      "cleared_at": "firmware/src/safety.cpp:245"
+    }
+  ],
+  "enter_fault": {
+    "anchor": "firmware/src/safety.cpp:198-208",
+    "clears": [
+      "arm_request_",
+      "awaiting_clear_",
+      "clear_requested_",
+      "command_timed_out_",
+      "disarm_requested_",
+      "resume_request_"
+    ],
+    "keeps": [
+      "turn_lost_",
+      "closed_loop_seen_"
+    ]
+  },
+  "fault_codes": {
+    "None": 0,
+    "DriverSilent": 1,
+    "DriverError": 2,
+    "Pose": 3,
+    "Tilt": 4,
+    "Following": 5,
+    "TurnLost": 6,
+    "DriverIdle": 7,
+    "ImuStale": 8
+  },
+  "fault_codes_anchor": "firmware/include/safety.h:26-27",
+  "constants": {
+    "CONTROL_RATE_HZ": {
+      "value": 1000,
+      "cad/parameters.py line": 50,
+      "generated header line": 45
+    },
+    "COMMAND_TIMEOUT_MS": {
+      "value": 300,
+      "cad/parameters.py line": 55,
+      "generated header line": 50
+    },
+    "DRIVER_FEEDBACK_TIMEOUT_MS": {
+      "value": 200,
+      "cad/parameters.py line": 56,
+      "generated header line": 51
+    },
+    "DRIVER_RESTART_GAP_MS": {
+      "value": 1000,
+      "cad/parameters.py line": 57,
+      "generated header line": 52
+    },
+    "ARM_POSE_SCALE": {
+      "value": 0.9,
+      "cad/parameters.py line": 66,
+      "generated header line": 36
+    },
+    "TILT_FAULT_DEG": {
+      "value": 45.0,
+      "cad/parameters.py line": 67,
+      "generated header line": 37
+    },
+    "TILT_FAULT_MS": {
+      "value": 200,
+      "cad/parameters.py line": 68,
+      "generated header line": 38
+    },
+    "FOLLOW_ERROR_MAX_RAD": {
+      "value": 0.15,
+      "cad/parameters.py line": 69,
+      "generated header line": 39
+    },
+    "FOLLOW_ERROR_MS": {
+      "value": 100,
+      "cad/parameters.py line": 70,
+      "generated header line": 40
+    },
+    "FOLLOW_ERROR_WINDOW_MS": {
+      "value": 1000,
+      "cad/parameters.py line": 71,
+      "generated header line": 41
+    },
+    "FOLLOW_STALL_RAD_S": {
+      "value": 1.0,
+      "cad/parameters.py line": 72,
+      "generated header line": 42
+    },
+    "IMU_STALE_MS": {
+      "value": 50,
+      "cad/parameters.py line": 104,
+      "generated header line": 63
+    }
+  },
+  "code_constants": {
+    "kClearDrainMs": {
+      "value": "15",
+      "at": "firmware/include/safety.h:137"
+    },
+    "kAxisClosedLoop": {
+      "value": "8",
+      "at": "firmware/include/safety.h:30"
+    },
+    "kWatchdogExpired": {
+      "value": "0x800",
+      "at": "firmware/src/joints.cpp:12"
+    },
+    "kClosedLoopAfterUs": {
+      "value": "4000",
+      "at": "firmware/src/main.cpp:60"
+    },
+    "kNodeCount": {
+      "value": "12",
+      "at": "firmware/include/joints.h, product of firmware/include/kinematics.h:16 (legs) x firmware/include/joints.h:12 (joints per leg)"
+    }
+  },
+  "app_command_period_ms": {
+    "value": 50,
+    "file": "cad/parameters.py",
+    "parameters_py_line": 86,
+    "what": "browser app command period; spaces the frames in the outage inset"
+  },
+  "loop_order": [
+    {
+      "step": "can_frames_read",
+      "at": "firmware/src/main.cpp:595"
+    },
+    {
+      "step": "mode_sync_after_frames",
+      "at": "firmware/src/main.cpp:597"
+    },
+    {
+      "step": "link_read",
+      "at": "firmware/src/main.cpp:598"
+    },
+    {
+      "step": "tick_gate",
+      "at": "firmware/src/main.cpp:600"
+    },
+    {
+      "step": "update",
+      "at": "firmware/src/main.cpp:606"
+    },
+    {
+      "step": "mode_sync",
+      "at": "firmware/src/main.cpp:607"
+    },
+    {
+      "step": "applied_ack",
+      "at": "firmware/src/main.cpp:608-617"
+    },
+    {
+      "step": "control",
+      "at": "firmware/src/main.cpp:619"
+    }
+  ],
+  "flags": []
+}

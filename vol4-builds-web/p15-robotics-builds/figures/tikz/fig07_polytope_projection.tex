@@ -1,0 +1,135 @@
+% House-style vector TikZ geometry diagram: Figure 7 (Counterexample 4 polytope projection)
+% Exact text-tier width: 4.60 in (\linewidth = 331.2 pt). Equal-aspect (1:1) geometry.
+% Zero opacity / SMask. Colors: exclusively house tk tokens from tk_series.sty.
+\begin{tikzpicture}[x=1in, y=1in, line cap=butt, line join=round]
+  % Exact 4.60 in width bounding box
+  \path[use as bounding box] (0, 0) rectangle (4.60, 2.74);
+
+  % Equal-aspect coordinate mapping:
+  % q_F in [-25, 160] (span 185 deg), q_A in [-35, 50] (span 85 deg)
+  % Scale s = 0.0214 in/deg => plot width = 3.959 in, plot height = 1.819 in
+  % Plot box: x in [0.56, 4.519], y in [0.64, 2.459]
+  \begin{scope}[shift={(0.56, 0.64)}, x=0.0214in, y=0.0214in]
+    % Shift origin so (-25, -35) maps to (0, 0)
+    \begin{scope}[shift={(25, 35)}]
+
+      % Subtle horizontal grid lines (house tkgrid dashed)
+      \foreach \yv in {-25, 0, 25} {
+        \draw[tkgrid, line width=0.5pt, dash pattern=on 2pt off 2pt] (-25, \yv) -- (160, \yv);
+      }
+
+      % Feasible intersection polytope P = A cap B (exact vertices from so101_hand_bridge.py)
+      \fill[tkcobalt!12!tkpaper]
+        (-15, -25) -- (80, -25) -- (95, -10) -- (95, 10) -- (80, 25) -- (-15, 25) -- cycle;
+
+      % Servo diamond B edges (clipped cleanly away from top annotations)
+      \draw[tkcobalt, line width=0.75pt, dash pattern=on 4pt off 1.6pt on 1.2pt off 1.6pt]
+        (72, 33) -- (105, 0) -- (73, -32);
+
+      % Equal-distance Euclidean arc centered at q=(130, 25), r = sqrt(1450) = 38.0789 deg
+      % Angle from (130,25) to (95,10) is 180 + atan(15/35) = 203.2 deg; arc spans 175..238 deg
+      \draw[tkslate, line width=0.5pt, dash pattern=on 1.2pt off 1.6pt]
+        (130, 25) ++(175:38.0789) arc[start angle=175, end angle=238, radius=38.0789];
+
+      % Axis-aligned joint box A = [-15, 95] x [-25, 25]
+      \draw[tkslate, line width=0.7pt, dash pattern=on 3pt off 2pt]
+        (-15, -25) rectangle (95, 25);
+
+      % Solid boundary of feasible polytope P = A cap B
+      \draw[tkcobalt, line width=1.2pt]
+        (-15, -25) -- (80, -25) -- (95, -10) -- (95, 10) -- (80, 25) -- (-15, 25) -- cycle;
+
+      % Crisp right-angle symbol at q_seq = (87.5, 17.5), offset cleanly from triangle and arrowhead
+      \draw[tkvermilion, line width=0.5pt]
+        (87.5, 17.5) ++(2.9, 2.9) -- ++(2.3, -2.3) -- ++(-2.3, -2.3);
+
+      % Path 1: Sequential clamp q -> Pi_A(q) -> q_seq (vermilion dashed, suboptimal)
+      \draw[tkvermilion, line width=1.2pt, dash pattern=on 4pt off 2pt,
+            -{Stealth[length=4pt, width=3pt]}]
+        (130, 25) -- (97.2, 25);
+      \draw[tkvermilion, line width=1.2pt, dash pattern=on 4pt off 2pt,
+            -{Stealth[length=4pt, width=3pt]}]
+        (95, 25) -- (90.5, 20.5);
+
+      % Path 2: Direct Euclidean projection q -> q* (green solid, optimal)
+      \draw[tkgreen, line width=1.2pt, -{Stealth[length=4.5pt, width=3.2pt]}]
+        (130, 25) -- (97.0, 10.85);
+
+      % Points (distinct shapes for colour-vision deficiency & greyscale)
+      % Target q = (130, 25): filled ink circle
+      \fill[tkink] (130, 25) circle[radius=2.4];
+      % Box-clamped Pi_A(q) = (95, 25): hollow vermilion square
+      \filldraw[fill=tkpaper, draw=tkvermilion, line width=0.8pt]
+        (95 - 2.2, 25 - 2.2) rectangle (95 + 2.2, 25 + 2.2);
+      % Sequential result q_seq = (87.5, 17.5): filled vermilion triangle
+      \fill[tkvermilion]
+        (87.5, 17.5 + 2.4) -- (87.5 - 2.2, 17.5 - 1.7) -- (87.5 + 2.2, 17.5 - 1.7) -- cycle;
+      % Direct optimal result q* = (95, 10): filled green diamond
+      \fill[tkgreen]
+        (95, 10 + 3.0) -- (95 + 3.0, 10) -- (95, 10 - 3.0) -- (95 - 3.0, 10) -- cycle;
+
+      % ---- Direct annotations (all in clear white space, 8 pt labels, text-size °, zero overlaps) ----
+      % Polytope interior label
+      \node[align=center, inner sep=1pt, font=\tkfigfont, text=tkcobalt]
+        at (32, -8) {\textbf{Feasible polytope}\\$\mathcal{P} = \mathcal{A} \cap \mathcal{B}$};
+
+      % Joint box A label (upper-left above box)
+      \node[anchor=south west, inner sep=1pt, font=\tkfigfont, text=tkslatedeep]
+        at (-14, 30) {Joint box $\mathcal{A}$};
+      \draw[tk leader] (12, 30) -- (15, 25);
+
+      % Box clamp Pi_A(q) label (upper-center, totally clear of diamond & arc)
+      \node[anchor=south, inner sep=1pt, font=\tkfigfont, text=tkink]
+        at (74, 39) {$\Pi_{\mathcal{A}}(\symbfit{q}) = (95\text{°}, 25\text{°})$};
+      \draw[tk leader] (84, 39) -- (94.2, 27.6);
+
+      % Target q label (upper-right, clear of right edge)
+      \node[anchor=south, inner sep=1pt, font=\tkfigfont, text=tkink]
+        at (134, 39) {$\symbfit{q} = (130\text{°}, 25\text{°})$};
+      \draw[tk leader] (132, 39) -- (130.4, 27.7);
+
+      % Sequential point label (inside upper polytope, left of path)
+      \node[anchor=east, align=right, inner sep=1pt, font=\tkfigfont, text=tkink]
+        at (66, 13) {Sequential $(87.5\text{°}, 17.5\text{°})$\\[-0.5pt]$d = 43.16\text{°}$};
+      \draw[tk leader] (67, 15.5) -- (84.6, 17.5);
+
+      % Direct optimal point label (open right space, clear of arc and diamond)
+      \node[anchor=west, align=left, inner sep=1pt, font=\tkfigfont, text=tkink]
+        at (110, 2) {Direct $(95\text{°}, 10\text{°})$\\[-0.5pt]$d^\star = 38.08\text{°}$\\[-0.5pt]($\Delta = 5.08\text{°}$)};
+      \draw[tk leader] (109.5, 4.5) -- (98.2, 9.2);
+
+      % Servo diamond B edge label (open lower-right space, clear of diagonal)
+      \node[anchor=west, align=left, inner sep=1pt, font=\tkfigfont, text=tkcobalt]
+        at (98, -23) {Servo diamond $\mathcal{B}$\\[-0.5pt]$|q_F \pm q_A| \le 105\text{°}$};
+      \draw[tk leader] (97, -21) -- (84.5, -21);
+
+      % Axes (left and bottom spines only, house 0.6 pt slatedeep)
+      \draw[tkslatedeep, line width=0.6pt] (-25, -35) -- (160, -35);
+      \draw[tkslatedeep, line width=0.6pt] (-25, -35) -- (-25, 50);
+
+      % X ticks (outward, Inter 7 pt with U+2212 minus)
+      \foreach \xv/\xlab in {-20/−20, 0/0, 20/20, 40/40, 60/60, 80/80, 100/100, 120/120, 140/140} {
+        \draw[tkslatedeep, line width=0.6pt] (\xv, -35) -- (\xv, -37.5);
+        \node[anchor=north, inner sep=1.5pt, font=\tkfigticks, text=tkslatedeep]
+          at (\xv, -38.0) {\xlab};
+      }
+      % Y ticks (outward, Inter 7 pt with U+2212 minus)
+      \foreach \yv/\ylab in {-25/−25, 0/0, 25/25, 50/50} {
+        \draw[tkslatedeep, line width=0.6pt] (-25, \yv) -- (-27.5, \yv);
+        \node[anchor=east, inner sep=1.5pt, font=\tkfigticks, text=tkslatedeep]
+          at (-28.0, \yv) {\ylab};
+      }
+
+    \end{scope}
+  \end{scope}
+
+  % Axis labels: "quantity (unit)", Inter 8 pt ink
+  \node[anchor=north, inner sep=0pt, font=\tkfigfont, text=tkink]
+    at (2.54, 0.36) {flexion $q_F$ (deg)};
+  \node[rotate=90, anchor=south, inner sep=0pt, font=\tkfigfont, text=tkink]
+    at (0.16, 1.55) {abduction $q_A$ (deg)};
+
+  % Honesty footer (amberdeep 7 pt)
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkamberdeep]
+    at (0.04, 0.04) {Analytical polytope geometry (TV, default right-hand bounds); no physical hand built.};
+\end{tikzpicture}%

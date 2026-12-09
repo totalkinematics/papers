@@ -1,0 +1,551 @@
+{
+  "plotting_plan": [
+    {
+      "figure_id": "fig01_hero_exploded_plate",
+      "title": "tk1 exploded along its planned build order: top module, waist, and interchangeable lower modules",
+      "plot_type": "diagram",
+      "data_source": "CAD STEP exports cad/out/step/*.step (85 files) at the pinned robot-repo SHA; module membership and planned build order from cad/assembly.py:25 (ORDER: bench 1, stand 1, torso 2, arm 2, head 2, wheels 3, leg 4); part families, materials and countersink callouts from cad/out/parts.csv (56 parts: L01-L15, P02/P04, T01-T07, A01-A11, H01/H02/H04, X01-X15, S01/S02, W01-W07); fastener sites from cad/out/fasteners.csv; joint-to-actuator map from spec/robot.py; envelope from docs/plan.md (1120 mm tall, 1040 mm without the phone, 432 mm across the shoulders, 244 mm deep). Line style matches docs/img/robot.png, which tools/renders.py draws through cad.lib.render.contact_sheet.",
+      "objective": "Hero plate (Figure 1). Draw the robot as a black hidden-line exploded drawing. The head and the torso/arms top module (order 2) are lifted above the waist plane, and the legs module (order 4) sits below it. A ghosted strip at the right holds the wheeled lower module (order 3) and the build fixtures (bench X-family and stand S-family, order 1). Order is shown with light neutral fills and small numbered badges, not hue. Hue is kept for fastener semantics that Figures 3-5 reuse: blue dots for ISO 4762 socket heads into actuator outputs, and orange dots for ISO 10642 90-degree countersunk flat heads. A heavier orange ring and a callout mark the undowelled A01 shoulder-pitch joint (six M4 flat heads that hold by friction alone). A waist inset shows the four M4 tab screws into PEM S-M4-0 clinch nuts. The plate doubles as the visual legend for the fastener charts.",
+      "aspect_ratio": "21:9",
+      "placement": "full text width, page 1 or top of page 2",
+      "evidence_anchors": ["cad/assembly.py:25", "cad/out/parts.csv", "cad/out/fasteners.csv", "cad/arm.py:121-142", "cad/waist.py:70-80", "tools/renders.py:104-122"],
+      "honesty_note": "The caption must say this is a CAD render and that no tk1 part has been ordered, printed, machined, or assembled. Order numbers are planned procurement waves; none has been placed."
+    },
+    {
+      "figure_id": "fig02_kcsk_wedge_mechanics",
+      "title": "Why a 90-degree countersunk head needs its own nut factor: the conical wedge factor K_csk",
+      "plot_type": "diagram",
+      "data_source": "cad/lib/build.py:1237-1255 (NUT_FACTOR_STRIP_SOCKET = 0.14, NUT_FACTOR_CLAMP_SOCKET = 0.20, NUT_FACTOR_STRIP_COUNTERSUNK = 0.175, NUT_FACTOR_CLAMP_COUNTERSUNK = 0.28, with docstrings giving mu ~0.091 wet and ~0.14 dry, ~0.183 at max head diameter, and 0.254-0.283 for dry mu 0.14-0.15); nut_factor(head, bound) at cad/lib/build.py:1260; strict ordering 0.14 < 0.175 < 0.20 < 0.28 asserted at tests/test_audit_20261207_cad.py:2886; the VDI 2230 / ECSS-E-HB-32-23A under-head term the docstrings cite; findings OPUS-R11-1 and NEON-R11-1 (council-r11-tk1-cad-spec-opus.md, council-r11-tk1-cad-spec-neon.md).",
+      "objective": "Two matched free-body panels. In (a), an ISO 4762 socket head bears on a flat collar, with bearing friction mu_K F acting at radius D_Km/2. In (b), an ISO 10642 head bears on a 90-degree cone: the normal force on the cone is F/sin(45 deg), so the under-head friction term grows by 1/sin(lambda/2) = sqrt(2). Under the panels runs a single K ladder: 0.14 (socket, wet, strip bound) < 0.175 (countersunk, wet, nominal dk; ~0.183 at max dk) < 0.20 (socket, dry, clamp bound) < 0.28 (countersunk, dry; 0.254-0.283 across mu 0.14-0.15 and the head band). Arrows show which bound feeds which check: strip uses K_min because F = T/(K d) grows as K falls, and clamp/friction uses K_max. The VDI 2230 torque split goes in the margin as the one equation.",
+      "aspect_ratio": "16:9",
+      "placement": "full text width, Method section",
+      "evidence_anchors": ["cad/lib/build.py:1237-1255", "cad/lib/build.py:1260", "tests/test_audit_20261207_cad.py:2886"],
+      "honesty_note": "The friction coefficients are the values the adopted K bounds imply, not measurements. The repo lists real thread, head, and faying friction as bench unknowns."
+    },
+    {
+      "figure_id": "fig03_strip_margin_census",
+      "title": "Thread-strip margin at the strip-bound nut factor, by torque class",
+      "plot_type": "plot",
+      "data_source": "Primary data: the per-site capture behind the census tests at tests/test_audit_20261207_cad.py:2870-2961 (wraps b.output_screw over assembly.everything(); at least 20 unique sites) and :3225-3250 (countersunk housing census). These compute preload = T/(K_strip d) and strip = 0.6 pi d L_full,min tau, with AL_THREAD_SHEAR_MPA = 186 for 6061-T6, and must be regenerated at the pinned SHA by a Lane-A run. Cross-check: the docstring ratios in cad/lib/build.py:155-182 and :1280, cad/bench.py:72-112 and :245, and cad/wheels.py:66 (table T1). Open finding: the NEON-R12-1 reviewer probe for W06 (0.685x at the modelled ±0.10 mm, 0.741x at the ISO 2768-m ±0.20 mm band) from council-r12-tk1-cad-spec-neon.md.",
+      "objective": "Horizontal lollipop chart with one row per torque class, or per site once the census is regenerated. The x-axis is preload/strip ratio from 0 to 0.8. Robot joints sit under a 0.70 cap and bench/EL05 joints under a 0.50 cap, each drawn as a dashed vermillion line. Filled markers use the adopted K for the head type: blue for socket, orange for countersunk. Hollow markers show the alternate-K sensitivity the docstring reports, e.g. RS00 housings at 0.48x with K_csk 0.175 vs 0.60x with flat-collar 0.14. One reddish-purple hollow diamond on the W06 row marks the open NEON-R12-1 probe: 0.741x, above the 0.70 cap, under the true ISO 2768-m band.",
+      "aspect_ratio": "16:9",
+      "placement": "full text width, Results",
+      "evidence_anchors": ["tests/test_audit_20261207_cad.py:2870-2961", "tests/test_audit_20261207_cad.py:3225-3250", "cad/lib/build.py:155-182", "cad/bench.py:72-112"],
+      "honesty_note": "Ratios are model outputs at nominal nut-factor bounds and worst-case tolerance stacks; no thread has been torqued. The W06 marker is an open review finding, not a resolved result."
+    },
+    {
+      "figure_id": "fig04_friction_hold_margin",
+      "title": "Friction-hold margin at the clamp-bound nut factor against each joint's requirement",
+      "plot_type": "plot",
+      "data_source": "Docstrings in cad/lib/build.py:155-182: A01 17.4 vs 17.0 N·m RS02 peak; RS00 outputs 8.1 vs 3.6 N·m stall; M3 housings >= 58.6 N·m (RS02/RS06) and 13.7 N·m (EL05); M4 RS03 housings 115.5 vs 60 N·m; RS00 housings 16.1 vs 14.0 N·m. cad/bench.py:87-112: 13.7 vs 13 and 10.8 vs 6 N·m stall; 8.8 vs 8 N·m; 63.0 vs 60 N·m; 9.4 vs 3.6 N·m stall and 5 N·m rated; lever clamp 938 N vs 877 N and 556 N overturning tension. cad/bench.py:245: X12 16.2 vs 14 N·m. cad/wheels.py:66: W05 mounts. cad/waist.py:74: tab preload ~1.9 kN vs 272 N catch load. Friction model fric = n × 0.15 × F_clamp × (pcd/2000) from tests/test_audit_20261207_cad.py:3245-3250. Actuator ratings from docs/plan.md (peak/rated/standstill N·m: RS02 17/6/6, EL05 6/1.8/1.1, RS00 14/5/3.6, RS03 60/20/13, RS06 36/11/8). Open finding OPUS-R12-1 (council-r12-tk1-cad-spec-opus.md, reviewer probes P1 and P2 at 744e8cc): on the undowelled L14 foot tab (cad/leg.py:854, pins=False), friction is 6 × 0.15 × 667 N × 13.5 mm = 8.10 N·m. That is set against the 14.0 N·m ankle-roll torque_limit (spec/robot.py:214, torque_limit = actuator.peak_torque for legs), a static CoP-edge roll moment of 8.54 N·m, and 11.11 N·m at 1.3x GRF. The same 8.10 vs 14.0 N·m holds for W03/W04/W07 on W06.",
+      "objective": "Dot plot of capacity/requirement on a log2 x-axis from 0.5 to 8, with a solid reference line at 1.0. Rows fall into three criterion groups: (i) robot friction vs actuator peak; (ii) friction vs stall or rated torque, for bench fixtures and dowelled outputs; (iii) separation and catch-load ratios in newtons. Each dot is labelled with its capacity and requirement. A01 gets a second marker against 1.5x the 9.0 N·m software arm limit (1.93x). The tight rows (A01 1.02x, bench RS03 housing 1.05x, bench RS03 output 1.05x) are labelled, never hidden. A fourth group, (iv), draws open finding OPUS-R12-1 with reddish-purple hollow markers. The same 8.10 N·m RS00-output friction passes the docstring's stall criterion (2.25x of 3.6 N·m), but on the undowelled L14 foot tab it fails the joint's own 14.0 N·m torque_limit (0.58x) and sits just under the reviewer's 8.54 N·m static roll moment (0.95x). One capacity is drawn against several criteria so the reader sees that the choice of criterion, not the arithmetic, decides pass or fail.",
+      "aspect_ratio": "16:9",
+      "placement": "full text width, Results",
+      "evidence_anchors": ["cad/lib/build.py:155-182", "cad/bench.py:87-112", "cad/bench.py:245", "cad/wheels.py:66", "cad/waist.py:74", "tests/test_audit_20261207_cad.py:3245-3250", "cad/leg.py:854", "spec/robot.py:214", "tests/test_audit_20261207_cad.py:2989"],
+      "honesty_note": "Every friction capacity assumes mu_T = 0.15 at the faying surface and the dry-K upper bound. The repo lists real friction coefficients as unmeasured bench unknowns."
+    },
+    {
+      "figure_id": "fig05_a01_torque_window",
+      "title": "The undowelled A01 shoulder joint: tightening-torque window under socket vs countersunk nut factors",
+      "plot_type": "plot",
+      "data_source": "A01 joint: six ISO 10642 M4x16 flat heads, undowelled (cad/arm.py:121-142); 24 mm bolt circle (pcd as used by the census and the R11 Opus probe); worst-case strip load 4.24 kN (cad/lib/build.py:159 docstring); RS02 peak 17.0 N·m; ARM_TORQUE_LIMIT['RS02'] = 9.0 N·m (spec/robot.py:158). The figure script computes the curves from F = T/(K d) with d = 4 mm: strip ratio = F_strip / 4.24 kN, friction = 6 × 0.15 × F_clamp × 0.012 m. Historical points: the R10 torque of 1.3 N·m, and the R11 reviewer-probe window 1.598-2.080 N·m (mu-derived K_csk,clamp = 0.2539). Adopted value: A01_OUTPUT_TORQUE = 1.8 N·m (cad/lib/build.py:159).",
+      "objective": "The x-axis is tightening torque, 1.0-2.4 N·m. Panel (a) plots friction capacity in N·m for K_clamp = 0.20 (the socket-head model the R10 test used, dashed grey) and for K_csk,clamp = 0.28 (adopted, orange), with the 17.0 N·m requirement as a horizontal line. Panel (b) plots strip ratio at K_csk,strip = 0.175 against the 0.70 cap. The feasible band, where friction > 17.0 N·m and ratio <= 0.70, is shaded across both panels. At the adopted bounds it spans about 1.76-2.08 N·m; the script must compute and print these bounds, not hard-code them. 1.3 N·m (R10: about 12.5 N·m friction at K 0.28, infeasible) and 1.8 N·m (adopted: 17.4 N·m, 0.61x) are marked.",
+      "aspect_ratio": "4:3",
+      "placement": "single column (CVPR) or 0.6 text width (ICLR), Results",
+      "evidence_anchors": ["cad/lib/build.py:159", "cad/arm.py:121-142", "spec/robot.py:158", "tests/test_audit_20261207_cad.py:2963-2995"],
+      "honesty_note": "This figure is the paper's clearest case of review-driven correction. The R10 value passed the repo's own test because that test used the socket-head K. The caption names the finding IDs and keeps the reviewer-probe window labelled as a probe."
+    },
+    {
+      "figure_id": "fig06_mjcf_parity_pipeline",
+      "title": "CAD-to-MJCF parity: one generator, one committed model, two gates",
+      "plot_type": "diagram",
+      "data_source": "cad/export.py merged_bodies() and write_inertials() (about lines 77-107): CAD mass properties per link composed with the parallel-axis theorem, lumped-estimate fallback tagged source = cad | estimate, collision geoms from the estimate. cad/export.py:345: MODEL_XML.write_text(build_mjcf(load_inertials())). sim/model.py:24-25: assets/inertials.json and assets/tk1.xml. sim/model.py:64-78: _physics() canonical SHA-256. sim/model.py:81-135: trained_model() and trained_model_drift(). tests/test_audit_20261207_cad.py:1383-1394: exact-text parity plus shoulder range '-2.5 1'. tests/test_neon_2026_12_skills_sim.py:225-286: drift tests. assets/policies/walk.trained_model.json. Placeholder joint dynamics: sim/model.py:28-32.",
+      "objective": "Left-to-right pipeline: spec/ and cad/*.py feed assembly.place(), then link_inertials, where I_link = sum_k [I_k + m_k (|r_k|^2 E - r_k r_k^T)], then assets/inertials.json (18,725 B at the pinned SHA), then build_mjcf(), then assets/tk1.xml (17,107 B). Gate A (bluish green, solid outline): the test regenerates build_mjcf(load_inertials()) and requires string equality with the committed file, so a CAD edit that changes a mass, COM, or inertia fails CI until the model is regenerated. Gate B (sky blue, dashed outline): _physics() removes camera, light, asset, inertial, and option elements and the rgba, material, and mass attributes, then hashes what is left; trained_model_drift() compares training-time and current hashes and masses, so a policy trained on stale physics is reported. A grey side box lists what parity does not cover: placeholder armature, friction loss, and joint damping until system identification.",
+      "aspect_ratio": "21:9",
+      "placement": "full text width, CAD-to-simulation section",
+      "evidence_anchors": ["cad/export.py:77-107", "cad/export.py:345", "sim/model.py:24-25", "sim/model.py:64-78", "sim/model.py:81-135", "tests/test_audit_20261207_cad.py:1383-1394", "tests/test_neon_2026_12_skills_sim.py:225-286"],
+      "honesty_note": "The gate is exact text equality (Path.read_text() == generator output): byte-exact up to newline decoding, so call it exact text parity or footnote the distinction. It proves the committed artifacts agree with each other, not that the model matches physical hardware."
+    },
+    {
+      "figure_id": "fig07_verification_stack",
+      "title": "Five verification layers, and what each one caught",
+      "plot_type": "diagram",
+      "data_source": "Layer 1, construction-time guards in cad/lib/build.py: flat_head, socket_head, and output_screw raise ValueError; boundary witness M3x10 at plate_tol 0.50 vs 0.60 (tests/test_audit_20261207_cad.py:3252-3256). Layer 2, census tests: tests/test_audit_20261207_cad.py:2870-2995 (outputs) and :3133-3250 (housings). Layer 3, geometry: cad/check.py clashes (exact B-rep boolean intersection with an AABB pre-filter, CLASH_VOLUME_MM3 = 2.0), sweep_poses (7 samples per joint), bolt_problems, zero_pin_problems, waist_problems, hoist_eye_problems. Layer 4, generator parity: parts/fasteners/components CSVs, inertials, MJCF, BOM, renders manifest, and build.md torque strings (tests/test_audit_20261207_cad.py:2889-2894). Layer 5, adversarial council: council_scores.tsv and the R11/R12 reports.",
+      "objective": "Stacked layer diagram, cheapest layer at the bottom and most expensive at the top. Each layer shows its trigger, its artifact, a representative count from pinned gates, and one finding it caught or now encodes. Counts include: R11 at b3ff6c8, 753 tests, 748 passed, 5 strict xfail, 7/7 mutants killed, 0 generator diffs after metadata filtering, and cad.check at 138 poses with 0 problems; R12 at 744e8cc: all three seats report cad.check at 138 poses with 0 problems, torque_check at 11/11 joints (21.77 kg on CAD inertias), and generator parity passing (the Opus seat wrote 195 files, and the renders manifest was equal). Findings include OPUS-R11-1 and NEON-R11-1, caught by the council and now encoded as the K_csk census. Still open at R12: OPUS-R12-1 (friction-only L14 foot tab) and NEON-R12-1 / CARBON-R12-1 (ISO 2768-m length band), the latter found independently by two seats.",
+      "aspect_ratio": "16:9",
+      "placement": "full text width, Verification section",
+      "evidence_anchors": ["cad/check.py:20", "cad/check.py:50-70", "cad/check.py:466-494", "tests/test_audit_20261207_cad.py:2870-2995", "tests/test_audit_20261207_cad.py:3133-3256"],
+      "honesty_note": "Label every count with its SHA and the seat that ran it. R11 counts are at b3ff6c8. At 744e8cc the R12 pytest gate (gate 5) was still pending in the Opus and Neon reports when this outline was written; refresh it before use."
+    },
+    {
+      "figure_id": "fig08_mass_budget",
+      "title": "CAD mass against the 21.88 kg budget, by group",
+      "plot_type": "plot",
+      "data_source": "Caps from MASS_BUDGET as docs/plan.md lists them: leg_act 8.03, arm_act 3.12, structure 5.87, battery 1.50, electronics 1.66, head 0.23, phone 0.21, grippers 0.28, hardware 0.18, fasteners 0.80 kg (sum 21.88 kg). CAD values from the cad.export mass rollup at the pinned SHA, with per-item CAD grams in tools/mass_table.csv. Totals: robot mass 21.77 kg on CAD inertias from tools.torque_check (R11 gate), and 21.8 kg on legs (20.98 parts + 0.79 fasteners) from docs/plan.md.",
+      "objective": "Horizontal bars of CAD mass per group, with each cap as a thin vertical tick. Text labels give kg and percent of cap, and a total row compares the CAD total with 21.88 kg. Rows are sorted by cap. The 9.7 kg top module is annotated as the unit that swaps at the waist.",
+      "aspect_ratio": "4:3",
+      "placement": "single column, Architecture section",
+      "evidence_anchors": ["docs/plan.md", "tools/mass_table.csv", "cad/export.py:337-350"],
+      "honesty_note": "Masses are CAD and catalog values. The weighed_g column in tools/mass_table.csv is empty because nothing has been built."
+    },
+    {
+      "figure_id": "fig09_fastener_census",
+      "title": "Fastener census by standard and planned build order",
+      "plot_type": "plot",
+      "data_source": "cad/out/fasteners.csv (60 data rows at the pinned SHA; columns: fastener, qty_on_robot, order_1, order_2, order_3, order_4, mass_g_each, used_for, qty_legged). Families: ISO 10642 flat heads (10.9), ISO 4762 socket heads (12.9), ISO 2338 dowels, PEM S-M4-0 clinch nuts, nylocs, DIN 125 / ISO 7089 washers, DIN 988 shims.",
+      "objective": "Stacked horizontal bars, one row per standard family, with segments for the order_1 to order_4 quantities and a thin side bar for total mass (mass_g_each × quantity). The socket and countersunk families keep the blue and orange of Figures 1-5, so the reader sees how many sites each nut-factor branch governs.",
+      "aspect_ratio": "16:9",
+      "placement": "full text width or appendix",
+      "evidence_anchors": ["cad/out/fasteners.csv"],
+      "honesty_note": "Quantities are planned bill-of-materials counts; nothing has been purchased."
+    },
+    {
+      "figure_id": "fig10_review_trajectory",
+      "title": "Adversarial review trajectory of the CAD slice, rounds R1-R12",
+      "plot_type": "plot",
+      "data_source": "council_scores.tsv in the audit workspace, slice tk1/cad-spec: score, verdict, and critical/major/minor counts per round and seat (Claude Opus 5.5, Gemini 4 Carbon, Gemini 4 Neon). R1-R11 are complete: every round is NEEDS_WORK, and R11 at b3ff6c8 scored 8/8/8 with one major per seat. R12 at 744e8cc comes from council-r12-tk1-cad-spec-{opus,carbon,neon}.md, not yet from the TSV. All three seats scored 8/10 NEEDS_WORK with one major each: OPUS-R12-1 (friction-only L14 foot tab), and CARBON-R12-1 and NEON-R12-1, which are the same ISO 2768-m tolerance defect found independently. Neon marks its score provisional pending its gates 4 and 5.",
+      "objective": "Two small multiples. The top panel plots score per seat by round on a 1-10 axis, with a PASS line at 10. The bottom panel stacks critical and major counts per round. Together they show non-monotone convergence (e.g. Opus at 3/10 in R2, R6, and R7, and criticals that disappear after R4) and that no round reached a unanimous pass.",
+      "aspect_ratio": "16:9",
+      "placement": "appendix",
+      "evidence_anchors": ["council_scores.tsv", "reports/council-r11-tk1-cad-spec-opus.md", "reports/council-r12-tk1-cad-spec-opus.md", "reports/council-r12-tk1-cad-spec-carbon.md", "reports/council-r12-tk1-cad-spec-neon.md"],
+      "honesty_note": "Scores are LLM-reviewer judgments of code and documents, not physical validation. Refresh them from council_scores.tsv at writing time. The R12 row comes from the report files rather than the TSV, and Neon's R12 score is provisional."
+    }
+  ],
+  "intro_related_work_plan": {
+    "introduction_strategy": {
+      "hook_hypothesis": "Anyone who has built a legged robot will recognize this failure: a joint with no dowels, held by friction under six small countersunk screws, whose tightening torque was justified with the wrong nut factor. tk1's A01 shoulder-pitch bracket is exactly that joint. In round R10, the shared M4 output torque was lowered to 1.3 N·m and the joint was checked with the socket-head K. Two independent reviewers then showed that the 90-degree cone raises K by about 27% at the same friction, so the joint holds about 13.8 N·m against the RS02's 17 N·m peak. Opening on this concrete story frames fastener preload as a verification problem, not a lookup in a torque chart.",
+      "problem_gap_hypothesis": "Robot hardware papers report actuators, kinematics, and control, but rarely publish per-joint fastener-preload verification, and torques usually come from generic charts or one-off hand calculations. Standards such as VDI 2230 and ECSS-E-HB-32-23A contain the right physics, including the countersunk under-head term, but they are applied by hand, joint by joint. Hypothesis to test: no prior open humanoid design embeds head-geometry-aware, dual-bound nut factors in its CAD generator, checks every fastener site in CI, and ties the CAD to its simulation model by an exact parity test. The literature agent must test this and soften the claim to 'we are not aware of' if it finds any counterexample.",
+      "search_directions": [
+        "VDI 2230 countersunk (conical) head under-head friction term and the 1/sin(lambda/2) factor",
+        "nut factor and torque-tension scatter for torque-controlled tightening; tightening factor alpha_A",
+        "thread stripping strength of steel screws in tapped 6061-T6, engagement length and shear area",
+        "heat-set threaded inserts in printed thermoplastics: pull-out and torque-out",
+        "preload relaxation and creep in polymer or composite clamped stacks",
+        "open-source and low-cost humanoid and legged robot hardware papers: structural joints and fastening",
+        "programmatic CAD (CadQuery, OpenSCAD) with automated engineering checks or CI",
+        "CAD-to-URDF/MJCF export, robot description drift, and inertial-parameter mismatch in sim-to-real",
+        "automated exploded views and assembly instructions",
+        "exact B-rep boolean interference checking vs convex distance algorithms"
+      ]
+    },
+    "related_work_strategy": {
+      "overview": "Five short clusters, each ending with a bridge sentence. Standards and textbooks supply the physics. Thread-strip and insert studies supply the capacity side. Legged and humanoid hardware papers show what is usually reported, and what is not. Code-CAD and exploded-view work places the generator and the hero plate. Simulation-export work places the parity gate. Keep it at about 0.75 column and cite only entries the literature agent has verified; the shared bibliography _design_system/lit_deep_subsystems.bib already holds vdi2015vdi2230, bickford2008bolted, kastner2023inserts, xie2020preloadcreep, seok2015cheetah, gilbert1988gjk, li2008exploded, and agrawala2003assembly.",
+      "subsections": [
+        {
+          "subsection_title": "Bolted-joint standards and torque-preload uncertainty",
+          "methodology_cluster": "Analytical bolted-joint calculation: VDI 2230 Part 1, ECSS-E-HB-32-23A, and textbook torque-tension models",
+          "sota_investigation_mission": "Summarize how VDI 2230 Part 1 and Bickford treat the torque-preload relation, nut-factor scatter, and the under-head friction term. Locate where countersunk (conical) bearing surfaces and the 1/sin(lambda/2) factor are treated, and the recommended tightening factor for torque-controlled assembly. Check whether any standard warns against reusing a flat-collar K for countersunk heads.",
+          "limitation_hypothesis": "Standards prescribe per-joint procedures that assume a known friction class. They say nothing about enforcing consistent bounds across dozens of generated fastener sites, and a single shared K of about 0.2 silently drops the countersunk factor.",
+          "limitation_search_queries": [
+            "VDI 2230 countersunk head friction cone angle under-head moment",
+            "nut factor scatter torque tension relationship bolted joints",
+            "ECSS-E-HB-32-23A threaded fasteners handbook countersunk",
+            "Motosh torque tension equation bolts"
+          ],
+          "bridge_to_our_method": "tk1 keeps the standard's physics and enforces it in code: K is keyed on head geometry and bound, strip and clamp checks sit at the conservative ends, and a census test covers every site."
+        },
+        {
+          "subsection_title": "Threads in aluminum and fasteners in printed parts",
+          "methodology_cluster": "Thread-strip capacity of tapped light alloys; heat-set inserts and preload relaxation in polymers and composites",
+          "sota_investigation_mission": "Find engagement-length and shear-area models for steel screws in tapped 6061-T6; insert pull-out behavior in fused-layer parts (kastner2023inserts); and creep-driven preload loss in polymer and composite stacks (xie2020preloadcreep). Note the conditions under which each was measured.",
+          "limitation_hypothesis": "Strip formulas are usually applied at nominal engagement. Worst-case engagement under js15 screw-length tolerance, the ISO 4753 point, and plate and washer tolerances is rarely propagated, and insert data are specific to one polymer and process.",
+          "limitation_search_queries": [
+            "thread stripping strength aluminum tapped hole engagement length",
+            "internal thread shear area length of engagement formula",
+            "heat-set insert torque-out PA12 nylon carbon fiber",
+            "preload relaxation polymer bolted joint creep"
+          ],
+          "bridge_to_our_method": "tk1 computes worst-case full-thread engagement per site (-js15, ±plate, ±washer, 2P point), caps preload at 0.70x or 0.50x of strip, and gives brass inserts torque caps with no threadlocker."
+        },
+        {
+          "subsection_title": "Hardware design of legged and humanoid robots",
+          "methodology_cluster": "Actuator-centric legged robot design papers and open humanoid platforms",
+          "sota_investigation_mission": "Survey how legged and humanoid hardware papers (seok2015cheetah, plus open humanoid platforms the literature agent finds and verifies) report structural joints, fastener selection, and pre-build verification. Record whether any publishes per-joint preload, strip, or slip verification, or CI-checked CAD.",
+          "limitation_hypothesis": "These papers concentrate on actuators, transmissions, and control. Structural fastening is described qualitatively and verified by physical testing after the build.",
+          "limitation_search_queries": [
+            "open-source humanoid robot hardware design paper",
+            "low-cost humanoid robot mechanical design bolted joints",
+            "legged robot structural failure fastener loosening",
+            "quasi-direct-drive actuator humanoid hardware"
+          ],
+          "bridge_to_our_method": "tk1 verifies its fasteners before any purchase: a pre-hardware design whose every joint is checked analytically, with the remaining hardware unknowns listed as named bench steps."
+        },
+        {
+          "subsection_title": "Code-CAD, generated assemblies, and exploded views",
+          "methodology_cluster": "Programmatic CAD, automated assembly instructions, and exploded-view generation",
+          "sota_investigation_mission": "Position the tk1 generator (CadQuery parts, assembly ORDER, generated drawings, DXF, STEP, and BOM) relative to code-CAD tools, and the hero plate relative to automated exploded-view and assembly-instruction research (li2008exploded, agrawala2003assembly).",
+          "limitation_hypothesis": "Code-CAD makes geometry reproducible but attaches no engineering checks, and exploded-view research optimizes communication, not verification.",
+          "limitation_search_queries": [
+            "CadQuery parametric CAD Python",
+            "code CAD continuous integration mechanical design testing",
+            "automated generation of exploded view diagrams",
+            "designing effective step-by-step assembly instructions"
+          ],
+          "bridge_to_our_method": "In tk1 the CAD is an executable specification. Generating a part also sizes and checks its fasteners, and the exploded plate is rendered from the same STEP outputs the tests audit."
+        },
+        {
+          "subsection_title": "Simulation-model consistency and interference checking",
+          "methodology_cluster": "CAD-to-URDF/MJCF export, robot-description provenance for sim-to-real learning, and geometric interference checking",
+          "sota_investigation_mission": "Find CAD-to-robot-description exporters and studies of simulation model mismatch. Add a verified MuJoCo reference, and gilbert1988gjk for distance-based collision checking as a contrast to exact boolean intersection.",
+          "limitation_hypothesis": "Exporters run once, so models drift silently from the CAD as parts change, and trained policies carry no record of the geometry they were trained on. Distance-based checks need convex decomposition, while exact B-rep booleans are costly but precise.",
+          "limitation_search_queries": [
+            "CAD to URDF export consistency robot description",
+            "MuJoCo MJCF model generation from CAD inertial parameters",
+            "sim-to-real inertial parameter mismatch humanoid",
+            "GJK distance algorithm collision detection convex"
+          ],
+          "bridge_to_our_method": "tk1 regenerates its MJCF from CAD inertials and fails CI on any text difference, a physics hash binds trained policies to the geometry they saw, and clashes are checked by exact boolean volume over a pose sweep."
+        }
+      ]
+    }
+  },
+  "section_plan": [
+    {
+      "section_title": "Introduction",
+      "subsections": [
+        {
+          "subsection_title": "Fasteners as the weakest verified link",
+          "content_bullets": [
+            "Hook: A01+A10 -> RS02 shoulder pitch has no dowels, because a countersink on a 24 mm bolt circle leaves no room for them (cad/arm.py:121). Six M4 flat heads must hold the 17 N·m RS02 peak by friction alone.",
+            "Review story: R10 set 1.3 N·m and proved the joint with socket K = 0.20. OPUS-R11-1 and NEON-R11-1 showed that the conical head raises K, giving about 13.8 N·m at that torque. The fix adds head-geometry nut factors, a dedicated A01_OUTPUT_TORQUE = 1.8 N·m (17.4 N·m friction, 0.61x strip), and a census test.",
+            "Contributions: (1) a dual-bound, head-geometry-aware preload model inside the CAD generator; (2) census audits over every actuator-output and housing site; (3) exact CAD-to-MJCF parity plus a physics hash that ties trained policies to geometry; (4) an open account of unresolved findings and hardware unknowns.",
+            "Hardware Honesty: no tk1 hardware has been ordered, printed, machined, or assembled. Every result is computational, from the CAD generator, its tests, and adversarial code review."
+          ],
+          "citation_hints": ["vdi2015vdi2230", "bickford2008bolted", "seok2015cheetah"]
+        }
+      ]
+    },
+    {
+      "section_title": "Related Work",
+      "subsections": [
+        {
+          "subsection_title": "Bolted-joint standards and torque-preload uncertainty",
+          "content_bullets": ["Follow intro_related_work_plan.related_work_strategy.subsections[0]."],
+          "citation_hints": ["vdi2015vdi2230", "bickford2008bolted", "ECSS-E-HB-32-23A threaded fasteners handbook [verify and add to bib]"]
+        },
+        {
+          "subsection_title": "Threads in aluminum and fasteners in printed parts",
+          "content_bullets": ["Follow subsections[1]."],
+          "citation_hints": ["kastner2023inserts", "xie2020preloadcreep"]
+        },
+        {
+          "subsection_title": "Legged and humanoid hardware",
+          "content_bullets": ["Follow subsections[2]."],
+          "citation_hints": ["seok2015cheetah", "open humanoid hardware papers [literature agent: find and verify]"]
+        },
+        {
+          "subsection_title": "Code-CAD, exploded views, and simulation consistency",
+          "content_bullets": ["Follow subsections[3] and [4]."],
+          "citation_hints": ["li2008exploded", "agrawala2003assembly", "gilbert1988gjk", "MuJoCo physics engine paper [verify and add to bib]"]
+        }
+      ]
+    },
+    {
+      "section_title": "The tk1 Mechanical Architecture",
+      "subsections": [
+        {
+          "subsection_title": "Envelope, mass, and modules",
+          "content_bullets": [
+            "Envelope: 1120 mm tall (1040 mm without the phone), 432 mm across the shoulders, 244 mm deep (docs/plan.md).",
+            "Mass: 21.8 kg on legs in CAD (20.98 kg parts + 0.79 kg fasteners) against a 21.88 kg budget; tools.torque_check reports 21.77 kg on CAD inertias (R11 gate). Top module 9.7 kg. Figure fig08_mass_budget.",
+            "Modularity: a top module (torso, arms, head) bolts at the waist to either the legs module or the wheeled base. Planned build orders 1-4 come from cad/assembly.py:25. Figure fig01_hero_exploded_plate."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "Actuators and interfaces",
+          "content_bullets": [
+            "RobStride ratings, peak/rated/standstill in N·m: RS03 60/20/13, RS06 36/11/8, RS02 17/6/6, RS00 14/5/3.6, EL05 6/1.8/1.1 (docs/plan.md). Leg actuator IDs 11-16 and 21-26; wheels 19 and 29.",
+            "Two interface kinds per actuator: output faces (ISO 4762 socket heads, ISO 2338 m6 dowels set with Loctite 603), and housing faces (ISO 10642 countersunk flat heads). A01 is the one undowelled, friction-only RS output.",
+            "RobStride publishes no moment rating; the plan's C4a proof loads (RS03 40 N·m, RS02 20 N·m) are the planned check."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "Parts, materials, and the waist interface",
+          "content_bullets": [
+            "56 parts in cad/out/parts.csv (families L, P, T, A, H, X, S, W), in 6061-T6, 5052-H32, PA12 MJF, PA6-CF, and PETG; the generator writes 85 STEP files, 70 drawings, and 40 DXF.",
+            "Waist: four M4 tab screws into PEM S-M4-0 clinch nuts at TAB_TORQUE = 1.5 N·m with Loctite 222 (cad/waist.py:74-79). That gives about 1.9 kN of preload per screw, almost seven times the 272 N per-tab catch load at 21.88 kg, and stays under the 2.37 N·m clinch-nut torque-out, so a binding screw turns in its thread before the nut turns in the plate."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "Fastener Sizing as Code",
+      "subsections": [
+        {
+          "subsection_title": "Length selection under tolerance stacks",
+          "content_bullets": [
+            "Each screw engages at least 1.0 d and must stop MIN_BOTTOM_GAP = 0.2 mm short of the thread bottom, even at its longest (+js15, ISO 4759-1) on the thinnest stack.",
+            "Worst-case full thread: (L - length tolerance) - (grip + plate tolerance) - POINT_PITCHES × P (ISO 4753, 2P) must be at least DEFAULT_MIN_FULL_PITCHES = 2.5 P (tests/test_audit_20261207_cad.py:3233-3235).",
+            "Plate tolerances: ASTM B209 (±0.012 in on 0.250 in plate, cad/bench.py PLATE_TOL); ISO 2768-m ±0.10 mm for 3-6 mm features (cad/lib/build.py:150); DIN 125 / ISO 7089 washer tolerances (WASHER_TOL).",
+            "Flat heads: reach is evaluated with the smallest head the standard allows on the longest screw the length tolerance allows (docs/build.md, sizing bullet)."
+          ],
+          "citation_hints": ["ISO 4759-1, ISO 4753, ISO 2768-1, ISO 10642, ISO 4762 [standards: add verified bib entries]"]
+        },
+        {
+          "subsection_title": "Guards that fail loudly",
+          "content_bullets": [
+            "Sizing helpers raise ValueError instead of returning an unsafe screw. Discriminating witness: flat_head('M3', 6.9, 5.5) gives M3x10 at plate_tol 0.50 (2.62P) and fails at 0.60 (2.42P < 2.5P) on the 2.5P rule alone (tests/test_audit_20261207_cad.py:3252-3256).",
+            "R11 Opus fuzz probe: zero, negative, NaN, and infinite depth, head, and torque inputs to output_screw were all rejected (reviewer probe; label it as such)."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "Dual-Bound Preload Model with the Conical Wedge Factor",
+      "subsections": [
+        {
+          "subsection_title": "Torque-preload relation and the two bounds",
+          "content_bullets": [
+            "F = T / (K d). Strip checks use K_min, because preload rises as K falls; clamp, friction, and separation checks use K_max.",
+            "Strip capacity: 0.6 π d L_full,min τ_Al with τ_Al = 186 MPa (6061-T6, AL_THREAD_SHEAR_MPA). Friction hold: n × μ_T × F_clamp × (pcd/2) with μ_T = 0.15. Caps: preload <= 0.70x strip on robot joints and <= 0.50x on bench and EL05 joints."
+          ],
+          "citation_hints": ["bickford2008bolted", "vdi2015vdi2230"]
+        },
+        {
+          "subsection_title": "Head-geometry-aware nut factors",
+          "content_bullets": [
+            "Four constants (cad/lib/build.py:1237-1255): socket 0.14 strip / 0.20 clamp; countersunk 0.175 strip / 0.28 clamp; ordering asserted at tests/test_audit_20261207_cad.py:2886. Figure fig02_kcsk_wedge_mechanics.",
+            "Derivation (Appendix B): the VDI 2230 torque split T = F [0.16 P + 0.58 d2 μ_G + (D_Km/2) μ_K / sin(λ/2)] with λ = 90 degrees. Back-solving μ from the socket K values (~0.091 wet, ~0.14 dry) and applying it to the ISO 10642 head reproduces K_csk ≈ 0.175 (wet, nominal dk) and ≈ 0.254 (dry, nominal dk). The adopted 0.28 covers dry μ up to 0.15 at the maximum head diameter (0.283).",
+            "Consequence: at the same μ, a countersunk joint's friction capacity is about 1/1.25-1/1.27 of the socket-model value (M3-M4). The countersunk K makes every strip check more conservative, never less (R11 Opus, Verified Sound)."
+          ],
+          "citation_hints": ["vdi2015vdi2230", "ECSS-E-HB-32-23A [verify]"]
+        },
+        {
+          "subsection_title": "Torque schedule",
+          "content_bullets": [
+            "Table T1 (tk_series_extensions.table_plan) lists every torque class with its head, K pair, strip-bound preload and ratio, clamp-bound preload, hold criterion, threadlocker, and source line.",
+            "Special classes: brass heat-set inserts in printed parts (X02 M5 at most 1.5 N·m, H04 M3 at most 0.4 N·m, no threadlocker); clinch nuts (1.5 N·m, Loctite 222, 2.37 N·m torque-out); nyloc through-bolts (M3 1.0, M4 2.2 N·m, no threadlocker); D435i camera 0.4 N·m from its datasheet."
+          ],
+          "citation_hints": ["kastner2023inserts"]
+        }
+      ]
+    },
+    {
+      "section_title": "Census Verification of Every Fastener Site",
+      "subsections": [
+        {
+          "subsection_title": "Wrapping the generator",
+          "content_bullets": [
+            "The audit wraps b.output_screw, runs assembly.everything(), and requires at least 20 unique call sites. Each site must keep worst-case full thread >= 2.5P (EL05 0.5 mm) and preload <= its ratio cap × strip (tests/test_audit_20261207_cad.py:2870-2961).",
+            "A01-specific asserts: K_csk strip <= 0.70x, friction > RS02 peak, and friction >= 1.5 × ARM_TORQUE_LIMIT['RS02'] (tests/test_audit_20261207_cad.py:2963-2995).",
+            "Countersunk housing census: every flat-head housing site is checked at K_csk strip and clamp; friction must exceed the actuator peak, or the rated torque for bench RS00 (tests/test_audit_20261207_cad.py:3225-3250)."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "Documentation parity and mutation evidence",
+          "content_bullets": [
+            "docs/build.md torque sentences are asserted verbatim against the constants (tests/test_audit_20261207_cad.py:2889-2894), so prose cannot drift from code.",
+            "R11 Opus seat: 7/7 mutants of the R10 guards killed by the repo's own tests (reviewer gate at b3ff6c8). Report it with that provenance."
+          ],
+          "citation_hints": ["claessen2000quickcheck (only if property-style testing is discussed)"]
+        }
+      ]
+    },
+    {
+      "section_title": "Geometric Verification",
+      "subsections": [
+        {
+          "subsection_title": "Clash sweep, bolt paths, and module interfaces",
+          "content_bullets": [
+            "cad/check.py checks exact boolean intersection volume (OpenCascade via CadQuery) behind an axis-aligned bounding-box pre-filter, with a threshold of CLASH_VOLUME_MM3 = 2.0 mm³. All pairs are checked at the zero pose, and pairs across links over a sweep of 7 samples per joint.",
+            "Also checked: bolt-path probes (PROBE_UNDERSIZE 0.3 mm), zero-pin holes, waist yaw clearance (WAIST_GAP 0.5 mm), hoist eye-nut clearance (EYE_NUT_GAP 1.0 mm), and module interfaces. The run ends with '<N> poses checked, <M> problem(s)'.",
+            "Gate results: R11 at b3ff6c8, 138 poses checked, 0 problems (562 s); R12 at 744e8cc, 138 poses checked, 0 problems, reported by all three seats (10 min 27 s in the Opus seat). docs/plan.md reports that an injected 10-degree error is caught."
+          ],
+          "citation_hints": ["gilbert1988gjk"]
+        },
+        {
+          "subsection_title": "Torque feasibility on CAD inertias",
+          "content_bullets": [
+            "tools.torque_check passes 11/11 joints on CAD inertias at both R11 and R12. Example lines from R11: left_shoulder_pitch RS02 3.36/4.62 held and 4.72/7.50 transient; left_knee RS03 22.66/50.00 transient.",
+            "docs/plan.md:165 (r12): hip-roll cyclic load is 12.48 of 13.00 N·m (96%), the tightest actuator margin; state it plainly. Carbon's R12 report prints the 12.48/13.00 pair under shoulder_pitch, but shoulder pitch is an RS02 (3.36/4.62 held at R11) and 13.00 N·m is the RS03 rating, so the pair is hip roll as plan.md says; confirm the joint name from the Lane-A torque_check output before printing. Do not mix branches: the separate power-bom-docs branch (r21) still reads 13.28 N·m with a strict xfail at tests/test_arm_poses.py:68, because the hip-roll adduction-stop fix landed only on the cad-spec branch."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "CAD-to-Simulation Parity",
+      "subsections": [
+        {
+          "subsection_title": "Inertial pipeline",
+          "content_bullets": [
+            "merged_bodies() takes CAD mass properties where a link has CAD and the lumped estimate elsewhere, and records source = cad | estimate per link. Composition uses the parallel-axis theorem (cad/export.py:58-75). The R11 gate printed 'links still on estimates: none'."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "Exact-text MJCF gate and physics hash",
+          "content_bullets": [
+            "Gate A: assets/tk1.xml must equal build_mjcf(load_inertials()) as text, and keep shoulder range '-2.5 1' (tests/test_audit_20261207_cad.py:1383-1394). The same test holds docs/fixtures.md and the BOM to their generators.",
+            "Gate B: _physics() hashes the MJCF with cosmetic elements and attributes removed, and with masses, inertias, and options removed too, so each kind of change is reported on its own (sim/model.py:64-78). trained_model() and trained_model_drift() record and compare it for policies (sim/model.py:81-135; tests/test_neon_2026_12_skills_sim.py:225-286).",
+            "Not covered: armature, friction loss, and joint damping are placeholders until system identification (sim/model.py:28-32). Figure fig06_mjcf_parity_pipeline."
+          ],
+          "citation_hints": ["MuJoCo physics engine paper [verify]"]
+        }
+      ]
+    },
+    {
+      "section_title": "Results",
+      "subsections": [
+        {
+          "subsection_title": "Margins across the torque schedule",
+          "content_bullets": [
+            "Strip side (fig03): every class sits at or below its cap in the model. The tightest are RS00 outputs on W06 at 0.69x and RS M4 outputs at 0.68x against 0.70, and EL05 outputs at 0.47x against 0.50.",
+            "Hold side (fig04): A01 at 17.4/17.0 N·m (1.02x) is the tightest robot friction joint. The bench RS03 housing (63.0/60) and bench RS03 output (13.7/13) are at 1.05x. The M4 RS03 housings carry the most margin, at 115.5/60. Open: OPUS-R12-1. The friction-only L14 foot tab holds 8.10 N·m against the 14.0 N·m ankle-roll torque_limit (0.58x). It passes only the stall-based guard at tests/test_audit_20261207_cad.py:2989 (friction > 2 × 3.6 N·m)."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "Review-driven corrections",
+          "content_bullets": [
+            "fig05: the A01 torque window. The R10 value, 1.3 N·m, sits outside the feasible band at the countersunk K, and the adopted 1.8 N·m sits inside it.",
+            "Table T4: R11 findings and their status at 744e8cc as the three R12 reports describe it (head-geometry K, universal OUTPUT_TORQUE_DEFAULTS enforcement, W05_MOUNT_TORQUE = 2.0 N·m, insert threadlocker exemptions, P04 clinch-nut parity), and the new open majors OPUS-R12-1 and NEON-R12-1 / CARBON-R12-1.",
+            "fig10 (appendix): score trajectory over R1-R12; no unanimous pass."
+          ],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "Reproducibility",
+          "content_bullets": [
+            "R11 gate: cad.export --files wrote 195 files. After filtering STEP FILE_NAME timestamps and DXF metadata, 0 lines differed; the drawing PDFs, parts.csv, and fasteners.csv regenerated byte-identical. R12 at 744e8cc: every seat reports generator parity. The Opus seat wrote 195 files, regeneration was byte-identical apart from volatile STEP/DXF metadata, and the renders manifest was equal."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "Limitations and Hardware Honesty",
+      "subsections": [
+        {
+          "subsection_title": "What the model cannot know yet",
+          "content_bullets": [
+            "No hardware exists: nothing has been ordered, printed, machined, assembled, or torqued.",
+            "Unmeasured inputs: thread, head, and faying friction (μ_T = 0.15 assumed); actuator flange alloy (6061-T6 at 186 MPa shear assumed); RS02 and RS06 output thread depths, carried as strict xfails until bench step C3; actuator moment capacity (no RobStride rating; C4a proof loads planned).",
+            "Model scope: torque-controlled preload with dual K bounds only. No tightening-factor scatter beyond the bounds, no fatigue or transverse-loosening analysis, no embedding loss, and no FEM.",
+            "Open review findings at 744e8cc (R12: 8/8/8, NEEDS_WORK). OPUS-R12-1 (major): the undowelled L14 foot tab holds 8.10 N·m by friction against the 14.0 N·m ankle-roll torque_limit, and the same applies to W03/W04/W07 on W06. NEON-R12-1 = CARBON-R12-1 (major, found independently by two seats): CNC parts thicker than 6 mm are audited at ±0.10 mm instead of ISO 2768-m ±0.20 mm, which would fail W06 strip and engagement and A03/L10/W05 bottoming. Minors: OPUS-R12-2..3, CARBON-R12-2..3, NEON-R12-2..4. Across all 12 cad-spec rounds, no council round reached a unanimous pass."
+          ],
+          "citation_hints": ["xie2020preloadcreep"]
+        }
+      ]
+    },
+    {
+      "section_title": "Conclusion",
+      "subsections": [
+        {
+          "subsection_title": "Summary and next steps",
+          "content_bullets": [
+            "The fastener schedule is treated as code: head-aware dual-bound K, a census over every site, documentation parity, and CAD-to-MJCF parity.",
+            "Next steps: close OPUS-R12-1 (dowel L14 or cap the ankle-roll torque_limit at friction/1.25, per the finding) and NEON-R12-1 / CARBON-R12-1 (ISO 2768-m length bands); run the C3 and C4a bench steps once hardware exists; replace assumed friction with measured torque-tension data."
+          ],
+          "citation_hints": []
+        }
+      ]
+    },
+    {
+      "section_title": "Appendix",
+      "subsections": [
+        {
+          "subsection_title": "A. Full torque schedule",
+          "content_bullets": ["All rows of Table T1, bench and fixture classes included, each with its source line."],
+          "citation_hints": []
+        },
+        {
+          "subsection_title": "B. K_csk derivation",
+          "content_bullets": ["The VDI 2230 torque split with the conical under-head term; back-solved μ; the ISO 10642 head band (dk 7.53 / 8.0 / 8.96 mm for M4); the resulting K values; sensitivity of A01 and L10."],
+          "citation_hints": ["vdi2015vdi2230"]
+        },
+        {
+          "subsection_title": "C. Evidence ledger",
+          "content_bullets": ["Table T3: each claim with its provenance label (committed code, committed test, docstring, plan document, reviewer gate, reviewer probe), SHA, and file:line."],
+          "citation_hints": []
+        }
+      ]
+    }
+  ],
+  "tk_series_extensions": {
+    "evidence_pin": {
+      "repository": "tk1 robot repository (Total Kinematics)",
+      "branch": "audit20261207/tk1-cad-spec-r12",
+      "sha": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+      "base_sha": "167fc7ea797dfa9ff0da4bd24c9c9eb73943a87b",
+      "prior_round_sha": "b3ff6c84b4b655f1c027839cb307af530ca3d90c",
+      "council_status_at_outline_time": "R11 (b3ff6c8): Opus 8, Carbon 8, Neon 8, all NEEDS_WORK with one major each. R12 (744e8cc): Opus 8, Carbon 8, Neon 8 (provisional), all NEEDS_WORK with one major each: OPUS-R12-1, CARBON-R12-1, and NEON-R12-1 (the last two are the same defect). Gate 5 (pytest) was pending in two seats at outline time.",
+      "repin_rule": "Before writing prose, re-pin to the latest audited SHA and refresh every number tagged reviewer-gate or docstring."
+    },
+    "hardware_honesty": "No physical tk1 hardware has been ordered, printed, machined, or assembled. Every number in this paper comes from the CAD generator, its committed tests, its documentation, or adversarial code review.",
+    "provenance_labels": {
+      "committed-code": "A constant or function in the pinned SHA, cited as file:line.",
+      "committed-test": "An assertion in a committed test, cited as file:line.",
+      "docstring": "A value stated in a committed docstring; the figure script must recompute it.",
+      "plan-doc": "A value stated in docs/plan.md or docs/build.md.",
+      "reviewer-gate": "A gate a council seat ran on an isolated copy (pytest counts, cad.check, generator parity).",
+      "reviewer-probe": "An ad-hoc script a council seat ran; never presented as a committed test.",
+      "author-check": "Arithmetic the outline author did by hand from committed inputs (for example the K values in T2); the figure script must recompute it and print it to the sidecar."
+    },
+    "table_plan": [
+      {
+        "table_id": "T1_torque_schedule",
+        "title": "Fastener torque schedule with dual-bound VDI 2230 margins",
+        "columns": ["joint or site", "head standard and size", "torque N·m", "K strip / K clamp", "strip-bound preload", "strip capacity", "ratio (cap)", "clamp-bound preload", "hold capacity vs requirement", "threadlocker", "source"],
+        "rows": [
+          {"site": "Robot RS02/RS03/RS06 outputs (L01, L02, L06, A02), dowelled", "head": "ISO 4762 M4", "torque": 1.3, "K": "0.14 / 0.20", "strip_preload": "2.32 kN", "strip_capacity": "worst cases L06+L12->RS06 3.40 kN, L02->RS03 3.57 kN", "ratio": "<= 0.68 (0.70)", "clamp_preload": "not stated", "hold": "not stated (dowelled output)", "threadlocker": "Loctite 243", "source": "cad/lib/build.py:155"},
+          {"site": "A01+A10 -> RS02 shoulder pitch, undowelled", "head": "ISO 10642 M4x16 ×6", "torque": 1.8, "K": "0.175 / 0.28", "strip_preload": "2.57 kN", "strip_capacity": "4.24 kN", "ratio": "0.61 (0.70)", "clamp_preload": "1.61 kN", "hold": "17.4 N·m > 17.0 N·m RS02 peak; 1.93x >= 1.5x of 9.0 N·m arm limit", "threadlocker": "Loctite 243", "source": "cad/lib/build.py:159"},
+          {"site": "RS00 outputs (robot; bench X12)", "head": "ISO 4762 M3", "torque": 0.4, "K": "0.14 / 0.20", "strip_preload": "952 N", "strip_capacity": "W06 1.39 kN; X12 2.27 kN", "ratio": "<= 0.69 W06, <= 0.42 X12 (0.70)", "clamp_preload": "667 N", "hold": "8.1 N·m > 2.2x RS00 3.6 N·m stall", "threadlocker": "Loctite 243", "source": "cad/lib/build.py:164", "open_finding": "NEON-R12-1 / CARBON-R12-1: W06 0.741x at ISO 2768-m ±0.20 mm (reviewer probe); OPUS-R12-1: on the undowelled L14 foot tab and W03/W04/W07, 8.1 N·m < 14.0 N·m torque_limit (reviewer probe)"},
+          {"site": "M3 into 8+ mm housings (RS02, RS06, EL05; bench rings X07/X09)", "head": "ISO 10642 M3", "torque": 1.0, "K": "0.175 / 0.28", "strip_preload": "1.90 kN", "strip_capacity": "not stated", "ratio": "<= 0.50 robot, <= 0.39 X07/X09", "clamp_preload": "1.19 kN", "hold": ">= 58.6 N·m RS02/RS06; 13.7 N·m EL05; > peak on every model", "threadlocker": "Loctite 243", "source": "cad/lib/build.py:169"},
+          {"site": "M4 into robot RS03 housings (L01, L03)", "head": "ISO 10642 M4", "torque": 2.2, "K": "0.175 / 0.28", "strip_preload": "3.14 kN", "strip_capacity": "5.74 kN", "ratio": "<= 0.55 (0.70)", "clamp_preload": "1.96 kN", "hold": "115.5 N·m > 1.9x RS03 60 N·m peak", "threadlocker": "Loctite 243", "source": "cad/lib/build.py:174"},
+          {"site": "M3 into robot RS00 housings (L10, A03, W05), six on a 50 mm bolt circle", "head": "ISO 10642 M3", "torque": 0.6, "K": "0.175 / 0.28", "strip_preload": "1.14 kN", "strip_capacity": "2.38 kN", "ratio": "0.48; 0.60 at K = 0.14 (0.70)", "clamp_preload": "714 N", "hold": "16.1 N·m > RS00 14.0 N·m peak", "threadlocker": "Loctite 243", "source": "cad/lib/build.py:178", "open_finding": "NEON-R12-1 / CARBON-R12-1: bottoming reach 4.820 > 4.800 mm at ISO 2768-m ±0.20 mm (reviewer probe)"},
+          {"site": "M4 into robot EL05 outputs (A03, A07), sorted length", "head": "ISO 4762 M4", "torque": 0.35, "K": "0.14 / 0.20", "strip_preload": "625 N", "strip_capacity": "about 1.33 kN (0.95 mm full thread)", "ratio": "0.47 (0.50)", "clamp_preload": "438 N", "hold": "438 N > 330 N bending load", "threadlocker": "Loctite 243", "source": "cad/lib/build.py:1280"},
+          {"site": "W05 wheel-motor mounts into W01, on DIN 125 washers", "head": "ISO 4762 M5x14 ×4", "torque": 2.0, "K": "0.14 / 0.20", "strip_preload": "2.86 kN", "strip_capacity": "4.82 kN", "ratio": "0.59 (0.70)", "clamp_preload": "2.00 kN per bolt (4.00 kN per mount)", "hold": "600 N friction shear > 3.2x RS00 14 N·m peak wheel reaction", "threadlocker": "Loctite 243", "source": "cad/wheels.py:66"},
+          {"site": "Waist tabs into PEM S-M4-0 clinch nuts", "head": "M4 ×4", "torque": 1.5, "K": "not stated", "strip_preload": "about 1.9 kN each", "strip_capacity": "clinch-nut torque-out 2.37 N·m", "ratio": "n/a", "clamp_preload": "about 1.9 kN", "hold": "almost 7x the 272 N per-tab catch load", "threadlocker": "Loctite 222", "source": "cad/waist.py:74-79"},
+          {"site": "Bench X02 to RS03/RS02 outputs (C4 stall holds)", "head": "ISO 4762 M4", "torque": 0.8, "K": "0.14 / 0.20", "strip_preload": "1.43 kN", "strip_capacity": ">= 3.93 kN", "ratio": "<= 0.36 (0.50)", "clamp_preload": "1.00 kN", "hold": "13.7 N·m > RS03 13 N·m stall; 10.8 N·m > RS02 6 N·m stall", "threadlocker": "Loctite 243", "source": "cad/bench.py:87"},
+          {"site": "Bench X02+X10 to RS06 output, sorted M4x18", "head": "ISO 4762 M4", "torque": 0.65, "K": "0.14 / 0.20", "strip_preload": "1.16 kN", "strip_capacity": "2.45 kN", "ratio": "0.47 (0.50)", "clamp_preload": "813 N", "hold": "8.8 N·m > RS06 8 N·m stall", "threadlocker": "Loctite 243", "source": "cad/bench.py:92"},
+          {"site": "C4a lever X14+X15 to RS03/RS02 outputs, sorted M4x20/M4x25", "head": "ISO 4762 M4", "torque": 0.75, "K": "0.14 / 0.20", "strip_preload": "1.34 kN", "strip_capacity": ">= 2.79 kN", "ratio": "<= 0.48 (0.50)", "clamp_preload": "938 N", "hold": "> 877 N (RS03 at 40 N·m) and 556 N (RS02 at 20 N·m) overturning tension", "threadlocker": "Loctite 243", "source": "cad/bench.py:97"},
+          {"site": "Bench RS03 housing to X01; rings X07/X08/X09 to X01", "head": "ISO 10642 M4x12 ×8", "torque": 1.2, "K": "0.175 / 0.28", "strip_preload": "1.71 kN", "strip_capacity": "not stated", "ratio": "0.39; 0.49 at K = 0.14 (0.50)", "clamp_preload": "1.07 kN", "hold": "63.0 N·m > RS03 60 N·m peak; > 5.2x C4a 204 N/bolt separation", "threadlocker": "Loctite 243", "source": "cad/bench.py:102"},
+          {"site": "RS00 housing to bench ring X08", "head": "ISO 10642 M3x10 ×6", "torque": 0.35, "K": "0.175 / 0.28", "strip_preload": "667 N", "strip_capacity": "not stated", "ratio": "0.37; 0.47 at K = 0.14 (0.50)", "clamp_preload": "417 N", "hold": "9.4 N·m > 2.6x RS00 3.6 N·m stall; > 1.8x 5 N·m rated", "threadlocker": "Loctite 243", "source": "cad/bench.py:108"},
+          {"site": "X02 M4 into X12, through-tapped", "head": "M4x12", "torque": 1.2, "K": "0.14 / 0.20", "strip_preload": "2.14 kN", "strip_capacity": "about 5.40 kN", "ratio": "0.40 (0.50)", "clamp_preload": "1.50 kN", "hold": "16.2 N·m > RS00 14 N·m peak", "threadlocker": "Loctite 243", "source": "cad/bench.py:245"},
+          {"site": "C3 EL05 gauge bar, finger-tight", "head": "M4x12, sorted", "torque": "<= 0.2", "K": "0.14 / 0.20", "strip_preload": "357 N", "strip_capacity": "841 N", "ratio": "0.42 (0.50)", "clamp_preload": "250 N (0.30x)", "hold": "n/a", "threadlocker": "none", "source": "cad/bench.py:72"},
+          {"site": "Special classes", "head": "various", "torque": "see text", "K": "n/a", "strip_preload": "n/a", "strip_capacity": "n/a", "ratio": "n/a", "clamp_preload": "n/a", "hold": "X02 M5 into brass inserts <= 1.5 N·m and H04 M3 into H02 inserts <= 0.4 N·m (no threadlocker); P04 M4 into clinch nuts 1.5 N·m (Loctite 222); nyloc through-bolts M3 1.0 / M4 2.2 N·m (no threadlocker); D435i M3 0.4 N·m (datasheet 337029-017 rev 023, Fig. 10-9); M8 stand and lift screws 12 N·m", "threadlocker": "as stated", "source": "cad/bench.py:113; cad/lib/build.py:530; cad/lib/build.py:1235; cad/stand.py:47; cad/torso.py:284; docs/build.md torque bullets"}
+        ],
+        "provenance": "docstring (cross-checked by hand: every strip- and clamp-bound preload above reproduces from F = T/(K d) to three significant figures)"
+      },
+      {
+        "table_id": "T2_nut_factor_model",
+        "title": "Nut-factor constants, implied friction, and the checks each feeds",
+        "columns": ["head", "bound", "K", "implied mu", "feeds", "source"],
+        "rows": [
+          ["ISO 4762 socket (flat collar)", "strip (wet Loctite 243)", "0.14", "~0.091", "thread-strip ratio", "cad/lib/build.py:1237"],
+          ["ISO 4762 socket (flat collar)", "clamp (dry)", "0.20", "~0.14", "clamp, friction, separation, hoist catch", "cad/lib/build.py:1241"],
+          ["ISO 10642 90-degree countersunk", "strip (wet cone)", "0.175 (0.183 at max dk)", "~0.091", "thread-strip ratio", "cad/lib/build.py:1245"],
+          ["ISO 10642 90-degree countersunk", "clamp (dry cone)", "0.28 (covers 0.254-0.283)", "0.14-0.15", "clamp and friction", "cad/lib/build.py:1250"]
+        ]
+      },
+      {
+        "table_id": "T3_evidence_ledger",
+        "title": "Evidence ledger: claim, provenance, SHA, anchor",
+        "columns": ["claim", "value", "provenance label", "SHA", "anchor"],
+        "note": "Built by the evidence agent. Every number in the prose must appear here exactly once."
+      },
+      {
+        "table_id": "T4_findings_and_status",
+        "title": "Review findings that shaped the fastener model, and their status",
+        "columns": ["finding", "round and seat", "severity", "summary", "status at 744e8cc (per the three R12 reports)"],
+        "rows": [
+          ["OPUS-R11-1", "R11 Opus", "major", "A01 checked with socket K; about 13.8 N·m vs 17 N·m peak at 1.3 N·m", "addressed: nut_factor(head, bound), A01_OUTPUT_TORQUE = 1.8 N·m, census asserts"],
+          ["NEON-R11-1", "R11 Neon", "major", "countersunk nut factor missing from the clamp constant (A01, robot RS00 housings)", "addressed: K_csk 0.175 / 0.28"],
+          ["CARBON-R11-1", "R11 Carbon", "major", "torque and threadlocker rules missing on non-actuator joints (W05->W01, inserts, X01 rings, P04)", "addressed: W05_MOUNT_TORQUE 2.0 N·m, insert exemptions, P04 parity"],
+          ["OPUS-R12-1", "R12 Opus", "major", "undowelled L14 foot tab (and W03/W04/W07 on W06) held by friction alone: 8.10 N·m vs 14.0 N·m ankle-roll torque_limit; the only guard is friction > 2x stall", "open"],
+          ["NEON-R12-1 = CARBON-R12-1", "R12 Neon and Carbon, independently", "major", "CNC parts > 6 mm audited at ±0.10 mm instead of ISO 2768-m ±0.20 mm (W06, A03, L10, W05)", "open"],
+          ["OPUS-R12-2..3, CARBON-R12-2..3, NEON-R12-2..4", "R12 all seats", "minor", "tapped and print-clamping fasteners without a torque policy; counterbore_depth hangs on inf; dowel_fit_note and parser validation gaps; DIN 582 parser asymmetry; stale torque prose in bom/items.yaml, bom/bom.csv, and sim/estimate.py", "open"]
+        ]
+      }
+    ],
+    "available_bib_keys": ["vdi2015vdi2230", "bickford2008bolted", "kastner2023inserts", "xie2020preloadcreep", "seok2015cheetah", "gilbert1988gjk", "li2008exploded", "agrawala2003assembly", "claessen2000quickcheck"],
+    "citations_to_verify_before_use": ["ECSS-E-HB-32-23A Threaded Fasteners Handbook (ESA)", "ISO 10642, ISO 4762, ISO 4759-1, ISO 4753, ISO 2768-1, ISO 2338, DIN 125 / ISO 7089", "MuJoCo physics engine paper", "CadQuery software citation", "Motosh torque-tension paper", "Junker transverse-loosening paper"],
+    "design_plan": "design_plan.md in this directory (visual system, per-figure build specs, table typography)"
+  }
+}

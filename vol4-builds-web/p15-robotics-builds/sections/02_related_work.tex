@@ -1,0 +1,65 @@
+% =============================================================================
+% Paper 15 (Volume IV): Hardware-Honest Automated Verification for 3D-Printable
+% Robotics Builds
+% File: sections/02_related_work.tex
+% =============================================================================
+
+\section{Related work}
+\label{sec:related_work}
+
+Pre-procurement verification for 3D-printable robots sits at the intersection of four research literatures: open robotics platforms and hardware documentation standards, computational design and analytical mechanics for printable mechanisms, robotics and cyber-physical software verification, and adversarial multi-agent code review.
+Across all four bodies of work, a consistent blind spot persists: translating prose build guides and marketplace BOM spreadsheets into a verified purchase before hardware arrives.
+
+\subsection{Open robotics platforms and hardware documentation standards}
+\label{sec:related_platforms}
+
+Open-source hardware has transformed robot-learning accessibility across manipulation, dexterity, locomotion, and social interaction.
+In bimanual and desktop manipulation, ALOHA~\cite{zhao2023aloha}, Mobile ALOHA~\cite{fu2024mobilealoha}, GELLO~\cite{wu2024gello}, UMI~\cite{chi2024umi}, Koch~v1.1~\cite{koch2024kochv11}, OpenArm~\cite{enactic2025openarm}, and LeRobot's \mbox{SO-ARM100}/\allowbreak\mbox{SO-101} arms~\cite{therobotstudio2024soarm100,cadene2026lerobot} publish open CAD files, wiring guides, and BOM tables that lower entry cost by an order of magnitude~\cite{pearce2012building,pearce2020economic}.
+In dexterous hands, the Yale OpenHand Project~\cite{ma2017yaleopenhand}, LEAP Hand~\cite{shaw2023leaphand}, ORCA Hand~\cite{christoph2025orcahand}, and Pollen Robotics' AmazingHand~\cite{pollen2025amazinghand} pair printable mechanisms with commercial serial servos for lab replication.
+In mobile, cable-driven, legged, and expressive robotics, Duckietown~\cite{paull2017duckietown}, XLeRobot~\cite{wang2025xlerobot}, Stringman Arpeggio~\cite{neufangled2025stringman}, OpenCat~\cite{li2018opencat}, Solo/ODRI~\cite{grimminger2020solo}, Open Duck Mini~\cite{pirrone2025duck}, Poppy~\cite{lapeyre2014poppy}, Reachy~\cite{mick2019reachy}, and Blossom~\cite{suguitan2019blossom} publish open repositories for community replication.
+
+Parallel work on open-hardware governance establishes criteria for documentation completeness, open licensing, and visual clarity.
+Key standards and studies include OSHWA Best Practices~1.0~\cite{oshwa2012bestpractices}, DIN SPEC~\mbox{3105-1}~\cite{dinspec3105_1_2020}, Open-o-Meter~\cite{bonvoisin2018openometer}, standardization surveys~\cite{bonvoisin2020standardisation}, and algorithmic assembly-instruction design~\cite{agrawala2003assembly}.
+Across both platform releases and documentation standards, however, BOMs and assembly tables remain static prose and spreadsheets: correctness of an individual builder's shopping cart, power-supply choice, and joint-to-actuator assignment is left to manual inspection.
+Our work elevates build guides and BOMs into \emph{executable specifications} checked deterministically before any vendor order is placed (\cref{sec:joint_and_listings}).
+
+\subsection{Computational design, kinematics, and analytical mechanics}
+\label{sec:related_mechanics}
+
+Design-time computational frameworks co-generate mechanical, electrical, and control artifacts for printable robots directly from structural or behavioral specifications.
+Notable examples include the printable-robot compiler of Mehta et~al.~\cite{mehta2014cogeneration} and interactive printable-creature synthesis by Megaro et~al.~\cite{megaro2015interactive}.
+At the model level, our five pre-purchase engines build on classical robotics and computational geometry.
+We draw on Campion et~al.~\cite{campion1996structural} and Lynch and Park~\cite{lynch2017modernrobotics} for holonomic three-wheel omni-drive kinematics and $\mathrm{SE}(2)$ rigid-body integration.
+For cable-driven parallel robots (CDPRs), wrench feasibility, positive-tension nullspaces, and tension distribution follow Pott~\cite{pott2018cable}, alongside Townsend and Salisbury~\cite{townsend1988cable} on capstan friction limits.
+For legged stability and exact polygon operations, we apply McGhee and Frank~\cite{mcghee1968stability} for static polygonal support margins, convex polygon clipping after Sutherland and Hodgman~\cite{sutherland1974clipping}, and Shewchuk~\cite{shewchuk1997adaptive} for adaptive-precision geometric predicates that prevent sign inversion near collinear degeneracies.
+Related empirical analyses of robot description files such as Tola and Corke's study of URDF datasets~\cite{tola2024urdf} highlight widespread geometric and kinematic specification errors in published models.
+
+Whereas computational design tools synthesize new mechanisms inside full CAD or optimization suites, they do not audit third-party procurement artifacts or specify fail-closed behavior under malformed, extreme-scale, or non-finite inputs.
+We recast these classical equations as compact, standard-library-only guarded checks emitting typed verdicts and exact rational fallbacks near geometric singularities (\cref{sec:guarded_models}).
+
+\subsection{Robotics software testing, numerical robustness, and input hazards}
+\label{sec:related_testing}
+
+Empirical studies of robotics software engineering report that practitioners lean heavily on manual field trials and ad-hoc nominal simulation, leaving integration, unit, and hardware-boundary faults costly to detect~\cite{afzal2020challenges,garcia2020robotics}.
+Formal verification surveys~\cite{luckcuck2019formal}, simulation-based fault-injection studies~\cite{timperley2018crashing}, static dimensional-consistency analyzers for ROS code~\cite{ore2017dimensional}, and automated toolchain fuzzers such as SLforge~\cite{chowdhury2018slforge} show that catching bugs before deployment pays high dividends.
+In general software verification, differential testing~\cite{mckeeman1998differential}, property-based testing via QuickCheck~\cite{claessen2000quickcheck}, and sanitizers such as AddressSanitizer~\cite{serebryany2012asan} and integer-overflow instrumentation~\cite{dietz2015integer} systematically uncover edge-case faults.
+Systems-safety works~\cite{avizienis2004dependable,leveson2012safer,iec60204_1_2016} likewise emphasize fail-closed hazard boundaries and physical energy isolation.
+
+Three subtle software hazards recur directly in robotics tooling built to verify parts before purchase.
+The first is regular-expression denial of service (ReDoS), documented at ecosystem scale by Davis et~al.~\cite{davis2018redos}.
+The second is floating-point rounding, cancellation, and overflow traps analyzed by Goldberg~\cite{goldberg1991floating}, Higham~\cite{higham2002accuracy}, Monniaux~\cite{monniaux2008pitfalls}, and Darulova and Kuncak~\cite{darulova2014sound}.
+The third is strict interchange validation for JSON payloads~\cite{bray2017rfc8259}.
+Yet prior work applies these defenses to web services, compilers, or deployed robot runtimes rather than build-specification parsers and hardware calculators.
+Our pipeline adapts seeded property testing, strict C++17 host compilation with sanitizers, bounded input caps, and exact rational fallbacks directly to build verification.
+
+\subsection{Adversarial cross-family auditing and patch divergence}
+\label{sec:related_auditing}
+
+Code review in software engineering serves both defect removal and spec alignment~\cite{bacchelli2013expectations}, and modern LLM-assisted review tools now enter industrial workflows~\cite{cihan2025automated}.
+However, single-model self-correction frequently plateaus or degrades without external ground-truth feedback~\cite{huang2024cannotselfcorrect,kamoi2024selfcorrection}.
+Moreover, LLM evaluators exhibit measurable self-preference bias~\cite{panickssery2024self} and correlated failure modes across similar model architectures~\cite{goel2025greatmodels,kim2025correlated}, echoing classic N-version programming experiments by Avizienis~\cite{avizienis1985nversion} and Knight and Leveson~\cite{knight1986experimental}.
+In automated program repair, generate-and-validate loops frequently produce plausible patches that pass existing unit tests while introducing subtle regressions on held-out semantics~\cite{qi2015analysis,smith2015cure}.
+
+Within the Total Kinematics Technical Series, Paper~01 formalizes blind cross-family adversarial councils~\cite{tk2026p01}, and Paper~02 analyzes the \emph{local patch divergence trap} across iterative hardening loops~\cite{tk2026p02}.
+This paper supplies an end-to-end empirical case study of that phenomenon in maker-robotics verification.
+Across twelve blind three-seat audit rounds on \texttt{robotics-builds}, structural invariants did not reopen through R12 once deployed, whereas free-text regex patches and uncanonicalized float-to-\texttt{Fraction} interfaces oscillated between fail-open and fail-closed regressions even while passing all \num{989} tests (\cref{sec:evaluation}).

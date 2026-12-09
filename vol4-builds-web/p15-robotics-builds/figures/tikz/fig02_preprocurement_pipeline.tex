@@ -1,0 +1,164 @@
+% House-style vector TikZ diagram: Figure 2 (pre-procurement verification pipeline)
+% Exact wide-tier width: 6.50 in (\tkwidewidth = 468 pt). Zero opacity / SMask.
+% Colors: exclusively house tk tokens from tk_series.sty.
+\begin{tikzpicture}[x=1in, y=1in, line cap=butt, line join=round]
+  % Exact 6.50 in bounding frame
+  \path[use as bounding box] (0, 0) rectangle (6.50, 2.74);
+
+  % Stage geometry: 5 panels + 4 gaps of 0.14 in = 6.50 in exact
+  % w1=1.24 (0.00..1.24), w2=0.96 (1.38..2.34), w3=1.22 (2.48..3.70),
+  % w4=1.40 (3.84..5.24), w5=1.12 (5.38..6.50)  -> sum = 5.94 + 4*0.14 = 6.50
+  \def\yBot{0.24}
+  \def\yTop{2.48}
+  \def\yMid{1.36}
+  \def\yHead{2.58}
+
+  % Stage headers (Inter 7 pt bold, cobalt numeral + ink title)
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink]
+    at (0.00, \yHead) {\textcolor{tkcobalt}{1}\hspace{3pt}Upstream designs};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink]
+    at (1.38, \yHead) {\textcolor{tkcobalt}{2}\hspace{3pt}Specifications};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink]
+    at (2.48, \yHead) {\textcolor{tkcobalt}{3}\hspace{3pt}Verification layers};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink]
+    at (3.84, \yHead) {\textcolor{tkcobalt}{4}\hspace{3pt}Verdicts and order plan};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink]
+    at (5.38, \yHead) {\textcolor{tkcobalt}{5}\hspace{3pt}Hardware boundary};
+
+  % ---- Stage 1 panel: Upstream designs (x: 0.00 .. 1.24) ----
+  \fill[tktint, rounded corners=2.5pt] (0.00, \yBot) rectangle (1.24, \yTop);
+  \foreach \idx/\upname/\slug in {
+    0/{SO-ARM100 / LeRobot}/{so-101},
+    1/{Neufangled Arpeggio}/{stringman},
+    2/{Pollen Robotics}/{amazinghand},
+    3/{Vector-Wangel}/{xlerobot},
+    4/{Community desk head}/{rocky-desk},
+    5/{18-DOF MG996R walker}/{hexapods}
+  }{
+    \pgfmathsetmacro{\yrow}{\yTop - 0.14 - \idx * 0.36}
+    \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkink]
+      at (0.06, \yrow) {\upname};
+    \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkcobalt]
+      at (0.06, \yrow - 0.13) {$\rightarrow$ \slug};
+    \ifnum\idx<5
+      \draw[tkhair, line width=0.45pt] (0.06, \yrow - 0.215) -- (1.18, \yrow - 0.215);
+    \fi
+  }
+
+  % ---- Stage 2 panel: Specifications (x: 1.38 .. 2.34) ----
+  \fill[tktint, rounded corners=2.5pt] (1.38, \yBot) rectangle (2.34, \yTop);
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink] at (1.44, 2.32) {bom.csv};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (1.44, 2.18) {13 columns};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (1.44, 2.04) {7 files, 106 rows};
+  \draw[tkhair, line width=0.45pt] (1.44, 1.90) -- (2.28, 1.90);
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink] at (1.44, 1.71) {Joint manifest};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (1.44, 1.57) {JSON, so-101};
+  \draw[tkhair, line width=0.45pt] (1.44, 1.42) -- (2.28, 1.42);
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink] at (1.44, 1.22) {Power design};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (1.44, 1.08) {JSON, hexapods};
+  \draw[tkhair, line width=0.45pt] (1.44, 0.92) -- (2.28, 0.92);
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink] at (1.44, 0.72) {Canonical};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (1.44, 0.58) {parameter tables};
+
+  % ---- Stage 3 panel: Verification layers (x: 2.48 .. 3.70) ----
+  \fill[tkcobalt!12!tkpaper, rounded corners=2.5pt] (2.48, \yBot) rectangle (3.70, \yTop);
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink] at (2.55, 2.32) {Joint invariants};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (2.55, 2.18) {slot-wise assignment};
+  \draw[tkpaper, line width=1.0pt] (2.48, 2.04) -- (3.70, 2.04);
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink] at (2.55, 1.87) {Listing predicates};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (2.55, 1.73) {fail-closed, 39 codes};
+  \draw[tkpaper, line width=1.0pt] (2.48, 1.59) -- (3.70, 1.59);
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink] at (2.55, 1.42) {Guarded models};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (2.55, 1.28) {kinematic, static};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (2.55, 1.14) {and firmware};
+  \draw[tkpaper, line width=1.0pt] (2.48, 1.00) -- (3.70, 1.00);
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink] at (2.55, 0.83) {Nine-gate governance};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (2.55, 0.69) {schema $\cdot$ price $\cdot$ trap};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (2.55, 0.56) {build $\cdot$ refs $\cdot$ link};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (2.55, 0.43) {html $\cdot$ leak $\cdot$ sync};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (2.55, 0.30) {CI: CPython 3.11--3.14};
+
+  % ---- Stage 4 panel: Verdicts and order plan (x: 3.84 .. 5.24) ----
+  \fill[tktint, rounded corners=2.5pt] (3.84, \yBot) rectangle (5.24, \yTop);
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink] at (3.91, 2.32) {Typed verdicts};
+  \filldraw[fill=tkcobalt!5!tkpaper, draw=tkhair, line width=0.45pt, rounded corners=1.5pt]
+    (3.91, 2.08) rectangle (4.30, 2.24);
+  \node[font=\tkfigticks, text=tkslatedeep] at (4.105, 2.16) {PASS};
+  \fill[tkvermilion!20!tkpaper, rounded corners=1.5pt] (4.36, 2.08) rectangle (4.79, 2.24);
+  \node[font=\tkfigticks\bfseries, text=tkink] at (4.575, 2.16) {WARN};
+  \fill[tkvermilion!55!tkpaper, rounded corners=1.5pt] (4.85, 2.08) rectangle (5.17, 2.24);
+  \node[font=\tkfigticks\bfseries, text=tkink] at (5.01, 2.16) {FAIL};
+  \draw[tkhair, line width=0.45pt] (3.91, 1.96) -- (5.17, 1.96);
+
+  % Three-wave order plan (no comma separators -- matches prose & Table 2)
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink] at (3.91, 1.78) {Three-wave order plan};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (3.91, 1.62) {wave};
+  \node[anchor=base east, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (4.55, 1.62) {lines};
+  \node[anchor=base east, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (5.17, 1.62) {cash-out};
+  \draw[tkhair, line width=0.45pt] (3.91, 1.56) -- (5.17, 1.56);
+
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkink] at (3.91, 1.43) {1};
+  \node[anchor=base east, inner sep=0pt, font=\tkfigticks, text=tkink] at (4.55, 1.43) {8};
+  \node[anchor=base east, inner sep=0pt, font=\tkfigticks, text=tkink] at (5.17, 1.43) {\$320.26};
+
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkink] at (3.91, 1.29) {2};
+  \node[anchor=base east, inner sep=0pt, font=\tkfigticks, text=tkink] at (4.55, 1.29) {70};
+  \node[anchor=base east, inner sep=0pt, font=\tkfigticks, text=tkink] at (5.17, 1.29) {\$1993.04};
+
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkink] at (3.91, 1.15) {3};
+  \node[anchor=base east, inner sep=0pt, font=\tkfigticks, text=tkink] at (4.55, 1.15) {0};
+  \node[anchor=base east, inner sep=0pt, font=\tkfigticks, text=tkink] at (5.17, 1.15) {\$0.00};
+
+  \draw[tkhair, line width=0.45pt] (3.91, 1.09) -- (5.17, 1.09);
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink] at (3.91, 0.95) {total};
+  \node[anchor=base east, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink] at (4.55, 0.95) {78};
+  \node[anchor=base east, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink] at (5.17, 0.95) {\$2313.30};
+
+  \draw[tkhair, line width=0.45pt] (3.91, 0.82) -- (5.17, 0.82);
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (3.91, 0.65) {wave 3: 5 carry-overs};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (3.91, 0.51) {standalone \$2694.06};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (3.91, 0.37) {savings \$380.76};
+
+  % ---- Stage 5 panel: Hatched hardware boundary (x: 5.38 .. 6.495; inset by >0.3pt half-stroke) ----
+  \begin{scope}
+    \clip[rounded corners=2.5pt] (5.38, \yBot) rectangle (6.495, \yTop);
+    \fill[tkpaper] (5.38, \yBot) rectangle (6.495, \yTop);
+    \foreach \d in {-1.04, -0.88, ..., 2.24} {
+      \pgfmathsetmacro{\xA}{max(5.38, 5.38 - \d)}
+      \pgfmathsetmacro{\yA}{\yBot + \d + (\xA - 5.38)}
+      \pgfmathsetmacro{\xB}{min(6.495, 5.38 + (\yTop - \yBot) - \d)}
+      \pgfmathsetmacro{\yB}{\yBot + \d + (\xB - 5.38)}
+      \pgfmathparse{\xA < \xB ? 1 : 0}
+      \ifnum\pgfmathresult=1
+        \draw[tkhair, line width=0.45pt] (\xA, \yA) -- (\xB, \yB);
+      \fi
+    }
+  \end{scope}
+  \draw[tkslate, line width=0.6pt, dash pattern=on 4pt off 2pt, rounded corners=2.5pt]
+    (5.38, \yBot) rectangle (6.495, \yTop);
+  \fill[tkpaper, rounded corners=2pt] (5.45, 0.58) rectangle (6.43, 2.14);
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkamberdeep] at (5.50, 1.96) {not reached};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (5.50, 1.72) {procurement};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (5.50, 1.58) {3D printing};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (5.50, 1.44) {assembly};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (5.50, 1.30) {powering};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (5.50, 1.16) {MCU flashing};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks\bfseries, text=tkink] at (5.50, 0.89) {0 of 106};
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkslatedeep] at (5.50, 0.75) {BOM rows ordered};
+
+  % ---- Stage arrows (last arrow dashed: stops at hardware boundary) ----
+  \draw[tkslatedeep, line width=0.65pt, -{Stealth[length=4pt, width=3pt]}]
+    (1.26, \yMid) -- (1.36, \yMid);
+  \draw[tkslatedeep, line width=0.65pt, -{Stealth[length=4pt, width=3pt]}]
+    (2.36, \yMid) -- (2.46, \yMid);
+  \draw[tkslatedeep, line width=0.65pt, -{Stealth[length=4pt, width=3pt]}]
+    (3.72, \yMid) -- (3.82, \yMid);
+  \draw[tkslate, line width=0.65pt, dash pattern=on 1.5pt off 1.5pt, -{Stealth[length=4pt, width=3pt]}]
+    (5.26, \yMid) -- (5.36, \yMid);
+
+  % ---- Footer ----
+  \node[anchor=base west, inner sep=0pt, font=\tkfigticks, text=tkamberdeep]
+    at (0.00, 0.04) {Schematic architecture diagram; no hardware built.};
+  \node[anchor=base east, inner sep=0pt, font=\tkfigticks, text=tkslate]
+    at (6.495, 0.04) {BOM counts and dollar totals recomputed from robotics-builds@177f532.};
+\end{tikzpicture}%

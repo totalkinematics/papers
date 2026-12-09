@@ -1,0 +1,729 @@
+{
+  "paper_id": "p15-robotics-builds",
+  "volume": "vol4-builds-web",
+  "series": "Total Kinematics Technical Series (Volume IV, Paper 15)",
+  "title": "Hardware-Honest Automated Verification for 3D-Printable Robotics Builds: Pre-Procurement Invariants, Failure-Taxonomy Audits, and Guarded Multi-Platform Tooling",
+  "subtitle": "Executable Specifications, Adversarial Vendor-Listing Predicates, Exact-Rational Kinematics, and Twelve-Round Blind Cross-Family Audits Across Six Open-Source Platforms",
+  "repository": "github.com/totalkinematics/robotics-builds",
+  "evidence_pin": {
+    "head_sha": "177f5321466af2eb2b7b1b5f2974819cef8ecad9",
+    "head_short": "177f532",
+    "prior_r11_sha": "569a0af15d2a2637755ed87dfbe3b8c19dddfec8",
+    "prior_r11_short": "569a0af",
+    "platforms": [
+      "so-101",
+      "stringman",
+      "amazinghand",
+      "xlerobot",
+      "rocky-desk",
+      "hexapods"
+    ],
+    "pytest_cases": 989,
+    "pytest_functions": 351,
+    "xfail_count": 0,
+    "conditional_skip_gates": 2,
+    "ci_skips": 0,
+    "tracked_files": 65,
+    "cad_binary_files": 0,
+    "r12_status": "2/2 completed blind audit seats scored 7/10 NEEDS_WORK; third seat incomplete and excluded from completed-pass tallies"
+  },
+  "master_bibliography": "_design_system/master_references.bib",
+  "hardware_honesty_verified": true,
+  "hardware_honesty_statement": "Zero physical robot hardware has been ordered, purchased, 3D-printed, wired, assembled, flashed, or bench-tested across all six robotics-builds platforms (0 of 106 BOM rows ordered across 7 CSVs) or any external portfolio design; zero CAD binaries hosted; zero MuJoCo simulations executed in robotics-builds.",
+  "total_word_count": 19650,
+  "section_files": [
+    "00_meta_and_abstract.tex",
+    "01_introduction.tex",
+    "02_related_work.tex",
+    "03_repository_architecture_and_bom_governance.tex",
+    "04_joint_invariants_and_listing_predicates.tex",
+    "05_guarded_physical_models_and_firmware.tex",
+    "06_evaluation_and_adversarial_forensics.tex",
+    "07_limitations_and_hardware_honesty.tex",
+    "08_conclusion.tex",
+    "09_appendix.tex"
+  ],
+  "sections": [
+    {
+      "file": "00_meta_and_abstract.tex",
+      "headings": [],
+      "word_count": 730,
+      "citations": [],
+      "figures_defined": [],
+      "figure_paths": [],
+      "tables_defined": [],
+      "equations_defined": [],
+      "invariants_defined": []
+    },
+    {
+      "file": "01_introduction.tex",
+      "headings": [
+        "Introduction"
+      ],
+      "word_count": 1784,
+      "citations": [
+        "afzal2020challenges",
+        "bonvoisin2018openometer",
+        "bonvoisin2020standardisation",
+        "cadene2026lerobot",
+        "dinspec3105_1_2020",
+        "garcia2020robotics",
+        "luckcuck2019formal",
+        "oshwa2012bestpractices",
+        "pearce2012building",
+        "pearce2020economic",
+        "therobotstudio2024soarm100",
+        "tk2026p01",
+        "tk2026p02",
+        "tk2026p04",
+        "tk2026p16"
+      ],
+      "figures_defined": [
+        "fig:fig01_teaser_count_blind_spot",
+        "fig:fig02_preprocurement_pipeline"
+      ],
+      "figure_paths": [
+        "figures/fig01_teaser_count_blind_spot.pdf",
+        "figures/tikz/fig02_preprocurement_pipeline.tex"
+      ],
+      "tables_defined": [],
+      "equations_defined": [],
+      "invariants_defined": []
+    },
+    {
+      "file": "02_related_work.tex",
+      "headings": [
+        "Related work",
+        "Open robotics platforms and hardware documentation standards",
+        "Computational design, kinematics, and analytical mechanics",
+        "Robotics software testing, numerical robustness, and input hazards",
+        "Adversarial cross-family auditing and patch divergence"
+      ],
+      "word_count": 1021,
+      "citations": [
+        "afzal2020challenges",
+        "agrawala2003assembly",
+        "avizienis1985nversion",
+        "avizienis2004dependable",
+        "bacchelli2013expectations",
+        "bonvoisin2018openometer",
+        "bonvoisin2020standardisation",
+        "bray2017rfc8259",
+        "cadene2026lerobot",
+        "campion1996structural",
+        "chi2024umi",
+        "chowdhury2018slforge",
+        "christoph2025orcahand",
+        "cihan2025automated",
+        "claessen2000quickcheck",
+        "darulova2014sound",
+        "davis2018redos",
+        "dietz2015integer",
+        "dinspec3105_1_2020",
+        "enactic2025openarm",
+        "fu2024mobilealoha",
+        "garcia2020robotics",
+        "goel2025greatmodels",
+        "goldberg1991floating",
+        "grimminger2020solo",
+        "higham2002accuracy",
+        "huang2024cannotselfcorrect",
+        "iec60204_1_2016",
+        "kamoi2024selfcorrection",
+        "kim2025correlated",
+        "knight1986experimental",
+        "koch2024kochv11",
+        "lapeyre2014poppy",
+        "leveson2012safer",
+        "li2018opencat",
+        "luckcuck2019formal",
+        "lynch2017modernrobotics",
+        "ma2017yaleopenhand",
+        "mcghee1968stability",
+        "mckeeman1998differential",
+        "megaro2015interactive",
+        "mehta2014cogeneration",
+        "mick2019reachy",
+        "monniaux2008pitfalls",
+        "neufangled2025stringman",
+        "ore2017dimensional",
+        "oshwa2012bestpractices",
+        "panickssery2024self",
+        "paull2017duckietown",
+        "pearce2012building",
+        "pearce2020economic",
+        "pirrone2025duck",
+        "pollen2025amazinghand",
+        "pott2018cable",
+        "qi2015analysis",
+        "serebryany2012asan",
+        "shaw2023leaphand",
+        "shewchuk1997adaptive",
+        "smith2015cure",
+        "suguitan2019blossom",
+        "sutherland1974clipping",
+        "therobotstudio2024soarm100",
+        "timperley2018crashing",
+        "tk2026p01",
+        "tk2026p02",
+        "tola2024urdf",
+        "townsend1988cable",
+        "wang2025xlerobot",
+        "wu2024gello",
+        "zhao2023aloha"
+      ],
+      "figures_defined": [],
+      "figure_paths": [],
+      "tables_defined": [],
+      "equations_defined": [],
+      "invariants_defined": []
+    },
+    {
+      "file": "03_repository_architecture_and_bom_governance.tex",
+      "headings": [
+        "Repository architecture and BOM governance",
+        "Zero-dependency footprint and six-platform roster",
+        "Cent-exact BOM schema, carry-over deduplication, and order waves",
+        "Mandatory high-risk trap enforcement and nine-gate integrity",
+        "Evidence-class framework and cross-series portfolio boundary"
+      ],
+      "word_count": 2270,
+      "citations": [
+        "cadene2026lerobot",
+        "neufangled2025stringman",
+        "pollen2025amazinghand",
+        "therobotstudio2024soarm100",
+        "tk2026p04",
+        "tk2026p05",
+        "tk2026p06",
+        "tk2026p07",
+        "tk2026p08",
+        "tk2026p09",
+        "tk2026p10",
+        "tk2026p11",
+        "tk2026p12",
+        "tk2026p13",
+        "tk2026p14",
+        "tk2026p16",
+        "wang2025xlerobot"
+      ],
+      "figures_defined": [],
+      "figure_paths": [],
+      "tables_defined": [
+        "tab:builds_overview",
+        "tab:bom_economics",
+        "tab:high_risk_traps"
+      ],
+      "equations_defined": [],
+      "invariants_defined": []
+    },
+    {
+      "file": "04_joint_invariants_and_listing_predicates.tex",
+      "headings": [
+        "Joint invariants and adversarial listing predicates",
+        "Count-vector invariance and the SO-101 joint assignment theorem",
+        "Fail-closed listing predicates and diagnostic taxonomy (39 codes)",
+        "Eight-family electrical and parser failure taxonomy (H1--H8)"
+      ],
+      "word_count": 2470,
+      "citations": [
+        "therobotstudio2024soarm100"
+      ],
+      "figures_defined": [],
+      "figure_paths": [],
+      "tables_defined": [
+        "tab:so101_j1j2_forensics",
+        "tab:hazard_taxonomy",
+        "tab:pinned_vectors"
+      ],
+      "equations_defined": [
+        "eq:count_invariance",
+        "eq:psu_predicate"
+      ],
+      "invariants_defined": [
+        "inv:joint_manifest"
+      ]
+    },
+    {
+      "file": "05_guarded_physical_models_and_firmware.tex",
+      "headings": [
+        "Guarded physical models and host-compiled firmware",
+        "Holonomic three-wheel omni kinematics and split power (\\texttt{xlerobot",
+        "Room-scale four-cable CDPR statics and power-line budget (\\texttt{stringman",
+        "18-DOF hexapod kinematics, exact-rational margin, and 21-family pre-flight (\\texttt{hexapods",
+        "8-DOF differential hand bridge and exact rational polytope clipping (\\texttt{amazinghand",
+        "Host-compiled C++17 firmware and semantic contract parity (\\texttt{rocky-desk"
+      ],
+      "word_count": 3952,
+      "citations": [
+        "bray2017rfc8259",
+        "campion1996structural",
+        "dietz2015integer",
+        "goldberg1991floating",
+        "higham2002accuracy",
+        "iec60204_1_2016",
+        "lynch2017modernrobotics",
+        "mcghee1968stability",
+        "neufangled2025stringman",
+        "pollen2025amazinghand",
+        "pott2018cable",
+        "serebryany2012asan",
+        "shewchuk1997adaptive",
+        "sutherland1974clipping",
+        "townsend1988cable",
+        "wang2025xlerobot"
+      ],
+      "figures_defined": [
+        "fig:fig03_guarded_models_triptych",
+        "fig:fig04_preflight_matrix"
+      ],
+      "figure_paths": [
+        "figures/fig03_guarded_models_triptych.pdf",
+        "figures/fig04_preflight_matrix.pdf"
+      ],
+      "tables_defined": [
+        "tab:check_families",
+        "tab:rocky_contract_parity"
+      ],
+      "equations_defined": [
+        "eq:omni_ik",
+        "eq:omni_guard",
+        "eq:omni_sat",
+        "eq:cdpr_statics",
+        "eq:cdpr_capacity",
+        "eq:hex_margin",
+        "eq:hex_leg",
+        "eq:hand_map",
+        "eq:rocky_step"
+      ],
+      "invariants_defined": []
+    },
+    {
+      "file": "06_evaluation_and_adversarial_forensics.tex",
+      "headings": [
+        "Empirical evaluation and adversarial forensics",
+        "Verification gates, skip/xfail inventory, and runtime boundaries",
+        "Quantitative results across RQ1--RQ3",
+        "Longitudinal twelve-round blind cross-family auditing (RQ4)",
+        "Four residual Round-12 counterexamples at commit \\texttt{177f532",
+        "Complete evidence-class claim ledger (C1--C15)"
+      ],
+      "word_count": 4332,
+      "citations": [
+        "dietz2015integer",
+        "goel2025greatmodels",
+        "monniaux2008pitfalls",
+        "serebryany2012asan",
+        "tk2026p01",
+        "tk2026p02"
+      ],
+      "figures_defined": [
+        "fig:fig05_test_growth_timeline",
+        "fig:fig06_hazard_rounds_matrix",
+        "fig:fig07_polytope_projection"
+      ],
+      "figure_paths": [
+        "figures/fig05_test_growth_timeline.pdf",
+        "figures/fig06_hazard_rounds_matrix.pdf",
+        "figures/tikz/fig07_polytope_projection.tex"
+      ],
+      "tables_defined": [
+        "tab:verify_servos_evolution",
+        "tab:council_trajectory",
+        "tab:claim_ledger"
+      ],
+      "equations_defined": [],
+      "invariants_defined": []
+    },
+    {
+      "file": "07_limitations_and_hardware_honesty.tex",
+      "headings": [
+        "Limitations, hardware honesty, and engineering lessons",
+        "Limitations and scope honesty",
+        "Engineering lessons for open-hardware platform authors"
+      ],
+      "word_count": 1235,
+      "citations": [
+        "afzal2020challenges",
+        "bonvoisin2020standardisation",
+        "davis2018redos",
+        "oshwa2012bestpractices",
+        "shewchuk1997adaptive",
+        "timperley2018crashing",
+        "tk2026p04",
+        "tk2026p16"
+      ],
+      "figures_defined": [],
+      "figure_paths": [],
+      "tables_defined": [],
+      "equations_defined": [],
+      "invariants_defined": []
+    },
+    {
+      "file": "08_conclusion.tex",
+      "headings": [
+        "Conclusion"
+      ],
+      "word_count": 497,
+      "citations": [],
+      "figures_defined": [],
+      "figure_paths": [],
+      "tables_defined": [],
+      "equations_defined": [],
+      "invariants_defined": []
+    },
+    {
+      "file": "09_appendix.tex",
+      "headings": [
+        "Complete enumeration of all 39 \\texttt{ValidationIssue",
+        "Hexapod 21-family electrical pre-flight multiplicity",
+        "Frozen external portfolio snapshot versus live Volumes II--III figures",
+        "Reproduction commands and count-class enumeration",
+        "Colophon and font report"
+      ],
+      "word_count": 1359,
+      "citations": [
+        "tk2026p04",
+        "tk2026p05",
+        "tk2026p08",
+        "tk2026p09",
+        "tk2026p10",
+        "tk2026p11",
+        "tk2026p12",
+        "tk2026p13",
+        "tk2026p14",
+        "tk2026p16"
+      ],
+      "figures_defined": [],
+      "figure_paths": [],
+      "tables_defined": [
+        "tab:app_39_codes",
+        "tab:app_preflight_21",
+        "tab:app_portfolio_sync"
+      ],
+      "equations_defined": [],
+      "invariants_defined": []
+    }
+  ],
+  "all_citations": [
+    "afzal2020challenges",
+    "agrawala2003assembly",
+    "avizienis1985nversion",
+    "avizienis2004dependable",
+    "bacchelli2013expectations",
+    "bonvoisin2018openometer",
+    "bonvoisin2020standardisation",
+    "bray2017rfc8259",
+    "cadene2026lerobot",
+    "campion1996structural",
+    "chi2024umi",
+    "chowdhury2018slforge",
+    "christoph2025orcahand",
+    "cihan2025automated",
+    "claessen2000quickcheck",
+    "darulova2014sound",
+    "davis2018redos",
+    "dietz2015integer",
+    "dinspec3105_1_2020",
+    "enactic2025openarm",
+    "fu2024mobilealoha",
+    "garcia2020robotics",
+    "goel2025greatmodels",
+    "goldberg1991floating",
+    "grimminger2020solo",
+    "higham2002accuracy",
+    "huang2024cannotselfcorrect",
+    "iec60204_1_2016",
+    "kamoi2024selfcorrection",
+    "kim2025correlated",
+    "knight1986experimental",
+    "koch2024kochv11",
+    "lapeyre2014poppy",
+    "leveson2012safer",
+    "li2018opencat",
+    "luckcuck2019formal",
+    "lynch2017modernrobotics",
+    "ma2017yaleopenhand",
+    "mcghee1968stability",
+    "mckeeman1998differential",
+    "megaro2015interactive",
+    "mehta2014cogeneration",
+    "mick2019reachy",
+    "monniaux2008pitfalls",
+    "neufangled2025stringman",
+    "ore2017dimensional",
+    "oshwa2012bestpractices",
+    "panickssery2024self",
+    "paull2017duckietown",
+    "pearce2012building",
+    "pearce2020economic",
+    "pirrone2025duck",
+    "pollen2025amazinghand",
+    "pott2018cable",
+    "qi2015analysis",
+    "serebryany2012asan",
+    "shaw2023leaphand",
+    "shewchuk1997adaptive",
+    "smith2015cure",
+    "suguitan2019blossom",
+    "sutherland1974clipping",
+    "therobotstudio2024soarm100",
+    "timperley2018crashing",
+    "tk2026p01",
+    "tk2026p02",
+    "tk2026p04",
+    "tk2026p05",
+    "tk2026p06",
+    "tk2026p07",
+    "tk2026p08",
+    "tk2026p09",
+    "tk2026p10",
+    "tk2026p11",
+    "tk2026p12",
+    "tk2026p13",
+    "tk2026p14",
+    "tk2026p16",
+    "tola2024urdf",
+    "townsend1988cable",
+    "wang2025xlerobot",
+    "wu2024gello",
+    "zhao2023aloha"
+  ],
+  "citation_verification": {
+    "unique_cited_keys": 82,
+    "missing_from_master_bib": 0,
+    "deprecated_aliases_used": 0
+  },
+  "figures": {
+    "fig:fig01_teaser_count_blind_spot": {
+      "defined_in": "01_introduction.tex",
+      "referenced_in": [
+        "01_introduction.tex"
+      ]
+    },
+    "fig:fig02_preprocurement_pipeline": {
+      "defined_in": "01_introduction.tex",
+      "referenced_in": [
+        "01_introduction.tex"
+      ]
+    },
+    "fig:fig03_guarded_models_triptych": {
+      "defined_in": "05_guarded_physical_models_and_firmware.tex",
+      "referenced_in": [
+        "05_guarded_physical_models_and_firmware.tex",
+        "06_evaluation_and_adversarial_forensics.tex",
+        "08_conclusion.tex"
+      ]
+    },
+    "fig:fig04_preflight_matrix": {
+      "defined_in": "05_guarded_physical_models_and_firmware.tex",
+      "referenced_in": [
+        "05_guarded_physical_models_and_firmware.tex",
+        "06_evaluation_and_adversarial_forensics.tex",
+        "08_conclusion.tex"
+      ]
+    },
+    "fig:fig05_test_growth_timeline": {
+      "defined_in": "06_evaluation_and_adversarial_forensics.tex",
+      "referenced_in": [
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "fig:fig06_hazard_rounds_matrix": {
+      "defined_in": "06_evaluation_and_adversarial_forensics.tex",
+      "referenced_in": [
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "fig:fig07_polytope_projection": {
+      "defined_in": "06_evaluation_and_adversarial_forensics.tex",
+      "referenced_in": [
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    }
+  },
+  "tables": {
+    "tab:builds_overview": {
+      "defined_in": "03_repository_architecture_and_bom_governance.tex",
+      "referenced_in": [
+        "03_repository_architecture_and_bom_governance.tex",
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "tab:bom_economics": {
+      "defined_in": "03_repository_architecture_and_bom_governance.tex",
+      "referenced_in": [
+        "03_repository_architecture_and_bom_governance.tex",
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "tab:high_risk_traps": {
+      "defined_in": "03_repository_architecture_and_bom_governance.tex",
+      "referenced_in": [
+        "03_repository_architecture_and_bom_governance.tex"
+      ]
+    },
+    "tab:so101_j1j2_forensics": {
+      "defined_in": "04_joint_invariants_and_listing_predicates.tex",
+      "referenced_in": [
+        "04_joint_invariants_and_listing_predicates.tex",
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "tab:hazard_taxonomy": {
+      "defined_in": "04_joint_invariants_and_listing_predicates.tex",
+      "referenced_in": [
+        "04_joint_invariants_and_listing_predicates.tex"
+      ]
+    },
+    "tab:pinned_vectors": {
+      "defined_in": "04_joint_invariants_and_listing_predicates.tex",
+      "referenced_in": [
+        "04_joint_invariants_and_listing_predicates.tex",
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "tab:check_families": {
+      "defined_in": "05_guarded_physical_models_and_firmware.tex",
+      "referenced_in": [
+        "05_guarded_physical_models_and_firmware.tex"
+      ]
+    },
+    "tab:rocky_contract_parity": {
+      "defined_in": "05_guarded_physical_models_and_firmware.tex",
+      "referenced_in": [
+        "05_guarded_physical_models_and_firmware.tex",
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "tab:verify_servos_evolution": {
+      "defined_in": "06_evaluation_and_adversarial_forensics.tex",
+      "referenced_in": [
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "tab:council_trajectory": {
+      "defined_in": "06_evaluation_and_adversarial_forensics.tex",
+      "referenced_in": [
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "tab:claim_ledger": {
+      "defined_in": "06_evaluation_and_adversarial_forensics.tex",
+      "referenced_in": [
+        "06_evaluation_and_adversarial_forensics.tex",
+        "07_limitations_and_hardware_honesty.tex"
+      ]
+    },
+    "tab:app_39_codes": {
+      "defined_in": "09_appendix.tex",
+      "referenced_in": [
+        "09_appendix.tex"
+      ]
+    },
+    "tab:app_preflight_21": {
+      "defined_in": "09_appendix.tex",
+      "referenced_in": [
+        "09_appendix.tex"
+      ]
+    },
+    "tab:app_portfolio_sync": {
+      "defined_in": "09_appendix.tex",
+      "referenced_in": [
+        "09_appendix.tex"
+      ]
+    }
+  },
+  "equations": {
+    "eq:count_invariance": {
+      "defined_in": "04_joint_invariants_and_listing_predicates.tex",
+      "referenced_in": [
+        "04_joint_invariants_and_listing_predicates.tex",
+        "05_guarded_physical_models_and_firmware.tex",
+        "06_evaluation_and_adversarial_forensics.tex",
+        "09_appendix.tex"
+      ]
+    },
+    "eq:psu_predicate": {
+      "defined_in": "04_joint_invariants_and_listing_predicates.tex",
+      "referenced_in": [
+        "04_joint_invariants_and_listing_predicates.tex",
+        "05_guarded_physical_models_and_firmware.tex",
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "eq:omni_ik": {
+      "defined_in": "05_guarded_physical_models_and_firmware.tex",
+      "referenced_in": [
+        "05_guarded_physical_models_and_firmware.tex",
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "eq:omni_guard": {
+      "defined_in": "05_guarded_physical_models_and_firmware.tex",
+      "referenced_in": [
+        "05_guarded_physical_models_and_firmware.tex",
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "eq:omni_sat": {
+      "defined_in": "05_guarded_physical_models_and_firmware.tex",
+      "referenced_in": [
+        "05_guarded_physical_models_and_firmware.tex",
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "eq:cdpr_statics": {
+      "defined_in": "05_guarded_physical_models_and_firmware.tex",
+      "referenced_in": [
+        "05_guarded_physical_models_and_firmware.tex",
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "eq:cdpr_capacity": {
+      "defined_in": "05_guarded_physical_models_and_firmware.tex",
+      "referenced_in": [
+        "05_guarded_physical_models_and_firmware.tex",
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "eq:hex_margin": {
+      "defined_in": "05_guarded_physical_models_and_firmware.tex",
+      "referenced_in": [
+        "05_guarded_physical_models_and_firmware.tex",
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "eq:hex_leg": {
+      "defined_in": "05_guarded_physical_models_and_firmware.tex",
+      "referenced_in": [
+        "05_guarded_physical_models_and_firmware.tex",
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "eq:hand_map": {
+      "defined_in": "05_guarded_physical_models_and_firmware.tex",
+      "referenced_in": [
+        "05_guarded_physical_models_and_firmware.tex",
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    },
+    "eq:rocky_step": {
+      "defined_in": "05_guarded_physical_models_and_firmware.tex",
+      "referenced_in": [
+        "05_guarded_physical_models_and_firmware.tex",
+        "06_evaluation_and_adversarial_forensics.tex"
+      ]
+    }
+  },
+  "invariants": {
+    "inv:joint_manifest": {
+      "defined_in": "04_joint_invariants_and_listing_predicates.tex",
+      "referenced_in": [
+        "04_joint_invariants_and_listing_predicates.tex",
+        "06_evaluation_and_adversarial_forensics.tex",
+        "08_conclusion.tex"
+      ]
+    }
+  }
+}

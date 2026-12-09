@@ -1,0 +1,182 @@
+% =============================================================================
+% Section 3: The tk1 Mechanical Architecture
+% =============================================================================
+
+\section{The \texttt{tk1} mechanical architecture}
+\label{sec:architecture}
+
+This section describes \texttt{tk1}'s dimensional envelope, modular waist architecture, mass budget, actuator interfaces, and manufacturing-aware CAD conventions.
+All assemblies share one parametric dimension source (\tkpath{spec/robot.py}:24--76) consumed by the CadQuery generator, the MuJoCo model builder, and the static-torque and clash checkers.
+Frames follow a right-handed Cartesian convention with $+X$ forward, $+Y$ left, and $+Z$ up (meters in \tkpath{spec/} and \tkpath{sim/}; millimeters in \tkpath{cad/}).
+The base-link origin sits midway between the left and right hip-yaw centers, and every link aligns with the base frame in the all-zero pose.
+
+\subsection{Envelope, mass budget, and interchangeable modules}
+\label{sec:arch_envelope}
+
+In its bipedal configuration, \texttt{tk1}'s nominal architectural envelope (\tkpath{docs/plan.md}:22) targets \tkqty{1120}{\milli\meter} overall height including its head-mounted iPhone~16~Pro (\tkqty{1040}{\milli\meter} without the phone), \tkqty{432}{\milli\meter} shoulder width, and \tkqty{244}{\milli\meter} front-to-back depth.
+The exact assembled \mbox{B-Rep} geometry at commit \texttt{744e8cc} (straight-leg zero pose) measures \tkqty{1123.0}{\milli\meter} tall to the top of the \texttt{H02}/\texttt{H04} phone mount (\tkqty{1114.7}{\milli\meter} to the phone body top and \tkqty{1036.1}{\milli\meter} without phone or mount), \tkqty{432.0}{\milli\meter} wide, and \tkqty{238.1}{\milli\meter} deep.
+Key kinematic link lengths include a \tkqty{160.0}{\milli\meter} hip spacing, symmetric \tkqty{220.0}{\milli\meter} thigh and shin segments, a \tkqty{65.0}{\milli\meter} ankle-to-sole height (\tkqty{3.0}{\milli\meter} neoprene pad beneath \tkqty{3.175}{\milli\meter} 5052-H32 sheet), a \tkqty{380.0}{\milli\meter} hip-to-shoulder vertical span, a \tkqty{348.0}{\milli\meter} shoulder-center spacing, \tkqty{180.0}{\milli\meter} upper arms (\tkqty{92.0}{\milli\meter} to arm yaw plus \tkqty{88.0}{\milli\meter} to elbow), and \tkqty{170.0}{\milli\meter} forearms (\tkqty{265.0}{\milli\meter} elbow to grip center).
+Each foot spans \tkqty{167}{\milli\meter} fore-aft (\tkqty{58}{\milli\meter} heel, \tkqty{109}{\milli\meter} toe; \tkqty{169}{\milli\meter} outer CAD envelope) by \tkqty{80}{\milli\meter} wide.
+
+\begin{tkplate}[tbp]
+  \tkwidegraphic{figures/plates/tk1-waist-exploded.pdf}
+  \caption{The planar waist at $z = \tkqty{86.5}{\milli\meter}$ decouples \texttt{tk1}'s \tkqty{9.690}{\kilo\gram} top module from three lower bases while isolating the undowelled \texttt{A01} flange (\tkqty{1.8}{\newton\meter}).
+  Digital render of the \texttt{tk1} assembly from repository geometry (\texttt{robot/cad/assembly.py}, commit \texttt{744e8cc}); orthographic three-quarter view, top module and head raised along $z$, with an unframed $2.4\tkby$ waist-tab detail at upper right.
+  Order badges: 1~bench fixtures and pedestal stand; 2~torso, arms, and head; 3~wheeled base; 4~bipedal legs.
+  RobStride actuator geometry \textcopyright~RobStride (vendor STEP, not redistributed); SO-101 gripper parts \textcopyright~TheRobotStudio (\mbox{SO-ARM100}, \mbox{Apache-2.0}).
+  Not a photograph; no hardware has been ordered, printed or assembled.}
+  \label{fig:tk1_waist_exploded}
+\end{tkplate}
+
+\paragraph{Top-to-lower modularity and working-height alignment}
+One \tkqty{9.690}{\kilo\gram} \emph{top module} (torso chassis \texttt{T01}\nobreakdash--\texttt{T07}, battery tray \texttt{P04}, bilateral 5-DOF arms \texttt{A01}\nobreakdash--\texttt{A11} with SO-101 grippers~\cite{therobotstudio2024soarm100}, 2-DOF pan/tilt head \texttt{H01}/\texttt{H02}/\texttt{H04} carrying an Intel RealSense D435i~\cite{keselman2017realsense} and ELP stereo camera, two 6S LiPo packs, power board, and mini-PC) bolts to three interchangeable \emph{lower modules} at one horizontal waist plane above the hip-center datum, \tkpath{WAIST_Z}~$=$~\tkqty{86.5}{\milli\meter} (\cref{fig:tk1_waist_exploded}):
+\begin{itemize}
+  \item \texttt{LEGS} \emph{(26 actuated DOF, floating base, \tkqty{21.773}{\kilo\gram}):} pelvis plate \texttt{P02} plus bilateral 6-DOF legs \texttt{L01}\nobreakdash--\texttt{L15} (12 leg RobStride actuators, 10 arm actuators, 4 STS3215 neck/gripper servos; lower module \tkqty{12.083}{\kilo\gram}).
+  \item \texttt{WHEELS} \emph{(16 actuated DOF, floating base, \tkqty{14.794}{\kilo\gram}):} differential-drive chassis \texttt{W01}\nobreakdash--\texttt{W07} with two \texttt{RS00} drive wheels (\tkqty{75.0}{\milli\meter} radius, \tkqty{360.0}{\milli\meter} track, \texttt{AS568-431} O-ring tires on \tkqty{136.8}{\milli\meter} hubs) and a \tkqty{539}{\milli\meter} 4040 extrusion column (lower module \tkqty{5.103}{\kilo\gram}).
+  \item \texttt{STAND} \emph{(14 actuated DOF, fixed base, \tkqty{17.718}{\kilo\gram}):} rigid pedestal \texttt{S01}\nobreakdash--\texttt{S02} with a \tkqty{551}{\milli\meter} 4040 column bolted to a \tkqty{610}{\milli\meter}-square, \tkqty{18.256}{\milli\meter} ($23/32$\,in) plywood base board (lower module \tkqty{8.028}{\kilo\gram}).
+\end{itemize}
+Planned procurement waves in \tkpath{cad/assembly.py}:25 (\tkpath{ORDER}) stage commissioning sequentially: Order~1 builds bench fixtures (\texttt{X}-family) and pedestal stand (\texttt{S}-family) to test actuators before structural spending; Order~2 builds torso, arms, and head; Order~3 adds the optional wheeled base; and Order~4 builds bipedal legs.
+
+Lines~67\nobreakdash--74 and~378\nobreakdash--394 of \tkpath{spec/robot.py} define two height constants without contradiction.
+With straight legs at zero angles, \tkpath{LEGS.base_height} equals \tkqty{0.505}{\meter} ($0.065 + 0.220 + 0.220$), matching \tkpath{DIMENSIONS.hip_height}.
+In the default bent-knee crouch (\tkpath{hip_pitch} $= \tkqty{-0.2}{\radian}$, \tkpath{knee} $= \tkqty{+0.4}{\radian}$, \tkpath{ankle_pitch} $= \tkqty{-0.2}{\radian}$), the base height drops to
+\begin{equation}
+  z_{\mathrm{crouch}} = \tkqty{0.065}{\meter} + 2(\tkqty{0.220}{\meter})\cos(\tkqty{0.2}{\radian}) = \tkqty{0.496}{\meter} \approx \tkqty{0.495}{\meter}.
+\end{equation}
+For both \texttt{WHEELS} and \texttt{STAND}, \tkpath{DIMENSIONS.working_height} sets \tkpath{base_height} to \tkqty{0.495}{\meter}, placing \tkpath{FLOOR_Z} at \tkqty{-495.0}{\milli\meter}.
+This preserves an identical \tkqty{581.50}{\milli\meter} floor-to-waist span across all three bases so reach, camera pitch, and manipulation skills transfer unchanged.
+
+\paragraph{Column stacks and tip resistance}
+Holding the \tkqty{581.50}{\milli\meter} waist height fixes exact Misumi 4040 column lengths in \tkpath{cad/wheels.py} and \tkpath{cad/stand.py}.
+On \texttt{STAND}, the \tkqty{18.256}{\milli\meter} plywood base and two \tkqty{6.350}{\milli\meter} (\tkqty{0.250}{in}) \mbox{6061-T6} plates (\texttt{S02}, \texttt{S01}) leave a span of $80.150 - (-470.394) = \tkqty{550.544}{\milli\meter}$, rounded to a \tkqty{551}{\milli\meter} column (\texttt{HFS8-4040-551-HPW}, \tkqty{826}{\gram}).
+On \texttt{WHEELS}, two fore/aft Pololu~2692 \tkqty{1}{in} ball casters (height $H_{\mathrm{caster}} = \tkqty{29.0}{\milli\meter}$, mounted at $x = \pm\tkqty{125.0}{\milli\meter}$) bolt beneath plate \texttt{W01}.
+Setting \tkpath{CASTER_HEIGHT} to \tkqty{30.0}{\milli\meter} ($H_{\mathrm{caster}} + \tkqty{1.0}{\milli\meter}$) places \texttt{W01}'s underside at \tkpath{CHASSIS_Z0} (\tkqty{-465.0}{\milli\meter}), giving a span of $80.150 - (-458.650) = \tkqty{538.800}{\milli\meter}$ and a \tkqty{539}{\milli\meter} column (\texttt{HFS8-4040-539-HPW}, \tkqty{808}{\gram}).
+Inserting a shim of thickness $s \ge 0$ between \texttt{W01} and the caster housing places the ball bottom at
+\begin{equation}
+  z_{\mathrm{ball}}(s) = \texttt{CHASSIS\_Z0} - (H_{\mathrm{caster}} + s) = \texttt{FLOOR\_Z} + (\tkqty{1.0}{\milli\meter} - s).
+  \label{eq:caster_shim}
+\end{equation}
+An earlier revision used \tkpath{CASTER_HEIGHT}~$=$~\tkqty{28.0}{\milli\meter} (placing balls \tkqty{1.0}{\milli\meter} below the tires) while instructing builders to add shims to raise them---an inverted sign error caught during independent design review.
+Under \eqref{eq:caster_shim}, unshimmed casters clear the floor by \tkqty{1.0}{\milli\meter} so the \tkqty{150.78}{\milli\meter} drive wheels maintain normal traction while casters arrest fore/aft lean.
+(Pololu~2692's~\tkqty{\approx 4.5}{\kilo\gram} nominal rating remains an open pre-Order-3 check against the \tkqty{14.794}{\kilo\gram} wheeled mass; \cref{sec:limitations}.)
+On the pedestal stand, the \tkqty{610}{\milli\meter} square plywood base ($\pm\tkqty{305}{\milli\meter}$ tip edge) guarantees horizontal push resistance at shoulder height ($z_{\mathrm{shoulder}} - z_{\mathrm{floor}} = \tkqty{875}{\milli\meter}$) satisfying
+\begin{equation}
+\begin{split}
+  F_{\mathrm{tip},d} &= \frac{M_{\mathrm{total}}\,g\,m_d}{z_{\mathrm{shoulder}} - z_{\mathrm{floor}}} \ge \tkqty{30.0}{\newton},\\
+  &\qquad \forall d \in \{\mathrm{forward, back, left, right}\},
+\end{split}
+\end{equation}
+in arms-down and \tkqty{0.5}{\kilo\gram}-payload reach poses (\tkpath{tests/test_stand_tip.py}; trimming the front edge to \tkqty{205}{\milli\meter} still retains \tkqty{35}{\newton} forward resistance vs.\ \tkqty{55}{\newton} uncut).
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig08_mass_budget.pdf}
+  \caption{All ten CAD mass groups stay below cap, totaling \tkqty{21.7745}{\kilo\gram} against the \tkqty{21.88}{\kilo\gram} legged budget (\tkqty{+105.5}{\gram} margin) including \tkqty{0.450}{\kilo\gram} of structural reserve (\texttt{P02} \tkqty{0.130}{\kilo\gram}, \texttt{L01} $2\tkby\tkqty{0.160}{\kilo\gram}$).
+  Waist-swap modules total \tkqty{9.690}{\kilo\gram} (top) and \tkqty{12.083}{\kilo\gram} (legs) at commit \texttt{744e8cc}; the \texttt{weighed\_g} column remains blank across all 91 mass-table rows because no hardware has been ordered.}
+  \label{fig:fig08_mass_budget}
+\end{figure}
+
+\paragraph{Mass budget and embedded structural reserve}
+Ten mass groups partition the legged robot budget (\tkpath{spec/robot.py}:446\nobreakdash--480), itemized directly in \cref{fig:fig08_mass_budget}: leg actuators (6~\texttt{RS03}, 2~\texttt{RS06}, 2~\texttt{RS02}, 2~\texttt{RS00}), structure (\tkqty{5.4198}{\kilo\gram} CAD plus \tkqty{0.4500}{\kilo\gram} reserve), arm actuators (4~\texttt{RS02}, 2~\texttt{RS00}, 4~\texttt{EL05}), electronics (mini-PC, power board, fuse rail, harness), battery (2\tkby 6S \tkqty{5000}{\milli\ampere\hour} LiPo packs), fasteners (534 fitted legged pieces), grippers (2\tkby SO-101 bodies and jaws), head (2\tkby STS3215, D435i, stereo camera), phone (iPhone~16~Pro), and hardware (8~bearings, 14~M4 standoffs).
+Against the \tkqty{21.88}{\kilo\gram} target (\tkpath{TARGET_MASS_KG}), live CAD sums to \tkqty{21.7745}{\kilo\gram} in \tkpath{tools/mass_table.csv} and \tkqty{21.773442}{\kilo\gram} unrounded across 27 legged links in \tkpath{assets/inertials.json} (the \tkqty{1.06}{\gram} delta reflects \tkqty{0.1}{\gram} CSV rounding).
+To anticipate planned Order-4 reinforcement of pelvis plate \texttt{P02} (thickening from \tkqty{0.160}{in} to \tkqty{0.250}{in}) and ribbing of hip-yaw brackets \texttt{L01} for \tkqty{60}{\newton\meter} sideways-fall loads, \tkpath{cad.assembly.place()} embeds a \tkqty{0.450}{\kilo\gram} structural reserve (\tkpath{STRUCTURE_RESERVE_KG}: \tkqty{0.130}{\kilo\gram} on \texttt{P02} plus $2\tkby\tkqty{0.160}{\kilo\gram}$ on \texttt{L01}) directly into exported inertias and torque checks.
+Every group remains below cap, with \texttt{structure} tightest at \tkqty{5.8698}{\kilo\gram} against \tkqty{5.87}{\kilo\gram} (\tkqty{+0.2}{\gram} headroom).
+
+\subsection{Actuators and mechanical interfaces}
+\label{sec:arch_actuators}
+
+Bipedal and bimanual actuation uses five RobStride quasi-direct-drive planetary models (\tkpath{spec/actuators.py}:135\nobreakdash--280), with mechanical ratings in \cref{tab:actuators_spec} and bolted/dowelled interface geometry in \cref{tab:actuators_interfaces}.
+Leg joints carry CAN IDs 11\nobreakdash--16 (left) and 21\nobreakdash--26 (right), with optional wheel drives at IDs 19 and 29.
+To protect shallow \tkqty{3.0}{\milli\meter} \texttt{EL05} output threads during tabletop collisions, \tkpath{spec/robot.py}:158 caps arm actuator torques in software via \tkpath{ARM_TORQUE_LIMIT} (\texttt{RS02}: \tkqty{9.0}{\newton\meter}, \texttt{RS00}: \tkqty{5.0}{\newton\meter}, \texttt{EL05}: \tkqty{3.0}{\newton\meter}), roughly $2.5\times$ worst-case held skill torques of \tkqty{3.39}{\newton\meter}, \tkqty{2.08}{\newton\meter}, and \tkqty{0.37}{\newton\meter} with a \tkqty{0.5}{\kilo\gram} payload.
+In contrast, leg joints and wheel drives keep full actuator peak torque as their software \tkpath{torque_limit} (\tkpath{spec/robot.py}:214), which directly affects undowelled \texttt{RS00} adapters (\cref{sec:results_margins}).
+
+\begin{table}[tbp]
+  \centering
+  \caption{Five RobStride quasi-direct-drive models span \tkqty{6}{\newton\meter} to \tkqty{60}{\newton\meter} peak torque across \texttt{tk1}'s leg (L), arm (A), and wheel (W) joints; gear reduction ratios are expressed relative to~1.}
+  \label{tab:actuators_spec}
+  \small
+  \begin{tabular}{@{}l c S[table-format=1.3] S[table-format=2.0] S[table-format=2.1] S[table-format=2.1] S[table-format=2.2]@{}}
+    \toprule
+    Model & {L/A/W} & {Mass} & {Peak} & {Rated} & {Stall} & {Gear} \\
+          & {qty}   & {(\tkunit{\kilo\gram})} & {(\tkunit{\newton\meter})} & {(\tkunit{\newton\meter})} & {(\tkunit{\newton\meter})} & {ratio} \\
+    \midrule
+    \texttt{RS03} & 6 / 0 / 0 & 0.900 & 60 & 20.0 & 13.0 &  9.00 \\
+    \texttt{RS06} & 2 / 0 / 0 & 0.621 & 36 & 11.0 &  8.0 &  9.00 \\
+    \texttt{RS02} & 2 / 4 / 0 & 0.380 & 17 &  6.0 &  6.0 &  7.75 \\
+    \texttt{RS00} & 2 / 2 / 2 & 0.310 & 14 &  5.0 &  3.6 & 10.00 \\
+    \texttt{EL05} & 0 / 4 / 0 & 0.242 &  6 &  1.8 &  1.1 &  9.00 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+  \centering
+  \caption{Programmatically verified actuator bolt and dowel circles expose two vendor STEP-versus-drawing thread-depth mismatches on \texttt{RS06} and \texttt{RS02} (marked with daggers, tracked by \texttt{TKM-1} strict-\texttt{xfail} gates; all depths in \tkunit{\milli\meter}).}
+  \label{tab:actuators_interfaces}
+  \small
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}l >{\raggedright\arraybackslash}p{1.32in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.42in} >{\raggedright\arraybackslash}p{1.05in}@{}}
+    \toprule
+    Model & Body bolts (PCD / depth) & Output bolts (PCD; draw / STEP) & Output pins (PCD / $\varnothing$ / depth) & Rear bolts \\
+    \midrule
+    \texttt{RS03} & 8\tkby M4 (\tkqty{98.0}{\milli\meter} / 8.0) & 6\tkby M4 (\tkqty{30.4}{\milli\meter}; 6.0 / ---) & 3\tkby$\varnothing 4.0$ (\tkqty{30.4}{\milli\meter} / $+7.0$) & None \\
+    \texttt{RS06} & 8\tkby M3 (\tkqty{82.0}{\milli\meter} / 8.5) & 6\tkby M4 (\tkqty{24.0}{\milli\meter}; 6.0 / 4.7$^\dagger$) & 3\tkby$\varnothing 4.0$ (\tkqty{24.0}{\milli\meter} / $+4.0$) & None \\
+    \texttt{RS02} & 9\tkby M3 (\tkqty{73.0}{\milli\meter} / 8.0) & 6\tkby M4 (\tkqty{24.0}{\milli\meter}; 7.0 / 6.0$^\dagger$) & 3\tkby$\varnothing 4.0$ (\tkqty{24.0}{\milli\meter} / $+5.5$) & None \\
+    \texttt{RS00} & 6\tkby M3 (\tkqty{50.0}{\milli\meter} / 5.0) & 6\tkby M3 (\tkqty{27.0}{\milli\meter}; 5.0 / ---) & 3\tkby$\varnothing 3.0$ (\tkqty{24.46}{\milli\meter} / $+3.6$) & None \\
+    \texttt{EL05} & 8\tkby M3 (\tkqty{41.5}{\milli\meter} / 5.0) & 6\tkby M4 (\tkqty{24.0}{\milli\meter}; 3.0 / ---) & 3\tkby$\varnothing 4.0$ fixed (\tkqty{17.7}{\milli\meter} / $-2.7$) & 4\tkby M3 (\tkqty{38.5}{\milli\meter} / 8.0) \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+Every actuator mounts through two interfaces:
+(i)~the \emph{housing face}, bolted strictly into aluminum plates (never polymer) using ISO~10642 \tkqty{90}{\degree} countersunk flat heads (class~10.9) so faces sit flush while thigh plate \texttt{L03} and torso plates \texttt{T01}/\texttt{T03} act as thermal spreaders; and
+(ii)~the \emph{output flange}, bolted with ISO~4762 socket heads (class~12.9) and positively indexed by ISO~2338 m6 dowel pins retained in oversized vendor bores with Loctite~603 (or by \texttt{EL05}'s three integral protruding pins).
+Shoulder-pitch bracket \texttt{A01} is the only actuator output flange using ISO~10642 flat heads with zero dowels.
+High-moment leg pitch joints (\tkpath{hip_pitch}, \tkpath{knee}, \tkpath{ankle_pitch}) and \tkpath{ankle_roll} use double-shear clevis yokes: the actuator drives one arm while a coaxial \texttt{626-2RS} or flanged \texttt{F626-2RS} idler bearing on an M6 axle reacts radial and overturning loads on the opposite arm (\tkpath{cad/leg.py}:3--6).
+Because RobStride publishes no external moment rating for actuator output bearings, commissioning step \texttt{C4a} specifies bench lever proof loads (\tkqty{40}{\newton\meter} on \texttt{RS03} via \texttt{X14}+\texttt{X15}, \tkqty{20}{\newton\meter} on \texttt{RS02}) before Order~4 leg fabrication.
+
+\subsection{Parts, manufacturing DFM, fastener census, and waist interface}
+\label{sec:arch_parts_waist}
+
+Across all assemblies, \tkpath{cad/out/parts.csv} enumerates 56 custom part IDs (29 handed mirror pairs and 27 unhanded parts), yielding 88 custom pieces total (60 on the legged robot): legs \texttt{L01}\nobreakdash--\texttt{L15} (15 IDs, 32 pieces), torso/pelvis \texttt{P02}/\texttt{P04}/\texttt{T01}\nobreakdash--\texttt{T07} (9 IDs, 11 pieces), arms \texttt{A01}\nobreakdash--\texttt{A11} (7 IDs, 14 pieces), head \texttt{H01}/\texttt{H02}/\texttt{H04} (3 IDs, 3 pieces), bench fixtures \texttt{X01}\nobreakdash--\texttt{X15} (13 IDs, 14 pieces), pedestal stand \texttt{S01}\nobreakdash--\texttt{S02} (2 IDs, 2 pieces), and wheeled base \texttt{W01}\nobreakdash--\texttt{W07} (7 IDs, 12 pieces).
+Processes partition into 18 CNC-machined \mbox{6061-T6} parts (37 pieces), 21 laser-cut flat aluminum plates (29 pieces), 6 bent \mbox{5052-H32} sheet-metal parts (9 pieces: \texttt{L14}, \texttt{T01}, \texttt{P04}, \texttt{T04}, \texttt{T05}, \texttt{A05}), 3 MJF PA12 head parts, 7 FDM PETG/\mbox{PA6-CF} parts (8 pieces), and 1 hand-cut \tkqty{3}{\milli\meter} \mbox{60A\nobreakdash--70A} neoprene sole pad (\texttt{L15}, 2 pieces).
+In parallel, \tkpath{cad/out/components.csv} tracks 45 component rows (92 bought items total, 75 legged), and \tkpath{cad/out/fasteners.csv} enumerates 60 rows totaling 730 planned pieces across Orders~1\nobreakdash--4 (97, 294, 58, and 281 pieces) and 534 fitted pieces on the legged robot (\tkqty{792.4}{\gram}; \cref{fig:fig09_fastener_census}).
+Orders~2 and~4 sum to 575 planned pieces (294 plus 281), exceeding the 534 fitted legged fasteners by 41 non-legged items: 32 Order-2 bench-fixture screws for testing \texttt{RS00} and \texttt{RS06} actuators, 4 Order-2 \mbox{$\mathrm{M4}\tkby 14$} pedestal-stand waist screws, and 5 Order-4 removable zeroing pins (\tkpath{cad/out/fasteners.csv}).
+Running \texttt{cad.export --files} generates 195 manufacturing files (85 \texttt{.step}, 40 \texttt{.dxf}, 14 CNC \texttt{.pdf}, 56 \texttt{.png}) alongside CSV manifests, \tkpath{tools/mass_table.csv}, \tkpath{assets/inertials.json}, and \tkpath{assets/tk1.xml}.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig09_fastener_census.pdf}
+  \caption{Countersunk flat heads (279 pieces) and socket heads (238 pieces) account for \tkqty{70.8}{\percent} of \texttt{tk1}'s 730 planned fasteners across four procurement orders (O1 bench/stand: 97; O2 top: 294; O3 wheels: 58; O4 legs: 281; 534 fitted on the legged build, \tkqty{792}{\gram}).
+  Other (90 pieces) groups 12 small-head sockets, 4 steel pan, 8 self-tapping, 20 nylon pan, 2 hex eye-nut bolts, 24 spacers, 4 brass inserts, and 16 T-nut screws; companion nyloc nuts and DIN~125 washers named inside screw rows appear below the rule.}
+  \label{fig:fig09_fastener_census}
+\end{figure}
+
+\paragraph{Bench-reamed IT7 pilots and sheet-metal unfolding}
+Online vendors levy IT7 (\qtyrange{10}{21}{\micro\meter}) surcharges, so \tkpath{undersize_bores()} (lines~1477\nobreakdash--1520 of \tkpath{cad/lib/build.py}) shrinks every full-\tkqty{360}{\degree} concave H7 bearing or zero-pin bore and round F7 dowel bore by \tkpath{REAM_STOCK} (\tkqty{0.2}{\milli\meter}) in exported STEP and DXF geometry ($\varnothing 19\,\mathrm{H7} \to \tkqty{18.8}{\milli\meter}$, $\varnothing 4\,\mathrm{H7/F7} \to \tkqty{3.8}{\milli\meter}$, $\varnothing 3\,\mathrm{F7} \to \tkqty{2.8}{\milli\meter}$) while leaving \tkqty{180}{\degree} locating slots and blind depths unchanged.
+Builders finish pilots by hand with chucking reamers; over ISO~2338 m6 \mbox{dowels} ($\varnothing 3$: $+0.002$ to $+0.008$\,\tkunit{\milli\meter}; $\varnothing 4$: $+0.004$ to $+0.012$\,\tkunit{\milli\meter}), ISO~286-2 F7 bores ($\varnothing 3$: $+0.006$ to $+0.016$\,\tkunit{\milli\meter}; $\varnothing 4$: $+0.010$ to $+0.022$\,\tkunit{\milli\meter}) guarantee a slip fit without housing distortion.
+Located adapter joints (\texttt{A02}, \texttt{A11}, \texttt{W06}, \texttt{L13}) pair one reamed round F7 hole with one elongated slot (\tkpath{LOCATING_SLOT}, \tkqty{0.3}{\milli\meter} longer in-plane toward the primary dowel bore) called out on CNC PDFs to \tkqty{\pm 0.02}{\milli\meter} (\tkqty{3.030 \pm 0.020}{\milli\meter} for $\varnothing 3$, \tkqty{4.035 \pm 0.020}{\milli\meter} for $\varnothing 4$, ensuring at least \tkqty{+0.002}{\milli\meter} clearance over max m6 pins) while opening the third pin hole by \tkqty{0.2}{\milli\meter}.
+Three-pin torque joints (\texttt{L01}, \texttt{L02}, \texttt{L05}, \texttt{L06}, \texttt{L12}) specify \tkqty{\pm 0.02}{\milli\meter} true position across three reamed $\varnothing 4\,\mathrm{F7}$ holes and cure dowels wet in oversized ($+0.05$ to $+0.10$\,\tkunit{\milli\meter}) vendor bores with Loctite~603 so clearance absorbs CNC pitch error.
+
+Bent \mbox{5052-H32} sheet-metal parts use sharp \tkqty{90}{\degree} corners in assembly clearance checks and unfold programmatically into 2D \texttt{CUT} and \texttt{BEND} DXFs (lines~38\nobreakdash--111 of \tkpath{cad/lib/sheet.py}) using SendCutSend bend parameters.
+For \tkqty{0.080}{in} (\tkqty{2.032}{\milli\meter}) sheet (\texttt{P04}, \texttt{T04}, \texttt{T05}), the inside radius is $r = \tkqty{0.9652}{\milli\meter}$, the $K$-factor is $0.48$, and the die width is $W_{\mathrm{die}} = \tkqty{11.989}{\milli\meter}$; for \tkqty{0.125}{in} (\tkqty{3.175}{\milli\meter}) sheet (\texttt{T01}, \texttt{A05}, \texttt{L14}), $r = \tkqty{3.175}{\milli\meter}$, $K = 0.44$, and $W_{\mathrm{die}} = \tkqty{16.002}{\milli\meter}$.
+Bend allowance, inset, and relief depths follow
+\begin{equation}
+\begin{split}
+  \rho &= r + \frac{t}{2}, \qquad
+  \mathrm{BA} = \frac{\pi}{2}(r + K\,t),\\
+  \mathrm{inset} &= \rho - \frac{\mathrm{BA}}{2}, \qquad
+  d_{\mathrm{relief,cut}} = \mathrm{inset} + t + r + \tkqty{0.608}{\milli\meter},
+\end{split}
+\label{eq:bend_allowance}
+\end{equation}
+and \tkpath{tests/test_bend_rule.py} verifies that every hole and countersink rim clears every bend line by at least $W_{\mathrm{die}}/2$ under \eqref{eq:bend_allowance} and that no placed part enters any $r \tkby r$ inside-bend keep-out prism.
+
+\paragraph{Waist interface and hoist catch-load sizing}
+Torso side plates \texttt{T01} bolt to \texttt{P02}, \texttt{S01}, or \texttt{W02} via four M4 tab screws at $(\pm 44.5, \pm 113.0)\,\tkunit{\milli\meter}$ threading into self-clinching \texttt{PEM S-M4-0} nuts (\tkpath{cad/waist.py}:21\nobreakdash--79).
+Tightening to \tkpath{TAB_TORQUE}~$=$~\tkqty{1.5}{\newton\meter} with low-strength Loctite~222 stays at $0.633\times$ of PEM's \tkqty{2.37}{\newton\meter} torque-out rating in \mbox{5052-H34} aluminum---so a binding screw turns in its thread before spinning the clinch nut---while delivering $F_{\min}(K = 0.20) = \tkqty{1875}{\newton}$ dry preload per screw.
+Under a \tkqty{1600}{\newton} overhead hoist catch event ($7.45\times$ the \tkqty{21.88}{\kilo\gram} budget weight), the lower-body mass fraction carried across the waist tabs ($\sum M_{\mathrm{cap}} = \tkqty{14.88}{\kilo\gram}$ across leg actuators, structure, hardware, and fasteners) imposes
+\begin{equation}
+  F_{\mathrm{catch/tab}} = \frac{\tkqty{1600}{\newton} \times \tkqty{14.88}{\kilo\gram}}{4 \times \tkqty{21.88}{\kilo\gram}} = \tkqty{272.03}{\newton},
+\end{equation}
+giving a $6.89\times$ preload-to-catch-load ratio per tab.
+Identical \tkqty{1.5}{\newton\meter} and Loctite~222 rules govern the two \texttt{PEM S-M4-0} clinch nuts holding the \texttt{P04} pack-fuse DIN rail directly above the left hip-yaw \texttt{RS02} actuator, where two DIN~125 M4 washers (\tkpath{FUSE_RAIL_WASHERS}~$=$~$2$) maintain $\ge \tkqty{1.015}{\milli\meter}$ tip clearance above the motor housing and \tkqty{+0.501}{\milli\meter} of worst-case screw-tip projection beyond the clinch barrel (\tkqty{2.041}{\milli\meter}~$=$~$2.92P$ of full thread inside the nut).

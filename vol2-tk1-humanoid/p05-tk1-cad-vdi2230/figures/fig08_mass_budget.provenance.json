@@ -1,0 +1,182 @@
+{
+ "schema": "tk-figure/1",
+ "stem": "fig08_mass_budget",
+ "type": "data figure: bar table",
+ "honesty": "drawn from committed code, tests, documents and review records at robot commit 744e8cc; no tk1 hardware has been ordered, printed, machined, assembled or torqued",
+ "robot_commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+ "paths_relative_to": "repository root (papers repository for paper files, robot repository for robot files)",
+ "sources": [
+  {
+   "repo": "robot",
+   "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "path": "tools/mass_table.csv",
+   "sha256": "bd45a71da9a601d027a719aa6659c850405df632ebee0e76a3778e5d1926b31b",
+   "role": "per-row CAD mass (frozen copy)"
+  },
+  {
+   "repo": "robot",
+   "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "path": "spec/robot.py",
+   "sha256": "6bcba953a716e962af98373c14cb7dc69918fad342e2a6146157a7f6748ab10d",
+   "role": "mass budget caps and TARGET_MASS_KG (through robot_facts)"
+  },
+  {
+   "repo": "robot",
+   "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+   "path": "assets/inertials.json",
+   "sha256": "5ef11b4dad7169ca34578b9f27d55a531afa04ebb92c8cbcd9124541d8eec6f0",
+   "role": "module masses (through robot_facts)"
+  },
+  {
+   "repo": "papers",
+   "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/data/mass_table_744e8cc.csv",
+   "sha256": "bd45a71da9a601d027a719aa6659c850405df632ebee0e76a3778e5d1926b31b",
+   "role": "frozen input"
+  },
+  {
+   "repo": "papers",
+   "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/data/robot_facts_744e8cc.json",
+   "sha256": "bcd0a31c01fa9405c9db33649016fc1130a2ff503440650e0bc61be9936b0ace",
+   "role": "frozen input"
+  },
+  {
+   "repo": "papers",
+   "path": "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/03_mechanical_architecture.tex",
+   "sha256": "d704026f69d74a688f907ab1ec19166bdfb987fdc975506715abba0d96043655",
+   "role": "cross-check of every group value"
+  }
+ ],
+ "printed_numbers": [
+  {
+   "group": "leg_actuators",
+   "cad_kg": "8.0220",
+   "cap_kg": "8.03",
+   "of_cap": "99.900 %",
+   "margin_g": "8.0",
+   "provenance": "committed-code",
+   "anchor": "tools/mass_table.csv (grouped); spec/robot.py:446; vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/03_mechanical_architecture.tex:72-81"
+  },
+  {
+   "group": "structure",
+   "cad_kg": "5.8698",
+   "cap_kg": "5.87",
+   "of_cap": "99.997 %",
+   "margin_g": "0.2",
+   "provenance": "committed-code",
+   "anchor": "tools/mass_table.csv (grouped); spec/robot.py:446; vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/03_mechanical_architecture.tex:72-81"
+  },
+  {
+   "group": "arm_actuators",
+   "cad_kg": "3.1080",
+   "cap_kg": "3.12",
+   "of_cap": "99.615 %",
+   "margin_g": "12.0",
+   "provenance": "committed-code",
+   "anchor": "tools/mass_table.csv (grouped); spec/robot.py:446; vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/03_mechanical_architecture.tex:72-81"
+  },
+  {
+   "group": "electronics",
+   "cad_kg": "1.6435",
+   "cap_kg": "1.66",
+   "of_cap": "99.006 %",
+   "margin_g": "16.5",
+   "provenance": "committed-code",
+   "anchor": "tools/mass_table.csv (grouped); spec/robot.py:446; vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/03_mechanical_architecture.tex:72-81"
+  },
+  {
+   "group": "battery",
+   "cad_kg": "1.4900",
+   "cap_kg": "1.50",
+   "of_cap": "99.333 %",
+   "margin_g": "10.0",
+   "provenance": "committed-code",
+   "anchor": "tools/mass_table.csv (grouped); spec/robot.py:446; vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/03_mechanical_architecture.tex:72-81"
+  },
+  {
+   "group": "fasteners",
+   "cad_kg": "0.7924",
+   "cap_kg": "0.80",
+   "of_cap": "99.050 %",
+   "margin_g": "7.6",
+   "provenance": "committed-code",
+   "anchor": "tools/mass_table.csv (grouped); spec/robot.py:446; vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/03_mechanical_architecture.tex:72-81"
+  },
+  {
+   "group": "grippers",
+   "cad_kg": "0.2700",
+   "cap_kg": "0.28",
+   "of_cap": "96.429 %",
+   "margin_g": "10.0",
+   "provenance": "committed-code",
+   "anchor": "tools/mass_table.csv (grouped); spec/robot.py:446; vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/03_mechanical_architecture.tex:72-81"
+  },
+  {
+   "group": "head",
+   "cad_kg": "0.2120",
+   "cap_kg": "0.23",
+   "of_cap": "92.174 %",
+   "margin_g": "18.0",
+   "provenance": "committed-code",
+   "anchor": "tools/mass_table.csv (grouped); spec/robot.py:446; vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/03_mechanical_architecture.tex:72-81"
+  },
+  {
+   "group": "phone",
+   "cad_kg": "0.1990",
+   "cap_kg": "0.21",
+   "of_cap": "94.762 %",
+   "margin_g": "11.0",
+   "provenance": "committed-code",
+   "anchor": "tools/mass_table.csv (grouped); spec/robot.py:446; vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/03_mechanical_architecture.tex:72-81"
+  },
+  {
+   "group": "hardware",
+   "cad_kg": "0.1678",
+   "cap_kg": "0.18",
+   "of_cap": "93.222 %",
+   "margin_g": "12.2",
+   "provenance": "committed-code",
+   "anchor": "tools/mass_table.csv (grouped); spec/robot.py:446; vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/03_mechanical_architecture.tex:72-81"
+  },
+  {
+   "group": "total",
+   "cad_kg": "21.7745",
+   "cap_kg": "21.88",
+   "of_cap": "99.518 %",
+   "margin_g": "105.5",
+   "provenance": "committed-code",
+   "anchor": "tools/mass_table.csv; spec/robot.py:446 (TARGET_MASS_KG); vol2-tk1-humanoid/p05-tk1-cad-vdi2230/sections/03_mechanical_architecture.tex:83"
+  },
+  {
+   "text": "CAD mass / Structure reserve / Budget cap (direct labels)",
+   "provenance": "committed-code",
+   "anchor": "tools/mass_table.csv; spec/robot.py:446"
+  }
+ ],
+ "notes": [
+  "Groups are recovered from the mass table's material/model column and asserted equal (to 0.05 g) to the group totals reported in sections/03_mechanical_architecture.tex before drawing; no plotted value is typed in by hand.",
+  "Rows are sorted by cap, largest first. No group exceeds its cap, so no 'over' marking is drawn.",
+  "Each cap is a short solid vermilion tick across its own row (a dashed line would break up at this length); the long cap lines in the strip-margin and torque-window figures are dashed.",
+  "Margin (g) = cap minus CAD, printed in grams (for example +0.0080 kg = 8.0 g).",
+  "The 21.7734 kg inertials total differs from the 21.7745 kg CSV total by per-row 0.1 g rounding (sections/03_mechanical_architecture.tex); the figure prints the CSV total because the bars are CSV sums."
+ ],
+ "output": {
+  "width_in": 4.6,
+  "height_in": 2.45,
+  "dpi": 300,
+  "formats": [
+   "pdf",
+   "png"
+  ],
+  "files": [
+   "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig08_mass_budget.pdf",
+   "vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/fig08_mass_budget.png"
+  ]
+ },
+ "command": "cd <papers repo> && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 TK_FONT_DIR=<folder with Inter .ttf> python vol2-tk1-humanoid/p05-tk1-cad-vdi2230/figures/src/fig08_mass_budget.py",
+ "tools": {
+  "python": "3.12.13",
+  "matplotlib": "3.11.2",
+  "numpy": "2.5.5",
+  "tk_plot_style": "1.0"
+ }
+}

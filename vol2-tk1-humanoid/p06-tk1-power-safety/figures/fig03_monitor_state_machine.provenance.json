@@ -1,0 +1,510 @@
+{
+ "figure": "fig03_monitor_state_machine",
+ "robot_commit": "14990fa59d98bf824002a00e6d40039211186d16",
+ "columns": [
+  "figure",
+  "quantity",
+  "value",
+  "label",
+  "anchor",
+  "commit_sha"
+ ],
+ "rows": [
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "S0 steady",
+   "value": "set up, nothing pending",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1876-2155",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "S1 verify read",
+   "value": "every VERIFY_EVERY",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2100-2109",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "S2 querying",
+   "value": "at most every QUERY_EVERY",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2110-2118",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "S3 setup owed",
+   "value": "after a restart or a silence",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1887-1914",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "S4 bench source not confirmed",
+   "value": "composite of S4a, S4b, S4c",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2037-2099",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "S4a confirmation window open",
+   "value": "-",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2037-2078, :1813-1824",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "S4b baseline sent",
+   "value": "flag",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2091-2099, :2241-2266",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "S4c hover watch armed",
+   "value": "flag",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1979-1983, :2011-2012",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "S5 re-setup burst",
+   "value": "-",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2082-2090, :2268-2306",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "S6 awaiting read-back",
+   "value": "-",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2177-2227",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "S7 BusError retry",
+   "value": "every QUERY_EVERY",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2297-2306, :2255-2263",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "pending fill",
+   "value": "S3, S4, S5, S7; S6 while a written read is queued",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1720-1738, :1769-1772; lowlevel/safety.py:826-833",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "L1 source refused",
+   "value": "50.4 V clamp + setup_error; cleared by a silence restart (E7)",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1826-1874, :1887-1895 (clear :1891)",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "L2 key_cycle_owed",
+   "value": "persisted; cleared by acknowledge_key_cycle or --wait-cycle",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2157-2163, :1192-1309, :948-1037",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "L3 readback_lost",
+   "value": "advisory; until daemon restart",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1692-1718; docs/build.md:1037-1043",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "L4 persist error",
+   "value": "no reset in code",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2157-2169, :1682",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "L4 quoted message",
+   "value": "could not persist ... shut the PC down and pull the XT90-S key for 5 s",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2165-2167",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "blocking latches",
+   "value": "L1, L2, L4 through board_block",
+   "label": "committed-code",
+   "anchor": "lowlevel/safety.py:826-833",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "board_block gates",
+   "value": "stand, walk, set_velocity, set_arms",
+   "label": "committed-code",
+   "anchor": "lowlevel/control.py:493, :524; lowlevel/daemon.py:594, :620",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E11d origin",
+   "value": "any state while source = bench",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1789-1798",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E0 no configure reply",
+   "value": "start -> S3 (else S0)",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1686-1689, 1887",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E1 every 10.0 s",
+   "value": "S0 -> S1",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2100-2109",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E2 read matches",
+   "value": "S1 -> S0",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2209-2213, 2227",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E3 read differs",
+   "value": "S1 -> S3",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2214-2226",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E4 board quiet",
+   "value": "any -> S2",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2110-2118",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E5 reply, no restart",
+   "value": "S2 -> S0",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1906-1908",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E6 restart detected",
+   "value": "S2 -> S3",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1909-1914",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E7 gap > silence",
+   "value": "any -> S3",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1887-1905",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E8 source = bench",
+   "value": "S3 -> S4",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1813-1824, 2037-2078",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E9 baseline sent",
+   "value": "S4a -> S4b",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2091-2099, 2241-2266",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E10 bench confirmed",
+   "value": "S4 -> S5",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1821-1824, 2083-2090",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E11a out-of-range frame",
+   "value": "S4a -> S4c",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1979-1983, 2011-2012",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E11b out of range 0.8 s",
+   "value": "S4 -> L1",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1984-1993, 2007-2010",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E11c hover 2.4 s",
+   "value": "S4c -> L1",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1800-1811, 1855-1874, 1994-1995",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E11d high 1.6 s / 3.2 s",
+   "value": "any bench -> L1",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1790-1798, 1838-1853, 1984-1986",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E12 source = pack",
+   "value": "S3 -> S5",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2082-2090",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E13 burst sent",
+   "value": "S5 -> S6",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2289-2296",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E14 BusError",
+   "value": "S5/S4b -> S7",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2255-2263, 2297-2306",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E15 retry due",
+   "value": "S7 -> S3/S4",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2088, 2097",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E16 read-back matches",
+   "value": "S6 -> S0",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2177-2208",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E17 read-back differs",
+   "value": "S6 -> L2",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2157-2163, 2193-2207",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E18 written read lost",
+   "value": "S6 -> L3",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1692-1718",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "E19 persist fails",
+   "value": "L2 -> L4",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2164-2169",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "L2 exit boot ID / 5 s silence",
+   "value": "L2 -> S0",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:948-1037, 1192-1309",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "Ghost 1 expired by query",
+   "value": "S6 -> L3 @eaddb6e",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1721-1736@eaddb6e (expire call :1725)",
+   "commit_sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "Ghost 2 read skipped",
+   "value": "S5 @eaddb6e",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:2214-2215@eaddb6e",
+   "commit_sha": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "VERIFY_EVERY",
+   "value": "10.0 s",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1514",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "QUERY_EVERY",
+   "value": "1.0 s",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1510",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "BENCH_REGEN_WINDOW",
+   "value": "0.8 s",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1517",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "BENCH_CONFIRM_TIMEOUT",
+   "value": "2.4 s",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1523",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "BENCH_HIGH_DUTY_MIN / BENCH_HIGH_WINDOW",
+   "value": "1.6 s / 3.2 s",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:1532, :1529",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "KEY_CYCLE_MIN_SILENCE",
+   "value": "5.0 s",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:62",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "FULL_CHARGE[PACK]",
+   "value": "50.4 V",
+   "label": "committed-code",
+   "anchor": "lowlevel/powerboard.py:76",
+   "commit_sha": "14990fa59d98bf824002a00e6d40039211186d16"
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "R22-A-5 on E3",
+   "value": "open",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-opus.md:170",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "R22-A-2 on E11a",
+   "value": "open",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-opus.md:121",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "R22-B-2 / C-2 on E11c",
+   "value": "open",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-carbon.md:76; council-r22-tk1-power-bom-docs-neon.md:67",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "[T,F] on E16 and E18 (R22-A-1, B-1, C-1)",
+   "value": "open, all three seats",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-opus.md:55; council-r22-tk1-power-bom-docs-carbon.md:26; council-r22-tk1-power-bom-docs-neon.md:27",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "R22-A-3 on E17",
+   "value": "open",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-opus.md:146",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "R22-A-4 on L2 exit",
+   "value": "open",
+   "label": "reviewer-probe",
+   "anchor": "council-r22-tk1-power-bom-docs-opus.md:156",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "R21-A-1 (Ghost 1)",
+   "value": "replaced at 14990fa5",
+   "label": "reviewer-probe",
+   "anchor": "council-r21-tk1-power-bom-docs-opus.md:49-56",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "R21-C-1 (Ghost 2)",
+   "value": "replaced at 14990fa5",
+   "label": "reviewer-probe",
+   "anchor": "council-r21-tk1-power-bom-docs-neon.md:31",
+   "commit_sha": null
+  },
+  {
+   "figure": "fig03_monitor_state_machine",
+   "quantity": "R21-A-2 (note under E11c)",
+   "value": "hover-timeout message at eaddb6e",
+   "label": "reviewer-probe",
+   "anchor": "council-r21-tk1-power-bom-docs-opus.md:101",
+   "commit_sha": null
+  }
+ ]
+}

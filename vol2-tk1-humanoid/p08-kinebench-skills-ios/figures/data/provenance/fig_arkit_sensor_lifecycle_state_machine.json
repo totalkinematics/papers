@@ -1,0 +1,42 @@
+{
+  "figure": "fig_arkit_sensor_lifecycle_state_machine",
+  "tex": "sections/06_appendix.tex (figure, width=\\linewidth)",
+  "size_in": [
+    4.6,
+    3.3
+  ],
+  "tier": "T2 (repository-documented); schematic of ios/TK1Face/SensorsState.swift at 96587d73 (T1 iPhoneOS typechecked)",
+  "badges": [],
+  "command": "python3 -B make_fig_arkit_sensor_lifecycle_state_machine.py",
+  "sources": [
+    {
+      "repo": "tk1 robot, KineBench/iOS branch",
+      "commit": "96587d73015638c4521bfad0fd30270375505a1e",
+      "path": "ios/TK1Face/SensorsState.swift",
+      "lines": "1-328",
+      "role": "SensorsState FSM and SensorsController<Frame> wrapper at 96587d73"
+    }
+  ],
+  "printed_values": [
+    {
+      "text": "≥ 0.25 s or tracking not yet initialized",
+      "source": "ios/TK1Face/SensorsState.swift@96587d73:158-186"
+    },
+    {
+      "text": "relocalizing / recovered; > 10 s back to run()",
+      "source": "ios/TK1Face/SensorsState.swift@96587d73:158-186"
+    },
+    {
+      "text": "failed: n-th failure retries after min(10, 2ⁿ⁻¹) s = 1, 2, 4, 8, 10 s",
+      "source": "ios/TK1Face/SensorsState.swift@96587d73:141-156"
+    },
+    {
+      "text": "captureIfFresh / allowsDepth output gates",
+      "source": "ios/TK1Face/SensorsState.swift@96587d73:54-76"
+    }
+  ],
+  "simplifications": [
+    "Tracking cases .limitedOther and .normal are drawn as running; .relocalizing is drawn explicitly."
+  ],
+  "discrepancies_with_tex": []
+}
