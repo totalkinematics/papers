@@ -1,0 +1,402 @@
+{
+  "schema": "tk-figure-provenance/1",
+  "stem": "hand1-j16-section-y",
+  "figure_type": "data (computed from repository geometry and code) with a section detail plate (c)",
+  "sources": [
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/wrist.py",
+      "blob": "cc93acc0d24da6e17d572b94b3f0d3bc1b2f208a",
+      "sha256": "b385cfbd56ecf38c08ecbc6c07010378a6c77e8fcfc84dc8f27a62749746b7b1",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "wrist_hand_mount, wrist_ring, SECTOR_R, _overlap"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/parameters.py",
+      "blob": "2e4c5daf3a4d15fb718f1fe94e9d739aabe95fd6",
+      "sha256": "314339e35757c04cef090149ffdb05a0735b6066f856b9ed036e12ba98a54880",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "WRIST_* constants, CLEARANCE, wrist_yaw limits"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+      "path": "tests/test_audit_20261207_cad.py",
+      "blob": "7d80ab50f30ace4918291feac17dc7e3da58e999",
+      "sha256": "b1818eab6b422e24f96c6e91c7450f63f63b26e38b7fbbf3a72844020e853c3b",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "J16 lug-stack builder, L3880-L3970 (paper pin)"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "tests/test_audit_20261207_cad.py",
+      "blob": "59076214bed1223f8bca1c1e71c2e7665dc00892",
+      "sha256": "6c8d60da267a19339773318b4771b12530bd3317b0e12d6935986ca5f1c8f35e",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "same builder with the washer thickness as a parameter (R16)"
+    },
+    {
+      "repo": "papers",
+      "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/06_verification.tex",
+      "sha256": "c4d5e76bf417d04545b64eeea1c72b355aa53a627881e4f140b7798219e36311",
+      "note": "fig08 caption (panels a-c); Table tab07_j16_sweep values, 1.15 mm column, R14 CI brackets and the untrimmed-stub failure checks"
+    }
+  ],
+  "data": [
+    "figures/data/fig08_j16_sweep.npz",
+    "figures/data/fig08_j16_sweep.json",
+    "figures/data/fig08_section.json"
+  ],
+  "data_command": "HAND1_REPO=<tkhand checkout at f8315ea> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python figures/compute_fig08_j16_sweep.py",
+  "method": "Distances: exact OCCT BRepExtrema_DistShapeShape between the lug stack (washer stack as a solid 4.0 mm disc of the stack thickness, crimp envelope, 0.8 mm wire stub of the trimmed 1.0 mm length unless noted) on each wrist_ring lug s = +1/-1 and wrist_hand_mount turned about +Y by the J17 yaw, on a 0.5 deg grid over -25..25 deg; an envelope value is the minimum over its washer, crimp and stub members (data json). (a) draws yaw at its true angle and d radially, d = 0 being 2.5 mm from the apex; it shows the 3.0 x 2.2 mm box sampled at 150 deg because it is the only tabulated envelope whose lugs differ (the nominal, round, full-rotation stadium, aligned boxes and box at 90 deg are lug-symmetric to 1e-6 mm, checked), for the 1.00 mm stack (cobalt, 1.2 pt) and the 1.15 mm stack (lighter cobalt from the house sequential ramp, 0.6 pt, drawn above the 1.00 mm traces because it runs about 0.1 mm inside them everywhere), solid s = +1 and dashed s = -1. The untrimmed 3.0 mm and 3.5 mm stubs follow the repository failure check (round 2.2 mm crimp, 1.00 mm stack); they are identical on both lugs and drawn once. The 3.5 mm stub is in contact (d = 0) from +10.0 deg to +25 deg and interpenetrates at +25 deg; the 3.0 mm stub is below 0.30 mm from the first grid yaw recorded in checks. The CLEARANCE band d < 0.30 mm is hatched in the alert tint E6906D (vermilion family). (b) plots the 1.00 mm stack, minimum over the two lugs, for the six envelopes of Table tab07 against the R14 CI brackets as neutral grey bands (the overlapping 1.01-1.03 and 1.02-1.04 brackets merge into one band); every minimum falls inside its bracket (checked). The cycle skips vermilion, which is reserved for the rule and its violations. The full-rotation stadium minimum at 1.15 mm (1.0816 mm) is tied between rot 60 deg on s = +1 (stored in the json) and rot 120 deg on s = -1 (the paper's footnote): the two are the same configuration under the C2 symmetry that swaps the lugs. (c) is the plane through the stack axis and the mount's closest point at the nominal 1.00 mm minimum (s = +1, yaw 20.5 deg), cut from the B-Rep solids (BRepAlgoAPI_Common with a planar face); the minimum-distance segment runs from the stub's top corner to the mount and lies in the plane.",
+  "checks": {
+    "minima": {
+      "nominal|w100": {
+        "min_mm": 1.3675351612624917,
+        "side": 1,
+        "yaw_deg": 20.5,
+        "rot_deg": 0
+      },
+      "nominal|w115": {
+        "min_mm": 1.2699350847668547,
+        "side": 1,
+        "yaw_deg": 20.5,
+        "rot_deg": 0
+      },
+      "stadium_full|w100": {
+        "min_mm": 1.1782725001378118,
+        "side": 1,
+        "yaw_deg": 22.0,
+        "rot_deg": 60
+      },
+      "stadium_full|w115": {
+        "min_mm": 1.0815903887657696,
+        "side": 1,
+        "yaw_deg": 21.5,
+        "rot_deg": 60
+      },
+      "rect298_r0|w100": {
+        "min_mm": 1.0292422542126374,
+        "side": 1,
+        "yaw_deg": 24.0,
+        "rot_deg": 0
+      },
+      "rect298_r0|w115": {
+        "min_mm": 0.9340519543707057,
+        "side": 1,
+        "yaw_deg": 24.0,
+        "rot_deg": 0
+      },
+      "rect_r0|w100": {
+        "min_mm": 1.0186033917108708,
+        "side": 1,
+        "yaw_deg": 24.0,
+        "rot_deg": 0
+      },
+      "rect_r0|w115": {
+        "min_mm": 0.9234130918689389,
+        "side": 1,
+        "yaw_deg": 24.0,
+        "rot_deg": 0
+      },
+      "rect_r90|w100": {
+        "min_mm": 0.9120617783221366,
+        "side": 1,
+        "yaw_deg": 22.5,
+        "rot_deg": 90
+      },
+      "rect_r90|w115": {
+        "min_mm": 0.8157946807389309,
+        "side": 1,
+        "yaw_deg": 22.5,
+        "rot_deg": 90
+      },
+      "rect_r150|w100": {
+        "min_mm": 0.9088520374227367,
+        "side": -1,
+        "yaw_deg": 21.5,
+        "rot_deg": 150
+      },
+      "rect_r150|w115": {
+        "min_mm": 0.8119036846796135,
+        "side": -1,
+        "yaw_deg": 21.5,
+        "rot_deg": 150
+      }
+    },
+    "box150_per_lug_mm": {
+      "w100|sp1": 1.3675351612624917,
+      "w100|sm1": 0.9088520374227367,
+      "w115|sp1": 1.2699350847668547,
+      "w115|sm1": 0.8119036846796135
+    },
+    "box150_lug_difference_max_mm": 0.48622359296035134,
+    "stub3.0_min_over_test_yaws_mm": 0.17401263522604185,
+    "stub3.0_min_all_yaws_mm": 0.05966697922761358,
+    "stub3.0_below_rule_from_deg": 10.5,
+    "stub3.0_below_rule_to_25_deg": true,
+    "stub3.5_contact_from_deg": 10.0,
+    "stub3.5_overlap_mm3_at_25_deg": 0.007813860030277831,
+    "section_segment_mm": 1.3675383020961425,
+    "paper_checks": [
+      {
+        "envelope": "nominal",
+        "washer_mm": 1.0,
+        "paper_mm": 1.3675,
+        "computed_mm": 1.3675,
+        "matches_4dp": true,
+        "in_bracket": true
+      },
+      {
+        "envelope": "nominal",
+        "washer_mm": 1.15,
+        "paper_mm": 1.2699,
+        "computed_mm": 1.2699,
+        "matches_4dp": true,
+        "in_bracket": null
+      },
+      {
+        "envelope": "stadium_full",
+        "washer_mm": 1.0,
+        "paper_mm": 1.1783,
+        "computed_mm": 1.1783,
+        "matches_4dp": true,
+        "in_bracket": true
+      },
+      {
+        "envelope": "stadium_full",
+        "washer_mm": 1.15,
+        "paper_mm": 1.0816,
+        "computed_mm": 1.0816,
+        "matches_4dp": true,
+        "in_bracket": null
+      },
+      {
+        "envelope": "rect298_r0",
+        "washer_mm": 1.0,
+        "paper_mm": 1.0292,
+        "computed_mm": 1.0292,
+        "matches_4dp": true,
+        "in_bracket": true
+      },
+      {
+        "envelope": "rect_r0",
+        "washer_mm": 1.0,
+        "paper_mm": 1.0186,
+        "computed_mm": 1.0186,
+        "matches_4dp": true,
+        "in_bracket": true
+      },
+      {
+        "envelope": "rect_r0",
+        "washer_mm": 1.15,
+        "paper_mm": 0.9234,
+        "computed_mm": 0.9234,
+        "matches_4dp": true,
+        "in_bracket": null
+      },
+      {
+        "envelope": "rect_r90",
+        "washer_mm": 1.0,
+        "paper_mm": 0.9121,
+        "computed_mm": 0.9121,
+        "matches_4dp": true,
+        "in_bracket": true
+      },
+      {
+        "envelope": "rect_r90",
+        "washer_mm": 1.15,
+        "paper_mm": 0.8158,
+        "computed_mm": 0.8158,
+        "matches_4dp": true,
+        "in_bracket": null
+      },
+      {
+        "envelope": "rect_r150",
+        "washer_mm": 1.0,
+        "paper_mm": 0.9089,
+        "computed_mm": 0.9089,
+        "matches_4dp": true,
+        "in_bracket": true
+      },
+      {
+        "envelope": "rect_r150",
+        "washer_mm": 1.15,
+        "paper_mm": 0.8119,
+        "computed_mm": 0.8119,
+        "matches_4dp": true,
+        "in_bracket": null
+      }
+    ],
+    "geometry_identical_to_paper_commit": true
+  },
+  "numbers": [
+    {
+      "printed": "CLEARANCE 0.30 mm",
+      "value": 0.3,
+      "class": "repository constant",
+      "anchor": "sections/06_verification.tex fig08 caption and tab07 caption"
+    },
+    {
+      "printed": "box 3.0 × 2.2 mm sampled at 150°",
+      "class": "envelope definition",
+      "anchor": "tab07 row: 3.0 x 2.2 mm box sampled at rot = 150 deg"
+    },
+    {
+      "printed": "washers 1.00 mm / 1.15 mm",
+      "class": "stack thicknesses",
+      "anchor": "tab07 columns; cad/parameters.py WRIST_WASHER_T = 1.0"
+    },
+    {
+      "printed": "3.0 mm stub; 3.5 mm stub, d = 0",
+      "class": "computed; matches tex",
+      "value": {
+        "stub3.0_min_over_test_yaws_mm": 0.17401263522604185,
+        "stub3.5_contact_from_deg": 10.0
+      },
+      "anchor": "tab07 failure checks (< 0.30 mm; collision)"
+    },
+    {
+      "printed": "nominal 2.3 × 1.5",
+      "class": "envelope label",
+      "value_1p00_mm": 1.3675,
+      "anchor": "tab07 row: Nominal flattened 2.3 x 1.5 mm stadium"
+    },
+    {
+      "printed": "stadium 3.0 × 0.8",
+      "class": "envelope label",
+      "value_1p00_mm": 1.1783,
+      "anchor": "tab07 row: Flattened 3.0 x 0.8 mm stadium (full [0, 180) deg)"
+    },
+    {
+      "printed": "box 2.98 × 2.18, 0°",
+      "class": "envelope label",
+      "value_1p00_mm": 1.0292,
+      "anchor": "tab07 row: Aligned 2.98 x 2.18 mm box (rot = 0 deg)"
+    },
+    {
+      "printed": "box 3.0 × 2.2, 0°",
+      "class": "envelope label",
+      "value_1p00_mm": 1.0186,
+      "anchor": "tab07 row: Aligned 3.0 x 2.2 mm box (rot = 0 deg)"
+    },
+    {
+      "printed": "box 3.0 × 2.2, 90°",
+      "class": "envelope label",
+      "value_1p00_mm": 0.9121,
+      "anchor": "tab07 row: 3.0 x 2.2 mm box sampled at rot = 90 deg"
+    },
+    {
+      "printed": "box 3.0 × 2.2, 150°",
+      "class": "envelope label",
+      "value_1p00_mm": 0.9089,
+      "anchor": "tab07 row: 3.0 x 2.2 mm box sampled at rot = 150 deg"
+    },
+    {
+      "printed": "d = 1.3675 mm",
+      "value": 1.3675383020961425,
+      "class": "computed; matches tex",
+      "anchor": "tab07 nominal, 1.00 mm stack: 1.3675"
+    },
+    {
+      "printed": "yaw 20.5°",
+      "value": 20.5,
+      "class": "computed (yaw of the nominal minimum, data json); not stated in the tex"
+    },
+    {
+      "printed": "1.0 mm stub",
+      "class": "repository constant",
+      "anchor": "cad/parameters.py WRIST_PITCH_STUB_MAX_MM = 1.0"
+    },
+    {
+      "printed": "crimp 2.3 × 1.5 mm",
+      "class": "envelope definition",
+      "anchor": "tab07 nominal row"
+    },
+    {
+      "printed": "washer stack 1.00 mm",
+      "class": "repository constant",
+      "anchor": "cad/parameters.py WRIST_WASHER_T = 1.0"
+    },
+    {
+      "printed": "1 mm (scale bar)",
+      "class": "drawing scale",
+      "value": 0.18,
+      "unit": "in per mm"
+    }
+  ],
+  "colours": {
+    "box150_1.00mm": "#2C5896",
+    "box150_1.15mm": "#798CB9",
+    "stubs": "#C4572A",
+    "clearance_hatch": "#E6906D",
+    "brackets": "#E3E5EB",
+    "section_cap": "#E4EBFF",
+    "segment": "#C08A2E",
+    "b_series": {
+      "nominal": "#C08A2E",
+      "stadium_full": "#6AA9D2",
+      "rect298_r0": "#6A7282",
+      "rect_r0": "#B46A94",
+      "rect_r90": "#1F8A6C",
+      "rect_r150": "#2C5896"
+    }
+  },
+  "layout": {
+    "width_in": 6.5,
+    "height_in": 2.5,
+    "dpi_png": 600,
+    "a_apex_in": [
+      0.7703,
+      0.17
+    ],
+    "a_outer_radius_in": 1.65,
+    "a_in_per_mm": 0.15714,
+    "a_d_zero_offset_mm": 2.5,
+    "b_axes_in": [
+      2.3467,
+      0.45,
+      1.1304,
+      1.72
+    ],
+    "b_xlim_deg": [
+      15.0,
+      25.0
+    ],
+    "b_ylim_mm": [
+      0.82,
+      1.55
+    ],
+    "c_window_in": [
+      5.38,
+      0.45,
+      1.08,
+      1.71
+    ],
+    "c_window_mm": [
+      -2.4,
+      3.6,
+      -2.0,
+      7.5
+    ],
+    "c_in_per_mm": 0.18
+  },
+  "command": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig08_j16_yaw_sweep.py",
+  "tools": {
+    "python": "3.12.13",
+    "tk_plot_style": "1.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "trimesh": "5.2.1",
+    "PIL": "13.0.0"
+  },
+  "outputs": [
+    "figures/plates/hand1-j16-section-y.pdf",
+    "figures/plates/hand1-j16-section-y.png"
+  ]
+}

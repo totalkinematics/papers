@@ -1,0 +1,584 @@
+{
+  "schema": "p09-fig06-zone-slices/1",
+  "grid_step_deg": 0.5,
+  "total_poses": 82684,
+  "false_negatives": 0,
+  "fcl_contacts_outside_documented_pairs": 0,
+  "classes": {
+    "0": "TN both clear",
+    "1": "TP both contact",
+    "2": "FP guard refuses an FCL-clear pose",
+    "3": "FN guard accepts an FCL contact"
+  },
+  "arrays": "fig06_zone_slices.npz: <slice>_fcl and <slice>_guard are uint8 [ny, nx] (1 = contact / refused); <slice>_x and <slice>_y are the joint axes in degrees",
+  "contact_rule": "instances on different links touching (trimesh CollisionManager over python-fcl), as tests/test_clash.py::contacts; guard = not cad.kinematics.self_collision_free(q)",
+  "slices": [
+    {
+      "key": "ii",
+      "label": "index abduction x middle abduction",
+      "zone": "finger_adjacent",
+      "x_joint": "index_mcp_abd",
+      "y_joint": "middle_mcp_abd",
+      "fixed": {},
+      "nx": 61,
+      "ny": 41,
+      "poses": 2501,
+      "counts": {
+        "TN": 2287,
+        "TP": 194,
+        "FP": 20,
+        "FN": 0
+      },
+      "moving_instances": [
+        "index_coupler",
+        "index_distal",
+        "index_intermediate",
+        "index_pad",
+        "index_proximal",
+        "knuckle_index",
+        "knuckle_middle",
+        "middle_coupler",
+        "middle_distal",
+        "middle_intermediate",
+        "middle_pad",
+        "middle_proximal"
+      ],
+      "contact_pairs": {
+        "index_coupler|middle_intermediate": 36,
+        "index_coupler|middle_proximal": 13,
+        "index_distal|middle_coupler": 78,
+        "index_distal|middle_distal": 192,
+        "index_distal|middle_intermediate": 194,
+        "index_distal|middle_pad": 112,
+        "index_intermediate|middle_coupler": 55,
+        "index_intermediate|middle_intermediate": 190,
+        "index_intermediate|middle_proximal": 190,
+        "index_pad|middle_coupler": 55,
+        "index_pad|middle_distal": 153,
+        "index_pad|middle_pad": 4,
+        "index_proximal|knuckle_middle": 119,
+        "index_proximal|middle_intermediate": 78,
+        "index_proximal|middle_proximal": 190,
+        "knuckle_index|knuckle_middle": 120
+      },
+      "out_of_zone_link_pairs": {},
+      "test_poses": [
+        {
+          "x": -15.0,
+          "y": 10.0,
+          "contact": true,
+          "pairs": [
+            [
+              "index_coupler",
+              "middle_intermediate"
+            ],
+            [
+              "index_coupler",
+              "middle_proximal"
+            ],
+            [
+              "index_distal",
+              "middle_coupler"
+            ],
+            [
+              "index_distal",
+              "middle_distal"
+            ],
+            [
+              "index_distal",
+              "middle_intermediate"
+            ],
+            [
+              "index_distal",
+              "middle_pad"
+            ],
+            [
+              "index_intermediate",
+              "middle_coupler"
+            ],
+            [
+              "index_intermediate",
+              "middle_intermediate"
+            ],
+            [
+              "index_intermediate",
+              "middle_proximal"
+            ],
+            [
+              "index_pad",
+              "middle_coupler"
+            ],
+            [
+              "index_pad",
+              "middle_distal"
+            ],
+            [
+              "index_proximal",
+              "knuckle_middle"
+            ],
+            [
+              "index_proximal",
+              "middle_intermediate"
+            ],
+            [
+              "index_proximal",
+              "middle_proximal"
+            ],
+            [
+              "knuckle_index",
+              "knuckle_middle"
+            ]
+          ],
+          "guard_refuses": true,
+          "test_line": 178
+        },
+        {
+          "x": -7.0,
+          "y": 7.0,
+          "contact": false,
+          "pairs": [],
+          "guard_refuses": false,
+          "test_line": 158
+        }
+      ],
+      "onsets": [],
+      "seconds": {
+        "build": 6.18,
+        "fcl": 26.2,
+        "guard": 6.1,
+        "wall": 32.4
+      }
+    },
+    {
+      "key": "i",
+      "label": "pinky MCP x PIP",
+      "zone": "pinky_palm",
+      "x_joint": "pinky_mcp_flex",
+      "y_joint": "pinky_pip_flex",
+      "fixed": {},
+      "nx": 181,
+      "ny": 201,
+      "poses": 36381,
+      "counts": {
+        "TN": 36366,
+        "TP": 10,
+        "FP": 5,
+        "FN": 0
+      },
+      "moving_instances": [
+        "pinky_coupler",
+        "pinky_distal",
+        "pinky_intermediate",
+        "pinky_pad",
+        "pinky_proximal"
+      ],
+      "contact_pairs": {
+        "palm|pinky_distal": 10
+      },
+      "out_of_zone_link_pairs": {},
+      "test_poses": [
+        {
+          "x": 90.0,
+          "y": 98.0,
+          "contact": false,
+          "pairs": [],
+          "guard_refuses": true,
+          "test_line": 172
+        },
+        {
+          "x": 90.0,
+          "y": 98.5,
+          "contact": true,
+          "pairs": [
+            [
+              "palm",
+              "pinky_distal"
+            ]
+          ],
+          "guard_refuses": true,
+          "test_line": 173
+        },
+        {
+          "x": 88.0,
+          "y": 100.0,
+          "contact": false,
+          "pairs": [],
+          "guard_refuses": true,
+          "test_line": 174
+        },
+        {
+          "x": 88.5,
+          "y": 100.0,
+          "contact": true,
+          "pairs": [
+            [
+              "palm",
+              "pinky_distal"
+            ]
+          ],
+          "guard_refuses": true,
+          "test_line": 175
+        }
+      ],
+      "onsets": [
+        {
+          "name": "PIP onset at MCP 90 deg",
+          "slice": "i",
+          "fcl_onset_deg": 98.38457822799683,
+          "bracket_width_deg": 9.5367431640625e-07,
+          "paper_value_deg": 98.38,
+          "guard_onset_deg": 97.60973310470581
+        },
+        {
+          "name": "MCP onset at PIP 100 deg",
+          "slice": "i",
+          "fcl_onset_deg": 88.3484263420105,
+          "bracket_width_deg": 9.5367431640625e-07,
+          "paper_value_deg": 88.35,
+          "guard_onset_deg": 87.53315114974976
+        }
+      ],
+      "seconds": {
+        "build": 4.05,
+        "fcl": 143.8,
+        "guard": 62.7,
+        "wall": 207.0
+      }
+    },
+    {
+      "key": "iii",
+      "label": "thumb rotation x abduction at MCP 80 deg",
+      "zone": "thumb_palm",
+      "x_joint": "thumb_cmc_rot",
+      "y_joint": "thumb_cmc_abd",
+      "fixed": {
+        "thumb_mcp_flex": 80.0
+      },
+      "nx": 181,
+      "ny": 121,
+      "poses": 21901,
+      "counts": {
+        "TN": 16607,
+        "TP": 4962,
+        "FP": 332,
+        "FN": 0
+      },
+      "moving_instances": [
+        "thumb_coupler",
+        "thumb_distal",
+        "thumb_metacarpal",
+        "thumb_pad",
+        "thumb_pinion",
+        "thumb_proximal",
+        "thumb_rotor"
+      ],
+      "contact_pairs": {
+        "knuckle_index|thumb_distal": 1400,
+        "palm|thumb_distal": 4962,
+        "palm|thumb_pad": 1878
+      },
+      "out_of_zone_link_pairs": {},
+      "test_poses": [
+        {
+          "x": 0.0,
+          "y": 18.0,
+          "contact": false,
+          "pairs": [],
+          "guard_refuses": false,
+          "test_line": 187
+        },
+        {
+          "x": 15.0,
+          "y": 18.0,
+          "contact": false,
+          "pairs": [],
+          "guard_refuses": false,
+          "test_line": 187
+        },
+        {
+          "x": 30.0,
+          "y": 18.0,
+          "contact": false,
+          "pairs": [],
+          "guard_refuses": false,
+          "test_line": 187
+        },
+        {
+          "x": 45.0,
+          "y": 18.0,
+          "contact": false,
+          "pairs": [],
+          "guard_refuses": false,
+          "test_line": 187
+        },
+        {
+          "x": 60.0,
+          "y": 18.0,
+          "contact": false,
+          "pairs": [],
+          "guard_refuses": false,
+          "test_line": 187
+        },
+        {
+          "x": 75.0,
+          "y": 18.0,
+          "contact": false,
+          "pairs": [],
+          "guard_refuses": false,
+          "test_line": 187
+        },
+        {
+          "x": 90.0,
+          "y": 18.0,
+          "contact": false,
+          "pairs": [],
+          "guard_refuses": false,
+          "test_line": 187
+        },
+        {
+          "x": 9.85,
+          "y": 0.0,
+          "contact": true,
+          "pairs": [
+            [
+              "palm",
+              "thumb_distal"
+            ]
+          ],
+          "guard_refuses": true,
+          "test_line": 189
+        },
+        {
+          "x": 9.95,
+          "y": 0.0,
+          "contact": true,
+          "pairs": [
+            [
+              "palm",
+              "thumb_distal"
+            ]
+          ],
+          "guard_refuses": true,
+          "test_line": 189
+        },
+        {
+          "x": 30.0,
+          "y": 0.0,
+          "contact": true,
+          "pairs": [
+            [
+              "palm",
+              "thumb_distal"
+            ],
+            [
+              "palm",
+              "thumb_pad"
+            ]
+          ],
+          "guard_refuses": true,
+          "test_line": 189
+        },
+        {
+          "x": 60.0,
+          "y": 16.0,
+          "contact": true,
+          "pairs": [
+            [
+              "palm",
+              "thumb_distal"
+            ]
+          ],
+          "guard_refuses": true,
+          "test_line": 194
+        },
+        {
+          "x": 45.0,
+          "y": 0.0,
+          "contact": true,
+          "pairs": [
+            [
+              "knuckle_index",
+              "thumb_distal"
+            ],
+            [
+              "palm",
+              "thumb_distal"
+            ],
+            [
+              "palm",
+              "thumb_pad"
+            ]
+          ],
+          "guard_refuses": true,
+          "test_line": 195
+        },
+        {
+          "x": 90.0,
+          "y": 16.0,
+          "contact": false,
+          "pairs": [],
+          "guard_refuses": false,
+          "test_line": 152
+        }
+      ],
+      "onsets": [
+        {
+          "name": "rotation onset at abduction 0 deg, MCP 80 deg",
+          "slice": "iii",
+          "fcl_onset_deg": 9.81853723526001,
+          "bracket_width_deg": 9.5367431640625e-07,
+          "paper_value_deg": 9.8185,
+          "guard_onset_deg": 8.485589504241943
+        }
+      ],
+      "seconds": {
+        "build": 6.16,
+        "fcl": 97.3,
+        "guard": 45.0,
+        "wall": 142.8
+      }
+    },
+    {
+      "key": "iv",
+      "label": "thumb abduction x index MCP at rotation 90 deg, MCP 80 deg",
+      "zone": "thumb_finger",
+      "x_joint": "thumb_cmc_abd",
+      "y_joint": "index_mcp_flex",
+      "fixed": {
+        "thumb_cmc_rot": 90.0,
+        "thumb_mcp_flex": 80.0
+      },
+      "nx": 121,
+      "ny": 181,
+      "poses": 21901,
+      "counts": {
+        "TN": 15043,
+        "TP": 6579,
+        "FP": 279,
+        "FN": 0
+      },
+      "moving_instances": [
+        "index_coupler",
+        "index_distal",
+        "index_intermediate",
+        "index_pad",
+        "index_proximal",
+        "thumb_coupler",
+        "thumb_distal",
+        "thumb_metacarpal",
+        "thumb_pad",
+        "thumb_proximal"
+      ],
+      "contact_pairs": {
+        "index_intermediate|thumb_distal": 598,
+        "index_intermediate|thumb_proximal": 126,
+        "index_proximal|thumb_distal": 1204,
+        "index_proximal|thumb_proximal": 189,
+        "knuckle_index|thumb_distal": 2353,
+        "palm|thumb_distal": 5611,
+        "palm|thumb_pad": 1991
+      },
+      "out_of_zone_link_pairs": {},
+      "test_poses": [
+        {
+          "x": 16.0,
+          "y": 90.0,
+          "contact": true,
+          "pairs": [
+            [
+              "index_proximal",
+              "thumb_distal"
+            ]
+          ],
+          "guard_refuses": true,
+          "test_line": 200
+        },
+        {
+          "x": 16.0,
+          "y": 0.0,
+          "contact": false,
+          "pairs": [],
+          "guard_refuses": false,
+          "test_line": 152
+        }
+      ],
+      "onsets": [],
+      "seconds": {
+        "build": 2.87,
+        "fcl": 115.5,
+        "guard": 34.9,
+        "wall": 150.5
+      }
+    }
+  ],
+  "geometry_identical_to_paper_commit": true,
+  "sources": [
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/kinematics.py",
+      "blob": "dedc0b7e4bbd0165d617f2eb95088e9c3bcac064",
+      "sha256": "ca5341af84f9f6b4d1aced43a4cd99a5e82dcaf3888e6396030ec5d232f10162",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "instance_transforms, self_collision_free, _ZONE_LINK_PAIRS"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/_collision_hulls.py",
+      "blob": "3933cf0678327e881ac28ddbbe6e744c12c6f96e",
+      "sha256": "4279bf2a527e93d768d738f7aa76be4512af156191f2ecd7f89bd1fe84f6d257",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "outer polytopes used by the guard"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/parameters.py",
+      "blob": "2e4c5daf3a4d15fb718f1fe94e9d739aabe95fd6",
+      "sha256": "314339e35757c04cef090149ffdb05a0735b6066f856b9ed036e12ba98a54880",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "joint limits"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "stl/manifest.csv",
+      "blob": "4f9d10683a063409fa8c88742122615be715e91d",
+      "sha256": "6bb66995ac8b65ca0cfc71f6e712c55757c96080dc70dc22628c6542bf320c18",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "55 STL files, 70 instances"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "tests/test_clash.py",
+      "blob": "e3aae275fe4060128837bb2bdf5450ad8d2c1516",
+      "sha256": "5d2dde10752f8526301a86361352a034f04fe78ddf361d50d5bf88e00b6d949b",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "contacts() rule L44-L48; slice test poses L152-L200"
+    }
+  ],
+  "stl_blobs": {
+    "stl/forearm": "98978aab8e56c58d36b2195175a0efb774b67dd1",
+    "stl/index": "135b294d96328cf02dc31516a363fa6bac3e2e08",
+    "stl/manifest.csv": "4f9d10683a063409fa8c88742122615be715e91d",
+    "stl/middle": "dcd2a6410da02aadb47ce3018fe0ca238a13f152",
+    "stl/palm": "6a7ea8e5885a64f327e57102efddf35148e4b095",
+    "stl/pinky": "921dd38bd819c069f7d0c129f3f41b11987efe1f",
+    "stl/ring": "ab004d0e695b767f8bce6ef96a3cba6147ef1e7a",
+    "stl/thumb": "144f9f394f4427e6bfc623ec7a70aa0fd73ce24a",
+    "stl/wrist": "b3a06838f4ba9736f1a48174124c21cd69b4baa8"
+  },
+  "command": "HAND1_REPO=<tkhand checkout at f8315ea> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python figures/compute_fig06_zone_slices.py",
+  "tools": {
+    "python": "3.12.13",
+    "tk_plot_style": "1.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "trimesh": "5.2.1",
+    "PIL": "13.0.0",
+    "fcl": "0.7.0.11"
+  }
+}

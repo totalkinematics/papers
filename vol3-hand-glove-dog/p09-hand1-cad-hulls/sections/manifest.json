@@ -1,0 +1,511 @@
+{
+  "paper_id": "P09",
+  "volume": "vol3-hand-glove-dog",
+  "slug": "p09-hand1-cad-hulls",
+  "title": "hand1: 18-DOF Printable Anthropomorphic Hand with Certified Outer Collision Hulls",
+  "subtitle": "Parametric CAD, Wrist-Bay Routing Synthesis, and Surface-Containment Proofs",
+  "master_bibliography": "_design_system/master_references.bib",
+  "evidence_pins": {
+    "branch": "audit20261207/hand1-cad-guide-r14",
+    "guide_commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+    "code_commit": "1b875b005540a3a73e1b321e9ef0f73273e3bcf1",
+    "r13_comparison_commit": "f5c417b0e265bcdc05bc9868ef1f71418cf02868",
+    "r13_hull_commit": "0c0608c96f9947abe96d9d3d938d5e4bec5035ca",
+    "r13_hull_blob": "230c9054d7ce0dfbca5e80a64b4a9826271b8f0c",
+    "r14_hull_blob": "3933cf0678327e881ac28ddbbe6e744c12c6f96e",
+    "render_commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+    "post_pin_unreviewed_commits": [
+      "e61408b",
+      "031f657"
+    ]
+  },
+  "hardware_honesty_status": "Pre-fabrication computational design only; zero physical hand1 hardware ordered, printed, crimped, wired, assembled, calibrated, or bench-tested.",
+  "section_files": [
+    {
+      "file": "00_meta_and_abstract.tex",
+      "title": "Metadata and Abstract",
+      "section_label": null,
+      "word_count": 356,
+      "figures": [],
+      "tables": [],
+      "citations": []
+    },
+    {
+      "file": "01_introduction.tex",
+      "title": "Introduction",
+      "section_label": "sec:intro",
+      "word_count": 1329,
+      "figures": [],
+      "tables": [
+        "tab:tab01_glance"
+      ],
+      "citations": [
+        "andrychowicz2020dexterous",
+        "bonvoisin2020standardisation",
+        "christoph2025orcahand",
+        "dinspec3105_1_2020",
+        "gilbert1988gjk",
+        "huangfu2018highs",
+        "ma2017yaleopenhand",
+        "mamou2016vhacd",
+        "oshwa2012bestpractices",
+        "pan2012fcl",
+        "shaw2023leaphand",
+        "sutherland1974clipping",
+        "tk2026p01",
+        "tk2026p04",
+        "tk2026p10",
+        "tk2026p11",
+        "tk2026p12",
+        "wei2022coacd"
+      ]
+    },
+    {
+      "file": "02_related_work.tex",
+      "title": "Related work",
+      "section_label": "sec:related_work",
+      "word_count": 916,
+      "figures": [],
+      "tables": [
+        "tab:tab05_hand_comparison"
+      ],
+      "citations": [
+        "afzal2020challenges",
+        "andrychowicz2020dexterous",
+        "bonvoisin2018openometer",
+        "bonvoisin2020standardisation",
+        "christoph2025orcahand",
+        "garcia2020robotics",
+        "gilbert1988gjk",
+        "handa2020dexpilot",
+        "klosowski1998kdop",
+        "luckcuck2019formal",
+        "ma2017yaleopenhand",
+        "mamou2016vhacd",
+        "pan2012fcl",
+        "pollen2025amazinghand",
+        "shaw2023leaphand",
+        "shewchuk1997adaptive",
+        "sutherland1974clipping",
+        "tk2026p11",
+        "tk2026p12",
+        "todorov2012mujoco",
+        "wei2022coacd",
+        "xu2016biomimetic",
+        "zhang2020mediapipe",
+        "zorin2025ruka"
+      ]
+    },
+    {
+      "file": "03_system_overview.tex",
+      "title": "System overview",
+      "section_label": "sec:system_overview",
+      "word_count": 2115,
+      "figures": [
+        "fig:hand1_signature",
+        "fig:fig02_kinematic_tree",
+        "fig:fig01_hero_exploded_plate",
+        "fig:fig09_bom_budget"
+      ],
+      "tables": [
+        "tab:tab02_joints"
+      ],
+      "citations": [
+        "buchholz1992anthropometric",
+        "li2008exploded",
+        "lynch2017modernrobotics",
+        "tk2026p10"
+      ]
+    },
+    {
+      "file": "04_parametric_cad_mechanisms.tex",
+      "title": "Parametric CAD and mechanisms",
+      "section_label": "sec:parametric_cad",
+      "word_count": 3269,
+      "figures": [
+        "fig:fig10_coupler_tracking"
+      ],
+      "tables": [
+        "tab:tab08_crimp_bearing",
+        "tab:tab06_wrist_gate",
+        "tab:tab03_safety_margins"
+      ],
+      "citations": [
+        "agrawala2003assembly",
+        "bickford2008bolted",
+        "budynas2019shigley",
+        "freudenstein1955fourbar",
+        "iso76_2006",
+        "kastner2023inserts",
+        "storn1997differential",
+        "townsend1988cable",
+        "vdi2015vdi2230",
+        "xie2020preloadcreep"
+      ]
+    },
+    {
+      "file": "05_exact_outer_hulls.tex",
+      "title": "Exact outer half-space hulls",
+      "section_label": "sec:exact_hulls",
+      "word_count": 2969,
+      "figures": [
+        "fig:fig03_slab_polytopes"
+      ],
+      "tables": [],
+      "citations": [
+        "gilbert1988gjk",
+        "klosowski1998kdop",
+        "pan2012fcl",
+        "sutherland1974clipping",
+        "tk2026p10"
+      ]
+    },
+    {
+      "file": "06_verification.tex",
+      "title": "Verification",
+      "section_label": "sec:verification",
+      "word_count": 3027,
+      "figures": [
+        "fig:fig04_signed_distance_heatmap",
+        "fig:fig07_guard_acceptance",
+        "fig:fig06_zone_slices",
+        "fig:fig08_j16_yaw_sweep"
+      ],
+      "tables": [
+        "tab:tab04_verification_gates",
+        "tab:tab11_zones",
+        "tab:tab07_j16_sweep"
+      ],
+      "citations": [
+        "huangfu2018highs",
+        "mckeeman1998differential",
+        "sutherland1974clipping",
+        "tk2026p10",
+        "wilson1927probable"
+      ]
+    },
+    {
+      "file": "07_case_study_r13_r14.tex",
+      "title": "Case study: pre-clipping escape and clipping fix",
+      "section_label": "sec:case_study",
+      "word_count": 1138,
+      "figures": [
+        "fig:fig05_r13_escape_r14_fix"
+      ],
+      "tables": [
+        "tab:tab14_r13_r14"
+      ],
+      "citations": [
+        "claessen2000quickcheck",
+        "timperley2018crashing"
+      ]
+    },
+    {
+      "file": "08_limitations_and_hardware_honesty.tex",
+      "title": "Limitations and hardware honesty",
+      "section_label": "sec:limitations",
+      "word_count": 1301,
+      "figures": [],
+      "tables": [
+        "tab:tab12_proof_gates"
+      ],
+      "citations": [
+        "goldberg1991floating",
+        "higham2002accuracy",
+        "kastner2023inserts",
+        "tk2026p10",
+        "xie2020preloadcreep"
+      ]
+    },
+    {
+      "file": "09_conclusion.tex",
+      "title": "Conclusion",
+      "section_label": "sec:conclusion",
+      "word_count": 414,
+      "figures": [],
+      "tables": [],
+      "citations": [
+        "tk2026p10",
+        "tk2026p12"
+      ]
+    },
+    {
+      "file": "10_appendix.tex",
+      "title": "Inventory, fasteners, and reproducibility commands",
+      "section_label": "sec:appendix",
+      "word_count": 1204,
+      "figures": [],
+      "tables": [
+        "tab:tab09_manifest_groups",
+        "tab:tab10_fasteners",
+        "tab:tab13_repro_commands"
+      ],
+      "citations": [
+        "kastner2023inserts",
+        "xie2020preloadcreep"
+      ]
+    }
+  ],
+  "total_word_count": 18038,
+  "figures": [
+    {
+      "figure_id": "hand1-home-hero",
+      "label": "fig:hero",
+      "asset_path": "figures/plates/hand1-home-hero.png",
+      "environment": "tkteaser",
+      "section_file": "main.tex"
+    },
+    {
+      "figure_id": "hand1-palmar-dorsal-front",
+      "label": "fig:hand1_signature",
+      "asset_path": "figures/plates/hand1-palmar-dorsal-front.pdf",
+      "environment": "tkplate",
+      "section_file": "03_system_overview.tex"
+    },
+    {
+      "figure_id": "fig02_kinematic_tree",
+      "label": "fig:fig02_kinematic_tree",
+      "asset_path": "figures/fig02_kinematic_tree.pdf",
+      "environment": "figure",
+      "section_file": "03_system_overview.tex"
+    },
+    {
+      "figure_id": "hand1-assembly-exploded",
+      "label": "fig:fig01_hero_exploded_plate",
+      "asset_path": "figures/plates/hand1-assembly-exploded.pdf",
+      "environment": "tkplate",
+      "section_file": "03_system_overview.tex"
+    },
+    {
+      "figure_id": "fig09_bom_budget",
+      "label": "fig:fig09_bom_budget",
+      "asset_path": "figures/fig09_bom_budget.pdf",
+      "environment": "figure",
+      "section_file": "03_system_overview.tex"
+    },
+    {
+      "figure_id": "fig10_coupler_tracking",
+      "label": "fig:fig10_coupler_tracking",
+      "asset_path": "figures/fig10_coupler_tracking.pdf",
+      "environment": "figure",
+      "section_file": "04_parametric_cad_mechanisms.tex"
+    },
+    {
+      "figure_id": "hand1-slabs-iso",
+      "label": "fig:fig03_slab_polytopes",
+      "asset_path": "figures/plates/hand1-slabs-iso.pdf",
+      "environment": "tkplate",
+      "section_file": "05_exact_outer_hulls.tex"
+    },
+    {
+      "figure_id": "hand1-depth-iso",
+      "label": "fig:fig04_signed_distance_heatmap",
+      "asset_path": "figures/plates/hand1-depth-iso.pdf",
+      "environment": "tkplate",
+      "section_file": "06_verification.tex"
+    },
+    {
+      "figure_id": "fig07_guard_acceptance",
+      "label": "fig:fig07_guard_acceptance",
+      "asset_path": "figures/fig07_guard_acceptance.pdf",
+      "environment": "figure",
+      "section_file": "06_verification.tex"
+    },
+    {
+      "figure_id": "fig06_zone_slices",
+      "label": "fig:fig06_zone_slices",
+      "asset_path": "figures/fig06_zone_slices.pdf",
+      "environment": "figure",
+      "section_file": "06_verification.tex"
+    },
+    {
+      "figure_id": "hand1-j16-section-y",
+      "label": "fig:fig08_j16_yaw_sweep",
+      "asset_path": "figures/plates/hand1-j16-section-y.pdf",
+      "environment": "tkplate",
+      "section_file": "06_verification.tex"
+    },
+    {
+      "figure_id": "hand1-r13-escape-iso",
+      "label": "fig:fig05_r13_escape_r14_fix",
+      "asset_path": "figures/plates/hand1-r13-escape-iso.pdf",
+      "environment": "tkplate",
+      "section_file": "07_case_study_r13_r14.tex"
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "tab01_glance",
+      "label": "tab:tab01_glance",
+      "environment": "table",
+      "section_file": "01_introduction.tex"
+    },
+    {
+      "table_id": "tab05_hand_comparison",
+      "label": "tab:tab05_hand_comparison",
+      "environment": "table",
+      "section_file": "02_related_work.tex"
+    },
+    {
+      "table_id": "tab02_joints",
+      "label": "tab:tab02_joints",
+      "environment": "table",
+      "section_file": "03_system_overview.tex"
+    },
+    {
+      "table_id": "tab08_crimp_bearing",
+      "label": "tab:tab08_crimp_bearing",
+      "environment": "table",
+      "section_file": "04_parametric_cad_mechanisms.tex"
+    },
+    {
+      "table_id": "tab06_wrist_gate",
+      "label": "tab:tab06_wrist_gate",
+      "environment": "table",
+      "section_file": "04_parametric_cad_mechanisms.tex"
+    },
+    {
+      "table_id": "tab03_safety_margins",
+      "label": "tab:tab03_safety_margins",
+      "environment": "table",
+      "section_file": "04_parametric_cad_mechanisms.tex"
+    },
+    {
+      "table_id": "tab04_verification_gates",
+      "label": "tab:tab04_verification_gates",
+      "environment": "table",
+      "section_file": "06_verification.tex"
+    },
+    {
+      "table_id": "tab11_zones",
+      "label": "tab:tab11_zones",
+      "environment": "table",
+      "section_file": "06_verification.tex"
+    },
+    {
+      "table_id": "tab07_j16_sweep",
+      "label": "tab:tab07_j16_sweep",
+      "environment": "table",
+      "section_file": "06_verification.tex"
+    },
+    {
+      "table_id": "tab14_r13_r14",
+      "label": "tab:tab14_r13_r14",
+      "environment": "table",
+      "section_file": "07_case_study_r13_r14.tex"
+    },
+    {
+      "table_id": "tab12_proof_gates",
+      "label": "tab:tab12_proof_gates",
+      "environment": "table",
+      "section_file": "08_limitations_and_hardware_honesty.tex"
+    },
+    {
+      "table_id": "tab09_manifest_groups",
+      "label": "tab:tab09_manifest_groups",
+      "environment": "table",
+      "section_file": "10_appendix.tex"
+    },
+    {
+      "table_id": "tab10_fasteners",
+      "label": "tab:tab10_fasteners",
+      "environment": "table",
+      "section_file": "10_appendix.tex"
+    },
+    {
+      "table_id": "tab13_repro_commands",
+      "label": "tab:tab13_repro_commands",
+      "environment": "table",
+      "section_file": "10_appendix.tex"
+    }
+  ],
+  "citations": {
+    "unique_count": 49,
+    "missing_in_master_bib": 0,
+    "deprecated_aliases_used": 0,
+    "cross_robot_banned_used": 0,
+    "keys": [
+      "afzal2020challenges",
+      "agrawala2003assembly",
+      "andrychowicz2020dexterous",
+      "bickford2008bolted",
+      "bonvoisin2018openometer",
+      "bonvoisin2020standardisation",
+      "buchholz1992anthropometric",
+      "budynas2019shigley",
+      "christoph2025orcahand",
+      "claessen2000quickcheck",
+      "dinspec3105_1_2020",
+      "freudenstein1955fourbar",
+      "garcia2020robotics",
+      "gilbert1988gjk",
+      "goldberg1991floating",
+      "handa2020dexpilot",
+      "higham2002accuracy",
+      "huangfu2018highs",
+      "iso76_2006",
+      "kastner2023inserts",
+      "klosowski1998kdop",
+      "li2008exploded",
+      "luckcuck2019formal",
+      "lynch2017modernrobotics",
+      "ma2017yaleopenhand",
+      "mamou2016vhacd",
+      "mckeeman1998differential",
+      "oshwa2012bestpractices",
+      "pan2012fcl",
+      "pollen2025amazinghand",
+      "shaw2023leaphand",
+      "shewchuk1997adaptive",
+      "storn1997differential",
+      "sutherland1974clipping",
+      "timperley2018crashing",
+      "tk2026p01",
+      "tk2026p04",
+      "tk2026p10",
+      "tk2026p11",
+      "tk2026p12",
+      "todorov2012mujoco",
+      "townsend1988cable",
+      "vdi2015vdi2230",
+      "wei2022coacd",
+      "wilson1927probable",
+      "xie2020preloadcreep",
+      "xu2016biomimetic",
+      "zhang2020mediapipe",
+      "zorin2025ruka"
+    ]
+  },
+  "validation_summary": {
+    "issues_count": 0,
+    "all_braces_balanced": true,
+    "all_environments_balanced": true,
+    "all_tabular_columns_aligned": true,
+    "all_siunitx_macros_valid": true,
+    "pure_7bit_ascii": true,
+    "zero_path_or_username_leaks": true,
+    "zero_codename_or_internal_jargon_leaks": true,
+    "zero_do_not_use_values": true,
+    "figure_parity_with_outline": true,
+    "core_tables_t1_to_t4_present": true
+  },
+  "forensic_audit_checklist": {
+    "dof_count_18_plus_5_passive_23_total": true,
+    "P09_D1_mg90s_torque_0p1918_Nm_27p40_N": true,
+    "P09_D2_j16_chiral_180deg_stadium_1p0816_mm_and_150deg_labeled_as_sample": true,
+    "P09_D3_all_three_moving_gimbal_clearances_including_0p3470_mm": true,
+    "P09_D4_substring_zone_classifier_caveat_and_direct_10392_pose_FCL_completeness": true,
+    "P09_D5_complete_r14_512_of_512_pytest_and_3_of_3_9_of_10_verdicts": true,
+    "P09_D6_exact_tol0_continuous_triangle_signed_distance_minus_0p029433_mm": true,
+    "P09_D7_100pct_infill_mass_bound_and_10p37g_wrist_ring_mass_split": true,
+    "P09_D8_exact_34_installed_plus_6_spare_MF63ZZ_bearing_breakdown": true,
+    "P09_D9_exact_15_installed_M2_plus_3_M3_horn_centre_screws": true,
+    "P09_D10_cross_branch_self_collision_free_integration_status_disclosed": true,
+    "quarantine_Q_H1_to_Q_H7_excluded_zero_6908_2RS_or_corrupted_rows": true,
+    "euler_V48_uniform_simplicity_and_0p866_um_quantization_proof_included": true,
+    "isoperimetric_crimp_flattening_paradox_and_split_stage0_proof_included": true,
+    "option_A_2RSS_pushrod_impossibility_certificate_included": true,
+    "canonical_master_bib_keys_only_christoph2025orcahand_ma2017yaleopenhand_no_cross_robot_cites": true,
+    "hardware_honesty_explicit_in_abstract_intro_verification_limitations_captions": true
+  }
+}

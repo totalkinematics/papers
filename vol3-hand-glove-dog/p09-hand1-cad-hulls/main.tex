@@ -1,0 +1,100 @@
+% =============================================================================
+% Total Kinematics Technical Series -- Volume III, Paper 09 of 16
+% Build: tectonic --print --keep-logs --keep-intermediates main.tex
+% =============================================================================
+\documentclass[11pt]{article}
+\PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
+\usepackage{tk_series}
+
+% Paper-local typography and layout overrides (strictly outside _design_system/):
+% 1. Restrict URL/\tkpath breaks to slashes, underscores, and hyphens (never before extensions or after : or =).
+\makeatletter
+\def\UrlBreaks{\do\/\do\_\do\-}
+\def\UrlBigBreaks{}
+\def\UrlNoBreaks{\do\(\do\[\do\{\do\<\do\.\do\:\do\=}
+\def\UrlOrds{\do\*\do\~\do\'\do\"\do\:\do\=\do\.}
+\makeatother
+
+% 2. Upright-only, non-hyphenating, fixed-space Inconsolata (zi4) for code and path tokens.
+\IfFontExistsTF{Inconsolatazi4-Regular.otf}{%
+  \setmonofont{Inconsolatazi4}[
+    Extension=.otf,
+    UprightFont=*-Regular,
+    ItalicFont=*-Regular,
+    BoldFont=*-Bold,
+    BoldItalicFont=*-Bold,
+    HyphenChar=None,
+    WordSpace={1,0,0},
+    Scale=MatchLowercase]}{}
+
+% 3. Deterministic cold/warm font metrics, strict hyphenation control, and siunitx formatting.
+\AtBeginDocument{%
+  \microtypesetup{protrusion=false}%
+  \sbox0{{\bfseries x}{\small\bfseries x}}%
+  \def\blacksquare{\mdlgblksquare}%
+  \def\square{\mdlgwhtsquare}%
+}
+\brokenpenalty=10000
+\doublehyphendemerits=20000
+\finalhyphendemerits=8000
+\relpenalty=500
+\binoppenalty=700
+\thickmuskip=5mu plus 1.5mu minus 1mu
+\setlength{\bibsep}{1.2pt plus 0.5pt minus 0.4pt}
+\sisetup{
+  group-separator={,},
+  group-minimum-digits=4,
+  group-digits=integer,
+  text-series-to-math=true,
+  propagate-math-font=true
+}
+\hyphenation{OpenCASCADE Sutherland Hodgman Gilbert Johnson Keerthi poly-tope poly-topes Section Sections Figure Figures Table Tables Equation Equations Invariant Invariants Appendix CadQuery MediaPipe Raspberry}
+\newcommand\pnotenote[1]{\begin{tkwidebox}\parbox{\tkwidewidth}{\small\raggedright\smallskip#1}\end{tkwidebox}}
+
+\tkpdfmeta{hand1: 18-DOF Printable Anthropomorphic Hand with Certified Outer Collision Hulls}{Total Kinematics Technical Series Contributors}
+\tkseriesheader{Vol.~III}{Paper 09}{hand1 18-DOF CAD \& Exact Hulls}
+
+\begin{document}
+
+\tktitleblock
+  {\texttt{hand1}: 18-DOF Printable Anthropomorphic Hand with Certified Outer Collision Hulls}
+  {Parametric CAD, Wrist-Bay Routing Synthesis, and Surface-Containment Proofs}
+  {Total Kinematics Technical Series Contributors}
+  {December 2026}
+  {https://github.com/totalkinematics/papers}
+  {Volume~III, Paper~09 of~16; evidence pin \texttt{764b939}}
+
+\tkteaser[fig:hero]{figures/plates/hand1-home-hero.png}{\tkwidewidth}{Full \texttt{hand1} CAD assembly (\num{18} servo axes, two-axis Cardan wrist, bench roll base; \num{55} watertight STLs, \num{70} printable instances). Digital render in the recorded \texttt{spread} preset at a verified wrist corner (\tkqty{-45}{\degree} pitch, \tkqty{+25}{\degree} yaw; commit \texttt{764b939}), palmar-radial perspective view. Not a photograph; no hardware has been ordered, printed, or assembled.}
+
+\input{sections/00_meta_and_abstract}
+
+\begin{tkhonesty}
+\tkhardwarestatement
+\end{tkhonesty}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_system_overview}
+\input{sections/04_parametric_cad_mechanisms}
+\input{sections/05_exact_outer_hulls}
+\input{sections/06_verification}
+\input{sections/07_case_study_r13_r14}
+\input{sections/08_limitations_and_hardware_honesty}
+\input{sections/09_conclusion}
+
+\clearpage
+\bibliographystyle{unsrtnat}
+\bibliography{../../_design_system/master_references}
+
+\clearpage
+\appendix
+\input{sections/10_appendix}
+
+\FloatBarrier
+\subsection*{Build colophon}
+This manuscript was compiled from clean source with Tectonic using the Total Kinematics series stylesheet (\tkpath{tk_series.sty}); all figures embed vector typography or opaque \tkqty{300}{dpi}--\tkqty{600}{dpi} sRGB plates with zero Type~3 fonts and zero PDF transparency masks.
+The resolved typefaces embedded in this build are listed below.
+
+\medskip
+\noindent\tkfontreport
+\end{document}

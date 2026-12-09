@@ -1,0 +1,84 @@
+{
+  "schema": "tk-figure-provenance/1",
+  "stem": "fig10_coupler_tracking",
+  "figure_type": "data (computed from repository code)",
+  "sources": [
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/coupler.py",
+      "blob": "66bb4dcd84b7fa3bff11288834a72d7d6b29bc42",
+      "sha256": "c78e226039ff305ac546f86b1b1e36a5a58e9a8fe299177ccfb3c0d406324b13",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/parameters.py",
+      "blob": "2e4c5daf3a4d15fb718f1fe94e9d739aabe95fd6",
+      "sha256": "314339e35757c04cef090149ffdb05a0735b6066f856b9ed036e12ba98a54880",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)"
+    },
+    {
+      "repo": "papers",
+      "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/04_parametric_cad_mechanisms.tex",
+      "sha256": "f810ab4e808d5db637d7ec6e662772b4947799652cdefcc58d7478677d0bc641",
+      "note": "caption and per-chain values checked before drawing"
+    }
+  ],
+  "method": "Linkage.dip(theta) for theta in [0, hi] at 0.1 deg; error = dip - ratio*theta; worst |error| from Linkage.worst_error(steps=200). index and ring share one linkage (identical COUPLER parameters and intermediate length), so their curves coincide and are labelled together; ring is drawn dashed over index.",
+  "numbers": [
+    {
+      "printed": "1.91 deg",
+      "chain": "index",
+      "class": "computed; matches tex",
+      "anchor": "sections/04_parametric_cad_mechanisms.tex (coupler paragraph)"
+    },
+    {
+      "printed": "1.73 deg",
+      "chain": "middle",
+      "class": "computed; matches tex",
+      "anchor": "sections/04_parametric_cad_mechanisms.tex (coupler paragraph)"
+    },
+    {
+      "printed": "2.69 deg",
+      "chain": "pinky",
+      "class": "computed; matches tex",
+      "anchor": "sections/04_parametric_cad_mechanisms.tex (coupler paragraph)"
+    },
+    {
+      "printed": "1.10 deg",
+      "chain": "thumb",
+      "class": "computed; matches tex",
+      "anchor": "sections/04_parametric_cad_mechanisms.tex (coupler paragraph)"
+    },
+    {
+      "printed": "+/-3.0 deg budget",
+      "class": "repository constant",
+      "anchor": "cad/parameters.py COUPLER_MAX_ERROR_DEG"
+    },
+    {
+      "printed": "0.70 and 0.875 targets",
+      "class": "repository constants",
+      "anchor": "cad/parameters.py PIP_DIP_RATIO, THUMB_IP_RATIO"
+    }
+  ],
+  "data": [
+    "figures/data/fig10_coupler_curves.csv",
+    "figures/data/fig10_coupler_summary.json"
+  ],
+  "command": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig10_coupler_tracking.py",
+  "tools": {
+    "python": "3.12.13",
+    "tk_plot_style": "1.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "trimesh": "5.2.1",
+    "PIL": "13.0.0"
+  },
+  "outputs": [
+    "figures/fig10_coupler_tracking.pdf",
+    "figures/fig10_coupler_tracking.png"
+  ]
+}

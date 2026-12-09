@@ -1,0 +1,5541 @@
+{
+ "schema": "tk-figure-manifest/1",
+ "paper": {
+  "id": "P09",
+  "title": "hand1: 18-DOF Printable Anthropomorphic Hand with Certified Outer Collision Hulls",
+  "dir": "vol3-hand-glove-dog/p09-hand1-cad-hulls",
+  "repo": "papers"
+ },
+ "paths": "relative to the paper directory; entries that name a repo are relative to that repository",
+ "generator": {
+  "path": "figures/make_figure_manifest.py",
+  "bytes": 57448,
+  "sha256": "ba0ce4702ceefe2c8b28a2a19a7a920c6bbff5e4f5d03d3d47e72aa682dfaecb",
+  "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_figure_manifest.py",
+  "tools": {
+   "python": "3.12.13",
+   "pymupdf": "2.1",
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "PIL": "13.0.0"
+  }
+ },
+ "commits": {
+  "render": {
+   "repo": "tkhand",
+   "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+   "role": "R16 head; every mesh and code file the figures read was read at this commit"
+  },
+  "paper_guide_pin": {
+   "repo": "tkhand",
+   "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+   "role": "revision the tex cites (sections/manifest.json evidence_pins.guide_commit)"
+  },
+  "paper_code_pin": {
+   "repo": "tkhand",
+   "commit": "1b875b005540a3a73e1b321e9ef0f73273e3bcf1",
+   "role": "sections/manifest.json evidence_pins.code_commit"
+  },
+  "r13_comparison": {
+   "repo": "tkhand",
+   "commit": "f5c417b0e265bcdc05bc9868ef1f71418cf02868",
+   "role": "R13 guide commit used for the fig05 escape"
+  },
+  "r13_hull_last_change": {
+   "repo": "tkhand",
+   "commit": "0c0608c96f9947abe96d9d3d938d5e4bec5035ca",
+   "role": "the tex's 'git blob 0c0608c': a commit, the last to change cad/_collision_hulls.py before R14 (module blob 230c905)"
+  }
+ },
+ "paper_evidence_pins": {
+  "branch": "audit20261207/hand1-cad-guide-r14",
+  "guide_commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+  "code_commit": "1b875b005540a3a73e1b321e9ef0f73273e3bcf1",
+  "r13_comparison_commit": "f5c417b0e265bcdc05bc9868ef1f71418cf02868",
+  "r13_hull_commit": "0c0608c96f9947abe96d9d3d938d5e4bec5035ca",
+  "r13_hull_blob": "230c9054d7ce0dfbca5e80a64b4a9826271b8f0c",
+  "r14_hull_blob": "3933cf0678327e881ac28ddbbe6e744c12c6f96e",
+  "render_commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+  "post_pin_unreviewed_commits": [
+   "e61408b",
+   "031f657"
+  ]
+ },
+ "repository_checks": [
+  {
+   "claim": "The 55 STL files under stl/ are the same blobs at the paper pin 764b939 and the render commit f8315ea.",
+   "command": "git diff --stat 764b939 f8315ea -- stl (empty); git ls-tree -r <commit> -- stl (55 .stl at both)"
+  },
+  {
+   "claim": "cad/_collision_hulls.py is blob 3933cf0 at both 764b939 and f8315ea.",
+   "command": "git ls-tree <commit> cad/_collision_hulls.py"
+  },
+  {
+   "claim": "Between 764b939 and f8315ea, cad/kinematics.py (98fe782 -> dedc0b7) changes docstrings, adds _INSTANCE_LINK and _ZONE_LINK_PAIRS and rewrites pair_in_documented_zones; self_collision_free, instance_transforms and the zone pairs are unchanged. cad/parameters.py (051e07a -> 2e4c5da) changes one comment. compute_fig06 reads _ZONE_LINK_PAIRS (present from f8315ea) for its out-of-zone pair tally only.",
+   "command": "git diff 764b939 f8315ea -- cad/kinematics.py cad/parameters.py"
+  },
+  {
+   "claim": "The paper's code pin 1b875b0 and guide pin 764b939 have identical stl/, cad/, tests/ and tools/ trees.",
+   "command": "git diff --stat 1b875b0 764b939 -- stl cad tests tools (empty)"
+  },
+  {
+   "claim": "'0c0608c' (sections/manifest.json evidence_pins.r13_hull_blob; the fig05 caption and sections/07 L19) is a commit, not a blob. cad/_collision_hulls.py is blob 230c905 at 0c0608c and at f5c417b (R13), and 3933cf0 at 764b939 (R14).",
+   "command": "git cat-file -t 0c0608c; git rev-parse <commit>:cad/_collision_hulls.py"
+  }
+ ],
+ "house_style": {
+  "tk_plot_style": {
+   "repo": "papers",
+   "path": "_design_system/tk_plot_style.py",
+   "sha256": "4c72a6ba674114642667e663bc465a6c9e20aa9d0be706f7516d1955ee37d209",
+   "version": "1.0"
+  },
+  "cad_plate_spec": {
+   "repo": "papers",
+   "path": "_design_system/cad_plate_spec.md",
+   "sha256": "ebc72efd33859b881184a0cedcd2cd6995bfeac726d2e6a82acdbaab5f1ae4dc"
+  },
+  "visual_rubric": {
+   "repo": "papers",
+   "path": "_design_system/visual_rubric.md",
+   "sha256": "7cb2832a95284b6207067a0323a649fd4958018f83c510698efb79f54a21479a"
+  },
+  "tk_series_sty": {
+   "repo": "papers",
+   "path": "_design_system/tk_series.sty",
+   "sha256": "0c677a3c05885b8aed73c6731f41892cd7435198d95a15dea10bc975c741e048"
+  },
+  "tiers_in": {
+   "measure": 4.6,
+   "wide": 6.5
+  },
+  "rules": "Inter 7-8 pt, no titles, white FFFFFF ground, leaders end in a dot, no arrowheads on callouts, rasters >= 300 dpi (hero 600), RGB without alpha, no JPEG, plates fill 0.78-0.86 of the limiting dimension with margins >= 6%"
+ },
+ "summary": {
+  "figures": 12,
+  "pdf_nonempty": "12/12",
+  "png_nonempty": "12/12",
+  "width_in_tier": "12/12",
+  "png_matches_pdf_size": "12/12",
+  "pdf_rasters_dpi_ok": "12/12",
+  "png_dpi_ok": "12/12",
+  "no_jpeg": "12/12",
+  "no_alpha": "12/12",
+  "ground_white": "12/12",
+  "creator_tk_plot_style": "12/12",
+  "deterministic_pdf_dates": "12/12",
+  "banned_colours_not_drawn": "12/12",
+  "pdf_png_consistent": "12/12",
+  "provenance_lists_outputs": "12/12",
+  "data_match_provenance": "12/12",
+  "fonts_inter_only": "12/12",
+  "tex_include_found": "12/12",
+  "tex_native_width": "12/12",
+  "abs_path_hits_total": 0,
+  "plate_framing_ok": "3/3",
+  "plate_captions_with_digital_render": "7/7",
+  "visually_inspected": "12/12",
+  "files_pass": true,
+  "tex_status": "all figures placed at native width with digital-render captions"
+ },
+ "check_definitions": {
+  "pdf_png_consistent": "The PDF is rendered with MuPDF at the PNG's dpi and compared with the PNG. A pixel differs structurally when the summed |dRGB| exceeds 96 at every pixel of its 5 x 5 neighbourhood. Structural pixels are split into text (the PDF's span boxes padded by 1.5 pt), dashed strokes (stroke width plus 1.0 pt on each side) and elsewhere, because the two backends place glyphs and dash phases differently (known_limitations). Pass: equal pixel size; structural pixels elsewhere under 0.0001 of the frame; and the PNG's darkness (the sum of 765 - R - G - B) within 10% of the PDF's in every text label (a connected group of padded span boxes), in every dashed path at least 10 dash periods long, in all dashed strokes together and elsewhere. A straight dashed path that runs along an edge of its clip rectangle (within half its stroke width; a gridline on the axes frame) is left out of the path-by-path comparison but stays in the all-dashed total: half of its width is clipped away and the two backends snap the clip edge differently, so its ratio is recorded in darkness_ratio_dashed_on_clip_edge and not gated. Hence a missing label fails, as does a long dashed path that loses more than that share of its darkness, or a difference more than 5 px wide outside the text boxes and dashed corridors once it covers 0.0001 of the frame. Thin strokes and small marks inside a dashed corridor count only through the darkness totals (known_limitations).",
+  "banned_colours_not_drawn": "G5 disallowed palette RGB triples are counted exactly in the PNG. A pixel counts as drawn when one of its four neighbours has the same colour; png.banned_palette_hits records the total count.",
+  "ground_white": "The PNG's four corners and its whole one-pixel border are exactly FFFFFF.",
+  "pdf_rasters_dpi_ok": "Every raster embedded in the PDF is placed at >= 300 dpi (>= 600 dpi for the hero).",
+  "png_dpi_ok": "The PNG's dpi tag is >= 300 (>= 600 for the hero).",
+  "plate_framing_ok": "From the plate sidecar's framing block (fig01 only; the other plates are panels without one): every framed view fills 0.78-0.86 of its limiting dimension and every recorded margin fraction is >= 0.06.",
+  "tex_native_width": "sections/*.tex places the PDF at its native width (scale 1 within 1e-3).",
+  "caption_digital_render": "Plates only: the caption contains 'digital render' (G6; cad_plate_spec 16.12)."
+ },
+ "tex_width_check": {
+  "status": "pass",
+  "needs_fix": [],
+  "native_placed": [
+   "plates/hand1-home-hero",
+   "plates/hand1-palmar-dorsal-front",
+   "plates/hand1-assembly-exploded",
+   "fig02_kinematic_tree",
+   "plates/hand1-slabs-iso",
+   "plates/hand1-depth-iso",
+   "plates/hand1-r13-escape-iso",
+   "fig06_zone_slices",
+   "fig07_guard_acceptance",
+   "plates/hand1-j16-section-y",
+   "fig09_bom_budget",
+   "fig10_coupler_tracking"
+  ]
+ },
+ "caption_check": {
+  "status": "pass",
+  "g6_digital_render_missing": [],
+  "hero_not_a_photograph_missing": [],
+  "vermillion_to_vermilion": {},
+  "magnified_inset_to_detail": {}
+ },
+ "findings": [
+  {
+   "figure": "plates/hand1-slabs-iso",
+   "source": "figures/plates/hand1-slabs-iso.provenance.json#deviations/0",
+   "text": "Theorem 1 finding: V = 48, E = 72, F = 26 and simplicity hold on all 77 polytopes, but the facet polygons are not uniform: 51 polytopes are of the truncated-cuboctahedron type (8-gon axial, 4-gon edge, 6-gon corner facets) and 26 are not (83 edge-bevel/edge-bevel edges, 0.07448-13.64683 mm long). The figure claims only V, F, E, simplicity and the normal classes; the key names normals, not facet shapes."
+  },
+  {
+   "figure": "plates/hand1-r13-escape-iso",
+   "source": "figures/plates/hand1-r13-escape-iso.provenance.json#discrepancies/0",
+   "text": "The tex's 'git blob 0c0608c' (caption and L19) is a commit (0c0608c96f99, 2026-12-07T23:55:04-05:00, 'fix(cad,stl): perpendicular wrist-spool washer p...'), not a blob. It is the last commit that changed cad/_collision_hulls.py before R14; the R13 module blob is 230c9054d7ce0dfbca5e80a64b4a9826271b8f0c and the R14 blob is 3933cf0678327e881ac28ddbbe6e744c12c6f96e."
+  },
+  {
+   "figure": "plates/hand1-r13-escape-iso",
+   "source": "figures/plates/hand1-r13-escape-iso.provenance.json#discrepancies/1",
+   "text": "Maximum protrusion: the exact test-side subtraction gives 0.6100 mm (face 1615); sampling with the paper's scheme (40 points per edge (np.linspace(0, 1, 40)) and the 30-step barycentric grid (496 points) per straddling face: 616 samples per face) gives 0.6085 mm (face 8300, 219852 outside samples, 191950 unique points). The paper's +0.6033 mm is reproduced only by the 30-step barycentric grid alone (496 points per face, 189 852 outside samples, max 0.6033 mm at face 8300; scratch probe, not committed). The paper's 197 100 exterior points is not reproduced by any scheme tried (616/526/585 points per face, unique or not)."
+  },
+  {
+   "figure": "plates/hand1-r13-escape-iso",
+   "source": "figures/plates/hand1-r13-escape-iso.provenance.json#discrepancies/2",
+   "text": "Band: the exterior regions span z 20.752-21.968 mm (exact); the outside samples span z 20.7667-21.9487 mm; the tex has 20.77-21.95 mm."
+  },
+  {
+   "figure": "plates/hand1-depth-iso",
+   "source": "figures/plates/hand1-depth-iso.provenance.json#discrepancies/0",
+   "text": "Pad-floor face count: the data json's cert.faces_in_pad_floor_0p0294_0p0300 (36211) uses a strict float comparison at 0.0300 mm and misses faces whose depth is 0.0300 to within rounding; with a 1e-9 mm tolerance 62201 faces have 0.0294 <= d_f <= 0.0300 mm (22741 straddling, 39460 single-slab). Neither count is printed."
+  },
+  {
+   "figure": "plates/hand1-depth-iso",
+   "source": "figures/plates/hand1-depth-iso.provenance.json#discrepancies/1",
+   "text": "The caption calls (b) and (c) distributions and histograms of c_f^+; they show d_f = -c_f^+ (positive, so the log axes can hold it). The caption could say 'of d_f = -c_f^+'."
+  },
+  {
+   "figure": "plates/hand1-depth-iso",
+   "source": "figures/plates/hand1-depth-iso.provenance.json#discrepancies/4",
+   "text": "The caption's worst value -0.029433 mm (0.030 mm pad minus 0.567 um) is reproduced: max c_f^+ = -0.0294329 mm at ring_intermediate face 44, a vertex value."
+  },
+  {
+   "figure": "plates/hand1-assembly-exploded",
+   "source": "figures/plates/hand1-assembly-exploded.provenance.json#discrepancies/0",
+   "text": "cad_plate_spec.md section 14 (hand1) says '54 printable part files'; stl/manifest.csv has 55 rows (70 prints) at both the render commit f8315ea and the paper pin 764b939, matching the caption."
+  }
+ ],
+ "known_limitations": [
+  "The PDF and the PNG of a figure are separate matplotlib renders (pdf and Agg backends). Agg hints glyph advances, lays out mathtext at the output dpi and phases dashes along its own path, so in the PNG a label can sit up to about 1.5 pt from its PDF position and a dash pattern can start at another phase. Agg also snaps clip rectangles to whole pixels, so a dashed gridline drawn on the axes frame (half clipped) keeps a different share of its width: the top gridlines of fig04 and fig10 hold 0.75 and 0.80 of their PDF darkness in the PNG and look thinner, not missing, in side-by-side crops. check_definitions.pdf_png_consistent gives the allowance; each figure's pdf_vs_png gives the counts.",
+  "pdf_png_consistent tests two renders for consistency; it is not a pixel-identity test. Negative tests on fig10 with the PNG edited in memory: blanking one label (text_label_min 0.14), blanking a 0.6 x 0.3 in patch of the panel (a) curves (dashed_path_min 0.75) or painting a 0.1 in square on blank ground (676 structural pixels elsewhere) fails; blanking 0.3 in of a panel spine (elsewhere 0.956) or of the 2.9 in budget line (that path 0.901), blanking a 3.2 pt marker that sits on a dashed curve, blanking the top gridline on the axes frame (recorded 0.66) or painting a 2 px line 0.5 in long (elsewhere 1.074) passes. Marks of that size are left to visual inspection.",
+  "Sources in the papers repository are recorded by sha256 of the working-tree file, not by commit.",
+  "make_fig03, make_fig09 and make_fig10 rewrite their data files in figures/data on every run, with the same content; P09_DRAFT redirects figure outputs only.",
+  "cad_plate_spec 16.13 (rerun reproduces the PNG within one level) was confirmed by re-rendering for fig01 and fig10 in the final pass; the other figures were rendered once from their final scripts."
+ ],
+ "figures": [
+  {
+   "stem": "plates/hand1-home-hero",
+   "role": "P1 hero plate (6.5 x 3.25 in, 600 dpi, perspective): full 70-instance hand1 CAD assembly in the recorded spread preset at a verified Cardan wrist corner (-45 deg pitch, +25 deg yaw) with continuous house-ramp matte shading, computed contact shadow, and 0.9 pt silhouette ink.",
+   "figure_type": "P1 hero plate (6.5 x 3.25 in, 600 dpi, PNG, perspective)",
+   "plate": true,
+   "plate_type": "P1",
+   "hero": true,
+   "tex": {
+    "file": "main.tex",
+    "sha256": "f8f4cb44e7b082bf0112d481546300cbf3a34db3bf8a200c7fbe8e11c67371b8",
+    "environment": "tkteaser",
+    "float": "in-flow",
+    "begin_line": 67,
+    "include_line": 67,
+    "end_line": 69,
+    "include": "\\tkteaser[fig:hero]{figures/plates/hand1-home-hero.png}",
+    "command": "tkteaser",
+    "options": "[fig:hero]",
+    "label": "fig:hero",
+    "caption_line": 67,
+    "caption_checks": {
+     "digital_render": true,
+     "not_a_photograph": true,
+     "vermillion": 0,
+     "magnified_inset": 0
+    }
+   },
+   "width_recommendation": {
+    "tier": "wide",
+    "native_in": [
+     6.5,
+     3.25
+    ],
+    "current_placed_width_in": 6.5,
+    "current_scale": 1.0,
+    "native_at_current_placement": true,
+    "body_text_pt_native": null,
+    "body_text_pt_at_current_placement": null,
+    "recommended_include": "\\tkteaser[fig:hero]{figures/plates/hand1-home-hero.png}{\\tkwidewidth}{...}",
+    "note": "6.5 x 3.25 in P1 hero PNG placed at native width via \\tkteaser."
+   },
+   "pdf": null,
+   "png": {
+    "path": "figures/plates/hand1-home-hero.png",
+    "bytes": 213382,
+    "sha256": "a4133a77cd5f1f96f9fa6b459614aa1c56e4a7de7b01ed9534b6973cf6fef3cb",
+    "px": [
+     3900,
+     1950
+    ],
+    "dpi": [
+     600.0,
+     600.0
+    ],
+    "size_in": [
+     6.5,
+     3.25
+    ],
+    "mode": "RGB",
+    "alpha": false,
+    "corner_white": true,
+    "border_white_frac": 1.0,
+    "white_frac": 0.9357,
+    "ink_box_in": [
+     2.52,
+     0.205,
+     3.875,
+     3.0017
+    ],
+    "ink_margins_in": {
+     "left": 2.52,
+     "right": 2.625,
+     "top": 0.205,
+     "bottom": 0.2483
+    },
+    "min_ink_margin_in": 0.205,
+    "banned_palette_hits": 0,
+    "banned_palette_run_hits": 0,
+    "chunk_keys": [
+     "dpi"
+    ],
+    "abs_path_hits": {
+     "chunks": 0,
+     "bytes": 0
+    },
+    "visually_inspected": true
+   },
+   "pdf_vs_png": null,
+   "sidecars": {
+    "provenance": {
+     "path": "figures/plates/hand1-home-hero.provenance.json",
+     "bytes": 27374,
+     "sha256": "e8c981a3f88466968eedb8f4b6e92c4c01041275134e95b7f7a88ab67c446a04",
+     "schema": "tk-figure-provenance/1",
+     "sources": 58,
+     "deviations": 0,
+     "discrepancies": 0
+    },
+    "plate": {
+     "path": "figures/plates/hand1-home-hero.plate.json",
+     "bytes": 28593,
+     "sha256": "b0bee6d9df4f24f145050a5fe6bb70b3b1afb62d0ea58e0e1dadaff2c7c2b6a2",
+     "schema": "tk-plate/1",
+     "type": "P1",
+     "honesty": "digital render of repository geometry; not a photograph",
+     "output": {
+      "width_in": 6.5,
+      "height_in": 3.25,
+      "dpi": 600,
+      "supersample": 2,
+      "supersample_method": "2x grid averaged down by area",
+      "formats": [
+       "png"
+      ]
+     },
+     "framing": {
+      "assembled": {
+       "fill_w": 0.1901,
+       "fill_h": 0.8397,
+       "fill_limiting": 0.8397,
+       "margins": {
+        "left": 0.405,
+        "right": 0.4049,
+        "top": 0.0651,
+        "bottom": 0.0951
+       }
+      }
+     }
+    }
+   },
+   "scripts": {
+    "make": {
+     "path": "figures/make_fig00_hero_plate.py",
+     "bytes": 22456,
+     "sha256": "5358331ca6c946bb61e39e2b5e2939e0587ff30e122e6d433ff38e66b88d6107"
+    },
+    "compute": null,
+    "helpers": [
+     {
+      "path": "figures/_p09_common.py",
+      "bytes": 16341,
+      "sha256": "9006f6b42d0769e7cc98f0897da293be4d421ff90ff9bd0d2fb5ff9705a3e635"
+     },
+     {
+      "path": "figures/_p09_render.py",
+      "bytes": 21400,
+      "sha256": "23faca858523d8fc83239066e85c417097a1ab623dd5e97957ed9174062ec235"
+     }
+    ]
+   },
+   "data": [],
+   "commands": {
+    "render": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig00_hero_plate.py",
+    "data": null
+   },
+   "source_counts": {
+    "tkhand@f8315ea": 58
+   },
+   "sources": [
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/forearm_shell_dorsal_hub.stl",
+     "blob": "98ea3f78ee2f6c0166fc22868f977261b85c51bd",
+     "sha256": "5266ab88e2e47069e263017e663c5a2c409174f950ee6f4c00e3eaca012f7637"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/forearm_shell_dorsal_wrist.stl",
+     "blob": "8d21b018d4800c2e496c43e4cfd70d4c9e3c43de",
+     "sha256": "1ed790f2df5b9919f860382d4353957ba93898148b1d7296babbb0487c853f7f"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/forearm_shell_palmar_hub.stl",
+     "blob": "68f1b9cfdb1b8e441c3d187c42bcaf5e4894f143",
+     "sha256": "6865f2d13615d7f924bc08ee49173ebc60f40d3144bfce727ab77099f28798f0"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/forearm_shell_palmar_wrist.stl",
+     "blob": "4ca9b03360364a90216c579b4917fff2e2bd2ed4",
+     "sha256": "b8b146449518c245ce76b26e2ff93b6a7077d981fe0ec9e35fb08b0f83a05b20"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/forearm_spine.stl",
+     "blob": "49444e80687d764d9c5c8fb88339941a801380f5",
+     "sha256": "7269553e92adfa69f8a9034feaf03a2728779ef43d063e4132eddf218d8e7323"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/roll_base.stl",
+     "blob": "360371d6f5d869771cdaef636a66f452425ed122",
+     "sha256": "c9aedbea47fe9cb374d1e7221e6446f20c159ca04dfdb6f6d81a64ab5910e6e5"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/roll_coil_floor.stl",
+     "blob": "d569c45ea2837ff2645d054973f0286e4e41badc",
+     "sha256": "f79c430b0195f9c355604d0791b26079788be7e949130406cacd2eff05a75cd9"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/roll_hub.stl",
+     "blob": "d145634d1bbd699e0854be4a5c0881de6d1e5fad",
+     "sha256": "95b4160cf8648e5f677e14b5c86c27e0b57242df1d92f20d020631420bedc82e"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/servo_spool_ccw.stl",
+     "blob": "34dd7acb6a8d3f50eeddd177be18373295bff342",
+     "sha256": "f193b17df3959e84331a2b92aaf5a96c53403fab01c4103f605e839bd8b4a641"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/servo_spool_cw.stl",
+     "blob": "526593b2aaaf199ba2bf0b6d2a3f914e6a6bd166",
+     "sha256": "7c30a476496ed210d142a5b2f1019c980651f868365976daf80d3e3376ebe9c8"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_fork_dorsal.stl",
+     "blob": "2c5abef55d851fd19aa919bd3acc07cff41b1f27",
+     "sha256": "f2a803cd40b4a5d712c301eba0a502afa9fe734eb932db155fac53521ae2c58a"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_fork_palmar.stl",
+     "blob": "f2a9e0a95dd70d000ac9e0b8df4a98c5c670f5ce",
+     "sha256": "40b5c8aa6487bcd6c64b8f74901c4470f82dc3a6afc493c8fb13eaf0c5fc8ef0"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_pitch_spool.stl",
+     "blob": "f733b0da5eea6435f3a3c5c287a230e3c3054867",
+     "sha256": "01b0588863864325528398b5d35dedea6a4b393ef4519ed7610cffd808e89bf2"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_sheave_double.stl",
+     "blob": "db2a92654d708b2e181f85e007a52376c41e3ac8",
+     "sha256": "7652787706477acb654ffe63efc0455405a3b0d107d110048547ae7708074916"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_sheave_single.stl",
+     "blob": "26441e2a210b55c1a555c8e67f649a881f4242e8",
+     "sha256": "52df9ab9a2a4b6d895fc1f8ef5a6e4d8e8e3d98f52357052b7aac5a9ac2c32a9"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_yaw_bracket_radial.stl",
+     "blob": "2577eab433ee58cbb64c6a4c852124aa14aa531b",
+     "sha256": "1cfcddd9af2fc0c58143278bf1c3edd047fd0ca4e86ec37e9db414ba9ac55942"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_yaw_bracket_ulnar.stl",
+     "blob": "c9468d8394d32b70cce7c90c16c865e27b2d614e",
+     "sha256": "2e23ac9980563582787e64800a700e5891fb227ba0623171668455fd94381881"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_yaw_spool.stl",
+     "blob": "a17e3a3438205eb2de78a408e5c4e1b7b0d93147",
+     "sha256": "52098f1a3a819a163625ccccd4c4031e67a36fc7e4ab3e1fb05d5689ecd777fa"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_coupler.stl",
+     "blob": "f05ea36f5e293fe7b02632363ecbf7e4acadb498",
+     "sha256": "f30147c2f8aa0e486a18857dabe96de6627350646cb94b98ebac53d34b8b9216"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_distal.stl",
+     "blob": "72662f0af8911723cf442b969894c5ae01d310a7",
+     "sha256": "83957c65bd55f65ed3cb6267535af242eaf591fd1d323294c8df2821e4c72cc2"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_intermediate.stl",
+     "blob": "1866028bad5095aeec864ad2e22de5f00b2f8001",
+     "sha256": "4fa7e0f634c73985d99dc521385fff4ca008d5538aac927dfbf68fe8b9d98548"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_pad.stl",
+     "blob": "44530cbaa2d3d269bd7d65509784b653306f7be0",
+     "sha256": "a9d503b8c5e6c7cfdd8ceb100dd5dfeefe312d156682705729fa3b2deb8a929e"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_proximal.stl",
+     "blob": "33dfbd6b7049e3217a767cefe9b794366047abec",
+     "sha256": "71f2c8e4d8e82cd220c23dee7ff0f9dec3217eba70814dabdcbf0016e93d037d"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/knuckle_index.stl",
+     "blob": "ca202c3b96c45cce68106889dc578f764ee86204",
+     "sha256": "d53051e593ac69976825fbfc27266f0e9944f3d0b2a37fc86bfa1cbbf7898269"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/knuckle_middle.stl",
+     "blob": "bba276b34719c9b357ef293b5762ee78b9b84bda",
+     "sha256": "17291000db7b7d34e2e815ac492811f4a523cf941e2fa63289320fbee818fa16"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_coupler.stl",
+     "blob": "d4b77aa2fdcda55485970cd515e66f51bbd3c1d5",
+     "sha256": "fda924b2a50375ac7aa1570b0f456707a427fc21dc9713491d90c0def455e18c"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_distal.stl",
+     "blob": "bd1ab3c8ec7484e3bad49ffcbb793cb7417d1a20",
+     "sha256": "aa57035223c4f20de76c7f2e8c633eb4b80b94f96ea7190dfe73d3ac0bc343e8"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_intermediate.stl",
+     "blob": "a9e62554d67e147499d734f781e9628960d79cb7",
+     "sha256": "17eab2e7c4db438fc3b2da6adf2ffdbf3b65f89503d4a0cb133c0c6a867597b9"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_pad.stl",
+     "blob": "c476c59dd77b7d8a7f9e50a1daaec06223603efe",
+     "sha256": "dc54246127d9b8e7d40304fac9ce274f70f72ea18b8def714d0f82c275d61b5a"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_proximal.stl",
+     "blob": "d0376798d0dd95174c6d3f69645517bd88981594",
+     "sha256": "41f663da2e62ef51069f8b10a9534a66cc4c46acbc759c2bc94462b2781f16b3"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/palm/palm.stl",
+     "blob": "0b037cd127786f6c72da0e5c6ec58cb82feefee1",
+     "sha256": "3293582ac8faebeae8f80af33ee46817873211724725d43c3ef569bf18f5d6b0"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/palm/palm_cover.stl",
+     "blob": "72089d95d4fe295fa25e0e8c98256ab27a9ba1f4",
+     "sha256": "0e919065653a2fa782f4d0a12c9121c57678ae6aee565bfd60fc1cbcf7b621e1"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/knuckle_pinky.stl",
+     "blob": "407e9bdfe19110f24bca5154ff3b07077a9e2a6e",
+     "sha256": "ec71dc589a650265477dae4c52f59374d01dc8f9be662e085ca58126cb47e908"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_coupler.stl",
+     "blob": "28d5c24fbfd2c7f5e93d4f48c1021d794f2261e8",
+     "sha256": "50cbce91fc3b608b51fa5dc3c42e044852bfc58b4109ebe211009946f96f7df4"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_distal.stl",
+     "blob": "500c973558ddd27b718188e77bad6b043c206376",
+     "sha256": "6e38cdc36e31fe8afc2d3b2c3e3b4c1a622de1bb8d01dd8ec28da9dc8140a785"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_intermediate.stl",
+     "blob": "0e171b755a60df337ace9efae82f831e596ea740",
+     "sha256": "be247e089e470648bfefa1e673c3e6ed392dc74953a62311de098be98f64ff19"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_pad.stl",
+     "blob": "0bd64a750a5b98b881ac68c2081cd0389902f9a0",
+     "sha256": "90bf8d758748fc7dde0f9aa2622994409b15c8e6643539bf34285b320f13d504"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_proximal.stl",
+     "blob": "6ca432e7ec64908c230c41726df2a62f31f5cf28",
+     "sha256": "caf271d8247e2b6441b62a19c3e00e968c5bccf1241a857658396581a0b4abb7"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/knuckle_ring.stl",
+     "blob": "ca202c3b96c45cce68106889dc578f764ee86204",
+     "sha256": "d53051e593ac69976825fbfc27266f0e9944f3d0b2a37fc86bfa1cbbf7898269"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_coupler.stl",
+     "blob": "f05ea36f5e293fe7b02632363ecbf7e4acadb498",
+     "sha256": "f30147c2f8aa0e486a18857dabe96de6627350646cb94b98ebac53d34b8b9216"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_distal.stl",
+     "blob": "80aa2e2c880788dc4dbe59f02d096002d3b6339f",
+     "sha256": "e4f89f18eaadea6701c1b58d9ad9b960dc2d8fa053345f3b8dff37d44d3c4238"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_intermediate.stl",
+     "blob": "26077ea7eb2431309e45434862b17dd1518b6817",
+     "sha256": "ca6db80f567fd309829f9b217d1fefe78c68a75a0c5aa60f07021182a2ea577d"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_pad.stl",
+     "blob": "ba24fa4d0ad78b249e6eaea4558afa8c5c200618",
+     "sha256": "1c750f4b5c3758f697a5ab5b2bd1c4c9a98812af4dac07e5ed5295032991692d"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_proximal.stl",
+     "blob": "0d506c88df942cd757f26b10d574d19b50cc5a63",
+     "sha256": "ec63b118c8e609ea96919fb89111a8c8c204ed9cc2cd52b22f5e38ceddf8ade4"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_base.stl",
+     "blob": "1d8fb45decb1368bcee79dcd183ae0f928dcf0de",
+     "sha256": "517c8cad503bbc0436cdb75a2e0c309e7152df63f480873781c9ecbce4bbd14e"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_coupler.stl",
+     "blob": "59f28b08e3ae965b4d4ec7ac8883593cbd8ee952",
+     "sha256": "450db231fdd0cc63e625097a0f329b5a6770d788023e86084ac9c61ceda43a02"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_distal.stl",
+     "blob": "7ef7329ab4d577dc191405bb06e5ddbdacdbd547",
+     "sha256": "8abd59cdc3fe9c90375d5e1615315b8565a3492c4cf4a57a96a14a27f073f9cc"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_metacarpal.stl",
+     "blob": "71e4265037ec597a8ae31b0fd20f70565e95ae08",
+     "sha256": "c127463c81680f2a182cc165c87283e335cfa543a56639622249402d04be8629"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_pad.stl",
+     "blob": "5ebc57a9406bfc13484e367befe795a9fb8b0c03",
+     "sha256": "2b4564265a7137b2b6181567c4f7e194fc06c459afe113d587fc54ef432adcca"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_pinion.stl",
+     "blob": "7268693376d5c90a61179909d9df197a171c7982",
+     "sha256": "64ac1d333caaf0d04684fc7aa43b2c36bc67275650777fdd85384e2ec6414fe6"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_proximal.stl",
+     "blob": "3416b2a3e3a65a5e6787f17725845b57021c7d6c",
+     "sha256": "de36d4dae21cc32d87331f19bc178349b031599f6dc3f1c13c746a62849477d2"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_rotor.stl",
+     "blob": "cfadffbacabacb03a10bd73966054344da38fda8",
+     "sha256": "af4fbe9508c280a3933231ad01091635983b7ef4a48b722074e1984499a5a3bd"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/wrist/wrist_base.stl",
+     "blob": "38f657f8922d1c8f7e83a1f01a4a7ab65079dcc2",
+     "sha256": "ebd5bf0ba30d886c50732250825f1d4f872d6a286bbca02e2d3d5eb84455fc66"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/wrist/wrist_hand_mount.stl",
+     "blob": "03981589528f4269be1ab78b547e094dcb5eae76",
+     "sha256": "279eeffa6e6416a1170fd54249977df6ad4ae9ca5461df48d280e7c3e6652eef"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/wrist/wrist_ring.stl",
+     "blob": "7bc8a2de56238677f66efaa320bdda01356be8f2",
+     "sha256": "8469654b501a84835a4314d82cc618e55074167234d05b9938abc3f14d275bbb"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/manifest.csv",
+     "blob": "4f9d10683a063409fa8c88742122615be715e91d",
+     "sha256": "6bb66995ac8b65ca0cfc71f6e712c55757c96080dc70dc22628c6542bf320c18"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/kinematics.py",
+     "blob": "dedc0b7e4bbd0165d617f2eb95088e9c3bcac064",
+     "sha256": "ca5341af84f9f6b4d1aced43a4cd99a5e82dcaf3888e6396030ec5d232f10162"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "app/presets/gestures.json",
+     "blob": "e62e7a043e8e62be9df99db323b3c51d83e2f022",
+     "sha256": "1e3c75632280b6320537cbd2109bc7794cc54027929e0f8971b741508b1f04f8"
+    }
+   ],
+   "checks": {
+    "pdf_nonempty": true,
+    "png_nonempty": true,
+    "width_in_tier": true,
+    "png_matches_pdf_size": true,
+    "pdf_rasters_min_dpi": null,
+    "pdf_rasters_dpi_ok": true,
+    "png_dpi_ok": true,
+    "no_jpeg": true,
+    "no_alpha": true,
+    "ground_white": true,
+    "creator_tk_plot_style": true,
+    "fonts_inter_only": true,
+    "deterministic_pdf_dates": true,
+    "banned_colours_not_drawn": true,
+    "abs_path_hits": 0,
+    "pdf_png_consistent": true,
+    "provenance_lists_outputs": true,
+    "data_match_provenance": true,
+    "papers_sources_unchanged": "0/0",
+    "plate_framing_ok": true,
+    "tex_include_found": true,
+    "tex_native_width": true,
+    "caption_digital_render": true
+   },
+   "visual_inspection": {
+    "confirmed": true,
+    "result": "pass",
+    "method": "Each PNG viewed whole; each PDF rendered whole with MuPDF at 220 dpi and viewed; dense regions re-rendered from the PDF at 500-600 dpi (or cropped from the 600 dpi PNG) and viewed. Checked: collisions of text and graphics (D-OVERLAP), label size and legibility at the recommended width (G2), leaders ending in a dot with no arrowhead on any callout, panel letters, white ground, no absolute path (G3), and cad_plate_spec section 16 for plates.",
+    "rubric": [
+     "A3",
+     "D-OVERLAP",
+     "G2 at the recommended width",
+     "G3",
+     "cad_plate_spec section 16"
+    ],
+    "notes": "Full 600 dpi PNG and PDF page-1 raster inspected; verified 3900 x 1950 px (2:1), no alpha, pure FFFFFF border, 0.84 limiting fill, wider articulated framing."
+   },
+   "caption_notes": [],
+   "deviations": {
+    "summary": [],
+    "recorded": 0,
+    "see": "figures/plates/hand1-home-hero.provenance.json#deviations"
+   }
+  },
+  {
+   "stem": "plates/hand1-palmar-dorsal-front",
+   "role": "P2 signature plate (4.6 in measure): palmar and dorsal principal orthographic views of the full 70-instance hand1 assembly at HOME pose at one common scale with a 200 mm scale bar.",
+   "figure_type": "P2 signature plate: palmar and dorsal principal views at one common scale with scale bar",
+   "plate": true,
+   "plate_type": "P2",
+   "hero": false,
+   "tex": {
+    "file": "sections/03_system_overview.tex",
+    "sha256": "739fbd9d7b3e221d4873a4fefaf11ffffe17d00fad92490e5d5ce10b4fb45950",
+    "environment": "tkplate",
+    "float": "[tbp]",
+    "begin_line": 32,
+    "include_line": 34,
+    "end_line": 37,
+    "include": "\\includegraphics[width=\\linewidth]{figures/plates/hand1-palmar-dorsal-front.pdf}",
+    "command": "includegraphics",
+    "options": "[width=\\linewidth]",
+    "label": "fig:hand1_signature",
+    "caption_line": 35,
+    "caption_checks": {
+     "digital_render": true,
+     "not_a_photograph": false,
+     "vermillion": 0,
+     "magnified_inset": 0
+    }
+   },
+   "width_recommendation": {
+    "tier": "measure",
+    "native_in": [
+     4.6,
+     3.9
+    ],
+    "current_placed_width_in": 4.6,
+    "current_scale": 1.0,
+    "native_at_current_placement": true,
+    "body_text_pt_native": 8.0,
+    "body_text_pt_at_current_placement": 8.0,
+    "recommended_include": "\\includegraphics[width=\\linewidth]{figures/plates/hand1-palmar-dorsal-front.pdf}",
+    "note": "4.6 in measure placed at native width."
+   },
+   "pdf": {
+    "path": "figures/plates/hand1-palmar-dorsal-front.pdf",
+    "bytes": 358511,
+    "sha256": "ce8a89ee6a331fc376b0c697ecf41cce375ed5f4fc0864ffa7b892e6be22ea03",
+    "page_in": [
+     4.6,
+     3.9
+    ],
+    "fonts": [
+     {
+      "name": "Inter-Regular",
+      "type": "Type0",
+      "ext": "ttf"
+     }
+    ],
+    "text_pt_chars": {
+     "7.00": 6,
+     "8.00": 12
+    },
+    "text_pt_min": 7.0,
+    "text_pt_max": 8.0,
+    "text_pt_body": 8.0,
+    "rasters": [
+     {
+      "px": [
+       601,
+       2064
+      ],
+      "placed_in": [
+       1.0017,
+       3.44
+      ],
+      "at_in": [
+       0.45,
+       0.1
+      ],
+      "dpi": [
+       600.0,
+       600.0
+      ],
+      "colourspace": "DeviceRGB",
+      "bpc": 8,
+      "filter": "/FlateDecode",
+      "smask": false
+     },
+     {
+      "px": [
+       601,
+       2064
+      ],
+      "placed_in": [
+       1.0017,
+       3.44
+      ],
+      "at_in": [
+       1.8117,
+       0.1
+      ],
+      "dpi": [
+       600.0,
+       600.0
+      ],
+      "colourspace": "DeviceRGB",
+      "bpc": 8,
+      "filter": "/FlateDecode",
+      "smask": false
+     }
+    ],
+    "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+    "producer": "Matplotlib pdf backend v3.11.2",
+    "creation_date": null,
+    "mod_date": null,
+    "abs_path_hits": {
+     "text": 0,
+     "metadata": 0,
+     "streams": 0
+    },
+    "visually_inspected": true
+   },
+   "png": {
+    "path": "figures/plates/hand1-palmar-dorsal-front.png",
+    "bytes": 239685,
+    "sha256": "68223e80626a01eb8dcc244dde22c266ca99be72e500594bfcc5a05b1294795e",
+    "px": [
+     2760,
+     2340
+    ],
+    "dpi": [
+     600.0,
+     600.0
+    ],
+    "size_in": [
+     4.6,
+     3.9
+    ],
+    "mode": "RGB",
+    "alpha": false,
+    "corner_white": true,
+    "border_white_frac": 1.0,
+    "white_frac": 0.8658,
+    "ink_box_in": [
+     0.5633,
+     0.3683,
+     4.445,
+     3.7833
+    ],
+    "ink_margins_in": {
+     "left": 0.5633,
+     "right": 0.155,
+     "top": 0.3683,
+     "bottom": 0.1167
+    },
+    "min_ink_margin_in": 0.1167,
+    "banned_palette_hits": 0,
+    "banned_palette_run_hits": 0,
+    "chunk_keys": [
+     "Software",
+     "dpi"
+    ],
+    "abs_path_hits": {
+     "chunks": 0,
+     "bytes": 0
+    },
+    "visually_inspected": true
+   },
+   "pdf_vs_png": {
+    "render": "MuPDF 2.1 at 600 dpi",
+    "shape_match": true,
+    "mean_abs_diff": 0.9292,
+    "frac_px_over_96": 0.00356,
+    "structural_px": 118,
+    "structural_frac": 1.83e-05,
+    "structural_px_in_text": 0,
+    "structural_px_in_dashed_strokes": 0,
+    "structural_px_elsewhere": 118,
+    "structural_frac_elsewhere": 1.83e-05,
+    "elsewhere_box_in": [
+     0.745,
+     1.623,
+     1.025,
+     1.628
+    ],
+    "text_spans": 3,
+    "text_labels": 3,
+    "dashed_paths": 0,
+    "dashed_paths_on_clip_edge": 0,
+    "dashed_paths_compared": 0,
+    "text_area_frac": 0.0115,
+    "dashed_area_frac": 0.0,
+    "darkness_ratio_png_to_pdf": {
+     "text_label_min": 0.9846,
+     "text_label_max": 1.0079,
+     "dashed_strokes": null,
+     "dashed_path_min": null,
+     "dashed_path_max": null,
+     "elsewhere": 1.0044
+    },
+    "darkness_ratio_dashed_on_clip_edge": []
+   },
+   "sidecars": {
+    "provenance": {
+     "path": "figures/plates/hand1-palmar-dorsal-front.provenance.json",
+     "bytes": 26970,
+     "sha256": "360dd7a92b89e7b07c0f86f3e036154b877c279be44dfcfda3b5a1b7b65c7c2e",
+     "schema": "tk-figure-provenance/1",
+     "sources": 57,
+     "deviations": 0,
+     "discrepancies": 0
+    },
+    "plate": {
+     "path": "figures/plates/hand1-palmar-dorsal-front.plate.json",
+     "bytes": 28077,
+     "sha256": "2b58c67ed0b999dec8c1e32b945596e79b00af035b4fcb42d3508e04a9fc2981",
+     "schema": "tk-plate/1",
+     "type": "P2",
+     "honesty": "digital render of repository geometry; not a photograph",
+     "output": {
+      "width_in": 4.6,
+      "height_in": 3.9,
+      "dpi": 600,
+      "supersample": 2,
+      "supersample_method": "2x grid averaged down by area",
+      "formats": [
+       "pdf",
+       "png"
+      ]
+     },
+     "framing": {
+      "palmar": {
+       "fill_w": 0.7604,
+       "fill_h": 0.8401,
+       "fill_limiting": 0.8401,
+       "margins": {
+        "left": 0.1198,
+        "right": 0.1198,
+        "top": 0.0799,
+        "bottom": 0.0799
+       }
+      },
+      "dorsal": {
+       "fill_w": 0.7604,
+       "fill_h": 0.8401,
+       "fill_limiting": 0.8401,
+       "margins": {
+        "left": 0.1198,
+        "right": 0.1198,
+        "top": 0.0799,
+        "bottom": 0.0799
+       }
+      }
+     }
+    }
+   },
+   "scripts": {
+    "make": {
+     "path": "figures/make_fig11_signature_plate.py",
+     "bytes": 7856,
+     "sha256": "2a35eee4b7a06343fdbec344bcfb34161395a647f625eedfa27f8b9db1aaaf46"
+    },
+    "compute": null,
+    "helpers": [
+     {
+      "path": "figures/_p09_common.py",
+      "bytes": 16341,
+      "sha256": "9006f6b42d0769e7cc98f0897da293be4d421ff90ff9bd0d2fb5ff9705a3e635"
+     },
+     {
+      "path": "figures/_p09_layout.py",
+      "bytes": 11626,
+      "sha256": "3137aefd24c7fe0048d49bba5e9f9d3daa8d5e4f163e52c90fc8170efb40d72e"
+     },
+     {
+      "path": "figures/_p09_render.py",
+      "bytes": 21400,
+      "sha256": "23faca858523d8fc83239066e85c417097a1ab623dd5e97957ed9174062ec235"
+     }
+    ]
+   },
+   "data": [],
+   "commands": {
+    "render": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig11_signature_plate.py",
+    "data": null
+   },
+   "source_counts": {
+    "tkhand@f8315ea": 57
+   },
+   "sources": [
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/forearm_shell_dorsal_hub.stl",
+     "blob": "98ea3f78ee2f6c0166fc22868f977261b85c51bd",
+     "sha256": "5266ab88e2e47069e263017e663c5a2c409174f950ee6f4c00e3eaca012f7637"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/forearm_shell_dorsal_wrist.stl",
+     "blob": "8d21b018d4800c2e496c43e4cfd70d4c9e3c43de",
+     "sha256": "1ed790f2df5b9919f860382d4353957ba93898148b1d7296babbb0487c853f7f"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/forearm_shell_palmar_hub.stl",
+     "blob": "68f1b9cfdb1b8e441c3d187c42bcaf5e4894f143",
+     "sha256": "6865f2d13615d7f924bc08ee49173ebc60f40d3144bfce727ab77099f28798f0"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/forearm_shell_palmar_wrist.stl",
+     "blob": "4ca9b03360364a90216c579b4917fff2e2bd2ed4",
+     "sha256": "b8b146449518c245ce76b26e2ff93b6a7077d981fe0ec9e35fb08b0f83a05b20"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/forearm_spine.stl",
+     "blob": "49444e80687d764d9c5c8fb88339941a801380f5",
+     "sha256": "7269553e92adfa69f8a9034feaf03a2728779ef43d063e4132eddf218d8e7323"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/roll_base.stl",
+     "blob": "360371d6f5d869771cdaef636a66f452425ed122",
+     "sha256": "c9aedbea47fe9cb374d1e7221e6446f20c159ca04dfdb6f6d81a64ab5910e6e5"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/roll_coil_floor.stl",
+     "blob": "d569c45ea2837ff2645d054973f0286e4e41badc",
+     "sha256": "f79c430b0195f9c355604d0791b26079788be7e949130406cacd2eff05a75cd9"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/roll_hub.stl",
+     "blob": "d145634d1bbd699e0854be4a5c0881de6d1e5fad",
+     "sha256": "95b4160cf8648e5f677e14b5c86c27e0b57242df1d92f20d020631420bedc82e"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/servo_spool_ccw.stl",
+     "blob": "34dd7acb6a8d3f50eeddd177be18373295bff342",
+     "sha256": "f193b17df3959e84331a2b92aaf5a96c53403fab01c4103f605e839bd8b4a641"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/servo_spool_cw.stl",
+     "blob": "526593b2aaaf199ba2bf0b6d2a3f914e6a6bd166",
+     "sha256": "7c30a476496ed210d142a5b2f1019c980651f868365976daf80d3e3376ebe9c8"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_fork_dorsal.stl",
+     "blob": "2c5abef55d851fd19aa919bd3acc07cff41b1f27",
+     "sha256": "f2a803cd40b4a5d712c301eba0a502afa9fe734eb932db155fac53521ae2c58a"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_fork_palmar.stl",
+     "blob": "f2a9e0a95dd70d000ac9e0b8df4a98c5c670f5ce",
+     "sha256": "40b5c8aa6487bcd6c64b8f74901c4470f82dc3a6afc493c8fb13eaf0c5fc8ef0"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_pitch_spool.stl",
+     "blob": "f733b0da5eea6435f3a3c5c287a230e3c3054867",
+     "sha256": "01b0588863864325528398b5d35dedea6a4b393ef4519ed7610cffd808e89bf2"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_sheave_double.stl",
+     "blob": "db2a92654d708b2e181f85e007a52376c41e3ac8",
+     "sha256": "7652787706477acb654ffe63efc0455405a3b0d107d110048547ae7708074916"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_sheave_single.stl",
+     "blob": "26441e2a210b55c1a555c8e67f649a881f4242e8",
+     "sha256": "52df9ab9a2a4b6d895fc1f8ef5a6e4d8e8e3d98f52357052b7aac5a9ac2c32a9"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_yaw_bracket_radial.stl",
+     "blob": "2577eab433ee58cbb64c6a4c852124aa14aa531b",
+     "sha256": "1cfcddd9af2fc0c58143278bf1c3edd047fd0ca4e86ec37e9db414ba9ac55942"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_yaw_bracket_ulnar.stl",
+     "blob": "c9468d8394d32b70cce7c90c16c865e27b2d614e",
+     "sha256": "2e23ac9980563582787e64800a700e5891fb227ba0623171668455fd94381881"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_yaw_spool.stl",
+     "blob": "a17e3a3438205eb2de78a408e5c4e1b7b0d93147",
+     "sha256": "52098f1a3a819a163625ccccd4c4031e67a36fc7e4ab3e1fb05d5689ecd777fa"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_coupler.stl",
+     "blob": "f05ea36f5e293fe7b02632363ecbf7e4acadb498",
+     "sha256": "f30147c2f8aa0e486a18857dabe96de6627350646cb94b98ebac53d34b8b9216"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_distal.stl",
+     "blob": "72662f0af8911723cf442b969894c5ae01d310a7",
+     "sha256": "83957c65bd55f65ed3cb6267535af242eaf591fd1d323294c8df2821e4c72cc2"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_intermediate.stl",
+     "blob": "1866028bad5095aeec864ad2e22de5f00b2f8001",
+     "sha256": "4fa7e0f634c73985d99dc521385fff4ca008d5538aac927dfbf68fe8b9d98548"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_pad.stl",
+     "blob": "44530cbaa2d3d269bd7d65509784b653306f7be0",
+     "sha256": "a9d503b8c5e6c7cfdd8ceb100dd5dfeefe312d156682705729fa3b2deb8a929e"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_proximal.stl",
+     "blob": "33dfbd6b7049e3217a767cefe9b794366047abec",
+     "sha256": "71f2c8e4d8e82cd220c23dee7ff0f9dec3217eba70814dabdcbf0016e93d037d"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/knuckle_index.stl",
+     "blob": "ca202c3b96c45cce68106889dc578f764ee86204",
+     "sha256": "d53051e593ac69976825fbfc27266f0e9944f3d0b2a37fc86bfa1cbbf7898269"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/knuckle_middle.stl",
+     "blob": "bba276b34719c9b357ef293b5762ee78b9b84bda",
+     "sha256": "17291000db7b7d34e2e815ac492811f4a523cf941e2fa63289320fbee818fa16"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_coupler.stl",
+     "blob": "d4b77aa2fdcda55485970cd515e66f51bbd3c1d5",
+     "sha256": "fda924b2a50375ac7aa1570b0f456707a427fc21dc9713491d90c0def455e18c"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_distal.stl",
+     "blob": "bd1ab3c8ec7484e3bad49ffcbb793cb7417d1a20",
+     "sha256": "aa57035223c4f20de76c7f2e8c633eb4b80b94f96ea7190dfe73d3ac0bc343e8"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_intermediate.stl",
+     "blob": "a9e62554d67e147499d734f781e9628960d79cb7",
+     "sha256": "17eab2e7c4db438fc3b2da6adf2ffdbf3b65f89503d4a0cb133c0c6a867597b9"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_pad.stl",
+     "blob": "c476c59dd77b7d8a7f9e50a1daaec06223603efe",
+     "sha256": "dc54246127d9b8e7d40304fac9ce274f70f72ea18b8def714d0f82c275d61b5a"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_proximal.stl",
+     "blob": "d0376798d0dd95174c6d3f69645517bd88981594",
+     "sha256": "41f663da2e62ef51069f8b10a9534a66cc4c46acbc759c2bc94462b2781f16b3"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/palm/palm.stl",
+     "blob": "0b037cd127786f6c72da0e5c6ec58cb82feefee1",
+     "sha256": "3293582ac8faebeae8f80af33ee46817873211724725d43c3ef569bf18f5d6b0"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/palm/palm_cover.stl",
+     "blob": "72089d95d4fe295fa25e0e8c98256ab27a9ba1f4",
+     "sha256": "0e919065653a2fa782f4d0a12c9121c57678ae6aee565bfd60fc1cbcf7b621e1"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/knuckle_pinky.stl",
+     "blob": "407e9bdfe19110f24bca5154ff3b07077a9e2a6e",
+     "sha256": "ec71dc589a650265477dae4c52f59374d01dc8f9be662e085ca58126cb47e908"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_coupler.stl",
+     "blob": "28d5c24fbfd2c7f5e93d4f48c1021d794f2261e8",
+     "sha256": "50cbce91fc3b608b51fa5dc3c42e044852bfc58b4109ebe211009946f96f7df4"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_distal.stl",
+     "blob": "500c973558ddd27b718188e77bad6b043c206376",
+     "sha256": "6e38cdc36e31fe8afc2d3b2c3e3b4c1a622de1bb8d01dd8ec28da9dc8140a785"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_intermediate.stl",
+     "blob": "0e171b755a60df337ace9efae82f831e596ea740",
+     "sha256": "be247e089e470648bfefa1e673c3e6ed392dc74953a62311de098be98f64ff19"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_pad.stl",
+     "blob": "0bd64a750a5b98b881ac68c2081cd0389902f9a0",
+     "sha256": "90bf8d758748fc7dde0f9aa2622994409b15c8e6643539bf34285b320f13d504"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_proximal.stl",
+     "blob": "6ca432e7ec64908c230c41726df2a62f31f5cf28",
+     "sha256": "caf271d8247e2b6441b62a19c3e00e968c5bccf1241a857658396581a0b4abb7"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/knuckle_ring.stl",
+     "blob": "ca202c3b96c45cce68106889dc578f764ee86204",
+     "sha256": "d53051e593ac69976825fbfc27266f0e9944f3d0b2a37fc86bfa1cbbf7898269"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_coupler.stl",
+     "blob": "f05ea36f5e293fe7b02632363ecbf7e4acadb498",
+     "sha256": "f30147c2f8aa0e486a18857dabe96de6627350646cb94b98ebac53d34b8b9216"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_distal.stl",
+     "blob": "80aa2e2c880788dc4dbe59f02d096002d3b6339f",
+     "sha256": "e4f89f18eaadea6701c1b58d9ad9b960dc2d8fa053345f3b8dff37d44d3c4238"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_intermediate.stl",
+     "blob": "26077ea7eb2431309e45434862b17dd1518b6817",
+     "sha256": "ca6db80f567fd309829f9b217d1fefe78c68a75a0c5aa60f07021182a2ea577d"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_pad.stl",
+     "blob": "ba24fa4d0ad78b249e6eaea4558afa8c5c200618",
+     "sha256": "1c750f4b5c3758f697a5ab5b2bd1c4c9a98812af4dac07e5ed5295032991692d"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_proximal.stl",
+     "blob": "0d506c88df942cd757f26b10d574d19b50cc5a63",
+     "sha256": "ec63b118c8e609ea96919fb89111a8c8c204ed9cc2cd52b22f5e38ceddf8ade4"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_base.stl",
+     "blob": "1d8fb45decb1368bcee79dcd183ae0f928dcf0de",
+     "sha256": "517c8cad503bbc0436cdb75a2e0c309e7152df63f480873781c9ecbce4bbd14e"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_coupler.stl",
+     "blob": "59f28b08e3ae965b4d4ec7ac8883593cbd8ee952",
+     "sha256": "450db231fdd0cc63e625097a0f329b5a6770d788023e86084ac9c61ceda43a02"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_distal.stl",
+     "blob": "7ef7329ab4d577dc191405bb06e5ddbdacdbd547",
+     "sha256": "8abd59cdc3fe9c90375d5e1615315b8565a3492c4cf4a57a96a14a27f073f9cc"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_metacarpal.stl",
+     "blob": "71e4265037ec597a8ae31b0fd20f70565e95ae08",
+     "sha256": "c127463c81680f2a182cc165c87283e335cfa543a56639622249402d04be8629"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_pad.stl",
+     "blob": "5ebc57a9406bfc13484e367befe795a9fb8b0c03",
+     "sha256": "2b4564265a7137b2b6181567c4f7e194fc06c459afe113d587fc54ef432adcca"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_pinion.stl",
+     "blob": "7268693376d5c90a61179909d9df197a171c7982",
+     "sha256": "64ac1d333caaf0d04684fc7aa43b2c36bc67275650777fdd85384e2ec6414fe6"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_proximal.stl",
+     "blob": "3416b2a3e3a65a5e6787f17725845b57021c7d6c",
+     "sha256": "de36d4dae21cc32d87331f19bc178349b031599f6dc3f1c13c746a62849477d2"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_rotor.stl",
+     "blob": "cfadffbacabacb03a10bd73966054344da38fda8",
+     "sha256": "af4fbe9508c280a3933231ad01091635983b7ef4a48b722074e1984499a5a3bd"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/wrist/wrist_base.stl",
+     "blob": "38f657f8922d1c8f7e83a1f01a4a7ab65079dcc2",
+     "sha256": "ebd5bf0ba30d886c50732250825f1d4f872d6a286bbca02e2d3d5eb84455fc66"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/wrist/wrist_hand_mount.stl",
+     "blob": "03981589528f4269be1ab78b547e094dcb5eae76",
+     "sha256": "279eeffa6e6416a1170fd54249977df6ad4ae9ca5461df48d280e7c3e6652eef"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/wrist/wrist_ring.stl",
+     "blob": "7bc8a2de56238677f66efaa320bdda01356be8f2",
+     "sha256": "8469654b501a84835a4314d82cc618e55074167234d05b9938abc3f14d275bbb"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/manifest.csv",
+     "blob": "4f9d10683a063409fa8c88742122615be715e91d",
+     "sha256": "6bb66995ac8b65ca0cfc71f6e712c55757c96080dc70dc22628c6542bf320c18"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/kinematics.py",
+     "blob": "dedc0b7e4bbd0165d617f2eb95088e9c3bcac064",
+     "sha256": "ca5341af84f9f6b4d1aced43a4cd99a5e82dcaf3888e6396030ec5d232f10162"
+    }
+   ],
+   "checks": {
+    "pdf_nonempty": true,
+    "png_nonempty": true,
+    "width_in_tier": true,
+    "png_matches_pdf_size": true,
+    "pdf_rasters_min_dpi": 600.0,
+    "pdf_rasters_dpi_ok": true,
+    "png_dpi_ok": true,
+    "no_jpeg": true,
+    "no_alpha": true,
+    "ground_white": true,
+    "creator_tk_plot_style": true,
+    "fonts_inter_only": true,
+    "deterministic_pdf_dates": true,
+    "banned_colours_not_drawn": true,
+    "abs_path_hits": 0,
+    "pdf_png_consistent": true,
+    "provenance_lists_outputs": true,
+    "data_match_provenance": true,
+    "papers_sources_unchanged": "0/0",
+    "plate_framing_ok": true,
+    "tex_include_found": true,
+    "tex_native_width": true,
+    "caption_digital_render": true
+   },
+   "visual_inspection": {
+    "confirmed": true,
+    "result": "pass",
+    "method": "Each PNG viewed whole; each PDF rendered whole with MuPDF at 220 dpi and viewed; dense regions re-rendered from the PDF at 500-600 dpi (or cropped from the 600 dpi PNG) and viewed. Checked: collisions of text and graphics (D-OVERLAP), label size and legibility at the recommended width (G2), leaders ending in a dot with no arrowhead on any callout, panel letters, white ground, no absolute path (G3), and cad_plate_spec section 16 for plates.",
+    "rubric": [
+     "A3",
+     "D-OVERLAP",
+     "G2 at the recommended width",
+     "G3",
+     "cad_plate_spec section 16"
+    ],
+    "notes": "Full 600 dpi PNG and PDF inspected; verified common true scale, 0.84 fill, pure white ground, and 200 mm scale bar within 15-25% of plate width."
+   },
+   "caption_notes": [],
+   "deviations": {
+    "summary": [],
+    "recorded": 0,
+    "see": "figures/plates/hand1-palmar-dorsal-front.provenance.json#deviations"
+   }
+  },
+  {
+   "stem": "plates/hand1-assembly-exploded",
+   "role": "P3 exploded view of the 55 committed STL part files (70 instances) at the HOME pose, the hand stack with the Cardan gimbal and the forearm stack at one common scale, 18 keyed joint badges, and a framed 0.4x assembled inset.",
+   "figure_type": "P3 exploded plate of repository geometry (hero), with an assembled inset",
+   "plate": true,
+   "plate_type": "P3 exploded view (hero; recorded deviation from P1/P8)",
+   "hero": false,
+   "tex": {
+    "file": "sections/03_system_overview.tex",
+    "sha256": "739fbd9d7b3e221d4873a4fefaf11ffffe17d00fad92490e5d5ce10b4fb45950",
+    "environment": "tkplate",
+    "float": "[tbp]",
+    "begin_line": 118,
+    "include_line": 120,
+    "end_line": 123,
+    "include": "\\tkwidegraphic{figures/plates/hand1-assembly-exploded.pdf}",
+    "command": "tkwidegraphic",
+    "options": "",
+    "label": "fig:fig01_hero_exploded_plate",
+    "caption_line": 121,
+    "caption_checks": {
+     "digital_render": true,
+     "not_a_photograph": false,
+     "vermillion": 0,
+     "magnified_inset": 0
+    }
+   },
+   "width_recommendation": {
+    "tier": "wide",
+    "native_in": [
+     6.5,
+     4.85
+    ],
+    "current_placed_width_in": 6.5,
+    "current_scale": 1.0,
+    "native_at_current_placement": true,
+    "body_text_pt_native": 7.0,
+    "body_text_pt_at_current_placement": 7.0,
+    "recommended_include": "\\tkwidegraphic{figures/plates/hand1-assembly-exploded.pdf}",
+    "note": "6.5 in wide tier placed at native width via \\tkwidegraphic."
+   },
+   "pdf": {
+    "path": "figures/plates/hand1-assembly-exploded.pdf",
+    "bytes": 439708,
+    "sha256": "22c0bcdd8f01d7baa3298de5b5e6df4e345fbf57783be02940905905b4a4c30b",
+    "page_in": [
+     6.5,
+     4.85
+    ],
+    "fonts": [
+     {
+      "name": "Inter-Italic",
+      "type": "Type0",
+      "ext": "ttf"
+     },
+     {
+      "name": "Inter-Regular",
+      "type": "Type0",
+      "ext": "ttf"
+     }
+    ],
+    "text_pt_chars": {
+     "7.00": 71
+    },
+    "text_pt_min": 7.0,
+    "text_pt_max": 7.0,
+    "text_pt_body": 7.0,
+    "rasters": [
+     {
+      "px": [
+       1329,
+       2910
+      ],
+      "placed_in": [
+       2.215,
+       4.85
+      ],
+      "at_in": [
+       1.195,
+       0.0
+      ],
+      "dpi": [
+       600.0,
+       600.0
+      ],
+      "colourspace": "DeviceRGB",
+      "bpc": 8,
+      "filter": "/FlateDecode",
+      "smask": false
+     },
+     {
+      "px": [
+       1769,
+       2869
+      ],
+      "placed_in": [
+       2.9483,
+       4.7817
+      ],
+      "at_in": [
+       3.5517,
+       0.0333
+      ],
+      "dpi": [
+       600.0,
+       600.0
+      ],
+      "colourspace": "Indexed(63,DeviceRGB)",
+      "bpc": 8,
+      "filter": "/FlateDecode",
+      "smask": false
+     },
+     {
+      "px": [
+       299,
+       1231
+      ],
+      "placed_in": [
+       0.4983,
+       2.0517
+      ],
+      "at_in": [
+       0.3183,
+       0.13
+      ],
+      "dpi": [
+       600.0,
+       600.0
+      ],
+      "colourspace": "Indexed(49,DeviceRGB)",
+      "bpc": 8,
+      "filter": "/FlateDecode",
+      "smask": false
+     }
+    ],
+    "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+    "producer": "Matplotlib pdf backend v3.11.2",
+    "creation_date": null,
+    "mod_date": null,
+    "abs_path_hits": {
+     "text": 0,
+     "metadata": 0,
+     "streams": 0
+    },
+    "visually_inspected": true
+   },
+   "png": {
+    "path": "figures/plates/hand1-assembly-exploded.png",
+    "bytes": 1122038,
+    "sha256": "ca0da10081868f765d4fa60041b657fd6b0cf4cd885344605814b9f3f6c0fac1",
+    "px": [
+     3900,
+     2910
+    ],
+    "dpi": [
+     600.0,
+     600.0
+    ],
+    "size_in": [
+     6.5,
+     4.85
+    ],
+    "mode": "RGB",
+    "alpha": false,
+    "corner_white": true,
+    "border_white_frac": 1.0,
+    "white_frac": 0.7995,
+    "ink_box_in": [
+     0.2017,
+     0.095,
+     6.2867,
+     4.445
+    ],
+    "ink_margins_in": {
+     "left": 0.2017,
+     "right": 0.2133,
+     "top": 0.095,
+     "bottom": 0.405
+    },
+    "min_ink_margin_in": 0.095,
+    "banned_palette_hits": 0,
+    "banned_palette_run_hits": 0,
+    "chunk_keys": [
+     "Software",
+     "dpi"
+    ],
+    "abs_path_hits": {
+     "chunks": 0,
+     "bytes": 0
+    },
+    "visually_inspected": true
+   },
+   "pdf_vs_png": {
+    "render": "MuPDF 2.1 at 600 dpi",
+    "shape_match": true,
+    "mean_abs_diff": 0.5971,
+    "frac_px_over_96": 0.001589,
+    "structural_px": 0,
+    "structural_frac": 0.0,
+    "structural_px_in_text": 0,
+    "structural_px_in_dashed_strokes": 0,
+    "structural_px_elsewhere": 0,
+    "structural_frac_elsewhere": 0.0,
+    "elsewhere_box_in": null,
+    "text_spans": 22,
+    "text_labels": 20,
+    "dashed_paths": 77,
+    "dashed_paths_on_clip_edge": 0,
+    "dashed_paths_compared": 0,
+    "text_area_frac": 0.02441,
+    "dashed_area_frac": 0.01426,
+    "darkness_ratio_png_to_pdf": {
+     "text_label_min": 0.972,
+     "text_label_max": 1.0116,
+     "dashed_strokes": 1.0012,
+     "dashed_path_min": null,
+     "dashed_path_max": null,
+     "elsewhere": 1.0016
+    },
+    "darkness_ratio_dashed_on_clip_edge": []
+   },
+   "sidecars": {
+    "provenance": {
+     "path": "figures/plates/hand1-assembly-exploded.provenance.json",
+     "bytes": 60874,
+     "sha256": "03f3b9dff5a6f2b6ed7e83bde87a8bd0667804065df9d21d76fb84e18b4d2b56",
+     "schema": "tk-figure-provenance/1",
+     "sources": 62,
+     "deviations": 7,
+     "discrepancies": 4
+    },
+    "plate": {
+     "path": "figures/plates/hand1-assembly-exploded.plate.json",
+     "bytes": 85078,
+     "sha256": "ad0ecaec0264c0a71948cd48c86e955668c6831baaa1662768dab59344fc4e9d",
+     "schema": "tk-plate/1",
+     "type": "P3 exploded view (hero; recorded deviation from P1/P8)",
+     "honesty": "digital render of repository geometry; not a photograph",
+     "output": {
+      "width_in": 6.5,
+      "height_in": 4.85,
+      "dpi": 600,
+      "supersample": 2,
+      "supersample_method": "2x grid averaged down by area",
+      "formats": [
+       "pdf",
+       "png"
+      ]
+     },
+     "framing": {
+      "hand": {
+       "fill_w": 0.8503,
+       "fill_h": 0.85,
+       "fill_limiting": 0.8503,
+       "margins": {
+        "left": 0.0752,
+        "right": 0.0745,
+        "top": 0.0649,
+        "bottom": 0.085
+       }
+      },
+      "forearm": {
+       "fill_w": 0.8502,
+       "fill_h": 0.85,
+       "fill_limiting": 0.8502,
+       "margins": {
+        "left": 0.0749,
+        "right": 0.0749,
+        "top": 0.0652,
+        "bottom": 0.0848
+       }
+      },
+      "inset": {
+       "fill_w": 0.8191,
+       "fill_h": 0.8198,
+       "fill_limiting": 0.8198,
+       "margins": {
+        "left": 0.0912,
+        "right": 0.0897,
+        "top": 0.0902,
+        "bottom": 0.09
+       }
+      }
+     }
+    }
+   },
+   "scripts": {
+    "make": {
+     "path": "figures/make_fig01_hero_exploded_plate.py",
+     "bytes": 68354,
+     "sha256": "36b8d644d1814c2b77ccb1571a8065d073721409970bc8f7767a29b1c4275d9d"
+    },
+    "compute": null,
+    "helpers": [
+     {
+      "path": "figures/_p09_common.py",
+      "bytes": 16341,
+      "sha256": "9006f6b42d0769e7cc98f0897da293be4d421ff90ff9bd0d2fb5ff9705a3e635"
+     },
+     {
+      "path": "figures/_p09_layout.py",
+      "bytes": 11626,
+      "sha256": "3137aefd24c7fe0048d49bba5e9f9d3daa8d5e4f163e52c90fc8170efb40d72e"
+     },
+     {
+      "path": "figures/_p09_render.py",
+      "bytes": 21400,
+      "sha256": "23faca858523d8fc83239066e85c417097a1ab623dd5e97957ed9174062ec235"
+     }
+    ]
+   },
+   "data": [],
+   "commands": {
+    "render": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig01_hero_exploded_plate.py",
+    "data": null
+   },
+   "source_counts": {
+    "tkhand@f8315ea": 61,
+    "papers@working": 1
+   },
+   "sources": [
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/forearm_shell_dorsal_hub.stl",
+     "blob": "98ea3f78ee2f6c0166fc22868f977261b85c51bd",
+     "sha256": "5266ab88e2e47069e263017e663c5a2c409174f950ee6f4c00e3eaca012f7637"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/forearm_shell_dorsal_wrist.stl",
+     "blob": "8d21b018d4800c2e496c43e4cfd70d4c9e3c43de",
+     "sha256": "1ed790f2df5b9919f860382d4353957ba93898148b1d7296babbb0487c853f7f"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/forearm_shell_palmar_hub.stl",
+     "blob": "68f1b9cfdb1b8e441c3d187c42bcaf5e4894f143",
+     "sha256": "6865f2d13615d7f924bc08ee49173ebc60f40d3144bfce727ab77099f28798f0"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/forearm_shell_palmar_wrist.stl",
+     "blob": "4ca9b03360364a90216c579b4917fff2e2bd2ed4",
+     "sha256": "b8b146449518c245ce76b26e2ff93b6a7077d981fe0ec9e35fb08b0f83a05b20"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/forearm_spine.stl",
+     "blob": "49444e80687d764d9c5c8fb88339941a801380f5",
+     "sha256": "7269553e92adfa69f8a9034feaf03a2728779ef43d063e4132eddf218d8e7323"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/roll_base.stl",
+     "blob": "360371d6f5d869771cdaef636a66f452425ed122",
+     "sha256": "c9aedbea47fe9cb374d1e7221e6446f20c159ca04dfdb6f6d81a64ab5910e6e5"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/roll_coil_floor.stl",
+     "blob": "d569c45ea2837ff2645d054973f0286e4e41badc",
+     "sha256": "f79c430b0195f9c355604d0791b26079788be7e949130406cacd2eff05a75cd9"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/roll_hub.stl",
+     "blob": "d145634d1bbd699e0854be4a5c0881de6d1e5fad",
+     "sha256": "95b4160cf8648e5f677e14b5c86c27e0b57242df1d92f20d020631420bedc82e"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/servo_spool_ccw.stl",
+     "blob": "34dd7acb6a8d3f50eeddd177be18373295bff342",
+     "sha256": "f193b17df3959e84331a2b92aaf5a96c53403fab01c4103f605e839bd8b4a641"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/servo_spool_cw.stl",
+     "blob": "526593b2aaaf199ba2bf0b6d2a3f914e6a6bd166",
+     "sha256": "7c30a476496ed210d142a5b2f1019c980651f868365976daf80d3e3376ebe9c8"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_fork_dorsal.stl",
+     "blob": "2c5abef55d851fd19aa919bd3acc07cff41b1f27",
+     "sha256": "f2a803cd40b4a5d712c301eba0a502afa9fe734eb932db155fac53521ae2c58a"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_fork_palmar.stl",
+     "blob": "f2a9e0a95dd70d000ac9e0b8df4a98c5c670f5ce",
+     "sha256": "40b5c8aa6487bcd6c64b8f74901c4470f82dc3a6afc493c8fb13eaf0c5fc8ef0"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_pitch_spool.stl",
+     "blob": "f733b0da5eea6435f3a3c5c287a230e3c3054867",
+     "sha256": "01b0588863864325528398b5d35dedea6a4b393ef4519ed7610cffd808e89bf2"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_sheave_double.stl",
+     "blob": "db2a92654d708b2e181f85e007a52376c41e3ac8",
+     "sha256": "7652787706477acb654ffe63efc0455405a3b0d107d110048547ae7708074916"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_sheave_single.stl",
+     "blob": "26441e2a210b55c1a555c8e67f649a881f4242e8",
+     "sha256": "52df9ab9a2a4b6d895fc1f8ef5a6e4d8e8e3d98f52357052b7aac5a9ac2c32a9"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_yaw_bracket_radial.stl",
+     "blob": "2577eab433ee58cbb64c6a4c852124aa14aa531b",
+     "sha256": "1cfcddd9af2fc0c58143278bf1c3edd047fd0ca4e86ec37e9db414ba9ac55942"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_yaw_bracket_ulnar.stl",
+     "blob": "c9468d8394d32b70cce7c90c16c865e27b2d614e",
+     "sha256": "2e23ac9980563582787e64800a700e5891fb227ba0623171668455fd94381881"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/forearm/wrist_yaw_spool.stl",
+     "blob": "a17e3a3438205eb2de78a408e5c4e1b7b0d93147",
+     "sha256": "52098f1a3a819a163625ccccd4c4031e67a36fc7e4ab3e1fb05d5689ecd777fa"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_coupler.stl",
+     "blob": "f05ea36f5e293fe7b02632363ecbf7e4acadb498",
+     "sha256": "f30147c2f8aa0e486a18857dabe96de6627350646cb94b98ebac53d34b8b9216"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_distal.stl",
+     "blob": "72662f0af8911723cf442b969894c5ae01d310a7",
+     "sha256": "83957c65bd55f65ed3cb6267535af242eaf591fd1d323294c8df2821e4c72cc2"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_intermediate.stl",
+     "blob": "1866028bad5095aeec864ad2e22de5f00b2f8001",
+     "sha256": "4fa7e0f634c73985d99dc521385fff4ca008d5538aac927dfbf68fe8b9d98548"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_pad.stl",
+     "blob": "44530cbaa2d3d269bd7d65509784b653306f7be0",
+     "sha256": "a9d503b8c5e6c7cfdd8ceb100dd5dfeefe312d156682705729fa3b2deb8a929e"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_proximal.stl",
+     "blob": "33dfbd6b7049e3217a767cefe9b794366047abec",
+     "sha256": "71f2c8e4d8e82cd220c23dee7ff0f9dec3217eba70814dabdcbf0016e93d037d"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/knuckle_index.stl",
+     "blob": "ca202c3b96c45cce68106889dc578f764ee86204",
+     "sha256": "d53051e593ac69976825fbfc27266f0e9944f3d0b2a37fc86bfa1cbbf7898269"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/knuckle_middle.stl",
+     "blob": "bba276b34719c9b357ef293b5762ee78b9b84bda",
+     "sha256": "17291000db7b7d34e2e815ac492811f4a523cf941e2fa63289320fbee818fa16"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_coupler.stl",
+     "blob": "d4b77aa2fdcda55485970cd515e66f51bbd3c1d5",
+     "sha256": "fda924b2a50375ac7aa1570b0f456707a427fc21dc9713491d90c0def455e18c"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_distal.stl",
+     "blob": "bd1ab3c8ec7484e3bad49ffcbb793cb7417d1a20",
+     "sha256": "aa57035223c4f20de76c7f2e8c633eb4b80b94f96ea7190dfe73d3ac0bc343e8"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_intermediate.stl",
+     "blob": "a9e62554d67e147499d734f781e9628960d79cb7",
+     "sha256": "17eab2e7c4db438fc3b2da6adf2ffdbf3b65f89503d4a0cb133c0c6a867597b9"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_pad.stl",
+     "blob": "c476c59dd77b7d8a7f9e50a1daaec06223603efe",
+     "sha256": "dc54246127d9b8e7d40304fac9ce274f70f72ea18b8def714d0f82c275d61b5a"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_proximal.stl",
+     "blob": "d0376798d0dd95174c6d3f69645517bd88981594",
+     "sha256": "41f663da2e62ef51069f8b10a9534a66cc4c46acbc759c2bc94462b2781f16b3"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/palm/palm.stl",
+     "blob": "0b037cd127786f6c72da0e5c6ec58cb82feefee1",
+     "sha256": "3293582ac8faebeae8f80af33ee46817873211724725d43c3ef569bf18f5d6b0"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/palm/palm_cover.stl",
+     "blob": "72089d95d4fe295fa25e0e8c98256ab27a9ba1f4",
+     "sha256": "0e919065653a2fa782f4d0a12c9121c57678ae6aee565bfd60fc1cbcf7b621e1"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/knuckle_pinky.stl",
+     "blob": "407e9bdfe19110f24bca5154ff3b07077a9e2a6e",
+     "sha256": "ec71dc589a650265477dae4c52f59374d01dc8f9be662e085ca58126cb47e908"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_coupler.stl",
+     "blob": "28d5c24fbfd2c7f5e93d4f48c1021d794f2261e8",
+     "sha256": "50cbce91fc3b608b51fa5dc3c42e044852bfc58b4109ebe211009946f96f7df4"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_distal.stl",
+     "blob": "500c973558ddd27b718188e77bad6b043c206376",
+     "sha256": "6e38cdc36e31fe8afc2d3b2c3e3b4c1a622de1bb8d01dd8ec28da9dc8140a785"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_intermediate.stl",
+     "blob": "0e171b755a60df337ace9efae82f831e596ea740",
+     "sha256": "be247e089e470648bfefa1e673c3e6ed392dc74953a62311de098be98f64ff19"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_pad.stl",
+     "blob": "0bd64a750a5b98b881ac68c2081cd0389902f9a0",
+     "sha256": "90bf8d758748fc7dde0f9aa2622994409b15c8e6643539bf34285b320f13d504"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_proximal.stl",
+     "blob": "6ca432e7ec64908c230c41726df2a62f31f5cf28",
+     "sha256": "caf271d8247e2b6441b62a19c3e00e968c5bccf1241a857658396581a0b4abb7"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/knuckle_ring.stl",
+     "blob": "ca202c3b96c45cce68106889dc578f764ee86204",
+     "sha256": "d53051e593ac69976825fbfc27266f0e9944f3d0b2a37fc86bfa1cbbf7898269"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_coupler.stl",
+     "blob": "f05ea36f5e293fe7b02632363ecbf7e4acadb498",
+     "sha256": "f30147c2f8aa0e486a18857dabe96de6627350646cb94b98ebac53d34b8b9216"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_distal.stl",
+     "blob": "80aa2e2c880788dc4dbe59f02d096002d3b6339f",
+     "sha256": "e4f89f18eaadea6701c1b58d9ad9b960dc2d8fa053345f3b8dff37d44d3c4238"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_intermediate.stl",
+     "blob": "26077ea7eb2431309e45434862b17dd1518b6817",
+     "sha256": "ca6db80f567fd309829f9b217d1fefe78c68a75a0c5aa60f07021182a2ea577d"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_pad.stl",
+     "blob": "ba24fa4d0ad78b249e6eaea4558afa8c5c200618",
+     "sha256": "1c750f4b5c3758f697a5ab5b2bd1c4c9a98812af4dac07e5ed5295032991692d"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_proximal.stl",
+     "blob": "0d506c88df942cd757f26b10d574d19b50cc5a63",
+     "sha256": "ec63b118c8e609ea96919fb89111a8c8c204ed9cc2cd52b22f5e38ceddf8ade4"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_base.stl",
+     "blob": "1d8fb45decb1368bcee79dcd183ae0f928dcf0de",
+     "sha256": "517c8cad503bbc0436cdb75a2e0c309e7152df63f480873781c9ecbce4bbd14e"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_coupler.stl",
+     "blob": "59f28b08e3ae965b4d4ec7ac8883593cbd8ee952",
+     "sha256": "450db231fdd0cc63e625097a0f329b5a6770d788023e86084ac9c61ceda43a02"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_distal.stl",
+     "blob": "7ef7329ab4d577dc191405bb06e5ddbdacdbd547",
+     "sha256": "8abd59cdc3fe9c90375d5e1615315b8565a3492c4cf4a57a96a14a27f073f9cc"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_metacarpal.stl",
+     "blob": "71e4265037ec597a8ae31b0fd20f70565e95ae08",
+     "sha256": "c127463c81680f2a182cc165c87283e335cfa543a56639622249402d04be8629"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_pad.stl",
+     "blob": "5ebc57a9406bfc13484e367befe795a9fb8b0c03",
+     "sha256": "2b4564265a7137b2b6181567c4f7e194fc06c459afe113d587fc54ef432adcca"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_pinion.stl",
+     "blob": "7268693376d5c90a61179909d9df197a171c7982",
+     "sha256": "64ac1d333caaf0d04684fc7aa43b2c36bc67275650777fdd85384e2ec6414fe6"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_proximal.stl",
+     "blob": "3416b2a3e3a65a5e6787f17725845b57021c7d6c",
+     "sha256": "de36d4dae21cc32d87331f19bc178349b031599f6dc3f1c13c746a62849477d2"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_rotor.stl",
+     "blob": "cfadffbacabacb03a10bd73966054344da38fda8",
+     "sha256": "af4fbe9508c280a3933231ad01091635983b7ef4a48b722074e1984499a5a3bd"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/wrist/wrist_base.stl",
+     "blob": "38f657f8922d1c8f7e83a1f01a4a7ab65079dcc2",
+     "sha256": "ebd5bf0ba30d886c50732250825f1d4f872d6a286bbca02e2d3d5eb84455fc66"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/wrist/wrist_hand_mount.stl",
+     "blob": "03981589528f4269be1ab78b547e094dcb5eae76",
+     "sha256": "279eeffa6e6416a1170fd54249977df6ad4ae9ca5461df48d280e7c3e6652eef"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/wrist/wrist_ring.stl",
+     "blob": "7bc8a2de56238677f66efaa320bdda01356be8f2",
+     "sha256": "8469654b501a84835a4314d82cc618e55074167234d05b9938abc3f14d275bbb"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/kinematics.py",
+     "blob": "dedc0b7e4bbd0165d617f2eb95088e9c3bcac064",
+     "sha256": "ca5341af84f9f6b4d1aced43a4cd99a5e82dcaf3888e6396030ec5d232f10162"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/parameters.py",
+     "blob": "2e4c5daf3a4d15fb718f1fe94e9d739aabe95fd6",
+     "sha256": "314339e35757c04cef090149ffdb05a0735b6066f856b9ed036e12ba98a54880"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/coupler.py",
+     "blob": "66bb4dcd84b7fa3bff11288834a72d7d6b29bc42",
+     "sha256": "c78e226039ff305ac546f86b1b1e36a5a58e9a8fe299177ccfb3c0d406324b13"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/manifest.csv",
+     "blob": "4f9d10683a063409fa8c88742122615be715e91d",
+     "sha256": "6bb66995ac8b65ca0cfc71f6e712c55757c96080dc70dc22628c6542bf320c18"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "tools/guide/book.py",
+     "blob": "e917ae67b3f1971e12e276ec13a38305f9368303",
+     "sha256": "6afa0e5fd9381edb69e0b8aaea88cbef4b4ac1ba5cf6b356c9e2e2d9b4fd531c"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "tools/guide/render.py",
+     "blob": "eba549cc430218e1c59c3e0f96da517193f5dd27",
+     "sha256": "b77a13607e13a888257c741d8ea4b3bac7b39109e6616e1d72a6be3f8e792960"
+    },
+    {
+     "repo": "papers",
+     "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/03_system_overview.tex",
+     "sha256": "739fbd9d7b3e221d4873a4fefaf11ffffe17d00fad92490e5d5ce10b4fb45950",
+     "unchanged_now": true
+    }
+   ],
+   "checks": {
+    "pdf_nonempty": true,
+    "png_nonempty": true,
+    "width_in_tier": true,
+    "png_matches_pdf_size": true,
+    "pdf_rasters_min_dpi": 600.0,
+    "pdf_rasters_dpi_ok": true,
+    "png_dpi_ok": true,
+    "no_jpeg": true,
+    "no_alpha": true,
+    "ground_white": true,
+    "creator_tk_plot_style": true,
+    "fonts_inter_only": true,
+    "deterministic_pdf_dates": true,
+    "banned_colours_not_drawn": true,
+    "abs_path_hits": 0,
+    "pdf_png_consistent": true,
+    "provenance_lists_outputs": true,
+    "data_match_provenance": true,
+    "papers_sources_unchanged": "1/1",
+    "plate_framing_ok": true,
+    "tex_include_found": true,
+    "tex_native_width": true,
+    "caption_digital_render": true
+   },
+   "visual_inspection": {
+    "confirmed": true,
+    "result": "pass",
+    "method": "Each PNG viewed whole; each PDF rendered whole with MuPDF at 220 dpi and viewed; dense regions re-rendered from the PDF at 500-600 dpi (or cropped from the 600 dpi PNG) and viewed. Checked: collisions of text and graphics (D-OVERLAP), label size and legibility at the recommended width (G2), leaders ending in a dot with no arrowhead on any callout, panel letters, white ground, no absolute path (G3), and cad_plate_spec section 16 for plates.",
+    "rubric": [
+     "A3",
+     "D-OVERLAP",
+     "G2 at the recommended width",
+     "G3",
+     "cad_plate_spec section 16"
+    ],
+    "notes": "Full views of the PNG and the PDF; 600 dpi crops of the framed 0.4x inset, finger stacks, gimbal, and forearm stack. 18 keyed badges, trace lines on white ground only."
+   },
+   "caption_notes": [],
+   "deviations": {
+    "summary": [],
+    "recorded": 7,
+    "see": "figures/plates/hand1-assembly-exploded.provenance.json#deviations"
+   }
+  },
+  {
+   "stem": "fig02_kinematic_tree",
+   "role": "Schematic kinematic tree generated from cad/kinematics.py (LINK_PARENT, _couple) and cad/parameters.py (JOINTS): 30 links, 18 servo-joint badges, passive couplings dashed, tendon cross-coupling arcs. No measured data.",
+   "figure_type": "schematic generated from repository code (no measured data)",
+   "plate": false,
+   "plate_type": null,
+   "hero": false,
+   "tex": {
+    "file": "sections/03_system_overview.tex",
+    "sha256": "739fbd9d7b3e221d4873a4fefaf11ffffe17d00fad92490e5d5ce10b4fb45950",
+    "environment": "figure",
+    "float": "[tbp]",
+    "begin_line": 39,
+    "include_line": 41,
+    "end_line": 44,
+    "include": "\\tkwidegraphic{figures/fig02_kinematic_tree.pdf}",
+    "command": "tkwidegraphic",
+    "options": "",
+    "label": "fig:fig02_kinematic_tree",
+    "caption_line": 42,
+    "caption_checks": {
+     "digital_render": false,
+     "not_a_photograph": false,
+     "vermillion": 0,
+     "magnified_inset": 0
+    }
+   },
+   "width_recommendation": {
+    "tier": "wide",
+    "native_in": [
+     6.5,
+     4.45
+    ],
+    "current_placed_width_in": 6.5,
+    "current_scale": 1.0,
+    "native_at_current_placement": true,
+    "body_text_pt_native": 7.0,
+    "body_text_pt_at_current_placement": 7.0,
+    "recommended_include": "\\tkwidegraphic{figures/fig02_kinematic_tree.pdf}",
+    "note": "6.5 in wide tier placed at native width via \\tkwidegraphic."
+   },
+   "pdf": {
+    "path": "figures/fig02_kinematic_tree.pdf",
+    "bytes": 37471,
+    "sha256": "d2a33412c4b0b050658a5cae0c12bba8ee55aaac6f189ad338c0707e7fad9639",
+    "page_in": [
+     6.5,
+     4.45
+    ],
+    "fonts": [
+     {
+      "name": "Inter-Bold",
+      "type": "Type0",
+      "ext": "ttf"
+     },
+     {
+      "name": "Inter-Regular",
+      "type": "Type0",
+      "ext": "ttf"
+     }
+    ],
+    "text_pt_chars": {
+     "7.00": 993,
+     "8.00": 25
+    },
+    "text_pt_min": 7.0,
+    "text_pt_max": 8.0,
+    "text_pt_body": 7.0,
+    "rasters": [],
+    "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+    "producer": "Matplotlib pdf backend v3.11.2",
+    "creation_date": null,
+    "mod_date": null,
+    "abs_path_hits": {
+     "text": 0,
+     "metadata": 0,
+     "streams": 0
+    },
+    "visually_inspected": true
+   },
+   "png": {
+    "path": "figures/fig02_kinematic_tree.png",
+    "bytes": 382670,
+    "sha256": "d3682ab3073529a5a86c4c31309cc214bed788e083dbed55d102c8afe469ed94",
+    "px": [
+     1950,
+     1335
+    ],
+    "dpi": [
+     300.0,
+     300.0
+    ],
+    "size_in": [
+     6.5,
+     4.45
+    ],
+    "mode": "RGB",
+    "alpha": false,
+    "corner_white": true,
+    "border_white_frac": 1.0,
+    "white_frac": 0.7793,
+    "ink_box_in": [
+     0.0433,
+     0.06,
+     6.4367,
+     4.39
+    ],
+    "ink_margins_in": {
+     "left": 0.0433,
+     "right": 0.0633,
+     "top": 0.06,
+     "bottom": 0.06
+    },
+    "min_ink_margin_in": 0.0433,
+    "banned_palette_hits": 0,
+    "banned_palette_run_hits": 0,
+    "chunk_keys": [
+     "Software",
+     "dpi"
+    ],
+    "abs_path_hits": {
+     "chunks": 0,
+     "bytes": 0
+    },
+    "visually_inspected": true
+   },
+   "pdf_vs_png": {
+    "render": "MuPDF 2.1 at 300 dpi",
+    "shape_match": true,
+    "mean_abs_diff": 11.5875,
+    "frac_px_over_96": 0.036122,
+    "structural_px": 857,
+    "structural_frac": 0.0003292,
+    "structural_px_in_text": 857,
+    "structural_px_in_dashed_strokes": 0,
+    "structural_px_elsewhere": 0,
+    "structural_frac_elsewhere": 0.0,
+    "elsewhere_box_in": null,
+    "text_spans": 117,
+    "text_labels": 69,
+    "dashed_paths": 17,
+    "dashed_paths_on_clip_edge": 0,
+    "dashed_paths_compared": 11,
+    "text_area_frac": 0.28872,
+    "dashed_area_frac": 0.01666,
+    "darkness_ratio_png_to_pdf": {
+     "text_label_min": 0.9556,
+     "text_label_max": 0.9984,
+     "dashed_strokes": 0.9973,
+     "dashed_path_min": 0.9865,
+     "dashed_path_max": 1.0127,
+     "elsewhere": 1.0027
+    },
+    "darkness_ratio_dashed_on_clip_edge": []
+   },
+   "sidecars": {
+    "provenance": {
+     "path": "figures/fig02_kinematic_tree.provenance.json",
+     "bytes": 8295,
+     "sha256": "ef65c52cb37180c95650b09cfb75139140ca14ba193d2be94c75e1b552eb4450",
+     "schema": "tk-figure-provenance/1",
+     "sources": 5,
+     "deviations": 0,
+     "discrepancies": 0
+    },
+    "plate": null
+   },
+   "scripts": {
+    "make": {
+     "path": "figures/make_fig02_kinematic_tree.py",
+     "bytes": 25752,
+     "sha256": "97eb0becce3d487605ffefcd30013f4abcc95447e217043b320695829af8639a"
+    },
+    "compute": null,
+    "helpers": [
+     {
+      "path": "figures/_p09_common.py",
+      "bytes": 16341,
+      "sha256": "9006f6b42d0769e7cc98f0897da293be4d421ff90ff9bd0d2fb5ff9705a3e635"
+     }
+    ]
+   },
+   "data": [],
+   "commands": {
+    "render": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig02_kinematic_tree.py",
+    "data": null
+   },
+   "source_counts": {
+    "tkhand@f8315ea": 2,
+    "tkhand@764b939": 2,
+    "papers@working": 1
+   },
+   "sources": [
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/kinematics.py",
+     "blob": "dedc0b7e4bbd0165d617f2eb95088e9c3bcac064",
+     "sha256": "ca5341af84f9f6b4d1aced43a4cd99a5e82dcaf3888e6396030ec5d232f10162"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/parameters.py",
+     "blob": "2e4c5daf3a4d15fb718f1fe94e9d739aabe95fd6",
+     "sha256": "314339e35757c04cef090149ffdb05a0735b6066f856b9ed036e12ba98a54880"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+     "path": "cad/kinematics.py",
+     "blob": "98fe782535ca85d9fe9d24de57115d9289506639",
+     "sha256": "cbf20a82ca597ef8b6d8ee8114c808fe56c2d7a17afb2e6efbddcb083f061304"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+     "path": "cad/parameters.py",
+     "blob": "051e07acef8b16a515705455b6d8153a2644fc7c",
+     "sha256": "ef2d7af1242d8bab77913fa52f2ba840b9ac9bf208730f23122f4b530a21c3a1"
+    },
+    {
+     "repo": "papers",
+     "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/03_system_overview.tex",
+     "sha256": "739fbd9d7b3e221d4873a4fefaf11ffffe17d00fad92490e5d5ce10b4fb45950",
+     "unchanged_now": true
+    }
+   ],
+   "checks": {
+    "pdf_nonempty": true,
+    "png_nonempty": true,
+    "width_in_tier": true,
+    "png_matches_pdf_size": true,
+    "pdf_rasters_min_dpi": null,
+    "pdf_rasters_dpi_ok": true,
+    "png_dpi_ok": true,
+    "no_jpeg": true,
+    "no_alpha": true,
+    "ground_white": true,
+    "creator_tk_plot_style": true,
+    "fonts_inter_only": true,
+    "deterministic_pdf_dates": true,
+    "banned_colours_not_drawn": true,
+    "abs_path_hits": 0,
+    "pdf_png_consistent": true,
+    "provenance_lists_outputs": true,
+    "data_match_provenance": true,
+    "papers_sources_unchanged": "1/1",
+    "plate_framing_ok": null,
+    "tex_include_found": true,
+    "tex_native_width": true,
+    "caption_digital_render": null
+   },
+   "visual_inspection": {
+    "confirmed": true,
+    "result": "pass",
+    "method": "Each PNG viewed whole; each PDF rendered whole with MuPDF at 220 dpi and viewed; dense regions re-rendered from the PDF at 500-600 dpi (or cropped from the 600 dpi PNG) and viewed. Checked: collisions of text and graphics (D-OVERLAP), label size and legibility at the recommended width (G2), leaders ending in a dot with no arrowhead on any callout, panel letters, white ground, no absolute path (G3), and cad_plate_spec section 16 for plates.",
+    "rubric": [
+     "A3",
+     "D-OVERLAP",
+     "G2 at the recommended width",
+     "G3"
+    ],
+    "notes": "Full views of the PNG and the PDF; crop of the key. The arc arrowheads are data glyphs for the coupling direction (the caption's 'thin arrows'), not callouts."
+   },
+   "caption_notes": [],
+   "deviations": {
+    "summary": [],
+    "recorded": 0,
+    "see": "figures/fig02_kinematic_tree.provenance.json#deviations"
+   }
+  },
+  {
+   "stem": "plates/hand1-slabs-iso",
+   "role": "Slab polytopes of cad/_collision_hulls.py (77 polytopes on 27 links): P2 hidden-line plates (a, b), a true-shape section diagram (c) and a P4 section of the hand link with a detail (d).",
+   "figure_type": "plates of repository geometry (a, b: P2 hidden-line; c: true-shape section diagram; d: P4 section with detail) with computed annotations",
+   "plate": true,
+   "plate_type": "P2 (a, b); section diagram (c); P4 (d)",
+   "hero": false,
+   "tex": {
+    "file": "sections/05_exact_outer_hulls.tex",
+    "sha256": "d466cece9aee7356cc7046788a9c72cba4bb09dfef239d177bac3c404e8f7285",
+    "environment": "tkplate",
+    "float": "[tbp]",
+    "begin_line": 61,
+    "include_line": 63,
+    "end_line": 66,
+    "include": "\\tkwidegraphic{figures/plates/hand1-slabs-iso.pdf}",
+    "command": "tkwidegraphic",
+    "options": "",
+    "label": "fig:fig03_slab_polytopes",
+    "caption_line": 64,
+    "caption_checks": {
+     "digital_render": true,
+     "not_a_photograph": false,
+     "vermillion": 0,
+     "magnified_inset": 0
+    }
+   },
+   "width_recommendation": {
+    "tier": "wide",
+    "native_in": [
+     6.5,
+     4.5
+    ],
+    "current_placed_width_in": 6.5,
+    "current_scale": 1.0,
+    "native_at_current_placement": true,
+    "body_text_pt_native": 7.0,
+    "body_text_pt_at_current_placement": 7.0,
+    "recommended_include": "\\tkwidegraphic{figures/plates/hand1-slabs-iso.pdf}",
+    "note": "6.5 in wide tier placed at native width via \\tkwidegraphic."
+   },
+   "pdf": {
+    "path": "figures/plates/hand1-slabs-iso.pdf",
+    "bytes": 130805,
+    "sha256": "ec0bf851c1f03a93b1caf615b10cdf1e6562cde5069b852b7a15d29dd6b671a1",
+    "page_in": [
+     6.5,
+     4.5
+    ],
+    "fonts": [
+     {
+      "name": "Inter-Bold",
+      "type": "Type0",
+      "ext": "ttf"
+     },
+     {
+      "name": "Inter-Italic",
+      "type": "Type0",
+      "ext": "ttf"
+     },
+     {
+      "name": "Inter-Regular",
+      "type": "Type0",
+      "ext": "ttf"
+     }
+    ],
+    "text_pt_chars": {
+     "4.90": 9,
+     "7.00": 566,
+     "8.00": 12
+    },
+    "text_pt_min": 4.9,
+    "text_pt_max": 8.0,
+    "text_pt_body": 7.0,
+    "rasters": [
+     {
+      "px": [
+       870,
+       1128
+      ],
+      "placed_in": [
+       1.45,
+       1.88
+      ],
+      "at_in": [
+       0.14,
+       0.22
+      ],
+      "dpi": [
+       600.0,
+       600.0
+      ],
+      "colourspace": "Indexed(25,DeviceRGB)",
+      "bpc": 8,
+      "filter": "/FlateDecode",
+      "smask": false
+     },
+     {
+      "px": [
+       672,
+       1128
+      ],
+      "placed_in": [
+       1.12,
+       1.88
+      ],
+      "at_in": [
+       3.45,
+       0.22
+      ],
+      "dpi": [
+       600.0,
+       600.0
+      ],
+      "colourspace": "Indexed(45,DeviceRGB)",
+      "bpc": 8,
+      "filter": "/FlateDecode",
+      "smask": false
+     }
+    ],
+    "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+    "producer": "Matplotlib pdf backend v3.11.2",
+    "creation_date": null,
+    "mod_date": null,
+    "abs_path_hits": {
+     "text": 0,
+     "metadata": 0,
+     "streams": 0
+    },
+    "visually_inspected": true
+   },
+   "png": {
+    "path": "figures/plates/hand1-slabs-iso.png",
+    "bytes": 669137,
+    "sha256": "42e1c122e587f28891e7d1108de2b81d27ff2717e2c9e16d773a11a7274cb1b4",
+    "px": [
+     3900,
+     2700
+    ],
+    "dpi": [
+     600.0,
+     600.0
+    ],
+    "size_in": [
+     6.5,
+     4.5
+    ],
+    "mode": "RGB",
+    "alpha": false,
+    "corner_white": true,
+    "border_white_frac": 1.0,
+    "white_frac": 0.7914,
+    "ink_box_in": [
+     0.04,
+     0.0433,
+     6.395,
+     4.4433
+    ],
+    "ink_margins_in": {
+     "left": 0.04,
+     "right": 0.105,
+     "top": 0.0433,
+     "bottom": 0.0567
+    },
+    "min_ink_margin_in": 0.04,
+    "banned_palette_hits": 0,
+    "banned_palette_run_hits": 0,
+    "chunk_keys": [
+     "Software",
+     "dpi"
+    ],
+    "abs_path_hits": {
+     "chunks": 0,
+     "bytes": 0
+    },
+    "visually_inspected": true
+   },
+   "pdf_vs_png": {
+    "render": "MuPDF 2.1 at 600 dpi",
+    "shape_match": true,
+    "mean_abs_diff": 5.4654,
+    "frac_px_over_96": 0.013372,
+    "structural_px": 4098,
+    "structural_frac": 0.0003892,
+    "structural_px_in_text": 4098,
+    "structural_px_in_dashed_strokes": 0,
+    "structural_px_elsewhere": 0,
+    "structural_frac_elsewhere": 0.0,
+    "elsewhere_box_in": null,
+    "text_spans": 58,
+    "text_labels": 27,
+    "dashed_paths": 66,
+    "dashed_paths_on_clip_edge": 0,
+    "dashed_paths_compared": 21,
+    "text_area_frac": 0.16344,
+    "dashed_area_frac": 0.03916,
+    "darkness_ratio_png_to_pdf": {
+     "text_label_min": 0.9799,
+     "text_label_max": 1.0155,
+     "dashed_strokes": 1.0015,
+     "dashed_path_min": 0.9914,
+     "dashed_path_max": 1.0125,
+     "elsewhere": 0.9996
+    },
+    "darkness_ratio_dashed_on_clip_edge": []
+   },
+   "sidecars": {
+    "provenance": {
+     "path": "figures/plates/hand1-slabs-iso.provenance.json",
+     "bytes": 15822,
+     "sha256": "d91b18ff7a3c12283f35b07cc9b48345d0dfb76c1784bc440227e7646c769e3b",
+     "schema": "tk-figure-provenance/1",
+     "sources": 9,
+     "deviations": 7,
+     "discrepancies": 0
+    },
+    "plate": {
+     "path": "figures/plates/hand1-slabs-iso.plate.json",
+     "bytes": 6094,
+     "sha256": "e3e04f76797208fa51229fee411010c24b79ced87aecefdf74b8d51a62e6b76b",
+     "schema": "tk-plate/1",
+     "type": "P2 (a, b); section diagram (c); P4 (d)",
+     "honesty": "digital render of repository geometry; not a photograph",
+     "output": {
+      "width_in": 6.5,
+      "height_in": 4.5,
+      "dpi": 600,
+      "supersample": 2,
+      "supersample_method": "2x grid averaged down by area",
+      "formats": [
+       "pdf",
+       "png"
+      ]
+     },
+     "framing": null
+    }
+   },
+   "scripts": {
+    "make": {
+     "path": "figures/make_fig03_slab_polytopes.py",
+     "bytes": 59647,
+     "sha256": "0ea97aa3805e11681266f1703e4155b96aa66b5075284caf61b4fc261eb32859"
+    },
+    "compute": null,
+    "helpers": [
+     {
+      "path": "figures/_p09_common.py",
+      "bytes": 16341,
+      "sha256": "9006f6b42d0769e7cc98f0897da293be4d421ff90ff9bd0d2fb5ff9705a3e635"
+     },
+     {
+      "path": "figures/_p09_layout.py",
+      "bytes": 11626,
+      "sha256": "3137aefd24c7fe0048d49bba5e9f9d3daa8d5e4f163e52c90fc8170efb40d72e"
+     },
+     {
+      "path": "figures/_p09_render.py",
+      "bytes": 21400,
+      "sha256": "23faca858523d8fc83239066e85c417097a1ab623dd5e97957ed9174062ec235"
+     }
+    ]
+   },
+   "data": [
+    {
+     "path": "figures/data/fig03_slab_polytopes.json",
+     "bytes": 8326,
+     "sha256": "0793adf6a2087ade817be4055f22f182465cd25f1740d0ddf11316100868e079",
+     "written_by": "figures/make_fig03_slab_polytopes.py",
+     "matches_provenance_sha256": null
+    }
+   ],
+   "commands": {
+    "render": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig03_slab_polytopes.py",
+    "data": null
+   },
+   "source_counts": {
+    "tkhand@f8315ea": 8,
+    "papers@working": 1
+   },
+   "sources": [
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_proximal.stl",
+     "blob": "33dfbd6b7049e3217a767cefe9b794366047abec",
+     "sha256": "71f2c8e4d8e82cd220c23dee7ff0f9dec3217eba70814dabdcbf0016e93d037d"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/palm/palm.stl",
+     "blob": "0b037cd127786f6c72da0e5c6ec58cb82feefee1",
+     "sha256": "3293582ac8faebeae8f80af33ee46817873211724725d43c3ef569bf18f5d6b0"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/palm/palm_cover.stl",
+     "blob": "72089d95d4fe295fa25e0e8c98256ab27a9ba1f4",
+     "sha256": "0e919065653a2fa782f4d0a12c9121c57678ae6aee565bfd60fc1cbcf7b621e1"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/wrist/wrist_hand_mount.stl",
+     "blob": "03981589528f4269be1ab78b547e094dcb5eae76",
+     "sha256": "279eeffa6e6416a1170fd54249977df6ad4ae9ca5461df48d280e7c3e6652eef"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_base.stl",
+     "blob": "1d8fb45decb1368bcee79dcd183ae0f928dcf0de",
+     "sha256": "517c8cad503bbc0436cdb75a2e0c309e7152df63f480873781c9ecbce4bbd14e"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/_collision_hulls.py",
+     "blob": "3933cf0678327e881ac28ddbbe6e744c12c6f96e",
+     "sha256": "4279bf2a527e93d768d738f7aa76be4512af156191f2ecd7f89bd1fe84f6d257"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "tests/test_clash.py",
+     "blob": "e3aae275fe4060128837bb2bdf5450ad8d2c1516",
+     "sha256": "5d2dde10752f8526301a86361352a034f04fe78ddf361d50d5bf88e00b6d949b"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/kinematics.py",
+     "blob": "dedc0b7e4bbd0165d617f2eb95088e9c3bcac064",
+     "sha256": "ca5341af84f9f6b4d1aced43a4cd99a5e82dcaf3888e6396030ec5d232f10162"
+    },
+    {
+     "repo": "papers",
+     "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/05_exact_outer_hulls.tex",
+     "sha256": "d466cece9aee7356cc7046788a9c72cba4bb09dfef239d177bac3c404e8f7285",
+     "unchanged_now": true
+    }
+   ],
+   "checks": {
+    "pdf_nonempty": true,
+    "png_nonempty": true,
+    "width_in_tier": true,
+    "png_matches_pdf_size": true,
+    "pdf_rasters_min_dpi": 600.0,
+    "pdf_rasters_dpi_ok": true,
+    "png_dpi_ok": true,
+    "no_jpeg": true,
+    "no_alpha": true,
+    "ground_white": true,
+    "creator_tk_plot_style": true,
+    "fonts_inter_only": true,
+    "deterministic_pdf_dates": true,
+    "banned_colours_not_drawn": true,
+    "abs_path_hits": 0,
+    "pdf_png_consistent": true,
+    "provenance_lists_outputs": true,
+    "data_match_provenance": true,
+    "papers_sources_unchanged": "1/1",
+    "plate_framing_ok": null,
+    "tex_include_found": true,
+    "tex_native_width": true,
+    "caption_digital_render": true
+   },
+   "visual_inspection": {
+    "confirmed": true,
+    "result": "pass",
+    "method": "Each PNG viewed whole; each PDF rendered whole with MuPDF at 220 dpi and viewed; dense regions re-rendered from the PDF at 500-600 dpi (or cropped from the 600 dpi PNG) and viewed. Checked: collisions of text and graphics (D-OVERLAP), label size and legibility at the recommended width (G2), leaders ending in a dot with no arrowhead on any callout, panel letters, white ground, no absolute path (G3), and cad_plate_spec section 16 for plates.",
+    "rubric": [
+     "A3",
+     "D-OVERLAP",
+     "G2 at the recommended width",
+     "G3",
+     "cad_plate_spec section 16"
+    ],
+    "notes": "Full views of the PNG and the PDF; bare panel tags (a)-(d), expanded canonical/flipped census wording, crops of (b), (c) and (d), including the detail frame and 50 um bar."
+   },
+   "caption_notes": [],
+   "deviations": {
+    "summary": [
+     "The hull builder is not in the repository: the slab split is reconstructed with the test's clip helper at z* from the stored extents and checked against the stored supports."
+    ],
+    "recorded": 7,
+    "see": "figures/plates/hand1-slabs-iso.provenance.json#deviations"
+   }
+  },
+  {
+   "stem": "plates/hand1-depth-iso",
+   "role": "Certified containment depth over all 297,018 faces of the 35 hand-side instances: a reversed sequential colour plate (tk_sequential_r) with a 0.05 mm threshold isoline (a), per-link box/excess chart (b), and histograms (c).",
+   "figure_type": "colour plate of repository geometry (a: reversed sequential depth plate with 0.05 mm threshold isoline, recorded deviation from P5) with charts (b, c)",
+   "plate": true,
+   "plate_type": "colour plate (a: reversed sequential depth with 0.05 mm threshold isoline); (b) and (c) are charts",
+   "hero": false,
+   "tex": {
+    "file": "sections/06_verification.tex",
+    "sha256": "c4d5e76bf417d04545b64eeea1c72b355aa53a627881e4f140b7798219e36311",
+    "environment": "tkplate",
+    "float": "[tbp]",
+    "begin_line": 70,
+    "include_line": 72,
+    "end_line": 75,
+    "include": "\\tkwidegraphic{figures/plates/hand1-depth-iso.pdf}",
+    "command": "tkwidegraphic",
+    "options": "",
+    "label": "fig:fig04_signed_distance_heatmap",
+    "caption_line": 73,
+    "caption_checks": {
+     "digital_render": true,
+     "not_a_photograph": false,
+     "vermillion": 0,
+     "magnified_inset": 0
+    }
+   },
+   "width_recommendation": {
+    "tier": "wide",
+    "native_in": [
+     6.5,
+     4.6
+    ],
+    "current_placed_width_in": 6.5,
+    "current_scale": 1.0,
+    "native_at_current_placement": true,
+    "body_text_pt_native": 7.0,
+    "body_text_pt_at_current_placement": 7.0,
+    "recommended_include": "\\tkwidegraphic{figures/plates/hand1-depth-iso.pdf}",
+    "note": "6.5 in wide tier placed at native width via \\tkwidegraphic."
+   },
+   "pdf": {
+    "path": "figures/plates/hand1-depth-iso.pdf",
+    "bytes": 414762,
+    "sha256": "40266972fead03196abcac2b444a046e51034254ef3e0d626e1785530a82868e",
+    "page_in": [
+     6.5,
+     4.6
+    ],
+    "fonts": [
+     {
+      "name": "Inter-Bold",
+      "type": "Type0",
+      "ext": "ttf"
+     },
+     {
+      "name": "Inter-Italic",
+      "type": "Type0",
+      "ext": "ttf"
+     },
+     {
+      "name": "Inter-Regular",
+      "type": "Type0",
+      "ext": "ttf"
+     }
+    ],
+    "text_pt_chars": {
+     "4.90": 6,
+     "5.60": 7,
+     "7.00": 651,
+     "8.00": 91
+    },
+    "text_pt_min": 4.9,
+    "text_pt_max": 8.0,
+    "text_pt_body": 7.0,
+    "rasters": [
+     {
+      "px": [
+       1380,
+       2262
+      ],
+      "placed_in": [
+       2.3,
+       3.77
+      ],
+      "at_in": [
+       0.04,
+       0.02
+      ],
+      "dpi": [
+       600.0,
+       600.0
+      ],
+      "colourspace": "DeviceRGB",
+      "bpc": 8,
+      "filter": "/FlateDecode",
+      "smask": false
+     },
+     {
+      "px": [
+       994,
+       36
+      ],
+      "placed_in": [
+       1.6567,
+       0.06
+      ],
+      "at_in": [
+       0.33,
+       3.82
+      ],
+      "dpi": [
+       600.0,
+       600.0
+      ],
+      "colourspace": "Indexed(253,DeviceRGB)",
+      "bpc": 8,
+      "filter": "/FlateDecode",
+      "smask": false
+     }
+    ],
+    "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+    "producer": "Matplotlib pdf backend v3.11.2",
+    "creation_date": null,
+    "mod_date": null,
+    "abs_path_hits": {
+     "text": 0,
+     "metadata": 0,
+     "streams": 0
+    },
+    "visually_inspected": true
+   },
+   "png": {
+    "path": "figures/plates/hand1-depth-iso.png",
+    "bytes": 1053010,
+    "sha256": "7f12e107723428eb255048be3959e9b73dcd70063c25806cf7cbcd7766a97797",
+    "px": [
+     3900,
+     2760
+    ],
+    "dpi": [
+     600.0,
+     600.0
+    ],
+    "size_in": [
+     6.5,
+     4.6
+    ],
+    "mode": "RGB",
+    "alpha": false,
+    "corner_white": true,
+    "border_white_frac": 1.0,
+    "white_frac": 0.7946,
+    "ink_box_in": [
+     0.0483,
+     0.0433,
+     6.4633,
+     4.565
+    ],
+    "ink_margins_in": {
+     "left": 0.0483,
+     "right": 0.0367,
+     "top": 0.0433,
+     "bottom": 0.035
+    },
+    "min_ink_margin_in": 0.035,
+    "banned_palette_hits": 0,
+    "banned_palette_run_hits": 0,
+    "chunk_keys": [
+     "Software",
+     "dpi"
+    ],
+    "abs_path_hits": {
+     "chunks": 0,
+     "bytes": 0
+    },
+    "visually_inspected": true
+   },
+   "pdf_vs_png": {
+    "render": "MuPDF 2.1 at 600 dpi",
+    "shape_match": true,
+    "mean_abs_diff": 9.1726,
+    "frac_px_over_96": 0.024146,
+    "structural_px": 10482,
+    "structural_frac": 0.0009738,
+    "structural_px_in_text": 10468,
+    "structural_px_in_dashed_strokes": 14,
+    "structural_px_elsewhere": 0,
+    "structural_frac_elsewhere": 0.0,
+    "elsewhere_box_in": null,
+    "text_spans": 101,
+    "text_labels": 35,
+    "dashed_paths": 5387,
+    "dashed_paths_on_clip_edge": 1,
+    "dashed_paths_compared": 7,
+    "text_area_frac": 0.20507,
+    "dashed_area_frac": 0.06579,
+    "darkness_ratio_png_to_pdf": {
+     "text_label_min": 0.974,
+     "text_label_max": 1.0155,
+     "dashed_strokes": 0.9994,
+     "dashed_path_min": 0.9833,
+     "dashed_path_max": 1.0143,
+     "elsewhere": 0.9997
+    },
+    "darkness_ratio_dashed_on_clip_edge": [
+     0.7509
+    ]
+   },
+   "sidecars": {
+    "provenance": {
+     "path": "figures/plates/hand1-depth-iso.provenance.json",
+     "bytes": 37041,
+     "sha256": "24cc2ecfb99736b1817a9cafba0cfb629528c14edeb2aa3ad467de4da2f53ad8",
+     "schema": "tk-figure-provenance/1",
+     "sources": 41,
+     "deviations": 5,
+     "discrepancies": 6
+    },
+    "plate": {
+     "path": "figures/plates/hand1-depth-iso.plate.json",
+     "bytes": 19046,
+     "sha256": "b69cd8f7eb46b0830c7392165ea02d2ec1200f2b5a777d1ac9f1cff27b78c18e",
+     "schema": "tk-plate/1",
+     "type": "colour plate (a: reversed sequential depth with 0.05 mm threshold isoline); (b) and (c) are charts",
+     "honesty": "digital render of repository geometry; not a photograph",
+     "output": {
+      "width_in": 6.5,
+      "height_in": 4.6,
+      "dpi": 600,
+      "supersample": 2,
+      "supersample_method": "2x grid averaged down by area",
+      "formats": [
+       "pdf",
+       "png"
+      ]
+     },
+     "framing": null
+    }
+   },
+   "scripts": {
+    "make": {
+     "path": "figures/make_fig04_signed_distance_heatmap.py",
+     "bytes": 46367,
+     "sha256": "5054657cf197e4736c2c41e20aa3312e372196c2af38bbbf284cc7864a3d9cd9"
+    },
+    "compute": {
+     "path": "figures/compute_fig04_signed_distance.py",
+     "bytes": 25534,
+     "sha256": "38a313f22a660fd2d768fcaed22e5a56682a1462536acaa75601ce7ce8c2c661"
+    },
+    "helpers": [
+     {
+      "path": "figures/_p09_common.py",
+      "bytes": 16341,
+      "sha256": "9006f6b42d0769e7cc98f0897da293be4d421ff90ff9bd0d2fb5ff9705a3e635"
+     },
+     {
+      "path": "figures/_p09_layout.py",
+      "bytes": 11626,
+      "sha256": "3137aefd24c7fe0048d49bba5e9f9d3daa8d5e4f163e52c90fc8170efb40d72e"
+     },
+     {
+      "path": "figures/_p09_render.py",
+      "bytes": 21400,
+      "sha256": "23faca858523d8fc83239066e85c417097a1ab623dd5e97957ed9174062ec235"
+     }
+    ]
+   },
+   "data": [
+    {
+     "path": "figures/data/fig04_signed_distance.json",
+     "bytes": 55301,
+     "sha256": "66555f3909cdf78c11fe6074990372ad8a4e366ede471b206130a5b01fce9c5c",
+     "written_by": "figures/compute_fig04_signed_distance.py",
+     "matches_provenance_sha256": true
+    },
+    {
+     "path": "figures/data/fig04_signed_distance.npz",
+     "bytes": 1295028,
+     "sha256": "a8f87601fa157425b29a671b04c6deadd5f292bd0d4acd555bec3d3c3b52959e",
+     "written_by": "figures/compute_fig04_signed_distance.py",
+     "matches_provenance_sha256": true
+    }
+   ],
+   "commands": {
+    "render": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig04_signed_distance_heatmap.py",
+    "data": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/compute_fig04_signed_distance.py"
+   },
+   "source_counts": {
+    "tkhand@f8315ea": 37,
+    "tkhand@764b939": 1,
+    "papers@working": 3
+   },
+   "sources": [
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/palm/palm.stl",
+     "blob": "0b037cd127786f6c72da0e5c6ec58cb82feefee1",
+     "sha256": "3293582ac8faebeae8f80af33ee46817873211724725d43c3ef569bf18f5d6b0"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/palm/palm_cover.stl",
+     "blob": "72089d95d4fe295fa25e0e8c98256ab27a9ba1f4",
+     "sha256": "0e919065653a2fa782f4d0a12c9121c57678ae6aee565bfd60fc1cbcf7b621e1"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/wrist/wrist_hand_mount.stl",
+     "blob": "03981589528f4269be1ab78b547e094dcb5eae76",
+     "sha256": "279eeffa6e6416a1170fd54249977df6ad4ae9ca5461df48d280e7c3e6652eef"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_base.stl",
+     "blob": "1d8fb45decb1368bcee79dcd183ae0f928dcf0de",
+     "sha256": "517c8cad503bbc0436cdb75a2e0c309e7152df63f480873781c9ecbce4bbd14e"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/knuckle_index.stl",
+     "blob": "ca202c3b96c45cce68106889dc578f764ee86204",
+     "sha256": "d53051e593ac69976825fbfc27266f0e9944f3d0b2a37fc86bfa1cbbf7898269"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_proximal.stl",
+     "blob": "33dfbd6b7049e3217a767cefe9b794366047abec",
+     "sha256": "71f2c8e4d8e82cd220c23dee7ff0f9dec3217eba70814dabdcbf0016e93d037d"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_intermediate.stl",
+     "blob": "1866028bad5095aeec864ad2e22de5f00b2f8001",
+     "sha256": "4fa7e0f634c73985d99dc521385fff4ca008d5538aac927dfbf68fe8b9d98548"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_distal.stl",
+     "blob": "72662f0af8911723cf442b969894c5ae01d310a7",
+     "sha256": "83957c65bd55f65ed3cb6267535af242eaf591fd1d323294c8df2821e4c72cc2"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_pad.stl",
+     "blob": "44530cbaa2d3d269bd7d65509784b653306f7be0",
+     "sha256": "a9d503b8c5e6c7cfdd8ceb100dd5dfeefe312d156682705729fa3b2deb8a929e"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/index/index_coupler.stl",
+     "blob": "f05ea36f5e293fe7b02632363ecbf7e4acadb498",
+     "sha256": "f30147c2f8aa0e486a18857dabe96de6627350646cb94b98ebac53d34b8b9216"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/knuckle_middle.stl",
+     "blob": "bba276b34719c9b357ef293b5762ee78b9b84bda",
+     "sha256": "17291000db7b7d34e2e815ac492811f4a523cf941e2fa63289320fbee818fa16"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_proximal.stl",
+     "blob": "d0376798d0dd95174c6d3f69645517bd88981594",
+     "sha256": "41f663da2e62ef51069f8b10a9534a66cc4c46acbc759c2bc94462b2781f16b3"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_intermediate.stl",
+     "blob": "a9e62554d67e147499d734f781e9628960d79cb7",
+     "sha256": "17eab2e7c4db438fc3b2da6adf2ffdbf3b65f89503d4a0cb133c0c6a867597b9"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_distal.stl",
+     "blob": "bd1ab3c8ec7484e3bad49ffcbb793cb7417d1a20",
+     "sha256": "aa57035223c4f20de76c7f2e8c633eb4b80b94f96ea7190dfe73d3ac0bc343e8"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_pad.stl",
+     "blob": "c476c59dd77b7d8a7f9e50a1daaec06223603efe",
+     "sha256": "dc54246127d9b8e7d40304fac9ce274f70f72ea18b8def714d0f82c275d61b5a"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/middle/middle_coupler.stl",
+     "blob": "d4b77aa2fdcda55485970cd515e66f51bbd3c1d5",
+     "sha256": "fda924b2a50375ac7aa1570b0f456707a427fc21dc9713491d90c0def455e18c"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/knuckle_ring.stl",
+     "blob": "ca202c3b96c45cce68106889dc578f764ee86204",
+     "sha256": "d53051e593ac69976825fbfc27266f0e9944f3d0b2a37fc86bfa1cbbf7898269"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_proximal.stl",
+     "blob": "0d506c88df942cd757f26b10d574d19b50cc5a63",
+     "sha256": "ec63b118c8e609ea96919fb89111a8c8c204ed9cc2cd52b22f5e38ceddf8ade4"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_intermediate.stl",
+     "blob": "26077ea7eb2431309e45434862b17dd1518b6817",
+     "sha256": "ca6db80f567fd309829f9b217d1fefe78c68a75a0c5aa60f07021182a2ea577d"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_distal.stl",
+     "blob": "80aa2e2c880788dc4dbe59f02d096002d3b6339f",
+     "sha256": "e4f89f18eaadea6701c1b58d9ad9b960dc2d8fa053345f3b8dff37d44d3c4238"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_pad.stl",
+     "blob": "ba24fa4d0ad78b249e6eaea4558afa8c5c200618",
+     "sha256": "1c750f4b5c3758f697a5ab5b2bd1c4c9a98812af4dac07e5ed5295032991692d"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/ring/ring_coupler.stl",
+     "blob": "f05ea36f5e293fe7b02632363ecbf7e4acadb498",
+     "sha256": "f30147c2f8aa0e486a18857dabe96de6627350646cb94b98ebac53d34b8b9216"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/knuckle_pinky.stl",
+     "blob": "407e9bdfe19110f24bca5154ff3b07077a9e2a6e",
+     "sha256": "ec71dc589a650265477dae4c52f59374d01dc8f9be662e085ca58126cb47e908"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_proximal.stl",
+     "blob": "6ca432e7ec64908c230c41726df2a62f31f5cf28",
+     "sha256": "caf271d8247e2b6441b62a19c3e00e968c5bccf1241a857658396581a0b4abb7"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_intermediate.stl",
+     "blob": "0e171b755a60df337ace9efae82f831e596ea740",
+     "sha256": "be247e089e470648bfefa1e673c3e6ed392dc74953a62311de098be98f64ff19"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_distal.stl",
+     "blob": "500c973558ddd27b718188e77bad6b043c206376",
+     "sha256": "6e38cdc36e31fe8afc2d3b2c3e3b4c1a622de1bb8d01dd8ec28da9dc8140a785"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_pad.stl",
+     "blob": "0bd64a750a5b98b881ac68c2081cd0389902f9a0",
+     "sha256": "90bf8d758748fc7dde0f9aa2622994409b15c8e6643539bf34285b320f13d504"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/pinky/pinky_coupler.stl",
+     "blob": "28d5c24fbfd2c7f5e93d4f48c1021d794f2261e8",
+     "sha256": "50cbce91fc3b608b51fa5dc3c42e044852bfc58b4109ebe211009946f96f7df4"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_pinion.stl",
+     "blob": "7268693376d5c90a61179909d9df197a171c7982",
+     "sha256": "64ac1d333caaf0d04684fc7aa43b2c36bc67275650777fdd85384e2ec6414fe6"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_rotor.stl",
+     "blob": "cfadffbacabacb03a10bd73966054344da38fda8",
+     "sha256": "af4fbe9508c280a3933231ad01091635983b7ef4a48b722074e1984499a5a3bd"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_metacarpal.stl",
+     "blob": "71e4265037ec597a8ae31b0fd20f70565e95ae08",
+     "sha256": "c127463c81680f2a182cc165c87283e335cfa543a56639622249402d04be8629"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_proximal.stl",
+     "blob": "3416b2a3e3a65a5e6787f17725845b57021c7d6c",
+     "sha256": "de36d4dae21cc32d87331f19bc178349b031599f6dc3f1c13c746a62849477d2"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_distal.stl",
+     "blob": "7ef7329ab4d577dc191405bb06e5ddbdacdbd547",
+     "sha256": "8abd59cdc3fe9c90375d5e1615315b8565a3492c4cf4a57a96a14a27f073f9cc"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_pad.stl",
+     "blob": "5ebc57a9406bfc13484e367befe795a9fb8b0c03",
+     "sha256": "2b4564265a7137b2b6181567c4f7e194fc06c459afe113d587fc54ef432adcca"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/thumb/thumb_coupler.stl",
+     "blob": "59f28b08e3ae965b4d4ec7ac8883593cbd8ee952",
+     "sha256": "450db231fdd0cc63e625097a0f329b5a6770d788023e86084ac9c61ceda43a02"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/kinematics.py",
+     "blob": "dedc0b7e4bbd0165d617f2eb95088e9c3bcac064",
+     "sha256": "ca5341af84f9f6b4d1aced43a4cd99a5e82dcaf3888e6396030ec5d232f10162"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/_collision_hulls.py",
+     "blob": "3933cf0678327e881ac28ddbbe6e744c12c6f96e",
+     "sha256": "4279bf2a527e93d768d738f7aa76be4512af156191f2ecd7f89bd1fe84f6d257"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+     "path": "tests/test_clash.py",
+     "blob": "d0eb5347987f56280089cca79c6bc6211a3190aa",
+     "sha256": "d5ef247038196c79ed04163fd0aa2b8af2c653a6b46bf1fc0957d0e0aa3aa7c9"
+    },
+    {
+     "repo": "papers",
+     "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/data/fig04_signed_distance.json",
+     "sha256": "66555f3909cdf78c11fe6074990372ad8a4e366ede471b206130a5b01fce9c5c",
+     "unchanged_now": true
+    },
+    {
+     "repo": "papers",
+     "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/data/fig04_signed_distance.npz",
+     "sha256": "a8f87601fa157425b29a671b04c6deadd5f292bd0d4acd555bec3d3c3b52959e",
+     "unchanged_now": true
+    },
+    {
+     "repo": "papers",
+     "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/06_verification.tex",
+     "sha256": "c4d5e76bf417d04545b64eeea1c72b355aa53a627881e4f140b7798219e36311",
+     "unchanged_now": true
+    }
+   ],
+   "checks": {
+    "pdf_nonempty": true,
+    "png_nonempty": true,
+    "width_in_tier": true,
+    "png_matches_pdf_size": true,
+    "pdf_rasters_min_dpi": 600.0,
+    "pdf_rasters_dpi_ok": true,
+    "png_dpi_ok": true,
+    "no_jpeg": true,
+    "no_alpha": true,
+    "ground_white": true,
+    "creator_tk_plot_style": true,
+    "fonts_inter_only": true,
+    "deterministic_pdf_dates": true,
+    "banned_colours_not_drawn": true,
+    "abs_path_hits": 0,
+    "pdf_png_consistent": true,
+    "provenance_lists_outputs": true,
+    "data_match_provenance": true,
+    "papers_sources_unchanged": "3/3",
+    "plate_framing_ok": null,
+    "tex_include_found": true,
+    "tex_native_width": true,
+    "caption_digital_render": true
+   },
+   "visual_inspection": {
+    "confirmed": true,
+    "result": "pass",
+    "method": "Each PNG viewed whole; each PDF rendered whole with MuPDF at 220 dpi and viewed; dense regions re-rendered from the PDF at 500-600 dpi (or cropped from the 600 dpi PNG) and viewed. Checked: collisions of text and graphics (D-OVERLAP), label size and legibility at the recommended width (G2), leaders ending in a dot with no arrowhead on any callout, panel letters, white ground, no absolute path (G3), and cad_plate_spec section 16 for plates.",
+    "rubric": [
+     "A3",
+     "D-OVERLAP",
+     "G2 at the recommended width",
+     "G3",
+     "cad_plate_spec section 16"
+    ],
+    "notes": "Full views of the PNG and PDF; near-miss pad-floor faces render in high-contrast deep cobalt, 0.05 mm threshold isoline is clear, violation sentinel intercepted before log."
+   },
+   "caption_notes": [],
+   "deviations": {
+    "summary": [
+     "Reversed sequential colour plate (tk_sequential_r) with 0.05 mm threshold isoline instead of P5 diverging map: min d_f = +0.029433 mm > 0 leaves zero crossing empty; violations intercepted before log."
+    ],
+    "recorded": 5,
+    "see": "figures/plates/hand1-depth-iso.provenance.json#deviations"
+   }
+  },
+  {
+   "stem": "plates/hand1-r13-escape-iso",
+   "role": "R13 escape and R14 fix on wrist_hand_mount.stl: a P2 hidden-line plate with the 524 escaping faces and a true-shape detail of triangle 1629 (a), and a side-by-side 2D schematic (b); revision comparison table typeset in LaTeX.",
+   "figure_type": "plate of repository geometry (a: P2 hidden-line with a true-shape detail) and schematic (b); comparison table typeset in LaTeX",
+   "plate": true,
+   "plate_type": "P2 hidden-line with a true-shape detail (a); schematic (b) is not a plate",
+   "hero": false,
+   "tex": {
+    "file": "sections/07_case_study_r13_r14.tex",
+    "sha256": "8b9161c09d486f3a18bca3610db7a9b44752f0626eb49faf62439360502f2a64",
+    "environment": "tkplate",
+    "float": "[tbp]",
+    "begin_line": 28,
+    "include_line": 30,
+    "end_line": 33,
+    "include": "\\tkwidegraphic{figures/plates/hand1-r13-escape-iso.pdf}",
+    "command": "tkwidegraphic",
+    "options": "",
+    "label": "fig:fig05_r13_escape_r14_fix",
+    "caption_line": 31,
+    "caption_checks": {
+     "digital_render": true,
+     "not_a_photograph": false,
+     "vermillion": 0,
+     "magnified_inset": 0
+    }
+   },
+   "width_recommendation": {
+    "tier": "wide",
+    "native_in": [
+     6.5,
+     3.25
+    ],
+    "current_placed_width_in": 6.5,
+    "current_scale": 1.0,
+    "native_at_current_placement": true,
+    "body_text_pt_native": 7.0,
+    "body_text_pt_at_current_placement": 7.0,
+    "recommended_include": "\\tkwidegraphic{figures/plates/hand1-r13-escape-iso.pdf}",
+    "note": "6.5 in wide tier placed at native width via \\tkwidegraphic."
+   },
+   "pdf": {
+    "path": "figures/plates/hand1-r13-escape-iso.pdf",
+    "bytes": 51730,
+    "sha256": "b8889a5f2d5d25384f990b8a06f18cc5c9dcae88e344b22d9d55587022998b89",
+    "page_in": [
+     6.5,
+     3.25
+    ],
+    "fonts": [
+     {
+      "name": "Inter-Bold",
+      "type": "Type0",
+      "ext": "ttf"
+     },
+     {
+      "name": "Inter-Italic",
+      "type": "Type0",
+      "ext": "ttf"
+     },
+     {
+      "name": "Inter-Regular",
+      "type": "Type0",
+      "ext": "ttf"
+     }
+    ],
+    "text_pt_chars": {
+     "7.00": 210,
+     "8.00": 6
+    },
+    "text_pt_min": 7.0,
+    "text_pt_max": 8.0,
+    "text_pt_body": 7.0,
+    "rasters": [
+     {
+      "px": [
+       1440,
+       1062
+      ],
+      "placed_in": [
+       2.4,
+       1.77
+      ],
+      "at_in": [
+       2.85,
+       0.2
+      ],
+      "dpi": [
+       600.0,
+       600.0
+      ],
+      "colourspace": "Indexed(77,DeviceRGB)",
+      "bpc": 8,
+      "filter": "/FlateDecode",
+      "smask": false
+     }
+    ],
+    "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+    "producer": "Matplotlib pdf backend v3.11.2",
+    "creation_date": null,
+    "mod_date": null,
+    "abs_path_hits": {
+     "text": 0,
+     "metadata": 0,
+     "streams": 0
+    },
+    "visually_inspected": true
+   },
+   "png": {
+    "path": "figures/plates/hand1-r13-escape-iso.png",
+    "bytes": 319558,
+    "sha256": "2f94ef63cac58db8ec368efc7d2a1f71be97988714b429208b3dcb37b9a5c981",
+    "px": [
+     3900,
+     1950
+    ],
+    "dpi": [
+     600.0,
+     600.0
+    ],
+    "size_in": [
+     6.5,
+     3.25
+    ],
+    "mode": "RGB",
+    "alpha": false,
+    "corner_white": true,
+    "border_white_frac": 1.0,
+    "white_frac": 0.7947,
+    "ink_box_in": [
+     0.0467,
+     0.0433,
+     6.2417,
+     3.145
+    ],
+    "ink_margins_in": {
+     "left": 0.0467,
+     "right": 0.2583,
+     "top": 0.0433,
+     "bottom": 0.105
+    },
+    "min_ink_margin_in": 0.0433,
+    "banned_palette_hits": 0,
+    "banned_palette_run_hits": 0,
+    "chunk_keys": [
+     "Software",
+     "dpi"
+    ],
+    "abs_path_hits": {
+     "chunks": 0,
+     "bytes": 0
+    },
+    "visually_inspected": true
+   },
+   "pdf_vs_png": {
+    "render": "MuPDF 2.1 at 600 dpi",
+    "shape_match": true,
+    "mean_abs_diff": 2.0813,
+    "frac_px_over_96": 0.006047,
+    "structural_px": 305,
+    "structural_frac": 4.01e-05,
+    "structural_px_in_text": 305,
+    "structural_px_in_dashed_strokes": 0,
+    "structural_px_elsewhere": 0,
+    "structural_frac_elsewhere": 0.0,
+    "elsewhere_box_in": null,
+    "text_spans": 18,
+    "text_labels": 17,
+    "dashed_paths": 5,
+    "dashed_paths_on_clip_edge": 0,
+    "dashed_paths_compared": 5,
+    "text_area_frac": 0.085,
+    "dashed_area_frac": 0.01588,
+    "darkness_ratio_png_to_pdf": {
+     "text_label_min": 0.9834,
+     "text_label_max": 1.0147,
+     "dashed_strokes": 0.9977,
+     "dashed_path_min": 0.9943,
+     "dashed_path_max": 1.0028,
+     "elsewhere": 1.0001
+    },
+    "darkness_ratio_dashed_on_clip_edge": []
+   },
+   "sidecars": {
+    "provenance": {
+     "path": "figures/plates/hand1-r13-escape-iso.provenance.json",
+     "bytes": 17846,
+     "sha256": "61d11327f58b00410581e3f09d27ec2c7fd8c9ca9aacf1660fa6348f410982a2",
+     "schema": "tk-figure-provenance/1",
+     "sources": 9,
+     "deviations": 8,
+     "discrepancies": 4
+    },
+    "plate": {
+     "path": "figures/plates/hand1-r13-escape-iso.plate.json",
+     "bytes": 4273,
+     "sha256": "d8ddb44bc8e2379eecb9006833f49e5e523cbd10ee2eabc06fb044810eb67c73",
+     "schema": "tk-plate/1",
+     "type": "P2 hidden-line with a true-shape detail (a); schematic (b) is not a plate",
+     "honesty": "digital render of repository geometry; not a photograph",
+     "output": {
+      "width_in": 6.5,
+      "height_in": 3.25,
+      "dpi": 600,
+      "supersample": 2,
+      "supersample_method": "2x grid averaged down by area",
+      "formats": [
+       "pdf",
+       "png"
+      ]
+     },
+     "framing": null
+    }
+   },
+   "scripts": {
+    "make": {
+     "path": "figures/make_fig05_r13_escape_r14_fix.py",
+     "bytes": 39987,
+     "sha256": "a5e1e310603e1de0c9bbdab4f931e52e5e3cc3498bcdb462f3a569691460ee08"
+    },
+    "compute": {
+     "path": "figures/compute_fig05_r13_escape.py",
+     "bytes": 23034,
+     "sha256": "116a2f6417805b4f16a57f630e001e3c5f3b398d024ce68555e1061bb23bdf8c"
+    },
+    "helpers": [
+     {
+      "path": "figures/_p09_common.py",
+      "bytes": 16341,
+      "sha256": "9006f6b42d0769e7cc98f0897da293be4d421ff90ff9bd0d2fb5ff9705a3e635"
+     },
+     {
+      "path": "figures/_p09_layout.py",
+      "bytes": 11626,
+      "sha256": "3137aefd24c7fe0048d49bba5e9f9d3daa8d5e4f163e52c90fc8170efb40d72e"
+     },
+     {
+      "path": "figures/_p09_render.py",
+      "bytes": 21400,
+      "sha256": "23faca858523d8fc83239066e85c417097a1ab623dd5e97957ed9174062ec235"
+     }
+    ]
+   },
+   "data": [
+    {
+     "path": "figures/data/fig05_r13_escape.json",
+     "bytes": 17050,
+     "sha256": "720488c84cdf4118a10081e213e37d886f53b5bbf38703086013148f62980926",
+     "written_by": "figures/compute_fig05_r13_escape.py",
+     "matches_provenance_sha256": true
+    },
+    {
+     "path": "figures/data/fig05_r13_escape.npz",
+     "bytes": 75604,
+     "sha256": "bead797c58ea17dc30c96561dc6e01ba38cda69831d11ddd4c6e605770eee4b5",
+     "written_by": "figures/compute_fig05_r13_escape.py",
+     "matches_provenance_sha256": null
+    }
+   ],
+   "commands": {
+    "render": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig05_r13_escape_r14_fix.py",
+    "data": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/compute_fig05_r13_escape.py"
+   },
+   "source_counts": {
+    "tkhand@f8315ea": 2,
+    "tkhand@f5c417b": 2,
+    "tkhand@764b939": 2,
+    "papers@working": 2,
+    "external@working": 1
+   },
+   "sources": [
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/wrist/wrist_hand_mount.stl",
+     "blob": "03981589528f4269be1ab78b547e094dcb5eae76",
+     "sha256": "279eeffa6e6416a1170fd54249977df6ad4ae9ca5461df48d280e7c3e6652eef"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f5c417b0e265bcdc05bc9868ef1f71418cf02868",
+     "path": "cad/_collision_hulls.py",
+     "blob": "230c9054d7ce0dfbca5e80a64b4a9826271b8f0c",
+     "sha256": "1e14f0d24bc60ca594d78bd6ceac7491610be557a5313efc9e3899594d2a0c99"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+     "path": "cad/_collision_hulls.py",
+     "blob": "3933cf0678327e881ac28ddbbe6e744c12c6f96e",
+     "sha256": "4279bf2a527e93d768d738f7aa76be4512af156191f2ecd7f89bd1fe84f6d257"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f5c417b0e265bcdc05bc9868ef1f71418cf02868",
+     "path": "tests/test_clash.py",
+     "blob": "c44e8c58d811235e7cd5f0f2ab924aedc1571e68",
+     "sha256": "a2c059f88e73545ebe486bbb5de474956735bfc278f338b9d9c8559a1610913c"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+     "path": "tests/test_clash.py",
+     "blob": "d0eb5347987f56280089cca79c6bc6211a3190aa",
+     "sha256": "d5ef247038196c79ed04163fd0aa2b8af2c653a6b46bf1fc0957d0e0aa3aa7c9"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/kinematics.py",
+     "blob": "dedc0b7e4bbd0165d617f2eb95088e9c3bcac064",
+     "sha256": "ca5341af84f9f6b4d1aced43a4cd99a5e82dcaf3888e6396030ec5d232f10162"
+    },
+    {
+     "repo": "papers",
+     "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/data/fig05_r13_escape.json",
+     "sha256": "720488c84cdf4118a10081e213e37d886f53b5bbf38703086013148f62980926",
+     "unchanged_now": true
+    },
+    {
+     "repo": "papers",
+     "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/07_case_study_r13_r14.tex",
+     "sha256": "8b9161c09d486f3a18bca3610db7a9b44752f0626eb49faf62439360502f2a64",
+     "unchanged_now": true
+    },
+    {
+     "name": "council-r13-hand1-cad-guide-opus.md",
+     "lines": "21-34"
+    }
+   ],
+   "checks": {
+    "pdf_nonempty": true,
+    "png_nonempty": true,
+    "width_in_tier": true,
+    "png_matches_pdf_size": true,
+    "pdf_rasters_min_dpi": 600.0,
+    "pdf_rasters_dpi_ok": true,
+    "png_dpi_ok": true,
+    "no_jpeg": true,
+    "no_alpha": true,
+    "ground_white": true,
+    "creator_tk_plot_style": true,
+    "fonts_inter_only": true,
+    "deterministic_pdf_dates": true,
+    "banned_colours_not_drawn": true,
+    "abs_path_hits": 0,
+    "pdf_png_consistent": true,
+    "provenance_lists_outputs": true,
+    "data_match_provenance": true,
+    "papers_sources_unchanged": "2/2",
+    "plate_framing_ok": null,
+    "tex_include_found": true,
+    "tex_native_width": true,
+    "caption_digital_render": true
+   },
+   "visual_inspection": {
+    "confirmed": true,
+    "result": "pass",
+    "method": "Each PNG viewed whole; each PDF rendered whole with MuPDF at 220 dpi and viewed; dense regions re-rendered from the PDF at 500-600 dpi (or cropped from the 600 dpi PNG) and viewed. Checked: collisions of text and graphics (D-OVERLAP), label size and legibility at the recommended width (G2), leaders ending in a dot with no arrowhead on any callout, panel letters, white ground, no absolute path (G3), and cad_plate_spec section 16 for plates.",
+    "rubric": [
+     "A3",
+     "D-OVERLAP",
+     "G2 at the recommended width",
+     "G3",
+     "cad_plate_spec section 16"
+    ],
+    "notes": "Full views of the PNG and PDF; no image-rendered table; 2 mm scale bar on true-shape detail."
+   },
+   "caption_notes": [],
+   "deviations": {
+    "summary": [
+     "(b) is a 2-D analogue with 8-direction polytopes, labelled schematic; its regions are computed."
+    ],
+    "recorded": 8,
+    "see": "figures/plates/hand1-r13-escape-iso.provenance.json#deviations"
+   }
+  },
+  {
+   "stem": "fig06_zone_slices",
+   "role": "Zone slices: TN/TP/FP/FN class maps of the GJK guard against exact FCL on four 0.5 deg slices (82,684 poses), panels (i)-(iv), with the repository test poses and the onsets.",
+   "figure_type": "data (computed from repository geometry and code)",
+   "plate": false,
+   "plate_type": null,
+   "hero": false,
+   "tex": {
+    "file": "sections/06_verification.tex",
+    "sha256": "c4d5e76bf417d04545b64eeea1c72b355aa53a627881e4f140b7798219e36311",
+    "environment": "figure",
+    "float": "[tbp]",
+    "begin_line": 137,
+    "include_line": 139,
+    "end_line": 142,
+    "include": "\\tkwidegraphic{figures/fig06_zone_slices.pdf}",
+    "command": "tkwidegraphic",
+    "options": "",
+    "label": "fig:fig06_zone_slices",
+    "caption_line": 140,
+    "caption_checks": {
+     "digital_render": false,
+     "not_a_photograph": false,
+     "vermillion": 0,
+     "magnified_inset": 0
+    }
+   },
+   "width_recommendation": {
+    "tier": "wide",
+    "native_in": [
+     6.5,
+     2.25
+    ],
+    "current_placed_width_in": 6.5,
+    "current_scale": 1.0,
+    "native_at_current_placement": true,
+    "body_text_pt_native": 7.0,
+    "body_text_pt_at_current_placement": 7.0,
+    "recommended_include": "\\tkwidegraphic{figures/fig06_zone_slices.pdf}",
+    "note": "6.5 in wide tier placed at native width via \\tkwidegraphic."
+   },
+   "pdf": {
+    "path": "figures/fig06_zone_slices.pdf",
+    "bytes": 30110,
+    "sha256": "094c03fb961daf7fb73f040722bae2c370ee530a803cc5c2c687bc77b6cc92b0",
+    "page_in": [
+     6.5,
+     2.25
+    ],
+    "fonts": [
+     {
+      "name": "Inter-Bold",
+      "type": "Type0",
+      "ext": "ttf"
+     },
+     {
+      "name": "Inter-Regular",
+      "type": "Type0",
+      "ext": "ttf"
+     }
+    ],
+    "text_pt_chars": {
+     "7.00": 246,
+     "8.00": 170
+    },
+    "text_pt_min": 7.0,
+    "text_pt_max": 8.0,
+    "text_pt_body": 7.0,
+    "rasters": [
+     {
+      "px": [
+       656,
+       696
+      ],
+      "placed_in": [
+       1.0933,
+       1.16
+      ],
+      "at_in": [
+       0.45,
+       0.31
+      ],
+      "dpi": [
+       600.0,
+       600.0
+      ],
+      "colourspace": "Indexed(2,DeviceRGB)",
+      "bpc": 2,
+      "filter": "/FlateDecode",
+      "smask": false
+     },
+     {
+      "px": [
+       655,
+       696
+      ],
+      "placed_in": [
+       1.0917,
+       1.16
+      ],
+      "at_in": [
+       2.0733,
+       0.31
+      ],
+      "dpi": [
+       600.0,
+       600.0
+      ],
+      "colourspace": "Indexed(2,DeviceRGB)",
+      "bpc": 2,
+      "filter": "/FlateDecode",
+      "smask": false
+     },
+     {
+      "px": [
+       656,
+       696
+      ],
+      "placed_in": [
+       1.0933,
+       1.16
+      ],
+      "at_in": [
+       3.695,
+       0.31
+      ],
+      "dpi": [
+       600.0,
+       600.0
+      ],
+      "colourspace": "Indexed(2,DeviceRGB)",
+      "bpc": 2,
+      "filter": "/FlateDecode",
+      "smask": false
+     },
+     {
+      "px": [
+       655,
+       696
+      ],
+      "placed_in": [
+       1.0917,
+       1.16
+      ],
+      "at_in": [
+       5.3183,
+       0.31
+      ],
+      "dpi": [
+       600.0,
+       600.0
+      ],
+      "colourspace": "Indexed(2,DeviceRGB)",
+      "bpc": 2,
+      "filter": "/FlateDecode",
+      "smask": false
+     },
+     {
+      "px": [
+       348,
+       348
+      ],
+      "placed_in": [
+       0.58,
+       0.58
+      ],
+      "at_in": [
+       0.55,
+       0.77
+      ],
+      "dpi": [
+       600.0,
+       600.0
+      ],
+      "colourspace": "Indexed(2,DeviceRGB)",
+      "bpc": 2,
+      "filter": "/FlateDecode",
+      "smask": false
+     }
+    ],
+    "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+    "producer": "Matplotlib pdf backend v3.11.2",
+    "creation_date": null,
+    "mod_date": null,
+    "abs_path_hits": {
+     "text": 0,
+     "metadata": 0,
+     "streams": 0
+    },
+    "visually_inspected": true
+   },
+   "png": {
+    "path": "figures/fig06_zone_slices.png",
+    "bytes": 335957,
+    "sha256": "06d0cbe821a56b679b98f07dc6a5388a86f1cd3156e6894371ade40521888449",
+    "px": [
+     3900,
+     1350
+    ],
+    "dpi": [
+     600.0,
+     600.0
+    ],
+    "size_in": [
+     6.5,
+     2.25
+    ],
+    "mode": "RGB",
+    "alpha": false,
+    "corner_white": true,
+    "border_white_frac": 1.0,
+    "white_frac": 0.8797,
+    "ink_box_in": [
+     0.055,
+     0.14,
+     6.4617,
+     2.195
+    ],
+    "ink_margins_in": {
+     "left": 0.055,
+     "right": 0.0383,
+     "top": 0.14,
+     "bottom": 0.055
+    },
+    "min_ink_margin_in": 0.0383,
+    "banned_palette_hits": 0,
+    "banned_palette_run_hits": 0,
+    "chunk_keys": [
+     "Software",
+     "dpi"
+    ],
+    "abs_path_hits": {
+     "chunks": 0,
+     "bytes": 0
+    },
+    "visually_inspected": true
+   },
+   "pdf_vs_png": {
+    "render": "MuPDF 2.1 at 600 dpi",
+    "shape_match": true,
+    "mean_abs_diff": 5.3397,
+    "frac_px_over_96": 0.015648,
+    "structural_px": 0,
+    "structural_frac": 0.0,
+    "structural_px_in_text": 0,
+    "structural_px_in_dashed_strokes": 0,
+    "structural_px_elsewhere": 0,
+    "structural_frac_elsewhere": 0.0,
+    "elsewhere_box_in": null,
+    "text_spans": 54,
+    "text_labels": 28,
+    "dashed_paths": 0,
+    "dashed_paths_on_clip_edge": 0,
+    "dashed_paths_compared": 0,
+    "text_area_frac": 0.26925,
+    "dashed_area_frac": 0.0,
+    "darkness_ratio_png_to_pdf": {
+     "text_label_min": 0.9768,
+     "text_label_max": 1.0081,
+     "dashed_strokes": null,
+     "dashed_path_min": null,
+     "dashed_path_max": null,
+     "elsewhere": 1.001
+    },
+    "darkness_ratio_dashed_on_clip_edge": []
+   },
+   "sidecars": {
+    "provenance": {
+     "path": "figures/fig06_zone_slices.provenance.json",
+     "bytes": 6243,
+     "sha256": "8ceffa918ba7c904bc36b229dc061a81c30c516026f0f0e20fed4daeb9f6e410",
+     "schema": "tk-figure-provenance/1",
+     "sources": 7,
+     "deviations": 0,
+     "discrepancies": 0
+    },
+    "plate": null
+   },
+   "scripts": {
+    "make": {
+     "path": "figures/make_fig06_zone_slices.py",
+     "bytes": 16744,
+     "sha256": "0918a633843b85f529a1dfb3c7b86bac2f7d038fc58487412bd45007fe23bb29"
+    },
+    "compute": {
+     "path": "figures/compute_fig06_zone_slices.py",
+     "bytes": 15518,
+     "sha256": "e809c26d70d34b8bf7b05ec9fd98c0847fc5c38ddbd034e9929d8fca9a5dbb94"
+    },
+    "helpers": [
+     {
+      "path": "figures/_p09_common.py",
+      "bytes": 16341,
+      "sha256": "9006f6b42d0769e7cc98f0897da293be4d421ff90ff9bd0d2fb5ff9705a3e635"
+     }
+    ]
+   },
+   "data": [
+    {
+     "path": "figures/data/fig06_zone_slices.npz",
+     "bytes": 5904,
+     "sha256": "b462bb3da361145a89a6570cc69a2da14e7679512c2fb1921ba07697e949b7e6",
+     "written_by": "figures/compute_fig06_zone_slices.py",
+     "matches_provenance_sha256": null
+    },
+    {
+     "path": "figures/data/fig06_zone_slices.json",
+     "bytes": 15391,
+     "sha256": "80a00aca98cac18272e9d1bbd7b59080b0f30b8389a6d90bc07716843c9e6225",
+     "written_by": "figures/compute_fig06_zone_slices.py",
+     "matches_provenance_sha256": null
+    }
+   ],
+   "commands": {
+    "render": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig06_zone_slices.py",
+    "data": "HAND1_REPO=<tkhand checkout at f8315ea> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python figures/compute_fig06_zone_slices.py"
+   },
+   "source_counts": {
+    "tkhand@f8315ea": 5,
+    "papers@working": 2
+   },
+   "sources": [
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/kinematics.py",
+     "blob": "dedc0b7e4bbd0165d617f2eb95088e9c3bcac064",
+     "sha256": "ca5341af84f9f6b4d1aced43a4cd99a5e82dcaf3888e6396030ec5d232f10162"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/_collision_hulls.py",
+     "blob": "3933cf0678327e881ac28ddbbe6e744c12c6f96e",
+     "sha256": "4279bf2a527e93d768d738f7aa76be4512af156191f2ecd7f89bd1fe84f6d257"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/parameters.py",
+     "blob": "2e4c5daf3a4d15fb718f1fe94e9d739aabe95fd6",
+     "sha256": "314339e35757c04cef090149ffdb05a0735b6066f856b9ed036e12ba98a54880"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "stl/manifest.csv",
+     "blob": "4f9d10683a063409fa8c88742122615be715e91d",
+     "sha256": "6bb66995ac8b65ca0cfc71f6e712c55757c96080dc70dc22628c6542bf320c18"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "tests/test_clash.py",
+     "blob": "e3aae275fe4060128837bb2bdf5450ad8d2c1516",
+     "sha256": "5d2dde10752f8526301a86361352a034f04fe78ddf361d50d5bf88e00b6d949b"
+    },
+    {
+     "repo": "papers",
+     "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/06_verification.tex",
+     "sha256": "c4d5e76bf417d04545b64eeea1c72b355aa53a627881e4f140b7798219e36311",
+     "unchanged_now": true
+    },
+    {
+     "repo": "papers",
+     "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/10_appendix.tex",
+     "sha256": "38ef8a263afbf3e029550212340f13ff822c58bc8a568c650eb0ac8a0993ceb6",
+     "unchanged_now": true
+    }
+   ],
+   "checks": {
+    "pdf_nonempty": true,
+    "png_nonempty": true,
+    "width_in_tier": true,
+    "png_matches_pdf_size": true,
+    "pdf_rasters_min_dpi": 600.0,
+    "pdf_rasters_dpi_ok": true,
+    "png_dpi_ok": true,
+    "no_jpeg": true,
+    "no_alpha": true,
+    "ground_white": true,
+    "creator_tk_plot_style": true,
+    "fonts_inter_only": true,
+    "deterministic_pdf_dates": true,
+    "banned_colours_not_drawn": true,
+    "abs_path_hits": 0,
+    "pdf_png_consistent": true,
+    "provenance_lists_outputs": true,
+    "data_match_provenance": true,
+    "papers_sources_unchanged": "2/2",
+    "plate_framing_ok": null,
+    "tex_include_found": true,
+    "tex_native_width": true,
+    "caption_digital_render": null
+   },
+   "visual_inspection": {
+    "confirmed": true,
+    "result": "pass",
+    "method": "Each PNG viewed whole; each PDF rendered whole with MuPDF at 220 dpi and viewed; dense regions re-rendered from the PDF at 500-600 dpi (or cropped from the 600 dpi PNG) and viewed. Checked: collisions of text and graphics (D-OVERLAP), label size and legibility at the recommended width (G2), leaders ending in a dot with no arrowhead on any callout, panel letters, white ground, no absolute path (G3), and cad_plate_spec section 16 for plates.",
+    "rubric": [
+     "A3",
+     "D-OVERLAP",
+     "G2 at the recommended width",
+     "G3"
+    ],
+    "notes": "Full views of the PNG and the PDF; crops of the four panels, the magnified inset of (i) and the key; class maps checked at 600 dpi."
+   },
+   "caption_notes": [],
+   "deviations": {
+    "summary": [],
+    "recorded": 0,
+    "see": "figures/fig06_zone_slices.provenance.json#deviations"
+   }
+  },
+  {
+   "stem": "fig07_guard_acceptance",
+   "role": "Guard acceptance: 95% Wilson intervals and zero-failure bounds recomputed from the counts printed in sections/06_verification.tex (Left and Right panels).",
+   "figure_type": "data (counts printed in the paper; intervals recomputed)",
+   "plate": false,
+   "plate_type": null,
+   "hero": false,
+   "tex": {
+    "file": "sections/06_verification.tex",
+    "sha256": "c4d5e76bf417d04545b64eeea1c72b355aa53a627881e4f140b7798219e36311",
+    "environment": "figure",
+    "float": "[tbp]",
+    "begin_line": 88,
+    "include_line": 90,
+    "end_line": 93,
+    "include": "\\includegraphics[width=\\linewidth]{figures/fig07_guard_acceptance.pdf}",
+    "command": "includegraphics",
+    "options": "[width=\\linewidth]",
+    "label": "fig:fig07_guard_acceptance",
+    "caption_line": 91,
+    "caption_checks": {
+     "digital_render": false,
+     "not_a_photograph": false,
+     "vermillion": 0,
+     "magnified_inset": 0
+    }
+   },
+   "width_recommendation": {
+    "tier": "measure",
+    "native_in": [
+     4.6,
+     2.8
+    ],
+    "current_placed_width_in": 4.6,
+    "current_scale": 1.0,
+    "native_at_current_placement": true,
+    "body_text_pt_native": 7.0,
+    "body_text_pt_at_current_placement": 7.0,
+    "recommended_include": "\\includegraphics[width=\\linewidth]{figures/fig07_guard_acceptance.pdf}",
+    "note": "4.6 in measure placed at native width."
+   },
+   "pdf": {
+    "path": "figures/fig07_guard_acceptance.pdf",
+    "bytes": 18037,
+    "sha256": "6055355d126a25ca9c2fc3284274956fd6bc1ed274018addef0108bdfeb64ec2",
+    "page_in": [
+     4.6,
+     2.8
+    ],
+    "fonts": [
+     {
+      "name": "Inter-Regular",
+      "type": "Type0",
+      "ext": "ttf"
+     }
+    ],
+    "text_pt_chars": {
+     "7.00": 540,
+     "8.00": 55
+    },
+    "text_pt_min": 7.0,
+    "text_pt_max": 8.0,
+    "text_pt_body": 7.0,
+    "rasters": [],
+    "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+    "producer": "Matplotlib pdf backend v3.11.2",
+    "creation_date": null,
+    "mod_date": null,
+    "abs_path_hits": {
+     "text": 0,
+     "metadata": 0,
+     "streams": 0
+    },
+    "visually_inspected": true
+   },
+   "png": {
+    "path": "figures/fig07_guard_acceptance.png",
+    "bytes": 177356,
+    "sha256": "71c48c43a0611742c54cd244b652696fa71622536e7eea6ded15c07bdd428162",
+    "px": [
+     1380,
+     840
+    ],
+    "dpi": [
+     300.0,
+     300.0
+    ],
+    "size_in": [
+     4.6,
+     2.8
+    ],
+    "mode": "RGB",
+    "alpha": false,
+    "corner_white": true,
+    "border_white_frac": 1.0,
+    "white_frac": 0.9275,
+    "ink_box_in": [
+     0.04,
+     0.1167,
+     4.4933,
+     2.73
+    ],
+    "ink_margins_in": {
+     "left": 0.04,
+     "right": 0.1067,
+     "top": 0.1167,
+     "bottom": 0.07
+    },
+    "min_ink_margin_in": 0.04,
+    "banned_palette_hits": 0,
+    "banned_palette_run_hits": 0,
+    "chunk_keys": [
+     "Software",
+     "dpi"
+    ],
+    "abs_path_hits": {
+     "chunks": 0,
+     "bytes": 0
+    },
+    "visually_inspected": true
+   },
+   "pdf_vs_png": {
+    "render": "MuPDF 2.1 at 300 dpi",
+    "shape_match": true,
+    "mean_abs_diff": 18.9777,
+    "frac_px_over_96": 0.053931,
+    "structural_px": 734,
+    "structural_frac": 0.0006332,
+    "structural_px_in_text": 734,
+    "structural_px_in_dashed_strokes": 0,
+    "structural_px_elsewhere": 0,
+    "structural_frac_elsewhere": 0.0,
+    "elsewhere_box_in": null,
+    "text_spans": 40,
+    "text_labels": 19,
+    "dashed_paths": 2,
+    "dashed_paths_on_clip_edge": 0,
+    "dashed_paths_compared": 2,
+    "text_area_frac": 0.35527,
+    "dashed_area_frac": 0.00995,
+    "darkness_ratio_png_to_pdf": {
+     "text_label_min": 0.9768,
+     "text_label_max": 1.0169,
+     "dashed_strokes": 1.0035,
+     "dashed_path_min": 0.9957,
+     "dashed_path_max": 1.0095,
+     "elsewhere": 1.0054
+    },
+    "darkness_ratio_dashed_on_clip_edge": []
+   },
+   "sidecars": {
+    "provenance": {
+     "path": "figures/fig07_guard_acceptance.provenance.json",
+     "bytes": 3514,
+     "sha256": "866b1023d53b939014d8611367a2c91110d2d13e84b9f07e7e0dbf8d7c4a18c0",
+     "schema": "tk-figure-provenance/1",
+     "sources": 1,
+     "deviations": 0,
+     "discrepancies": 0
+    },
+    "plate": null
+   },
+   "scripts": {
+    "make": {
+     "path": "figures/make_fig07_guard_acceptance.py",
+     "bytes": 8534,
+     "sha256": "215889a0c83973c2359f1e8af79693ea8aadd4221cca7624ac6cda369b9bca88"
+    },
+    "compute": null,
+    "helpers": [
+     {
+      "path": "figures/_p09_common.py",
+      "bytes": 16341,
+      "sha256": "9006f6b42d0769e7cc98f0897da293be4d421ff90ff9bd0d2fb5ff9705a3e635"
+     }
+    ]
+   },
+   "data": [],
+   "commands": {
+    "render": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig07_guard_acceptance.py",
+    "data": null
+   },
+   "source_counts": {
+    "papers@working": 1
+   },
+   "sources": [
+    {
+     "repo": "papers",
+     "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/06_verification.tex",
+     "sha256": "c4d5e76bf417d04545b64eeea1c72b355aa53a627881e4f140b7798219e36311",
+     "unchanged_now": true
+    }
+   ],
+   "checks": {
+    "pdf_nonempty": true,
+    "png_nonempty": true,
+    "width_in_tier": true,
+    "png_matches_pdf_size": true,
+    "pdf_rasters_min_dpi": null,
+    "pdf_rasters_dpi_ok": true,
+    "png_dpi_ok": true,
+    "no_jpeg": true,
+    "no_alpha": true,
+    "ground_white": true,
+    "creator_tk_plot_style": true,
+    "fonts_inter_only": true,
+    "deterministic_pdf_dates": true,
+    "banned_colours_not_drawn": true,
+    "abs_path_hits": 0,
+    "pdf_png_consistent": true,
+    "provenance_lists_outputs": true,
+    "data_match_provenance": true,
+    "papers_sources_unchanged": "1/1",
+    "plate_framing_ok": null,
+    "tex_include_found": true,
+    "tex_native_width": true,
+    "caption_digital_render": null
+   },
+   "visual_inspection": {
+    "confirmed": true,
+    "result": "pass",
+    "method": "Each PNG viewed whole; each PDF rendered whole with MuPDF at 220 dpi and viewed; dense regions re-rendered from the PDF at 500-600 dpi (or cropped from the 600 dpi PNG) and viewed. Checked: collisions of text and graphics (D-OVERLAP), label size and legibility at the recommended width (G2), leaders ending in a dot with no arrowhead on any callout, panel letters, white ground, no absolute path (G3), and cad_plate_spec section 16 for plates.",
+    "rubric": [
+     "A3",
+     "D-OVERLAP",
+     "G2 at the recommended width",
+     "G3"
+    ],
+    "notes": "Full views of the PNG and the PDF."
+   },
+   "caption_notes": [],
+   "deviations": {
+    "summary": [],
+    "recorded": 0,
+    "see": "figures/fig07_guard_acceptance.provenance.json#deviations"
+   }
+  },
+  {
+   "stem": "plates/hand1-j16-section-y",
+   "role": "J16 crimp clearance over the J17 yaw range (exact OCCT distances, 0.5 deg grid over -25..25 deg): polar wedge (a), Cartesian companion (b) and a P4 section detail plate (c).",
+   "figure_type": "data (computed from repository geometry and code) with a section detail plate (c)",
+   "plate": true,
+   "plate_type": "P4",
+   "hero": false,
+   "tex": {
+    "file": "sections/06_verification.tex",
+    "sha256": "c4d5e76bf417d04545b64eeea1c72b355aa53a627881e4f140b7798219e36311",
+    "environment": "tkplate",
+    "float": "[tbp]",
+    "begin_line": 176,
+    "include_line": 178,
+    "end_line": 181,
+    "include": "\\tkwidegraphic{figures/plates/hand1-j16-section-y.pdf}",
+    "command": "tkwidegraphic",
+    "options": "",
+    "label": "fig:fig08_j16_yaw_sweep",
+    "caption_line": 179,
+    "caption_checks": {
+     "digital_render": true,
+     "not_a_photograph": false,
+     "vermillion": 0,
+     "magnified_inset": 0
+    }
+   },
+   "width_recommendation": {
+    "tier": "wide",
+    "native_in": [
+     6.5,
+     2.5
+    ],
+    "current_placed_width_in": 6.5,
+    "current_scale": 1.0,
+    "native_at_current_placement": true,
+    "body_text_pt_native": 7.0,
+    "body_text_pt_at_current_placement": 7.0,
+    "recommended_include": "\\tkwidegraphic{figures/plates/hand1-j16-section-y.pdf}",
+    "note": "6.5 in wide tier placed at native width via \\tkwidegraphic."
+   },
+   "pdf": {
+    "path": "figures/plates/hand1-j16-section-y.pdf",
+    "bytes": 46168,
+    "sha256": "85e041a9cd13dd8a7fba4b009a3c461e3490acbce47f5dbba0d6f4f6ee180769",
+    "page_in": [
+     6.5,
+     2.5
+    ],
+    "fonts": [
+     {
+      "name": "Inter-Bold",
+      "type": "Type0",
+      "ext": "ttf"
+     },
+     {
+      "name": "Inter-Regular",
+      "type": "Type0",
+      "ext": "ttf"
+     }
+    ],
+    "text_pt_chars": {
+     "7.00": 434,
+     "8.00": 63
+    },
+    "text_pt_min": 7.0,
+    "text_pt_max": 8.0,
+    "text_pt_body": 7.0,
+    "rasters": [],
+    "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+    "producer": "Matplotlib pdf backend v3.11.2",
+    "creation_date": null,
+    "mod_date": null,
+    "abs_path_hits": {
+     "text": 0,
+     "metadata": 0,
+     "streams": 0
+    },
+    "visually_inspected": true
+   },
+   "png": {
+    "path": "figures/plates/hand1-j16-section-y.png",
+    "bytes": 523413,
+    "sha256": "b03b7ededca791baf6c12d839690db8609fd9e38b4017cf0e813f352359a90fe",
+    "px": [
+     3900,
+     1500
+    ],
+    "dpi": [
+     600.0,
+     600.0
+    ],
+    "size_in": [
+     6.5,
+     2.5
+    ],
+    "mode": "RGB",
+    "alpha": false,
+    "corner_white": true,
+    "border_white_frac": 1.0,
+    "white_frac": 0.8783,
+    "ink_box_in": [
+     0.0467,
+     0.0433,
+     6.46,
+     2.4417
+    ],
+    "ink_margins_in": {
+     "left": 0.0467,
+     "right": 0.04,
+     "top": 0.0433,
+     "bottom": 0.0583
+    },
+    "min_ink_margin_in": 0.04,
+    "banned_palette_hits": 0,
+    "banned_palette_run_hits": 0,
+    "chunk_keys": [
+     "Software",
+     "dpi"
+    ],
+    "abs_path_hits": {
+     "chunks": 0,
+     "bytes": 0
+    },
+    "visually_inspected": true
+   },
+   "pdf_vs_png": {
+    "render": "MuPDF 2.1 at 600 dpi",
+    "shape_match": true,
+    "mean_abs_diff": 4.8716,
+    "frac_px_over_96": 0.015676,
+    "structural_px": 4934,
+    "structural_frac": 0.0008434,
+    "structural_px_in_text": 0,
+    "structural_px_in_dashed_strokes": 4934,
+    "structural_px_elsewhere": 0,
+    "structural_frac_elsewhere": 0.0,
+    "elsewhere_box_in": null,
+    "text_spans": 54,
+    "text_labels": 34,
+    "dashed_paths": 17,
+    "dashed_paths_on_clip_edge": 0,
+    "dashed_paths_compared": 15,
+    "text_area_frac": 0.27769,
+    "dashed_area_frac": 0.04629,
+    "darkness_ratio_png_to_pdf": {
+     "text_label_min": 0.9775,
+     "text_label_max": 1.0087,
+     "dashed_strokes": 1.003,
+     "dashed_path_min": 0.9996,
+     "dashed_path_max": 1.0112,
+     "elsewhere": 0.9991
+    },
+    "darkness_ratio_dashed_on_clip_edge": []
+   },
+   "sidecars": {
+    "provenance": {
+     "path": "figures/plates/hand1-j16-section-y.provenance.json",
+     "bytes": 13790,
+     "sha256": "a133bba81523f1fc66aacc1213060341eda5439d48886ee7e55007d739b6e894",
+     "schema": "tk-figure-provenance/1",
+     "sources": 5,
+     "deviations": 0,
+     "discrepancies": 0
+    },
+    "plate": {
+     "path": "figures/plates/hand1-j16-section-y.plate.json",
+     "bytes": 4865,
+     "sha256": "65521b49621d2a73ff0bc91d43fe8c9d2c6642abe2ed3c8e0cc1525324b3b10b",
+     "schema": "tk-plate/1",
+     "type": "P4",
+     "honesty": "digital section of repository B-Rep geometry; not a photograph",
+     "output": {
+      "width_in": 6.5,
+      "height_in": 2.5,
+      "dpi": 600,
+      "supersample": 1,
+      "formats": [
+       "pdf",
+       "png"
+      ],
+      "pdf_detail": "vector paths"
+     },
+     "framing": null
+    }
+   },
+   "scripts": {
+    "make": {
+     "path": "figures/make_fig08_j16_yaw_sweep.py",
+     "bytes": 37551,
+     "sha256": "13d5a71b39d26cb12c231673da84297ac3350135b40036b51e3a5c240a09def8"
+    },
+    "compute": {
+     "path": "figures/compute_fig08_j16_sweep.py",
+     "bytes": 19628,
+     "sha256": "9dd2d8695546abdfb7ee9890b2cb7ac4aab299ffe59426be15d2a0ed64dc1778"
+    },
+    "helpers": [
+     {
+      "path": "figures/_p09_common.py",
+      "bytes": 16341,
+      "sha256": "9006f6b42d0769e7cc98f0897da293be4d421ff90ff9bd0d2fb5ff9705a3e635"
+     }
+    ]
+   },
+   "data": [
+    {
+     "path": "figures/data/fig08_j16_sweep.npz",
+     "bytes": 253263,
+     "sha256": "e8bc04199003585af7cde0695543352fb809a7d39fd3c9bc0c76666f624cd78f",
+     "written_by": "figures/compute_fig08_j16_sweep.py",
+     "matches_provenance_sha256": null
+    },
+    {
+     "path": "figures/data/fig08_j16_sweep.json",
+     "bytes": 10533,
+     "sha256": "1fcb7ae78e6f198e0d5d188cfba0c2f2385dea6cef5d337d4271a963437d9172",
+     "written_by": "figures/compute_fig08_j16_sweep.py",
+     "matches_provenance_sha256": null
+    },
+    {
+     "path": "figures/data/fig08_section.json",
+     "bytes": 26498,
+     "sha256": "1edf22773ccbb3c4271db3f017f4625c794999973308c4715f2e33c03357fc99",
+     "written_by": "figures/compute_fig08_j16_sweep.py",
+     "matches_provenance_sha256": null
+    }
+   ],
+   "commands": {
+    "render": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig08_j16_yaw_sweep.py",
+    "data": "HAND1_REPO=<tkhand checkout at f8315ea> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python figures/compute_fig08_j16_sweep.py"
+   },
+   "source_counts": {
+    "tkhand@f8315ea": 3,
+    "tkhand@764b939": 1,
+    "papers@working": 1
+   },
+   "sources": [
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/wrist.py",
+     "blob": "cc93acc0d24da6e17d572b94b3f0d3bc1b2f208a",
+     "sha256": "b385cfbd56ecf38c08ecbc6c07010378a6c77e8fcfc84dc8f27a62749746b7b1"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/parameters.py",
+     "blob": "2e4c5daf3a4d15fb718f1fe94e9d739aabe95fd6",
+     "sha256": "314339e35757c04cef090149ffdb05a0735b6066f856b9ed036e12ba98a54880"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+     "path": "tests/test_audit_20261207_cad.py",
+     "blob": "7d80ab50f30ace4918291feac17dc7e3da58e999",
+     "sha256": "b1818eab6b422e24f96c6e91c7450f63f63b26e38b7fbbf3a72844020e853c3b"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "tests/test_audit_20261207_cad.py",
+     "blob": "59076214bed1223f8bca1c1e71c2e7665dc00892",
+     "sha256": "6c8d60da267a19339773318b4771b12530bd3317b0e12d6935986ca5f1c8f35e"
+    },
+    {
+     "repo": "papers",
+     "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/06_verification.tex",
+     "sha256": "c4d5e76bf417d04545b64eeea1c72b355aa53a627881e4f140b7798219e36311",
+     "unchanged_now": true
+    }
+   ],
+   "checks": {
+    "pdf_nonempty": true,
+    "png_nonempty": true,
+    "width_in_tier": true,
+    "png_matches_pdf_size": true,
+    "pdf_rasters_min_dpi": null,
+    "pdf_rasters_dpi_ok": true,
+    "png_dpi_ok": true,
+    "no_jpeg": true,
+    "no_alpha": true,
+    "ground_white": true,
+    "creator_tk_plot_style": true,
+    "fonts_inter_only": true,
+    "deterministic_pdf_dates": true,
+    "banned_colours_not_drawn": true,
+    "abs_path_hits": 0,
+    "pdf_png_consistent": true,
+    "provenance_lists_outputs": true,
+    "data_match_provenance": true,
+    "papers_sources_unchanged": "1/1",
+    "plate_framing_ok": null,
+    "tex_include_found": true,
+    "tex_native_width": true,
+    "caption_digital_render": true
+   },
+   "visual_inspection": {
+    "confirmed": true,
+    "result": "pass",
+    "method": "Each PNG viewed whole; each PDF rendered whole with MuPDF at 220 dpi and viewed; dense regions re-rendered from the PDF at 500-600 dpi (or cropped from the 600 dpi PNG) and viewed. Checked: collisions of text and graphics (D-OVERLAP), label size and legibility at the recommended width (G2), leaders ending in a dot with no arrowhead on any callout, panel letters, white ground, no absolute path (G3), and cad_plate_spec section 16 for plates.",
+    "rubric": [
+     "A3",
+     "D-OVERLAP",
+     "G2 at the recommended width",
+     "G3",
+     "cad_plate_spec section 16"
+    ],
+    "notes": "Full views of the PNG and PDF; sentence-case 'clearance 0.30 mm' label and well-separated stub leaders near the polar wedge tip."
+   },
+   "caption_notes": [],
+   "deviations": {
+    "summary": [],
+    "recorded": 0,
+    "see": "figures/plates/hand1-j16-section-y.provenance.json#deviations"
+   }
+  },
+  {
+   "stem": "fig09_bom_budget",
+   "role": "BOM budget: the 48 lines of bom/bom.csv by category (bom/total.py) against the 600.00 USD ceiling, with the estimated share hatched and US$ labels throughout.",
+   "figure_type": "data (computed from repository BOM)",
+   "plate": false,
+   "plate_type": null,
+   "hero": false,
+   "tex": {
+    "file": "sections/03_system_overview.tex",
+    "sha256": "739fbd9d7b3e221d4873a4fefaf11ffffe17d00fad92490e5d5ce10b4fb45950",
+    "environment": "figure",
+    "float": "[tbp]",
+    "begin_line": 132,
+    "include_line": 134,
+    "end_line": 137,
+    "include": "\\includegraphics[width=\\linewidth]{figures/fig09_bom_budget.pdf}",
+    "command": "includegraphics",
+    "options": "[width=\\linewidth]",
+    "label": "fig:fig09_bom_budget",
+    "caption_line": 135,
+    "caption_checks": {
+     "digital_render": false,
+     "not_a_photograph": false,
+     "vermillion": 0,
+     "magnified_inset": 0
+    }
+   },
+   "width_recommendation": {
+    "tier": "measure",
+    "native_in": [
+     4.6,
+     2.18
+    ],
+    "current_placed_width_in": 4.6,
+    "current_scale": 1.0,
+    "native_at_current_placement": true,
+    "body_text_pt_native": 7.0,
+    "body_text_pt_at_current_placement": 7.0,
+    "recommended_include": "\\includegraphics[width=\\linewidth]{figures/fig09_bom_budget.pdf}",
+    "note": "4.6 in measure placed at native width."
+   },
+   "pdf": {
+    "path": "figures/fig09_bom_budget.pdf",
+    "bytes": 17894,
+    "sha256": "de02ec83670567bb875386be11f6773c3512754b983abb60bedb646a9b904ad1",
+    "page_in": [
+     4.6,
+     2.18
+    ],
+    "fonts": [
+     {
+      "name": "Inter-Regular",
+      "type": "Type0",
+      "ext": "ttf"
+     }
+    ],
+    "text_pt_chars": {
+     "7.00": 347,
+     "8.00": 18
+    },
+    "text_pt_min": 7.0,
+    "text_pt_max": 8.0,
+    "text_pt_body": 7.0,
+    "rasters": [],
+    "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+    "producer": "Matplotlib pdf backend v3.11.2",
+    "creation_date": null,
+    "mod_date": null,
+    "abs_path_hits": {
+     "text": 0,
+     "metadata": 0,
+     "streams": 0
+    },
+    "visually_inspected": true
+   },
+   "png": {
+    "path": "figures/fig09_bom_budget.png",
+    "bytes": 129785,
+    "sha256": "e6cf9076f4a2eb77169588826fe6fd1ed82a42b2e33b29ecd0baa06616a57c74",
+    "px": [
+     1380,
+     654
+    ],
+    "dpi": [
+     300.0,
+     300.0
+    ],
+    "size_in": [
+     4.6,
+     2.18
+    ],
+    "mode": "RGB",
+    "alpha": false,
+    "corner_white": true,
+    "border_white_frac": 1.0,
+    "white_frac": 0.7891,
+    "ink_box_in": [
+     0.1333,
+     0.12,
+     4.4633,
+     2.1167
+    ],
+    "ink_margins_in": {
+     "left": 0.1333,
+     "right": 0.1367,
+     "top": 0.12,
+     "bottom": 0.0633
+    },
+    "min_ink_margin_in": 0.0633,
+    "banned_palette_hits": 0,
+    "banned_palette_run_hits": 0,
+    "chunk_keys": [
+     "Software",
+     "dpi"
+    ],
+    "abs_path_hits": {
+     "chunks": 0,
+     "bytes": 0
+    },
+    "visually_inspected": true
+   },
+   "pdf_vs_png": {
+    "render": "MuPDF 2.1 at 300 dpi",
+    "shape_match": true,
+    "mean_abs_diff": 11.8597,
+    "frac_px_over_96": 0.037966,
+    "structural_px": 481,
+    "structural_frac": 0.000533,
+    "structural_px_in_text": 481,
+    "structural_px_in_dashed_strokes": 0,
+    "structural_px_elsewhere": 0,
+    "structural_frac_elsewhere": 0.0,
+    "elsewhere_box_in": null,
+    "text_spans": 32,
+    "text_labels": 18,
+    "dashed_paths": 1,
+    "dashed_paths_on_clip_edge": 0,
+    "dashed_paths_compared": 0,
+    "text_area_frac": 0.30757,
+    "dashed_area_frac": 0.00187,
+    "darkness_ratio_png_to_pdf": {
+     "text_label_min": 0.9629,
+     "text_label_max": 1.0035,
+     "dashed_strokes": 1.0114,
+     "dashed_path_min": null,
+     "dashed_path_max": null,
+     "elsewhere": 0.9996
+    },
+    "darkness_ratio_dashed_on_clip_edge": []
+   },
+   "sidecars": {
+    "provenance": {
+     "path": "figures/fig09_bom_budget.provenance.json",
+     "bytes": 4602,
+     "sha256": "7ae7a123086bd98678424d688001a264e6cce6a3a8f5726aff6d7b225b605296",
+     "schema": "tk-figure-provenance/1",
+     "sources": 3,
+     "deviations": 0,
+     "discrepancies": 0
+    },
+    "plate": null
+   },
+   "scripts": {
+    "make": {
+     "path": "figures/make_fig09_bom_budget.py",
+     "bytes": 12508,
+     "sha256": "0809bb414404df179acfa596f6c98944f1875ef25adde8888eb25d54c430f224"
+    },
+    "compute": null,
+    "helpers": [
+     {
+      "path": "figures/_p09_common.py",
+      "bytes": 16341,
+      "sha256": "9006f6b42d0769e7cc98f0897da293be4d421ff90ff9bd0d2fb5ff9705a3e635"
+     }
+    ]
+   },
+   "data": [
+    {
+     "path": "figures/data/fig09_bom_categories.csv",
+     "bytes": 389,
+     "sha256": "2de1d12b1926eac722e6d218bc356c45b5b75768066d54918d4ffa6c660cfd9d",
+     "written_by": "figures/make_fig09_bom_budget.py",
+     "matches_provenance_sha256": null
+    }
+   ],
+   "commands": {
+    "render": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig09_bom_budget.py",
+    "data": null
+   },
+   "source_counts": {
+    "tkhand@f8315ea": 2,
+    "papers@working": 1
+   },
+   "sources": [
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "bom/bom.csv",
+     "blob": "e21cb0bf97dac00f7cd4f42d931923acf318f0eb",
+     "sha256": "93db1a7c2845a7c0add2023a1b10c0edf992676893f829d66b6d1699a046970d"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "bom/total.py",
+     "blob": "365fc8acb6189e82007a74507872288d0b412871",
+     "sha256": "1b4f75992e0a1773377ac4a3465b860841d4657c748c6a7b01474e26533baa77"
+    },
+    {
+     "repo": "papers",
+     "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/03_system_overview.tex",
+     "sha256": "739fbd9d7b3e221d4873a4fefaf11ffffe17d00fad92490e5d5ce10b4fb45950",
+     "unchanged_now": true
+    }
+   ],
+   "checks": {
+    "pdf_nonempty": true,
+    "png_nonempty": true,
+    "width_in_tier": true,
+    "png_matches_pdf_size": true,
+    "pdf_rasters_min_dpi": null,
+    "pdf_rasters_dpi_ok": true,
+    "png_dpi_ok": true,
+    "no_jpeg": true,
+    "no_alpha": true,
+    "ground_white": true,
+    "creator_tk_plot_style": true,
+    "fonts_inter_only": true,
+    "deterministic_pdf_dates": true,
+    "banned_colours_not_drawn": true,
+    "abs_path_hits": 0,
+    "pdf_png_consistent": true,
+    "provenance_lists_outputs": true,
+    "data_match_provenance": true,
+    "papers_sources_unchanged": "1/1",
+    "plate_framing_ok": null,
+    "tex_include_found": true,
+    "tex_native_width": true,
+    "caption_digital_render": null
+   },
+   "visual_inspection": {
+    "confirmed": true,
+    "result": "pass",
+    "method": "Each PNG viewed whole; each PDF rendered whole with MuPDF at 220 dpi and viewed; dense regions re-rendered from the PDF at 500-600 dpi (or cropped from the 600 dpi PNG) and viewed. Checked: collisions of text and graphics (D-OVERLAP), label size and legibility at the recommended width (G2), leaders ending in a dot with no arrowhead on any callout, panel letters, white ground, no absolute path (G3), and cad_plate_spec section 16 for plates.",
+    "rubric": [
+     "A3",
+     "D-OVERLAP",
+     "G2 at the recommended width",
+     "G3"
+    ],
+    "notes": "Full views of the PNG and the PDF; crops of US$ category labels and the ceiling line."
+   },
+   "caption_notes": [],
+   "deviations": {
+    "summary": [],
+    "recorded": 0,
+    "see": "figures/fig09_bom_budget.provenance.json#deviations"
+   }
+  },
+  {
+   "stem": "fig10_coupler_tracking",
+   "role": "Coupler tracking from cad/coupler.py: distal angle against driving angle per chain, with the linear 0.70 and 0.875 laws (a), and the tracking error against the 3.0 deg budget (b).",
+   "figure_type": "data (computed from repository code)",
+   "plate": false,
+   "plate_type": null,
+   "hero": false,
+   "tex": {
+    "file": "sections/04_parametric_cad_mechanisms.tex",
+    "sha256": "f810ab4e808d5db637d7ec6e662772b4947799652cdefcc58d7478677d0bc641",
+    "environment": "figure",
+    "float": "[tbp]",
+    "begin_line": 58,
+    "include_line": 60,
+    "end_line": 63,
+    "include": "\\includegraphics[width=\\linewidth]{figures/fig10_coupler_tracking.pdf}",
+    "command": "includegraphics",
+    "options": "[width=\\linewidth]",
+    "label": "fig:fig10_coupler_tracking",
+    "caption_line": 61,
+    "caption_checks": {
+     "digital_render": false,
+     "not_a_photograph": false,
+     "vermillion": 0,
+     "magnified_inset": 0
+    }
+   },
+   "width_recommendation": {
+    "tier": "measure",
+    "native_in": [
+     4.6,
+     3.65
+    ],
+    "current_placed_width_in": 4.6,
+    "current_scale": 1.0,
+    "native_at_current_placement": true,
+    "body_text_pt_native": 7.0,
+    "body_text_pt_at_current_placement": 7.0,
+    "recommended_include": "\\includegraphics[width=\\linewidth]{figures/fig10_coupler_tracking.pdf}",
+    "note": "4.6 in measure placed at native width."
+   },
+   "pdf": {
+    "path": "figures/fig10_coupler_tracking.pdf",
+    "bytes": 26897,
+    "sha256": "bf57ab752702ed63151a2433757a59e83dd3d57ef80d7f8c77ac0d76592f615e",
+    "page_in": [
+     4.6,
+     3.65
+    ],
+    "fonts": [
+     {
+      "name": "Inter-Bold",
+      "type": "Type0",
+      "ext": "ttf"
+     },
+     {
+      "name": "Inter-Regular",
+      "type": "Type0",
+      "ext": "ttf"
+     }
+    ],
+    "text_pt_chars": {
+     "7.00": 214,
+     "8.00": 65
+    },
+    "text_pt_min": 7.0,
+    "text_pt_max": 8.0,
+    "text_pt_body": 7.0,
+    "rasters": [],
+    "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+    "producer": "Matplotlib pdf backend v3.11.2",
+    "creation_date": null,
+    "mod_date": null,
+    "abs_path_hits": {
+     "text": 0,
+     "metadata": 0,
+     "streams": 0
+    },
+    "visually_inspected": true
+   },
+   "png": {
+    "path": "figures/fig10_coupler_tracking.png",
+    "bytes": 186877,
+    "sha256": "7ca35d80964cbf5c5659561fdd6ac7d0855444c1ab657f174b00c9c05b61b2de",
+    "px": [
+     1380,
+     1095
+    ],
+    "dpi": [
+     300.0,
+     300.0
+    ],
+    "size_in": [
+     4.6,
+     3.65
+    ],
+    "mode": "RGB",
+    "alpha": false,
+    "corner_white": true,
+    "border_white_frac": 1.0,
+    "white_frac": 0.936,
+    "ink_box_in": [
+     0.0367,
+     0.02,
+     4.4933,
+     3.5767
+    ],
+    "ink_margins_in": {
+     "left": 0.0367,
+     "right": 0.1067,
+     "top": 0.02,
+     "bottom": 0.0733
+    },
+    "min_ink_margin_in": 0.02,
+    "banned_palette_hits": 1,
+    "banned_palette_run_hits": 0,
+    "chunk_keys": [
+     "Software",
+     "dpi"
+    ],
+    "abs_path_hits": {
+     "chunks": 0,
+     "bytes": 0
+    },
+    "visually_inspected": true
+   },
+   "pdf_vs_png": {
+    "render": "MuPDF 2.1 at 300 dpi",
+    "shape_match": true,
+    "mean_abs_diff": 6.7402,
+    "frac_px_over_96": 0.021845,
+    "structural_px": 160,
+    "structural_frac": 0.0001059,
+    "structural_px_in_text": 160,
+    "structural_px_in_dashed_strokes": 0,
+    "structural_px_elsewhere": 0,
+    "structural_frac_elsewhere": 0.0,
+    "elsewhere_box_in": null,
+    "text_spans": 33,
+    "text_labels": 23,
+    "dashed_paths": 22,
+    "dashed_paths_on_clip_edge": 2,
+    "dashed_paths_compared": 20,
+    "text_area_frac": 0.1423,
+    "dashed_area_frac": 0.09681,
+    "darkness_ratio_png_to_pdf": {
+     "text_label_min": 0.9627,
+     "text_label_max": 1.0249,
+     "dashed_strokes": 1.0031,
+     "dashed_path_min": 0.9955,
+     "dashed_path_max": 1.0121,
+     "elsewhere": 0.9999
+    },
+    "darkness_ratio_dashed_on_clip_edge": [
+     1.0191,
+     0.7977
+    ]
+   },
+   "sidecars": {
+    "provenance": {
+     "path": "figures/fig10_coupler_tracking.provenance.json",
+     "bytes": 3203,
+     "sha256": "6d058bd761d87377149f192c1ade9c5d6fc846e32ef82abdb3ce093cae0bed4b",
+     "schema": "tk-figure-provenance/1",
+     "sources": 3,
+     "deviations": 0,
+     "discrepancies": 0
+    },
+    "plate": null
+   },
+   "scripts": {
+    "make": {
+     "path": "figures/make_fig10_coupler_tracking.py",
+     "bytes": 8089,
+     "sha256": "9f3b257253c4a8ff376f29c716cf406d9a3812e43ef07d5a1b3dc9d9eb657077"
+    },
+    "compute": null,
+    "helpers": [
+     {
+      "path": "figures/_p09_common.py",
+      "bytes": 16341,
+      "sha256": "9006f6b42d0769e7cc98f0897da293be4d421ff90ff9bd0d2fb5ff9705a3e635"
+     }
+    ]
+   },
+   "data": [
+    {
+     "path": "figures/data/fig10_coupler_curves.csv",
+     "bytes": 38700,
+     "sha256": "d6907ddb420f23fd4d18c34b2074c63d45be887dff8ff998dffd676e175b6e52",
+     "written_by": "figures/make_fig10_coupler_tracking.py",
+     "matches_provenance_sha256": null
+    },
+    {
+     "path": "figures/data/fig10_coupler_summary.json",
+     "bytes": 2123,
+     "sha256": "ef489620e8014f6b0999fdbed4f2859b30952baaa442641b1be57bccdbb9873c",
+     "written_by": "figures/make_fig10_coupler_tracking.py",
+     "matches_provenance_sha256": null
+    }
+   ],
+   "commands": {
+    "render": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig10_coupler_tracking.py",
+    "data": null
+   },
+   "source_counts": {
+    "tkhand@f8315ea": 2,
+    "papers@working": 1
+   },
+   "sources": [
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/coupler.py",
+     "blob": "66bb4dcd84b7fa3bff11288834a72d7d6b29bc42",
+     "sha256": "c78e226039ff305ac546f86b1b1e36a5a58e9a8fe299177ccfb3c0d406324b13"
+    },
+    {
+     "repo": "tkhand",
+     "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+     "path": "cad/parameters.py",
+     "blob": "2e4c5daf3a4d15fb718f1fe94e9d739aabe95fd6",
+     "sha256": "314339e35757c04cef090149ffdb05a0735b6066f856b9ed036e12ba98a54880"
+    },
+    {
+     "repo": "papers",
+     "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/04_parametric_cad_mechanisms.tex",
+     "sha256": "f810ab4e808d5db637d7ec6e662772b4947799652cdefcc58d7478677d0bc641",
+     "unchanged_now": true
+    }
+   ],
+   "checks": {
+    "pdf_nonempty": true,
+    "png_nonempty": true,
+    "width_in_tier": true,
+    "png_matches_pdf_size": true,
+    "pdf_rasters_min_dpi": null,
+    "pdf_rasters_dpi_ok": true,
+    "png_dpi_ok": true,
+    "no_jpeg": true,
+    "no_alpha": true,
+    "ground_white": true,
+    "creator_tk_plot_style": true,
+    "fonts_inter_only": true,
+    "deterministic_pdf_dates": true,
+    "banned_colours_not_drawn": true,
+    "abs_path_hits": 0,
+    "pdf_png_consistent": true,
+    "provenance_lists_outputs": true,
+    "data_match_provenance": true,
+    "papers_sources_unchanged": "1/1",
+    "plate_framing_ok": null,
+    "tex_include_found": true,
+    "tex_native_width": true,
+    "caption_digital_render": null
+   },
+   "visual_inspection": {
+    "confirmed": true,
+    "result": "pass",
+    "method": "Each PNG viewed whole; each PDF rendered whole with MuPDF at 220 dpi and viewed; dense regions re-rendered from the PDF at 500-600 dpi (or cropped from the 600 dpi PNG) and viewed. Checked: collisions of text and graphics (D-OVERLAP), label size and legibility at the recommended width (G2), leaders ending in a dot with no arrowhead on any callout, panel letters, white ground, no absolute path (G3), and cad_plate_spec section 16 for plates.",
+    "rubric": [
+     "A3",
+     "D-OVERLAP",
+     "G2 at the recommended width",
+     "G3"
+    ],
+    "notes": "Full views of the PNG and the PDF; crops of the panel letters and the direct labels."
+   },
+   "caption_notes": [],
+   "deviations": {
+    "summary": [],
+    "recorded": 0,
+    "see": "figures/fig10_coupler_tracking.provenance.json#deviations"
+   }
+  }
+ ]
+}

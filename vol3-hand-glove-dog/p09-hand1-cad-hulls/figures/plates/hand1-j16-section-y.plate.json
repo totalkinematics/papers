@@ -1,0 +1,172 @@
+{
+  "schema": "tk-plate/1",
+  "stem": "hand1-j16-section-y",
+  "honesty": "digital section of repository B-Rep geometry; not a photograph",
+  "lights": {
+    "note": "not applicable: flat cap faces drawn as vector paths"
+  },
+  "edges": {
+    "section_outline_pt": 0.9
+  },
+  "colormap": null,
+  "panel": "c",
+  "type": "P4",
+  "view": "section",
+  "projection": "orthographic (true lengths in the section plane)",
+  "camera": {
+    "projection": "orthographic",
+    "direction": [
+      0.887304,
+      -0.320367,
+      -0.331749
+    ],
+    "up": [
+      0.0,
+      -0.71934,
+      0.694658
+    ],
+    "fovy_deg": null
+  },
+  "section_plane": {
+    "origin_mm": [
+      7.0,
+      13.28149,
+      16.16837
+    ],
+    "normal": [
+      0.887304,
+      -0.320367,
+      -0.331749
+    ],
+    "e_u": [
+      0.461186,
+      0.616373,
+      0.638273
+    ],
+    "e_v": [
+      0.0,
+      -0.71934,
+      0.694658
+    ],
+    "note": "plane holds the stack axis and the mount's closest point; e_v runs along the stack axis from the lug's seat face",
+    "frame": "wrist_ring frame (origin at the Cardan centre, pitch axis X, yaw axis Y); mount rotated about +Y by yaw; distances in mm"
+  },
+  "pose": {
+    "J17_yaw_deg": 20.5,
+    "lug": 1,
+    "J16_pitch": "not needed: wrist_ring and wrist_hand_mount differ by R_y(q17) only",
+    "recorded": "yaw of the nominal 1.00 mm minimum on the 0.5 deg sweep grid"
+  },
+  "parts": [
+    {
+      "name": "wrist_ring",
+      "source": "cad/wrist.py wrist_ring()",
+      "faces": 2
+    },
+    {
+      "name": "wrist_hand_mount",
+      "source": "cad/wrist.py wrist_hand_mount(), turned about +Y by the yaw",
+      "faces": 1
+    },
+    {
+      "name": "washer stack",
+      "source": "test builder: solid disc, WRIST_WASHER_OD x 1.00 mm",
+      "faces": 1
+    },
+    {
+      "name": "crimp",
+      "source": "test builder: nominal 2.3 x 1.5 mm stadium, 2.2 mm long",
+      "faces": 1
+    },
+    {
+      "name": "stub",
+      "source": "test builder: 0.8 mm wire, WRIST_PITCH_STUB_MAX_MM = 1.0",
+      "faces": 1
+    }
+  ],
+  "sources": [
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/wrist.py",
+      "blob": "cc93acc0d24da6e17d572b94b3f0d3bc1b2f208a",
+      "sha256": "b385cfbd56ecf38c08ecbc6c07010378a6c77e8fcfc84dc8f27a62749746b7b1",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "wrist_hand_mount, wrist_ring, SECTOR_R, _overlap"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/parameters.py",
+      "blob": "2e4c5daf3a4d15fb718f1fe94e9d739aabe95fd6",
+      "sha256": "314339e35757c04cef090149ffdb05a0735b6066f856b9ed036e12ba98a54880",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "WRIST_* constants, CLEARANCE, wrist_yaw limits"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+      "path": "tests/test_audit_20261207_cad.py",
+      "blob": "7d80ab50f30ace4918291feac17dc7e3da58e999",
+      "sha256": "b1818eab6b422e24f96c6e91c7450f63f63b26e38b7fbbf3a72844020e853c3b",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "J16 lug-stack builder, L3880-L3970 (paper pin)"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "tests/test_audit_20261207_cad.py",
+      "blob": "59076214bed1223f8bca1c1e71c2e7665dc00892",
+      "sha256": "6c8d60da267a19339773318b4771b12530bd3317b0e12d6935986ca5f1c8f35e",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "same builder with the washer thickness as a parameter (R16)"
+    }
+  ],
+  "tones": {
+    "cap": "#E4EBFF",
+    "outline": "#15171C"
+  },
+  "window_mm": [
+    -2.4,
+    3.6,
+    -2.0,
+    7.5
+  ],
+  "detail": "cropped section detail (the caption should say 'detail')",
+  "scale_in_per_mm": 0.18,
+  "scale_bar_mm": 1.0,
+  "segment_uv_mm": [
+    [
+      0.4,
+      4.2
+    ],
+    [
+      1.43846,
+      5.08981
+    ]
+  ],
+  "segment_mm": 1.3675383020961425,
+  "output": {
+    "width_in": 6.5,
+    "height_in": 2.5,
+    "dpi": 600,
+    "supersample": 1,
+    "formats": [
+      "pdf",
+      "png"
+    ],
+    "pdf_detail": "vector paths"
+  },
+  "command": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig08_j16_yaw_sweep.py",
+  "tools": {
+    "python": "3.12.13",
+    "tk_plot_style": "1.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "trimesh": "5.2.1",
+    "PIL": "13.0.0",
+    "cadquery": "2.8.0",
+    "OCP": "7.9.3.1"
+  }
+}

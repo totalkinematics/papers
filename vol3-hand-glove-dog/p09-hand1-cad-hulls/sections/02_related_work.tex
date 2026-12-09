@@ -1,0 +1,80 @@
+% =============================================================================
+% Paper 09: hand1 18-DOF Mechanical Design and Exact Half-Space Collision Hulls
+% File: sections/02_related_work.tex
+% =============================================================================
+
+\section{Related work}
+\label{sec:related_work}
+
+This section positions \texttt{hand1} against prior open anthropomorphic hands, bounding-volume collision pipelines, convex decomposition tools, and teleoperation self-collision filters.
+The survey establishes the gap addressed in \cref{sec:exact_hulls,sec:verification}: prior open hands release meshes and joint limits, but do not ship surface-certified outer collision hulls verified directly against printable STL geometry.
+
+\subsection{Open anthropomorphic hands}
+\label{sec:rw_hands}
+
+Printable anthropomorphic hands serve as accessible platforms for dexterous manipulation and teleoperation.
+Yale OpenHand~\cite{ma2017yaleopenhand} established open-hardware patterns for FDM fabrication and underactuated tendon grasping, trading individual joint articulation for mechanical compliance and a BOM under US\$\num{300}.
+Xu and Todorov~\cite{xu2016biomimetic} demonstrated a \num{20}\nobreakdash-DOF biomimetic hand with FDM-printed ABS replicas of laser-scanned human skeletal bones, crocheted ligaments, and remote forearm actuation.
+LEAP Hand~\cite{shaw2023leaphand} introduced a \num{16}-DOF direct-drive design using Dynamixel servos (approximately US\$\num{2000}) that eliminates tendon routing at the cost of larger finger actuator volume and no integrated wrist.
+ORCA Hand~\cite{christoph2025orcahand} returns to a \num{17}-DOF tendon architecture with forearm-mounted Dynamixel actuators and a \num{1}-DOF wrist (approximately US\$\num{2000}).
+RUKA~\cite{zorin2025ruka} explores learning-oriented tendon hand design, while AmazingHand~\cite{pollen2025amazinghand} targets \num{8}-DOF printable actuation near EUR~\num{200}.
+
+\Cref{tab:tab05_hand_comparison} compares these hands with \texttt{hand1}.
+Open-hardware releases~\cite{bonvoisin2018openometer,bonvoisin2020standardisation} routinely publish CAD meshes, BOMs, and nominal joint limits, yet delegate self-collision handling to per-joint limit boxes or downstream physics simulators.
+Mechanism constraints---such as four-bar coupler tracking error, polymer crimp bearing stress, and moving gimbal clearances---are seldom checked by automated geometric tests.
+\texttt{hand1} instead links one source module directly to its printable STLs, firmware channel tables, build guide, and surface-certified outer collision hulls.
+
+\begin{table}[tbp]
+  \centering
+  \caption{\texttt{hand1} pairs an 18-DOF wristed tendon mechanism under US\$\num{600} with a surface-certified 77-hull GJK guard, whereas prior open hands rely on joint limits or simulator meshes.}
+  \label{tab:tab05_hand_comparison}
+  \begin{tkwidebox}
+  \small
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{2.85cm}>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}p{2.30cm}>{\raggedright\arraybackslash}p{1.80cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.85cm}@{}}
+    \toprule
+    \tklabel{Platform} & \tklabel{DOFs} & \tklabel{Transmission} & \tklabel{Wrist / roll} & \tklabel{BOM} & \tklabel{Self-collision} & \tklabel{Status} \\
+    \midrule
+    Yale OpenHand~\cite{ma2017yaleopenhand} & \num{2}--\num{4} (under.) & Tendon / flexure & None & $<$US\$\num{300} & Compliance / limits & Built \& tested \\
+    Biomimetic Hand~\cite{xu2016biomimetic} & \num{20} (remote) & Tendon + ligaments & External & Research & Joint stops & Built \& tested \\
+    LEAP Hand~\cite{shaw2023leaphand} & \num{16} & Direct-drive servos & None & $\approx$US\$\num{2000} & Limits / sim mesh & Built \& tested \\
+    ORCA Hand~\cite{christoph2025orcahand} & \num{17} & Tendon (forearm) & \num{1}-DOF wrist & $\approx$US\$\num{2000} & Limits / sim mesh & Built \& tested \\
+    AmazingHand~\cite{pollen2025amazinghand} & \num{8} & Linkage / bus & None & $\approx$EUR\,\num{200} & Joint limits & Built \& tested \\
+    \textbf{\texttt{hand1} (this work)} & \textbf{\num{18} (+\num{5} pass.)} & \textbf{Tendon + 4-bar DIP} & \textbf{2-DOF + roll} & \textbf{US\$\num{541.48}$^\dagger$} & \textbf{Certified 77-hull GJK} & \textbf{Unbuilt} \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+  \pnotenote{$^\dagger$Pre-tax BOM at commit \texttt{764b939} against a US\$\num{600} ceiling; US\$\num{220.17} (\tkqty{40.7}{\percent}) estimated pricing and \num{3} out-of-stock vendor lines.}
+\end{table}
+
+\subsection{Bounding volumes and collision checking}
+\label{sec:rw_bvh}
+
+Collision engines generally pair conservative broad-phase bounding hierarchies (BVHs) with exact triangle narrow-phase tests.
+Klosowski et al.~\cite{klosowski1998kdop} introduced discrete orientation polytopes ($k$-DOPs), convex shapes bounded by $k/2$ opposite support-plane pairs ($k \in \{6, 14, 18, 26\}$) that fit links tighter than axis-aligned boxes at low query cost.
+For convex polytope pairs, the Gilbert--Johnson--Keerthi (GJK) algorithm~\cite{gilbert1988gjk} tests intersection or Euclidean separation on the Minkowski difference using extreme-vertex support queries.
+General collision libraries such as FCL~\cite{pan2012fcl} combine BVH traversal (AABB, OBB, $k$-DOP, and RSS trees) with exact triangle narrow-phase queries.
+
+Standard BVH pipelines rely on the narrow phase to resolve surviving pairs.
+When a pure-NumPy host guard drops triangle narrow-phase checks to avoid C++ dependencies, every gap between enclosing polytopes and the true mesh directly governs both safety (escaping triangles cause false negatives) and workspace usability (excess padding causes false refusals).
+Constructing per-slab polytopes from raw vertex membership leaves triangle interiors exposed across slab seams (\cref{sec:case_study}).
+\texttt{hand1} retains \num{26}-DOPs and pure-NumPy GJK, but builds each slab hull from clipped triangle fragments and certifies continuous triangle containment in automated tests.
+
+\subsection{Convex decomposition, clipping, and certified containment}
+\label{sec:rw_decomp}
+
+Non-convex robot links are routinely split into convex pieces for physics simulation.
+Volumetric Hierarchical Approximate Convex Decomposition (V-HACD)~\cite{mamou2016vhacd} voxelizes a mesh and splits clusters with cutting planes.
+Collision-Aware Convex Decomposition (CoACD)~\cite{wei2022coacd} searches a cut tree under a collision-aware concavity metric that preserves cavities better than voxel splitting.
+Both methods optimize geometric fidelity under piece-count and vertex-count budgets; after voxelization, decimation, or hull capping, strict outer enclosure of the printable STL mesh is neither assured nor algebraically verified.
+
+By contrast, half-space polygon clipping, introduced by Sutherland and Hodgman~\cite{sutherland1974clipping}, partitions any convex polygon across a splitting plane into exact sub-polygons.
+Shewchuk~\cite{shewchuk1997adaptive} analyzed how finite-precision floating-point orientation tests fail under near-coplanar degeneracies.
+Rather than implementing adaptive arbitrary-precision arithmetic, \texttt{hand1} clips triangles at slab planes, absorbs integer micrometre quantization and double-precision rounding with a \tkqty{+0.03}{\milli\metre} outward normal pad, and verifies the stored polytopes directly via half-space polygon subtraction.
+
+\subsection{Self-collision in dexterous learning and teleoperation}
+\label{sec:rw_teleop}
+
+High-DOF manipulation policies trained in physics engines such as MuJoCo~\cite{todorov2012mujoco,andrychowicz2020dexterous} handle self-collision through simulator contact dynamics or soft reward penalties.
+Vision-based hand-tracking pipelines such as MediaPipe Hands~\cite{zhang2020mediapipe} and DexPilot~\cite{handa2020dexpilot} supply human pose estimates to kinematic retargeters, where soft self-collision costs in optimization can be overridden by aggressive tracking weights or rapid operator motion.
+Simulator collision meshes also frequently diverge from printable STL parts, leaving hard geometric filters validated against printable geometry uncommon in open robotics~\cite{afzal2020challenges,garcia2020robotics,luckcuck2019formal}.
+\texttt{hand1}'s guard acts as a hard geometric filter between pose generators (presets, \texttt{glove1} retargeting~\cite{tk2026p11,tk2026p12}, and scripted sweeps) and actuator commands, cross-checked against FCL on the committed STL meshes.

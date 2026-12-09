@@ -1,0 +1,537 @@
+{
+  "schema": "tk-figure-provenance/1",
+  "stem": "hand1-r13-escape-iso",
+  "figure_type": "plate of repository geometry (a: P2 hidden-line with a true-shape detail) and schematic (b); comparison table typeset in LaTeX",
+  "sources": [
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "stl/wrist/wrist_hand_mount.stl",
+      "blob": "03981589528f4269be1ab78b547e094dcb5eae76",
+      "sha256": "279eeffa6e6416a1170fd54249977df6ad4ae9ca5461df48d280e7c3e6652eef",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "mesh as loaded by the tests/test_clash.py fixture (trimesh.load, force='mesh'); blob 0398158 at f5c417b, 764b939 and the render commit"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f5c417b0e265bcdc05bc9868ef1f71418cf02868",
+      "path": "cad/_collision_hulls.py",
+      "blob": "230c9054d7ce0dfbca5e80a64b4a9826271b8f0c",
+      "sha256": "1e14f0d24bc60ca594d78bd6ceac7491610be557a5313efc9e3899594d2a0c99",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "R13 hull blob (module blob 230c905, unchanged since commit 0c0608c)"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+      "path": "cad/_collision_hulls.py",
+      "blob": "3933cf0678327e881ac28ddbbe6e744c12c6f96e",
+      "sha256": "4279bf2a527e93d768d738f7aa76be4512af156191f2ecd7f89bd1fe84f6d257",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "R14 hull blob (module blob 3933cf0)"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f5c417b0e265bcdc05bc9868ef1f71418cf02868",
+      "path": "tests/test_clash.py",
+      "blob": "c44e8c58d811235e7cd5f0f2ab924aedc1571e68",
+      "sha256": "a2c059f88e73545ebe486bbb5de474956735bfc278f338b9d9c8559a1610913c",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "R13 test: per-vertex containment only (no exact subtraction, no self-test)"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+      "path": "tests/test_clash.py",
+      "blob": "d0eb5347987f56280089cca79c6bc6211a3190aa",
+      "sha256": "d5ef247038196c79ed04163fd0aa2b8af2c653a6b46bf1fc0957d0e0aa3aa7c9",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "R14 helpers _clip_poly_halfspace L243-266 and _exact_triangle_uncovered_max L269-309, used unchanged for the escape computation; self-test L322-328 (> 0.5 mm)"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/kinematics.py",
+      "blob": "dedc0b7e4bbd0165d617f2eb95088e9c3bcac064",
+      "sha256": "ca5341af84f9f6b4d1aced43a4cd99a5e82dcaf3888e6396030ec5d232f10162",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "INSTANCES: wrist_hand_mount on link hand, identity local transform"
+    },
+    {
+      "repo": "papers",
+      "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/data/fig05_r13_escape.json",
+      "sha256": "720488c84cdf4118a10081e213e37d886f53b5bbf38703086013148f62980926",
+      "note": "computed by figures/compute_fig05_r13_escape.py"
+    },
+    {
+      "repo": "papers",
+      "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/07_case_study_r13_r14.tex",
+      "sha256": "8b9161c09d486f3a18bca3610db7a9b44752f0626eb49faf62439360502f2a64",
+      "note": "L12 caption; L19; L27; L32"
+    },
+    {
+      "name": "council-r13-hand1-cad-guide-opus.md",
+      "lines": "21-34",
+      "note": "R13 audit report that found the escape (named by the paper; not read for any number here)"
+    }
+  ],
+  "data": [
+    "figures/data/fig05_r13_escape.json",
+    "figures/data/fig05_r13_escape.npz"
+  ],
+  "method": "(a) wrist_hand_mount.stl loaded as the test fixture does; the R13 hull blob (cad/_collision_hulls.py at f5c417b) is checked face by face with the R14 test helpers (tests/test_clash.py at 764b939, used unchanged, tol 0.002 mm) by compute_fig05_r13_escape.py. Faces with a positive uncovered maximum are alert (524); triangle 1629 gets the same tone and an outline. Hidden-line plate in the house view (1, 1, 0.6), posterised per sample from crease-aware normals (no scale bar on the three-quarter view per cad_plate_spec section 9). The detail is the plane of triangle 1629 (u = +y, v = +z, origin (34.8, -2, 22) mm) with the true-shape sections of every R13 hand polytope that meets the window (polytopes 22 and 27; 27 is one of the two 8-vertex boxes), the exterior region from the exact subtraction (one piece, 11.28448 mm2), the triangle, and a 2 mm true-shape scale bar. (b) 2D analogue computed here side by side: T1, T3 in one slab each, T2 crossing; 8-direction polytopes of the binned vertices (left) and of the vertices plus the clip point (4, 1.5) (right); exposed region = T2 minus both polytopes by half-plane subtraction.",
+  "checks": {
+    "test_facts": {
+      "r13_has_exact_subtraction": false,
+      "r13_has_self_test": false,
+      "r14_has_exact_subtraction": true,
+      "r14_self_test_line": true
+    },
+    "detail_face_visible_px_ss2": 24387,
+    "far_ear_wall_faces": 41,
+    "schematic": {
+      "left": {
+        "lower_polytope": [
+          [
+            4.12,
+            -0.0497
+          ],
+          [
+            4.12,
+            0.0497
+          ],
+          [
+            2.5497,
+            1.62
+          ],
+          [
+            -0.0497,
+            1.62
+          ],
+          [
+            -0.12,
+            1.5497
+          ],
+          [
+            -0.12,
+            -0.0497
+          ],
+          [
+            -0.0497,
+            -0.12
+          ],
+          [
+            4.0497,
+            -0.12
+          ]
+        ],
+        "upper_polytope": [
+          [
+            4.12,
+            2.9503
+          ],
+          [
+            4.12,
+            3.0497
+          ],
+          [
+            4.0497,
+            3.12
+          ],
+          [
+            -0.0497,
+            3.12
+          ],
+          [
+            -0.12,
+            3.0497
+          ],
+          [
+            -0.12,
+            1.4503
+          ],
+          [
+            -0.0497,
+            1.38
+          ],
+          [
+            2.5497,
+            1.38
+          ]
+        ],
+        "exposed_area_units2": 1.769683,
+        "exposed_polygon": [
+          [
+            2.6697,
+            1.5
+          ],
+          [
+            4.0,
+            0.1697
+          ],
+          [
+            4.0,
+            2.8303
+          ]
+        ]
+      },
+      "right": {
+        "lower_polytope": [
+          [
+            4.12,
+            -0.0497
+          ],
+          [
+            4.12,
+            1.5497
+          ],
+          [
+            4.0497,
+            1.62
+          ],
+          [
+            -0.0497,
+            1.62
+          ],
+          [
+            -0.12,
+            1.5497
+          ],
+          [
+            -0.12,
+            -0.0497
+          ],
+          [
+            -0.0497,
+            -0.12
+          ],
+          [
+            4.0497,
+            -0.12
+          ]
+        ],
+        "upper_polytope": [
+          [
+            4.12,
+            1.4503
+          ],
+          [
+            4.12,
+            3.0497
+          ],
+          [
+            4.0497,
+            3.12
+          ],
+          [
+            -0.0497,
+            3.12
+          ],
+          [
+            -0.12,
+            3.0497
+          ],
+          [
+            -0.12,
+            1.4503
+          ],
+          [
+            -0.0497,
+            1.38
+          ],
+          [
+            4.0497,
+            1.38
+          ]
+        ],
+        "exposed_area_units2": 0,
+        "exposed_polygon": []
+      }
+    },
+    "hatch_segments_detail": 32,
+    "escaping_equals_straddling_over_tol": true,
+    "r14_faces_over_tol": 0,
+    "mesh_blob_identical": {
+      "r13_guide": "03981589528f4269be1ab78b547e094dcb5eae76",
+      "paper_pin": "03981589528f4269be1ab78b547e094dcb5eae76",
+      "render": "03981589528f4269be1ab78b547e094dcb5eae76"
+    }
+  },
+  "numbers": [
+    {
+      "printed": "triangle 1629 in its own plane",
+      "class": "computed (selection rule)",
+      "value": {
+        "face": 1629,
+        "rule": "largest exterior area (exact subtraction residual) among the R13-escaping faces whose normal faces the plate camera (n . [1.0, 1.0, 0.6] > 0.25)",
+        "area_mm2": 36.0,
+        "exterior_area_mm2": 11.28448,
+        "camera_facing": 0.6509,
+        "visible_px_ss2": 24387
+      },
+      "anchor": "data json inset; the caption's inset triangle"
+    },
+    {
+      "printed": "524 protruding triangles",
+      "class": "computed; matches tex",
+      "value": 524,
+      "anchor": "sections/07_case_study_r13_r14.tex L12 caption (a); L27"
+    },
+    {
+      "printed": "polytope 22; polytope 27 (box); exterior",
+      "class": "computed",
+      "value": {
+        "vertex_polytopes_r13": [
+          [
+            22
+          ],
+          [
+            27
+          ],
+          [
+            27
+          ]
+        ],
+        "r13_hand_polytopes_with_8_vertices": [
+          26,
+          27
+        ],
+        "exterior_pieces": 1
+      },
+      "anchor": "true-shape sections of the R13 hand-link polytopes (indices within the hand link, as the tex's 'polytope 26' and 'polytope 0' for triangle 8541) by the plane of triangle 1629 (data json inset)"
+    },
+    {
+      "printed": "2 mm (detail scale bar)",
+      "class": "drawing scale",
+      "value": {
+        "in_per_mm": 0.13
+      }
+    },
+    {
+      "printed": "28 / 79; 26 / 77",
+      "class": "computed from the hull blobs; matches tex",
+      "anchor": "sections/07 L19, L32"
+    },
+    {
+      "printed": "8 or 48; 48",
+      "class": "computed; matches tex",
+      "anchor": "sections/07 L19 ({8, 48}); L32"
+    },
+    {
+      "printed": "45 147 B; 44 951 B",
+      "class": "computed; matches tex",
+      "anchor": "sections/07 L19, L32"
+    },
+    {
+      "printed": "230c905; 3933cf0",
+      "class": "git blob ids",
+      "value": {
+        "0c0608c": "230c9054d7ce0dfbca5e80a64b4a9826271b8f0c",
+        "r13_guide": "230c9054d7ce0dfbca5e80a64b4a9826271b8f0c",
+        "r13_code": "230c9054d7ce0dfbca5e80a64b4a9826271b8f0c",
+        "r14_code": "3933cf0678327e881ac28ddbbe6e744c12c6f96e",
+        "paper_pin": "3933cf0678327e881ac28ddbbe6e744c12c6f96e",
+        "render": "3933cf0678327e881ac28ddbbe6e744c12c6f96e"
+      },
+      "anchor": "git rev-parse <commit>:cad/_collision_hulls.py (the tex's 0c0608c is a commit)"
+    },
+    {
+      "printed": "per vertex; exact subtraction; none; straddling box > 0.5 mm",
+      "class": "read from the tests",
+      "value": {
+        "r13_has_exact_subtraction": false,
+        "r13_has_self_test": false,
+        "r14_has_exact_subtraction": true,
+        "r14_self_test_line": true
+      },
+      "anchor": "sections/07 L19, L32; tests/test_clash.py at f5c417b and 764b939"
+    },
+    {
+      "printed": "1402; 996",
+      "class": "computed (R13 matches tex L27; R14 computed here)",
+      "value": [
+        1402,
+        996
+      ],
+      "anchor": "faces whose vertices are not all inside one polytope (within tol)"
+    },
+    {
+      "printed": "524; 0",
+      "class": "computed (exact subtraction, tol 0.002 mm)",
+      "value": [
+        524,
+        0
+      ],
+      "anchor": "sections/07 L27, L32"
+    },
+    {
+      "printed": "512/512; 512/512",
+      "class": "copied from the tex",
+      "anchor": "sections/07_case_study_r13_r14.tex L27; sections/06 L96"
+    },
+    {
+      "printed": "f5c417b, cdde4fa; 764b939, 1b875b0",
+      "class": "commit ids",
+      "value": {
+        "0c0608c": {
+          "commit": "0c0608c96f9947abe96d9d3d938d5e4bec5035ca",
+          "date": "2026-12-07T23:55:04-05:00",
+          "subject": "fix(cad,stl): perpendicular wrist-spool washer pockets, blind pilots, deep ear counterbores, 1.8mm ring lug, mirrored servo spools (NEON-R4-1..6, OPUS-R4-1..2)"
+        },
+        "r13_guide": {
+          "commit": "f5c417b0e265bcdc05bc9868ef1f71418cf02868",
+          "date": "2026-12-08T16:21:03-05:00",
+          "subject": "docs(guide): rebuild 73-page HTML/PDF/SVG guide for R13 (cdde4fa)"
+        },
+        "r13_code": {
+          "commit": "cdde4fa668ccbb888ddea5e9f73cb04b7776c6cc",
+          "date": "2026-12-08T16:20:09-05:00",
+          "subject": "audit(hand1-cad-guide-r13): close NEON-R12-1..5 and OPUS-R12-1..5"
+        },
+        "r14_code": {
+          "commit": "1b875b005540a3a73e1b321e9ef0f73273e3bcf1",
+          "date": "2026-12-08T17:33:53-05:00",
+          "subject": "audit(hand1-cad-guide-r14): close NEON-R13-1..2 and OPUS-R13-1..4"
+        },
+        "paper_pin": {
+          "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+          "date": "2026-12-08T17:57:15-05:00",
+          "subject": "docs(guide): rebuild 73-page HTML/PDF/SVG guide for R14 (1b875b0)"
+        },
+        "render": {
+          "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+          "date": "2026-12-08T21:48:01-05:00",
+          "subject": "docs(guide): rebuild 73-page HTML/PDF/SVG guide for R16 (a8a136f)"
+        }
+      },
+      "anchor": "sections/07 L19, L32 and the fig05 caption"
+    }
+  ],
+  "discrepancies": [
+    "The tex's 'git blob 0c0608c' (caption and L19) is a commit (0c0608c96f99, 2026-12-07T23:55:04-05:00, 'fix(cad,stl): perpendicular wrist-spool washer p...'), not a blob. It is the last commit that changed cad/_collision_hulls.py before R14; the R13 module blob is 230c9054d7ce0dfbca5e80a64b4a9826271b8f0c and the R14 blob is 3933cf0678327e881ac28ddbbe6e744c12c6f96e.",
+    "Maximum protrusion: the exact test-side subtraction gives 0.6100 mm (face 1615); sampling with the paper's scheme (40 points per edge (np.linspace(0, 1, 40)) and the 30-step barycentric grid (496 points) per straddling face: 616 samples per face) gives 0.6085 mm (face 8300, 219852 outside samples, 191950 unique points). The paper's +0.6033 mm is reproduced only by the 30-step barycentric grid alone (496 points per face, 189 852 outside samples, max 0.6033 mm at face 8300; scratch probe, not committed). The paper's 197 100 exterior points is not reproduced by any scheme tried (616/526/585 points per face, unique or not).",
+    "Band: the exterior regions span z 20.752-21.968 mm (exact); the outside samples span z 20.7667-21.9487 mm; the tex has 20.77-21.95 mm.",
+    "None of 0.6100, 0.6085, 0.6033 or the z band is printed in the figure; they are listed here."
+  ],
+  "deviations": [
+    "The detail shows triangle 1629, not 8541: 8541 is a 0.030 mm2 needle facing away from the plate camera (n . view = -0.45); 1629 is the escaping face with the largest exterior area among those facing the camera.",
+    "Whole faces are drawn in the alert ramp (a face is alert when its exterior area is non-empty); the exterior slivers themselves are shown only in the detail.",
+    "The exterior region is hatched (45 deg vermilion, 0.4 pt, 2.4 pt pitch) as the caption asks; the cad_plate_spec forbids hatching only on section caps.",
+    "The detail has a 0.4 pt slate hairline frame.",
+    "R14 straddling count (996) is computed here; the tex does not give it.",
+    "'vermillion' in the caption should be 'vermilion' (tk palette name).",
+    "Digit grouping follows siunitx defaults (thin space for 5 or more digits; 1402 ungrouped).",
+    "(b) is a 2D analogue with 8-direction polytopes (pad 0.12 units), not the 26-direction 3D hulls; it is labelled schematic. Its regions are computed (half-plane subtraction checked by inclusion-exclusion)."
+  ],
+  "colours": {
+    "text": [
+      "#15171C",
+      "#3A4150"
+    ],
+    "alert": [
+      "#FFDBCD",
+      "#FFB597",
+      "#E6906D",
+      "#BF6F4E"
+    ],
+    "neutral": [
+      "#F3F5FB",
+      "#E3E5EB",
+      "#CCCFD4",
+      "#AEB1B6"
+    ],
+    "polytope_22_upper": "#1F8A6C",
+    "polytope_27_lower": "#2C5896",
+    "tints": [
+      "#D9E2FF",
+      "#C5EBDC"
+    ],
+    "hatch": "#C4572A",
+    "detail_frame": "#6A7282",
+    "triad": {
+      "x": "#C4572A",
+      "y": "#1F8A6C",
+      "z": "#2C5896"
+    }
+  },
+  "layout": {
+    "width_in": 6.5,
+    "height_in": 3.25,
+    "dpi_png": 600,
+    "a_axes_in": [
+      2.85,
+      1.28,
+      2.4,
+      1.77
+    ],
+    "a_frame_px": [
+      1440,
+      1062
+    ],
+    "a_framing": {
+      "fill_w": 0.8403,
+      "fill_h": 0.7853,
+      "fill_limiting": 0.8403,
+      "margins": {
+        "left": 0.0799,
+        "right": 0.0799,
+        "top": 0.1073,
+        "bottom": 0.1073
+      }
+    },
+    "a_scale_px_per_mm": 16.138,
+    "detail_window_mm": [
+      -4.6,
+      -2.6,
+      8.4,
+      4.6
+    ],
+    "detail_in_per_mm": 0.13,
+    "detail_frame_in": [
+      0.05,
+      2.05,
+      1.69,
+      0.936
+    ],
+    "anchors_in": {
+      "triangle": [
+        3.288,
+        2.1318
+      ],
+      "protruding": [
+        4.8104,
+        2.5862
+      ]
+    },
+    "triangle_anchor_inset_mm": 0.7361,
+    "triad_origin_in": [
+      5.06,
+      1.55
+    ],
+    "b_scale_in_per_unit": 0.21,
+    "b_origins_in": [
+      [
+        1.05,
+        0.14
+      ],
+      [
+        4.25,
+        0.14
+      ]
+    ]
+  },
+  "command": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig05_r13_escape_r14_fix.py",
+  "tools": {
+    "python": "3.12.13",
+    "tk_plot_style": "1.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "trimesh": "5.2.1",
+    "PIL": "13.0.0"
+  },
+  "outputs": [
+    "figures/plates/hand1-r13-escape-iso.pdf",
+    "figures/plates/hand1-r13-escape-iso.png"
+  ]
+}

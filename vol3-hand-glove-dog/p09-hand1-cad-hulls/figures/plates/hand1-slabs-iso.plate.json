@@ -1,0 +1,198 @@
+{
+  "schema": "tk-plate/1",
+  "stem": "hand1-slabs-iso",
+  "honesty": "digital render of repository geometry; not a photograph",
+  "lights": {
+    "key_camera": [
+      -0.45,
+      0.55,
+      0.7
+    ],
+    "fill_ratio": 0.0,
+    "ambient": 0.0,
+    "specular": 0.0,
+    "note": "posterised plates use the key only (cad_plate_spec.md section 6)"
+  },
+  "edges": {
+    "crease_deg": 28.0,
+    "depth_eps_mm": 0.05,
+    "silhouette_pt": 0.9,
+    "crease_pt": 0.5,
+    "polytope_silhouette_pt": 1.0,
+    "polytope_edge_pt": 0.55
+  },
+  "colormap": null,
+  "type": "P2 (a, b); section diagram (c); P4 (d)",
+  "panels": {
+    "a": {
+      "type": "P2",
+      "subject": "index_proximal polytope P0 (stored vertices, local link frame)",
+      "projection": "orthographic",
+      "tones": "neutral, flat per facet from the key light"
+    },
+    "b": {
+      "type": "P2",
+      "subject": "stl/index/index_proximal.stl in its local link frame (cad/kinematics.py local)",
+      "projection": "orthographic",
+      "tones": "neutral",
+      "shading": "posterised per sample from crease-aware interpolated normals (smoothing groups break at 28 deg)",
+      "overlay": "polytope edges P0 cobalt solid, P1 green dashed; slab plane slatedeep dashed"
+    },
+    "c": {
+      "type": "section diagram",
+      "plane": "plane of triangle 2233",
+      "frame": {
+        "origin": [
+          -1.630126,
+          7.271413,
+          14.223177
+        ],
+        "e_u": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "e_v": [
+          0.0,
+          -0.016069,
+          0.999871
+        ]
+      },
+      "projection": "true shape in the plane",
+      "scale_bar_mm": 5.0,
+      "in_per_mm": 0.04667
+    },
+    "d": {
+      "type": "P4",
+      "plane": "y = 8.501 mm (hand link frame)",
+      "projection": "true shape",
+      "cap": "#E4EBFF",
+      "context": "cell sections in ghost fill",
+      "scale_bar_mm": 20.0,
+      "in_per_mm": 0.01482,
+      "detail": {
+        "in_per_mm": 6.0,
+        "scale_bar_um": 50,
+        "note": "detail crop (the caption should say 'detail')"
+      }
+    }
+  },
+  "sources": [
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "stl/index/index_proximal.stl",
+      "blob": "33dfbd6b7049e3217a767cefe9b794366047abec",
+      "sha256": "71f2c8e4d8e82cd220c23dee7ff0f9dec3217eba70814dabdcbf0016e93d037d",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "mesh, as loaded by the tests/test_clash.py fixture"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "stl/palm/palm.stl",
+      "blob": "0b037cd127786f6c72da0e5c6ec58cb82feefee1",
+      "sha256": "3293582ac8faebeae8f80af33ee46817873211724725d43c3ef569bf18f5d6b0",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "mesh, as loaded by the tests/test_clash.py fixture"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "stl/palm/palm_cover.stl",
+      "blob": "72089d95d4fe295fa25e0e8c98256ab27a9ba1f4",
+      "sha256": "0e919065653a2fa782f4d0a12c9121c57678ae6aee565bfd60fc1cbcf7b621e1",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "mesh, as loaded by the tests/test_clash.py fixture"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "stl/wrist/wrist_hand_mount.stl",
+      "blob": "03981589528f4269be1ab78b547e094dcb5eae76",
+      "sha256": "279eeffa6e6416a1170fd54249977df6ad4ae9ca5461df48d280e7c3e6652eef",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "mesh, as loaded by the tests/test_clash.py fixture"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "stl/thumb/thumb_base.stl",
+      "blob": "1d8fb45decb1368bcee79dcd183ae0f928dcf0de",
+      "sha256": "517c8cad503bbc0436cdb75a2e0c309e7152df63f480873781c9ecbce4bbd14e",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "mesh, as loaded by the tests/test_clash.py fixture"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/_collision_hulls.py",
+      "blob": "3933cf0678327e881ac28ddbbe6e744c12c6f96e",
+      "sha256": "4279bf2a527e93d768d738f7aa76be4512af156191f2ecd7f89bd1fe84f6d257",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "stored hull blob (int32 um vertices) and load_hulls(); docstring L3-6 describes the slab/grid construction"
+    }
+  ],
+  "pose": {
+    "source": "cad/kinematics.py",
+    "note": "single links in their own frames; no joint pose involved"
+  },
+  "camera": {
+    "projection": "orthographic",
+    "direction": [
+      1.0,
+      1.0,
+      0.6
+    ],
+    "up": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "roll_deg": 0.0,
+    "fovy_deg": null,
+    "view_rows": [
+      [
+        -0.707107,
+        0.707107,
+        0.0
+      ],
+      [
+        -0.276172,
+        -0.276172,
+        0.920575
+      ],
+      [
+        0.650945,
+        0.650945,
+        0.390567
+      ]
+    ]
+  },
+  "tones": {
+    "default": "neutral",
+    "cap": "#E4EBFF",
+    "context": "ghost"
+  },
+  "output": {
+    "width_in": 6.5,
+    "height_in": 4.5,
+    "dpi": 600,
+    "supersample": 2,
+    "supersample_method": "2x grid averaged down by area",
+    "formats": [
+      "pdf",
+      "png"
+    ]
+  },
+  "command": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig03_slab_polytopes.py",
+  "tools": {
+    "python": "3.12.13",
+    "tk_plot_style": "1.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "trimesh": "5.2.1",
+    "PIL": "13.0.0"
+  }
+}

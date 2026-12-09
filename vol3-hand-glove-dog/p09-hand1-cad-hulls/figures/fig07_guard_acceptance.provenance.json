@@ -1,0 +1,116 @@
+{
+  "schema": "tk-figure-provenance/1",
+  "stem": "fig07_guard_acceptance",
+  "figure_type": "data (counts printed in the paper; intervals recomputed)",
+  "sources": [
+    {
+      "repo": "papers",
+      "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/06_verification.tex",
+      "sha256": "c4d5e76bf417d04545b64eeea1c72b355aa53a627881e4f140b7798219e36311",
+      "note": "Suite A/B/C list and fig07 caption; every count and rate copied from here"
+    }
+  ],
+  "method": "Wilson score interval, z = 1.959964, from accepted/clear counts; exact one-sided 95% zero-failure bound 1 - 0.05^(1/n). Both recomputed and checked to round to the printed values. Suite A rates have no recorded clear-pose count, so no interval is drawn; Suite A and the 1,119 adversarial poses have no recorded colliding count, so no bound is drawn.",
+  "rows": [
+    {
+      "row": "Suite A, corner-biased",
+      "detail": "1,500 poses",
+      "printed_rate_pct": 94.95
+    },
+    {
+      "row": "Suite A, uniform",
+      "detail": "600 poses",
+      "printed_rate_pct": 95.79
+    },
+    {
+      "row": "Suite B",
+      "detail": "993 of 1,063 clear",
+      "printed_rate_pct": 93.41,
+      "accepted": 993,
+      "clear": 1063,
+      "wilson95_pct": [
+        91.7621,
+        94.755
+      ],
+      "colliding": 937,
+      "false_negatives": 0,
+      "fn_bound95_pct": 0.3192
+    },
+    {
+      "row": "Suite C, seeded",
+      "detail": "1,565 of 1,653 clear",
+      "printed_rate_pct": 94.68,
+      "accepted": 1565,
+      "clear": 1653,
+      "wilson95_pct": [
+        93.4868,
+        95.6587
+      ],
+      "colliding": 847,
+      "false_negatives": 0,
+      "fn_bound95_pct": 0.35306
+    },
+    {
+      "row": "Gesture presets",
+      "detail": "9 of 9 clear",
+      "printed_rate_pct": 100.0,
+      "accepted": 9,
+      "clear": 9,
+      "wilson95_pct": [
+        70.0855,
+        100.0
+      ]
+    }
+  ],
+  "numbers": [
+    {
+      "printed": "Suite A, corner-biased 94.95%",
+      "class": "copied from tex",
+      "anchor": "sections/06_verification.tex (Suite list)"
+    },
+    {
+      "printed": "Suite A, uniform 95.79%",
+      "class": "copied from tex",
+      "anchor": "sections/06_verification.tex (Suite list)"
+    },
+    {
+      "printed": "Suite B 93.41%",
+      "class": "copied from tex",
+      "anchor": "sections/06_verification.tex (Suite list)"
+    },
+    {
+      "printed": "Suite C, seeded 94.68%",
+      "class": "copied from tex",
+      "anchor": "sections/06_verification.tex (Suite list)"
+    },
+    {
+      "printed": "Gesture presets 100.00%",
+      "class": "copied from tex",
+      "anchor": "sections/06_verification.tex (Suite list)"
+    },
+    {
+      "printed": "Suite B n = 937: 0.319%",
+      "class": "recomputed; matches tex",
+      "anchor": "sections/06_verification.tex"
+    },
+    {
+      "printed": "Suite C, seeded n = 847: 0.353%",
+      "class": "recomputed; matches tex",
+      "anchor": "sections/06_verification.tex"
+    }
+  ],
+  "command": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig07_guard_acceptance.py",
+  "tools": {
+    "python": "3.12.13",
+    "tk_plot_style": "1.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "trimesh": "5.2.1",
+    "PIL": "13.0.0"
+  },
+  "outputs": [
+    "figures/fig07_guard_acceptance.pdf",
+    "figures/fig07_guard_acceptance.png"
+  ]
+}

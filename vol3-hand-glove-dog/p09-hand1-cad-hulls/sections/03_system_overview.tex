@@ -1,0 +1,139 @@
+% =============================================================================
+% Paper 09: hand1 18-DOF Mechanical Design and Exact Half-Space Collision Hulls
+% File: sections/03_system_overview.tex
+% =============================================================================
+
+\section{System overview}
+\label{sec:system_overview}
+
+This section defines \texttt{hand1}'s coordinate frame, \num{30}-link kinematic tree, \num{18}-channel actuator mapping, printable part inventory, and pre-tax bill of materials.
+Together, these specifications establish the geometric envelope (\tkqty{216.0}{\milli\metre} distal reach, \tkqty{247.0}{\milli\metre} forearm shell) and cost envelope (US\$\num{541.48} against a US\$\num{600.00} ceiling) constrained by the mechanism analyses in \cref{sec:parametric_cad}.
+
+\subsection{Coordinate frame, kinematic chain, and joint map}
+\label{sec:sys_kinematics}
+
+\texttt{hand1} is modeled in a right-handed Cartesian frame for a right hand whose origin $(0,0,0)$ lies at the \emph{Cardan wrist gimbal center}, where the \texttt{J16} wrist-pitch and \texttt{J17} wrist-yaw axes intersect (\tkpath{cad/parameters.py:3-5}).
+The $+Z$ axis points distally toward the fingertips, $+X$ points radially toward the thumb, and $+Y$ points dorsally toward the back of the hand.
+Positive flexion curls the phalanges and pitches the wrist toward $-Y$ (palmar).
+
+The external envelope targets 1:1 adult human hand proportions~\cite{buchholz1992anthropometric} (\cref{fig:hand1_signature}).
+The proximal wrist face of the palm lies at $z = \tkqty{26.0}{\milli\metre}$ (\tkpath{WRIST_TO_PALM}).
+The palm spans \tkqty{84.0}{\milli\metre} in width ($X$), \tkqty{28.0}{\milli\metre} in thickness ($Y$), and \tkqty{98.0}{\milli\metre} in length ($z \in [\tkqty{26.0}{\milli\metre}, \allowbreak \tkqty{124.0}{\milli\metre}]$), sculpted with a \tkqty{1.2}{\milli\metre}-deep spherical palmar arch of radius \tkqty{30.0}{\milli\metre} over a \tkqty{1.8}{\milli\metre} cavity floor.
+With a \tkqty{2.0}{\milli\metre} MCP inset (middle MCP flexion axis at $z = \tkqty{122.0}{\milli\metre}$) and middle phalanx lengths $[46.0,\allowbreak 28.0,\allowbreak 20.0]\,\tkunit{\milli\metre}$ (\tkqty{94.0}{\milli\metre} total), the wrist-crease-to-fingertip span is \tkqty{190.0}{\milli\metre} (fingertip at $z = \tkqty{216.0}{\milli\metre}$).
+Proximally, the \tkqty{48.0}{\milli\metre}-OD Cardan wrist ring (\tkqty{4.0}{\milli\metre} wall, \tkqty{10.0}{\milli\metre} width, \tkqty{16.0}{\milli\metre} central tendon tunnel) joins a \tkqty{76.0}{\milli\metre}-OD cylindrical forearm shell (\tkqty{2.4}{\milli\metre} wall, \tkqty{4.0}{\milli\metre} central spine) starting at $z = \tkqty{-26.0}{\milli\metre}$.
+Housing the \tkqty{175.0}{\milli\metre} finger-servo bay, \tkqty{25.5}{\milli\metre} PTFE liner-fanning attic, and \tkqty{46.5}{\milli\metre} four-sheave wrist bay yields a total forearm shell length of
+\begin{equation*}
+  L_{\text{shell}} = \underbrace{175.0}_{\text{servo bay}} + \underbrace{25.5}_{\text{liner attic}} + \underbrace{46.5}_{\text{wrist bay}} = \tkqty{247.0}{\milli\metre}
+\end{equation*}
+($z \in [\tkqty{-273.0}{\milli\metre}, \tkqty{-26.0}{\milli\metre}]$, \tkqty{72.0}{\milli\metre} longer than the initial conceptual envelope).
+At the proximal end, an \tkqty{86.0}{\milli\metre}-OD $\times$ \tkqty{70.0}{\milli\metre}-long bench roll base ($z \in [\tkqty{-343.0}{\milli\metre}, \tkqty{-273.0}{\milli\metre}]$) bolts to a \tkqty{12.0}{\milli\metre} bench board using four \texttt{M4}$\times$\tkqty{20}{\milli\metre} screws.
+Inside the base bore, \texttt{roll\_hub} turns directly in PETG with \tkqty{0.3}{\milli\metre} radial clearance on the \texttt{J18} MG996R horn and output shaft, with no separate roll bearing (\cref{sec:lim_mechanical}).
+
+\begin{tkplate}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/plates/hand1-palmar-dorsal-front.pdf}
+  \caption{Palmar and dorsal principal elevations of the full \num{70}-instance \texttt{hand1} assembly at one true scale show the \tkqty{216.0}{\milli\metre} distal reach, \tkqty{247.0}{\milli\metre} split forearm shell, and \tkqty{70.0}{\milli\metre} bench roll base. Digital render at \texttt{HOME} pose from committed repository geometry (\texttt{tkhand/stl/}, \texttt{cad/kinematics.py}, commit \texttt{764b939}); orthographic principal views with a \tkqty{200}{\milli\metre} scale bar.}
+  \label{fig:hand1_signature}
+\end{tkplate}
+
+\begin{figure}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig02_kinematic_tree.pdf}
+  \caption{All 30 rigid links, 18 actuated servo channels, 5 passive four-bar distal couplings, and 5 tendon cross-coupling terms of \texttt{hand1} derive from one kinematic table. Generated programmatically from committed kinematic and parameter modules at commit \texttt{764b939}. Solid badges give joint ranges, servo models, and PCA9685 addresses; dashed edges mark passive couplings; thin arcs mark proximal-to-distal tendon cross-terms carried into firmware. Design schematic only; no physical coupling ratios have been measured.}
+  \label{fig:fig02_kinematic_tree}
+\end{figure}
+
+The kinematic tree (\cref{fig:fig02_kinematic_tree}) spans \num{30} rigid links in \texttt{LINK\_PARENT} (\tkpath{cad/kinematics.py:67-83}), articulated by \num{18} independently servo-driven joints (\texttt{J01}--\texttt{J18}; \texttt{assert len(JOINTS) == 18} at \tkpath{cad/parameters.py:739}) and \num{5} passive crossed four-bar distal joints (\num{4} finger DIP joints and \num{1} thumb IP joint), for \num{23} articulated joints in total.
+Forward kinematics~\cite{lynch2017modernrobotics} proceeds from the fixed roll base through the forearm and Cardan wrist (where \texttt{LINK\_PARENT} names the gimbal ring link \texttt{ring}, corresponding to part \tkpath{wrist_ring.stl}),
+\begin{equation}
+  \texttt{base} \xrightarrow{R_z(q_{18})} \texttt{forearm} \xrightarrow{R_x(q_{16})} \texttt{ring} \xrightarrow{R_y(q_{17})} \texttt{hand},
+  \label{eq:wrist_fk}
+\end{equation}
+and branches from \texttt{hand} into four three-DOF fingers and one three-DOF thumb.
+Each finger chain passes through a palm abduction pivot with an anatomical resting fan (\tkqty{+13}{\degree} index, \tkqty{0}{\degree} middle, \tkqty{-13}{\degree} ring, \tkqty{-30}{\degree} pinky), steps \tkqty{13.0}{\milli\metre} distally to MCP flexion, and poses its distal phalanx and coupler bar from the closed four-bar solver rather than a linear approximation (\tkpath{cad/kinematics.py:154-194}).
+The \texttt{HOME} configuration sets $q_i = \tkqty{0.0}{\degree}$ across all \num{18} actuated axes.
+
+Each tendon-driven joint maps its target angle $q_i$ (in degrees) to an open-loop servo horn angle $\theta_i \in [\tkqty{0}{\degree}, \tkqty{180}{\degree}]$ (\tkqty{500}{\micro\second}--\tkqty{2500}{\micro\second} at \tkqty{50}{\hertz} PWM, centered at \tkqty{1500}{\micro\second} $= \tkqty{90}{\degree}$) via the affine transmission and cross-coupling law (\tkpath{cad/parameters.py:585-661}):
+\begin{equation*}
+  \theta_i = 90^\circ + s_i \Bigl[ r_i (q_i - q_{i,\text{mid}}) + c_i (q_{p(i)} - q_{p(i),\text{mid}}) + \tau_i \Bigr],
+\end{equation*}
+where $q_{i,\text{mid}} = (q_{i,\text{lo}} + q_{i,\text{hi}})/2$, $r_i = a_i / R_{\text{spool},i} > 0$ is the spool ratio in servo degrees per joint degree, $c_i$ is the signed cross-coupling term across proximal joint $p(i)$, $\tau_i \in [\tkqty{-20}{\degree}, \tkqty{+20}{\degree}]$ is calibration trim, and $s_i = \texttt{turn}_i \cdot \texttt{SERVO\_PULSE\_TURN}[\text{model}_i]$ encodes horn winding parity (referenced with $\texttt{SERVO\_PULSE\_TURN} = +1$ prior to bench confirmation).
+\Cref{tab:tab02_joints} lists all \num{18} actuated joints, channel mappings, ratios, cross-coupling coefficients, horn spans, and reference signs.
+
+\begin{table}[tbp]
+  \centering
+  \caption{All \num{18} actuated servo axes stay strictly within the \tkqty{180}{\degree} horn window, retaining at least \tkqty{10.1}{\degree} of wrist end margin and full \tkqty{20}{\degree} finger trim headroom.}
+  \label{tab:tab02_joints}
+  \begin{tkwidebox}
+  \small
+  \setlength{\tabcolsep}{3.5pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}l>{\raggedright\arraybackslash}XlccS[table-format=2.0]S[table-format=1.4,table-space-text-post=\textsuperscript{$\dagger$}]>{\raggedright\arraybackslash}p{2.35cm}S[table-format=3.1]S[table-format=3.1]c@{}}
+    \toprule
+    \tklabel{Id} & \tklabel{Joint} & \tklabel{Servo} & \tklabel{Addr/Ch} & \tklabel{Range} & {\tklabel{Mid}} & {\tklabel{Ratio}} & \tklabel{Cross (src)} & {\tklabel{Pure}} & {\tklabel{Max}} & \tklabel{$s_i$} \\
+     &  &  &  & \tklabel{[\tkunit{\degree}]} & {\tklabel{[\tkunit{\degree}]}} & {\tklabel{$r_i$}} &  & {\tklabel{[\tkunit{\degree}]}} & {\tklabel{[\tkunit{\degree}]}} &  \\
+    \midrule
+    \texttt{J01} & \texttt{index\_mcp\_abd}  & MG90S  & \texttt{40}/0  & $[-15, +15]$ & 0  & 0.9000 & --- & 27.0  & 27.0  & $-1$ \\
+    \texttt{J02} & \texttt{index\_mcp\_flex} & MG90S  & \texttt{40}/1  & $[0, +90]$   & 45 & 0.6803 & --- & 61.2  & 61.2  & $-1$ \\
+    \texttt{J03} & \texttt{index\_pip\_flex} & MG90S  & \texttt{40}/2  & $[0, +100]$  & 50 & 0.6230 & $+0.6803$ (\texttt{J02}) & 62.3  & 123.5 & $-1$ \\
+    \texttt{J04} & \texttt{middle\_mcp\_abd} & MG90S  & \texttt{40}/3  & $[-10, +10]$ & 0  & 0.9357 & --- & 18.7  & 18.7  & $-1$ \\
+    \texttt{J05} & \texttt{middle\_mcp\_flex}& MG90S  & \texttt{40}/4  & $[0, +90]$   & 45 & 0.7138 & --- & 64.2  & 64.2  & $+1$ \\
+    \texttt{J06} & \texttt{middle\_pip\_flex}& MG90S  & \texttt{40}/5  & $[0, +100]$  & 50 & 0.6524 & $+0.7138$ (\texttt{J05}) & 65.2  & 129.5 & $-1$ \\
+    \texttt{J07} & \texttt{ring\_mcp\_abd}   & MG90S  & \texttt{40}/6  & $[-15, +15]$ & 0  & 0.9000 & --- & 27.0  & 27.0  & $+1$ \\
+    \texttt{J08} & \texttt{ring\_mcp\_flex}  & MG90S  & \texttt{40}/7  & $[0, +90]$   & 45 & 0.6817 & --- & 61.4  & 61.4  & $+1$ \\
+    \texttt{J09} & \texttt{ring\_pip\_flex}  & MG90S  & \texttt{40}/8  & $[0, +100]$  & 50 & 0.6237 & $+0.6817$ (\texttt{J08}) & 62.4  & 123.7 & $+1$ \\
+    \texttt{J10} & \texttt{pinky\_mcp\_abd}  & MG90S  & \texttt{40}/9  & $[-20, +20]$ & 0  & 0.7571 & --- & 30.3  & 30.3  & $+1$ \\
+    \texttt{J11} & \texttt{pinky\_mcp\_flex} & MG90S  & \texttt{40}/10 & $[0, +90]$   & 45 & 0.5859 & --- & 52.7  & 52.7  & $-1$ \\
+    \texttt{J12} & \texttt{pinky\_pip\_flex} & MG90S  & \texttt{40}/11 & $[0, +100]$  & 50 & 0.5352 & $+0.5859$ (\texttt{J11}) & 53.5  & 106.3 & $+1$ \\
+    \texttt{J13} & \texttt{thumb\_cmc\_rot}  & MG90S  & \texttt{40}/12 & $[0, +90]$   & 45 & 1.5000 & --- & 135.0 & 135.0 & $+1$ \\
+    \texttt{J14} & \texttt{thumb\_cmc\_abd}  & MG90S  & \texttt{40}/13 & $[0, +60]$   & 30 & 0.8340 & --- & 50.0  & 50.0  & $+1$ \\
+    \texttt{J15} & \texttt{thumb\_mcp\_flex} & MG90S  & \texttt{40}/14 & $[0, +80]$   & 40 & 0.7569 & $-0.8340$ (\texttt{J14}) & 60.6  & 110.6 & $-1$ \\
+    \texttt{J16} & \texttt{wrist\_pitch}     & MG996R & \texttt{40}/15 & $[-45, +45]$ & 0  & 1.7750 & --- & 159.8 & 159.8 & $-1$ \\
+    \texttt{J17} & \texttt{wrist\_yaw}       & MG996R & \texttt{41}/0  & $[-25, +25]$ & 0  & 3.1969\textsuperscript{$\dagger$} & --- & 159.8 & 159.8 & $-1$ \\
+    \texttt{J18} & \texttt{forearm\_roll}    & MG996R & \texttt{41}/1  & $[-90, +90]$ & 0  & 1.0000 & --- & 180.0 & 180.0 & $+1$ \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+  \pnotenote{Addresses \texttt{40}/\texttt{41} denote PCA9685 boards \texttt{0x40}/\texttt{0x41}; horn reference signs balance \num{9} CW and \num{9} CCW (\tkpath{cad/parameters.py:650-661}, \tkpath{tools/turns.py}). \textsuperscript{$\dagger$}Rounded to \num{3.197} on the parallel firmware branch (\tkpath{firmware/config.h:77}).}
+\end{table}
+
+Two kinematic properties in \cref{tab:tab02_joints} govern tendon routing.
+First, the thumb metacarpal leans outward on an \tkqty{80}{\degree} rotor yoke with a \tkqty{15}{\degree} minimum splay ($\theta_{\text{CMC}} = \tkqty{65}{\degree} - q_{\text{J14}}$).
+Increasing \texttt{J14} opens the thumb via its extensor tendon, so the \texttt{J15} thumb MCP flexor crossing the CMC joint carries a \emph{negative} cross-coupling coefficient ($c_{15} = -0.8340$), opposite in sign to the four finger PIP terms ($c_3, c_6, c_9, c_{12} > 0$).
+Second, even on the widest coupled axis---\texttt{J06} (\texttt{middle\_pip\_flex}) at \tkqty{129.5}{\degree}---adding the full $\pm\tkqty{20}{\degree}$ trim budget yields \tkqty{169.5}{\degree} $< \tkqty{180}{\degree}$, avoiding pulse saturation.
+Both wrist servos retain \tkqty{10.1}{\degree} of end margin ($\ge \tkqty{10.0}{\degree}$ specification), while direct-drive \texttt{J18} spans the full \tkqty{180.0}{\degree}.
+From datasheet no-load speeds at \tkqty{5.5}{\volt} (\tkqty{687.5}{\degree\per\second} MG90S, \tkqty{364.9}{\degree\per\second} MG996R; \tkpath{cad/parameters.py}, \tkpath{tools/loads.py}), dividing by $r_i$ gives kinematic peak speeds of at least \tkqty{458}{\degree\per\second} across all \num{15} hand axes (above the \tkqty{360}{\degree\per\second} firmware slew cap~\cite{tk2026p10}), \tkqty{205.6}{\degree\per\second} on \texttt{J16}, \tkqty{114.1}{\degree\per\second} on \texttt{J17}, and \tkqty{364.9}{\degree\per\second} on \texttt{J18}.
+Note that the \texttt{J17} ratio is \num{3.1969} at commit \texttt{764b939} and rounded to \num{3.197} on the parallel firmware branch~\cite{tk2026p10}.
+
+The host software defines \num{9} built-in gesture presets (\tkpath{app/presets/gestures.json}): \texttt{open}, \texttt{spread}, \texttt{fist}, \texttt{point}, \texttt{peace}, \texttt{thumbs\_up}, \texttt{rock}, \texttt{pinch}, and \texttt{wrist\_wave}.
+Every preset clears all inter-link meshes in FCL at neutral wrist and across simultaneous wrist pitch, yaw, and roll corners for \texttt{open}, \texttt{fist}, \texttt{pinch}, and \texttt{spread} (\tkpath{tests/test_clash.py:102-131}).
+
+\subsection{Parts, materials, and bill of materials}
+\label{sec:sys_bom}
+
+The CAD manifest (\tkpath{stl/manifest.csv}) lists \num{55} watertight STL files defining \num{70} printable part instances across eight functional groups, shown in the exploded view of \cref{fig:fig01_hero_exploded_plate}~\cite{li2008exploded}: \texttt{index} (\num{6}/\num{6}), \texttt{middle} (\num{6}/\num{6}), \texttt{ring} (\num{6}/\num{6}), \texttt{pinky} (\num{6}/\num{6}), \texttt{palm} (\num{2}/\num{2}), \texttt{thumb} (\num{8}/\num{8}), \texttt{wrist} (\num{3}/\num{3}), and \texttt{forearm} (\num{18} files / \num{33} instances, including \num{7} \texttt{servo\_spool\_cw}, \num{8} \texttt{servo\_spool\_ccw}, \num{2} \texttt{wrist\_sheave\_single}, and \num{2} \texttt{wrist\_sheave\_double}).
+Structural parts specify PETG (\num{50} files, \num{65} instances, \tkqty{533708}{\milli\metre\cubed}, \tkqty{677.81}{\gram} solid upper bound at \tkqty{1.27}{\gram\per\centi\metre\cubed}, matching the \tkqty{678}{\gram} figure in \tkpath{bom/bom.csv:33} and \tkpath{docs/assembly.md:84}).
+Five TPU 95A distal fingertip pads add \tkqty{785}{\milli\metre\cubed} (\tkqty{0.95}{\gram} at \tkqty{1.21}{\gram\per\centi\metre\cubed}) for a \tkqty{678.76}{\gram} total solid upper bound (\cref{tab:tab09_manifest_groups} in Appendix~\ref{sec:appendix}).
+The forearm spine provides $4 \times 2 \times 2 = 16$ MG90S bays: \num{15} active (\texttt{J01}--\texttt{J15}) plus \num{1} empty spare cutout (\tkpath{cad/parameters.py:337}).
+
+\begin{tkplate}[tbp]
+  \centering
+  \tkwidegraphic{figures/plates/hand1-assembly-exploded.pdf}
+  \caption{All \num{55} watertight STL files (\num{70} printable part instances) separate cleanly along guide assembly axes with all \num{18} servo joint axes visible at one scale. Digital render of \texttt{hand1} exploded at its \texttt{HOME} pose from committed repository geometry (\texttt{tkhand/stl/}, \texttt{cad/kinematics.py}, commit \texttt{764b939}); orthographic three-quarter view with dashed assembly trace lines and a framed \num{0.4}$\times$ assembled inset. Circles mark MG90S joints (\texttt{J01}--\texttt{J15}); squares mark MG996R joints (\texttt{J16}--\texttt{J18}).}
+  \label{fig:fig01_hero_exploded_plate}
+\end{tkplate}
+
+Rotating joints specify \num{34} installed flanged \texttt{MF63ZZ} ball bearings ($3 \times 6 \times \tkqty{2.5}{\milli\metre}$; \num{40} purchased including \num{6} spares): \num{16} in the four fingers (\num{2} MCP and \num{2} PIP per finger), \num{4} in the thumb (\num{2} CMC, \num{2} MCP), \num{4} in the thumb gear plate (\num{2} pinion, \num{2} rotor), \num{4} in the Cardan wrist ring (\num{2} pitch, \num{2} yaw), and \num{6} in the wrist-bay idler sheaves (\num{2} each in \texttt{P-1} and \texttt{P-2}, \num{1} each in \texttt{Y+} and \texttt{Y-}).
+The four finger DIP joints and thumb IP joint pivot directly on plain \tkqty{2.0}{\milli\metre} hardened steel dowels.
+Actuator horns use \num{15} installed \texttt{M2} center screws (\texttt{J01}--\texttt{J15}, plus \num{1} Stage-0 bench spare) and \num{3} installed \texttt{M3} center screws (\texttt{J16}--\texttt{J18}); Stage-0 checks metric versus self-tapping spline threads on every clone servo shaft.
+
+\Cref{fig:fig09_bom_budget} breaks down the \num{48}-line pre-tax BOM (\tkpath{bom/bom.csv}, summed by \tkpath{bom/total.py}): Power (US\$\num{105.67}, \tkqty{19.5}{\percent}), Actuators (US\$\num{83.94}, \tkqty{15.5}{\percent}, including \num{20} MG90S and \num{4} MG996R with spares), Mechanical (US\$\num{77.34}, \tkqty{14.3}{\percent}), Transmission (US\$\num{72.21}, \tkqty{13.3}{\percent}), Electronics (US\$\num{52.67}, \tkqty{9.7}{\percent}; a Raspberry Pi Pico RP2040, two PCA9685 boards, passives, wire, and stripboard), Fasteners (US\$\num{45.97}, \tkqty{8.5}{\percent}), Shipping (US\$\num{41.50}, \tkqty{7.7}{\percent} across five suppliers), Filament (US\$\num{35.99}, \tkqty{6.6}{\percent}: \tkqty{1}{\kilogram} PETG and \tkqty{1}{\kilogram} TPU 95A), and Consumables (US\$\num{26.19}, \tkqty{4.8}{\percent}: solder US\$\num{9.25}, CA glue US\$\num{6.00}, foam tape US\$\num{5.99}, heat-shrink US\$\num{4.95}; anaerobic threadlocker is excluded because it crazes PETG).
+The grand total of US\$\num{541.48} sits US\$\num{58.52} (\tkqty{9.8}{\percent}) below the US\$\num{600.00} ceiling: US\$\num{321.31} (\tkqty{59.3}{\percent}) checked live in November--December 2026 and US\$\num{220.17} (\tkqty{40.7}{\percent}) estimated (\num{24} estimate-flagged rows at US\$\num{205.18} plus the second MG996R two-pack at US\$\num{14.99}), with \num{3} out-of-stock Adafruit lines (US\$\num{12.95}) and owner-supplied items (DC switch, junction hardware, tax) excluded (\tkpath{README.md}, lines~31 and~124).
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig09_bom_budget.pdf}
+  \caption{The 48-line pre-tax BOM totals US\$\num{541.48}, leaving US\$\num{58.52} of headroom below the US\$\num{600.00} ceiling with 40.7\,\% estimated pricing. Summed from \texttt{bom/bom.csv} via \texttt{bom/total.py} at commit \texttt{764b939}. Hatched regions mark estimated-price shares; owner-supplied switch, junction hardware, and sales tax are excluded. Computed from committed BOM data; no parts have been ordered.}
+  \label{fig:fig09_bom_budget}
+\end{figure}
+
+Downstream software consumes the CAD specification directly without manual transcription: \tkpath{firmware/gen_config.py} generates \tkpath{firmware/config.h}, \tkpath{tools/guide/data.py} builds the \num{73}-page assembly guide~\cite{tk2026p10}, and \tkpath{cad/kinematics.py} loads the locked collision hulls.

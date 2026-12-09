@@ -1,0 +1,163 @@
+{
+  "schema": "tk-figure-provenance/1",
+  "stem": "fig06_zone_slices",
+  "figure_type": "data (computed from repository geometry and code)",
+  "sources": [
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/kinematics.py",
+      "blob": "dedc0b7e4bbd0165d617f2eb95088e9c3bcac064",
+      "sha256": "ca5341af84f9f6b4d1aced43a4cd99a5e82dcaf3888e6396030ec5d232f10162",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "instance_transforms, self_collision_free, _ZONE_LINK_PAIRS"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/_collision_hulls.py",
+      "blob": "3933cf0678327e881ac28ddbbe6e744c12c6f96e",
+      "sha256": "4279bf2a527e93d768d738f7aa76be4512af156191f2ecd7f89bd1fe84f6d257",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "outer polytopes used by the guard"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/parameters.py",
+      "blob": "2e4c5daf3a4d15fb718f1fe94e9d739aabe95fd6",
+      "sha256": "314339e35757c04cef090149ffdb05a0735b6066f856b9ed036e12ba98a54880",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "joint limits"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "stl/manifest.csv",
+      "blob": "4f9d10683a063409fa8c88742122615be715e91d",
+      "sha256": "6bb66995ac8b65ca0cfc71f6e712c55757c96080dc70dc22628c6542bf320c18",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "55 STL files, 70 instances"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "tests/test_clash.py",
+      "blob": "e3aae275fe4060128837bb2bdf5450ad8d2c1516",
+      "sha256": "5d2dde10752f8526301a86361352a034f04fe78ddf361d50d5bf88e00b6d949b",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "contacts() rule L44-L48; slice test poses L152-L200"
+    },
+    {
+      "repo": "papers",
+      "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/06_verification.tex",
+      "sha256": "c4d5e76bf417d04545b64eeea1c72b355aa53a627881e4f140b7798219e36311",
+      "note": "caption: class colours, 0.5 deg grids, 82,684 poses; onsets 98.38/88.35/9.82 deg"
+    },
+    {
+      "repo": "papers",
+      "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/10_appendix.tex",
+      "sha256": "38ef8a263afbf3e029550212340f13ff822c58bc8a568c650eb0ac8a0993ceb6",
+      "note": "Table tab11_zones onsets"
+    }
+  ],
+  "data": [
+    "figures/data/fig06_zone_slices.npz",
+    "figures/data/fig06_zone_slices.json"
+  ],
+  "data_command": "HAND1_REPO=<tkhand checkout at f8315ea> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python figures/compute_fig06_zone_slices.py",
+  "method": "Classes per cell: TN = both clear, TP = both contact, FP = guard refuses an FCL-clear pose, FN = guard accepts an FCL contact. Ink line: 0.5 level of the 0/1 FCL contact field on the cell-centred grid, edge-padded by one cell so it meets the slice edge (the sampled boundary is uncertain by half a cell, 0.25 deg); the slice (i) inset uses the unpadded field, so its line ends at the joint limits MCP 90 deg / PIP 100 deg. Crosses: test poses of tests/test_clash.py on each slice (slice (i): drawn in the magnified inset only). Onsets: bisection of the FCL contact to < 1e-5 deg along the slice edge (data json). The PNG is written at 600 dpi because a 0.5 deg cell is about 2 px wide at 300 dpi; the PDF embeds the class maps resampled (nearest) at the same 600 dpi. The top and right hairlines mark the sampled domain edge.",
+  "checks": {
+    "class_counts": {
+      "i": {
+        "TN": 36366,
+        "TP": 10,
+        "FP": 5,
+        "FN": 0
+      },
+      "ii": {
+        "TN": 2287,
+        "TP": 194,
+        "FP": 20,
+        "FN": 0
+      },
+      "iii": {
+        "TN": 16607,
+        "TP": 4962,
+        "FP": 332,
+        "FN": 0
+      },
+      "iv": {
+        "TN": 15043,
+        "TP": 6579,
+        "FP": 279,
+        "FN": 0
+      }
+    },
+    "total_poses": 82684,
+    "false_negatives": 0,
+    "fcl_contacts_outside_documented_pairs": 0,
+    "onsets_deg": {
+      "i": [
+        98.38457822799683,
+        88.3484263420105
+      ],
+      "iii": [
+        9.81853723526001
+      ]
+    },
+    "geometry_identical_to_paper_commit": true
+  },
+  "numbers": [
+    {
+      "printed": "98.38°",
+      "value": 98.38457822799683,
+      "class": "computed; matches tex",
+      "anchor": "sections/06_verification.tex (98.38 deg exact onset); tab11_zones"
+    },
+    {
+      "printed": "88.35°",
+      "value": 88.3484263420105,
+      "class": "computed; matches tex",
+      "anchor": "sections/06_verification.tex (88.35 deg onset); tab11_zones"
+    },
+    {
+      "printed": "onset 9.82°",
+      "value": 9.81853723526001,
+      "class": "computed; matches tex",
+      "anchor": "sections/06_verification.tex (9.82 deg, 9.8185 deg)"
+    },
+    {
+      "printed": "0 FN in 82,684 poses",
+      "class": "computed; matches tex",
+      "anchor": "sections/06_verification.tex caption (82684 total poses; 0 FN observed)"
+    }
+  ],
+  "colours": {
+    "TN": "#FFFFFF",
+    "TP": "#CCCFD4",
+    "FP": "#6AA9D2",
+    "FN": "#C4572A"
+  },
+  "layout": {
+    "width_in": 6.5,
+    "height_in": 2.25,
+    "panel_w_in": 1.0925,
+    "panel_h_in": 1.16,
+    "dpi_png": 600
+  },
+  "command": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig06_zone_slices.py",
+  "tools": {
+    "python": "3.12.13",
+    "tk_plot_style": "1.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "trimesh": "5.2.1",
+    "PIL": "13.0.0"
+  },
+  "outputs": [
+    "figures/fig06_zone_slices.pdf",
+    "figures/fig06_zone_slices.png"
+  ]
+}

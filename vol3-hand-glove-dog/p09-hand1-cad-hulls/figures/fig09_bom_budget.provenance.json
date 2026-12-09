@@ -1,0 +1,126 @@
+{
+  "schema": "tk-figure-provenance/1",
+  "stem": "fig09_bom_budget",
+  "figure_type": "data (computed from repository BOM)",
+  "sources": [
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "bom/bom.csv",
+      "blob": "e21cb0bf97dac00f7cd4f42d931923acf318f0eb",
+      "sha256": "93db1a7c2845a7c0add2023a1b10c0edf992676893f829d66b6d1699a046970d",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "blob identical at 764b939"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "bom/total.py",
+      "blob": "365fc8acb6189e82007a74507872288d0b412871",
+      "sha256": "1b4f75992e0a1773377ac4a3465b860841d4657c748c6a7b01474e26533baa77",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "load, total, by_category; blob identical at 764b939"
+    },
+    {
+      "repo": "papers",
+      "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/03_system_overview.tex",
+      "sha256": "739fbd9d7b3e221d4873a4fefaf11ffffe17d00fad92490e5d5ce10b4fb45950",
+      "note": "caption and BOM paragraph; every printed amount checked before drawing"
+    }
+  ],
+  "method": "Line totals and category subtotals from bom/total.py. Estimated share = rows whose Note starts with 'Estimate' (24 rows) plus one unit of the MG996R two-pack line (its note: the second pack's price is to be treated as an estimate). Out-of-stock = notes containing 'out of stock' (all Adafruit). Hatching marks the estimated amount of each category, drawn at the right end of its segment.",
+  "numbers": [
+    {
+      "printed": "Power US$105.67",
+      "class": "computed; matches tex",
+      "anchor": "sections/03_system_overview.tex (BOM paragraph)"
+    },
+    {
+      "printed": "Actuators US$83.94",
+      "class": "computed; matches tex",
+      "anchor": "sections/03_system_overview.tex (BOM paragraph)"
+    },
+    {
+      "printed": "Mechanical US$77.34",
+      "class": "computed; matches tex",
+      "anchor": "sections/03_system_overview.tex (BOM paragraph)"
+    },
+    {
+      "printed": "Transmission US$72.21",
+      "class": "computed; matches tex",
+      "anchor": "sections/03_system_overview.tex (BOM paragraph)"
+    },
+    {
+      "printed": "Electronics US$52.67",
+      "class": "computed; matches tex",
+      "anchor": "sections/03_system_overview.tex (BOM paragraph)"
+    },
+    {
+      "printed": "Fasteners US$45.97",
+      "class": "computed; matches tex",
+      "anchor": "sections/03_system_overview.tex (BOM paragraph)"
+    },
+    {
+      "printed": "Shipping US$41.50",
+      "class": "computed; matches tex",
+      "anchor": "sections/03_system_overview.tex (BOM paragraph)"
+    },
+    {
+      "printed": "Filament US$35.99",
+      "class": "computed; matches tex",
+      "anchor": "sections/03_system_overview.tex (BOM paragraph)"
+    },
+    {
+      "printed": "Consumables US$26.19",
+      "class": "computed; matches tex",
+      "anchor": "sections/03_system_overview.tex (BOM paragraph)"
+    },
+    {
+      "printed": "ceiling US$600.00",
+      "class": "repository constant",
+      "anchor": "bom/total.py BUDGET"
+    },
+    {
+      "printed": "headroom US$58.52",
+      "class": "computed; matches tex",
+      "anchor": "sections/03_system_overview.tex"
+    },
+    {
+      "printed": "live-checked US$321.31 (59.3%)",
+      "class": "computed; matches tex",
+      "anchor": "sections/03_system_overview.tex"
+    },
+    {
+      "printed": "estimated US$220.17 (40.7%)",
+      "class": "computed; matches tex",
+      "anchor": "sections/03_system_overview.tex"
+    },
+    {
+      "printed": "total US$541.48, 48 lines",
+      "class": "computed; matches tex",
+      "anchor": "sections/03_system_overview.tex caption"
+    },
+    {
+      "printed": "3 out-of-stock Adafruit lines (US$12.95)",
+      "class": "computed; matches tex",
+      "anchor": "sections/03_system_overview.tex caption"
+    }
+  ],
+  "data": [
+    "figures/data/fig09_bom_categories.csv"
+  ],
+  "command": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig09_bom_budget.py",
+  "tools": {
+    "python": "3.12.13",
+    "tk_plot_style": "1.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "trimesh": "5.2.1",
+    "PIL": "13.0.0"
+  },
+  "outputs": [
+    "figures/fig09_bom_budget.pdf",
+    "figures/fig09_bom_budget.png"
+  ]
+}

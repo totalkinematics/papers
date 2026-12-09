@@ -1,0 +1,152 @@
+{
+  "schema": "tk-plate/1",
+  "stem": "hand1-r13-escape-iso",
+  "honesty": "digital render of repository geometry; not a photograph",
+  "lights": {
+    "key_camera": [
+      -0.45,
+      0.55,
+      0.7
+    ],
+    "fill_ratio": 0.0,
+    "ambient": 0.0,
+    "specular": 0.0,
+    "note": "posterised plates use the key only (cad_plate_spec.md section 6)"
+  },
+  "edges": {
+    "crease_deg": 28.0,
+    "depth_eps_mm": 0.05,
+    "silhouette_pt": 0.9,
+    "crease_pt": 0.5,
+    "class_outline_pt": 0.5
+  },
+  "colormap": null,
+  "type": "P2 hidden-line with a true-shape detail (a); schematic (b) is not a plate",
+  "panels": {
+    "a": {
+      "type": "P2",
+      "subject": "stl/wrist/wrist_hand_mount.stl in its own link frame (identity local transform)",
+      "projection": "orthographic",
+      "tones": "neutral; alert for the R13-escaping faces",
+      "shading": "posterised per sample from crease-aware interpolated normals (smoothing groups break at 28 deg)",
+      "detail": {
+        "plane": "plane of triangle 1629",
+        "frame": {
+          "origin": [
+            34.799999,
+            -2.0,
+            22.0
+          ],
+          "e_u": [
+            0.0,
+            1.0,
+            -0.0
+          ],
+          "e_v": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "projection": "true shape",
+        "in_per_mm": 0.13,
+        "scale_bar_mm": 2.0,
+        "hand_polytopes": [
+          22,
+          27
+        ],
+        "exterior": "alert t0 fill, vermilion 45 deg hatch, 0.5 pt ink outline"
+      }
+    }
+  },
+  "sources": [
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "stl/wrist/wrist_hand_mount.stl",
+      "blob": "03981589528f4269be1ab78b547e094dcb5eae76",
+      "sha256": "279eeffa6e6416a1170fd54249977df6ad4ae9ca5461df48d280e7c3e6652eef",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "mesh as loaded by the tests/test_clash.py fixture (trimesh.load, force='mesh'); blob 0398158 at f5c417b, 764b939 and the render commit"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f5c417b0e265bcdc05bc9868ef1f71418cf02868",
+      "path": "cad/_collision_hulls.py",
+      "blob": "230c9054d7ce0dfbca5e80a64b4a9826271b8f0c",
+      "sha256": "1e14f0d24bc60ca594d78bd6ceac7491610be557a5313efc9e3899594d2a0c99",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "R13 hull blob (module blob 230c905, unchanged since commit 0c0608c)"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+      "path": "cad/_collision_hulls.py",
+      "blob": "3933cf0678327e881ac28ddbbe6e744c12c6f96e",
+      "sha256": "4279bf2a527e93d768d738f7aa76be4512af156191f2ecd7f89bd1fe84f6d257",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "R14 hull blob (module blob 3933cf0)"
+    }
+  ],
+  "pose": {
+    "source": "cad/kinematics.py",
+    "note": "single link in its own frame; no joint pose involved"
+  },
+  "camera": {
+    "projection": "orthographic",
+    "direction": [
+      1.0,
+      1.0,
+      0.6
+    ],
+    "up": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "roll_deg": 0.0,
+    "fovy_deg": null,
+    "view_rows": [
+      [
+        -0.707107,
+        0.707107,
+        0.0
+      ],
+      [
+        -0.276172,
+        -0.276172,
+        0.920575
+      ],
+      [
+        0.650945,
+        0.650945,
+        0.390567
+      ]
+    ]
+  },
+  "tones": {
+    "default": "neutral",
+    "alert": "R13-escaping faces"
+  },
+  "output": {
+    "width_in": 6.5,
+    "height_in": 3.25,
+    "dpi": 600,
+    "supersample": 2,
+    "supersample_method": "2x grid averaged down by area",
+    "formats": [
+      "pdf",
+      "png"
+    ]
+  },
+  "command": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig05_r13_escape_r14_fix.py",
+  "tools": {
+    "python": "3.12.13",
+    "tk_plot_style": "1.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "trimesh": "5.2.1",
+    "PIL": "13.0.0"
+  }
+}

@@ -1,0 +1,30 @@
+% =============================================================================
+% Paper 09: hand1 18-DOF Mechanical Design and Exact Half-Space Collision Hulls
+% File: sections/09_conclusion.tex
+% =============================================================================
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This section synthesizes the design implications of \texttt{hand1}'s verification-first CAD methodology and outlines the four concrete software and physical steps separating commit \texttt{764b939} from an operational hand.
+
+\subsection{Design implications}
+\label{sec:conc_summary}
+
+Treating parametric CAD as an executable specification changes how mechanical margins and runtime safety layers are engineered prior to fabrication.
+In \texttt{hand1}, encoding mechanism checks directly in repository tests caught and resolved failure modes that static mesh releases miss: differential evolution ruled out 2\nobreakdash-RSS pushrod wrists inside the \tkqty{76}{\milli\metre} forearm, isoperimetric crimp analysis prevented bare-PETG crushing at \tkqty{295.2}{\newton} by forcing stacked ASME No.~0 washers (\tkqty{28.44}{\mega\pascal}) and split Stage-0 proofs, and chiral yaw sweeps proved that \tkqty{1.0}{\milli\metre} flush wire-tail trimming is necessary to avoid CAD interference.
+
+For self-collision safety, the central lesson is architectural: certifying continuous surface containment directly against the committed hull bytes closes the gap between proxy fitting and safety contracts.
+Clipping triangles against slab planes before building uniformly padded \num{26}\nobreakdash-DOPs yields simple \num{48}-vertex polytopes across all \num{77} cells (\num{51} truncated cuboctahedra, \num{26} primary edge-flipped, and \num{0} secondary-flipped), while \num{92}-facet simplicial polygon subtraction guarantees zero uncovered mesh area on every quantized hull.
+As the Revision~13 to Revision~14 transition shows (\tkqty{+0.6100}{\milli\metre} exact protrusion across \num{524} triangles passing vertex-only tests), checking continuous face interiors against the committed hulls---and auditing test helpers against independent FCL, HiGHS LP, and B-Rep oracles---prevents silent soundness regressions without adding C++ dependencies to the runtime collision guard.
+
+\subsection{Next steps}
+\label{sec:conc_next}
+
+Four steps precede physical operation of \texttt{hand1}:
+\begin{enumerate}
+  \item \emph{Commit the offline hull generator:} Check the Sutherland--Hodgman slab-clipping generator into the repository so future CAD edits rebuild \tkpath{cad/_collision_hulls.py} deterministically from \tkpath{cad/parameters.py}.
+  \item \emph{Close the five open commit-\texttt{764b939} test items:} Replace substring zone matching with exact link membership, pin the \tkqty{0.3470}{\milli\metre} \tkpath{wrist_ring}--\tkpath{forearm_spine} gap with a B-Rep test, add dense $[\tkqty{0}{\degree}, \tkqty{180}{\degree})$ \texttt{J16} checks covering \tkqty{1.15}{\milli\metre} washers, update stale washer prose, and reconcile the two guide-step metadata entries.
+  \item \emph{Wire the guard into live control:} Merge \tkpath{self_collision_free(q)} from the CAD branch inline into the host teleoperation and RP2040 firmware command loop~\cite{tk2026p10,tk2026p12}.
+  \item \emph{Execute physical Stage-0 fabrication and proof gates:} Order components (re-verifying the US\$\num{220.17} estimated BOM share against the US\$\num{600} target), print the \num{70} PETG/TPU part instances, pass all four Stage-0 \tkqty{60}{\second} crimp-pull, polymer-creep, and clone-servo caliper gates, and compare physical inter-link contact against the guard's refusal bands on an assembled hand.
+\end{enumerate}

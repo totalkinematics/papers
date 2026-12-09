@@ -1,0 +1,449 @@
+{
+  "schema": "tk-figure-provenance/1",
+  "stem": "hand1-slabs-iso",
+  "figure_type": "plates of repository geometry (a, b: P2 hidden-line; c: true-shape section diagram; d: P4 section with detail) with computed annotations",
+  "sources": [
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "stl/index/index_proximal.stl",
+      "blob": "33dfbd6b7049e3217a767cefe9b794366047abec",
+      "sha256": "71f2c8e4d8e82cd220c23dee7ff0f9dec3217eba70814dabdcbf0016e93d037d",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "mesh, as loaded by the tests/test_clash.py fixture"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "stl/palm/palm.stl",
+      "blob": "0b037cd127786f6c72da0e5c6ec58cb82feefee1",
+      "sha256": "3293582ac8faebeae8f80af33ee46817873211724725d43c3ef569bf18f5d6b0",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "mesh, as loaded by the tests/test_clash.py fixture"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "stl/palm/palm_cover.stl",
+      "blob": "72089d95d4fe295fa25e0e8c98256ab27a9ba1f4",
+      "sha256": "0e919065653a2fa782f4d0a12c9121c57678ae6aee565bfd60fc1cbcf7b621e1",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "mesh, as loaded by the tests/test_clash.py fixture"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "stl/wrist/wrist_hand_mount.stl",
+      "blob": "03981589528f4269be1ab78b547e094dcb5eae76",
+      "sha256": "279eeffa6e6416a1170fd54249977df6ad4ae9ca5461df48d280e7c3e6652eef",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "mesh, as loaded by the tests/test_clash.py fixture"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "stl/thumb/thumb_base.stl",
+      "blob": "1d8fb45decb1368bcee79dcd183ae0f928dcf0de",
+      "sha256": "517c8cad503bbc0436cdb75a2e0c309e7152df63f480873781c9ecbce4bbd14e",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "mesh, as loaded by the tests/test_clash.py fixture"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/_collision_hulls.py",
+      "blob": "3933cf0678327e881ac28ddbbe6e744c12c6f96e",
+      "sha256": "4279bf2a527e93d768d738f7aa76be4512af156191f2ecd7f89bd1fe84f6d257",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "stored hull blob (int32 um vertices) and load_hulls(); docstring L3-6 describes the slab/grid construction"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "tests/test_clash.py",
+      "blob": "e3aae275fe4060128837bb2bdf5450ad8d2c1516",
+      "sha256": "5d2dde10752f8526301a86361352a034f04fe78ddf361d50d5bf88e00b6d949b",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "_clip_poly_halfspace (L282) and _exact_triangle_uncovered_max (L308), used unchanged"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/kinematics.py",
+      "blob": "dedc0b7e4bbd0165d617f2eb95088e9c3bcac064",
+      "sha256": "ca5341af84f9f6b4d1aced43a4cd99a5e82dcaf3888e6396030ec5d232f10162",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "INSTANCES: STL path and local transform of each link mesh"
+    },
+    {
+      "repo": "papers",
+      "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/05_exact_outer_hulls.tex",
+      "sha256": "d466cece9aee7356cc7046788a9c72cba4bb09dfef239d177bac3c404e8f7285",
+      "note": "fig03 caption (L44-45); Theorem 1 (L84-105)"
+    }
+  ],
+  "data": [
+    "figures/data/fig03_slab_polytopes.json"
+  ],
+  "method": "Census: every stored polytope of cad/_collision_hulls.py load_hulls() (27 links, 77 polytopes) is hulled with scipy ConvexHull; simplices are grouped by the nearest of the 26 directions (max deviation 15.79 deg, coplanar triangles of one facet); V, F, E and the class counts are asserted. Facet polygon sizes and vertex types are counted from the half-space intersection of the 26 support planes (facet_shapes in the data json). (a) index_proximal P0 drawn from its stored vertices, one flat tone per facet from the key light (posterise rule); one white marker per front facet (normal . view > 0.15) whose centroid clears the outline by its half size + 0.6 pt (3 near-outline facets left unmarked). (b) the index_proximal STL as loaded by the test fixture, hidden-line plate (the posterise rule applied per sample to the normal interpolated from crease-aware corner normals, smoothing groups broken at edges >= 28 deg, so fillets posterise in clean bands; silhouettes, creases and visibility from the true faces); polytope edges drawn on top (heavier on the polytope silhouette); the slab-plane rectangle and the mesh's section at z* are dashed where the z-buffer shows them. The builder is not committed: z* is reconstructed as the midpoint of P0's top and P1's bottom support, and the stored supports are reproduced from the Sutherland-Hodgman-clipped mesh pieces + 0.030 mm to 0.000641 mm. (c) the plane of triangle 2233 (u along the triangle, v up the steepest z ascent), with the true-shape sections of P0 and P1 by that plane; the two pieces are the repository's _clip_poly_halfspace of the triangle at z*; the strip repeats the loop of _exact_triangle_uncovered_max (candidate order [0, 1], each polytope grown by tol) and shows the residual after each polytope; the residual's outline is the boundary of T minus grown-P0 (Cyrus-Beck), the repository returned -1.0. (d) the plane y = 8.501 mm through the hand link: every stored cell's section (ghost fill, slate outline), the section caps of the four hand-link meshes (only palm and wrist_hand_mount are cut), the 6 x 5 grid from the meshes' joint X-Z extent; the detail shows cell 25 at the extreme palm vertex (x = 42.000 mm, the corner of the vertical side and the chamfer).",
+  "checks": {
+    "census": {
+      "links": 27,
+      "polytopes": 77,
+      "V": [
+        48
+      ],
+      "F": [
+        26
+      ],
+      "E": [
+        72
+      ],
+      "facets_per_class": [
+        [
+          6,
+          12,
+          8
+        ]
+      ],
+      "max_simplex_normal_deviation_deg": 15.7932
+    },
+    "facet_shapes": {
+      "vertex_degrees": [
+        3
+      ],
+      "vertex_facet_types": {
+        "axial-edge bevel-corner bevel": 3530,
+        "axial-edge bevel-edge bevel": 83,
+        "edge bevel-edge bevel-corner bevel": 83
+      },
+      "facet_vertex_counts": {
+        "axial": {
+          "4": 5,
+          "6": 25,
+          "7": 13,
+          "8": 419
+        },
+        "edge bevel": {
+          "4": 810,
+          "5": 74,
+          "6": 34,
+          "8": 6
+        },
+        "corner bevel": {
+          "4": 13,
+          "5": 57,
+          "6": 546
+        }
+      },
+      "truncated_cuboctahedron_type": 51,
+      "other_type": 26,
+      "edge_bevel_edge_bevel_edges": 83,
+      "edge_bevel_edge_bevel_length_mm": [
+        0.07448,
+        13.64683
+      ]
+    },
+    "support_check_max_abs_mm": [
+      0.000463,
+      0.000641
+    ],
+    "test_straddling_equals_z_straddling": true,
+    "test_straddling_faces": 1491,
+    "repo_exact_triangle_uncovered_max": -1.0,
+    "piece_depth_mm": [
+      -0.029688,
+      -0.029666
+    ],
+    "markers_shown": {
+      "1": 3,
+      "2": 4,
+      "3": 2
+    },
+    "markers_left_out_near_outline": 3,
+    "residual_outline_segments": 3
+  },
+  "numbers": [
+    {
+      "printed": "26-direction; 6 axial, 12 edge-bevel, 8 corner-bevel normals",
+      "class": "construction",
+      "anchor": "fig03 caption (a); every stored polytope has 26 facets in these classes (census, checked)"
+    },
+    {
+      "printed": "F = 26 facets, E = 72 edges; V = 48 = 2F − 4 (simple)",
+      "class": "computed; matches tex",
+      "value": {
+        "V": [
+          48
+        ],
+        "F": [
+          26
+        ],
+        "E": [
+          72
+        ],
+        "vertex_degrees": [
+          3
+        ]
+      },
+      "anchor": "fig03 caption (a): V = 48 = 2F - 4, every polytope simple"
+    },
+    {
+      "printed": "V, F, E equal on all 77 polytopes",
+      "class": "computed; matches tex",
+      "value": 77,
+      "anchor": "fig03 caption: 77 outer half-space collision polytopes"
+    },
+    {
+      "printed": "pad 0.030 mm on every facet",
+      "class": "repository construction; checked on index_proximal",
+      "value": {
+        "support_check_max_abs_mm": [
+          0.000463,
+          0.000641
+        ]
+      },
+      "anchor": "cad/_collision_hulls.py docstring (+0.03 mm); sections/05 L33 (+0.03 mm outward hull pad)"
+    },
+    {
+      "printed": "inferred slab plane z = 21.526 mm; slab plane z = 21.526 mm",
+      "class": "computed (midpoint of P0 top and P1 bottom support, each 0.030 mm from it)",
+      "value": 21.526,
+      "anchor": "fig03 caption (b): inferred slab plane; data json index_proximal"
+    },
+    {
+      "printed": "triangle 2233",
+      "class": "computed",
+      "value": {
+        "processed": 2233,
+        "unprocessed": [
+          2233
+        ],
+        "area_mm2": 156.3838
+      },
+      "anchor": "largest-area face of index_proximal that no single polytope holds within tol"
+    },
+    {
+      "printed": "depth ≥ 0.0296 mm",
+      "class": "computed (floor of the shallower piece)",
+      "value": [
+        -0.029688,
+        -0.029666
+      ],
+      "anchor": "max facet signed distance of each piece in its own polytope"
+    },
+    {
+      "printed": "T 156.38 mm²; T − P₀ 26.62 mm²; T − P₀ − P₁ 0 mm², empty",
+      "class": "computed with the test helper",
+      "value": [
+        156.3838,
+        26.6224,
+        0
+      ],
+      "anchor": "fig03 caption (c): exact test-side subtraction leaves zero residual; repo returns -1.0"
+    },
+    {
+      "printed": "tol 0.002 mm",
+      "class": "repository constant",
+      "value": 0.002,
+      "anchor": "tests/test_clash.py exact-subtraction tolerance"
+    },
+    {
+      "printed": "section y = 8.501 mm",
+      "class": "drawing choice",
+      "anchor": "1 um above the palm's y = 8.5 mm face, through the extreme palm vertex's cell"
+    },
+    {
+      "printed": "26 convex cell sections",
+      "class": "computed",
+      "value": 26,
+      "anchor": "every stored hand cell is cut by the plane; R14 has 26 hand cells (sections/07)"
+    },
+    {
+      "printed": "6 × 5 grid, 14.00 × 25.99 mm",
+      "class": "computed",
+      "value": {
+        "grid_x_mm": [
+          -42.0,
+          -28.0,
+          -14.0,
+          0.0,
+          14.0,
+          28.0,
+          42.0
+        ],
+        "grid_z_mm": [
+          -6.0,
+          19.986177,
+          45.972354,
+          71.958531,
+          97.944708,
+          123.930885
+        ],
+        "empty_boxes": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ]
+        ]
+      },
+      "anchor": "fig03 caption (d): 6 x 5 X-Z grid; pitch = hand-assembly extent / 6 and / 5"
+    },
+    {
+      "printed": "palm vertex x = 42.000 mm; cell facet x = 42.030 mm; 0.030 mm",
+      "class": "computed; matches tex",
+      "value": {
+        "vertex_mm": [
+          42.0,
+          8.5,
+          112.079056
+        ],
+        "instance": "palm",
+        "cell": 25,
+        "facet_x_mm": 42.03,
+        "vertex_depth_mm": -0.03,
+        "gap_mm": 0.03
+      },
+      "anchor": "fig03 caption (d): 0.030 mm outward normal pad between extreme vertex and facet"
+    },
+    {
+      "printed": "5 mm, 20 mm, 50 µm (scale bars)",
+      "class": "drawing scale",
+      "value": {
+        "c_in_per_mm": 0.04667,
+        "d_in_per_mm": 0.01482,
+        "detail_in_per_mm": 6.0
+      }
+    }
+  ],
+  "deviations": [
+    "Theorem 1 finding: V = 48, E = 72, F = 26 and simplicity hold on all 77 polytopes, but the facet polygons are not uniform: 51 polytopes are of the truncated-cuboctahedron type (8-gon axial, 4-gon edge, 6-gon corner facets) and 26 are not (83 edge-bevel/edge-bevel edges, 0.07448-13.64683 mm long). The figure claims only V, F, E, simplicity and the normal classes; the key names normals, not facet shapes.",
+    "The hull builder is not in the repository; the split is reconstructed with the test's clip helper at z* from the stored extents (and checked against the stored supports).",
+    "(b) interpolated (crease-aware) normals for the tone lookup only, per sample (flat per-face tones posterise the fillets as a sawtooth of tessellation triangles); outlines still come from the true faces.",
+    "(c) window widened to a 20.5 mm in-plane span (the slab-plane trace spans it) so a round 5 mm bar is 15-25% of the panel width.",
+    "(c) the two pieces are tinted with the index and middle chain ramps' lightest tones to tell them apart; the strip uses the neutral tone.",
+    "(d) cell sections use a ghost fill so the cap (E4EBFF) reads as the cut material; the detail has a 0.4 pt slate hairline frame and a 50 um bar (20 um would be 10% of its width).",
+    "The caption's 'magnified inset' in (d) should read 'detail' (house rule for detail crops)."
+  ],
+  "colours": {
+    "text": [
+      "#15171C",
+      "#3A4150"
+    ],
+    "P0": "#2C5896",
+    "P1": "#1F8A6C",
+    "P1_dash_pt": [
+      1.2,
+      1.6
+    ],
+    "pieces": [
+      "#D9E2FF",
+      "#C5EBDC"
+    ],
+    "residual": "#CCCFD4",
+    "cap": "#E4EBFF",
+    "cell_ghost": "#ECEEF1",
+    "detail_cell": "#2C5896",
+    "triad": {
+      "x": "#C4572A",
+      "y": "#1F8A6C",
+      "z": "#2C5896"
+    }
+  },
+  "layout": {
+    "width_in": 6.5,
+    "height_in": 4.5,
+    "dpi_png": 600,
+    "columns_in": [
+      0.04,
+      3.45
+    ],
+    "gutter_in": 0.125,
+    "rows_in": {
+      "top": [
+        2.4,
+        4.28
+      ],
+      "bottom": [
+        0.06,
+        2.06
+      ]
+    },
+    "a_frame_px": [
+      870,
+      1128
+    ],
+    "b_frame_px": [
+      672,
+      1128
+    ],
+    "a_framing": {
+      "fill_w": 0.6809,
+      "fill_h": 0.8,
+      "fill_limiting": 0.8,
+      "margins": {
+        "left": 0.1596,
+        "right": 0.1596,
+        "top": 0.1,
+        "bottom": 0.1
+      }
+    },
+    "b_framing": {
+      "fill_w": 0.5642,
+      "fill_h": 0.8693,
+      "fill_limiting": 0.8693,
+      "margins": {
+        "left": 0.2365,
+        "right": 0.1994,
+        "top": 0.0687,
+        "bottom": 0.062
+      }
+    },
+    "c_window_mm": [
+      -11.8801,
+      8.6199,
+      -12.0869,
+      28.1009
+    ],
+    "c_in_per_mm": 0.04667,
+    "c_size_in": [
+      0.9568,
+      1.8756
+    ],
+    "d_window_mm": [
+      -45.0,
+      45.0,
+      -8.5,
+      126.4309
+    ],
+    "d_in_per_mm": 0.01482,
+    "d_width_in": 1.334,
+    "detail_in_per_mm": 6.0
+  },
+  "command": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig03_slab_polytopes.py",
+  "tools": {
+    "python": "3.12.13",
+    "tk_plot_style": "1.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "trimesh": "5.2.1",
+    "PIL": "13.0.0"
+  },
+  "outputs": [
+    "figures/plates/hand1-slabs-iso.pdf",
+    "figures/plates/hand1-slabs-iso.png"
+  ]
+}

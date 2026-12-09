@@ -1,0 +1,215 @@
+% =============================================================================
+% Paper 09: hand1 18-DOF Mechanical Design and Exact Half-Space Collision Hulls
+% File: sections/06_verification.tex
+% =============================================================================
+
+\section{Verification}
+\label{sec:verification}
+
+This section verifies all four claim-chain links from \cref{sec:hulls_contract} and evaluates the moving \texttt{J16} wrist-crimp clearance across the full yaw range.
+We first certify continuous triangle containment on all \num{92} simplicial facets of every quantized polytope (\cref{sec:verif_cert}), then map spatial containment depth and outward excess (\cref{sec:verif_sdmap}), cross-check the GJK guard against FCL and HiGHS linear programming (\cref{sec:verif_fcl}), inspect 2D zone decision boundaries (\cref{sec:verif_zones}), and evaluate chiral \texttt{J16} crimp clearances (\cref{sec:verif_j16}).
+
+\subsection{Algebraic containment certificate}
+\label{sec:verif_cert}
+
+To verify claim-chain link~(i) without trusting an uncommitted generator or finite point grids, \tkpath{tests/test_clash.py:243-366} checks all \num{297018} faces across the \num{35} hand-side STL instances directly against the decoded polytopes in \tkpath{cad/_collision_hulls.py} using three-pass half-space polygon subtraction.
+
+Because each polytope's \num{48} stored vertices are quantized to \texttt{int32} micrometres ($\pm\tkqty{0.5}{\micro\metre}$), vertices on narrow bevel polygons are slightly non-coplanar.
+Computing the convex hull of each quantized vertex set via the Quickhull algorithm\footnote{C.~B.~Barber, D.~P.~Dobkin, and H.~Huhdanpaa, \emph{ACM Trans.\ Math.\ Softw.}, 22(4):469--483, 1996.} (\texttt{scipy.\allowbreak spatial.\allowbreak ConvexHull.\allowbreak equations} at \tkpath{tests/test_clash.py}, line~341) therefore triangulates each hull into $m_k = 2V - 4 = 92$ simplicial half-space inequalities $A_k \mathbf{x} + \mathbf{b}_k \le \mathbf{0}$ (spanning \num{28}--\num{50} distinct normals tilted up to \tkqty{15.79}{\degree} from $\mathcal{U}_{26}$) across all \num{77}/\num{77} polytopes.
+Certifying against these \num{92} simplicial facets---rather than \num{26} idealized planes---is essential for soundness, because \tkpath{_gjk_intersect} queries the exact convex hull $\operatorname{conv}(\texttt{verts}_{L,k})$ bounded by those \num{92} triangles.
+
+Define the half-space signed-distance proxy for quantized polytope $k$ and the link union depth at $\mathbf{x} \in \mathbb{R}^3$ as
+\begin{equation}
+  s_k(\mathbf{x}) = \max_{i=1,\dots,m_k}\bigl(\mathbf{a}_{k,i}^\top \mathbf{x} + b_{k,i}\bigr), \qquad D(\mathbf{x}) = -\min_{k=1,\dots,m_L} s_k(\mathbf{x}),
+  \label{eq:sd_def}
+\end{equation}
+with $m_k = 92$ and $\|\mathbf{a}_{k,i}\|_2 = 1$.
+In \cref{eq:sd_def}, whenever $s_k(\mathbf{x}) \le 0$, $-s_k(\mathbf{x})$ equals the Euclidean distance from $\mathbf{x}$ to $\partial\mathcal{P}_{L,k}$, so an open ball of radius $D(\mathbf{x})$ centered at $\mathbf{x}$ lies inside one polytope of $\mathcal{U}_L$.
+Denote the $\varepsilon$-relaxed polytope by $\mathcal{P}_{L,k}^{\varepsilon} = \bigcap_{i=1}^{m_k} H_{k,i}^{-}$, where $H_{k,i}^{-} = \{\mathbf{x} : \mathbf{a}_{k,i}^\top \mathbf{x} + b_{k,i} \le \varepsilon\}$ and $H_{k,i}^{+} = \{\mathbf{x} : \mathbf{a}_{k,i}^\top \mathbf{x} + b_{k,i} \ge \varepsilon\}$.
+Verification executes three passes at tolerance $\varepsilon$:
+\begin{itemize}
+  \item \emph{Pass~1 (Vertex check):} Verify $\max_{\mathbf{v}} \min_k s_k(\mathbf{v}) \le \varepsilon$ over all mesh vertices.
+  \item \emph{Pass~2 (Single-polytope shortcut):} Any triangle $T = \operatorname{conv}(\mathbf{v}_0, \mathbf{v}_1, \mathbf{v}_2)$ with one index $k$ satisfying $\max_{r \in \{0,1,2\}} s_k(\mathbf{v}_r) \le \varepsilon$ satisfies $T \subseteq \mathcal{P}_{L,k}^{\varepsilon}$ by convexity of $s_k$.
+  \item \emph{Pass~3 (Half-space polygon subtraction):} For every remaining straddling triangle $T$ (\num{22741} faces at $\varepsilon = 0.0$; \num{22722} at the continuous-integration guard $\varepsilon = \tkqty{0.002}{\milli\metre}$ in \tkpath{tests/test_clash.py:354}), initialize residual list $\mathcal{R} \leftarrow \{T\}$. For each polytope $\mathcal{P}_{L,k}$, clip every residual convex polygon $P \in \mathcal{R}$ sequentially against $H_{k,i}^{+}$ and $H_{k,i}^{-}$ via Sutherland--Hodgman splitting~\cite{sutherland1974clipping}: outside piece $P \cap H_{k,i}^{+}$ joins $\mathcal{R}_{\text{next}}$, while inside piece $P \cap H_{k,i}^{-}$ advances to $i+1$. Fragments surviving all $m_k = 92$ half-spaces lie inside $\mathcal{P}_{L,k}^{\varepsilon}$ and are discarded.
+\end{itemize}
+
+\begin{tkinvariant}[Zero-discretization surface containment]
+\label{inv:containment}
+For any triangle $T \subset \mathbb{R}^3$ and finite union $\mathcal{U}_L^{\varepsilon} = \bigcup_{k=1}^{m_L} \mathcal{P}_{L,k}^{\varepsilon}$ with $\mathcal{P}_{L,k}^{\varepsilon} = \bigcap_{i=1}^{m_k} H_{k,i}^{-}$, Pass~3 returns an empty residual list ($\mathcal{R} = \varnothing$) in real arithmetic if and only if every point $\mathbf{x} \in T$ satisfies $\min_k s_k(\mathbf{x}) \le \varepsilon$, with no sampling grid and no subdivision depth limit.
+\end{tkinvariant}
+
+\begin{proof}
+For any convex polygon $P$ and polytope $\mathcal{P}_{L,k}^{\varepsilon} = \bigcap_{i=1}^{m_k} H_{k,i}^{-}$, De~Morgan's law partitions $P \setminus \mathcal{P}_{L,k}^{\varepsilon}$ into the finite union of convex polygons $(P \cap H_{k,1}^{+}) \cup (P \cap H_{k,1}^{-} \cap H_{k,2}^{+}) \cup \dots \cup (P \cap \bigcap_{j<m_k} H_{k,j}^{-} \cap H_{k,m_k}^{+})$, which is precisely the list $\mathcal{R}_{\text{next}}$.
+By induction over $k = 1,\dots,m_L$, the final list $\mathcal{R}$ partitions $T \setminus \bigcup_{k=1}^{m_L} \mathcal{P}_{L,k}^{\varepsilon}$ into finitely many convex polygons.
+Thus $\mathcal{R} = \varnothing$ if and only if $T \subseteq \bigcup_{k=1}^{m_L} \mathcal{P}_{L,k}^{\varepsilon}$.
+\end{proof}
+
+In IEEE-754 double precision, \tkpath{_clip_poly_halfspace} uses a \tkqty{1e-11}{\milli\metre} clipping tolerance (\tkpath{tests/test_clash.py:248}), sitting $2.94 \times 10^6\times$ below the \tkqty{0.029433}{\milli\metre} interior margin.
+When $\mathcal{R} = \varnothing$, \tkpath{_exact_triangle_uncovered_max} (\tkpath{tests/test_clash.py:269-309}) acts as a zero-discretization decision test; when $\mathcal{R} \neq \varnothing$, its scalar output evaluates residual polygon vertices and centroids, giving a tight lower bound on protrusion rather than an LP supremum over Voronoi ridges.
+To guard against vacuous passes, the suite tests a bridge triangle across two disjoint unit boxes ($x \in [-2,-1]$ and $[1,2]$, midpoint \tkqty{1.0}{\milli\metre} outside) and asserts an exterior protrusion above \tkqty{0.5}{\milli\metre} (\tkpath{tests/test_clash.py:322-328}).
+
+Across all \num{35} hand-side STL instances (\num{297018} faces) at commit \texttt{764b939}, half-space subtraction returns $\mathcal{R} = \varnothing$ down to $\varepsilon = \tkqty{-0.029432}{\milli\metre}$ and at the test guard $\varepsilon = \tkqty{+0.002}{\milli\metre}$.
+This brackets the continuous-surface worst signed distance in $[\tkqty{-0.029433}{\milli\metre},\allowbreak\tkqty{-0.0290}{\milli\metre}]$, with worst vertex and face depth \tkqty{-0.0294329}{\milli\metre} (\tkqty{-0.029433}{\milli\metre}) at \tkpath{ring_intermediate} vertex~46 / face~44.
+Two independent checks corroborate this bound: adaptive four-way midpoint subdivision (maximum depth \num{11}) across all \num{297018} faces yielded worst depth \tkqty{-0.0294}{\milli\metre} with \num{0} exterior or uncertified leaves, while \num{1023345} barycentric interior samples over all \num{22741} straddling faces gave worst vertex depth \tkqty{-0.029433}{\milli\metre} (\tkpath{ring_intermediate}) and worst interior sample \tkqty{-0.029527}{\milli\metre} (\texttt{palm}).
+All three checks fall inside the $[\tkqty{-0.030000}{\milli\metre},\allowbreak\tkqty{-0.029134}{\milli\metre}]$ quantization window of \cref{eq:quant_bound}.
+
+\subsection{Signed-distance depth map and outward excess}
+\label{sec:verif_sdmap}
+
+To inspect both safety margin and hull tightness spatially, we partition each face $f$ into convex sub-polygons $\{P\}$ (clipping against inferred slab planes with adaptive midpoint fallback) and compute certified upper and lower signed-distance bounds:
+\begin{equation*}
+  c_f^{+} = \max_{P} \min_{k=1,\dots,m_L} \max_{\mathbf{v} \in \operatorname{vert}(P)} s_k(\mathbf{v}),
+  \qquad
+  c_f^{-} = \max_{\mathbf{v} \in \bigcup_P \operatorname{vert}(P)} \min_{k=1,\dots,m_L} s_k(\mathbf{v}).
+\end{equation*}
+By convexity of each $s_k$, $c_f^{-} \le \max_{\mathbf{x} \in f} \min_k s_k(\mathbf{x}) \le c_f^{+}$, giving a certified positive containment depth $d_f = -c_f^{+} > 0$.
+\Cref{fig:fig04_signed_distance_heatmap} maps $d_f$ over the dorsal \texttt{HOME} hand, plots per-instance $d_f$ distributions alongside per-link one-sided hull-to-mesh outward excess, and compares single-slab versus straddling histograms.
+Shallowest faces sit at the \tkqty{0.0294}{\milli\metre}--\tkqty{0.0300}{\milli\metre} pad floor where extreme vertices define support planes, whereas recessed pockets and the palmar arch sit deeper inside the hulls.
+In panel~(c)'s inset, \num{2109} faces show a non-zero certificate gap $c_f^{+} - c_f^{-}$ above the \tkqty{1e-9}{\micro\metre} (\tkqty{1e-12}{\milli\metre}) double-precision noise floor, all below \tkqty{0.5}{\micro\metre}.
+
+\begin{tkplate}[tbp]
+  \centering
+  \tkwidegraphic{figures/plates/hand1-depth-iso.pdf}
+  \caption{Every one of the \num{297018} hand-side STL faces sits strictly inside its link's polytope union with certified depth at least \tkqty{0.029433}{\milli\metre} (\texttt{ring\_intermediate} face~44) and zero flagged faces. Digital render of all \num{35} hand-side STL instances at \texttt{HOME} pose from committed meshes and hulls (commit \texttt{764b939}); orthographic dorsal three-quarter view. All three panels plot positive certified depth $d_f = -c_f^{+}$ (positive = inside). (a) Reversed logarithmic depth map (\tkqty{0.02}{\milli\metre}--\tkqty{5}{\milli\metre}; darker cobalt marks thinner near-miss margins, dashed \tkqty{0.05}{\milli\metre} threshold isoline separates thin-margin regions, and faces with $c_f^{+} > \tkqty{-0.002}{\milli\metre}$ are intercepted before log scaling and drawn in vermilion; zero faces flagged). (b) Per-instance $d_f$ box plots and per-link hull-to-mesh outward excess. (c) Single-slab versus straddling $d_f$ histograms and certificate gap above the double-precision floor.}
+  \label{fig:fig04_signed_distance_heatmap}
+\end{tkplate}
+
+\subsection{Guard versus FCL ground truth and LP cross-checks}
+\label{sec:verif_fcl}
+
+We validated \tkpath{self_collision_free(q)} empirically against FCL (\texttt{trimesh.\allowbreak collision.\allowbreak CollisionManager}) on the \num{35} locked STL meshes across three pose-probe suites and the repository continuous-integration test sweep (\cref{fig:fig07_guard_acceptance}):
+\begin{itemize}
+  \item \emph{Probe Suite~A (\num{4773} poses):} \num{1500} corner-biased poses (\tkqty{94.95}{\percent} clear-pose acceptance), \num{600} uniform random poses (\tkqty{95.79}{\percent} acceptance), and \num{2673} extreme-grid wrist$\times$thumb$\times$finger poses; \num{0} false negatives and \num{0} out-of-zone FCL contacts. Computed false-positive rates of \tkqty{4.2}{\percent}--\tkqty{5.1}{\percent} stay within the \tkqty{6}{\percent}--\tkqty{8}{\percent} conservatism budget (\tkpath{docs/safety.md:28}).
+  \item \emph{Probe Suite~B (\num{2000} poses):} Across \num{1000} uniform and \num{1000} $\operatorname{Beta}(0.3, 0.3)$ corner-biased poses, the guard accepts \num{993}/\num{1063} clear poses (\tkqty{93.41}{\percent}, \tkqty{95}{\percent} Wilson interval $[\tkqty{91.76}{\percent},\allowbreak\tkqty{94.76}{\percent}]$~\cite{wilson1927probable}) across \num{937} colliding poses with \num{0} false negatives (one-sided \tkqty{95}{\percent} bound $1 - 0.05^{1/937} = \tkqty{0.319}{\percent}$).
+  \item \emph{Probe Suite~C (\num{3619} poses + \num{9} presets):} \num{2500} seeded random poses accept \num{1565}/\num{1653} clear poses (\tkqty{94.68}{\percent}, Wilson interval $[\tkqty{93.49}{\percent},\allowbreak\tkqty{95.66}{\percent}]$) and detect all \num{847} colliding poses (\num{0} FN; one-sided \tkqty{95}{\percent} bound \tkqty{0.353}{\percent}), plus \num{1119} boundary poses across all four zones (\num{0} FN) and \num{9}/\num{9} (\tkqty{100}{\percent}) preset acceptance (Wilson interval $[\tkqty{70.09}{\percent},\allowbreak\tkqty{100.0}{\percent}]$).
+  \item \emph{Repository test sweep (\tkpath{tests/test_clash.py:218-240}):} \num{500} deterministic seeded poses (\texttt{seed=20261207}) asserting \num{0} false negatives, $\ge \tkqty{90}{\percent}$ clear-pose acceptance, and $\ge \num{100}$ colliding poses.
+\end{itemize}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig07_guard_acceptance.pdf}
+  \caption{The pure-NumPy GJK guard accepts 93.41\,\%--95.79\,\% of FCL-clear poses and all nine gesture presets while recording zero false negatives across 10,392 sampled poses. Left: clear-pose acceptance rates with 95\,\% Wilson score intervals against the 90\,\% continuous-integration floor (dashed) and 92\,\% design target (dotted). Right: one-sided 95\,\% zero-failure false-negative upper bounds across colliding poses, kept unpooled by sampling distribution.}
+  \label{fig:fig07_guard_acceptance}
+\end{figure}
+
+Across all \num{10392} sampled FCL poses plus \num{9} presets (\num{10401} total checks), the guard recorded \num{0} false negatives and \tkqty{93.41}{\percent}--\tkqty{95.79}{\percent} clear-pose acceptance (above the \tkqty{92}{\percent} design target in \tkpath{cad/_collision_hulls.py:10} and \tkpath{docs/spec.md:122}).
+Statistical testing bounds failure rates empirically; soundness rests on \cref{inv:containment} and conservative convex intersection.
+
+To check claim-chain link~(ii), we compared \tkpath{_gjk_intersect} differentially~\cite{mckeeman1998differential} against feasibility linear programming in the IEEE-754 double-precision HiGHS simplex solver~\cite{huangfu2018highs}:
+\begin{equation*}
+  \text{find } \mathbf{x} \in \mathbb{R}^3 \quad \text{subject to} \quad A_a^{\text{w}}\mathbf{x} + \mathbf{b}_a^{\text{w}} \le \mathbf{0}, \;\; A_b^{\text{w}}\mathbf{x} + \mathbf{b}_b^{\text{w}} \le \mathbf{0}.
+\end{equation*}
+Across \num{22083} pairs (\num{12000} random-rotation placements spanning gaps from $\pm\tkqty{2.0}{\milli\metre}$ down to $\pm\tkqty{0.0003}{\milli\metre}$ with \num{109} contacts, plus \num{10083} zone pairs over \num{250} poses with \num{557} contacts) and \num{1010} additional pairs (\num{10} grazing edge cases plus \num{1000} random real-polytope pairs), GJK and HiGHS agreed on all \num{23093}/\num{23093} pairs with \num{0} false negatives and \num{0} false positives.
+
+\Cref{tab:tab04_verification_gates} summarizes the automated verification suite at commit \texttt{764b939}.
+At that commit, the \num{13} CAD, BOM, and guide pytest suites pass \num{512}/\num{512} tests (\num{0} skips, \num{0} strict \texttt{xfail}s; \tkqty{2696.6}{\second}--\tkqty{2698.5}{\second} full run time), and running bare \texttt{pytest} across all \num{16} repository suites passes \num{605}/\num{605} tests (adding \num{93} tests across \tkpath{test_app.py}, \tkpath{test_firmware.py}, and \tkpath{test_audit_20261207_fw_app.py}).
+
+\begin{table}[tbp]
+  \centering
+  \caption{All six automated verification checks and geometric oracle sweeps pass at commit \texttt{764b939} (code commit \texttt{1b875b0}) with zero physical hardware tests.}
+  \label{tab:tab04_verification_gates}
+  \begin{tkwidebox}
+  \small
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{Check} & \tklabel{Command / instrument} & \tklabel{Computed result (commit 764b939)} \\
+    \midrule
+    \texttt{V1} & \tkpath{firmware/gen_config.py} \texttt{--check} & Generated \tkpath{firmware/config.h} matches \tkpath{cad/parameters.py} verbatim \\
+    \texttt{V2} & \tkpath{bom/total.py} & US\$\num{541.48} $\le$ US\$\num{600.00} ceiling across \num{48} lines (US\$\num{220.17} / \tkqty{40.7}{\percent} estimated) \\
+    \texttt{V3} & \tkpath{cad/build_all.py} & \num{55}/\num{55} STLs + manifest byte-identical (\num{0} diffs); watertight, manifold; max mesh-vs-B-Rep volume delta \tkqty{1.07}{\percent} (\tkpath{forearm_shell_palmar_hub.stl}) \\
+    \texttt{V4} & Build-guide rebuild & \num{73} pages, \num{194} SVGs byte-identical, \num{0} layout overflows (Paper~10~\cite{tk2026p10}) \\
+    \texttt{V5} & \texttt{pytest} (\num{13} CAD/BOM/guide; \num{16} all) & \num{512}/\num{512} CAD/BOM/guide tests (\num{605}/\num{605} across all \num{16} suites; \num{0} skips) \\
+    \texttt{V6} & Subtraction, FCL, HiGHS LP, \texttt{J16} & Worst depth \tkqty{-0.029433}{\milli\metre}; \num{0} FN in \num{10392} FCL poses + \num{9} presets (\tkqty{93.41}{\percent}--\tkqty{95.79}{\percent} clear); \num{0}/\num{23093} LP mismatches; \texttt{J16} sweeps pass \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table}
+
+\subsection{Documented zones as decision boundaries}
+\label{sec:verif_zones}
+
+\Cref{fig:fig06_zone_slices} maps the guard's refusal boundary against FCL across four 2D joint-space slices (\num{82684} poses at \tkqty{0.5}{\degree} step) bracketing \tkpath{tests/test_clash.py} (lines~165--215).
+In Zone~1 (\tkpath{pinky_palm}), $(\text{MCP}=\tkqty{90}{\degree}, \text{PIP}=\tkqty{98}{\degree})$ clears while $(\tkqty{90}{\degree}, \tkqty{98.5}{\degree})$ contacts (\tkqty{98.38}{\degree} bisected onset), and $(\tkqty{88}{\degree}, \tkqty{100}{\degree})$ clears while $(\tkqty{88.5}{\degree}, \tkqty{100}{\degree})$ contacts (\tkqty{88.35}{\degree} onset).
+In Zone~2 (\tkpath{finger_adjacent}), adjacent finger convergence above \tkqty{15}{\degree} (index--middle, middle--ring) or \tkqty{20}{\degree} (ring--pinky) contacts, for instance index abduction \tkqty{-15}{\degree} against middle abduction \tkqty{+10}{\degree}.
+In Zone~3 (\tkpath{thumb_palm}), \tkpath{thumb_distal} contacts the palm starting at \tkqty{9.82}{\degree} (\tkqty{9.8185}{\degree}) rotation at $\text{abd}=\tkqty{0}{\degree}, \text{MCP}=\tkqty{80}{\degree}$ and contacts at $\text{rot}=\tkqty{60}{\degree}, \text{abd}=\tkqty{16}{\degree}, \text{MCP}=\tkqty{80}{\degree}$, whereas \tkpath{thumb_cmc_abd} $\ge \tkqty{18}{\degree}$ clears full \tkqty{80}{\degree} flexion across all rotations.
+In Zone~4 (\tkpath{thumb_finger}), thumb--index opposition penetrates up to \tkqty{10.07}{\milli\metre} (\cref{tab:tab11_zones}).
+
+\begin{figure}[tbp]
+  \centering
+  \tkwidegraphic{figures/fig06_zone_slices.pdf}
+  \caption{Across \num{82684} gridded poses on all four contact zones, the GJK guard produces zero false negatives and adds only a thin refusal band outside the FCL contact contour. Computed on \tkqty{0.5}{\degree} uniform grids at commit \texttt{764b939}: (a) pinky MCP versus PIP, (b) index versus middle abduction, (c) thumb rotation versus abduction at \tkqty{80}{\degree} MCP, and (d) thumb abduction versus index MCP at \tkqty{90}{\degree} rotation and \tkqty{80}{\degree} MCP. Global acceptance bounds appear in the preceding figure.}
+  \label{fig:fig06_zone_slices}
+\end{figure}
+
+\begin{table}[tbp]
+  \centering
+  \caption{Four coupled contact zones cover all \num{161} documented non-adjacent link pairs in \texttt{\_ZONE\_PAIRS} with bisected FCL contact onsets.}
+  \label{tab:tab11_zones}
+  \begin{tkwidebox}
+  \small
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{3.05cm}c>{\raggedright\arraybackslash}p{3.25cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.25cm}@{}}
+    \toprule
+    \tklabel{Zone} & \tklabel{Pairs} & \tklabel{Link pairs covered} & \tklabel{FCL contact boundary} & \tklabel{Clear envelope} \\
+    \midrule
+    1. \texttt{pinky\_palm} & \num{3} & \texttt{hand} vs.\ \texttt{pinky\_\{distal, intermediate, coupler\}} & At $\text{MCP}=\tkqty{90}{\degree}$, contact above \tkqty{98.38}{\degree} PIP; at $\text{PIP}=\tkqty{100}{\degree}$, contact above \tkqty{88.35}{\degree} MCP & $\text{PIP} \le \tkqty{98}{\degree}$ at $\text{MCP}=\tkqty{90}{\degree}$, or $\text{MCP} \le \tkqty{88}{\degree}$ at $\text{PIP}=\tkqty{100}{\degree}$ \\
+    2. \texttt{finger\_adjacent} & \num{75} & Adjacent pairs (I/M, M/R, R/P; $5{\times}5$ links each) & Convergence $q_{\text{abd},b} - q_{\text{abd},a} > \tkqty{15}{\degree}$ (I/M, M/R) or $> \tkqty{20}{\degree}$ (R/P); deep fan curl ($\text{MCP} \ge \tkqty{85}{\degree}$, $\text{PIP} = \tkqty{65}{\degree}\text{--}\tkqty{80}{\degree}$) & Symmetric $\pm\tkqty{7}{\degree}$ (I/M, M/R) and $\pm\tkqty{10}{\degree}$ (R/P) at neutral flexion \\
+    3. \texttt{thumb\_palm} & \num{6} & \{\texttt{hand}, \texttt{index\_knuckle}\} vs.\ \texttt{thumb\_\{distal, proximal, coupler\}} & Onset \tkqty{9.8185}{\degree} (\tkqty{9.82}{\degree}) rot at $\text{abd}=\tkqty{0}{\degree}, \text{MCP}=\tkqty{80}{\degree}$; hits \texttt{index\_knuckle} from \tkqty{40}{\degree} upward; $\text{abd}=\tkqty{16}{\degree}$ clashes at $\text{rot}=\tkqty{45}{\degree}\text{--}\tkqty{75}{\degree}$ & At $\text{abd}=\tkqty{0}{\degree}$: $\text{MCP} \le \tkqty{56}{\degree}$; across all rotations: $\texttt{thumb\_cmc\_abd} \ge \tkqty{18}{\degree}$ clears \tkqty{80}{\degree} flexion \\
+    4. \texttt{thumb\_finger} & \num{77} & \texttt{thumb\_\{metacarpal, proximal, distal, coupler\}} vs.\ \num{20} finger links (excl.\ Zone~3) & Opposition penetration up to \tkqty{10.07}{\milli\metre} persisting through $\texttt{thumb\_cmc\_abd} = \tkqty{60}{\degree}$ & Guarded dynamically by \tkpath{self_collision_free(q)} \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table}
+
+Auditing claim-chain link~(iv) uncovered a test-helper hazard.
+At commit \texttt{764b939}, the helper \tkpath{pair_in_documented_zones} (\tkpath{cad/kinematics.py}, lines~440--466) classifies STL filenames by substring match: \texttt{"palm"} hits \texttt{"palmar"} inside \tkpath{forearm_shell_palmar_*} and \tkpath{wrist_fork_palmar}, \texttt{"ring"} hits \tkpath{wrist_ring}, and \texttt{"thumb"} hits \tkpath{thumb_pinion} and \tkpath{thumb_rotor}.
+Because that aliasing could mask an out-of-zone contact in \tkpath{tests/test_clash.py} (lines~233--236), we do not rely on the substring helper.
+Instead, direct link-pair FCL checks against \tkpath{_ZONE_PAIRS} across all \num{10392} poses found \num{0} FCL contacts outside the \num{161} documented pairs.
+Local minimum-distance optimization over every omitted non-zone pair likewise found positive separation everywhere: \texttt{index} $\leftrightarrow$ \texttt{ring} $\ge \tkqty{1.08}{\milli\metre}$, \texttt{fingers} $\leftrightarrow$ \texttt{hand} $\ge \tkqty{4.40}{\milli\metre}$, \texttt{thumb} $\leftrightarrow$ \texttt{ring} $\ge \tkqty{6.49}{\milli\metre}$, \texttt{middle} $\leftrightarrow$ \texttt{pinky} $\ge \tkqty{7.66}{\milli\metre}$, \tkpath{pinky_inter} $\leftrightarrow$ \texttt{hand} $\ge \tkqty{10.24}{\milli\metre}$, \texttt{hand} $\leftrightarrow$ \tkpath{forearm/ring} $\ge \tkqty{16.89}{\milli\metre}$, \texttt{index} $\leftrightarrow$ \texttt{pinky} $\ge \tkqty{19.68}{\milli\metre}$, and \texttt{thumb} $\leftrightarrow$ \texttt{pinky} $\ge \tkqty{21.00}{\milli\metre}$.
+
+\subsection{J16 crimp clearance across the full yaw sweep}
+\label{sec:verif_j16}
+
+Both \texttt{ring} (carrying the two \texttt{J16} pitch-sector lugs $s = \pm 1$) and \texttt{hand} (\tkpath{wrist_hand_mount.stl}) sit downstream of $R_x(q_{16})$ in \cref{eq:wrist_fk}, so their relative transform $R_y(q_{17})$ is independent of wrist pitch $q_{16}$.
+\Cref{fig:fig08_j16_yaw_sweep,tab:tab07_j16_sweep} report OpenCASCADE \tkpath{BRepExtrema_DistShapeShape} minimum clearances across \num{101} yaw angles (\tkqty{0.5}{\degree} step over $\pm\tkqty{25}{\degree}$) and both lugs for six orientations spanning four crimp shapes at \tkqty{1.00}{\milli\metre} nominal and \tkqty{1.15}{\milli\metre} Stage-0 washer stacks (\tkpath{cad/parameters.py}, lines~224 and~254; \tkpath{tests/test_audit_20261207_cad.py}, lines~3809--3970).
+
+\begin{tkplate}[tbp]
+  \centering
+  \tkwidegraphic{figures/plates/hand1-j16-section-y.pdf}
+  \caption{With wire stubs trimmed to \tkqty{1.0}{\milli\metre}, every modeled \texttt{J16} pitch crimp clears \texttt{wrist\_hand\_mount} by at least \tkqty{0.8119}{\milli\metre} (\num{2.71} times the \tkqty{0.30}{\milli\metre} rule) across the full \tkqty{50}{\degree} yaw range, whereas untrimmed \tkqty{3.0}{\milli\metre}--\tkqty{3.5}{\milli\metre} stubs fail. Digital render (section detail) and OpenCASCADE B-Rep distances from committed CAD modules (\texttt{cad/wrist.py}, commit \texttt{764b939}). (a) Polar clearance wedge for the \tkqty{150}{\degree} box envelope and untrimmed stubs. (b) Cartesian comparison of all six tabulated envelopes against pinned test brackets. (c) Section detail at \tkqty{20.5}{\degree} yaw showing the \tkqty{1.3675}{\milli\metre} minimum gap.}
+  \label{fig:fig08_j16_yaw_sweep}
+\end{tkplate}
+
+\begin{table}[tbp]
+  \centering
+  \caption{OpenCASCADE B-Rep minimum clearances for \texttt{J16} pitch crimps exceed the \tkqty{0.30}{\milli\metre} rule by at least \num{2.71} times when stubs are trimmed to \tkqty{1.0}{\milli\metre}, while untrimmed \tkqty{3.0}{\milli\metre}--\tkqty{3.5}{\milli\metre} stubs violate clearance or interfere.}
+  \label{tab:tab07_j16_sweep}
+  \begin{tkwidebox}
+  \small
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}XS[table-format=1.4]S[table-format=1.4,table-space-text-post=\textsuperscript{$\ddagger$}]cc@{}}
+    \toprule
+    \tklabel{Modeled crimp envelope (+ 1.0\,\tkunit{\milli\metre} stub)} & {\tklabel{1.00\,\tkunit{\milli\metre}}} & {\tklabel{1.15\,\tkunit{\milli\metre}}} & \tklabel{Pinned test} & \tklabel{Margin vs.} \\
+     & {\tklabel{stack [\tkunit{\milli\metre}]}} & {\tklabel{stack [\tkunit{\milli\metre}]}} & \tklabel{bracket [\tkunit{\milli\metre}]} & \tklabel{0.30\,\tkunit{\milli\metre}} \\
+    \midrule
+    Nominal \qtyproduct{2.3 x 1.5}{\milli\metre} stadium\textsuperscript{$\dagger$} & 1.3675 & 1.2699 & $[1.36, 1.38]$ & $4.56\times$ / $4.23\times$ \\
+    Flattened \qtyproduct{3.0 x 0.8}{\milli\metre} stadium ($[\tkqty{0}{\degree}, \tkqty{180}{\degree})$) & 1.1783 & 1.0816\textsuperscript{$\ddagger$} & $[1.17, 1.19]$ & $3.93\times$ / $3.61\times$ \\
+    Aligned \qtyproduct{2.98 x 2.18}{\milli\metre} box ($\text{rot}=\tkqty{0}{\degree}$) & 1.0292 & {---} & $[1.02, 1.04]$ & $3.43\times$ \\
+    Aligned \qtyproduct{3.0 x 2.2}{\milli\metre} box ($\text{rot}=\tkqty{0}{\degree}$) & 1.0186 & 0.9234 & $[1.01, 1.03]$ & $3.40\times$ / $3.08\times$ \\
+    \qtyproduct{3.0 x 2.2}{\milli\metre} box sampled at $\text{rot}=\tkqty{90}{\degree}$ & 0.9121 & 0.8158 & $[0.90, 0.93]$ & $3.04\times$ / $2.72\times$ \\
+    \qtyproduct{3.0 x 2.2}{\milli\metre} box sampled at $\text{rot}=\tkqty{150}{\degree}$\textsuperscript{$\S$} & 0.9089 & 0.8119 & $[0.90, 0.93]$ & $3.03\times$ / $2.71\times$ \\
+    \midrule
+    Failure check: untrimmed \tkqty{3.0}{\milli\metre} stub & {0.0597} & {---} & ${<}\,0.30$ & Fails rule \\
+    Failure check: untrimmed \tkqty{3.5}{\milli\metre} stub & {0.0000} & {---} & Clash & Interferes \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+  \pnotenote{Minimum over $\text{yaw} \in [\tkqty{-25}{\degree}, \tkqty{+25}{\degree}]$ across lugs $s = \pm 1$. \textsuperscript{$\dagger$}Round $\varnothing\tkqty{2.2}{\milli\metre}$ tube gives identical stub-limited \tkqty{1.3675}{\milli\metre}. \textsuperscript{$\ddagger$}Tied minimum at $\text{rot}=\tkqty{60}{\degree}, s=+1$ and $\text{rot}=\tkqty{120}{\degree}, s=-1$ by $X$-reflection symmetry. \textsuperscript{$\S$}Discrete \tkqty{150}{\degree} test sample, not a continuous rotational infimum.}
+\end{table}
+
+Two geometric findings govern rotational testing of this sweep.
+First, because each tilted pitch lug (\tkqty{-48}{\degree}/\tkqty{+46}{\degree}) sweeps obliquely against \tkpath{wrist_hand_mount.stl}, a \emph{single} lug exhibits chiral \tkqty{180}{\degree} rotation period rather than \tkqty{90}{\degree} reflection symmetry; because \tkpath{wrist_hand_mount.stl} itself is $X$-symmetric across lugs, $s = +1$ at \tkqty{60}{\degree} mirrors $s = -1$ at \tkqty{120}{\degree} (both reaching \tkqty{1.0816}{\milli\metre}, $3.61\times$ \texttt{CLEARANCE}, for the \qtyproduct{3.0 x 0.8}{\milli\metre} stadium on \tkqty{1.15}{\milli\metre} washers).
+Sweeping only $[\tkqty{0}{\degree}, \tkqty{90}{\degree}]$ on one lug $s = -1$ misses its \tkqty{120}{\degree} minimum, so single-lug sweeps and discrete-angle checks must cover $[\tkqty{0}{\degree}, \tkqty{180}{\degree})$.
+Second, the repository's discrete sample set $\{\tkqty{0}{\degree}, \tkqty{90}{\degree}, \tkqty{150}{\degree}\}$ gives \tkqty{0.9089}{\milli\metre} (\tkqty{1.00}{\milli\metre} stack) and \tkqty{0.8119}{\milli\metre} (\tkqty{1.15}{\milli\metre} stack) at \tkqty{150}{\degree}; those values represent sampled orientations rather than continuous minima (\cref{sec:lim_r14}).
+Leaving an untrimmed \tkqty{3.0}{\milli\metre} wire stub drops clearance to \tkqty{0.0597}{\milli\metre} (${<}\,\tkqty{0.30}{\milli\metre}$), and a \tkqty{3.5}{\milli\metre} stub interferes in CAD (\tkqty{0.0000}{\milli\metre}), confirming that the \tkqty{1.0}{\milli\metre} flush-trim rule is mandatory.
+On the \texttt{J17} yaw anchors under \tkpath{wrist_hand_mount.stl}, each \tkqty{6.0}{\milli\metre} ear carries a $\varnothing$\qtyproduct{4.2 x 3.9}{\milli\metre} counterbore leaving \tkqty{2.90}{\milli\metre} headroom above \tkqty{1.00}{\milli\metre} washers (\tkqty{2.75}{\milli\metre} above \tkqty{1.15}{\milli\metre} washers) for a \tkqty{2.20}{\milli\metre} \texttt{\#2} crimp plus \tkqty{0.50}{\milli\metre} trimmed tail (\tkqty{3.70}{\milli\metre}--\tkqty{3.85}{\milli\metre} $\le \tkqty{3.90}{\milli\metre}$, \tkqty{0.0000}{\milli\metre\cubed} overlap against \texttt{palm} and \texttt{thumb\_base}, gated by straightedge inspection at \tkpath{docs/assembly.md:210}).

@@ -1,0 +1,86 @@
+% =============================================================================
+% Paper 09: hand1 18-DOF Mechanical Design and Exact Half-Space Collision Hulls
+% File: sections/07_case_study_r13_r14.tex
+% =============================================================================
+
+\section{Case study: pre-clipping escape and clipping fix}
+\label{sec:case_study}
+
+This section contrasts the pre-clipping hull revision (Revision~13, commit \texttt{f5c417b}, code \texttt{cdde4fa}) with the slab-clipped pinned revision (Revision~14, commit \texttt{764b939}, code \texttt{1b875b0}).
+The transition shows why vertex-only hull checks fail on non-convex seams and yields four general engineering practices for verified robotics CAD.
+
+\subsection{The straddling-triangle escape}
+\label{sec:case_escape}
+
+At Revision~13 (\texttt{f5c417b}), the hull module \tkpath{cad/_collision_hulls.py} held git blob \texttt{230c905}, last updated at Revision~5 commit \texttt{0c0608c} (which refreshed both the hull module and \tkpath{wrist_hand_mount.stl}, blob \texttt{e481533}).
+Subsequently, Revision~6 commit \texttt{e51ce2c} deepened the \tkqty{3.9}{\milli\metre} ear counterbores on \tkpath{wrist_hand_mount.stl} (updating its blob to \texttt{0398158}) without regenerating \tkpath{cad/_collision_hulls.py}.
+The Revision~13 module stored \num{79} polytopes (\num{28} cells on \texttt{hand}, \tkqty{45147}{B} raw) with heterogeneous vertex counts $\{8, 48\}$, where two hand cells (\num{26} and \num{27}) collapsed to eight-vertex boxes lacking full \num{26}-direction beveling.
+More fundamentally, Revision~13 constructed slab polytopes by binning raw mesh vertices without clipping triangles across cell planes, while \tkpath{tests/test_clash.py} verified \emph{per-vertex} containment alone.
+
+That vertex check implicitly assumed a false geometric statement:
+\begin{quote}
+  \emph{False claim.} If each vertex $\mathbf{v}_r$ ($r \in \{0,1,2\}$) of triangle $T = \operatorname{conv}(\mathbf{v}_0, \mathbf{v}_1, \mathbf{v}_2)$ satisfies $\mathbf{v}_r \in \bigcup_{k=1}^{m} \mathcal{P}_k$, then $T \subseteq \bigcup_{k=1}^{m} \mathcal{P}_k$.
+\end{quote}
+Convexity implies $T \subseteq \mathcal{P}_k$ only when all three vertices lie in the \emph{same} convex polytope $\mathcal{P}_k$.
+When $\mathbf{v}_0, \mathbf{v}_1 \in \mathcal{P}_a$ and $\mathbf{v}_2 \in \mathcal{P}_b$ for distinct adjacent cells $a \neq b$, the union $\mathcal{P}_a \cup \mathcal{P}_b$ forms a non-convex groove along the separating plane.
+The interior of $T$ can chord across that groove outside every polytope even while every vertex sits inside $\mathcal{P}_a \cup \mathcal{P}_b$ (\cref{fig:fig05_r13_escape_r14_fix}(b)).
+
+\begin{tkplate}[tbp]
+  \centering
+  \tkwidegraphic{figures/plates/hand1-r13-escape-iso.pdf}
+  \caption{Vertex-only hull checks masked \num{524} triangles protruding up to \tkqty{0.6100}{\milli\metre} outside Revision~13 hulls on \texttt{wrist\_hand\_mount}, while Revision~14 slab clipping eliminates every escape. Digital render of \texttt{wrist\_hand\_mount} from committed geometry (mesh \texttt{0398158}, Revision~13 hull blob \texttt{230c905}, Revision~14 blob \texttt{3933cf0}); orthographic three-quarter view (no scale bar on the three-quarter projection; \tkqty{2}{\milli\metre} scale bar on the true-shape detail). (a) Protruding faces (vermilion) and true-shape detail of triangle~1629 crossing between polytopes~22 and~27. (b) Side-by-side 2D analogue contrasting vertex-only binning against Sutherland--Hodgman clipping.}
+  \label{fig:fig05_r13_escape_r14_fix}
+\end{tkplate}
+
+At Revision~13, the vertex-only test passed on \tkpath{wrist_hand_mount.stl} with worst vertex depth \tkqty{-0.0297}{\milli\metre}, and all \num{512}/\num{512} CAD, BOM, and guide pytest checks passed.
+Continuous-surface polygon subtraction across all \num{297018} faces (\num{23128} straddling triangles under the \tkqty{0.002}{\milli\metre} plane tolerance of \tkpath{tests/test_clash.py}, or \num{23147} at exact zero tolerance) nonetheless exposed \num{524} protruding triangles on \tkpath{hand/wrist_hand_mount} (out of \num{1402} straddling and \num{9308} total faces on that part).
+Across the vertical ear walls spanning $z \in [\tkqty{20.752}{\milli\metre}, \tkqty{21.968}{\milli\metre}]$ under the \tkqty{2}{\micro\metre} test guard ($[\tkqty{20.750}{\milli\metre}, \tkqty{21.970}{\milli\metre}]$ at exact zero tolerance), polygon subtraction and continuous residual optimization prove an exact maximum exterior protrusion of \tkqty{+0.6100}{\milli\metre} (attained on face~1615 and triangle~1629, whose vertices span $z \in [\tkqty{20.0}{\milli\metre}, \tkqty{26.0}{\milli\metre}]$ across polytopes~22 and~27 with \tkqty{11.28}{\milli\metre\squared} exterior area at the \tkqty{2}{\micro\metre} guard, or \tkqty{11.32}{\milli\metre\squared} at zero tolerance, shown in \cref{fig:fig05_r13_escape_r14_fix}(a)).
+Discrete sampling underestimates this peak: coarse sampling returned \tkqty{+0.5900}{\milli\metre}, strict-interior 40-edge / 30-grid sampling (\num{523} points/face) returned \tkqty{+0.6033}{\milli\metre} across \num{197100} exterior samples over $z \in [\tkqty{20.77}{\milli\metre}, \tkqty{21.95}{\milli\metre}]$, and inclusive endpoint sampling (\num{616} points/face) returned \tkqty{+0.6085}{\milli\metre} across \num{219852} samples.
+Across \num{20000} sampled poses, this protruding band stayed at least \tkqty{32.00}{\milli\metre} from every other link, so no reachable contact was found; nevertheless, the escape directly violated the triangle-containment invariant stated in \tkpath{docs/safety.md:28}.
+
+\subsection{The slab-clipping fix}
+\label{sec:case_fix}
+
+Commit \texttt{1b875b0} (packaged with the regenerated assembly guide at commit \texttt{764b939}, hull blob \texttt{3933cf0}) closed the escape through two coupled changes (\cref{tab:tab14_r13_r14}).
+First, every hand-side triangle was clipped against its link's slab and grid planes via 3D Sutherland--Hodgman clipping before constructing the \tkqty{+0.03}{\milli\metre}-padded \num{26}\nobreakdash-DOPs.
+That rebuild pruned two redundant hand cells (\num{28} $\to$ \num{26}), consolidated the table to \num{77} verified simple \num{48}-vertex polytopes (\tkqty{44951}{B} raw), and reduced straddling faces on \tkpath{wrist_hand_mount.stl} from \num{1402} to \num{996} with \num{0} protruding faces.
+Second, \tkpath{tests/test_clash.py:243-366} replaced vertex-only checking with three-pass half-space polygon subtraction (\cref{inv:containment}) guarded by the synthetic straddling-box self-test asserting ${>}\,\tkqty{0.5}{\milli\metre}$ detection.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Revision~14 slab clipping and polygon-subtraction certification eliminate all \num{524} protruding triangles on \texttt{wrist\_hand\_mount.stl} while shrinking the binary hull table.}
+  \label{tab:tab14_r13_r14}
+  \begin{tkwidebox}
+  \small
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{Metric / attribute} & \tklabel{Revision 13 (f5c417b / cdde4fa)} & \tklabel{Revision 14 (764b939 / 1b875b0)} \\
+    \midrule
+    Hull construction & Raw mesh vertices binned & Triangles clipped via Sutherland--Hodgman \\
+    Hand cells / total polytopes & \num{28} / \num{79} & \num{26} / \num{77} \\
+    Vertices per polytope & \num{8} or \num{48} (two box cells) & \num{48} uniform (all \num{77} simple) \\
+    Raw hull payload / git blob & \tkqty{45147}{B} (\texttt{230c905}) & \tkqty{44951}{B} (\texttt{3933cf0}) \\
+    Containment check & Per-vertex only & Three-pass half-space polygon subtraction \\
+    Synthetic self-check & None & Disjoint straddling box (${>}\,\tkqty{0.5}{\milli\metre}$) \\
+    \texttt{wrist\_hand\_mount} straddling & \num{1402} faces (\tkqty{2}{\micro\metre} guard) & \num{996} faces (\tkqty{2}{\micro\metre} guard) \\
+    \texttt{wrist\_hand\_mount} protruding & \num{524} faces (\tkqty{+0.6100}{\milli\metre} exact) & \num{0} faces (worst depth \tkqty{-0.029433}{\milli\metre}) \\
+    CAD, BOM, and guide pytest & \num{512}/\num{512} passing & \num{512}/\num{512} passing (\num{605}/\num{605} all suites) \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table}
+
+Across the full revision sequence leading to commit \texttt{764b939}, iterative geometric testing also resolved the \tkqty{10.07}{\milli\metre} thumb--index opposition zone and \tkqty{51.7}{\percent} box-guard false positives, introduced pure-NumPy GJK and stacked ASME No.~0 washers to prevent \tkqty{206}{\mega\pascal}--\tkqty{354}{\mega\pascal} wrist-crimp crushing, added YZ-mirrored spools and 3D Knipex jaw clearances, and pinned \texttt{J16} yaw-sweep brackets.
+At commit \texttt{764b939}, all \num{512}/\num{512} CAD, BOM, and guide tests (\num{605}/\num{605} across all \num{16} repository suites) pass, leaving only the open helper, documentation, and tolerance items documented in \cref{sec:limitations}.
+
+\subsection{Engineering lessons for verified robotics CAD}
+\label{sec:case_lessons}
+
+Four engineering practices emerge from this case study:
+\begin{enumerate}
+  \item \emph{Test exactly what is claimed.} At Revision~13, documentation claimed surface containment while tests checked vertices. Even after Revision~14 upgraded the test body to polygon subtraction, the pytest function kept its legacy \texttt{strictly\_contain\_every\_locked\_stl\_vertex} name (\tkpath{tests/test_clash.py:331}), showing how claims, names, and assertions drift unless checked together.
+  \item \emph{Certify the committed artifact directly.} Although the offline hull generator is not committed, running polygon subtraction directly on the decoded bytes in \tkpath{cad/_collision_hulls.py} binds the safety check to the committed bytes, preventing stale edits such as commit \texttt{e51ce2c} from passing silently.
+  \item \emph{Supplement regression suites with adversarial surface probes.} Fixed-seed property checks~\cite{claessen2000quickcheck,timperley2018crashing} guard known regressions, whereas fresh continuous-surface probes exposed \num{524} escaping triangles while all \num{512} existing tests passed.
+  \item \emph{Audit test helpers with independent oracles.} Substring aliasing in \tkpath{pair_in_documented_zones} (\cref{sec:verif_zones}) and single-lug chiral rotation asymmetry in the \texttt{J16} yaw sweep (\cref{sec:verif_j16}) both show that test helpers can harbor false-negative paths. Cross-checking key invariants across FCL, HiGHS LP, polygon subtraction, and OCCT extrema catches oracle defects early.
+\end{enumerate}

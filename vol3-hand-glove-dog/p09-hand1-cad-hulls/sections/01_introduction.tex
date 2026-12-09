@@ -1,0 +1,87 @@
+% =============================================================================
+% Paper 09: hand1 18-DOF Mechanical Design and Exact Half-Space Collision Hulls
+% File: sections/01_introduction.tex
+% =============================================================================
+
+\section{Introduction}
+\label{sec:intro}
+
+Self-collision safety in dense tendon-driven hands depends on certifying that simplified collision proxies strictly enclose the printable mesh surface.
+This section frames that geometric problem for \texttt{hand1} (\cref{fig:hero}), summarizes its computed system envelope, enumerates five engineering and verification contributions, and defines the exact repository evidence pins.
+
+\subsection{A hand that must not hit itself}
+\label{sec:intro_hook}
+
+A 3D-printed anthropomorphic tendon hand packs dense, non-convex kinematic chains into a human-scale workspace.
+The \texttt{hand1} mechanism comprises \num{30} rigid links articulated by \num{18} independently actuated servo joints and \num{5} passive four-bar distal joints.
+Across four coupled multi-joint collision zones (\tkpath{pinky_palm}: \num{3} pairs; \tkpath{finger_adjacent}: \num{75} pairs; \tkpath{thumb_palm}: \num{6} pairs; \tkpath{thumb_finger}: \num{77} pairs; \tkpath{cad/kinematics.py}, lines~247--277), these links form \num{161} documented non-adjacent pairs capable of mutual contact.
+Because budget hobby servos (US\$\num{83.94} for \num{24} units including spares) lack joint torque sensing, stall forces reach \tkqty{27.40}{\newton} on \tkqty{0.5}{\milli\metre} finger tendons and \tkqty{98.4}{\newton} on \tkqty{0.8}{\milli\metre} wrist ropes.
+An unguarded self-collision command can therefore shear a PETG phalanx, kink a PTFE tendon liner, or strip a servo gearbox.
+
+Ensuring that a NumPy-only runtime collision guard never misses a mesh intersection is subtler than fitting bounding shapes around CAD solids.
+The development history of \texttt{hand1} illustrates this hazard.
+At the pre-clipping revision (\texttt{f5c417b}), the repository's convex collision hulls passed an automated test confirming that every mesh \emph{vertex} lay at least \tkqty{0.0297}{\milli\metre} inside its link's polytope union.
+Surface-level inspection of the continuous mesh nonetheless exposed \num{524} triangular faces on \tkpath{wrist_hand_mount.stl} whose interiors bridged across the non-convex seam between adjacent slab polytopes.
+Those face interiors protruded up to \tkqty{+0.6100}{\milli\metre} outside every hull while all three vertices remained enclosed (\cref{sec:case_study}).
+That finding reframes collision-proxy design from heuristic shape fitting to continuous surface-containment certification.
+
+Open-source anthropomorphic hands such as LEAP Hand~\cite{shaw2023leaphand}, ORCA Hand~\cite{christoph2025orcahand}, and Yale OpenHand~\cite{ma2017yaleopenhand} have accelerated dexterous manipulation research~\cite{andrychowicz2020dexterous} by publishing printable CAD models, parts lists, and joint limits.
+Control stacks on these hands typically rely on independent box joint limits or simulator proxies built with approximate convex decomposition such as V-HACD~\cite{mamou2016vhacd} or CoACD~\cite{wei2022coacd}.
+Those decompositions optimize concavity under piece-count budgets rather than certifying strict outer containment of the printable STL surface.
+Conversely, exact mesh libraries such as the Flexible Collision Library (FCL)~\cite{pan2012fcl} guarantee triangle accuracy but introduce compiled C++ dependencies into host control loops.
+To our knowledge, no prior open-source hand under US\$\num{600} combines outer half-space polytopes certified for continuous triangle containment via polygon subtraction with a pure-NumPy Gilbert--Johnson--Keerthi (GJK)~\cite{gilbert1988gjk} guard cross-checked against FCL with zero observed false negatives.
+\Cref{tab:tab01_glance} summarizes \texttt{hand1} at the pinned revision.
+
+\begin{table}[tbp]
+  \centering
+  \caption{System summary of \texttt{hand1} at pinned commit \texttt{764b939} (code commit \texttt{1b875b0}), derived strictly from parametric CAD, locked STL meshes, and automated software tests.}
+  \label{tab:tab01_glance}
+  \begin{tkwidebox}
+  \small
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{Quantity} & \tklabel{Computed value and primary anchor} \\
+    \midrule
+    Actuated DOFs & \num{18} servo axes (\texttt{J01}--\texttt{J15} MG90S; \texttt{J16}--\texttt{J18} MG996R) + \num{5} passive 4-bar distal joints = \num{23} articulated joints (\tkpath{cad/parameters.py:650-661,739}) \\
+    Rigid links & \num{30} kinematic links in \texttt{LINK\_PARENT} (\tkpath{cad/kinematics.py:67-83}) \\
+    Printable parts & \num{55} watertight STL files / \num{70} printable instances; byte-identical across \num{3} clean rebuilds (\tkpath{stl/manifest.csv}) \\
+    Polymer mass & PETG: \num{50} files / \num{65} instances / \tkqty{677.81}{\gram}; TPU 95A: \num{5} pads / \tkqty{0.95}{\gram}; total \tkqty{678.76}{\gram} solid upper bound (\tkpath{stl/manifest.csv}) \\
+    Bill of materials & US\$\num{541.48} $\le$ US\$\num{600.00} ceiling (\num{48} lines); US\$\num{220.17} (\tkqty{40.7}{\percent}) estimated; \num{3} lines out of stock (\tkpath{bom/bom.csv}, \tkpath{README.md:124}) \\
+    Collision hulls & \num{77} simple polytopes (\num{26} hand, \num{40} fingers, \num{11} thumb) $\times$ \num{48} vertices; \num{26} normals; \tkqty{+0.03}{\milli\metre} pad; \texttt{int32} \tkunit{\micro\metre}; \tkqty{44951}{B} raw (\tkpath{cad/_collision_hulls.py}) \\
+    Contact zones & \num{161} non-adjacent link pairs across \num{4} zones (\texttt{pinky\_palm} \num{3}, \texttt{finger\_adjacent} \num{75}, \texttt{thumb\_palm} \num{6}, \texttt{thumb\_finger} \num{77}; \tkpath{cad/kinematics.py:247-277}) \\
+    Certified faces & \num{297018} faces across \num{35} hand-side STL instances (\num{22741} straddling at \texttt{tol=0}); worst certified depth \tkqty{-0.029433}{\milli\metre} \\
+    Test suites & \num{512}/\num{512} passing across the \num{13} CAD, BOM, and guide pytest suites (\num{605}/\num{605} across all \num{16} repository suites at \texttt{764b939}) \\
+    Build guide & \num{73} pages, \num{194} hidden-line SVGs, \num{0} layout overflows (detailed in companion Paper~10~\cite{tk2026p10}) \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table}
+
+\subsection{Contributions}
+\label{sec:intro_contributions}
+
+This paper makes five engineering and geometric contributions:
+
+\begin{enumerate}
+  \item \emph{Single-source CAD and wrist co-design (\cref{sec:system_overview,sec:parametric_cad}):} All nine CadQuery and OpenCASCADE solid builders, the firmware configuration generator (\tkpath{firmware/gen_config.py}), the build-guide pipeline, and \num{13} CAD, BOM, and guide test suites (\num{16} suites total) read from one \num{741}-line file, \tkpath{cad/parameters.py}, rebuilding all \num{55} watertight STLs byte-identically. Serialized hull bytes in \tkpath{cad/_collision_hulls.py} are committed and checked in continuous integration rather than rebuilt by \tkpath{cad/build_all.py}. Within this specification we synthesize printable crossed four-bar distal couplers tracking the \num{0.70} finger and \num{0.875} thumb ratios within \tkqty{2.69}{\degree} (under the \tkqty{3.0}{\degree} ceiling), establish a numerical impossibility gate eliminating 2-RSS pushrod wrists inside the \tkqty{76}{\milli\metre} forearm, and address polymer crimp bearing via stacked ASME No.~0 stainless washers (\tkqty{28.44}{\mega\pascal} at \tkqty{295.2}{\newton}) and split Stage-0 proof gates.
+
+  \item \emph{Outer half-space polytopes via slab clipping (\cref{sec:exact_hulls}):} We enclose \num{27} hand-side links in \num{77} outer \num{26}-direction polytopes (\num{26}\nobreakdash-DOPs) built from triangles clipped against slab and grid planes via 3D Sutherland--Hodgman clipping~\cite{sutherland1974clipping} with outward pad $\delta = \tkqty{+0.03}{\milli\metre}$. We prove that $\delta > 0$ forces all \num{26} facets to be irredundant ($V \le 48$, $E \le 72$, with equality if and only if simple), characterize both the \num{24} primary axial--corner discriminants and the secondary axial--edge-bevel concurrency governing Pachner 2--2 edge flips, verify that all \num{77} stored polytopes are simple ($V = 48$, \num{51} truncated-cuboctahedron, \num{26} primary edge-flipped, and \num{0} secondary-flipped; \tkqty{44951}{B} raw \texttt{int32} micrometres), and bound quantization shrinkage to $\sqrt{3}/2\,\tkunit{\micro\metre} \approx \tkqty{0.866}{\micro\metre}$.
+
+  \item \emph{Zero-discretization surface containment certification (\cref{sec:verification}):} Rather than trusting vertex checks or an uncommitted offline generator, repository tests certify continuous triangle containment directly on the \num{92} simplicial facets of each quantized convex hull via half-space polygon subtraction. Across all \num{35} hand-side STL instances (\num{297018} faces; \num{22741} straddling at zero tolerance, \num{22722} at \tkqty{0.002}{\milli\metre}), every surface point lies inside its link union with worst depth \tkqty{-0.029433}{\milli\metre} (certified empty residual down to $\varepsilon = \tkqty{-0.0290}{\milli\metre}$ and corroborated by adaptive subdivision and \num{1023345} barycentric samples).
+
+  \item \emph{Pure-NumPy 3D GJK guard and multi-oracle verification (\cref{sec:verification}):} Evaluating \num{161} zone link pairs via two-level sphere culling and local-frame 3D GJK~\cite{gilbert1988gjk}, the guard requires only NumPy at runtime, records \num{0} false negatives against FCL~\cite{pan2012fcl} across \num{10392} random, corner-biased, and boundary poses plus \num{9}/\num{9} gesture presets (\tkqty{93.41}{\percent}--\tkqty{95.79}{\percent} clear-pose acceptance), and agrees with double-precision HiGHS linear programming~\cite{huangfu2018highs} across \num{23093} polytope pairs with \num{0} discrepancies. We also compute OpenCASCADE minimum clearances for \texttt{J16} wrist pitch crimps across $\pm\tkqty{25}{\degree}$ yaw and chiral $[\tkqty{0}{\degree}, \tkqty{180}{\degree})$ rotations at \tkqty{1.00}{\milli\metre} and \tkqty{1.15}{\milli\metre} washer stacks.
+
+  \item \emph{Straddling-triangle escape case study and pre-fabrication defect disclosure (\cref{sec:case_study,sec:limitations}):} We trace how a vertex-only test masked \num{524} protruding triangles (\tkqty{+0.6100}{\milli\metre} exact) on \tkpath{wrist_hand_mount.stl}, analyze two verification-helper hazards (substring aliasing and single-lug chiral rotation symmetry), and disclose every open mechanical boundary prior to fabrication.
+\end{enumerate}
+
+\subsection{Scope and provenance pins}
+\label{sec:intro_scope}
+
+Following open-source hardware documentation practices~\cite{bonvoisin2020standardisation,dinspec3105_1_2020,oshwa2012bestpractices}, every quantitative claim in this paper is pinned to a specific commit and computational instrument: OpenCASCADE B-Rep extrema, locked STL meshes, FCL, GJK, HiGHS linear programming, analytical load equations, and automated pytest suites.
+Primary CAD, hull, and test values are pinned to \texttt{tkhand} guide-rebuild commit \texttt{764b939} over code and hull commit \texttt{1b875b0}\footnote{Full SHAs: \texttt{764b93935cbfef090b1b3a73c0081a5e3e45a409} (\texttt{764b939}); \newline \texttt{1b875b005540a3a73e1b321e9ef0f73273e3bcf1} (\texttt{1b875b0}).} (\tkpath{cad/_collision_hulls.py} blob \texttt{3933cf0}).
+The pre-clipping baseline in \cref{sec:case_study} is commit \texttt{f5c417b} (over code commit \texttt{cdde4fa}), whose hull module is blob \texttt{230c905} last modified at commit \texttt{0c0608c}.
+Figure scripts read geometry at commit \texttt{f8315ea}, where all \num{55} STL files and \tkpath{cad/_collision_hulls.py} are byte-identical to \texttt{764b939}; exact regeneration commands appear in \cref{sec:appendix}.
+
+Within the Total Kinematics technical series~\cite{tk2026p04} (whose verification protocol is studied in Paper~01~\cite{tk2026p01}), this paper covers \texttt{hand1}'s mechanical architecture, parametric CAD, structural margins, and certified collision hulls.
+Companion Paper~10~\cite{tk2026p10} covers the RP2040 C++17 firmware, host--firmware differential replay, and automated \num{73}-page build-guide renderer.
+Papers~11 and~12~\cite{tk2026p11,tk2026p12} cover the companion \texttt{glove1} wearable interface and cross-repository teleoperation bridge.

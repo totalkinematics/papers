@@ -1,0 +1,72 @@
+% =============================================================================
+% Paper 09: hand1 18-DOF Mechanical Design and Exact Half-Space Collision Hulls
+% File: sections/08_limitations_and_hardware_honesty.tex
+% =============================================================================
+
+\section{Limitations and hardware honesty}
+\label{sec:limitations}
+
+This section catalogs every open technical finding at commit \texttt{764b939}, defines the scope boundaries of the geometric proof, lists unmeasured mechanical tolerances, and specifies the mandatory bench proof tests required prior to physical assembly or servo power-up.
+
+\subsection{Open findings at the pinned commit}
+\label{sec:lim_r14}
+
+Five open helper, documentation, and test-coverage items remain present at pinned commit \texttt{764b939}:\footnote{Later unreviewed commits \texttt{e61408b} (code) and \texttt{031f657} (guide rebuild) landed after the manuscript evidence pin with zero changes to any STL mesh or collision-hull byte, targeting these five items; all results in this paper remain strictly pinned to \texttt{764b939}.}
+\begin{enumerate}
+  \item \emph{Substring zone classification (\tkpath{cad/kinematics.py:440-466}):} \tkpath{pair_in_documented_zones} matches STL filenames by substring (\texttt{"palm"} in \texttt{"palmar"}, \texttt{"ring"} in \tkpath{wrist_ring}, and \texttt{"thumb"} in \tkpath{thumb_pinion} or \tkpath{thumb_rotor}), preventing that helper from catching certain out-of-zone contacts (latent, because direct \tkpath{_ZONE_PAIRS} FCL sweeps found \num{0} out-of-zone contacts; \cref{sec:verif_zones}).
+  \item \emph{Unpinned tightest moving gimbal gap (\tkpath{tools/guide/data.py:363-378}, \tkpath{docs/assembly.md:212}):} The \tkqty{0.3470}{\milli\metre} (\tkqty{0.34697}{\milli\metre} at $\pm\tkqty{42.0}{\degree}$ pitch, STL-only) gap between the \tkpath{wrist_ring.stl} \tkqty{-48}{\degree} sector corner and the \texttt{forearm\_spine} liner-throat frame is omitted from \tkpath{tight_spots()} and lacks a B-Rep extrema test.
+  \item \emph{Stale washer prose (\tkpath{docs/decisions.md:38,79}):} Four legacy lines cite a \tkqty{1.50}{\milli\metre} PETG bore area instead of the \tkqty{1.57}{\milli\metre} washer ID area (\tkqty{10.380}{\milli\metre\squared} / \tkqty{28.44}{\mega\pascal} enforced in \tkpath{cad/forearm.py:575} and \tkpath{cad/wrist.py:158}), alongside an unqualified \texttt{J16} clearance string.
+  \item \emph{Discrete \texttt{J16} rotation set and \tkqty{1.15}{\milli\metre} coverage (\tkpath{tests/test_audit_20261207_cad.py:3881-3970}):} The pinned test suite checks crimp rotations $\{\tkqty{0}{\degree}, \tkqty{90}{\degree}, \tkqty{150}{\degree}\}$ at \tkqty{1.00}{\milli\metre} washers only, omitting both the \tkqty{1.15}{\milli\metre} Stage-0 washer stack and a dense $[\tkqty{0}{\degree}, \tkqty{180}{\degree})$ sweep (\cref{sec:verif_j16}).
+  \item \emph{Build-guide metadata parity (covered in Paper~10~\cite{tk2026p10}):} Step~58 (\emph{Ribbon clock spring}, \tkpath{tools/guide/book.py:1462}, guide page~58) formats \texttt{"9, cut in half"} jumper leads so the tray parser counts one bundle rather than nine leads; Step~64 (\emph{Bolt the base down and wire it}, \tkpath{tools/guide/book.py:1395}, page~62) omits \texttt{driver} and \texttt{computer} from its tool tuple despite calling for screw-terminal supply wiring and host meter/computer checks.
+\end{enumerate}
+
+\subsection{Limits of the geometric and verification method}
+\label{sec:lim_method}
+
+Six methodological limits bound the guarantees in \cref{sec:exact_hulls,sec:verification}:
+\begin{itemize}
+  \item \emph{Uncommitted hull generator:} Because the offline script that produced \tkpath{cad/_collision_hulls.py} is not committed, regenerating hulls after future CAD edits requires committing a reproducible generator alongside the existing polygon-subtraction checker.
+  \item \emph{STL-level guarantee only:} \Cref{inv:containment} certifies the locked STL meshes, not the smooth OpenCASCADE B-Rep solids or printed FDM parts. Since \tkpath{BRepMesh_IncrementalMesh} applies per-face and per-edge deflection heuristics (\tkqty{0.020}{\milli\metre} linear, \tkqty{0.1}{\radian} angular; up to \tkqty{1.07}{\percent} volume delta relative to B-Rep on \tkpath{forearm_shell_palmar_hub.stl}) rather than a guaranteed global Hausdorff bound, the \tkqty{+0.0091}{\milli\metre} allowance in \cref{sec:hulls_contract} is a nominal tessellation budget rather than a formal B-Rep containment proof. FDM extrusion swell ($\pm\tkqty{0.05}{\milli\metre}$--$\tkqty{0.15}{\milli\metre}$) and stair-stepping also fall outside the proof, and the \tkqty{0.3470}{\milli\metre} \tkpath{wrist_ring}--\tkpath{forearm_spine} clearance is computed on STL meshes without a B-Rep test.
+  \item \emph{Empirical GJK termination bounds:} Although \tkpath{_gjk_intersect} matched double-precision HiGHS linear programming on all \num{23093} pairs and fails closed (\texttt{True}) at \num{32} iterations, finite-precision behavior across all grazing floating-point inputs is empirically bounded rather than formally proved~\cite{goldberg1991floating,higham2002accuracy}.
+  \item \emph{Conservatism cost:} Enclosing non-convex links in \tkqty{+0.03}{\milli\metre}-padded \num{26}-DOPs rejects \tkqty{4.2}{\percent}--\tkqty{6.6}{\percent} of FCL-clear poses across sweeps and adds a thin angular refusal band along collision boundaries (\cref{fig:fig06_zone_slices}).
+  \item \emph{Manually documented contact-zone list:} Claim-chain link~(iv) rests on \num{10392} FCL poses and local minimum-distance checks rather than an exhaustive global proof; any reachable contacting pair omitted from \texttt{\_ZONE\_PAIRS} is invisible to the guard.
+  \item \emph{Cross-branch runtime integration:} The certified \tkpath{self_collision_free} guard resides in \tkpath{cad/kinematics.py} at commit \texttt{764b939} and is not yet wired inline into firmware or live teleoperation (\tkpath{app/teleop.py}) on the companion branch~\cite{tk2026p10}.
+\end{itemize}
+
+\subsection{Mechanical open items and unmeasured physical boundaries}
+\label{sec:lim_mechanical}
+
+Several mechanical design boundaries remain open prior to fabrication (\tkpath{docs/assembly.md} \S11, \tkpath{README.md:120-130}):
+\begin{itemize}
+  \item \emph{Yaw-rope eyelet contact:} Because the stationary $r = \tkqty{4.0}{\milli\metre}$ eyelet lug on \texttt{wrist\_base} does not swivel, the \tkqty{0.8}{\milli\metre} yaw rope contacts the lug edge past $\approx \tkqty{27}{\degree}$ pitch at \tkqty{0}{\degree} yaw and past $\approx \tkqty{7.4}{\degree}$ pitch at $\pm\tkqty{25}{\degree}$ yaw (\tkpath{tests/test_clash.py:608-627}). Sustained stall loads are therefore restricted to $\pm\tkqty{5}{\degree}$ yaw with $\pm\tkqty{25}{\degree}$ pitch, or $\pm\tkqty{7}{\degree}$ pitch.
+  \item \emph{No dedicated forearm roll bearing:} \tkpath{roll_hub} rides directly on the \texttt{J18} MG996R horn and output shaft inside \tkpath{roll_base} (\tkpath{docs/assembly.md}, line~283) with \tkqty{0.3}{\milli\metre} radial clearance (\texttt{CLEARANCE = 0.3} in line~36 of \tkpath{cad/parameters.py}, and \tkpath{cad/forearm.py}); radial wear and bending load on the servo shaft bearing are unmeasured.
+  \item \emph{Forearm length and clone servo tolerances:} The forearm shell spans \tkqty{247.0}{\milli\metre} (\tkqty{+72.0}{\milli\metre} past the initial conceptual envelope). Inside the wrist bay, the three tightest nominal gaps (\tkqty{0.32}{\milli\metre}, \tkqty{0.34}{\milli\metre}, \tkqty{0.35}{\milli\metre}) carry margins of \tkqty{+0.02}{\milli\metre}, \tkqty{+0.04}{\milli\metre}, and \tkqty{+0.05}{\milli\metre} above \tkqty{0.30}{\milli\metre}, so an oversize clone servo body exceeding \tkqty{+0.32}{\milli\metre} causes physical interference (\cref{sec:lim_honesty}).
+  \item \emph{Thin features, friction, and electrical holds:} The pinky coupler leaves a \tkqty{0.73}{\milli\metre} dorsal skin and \tkqty{0.73}{\milli\metre} straight-finger moment arm; palm comb-corner bends (\tkqty{9.3}{\milli\metre} from the wrist axis) are tighter than the \tkqty{10.5}{\milli\metre} forearm radius; cumulative capstan friction across \tkqty{108}{\degree}\nobreakdash--\tkqty{421}{\degree} turns and PTFE strut shortening under \tkqty{11.6}{\mega\pascal} are unmeasured; the forearm servo-bus stripboard is on hold (\tkqty{16}{AWG} conductors versus \tkqty{1}{\milli\metre} holes and {\approx}\,\tkqty{1}{\milli\metre} shell clearance); and the \num{10} Hall-magnet pockets (\qtyproduct{4.1 x 2.1}{\milli\metre}) hold no sensors yet.
+  \item \emph{BOM cost and stock exposure:} \tkqty{40.7}{\percent} (US\$\num{220.17}) of the US\$\num{541.48} pre-tax BOM is estimated, three Adafruit lines (US\$\num{12.95}) were out of stock when checked, and owner-supplied items (DC switch, junction hardware, sales tax) may push delivered cost near or above US\$\num{600}.
+\end{itemize}
+
+\subsection{Hardware status and mandatory pre-power proof gates}
+\label{sec:lim_honesty}
+
+As stated in the Hardware Honesty notice at the front of this paper (\tkpath{README.md:122}, \tkpath{docs/safety.md:58}, \tkpath{docs/assembly.md:287}), all figures and margins reported here are computational outputs on digital CAD artifacts.
+Because Beadalon \texttt{\#1}/\texttt{\#2} jewelry crimps and generic \tkqty{0.5}{\milli\metre} wire rope lack certified supplier holding ratings---and FDM PETG interlayer creep varies with filament lot and slicing~\cite{kastner2023inserts,xie2020preloadcreep}---assembly and power-up remain gated by four mandatory \tkqty{60}{\second} Stage-0 and Stage-4 bench tests (\cref{tab:tab12_proof_gates}): (1)~\tkqty{295.2}{\newton} ($3\times$ yaw stall) washer-backed pull and creep proof on \texttt{wrist\_yaw\_spool} and \texttt{wrist\_hand\_mount}; (2)~\tkqty{82}{\newton} ($3\times$ MG90S stall) \texttt{\#1} wire-slip proof on an external steel washer fixture; (3)~\tkqty{27.4}{\newton} ($1\times$ MG90S stall) bare-PETG creep proof on flat-printed \texttt{servo\_spool\_cw} and side-printed hand-end throats; and (4)~Stage-0 clone servo characterization covering \tkqty{500}{\micro\second}--\tkqty{2500}{\micro\second} stops, case-dimension caliper checks against the \tkqty{+0.32}{\milli\metre} wrist-bay interference threshold, spline screw fit, loss-of-PWM behavior, and \texttt{SERVO\_PULSE\_TURN} winding polarity.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Four mandatory Stage-0 and Stage-4 bench proof gates must pass before assembling or energizing physical \texttt{hand1} hardware; zero gates have been executed.}
+  \label{tab:tab12_proof_gates}
+  \begin{tkwidebox}
+  \small
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.45cm}>{\raggedright\arraybackslash}p{4.35cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{Proof gate} & \tklabel{Load / criterion} & \tklabel{Test article / fixture} & \tklabel{Failure mode gated} \\
+    \midrule
+    Wrist \texttt{\#2} crimp \& creep proof & \tkqty{295.2}{\newton} for \tkqty{60}{\second} & Both \texttt{wrist\_yaw\_spool} and \texttt{wrist\_hand\_mount} with $2\times$ ASME No.~0 316~SS washers (\tkqty{0.92}{\milli\metre}--\tkqty{1.15}{\milli\metre} pair) & Unrated Beadalon \texttt{\#2} crimp slip, \tkqty{0.8}{\milli\metre} rope break, washer bending/punching, and PETG creep at \tkqty{28.44}{\mega\pascal} \\
+    Finger \texttt{\#1} wire-slip proof & \tkqty{82}{\newton} for \tkqty{60}{\second} & External steel washer fixture only (never bare PETG, which would reach \tkqty{100}{\mega\pascal}--\tkqty{131}{\mega\pascal}) & Unrated Beadalon \texttt{\#1} copper crimp slip on \tkqty{0.5}{\milli\metre} $7{\times}7$ stainless wire rope at $3\times$ MG90S stall \\
+    Finger bare-PETG creep proof & \tkqty{27.4}{\newton} for \tkqty{60}{\second} & Flat-printed \texttt{servo\_spool\_cw} and side-printed phalanx/knuckle \tkqty{0.80}{\milli\metre} anchor throat & Printed PETG bearing yield and short-term creep at \tkqty{33.2}{\mega\pascal}--\tkqty{43.9}{\mega\pascal} ($1\times$ MG90S stall) \\
+    Clone servo Stage-0 bench check & \tkqty{500}{\micro\second}--\tkqty{2500}{\micro\second}, \tkqty{5.5}{\volt}, calipers & All \num{15} MG90S + \num{3} MG996R units (plus spares) prior to forearm assembly & Hard-stop clipping, oversize case interference ($\ge \tkqty{+0.32}{\milli\metre}$ in wrist bay), spline screw fit, loss-of-PWM hold, and \texttt{SERVO\_PULSE\_TURN} polarity \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table}

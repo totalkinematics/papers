@@ -1,0 +1,128 @@
+% =============================================================================
+% Paper 09: hand1 18-DOF Mechanical Design and Exact Half-Space Collision Hulls
+% File: sections/10_appendix.tex
+% =============================================================================
+
+\section{Inventory, fasteners, and reproducibility commands}
+\label{sec:appendix}
+
+This appendix compiles the three reference tables supporting \cref{sec:system_overview,sec:parametric_cad,sec:verification} at pinned commit \texttt{764b939}: the complete printable STL inventory (\cref{sec:app_manifest}), the programmatically derived structural fastener stack (\cref{sec:app_fasteners}), and the exact repository-relative commands that regenerate every verification check, figure, and plate sidecar (\cref{sec:app_repro}).
+All masses, clearances, and contact envelopes are computed from committed CAD and STL artifacts prior to physical fabrication.
+
+\subsection{Printable STL inventory}
+\label{sec:app_manifest}
+
+\Cref{tab:tab09_manifest_groups} aggregates all \num{55} watertight STL files (\num{70} printable instances) exported from \tkpath{stl/manifest.csv} at commit \texttt{764b939}.
+Per-group masses apply full \tkqty{100}{\percent} infill polymer densities (\tkqty{1.27}{\gram\per\centi\metre\cubed} for PETG and \tkqty{1.21}{\gram\per\centi\metre\cubed} for TPU~95A) to match the conservative wrist-load self-weight upper bound used in \cref{sec:cad_loads}.
+Every part fits inside a standard \qtyproduct{220 x 220 x 250}{\milli\metre} desktop FDM build envelope, with the split forearm clamshells and diagonally oriented spine accounting for \tkqty{61.0}{\percent} of total printed polymer mass.
+Across three clean rebuilds of \tkpath{cad/build_all.py}, all \num{55} exported STL binaries and \tkpath{stl/manifest.csv} remained byte-identical, while \num{24} unmodified parts retained identical digests relative to the repository \texttt{main} baseline.
+
+\begin{table}[tbp]
+  \centering
+  \caption{All \num{55} watertight STL files (\num{70} printable instances) total \tkqty{534493}{\milli\metre\cubed} and \tkqty{678.76}{\gram} solid polymer upper bound across eight functional groups at commit \texttt{764b939}.}
+  \label{tab:tab09_manifest_groups}
+  \begin{tkwidebox}
+  \small
+  \setlength{\tabcolsep}{3.4pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}lccccS[table-format=6.0]S[table-format=3.2]>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{Group} & \tklabel{Files} & \tklabel{Qty} & \tklabel{PETG/TPU} & \tklabel{Upd/Lck} & {\tklabel{Vol. [\tkunit{\milli\metre\cubed}]}} & {\tklabel{Mass [\tkunit{\gram}]}} & \tklabel{Representative parts} \\
+    \midrule
+    \texttt{index}   & \num{6}  & \num{6}  & \num{5}/\num{1}  & \num{3}/\num{3}  & 15382  & 19.53  & 3 phalanges, coupler, TPU pad, knuckle \\
+    \texttt{middle}  & \num{6}  & \num{6}  & \num{5}/\num{1}  & \num{3}/\num{3}  & 18359  & 23.31  & 3 phalanges, coupler, TPU pad, knuckle \\
+    \texttt{ring}    & \num{6}  & \num{6}  & \num{5}/\num{1}  & \num{3}/\num{3}  & 15180  & 19.27  & 3 phalanges, coupler, TPU pad, knuckle \\
+    \texttt{pinky}   & \num{6}  & \num{6}  & \num{5}/\num{1}  & \num{3}/\num{3}  & 9350   & 11.87  & 3 phalanges, coupler, TPU pad, knuckle \\
+    \texttt{palm}    & \num{2}  & \num{2}  & \num{2}/\num{0}  & \num{0}/\num{2}  & 76706  & 97.42  & \texttt{palm} (\tkqty{84.27}{\gram}), \texttt{palm\_cover} (\tkqty{13.15}{\gram}) \\
+    \texttt{thumb}   & \num{8}  & \num{8}  & \num{7}/\num{1}  & \num{3}/\num{5}  & 36989  & 46.96  & Base, 16T pinion, 24T rotor, 3 phalanges, coupler, pad \\
+    \texttt{wrist}   & \num{3}  & \num{3}  & \num{3}/\num{0}  & \num{3}/\num{0}  & 36636  & 46.53  & \texttt{wrist\_base}, \texttt{wrist\_ring}, \texttt{wrist\_hand\_mount} \\
+    \texttt{forearm} & \num{18} & \num{33} & \num{33}/\num{0} & \num{13}/\num{5} & 325891 & 413.88 & 4 split shells, diagonal spine, 7 CW + 8 CCW spools, 2 wrist spools, 2 forks, 2 brackets, 4 sheaves, roll base \\
+    \midrule
+    \textbf{Total} & \textbf{\num{55}} & \textbf{\num{70}} & \textbf{\num{65}/\num{5}} & \textbf{\num{31}/\num{24}} & {\textbf{534,493}} & {\textbf{678.76}} & \textbf{PETG: \tkqty{677.81}{\gram} (\num{50} files); TPU 95A: \tkqty{0.95}{\gram} (\num{5} files)} \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+  \pnotenote{Aggregated from \tkpath{stl/manifest.csv} at commit \texttt{764b939}. Upd/Lck counts files updated versus byte-identical relative to \texttt{main}. Group masses round individually from an exact unrounded total of \tkqty{678.759}{\gram} (\tkqty{678.76}{\gram}).}
+\end{table}
+
+\subsection{Programmatic structural fastener stack}
+\label{sec:app_fasteners}
+
+\Cref{tab:tab10_fasteners} enumerates all \num{11} structural ISO~4762 socket-head fastener groups derived programmatically by \tkpath{cad/fasteners.py} (\cref{sec:cad_single_source}).
+Rather than hardcoding nominal screw sizes in documentation or BOM tables, the module reads part flange thicknesses, boss depths, and hex-nut pocket geometries directly from \tkpath{cad/parameters.py}.
+Each selected screw length enforces at least \tkqty{0.5}{\milli\metre} of blind-hole bottom clearance (preventing screw tip bottoming against PETG pockets) alongside at least $1.0d$ of thread engagement in brass heat-set inserts or captured stainless locknuts.
+During assembly, tightening torque on \texttt{M3} brass heat-set inserts is capped at \tkqty{0.6}{\newton\metre} (\tkqty{20}{\percent} of the \tkqty{3.0}{\newton\metre} PETG pull-out baseline~\cite{kastner2023inserts}) to prevent boss cracking and long-term polymer preload relaxation~\cite{xie2020preloadcreep}.
+All \num{11} fastener counts feed directly into \tkpath{bom/bom.csv} and the step-by-step hardware trays checked by \tkpath{tests/test_guide.py} so CAD boss geometry, BOM quantities, and assembly instructions cannot drift apart.
+Changing any flange thickness or insert depth in \tkpath{cad/parameters.py} updates the selected ISO~4762 screw length and triggers an immediate BOM parity failure until \tkpath{bom/bom.csv} is updated to match.
+
+\begin{table}[tbp]
+  \centering
+  \caption{All \num{11} programmatically derived structural screw stacks enforce \tkqty{0.5}{\milli\metre} blind-hole bottom clearance and at least $1.0d$ thread engagement in inserts or nuts.}
+  \label{tab:tab10_fasteners}
+  \begin{tkwidebox}
+  \small
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}llc>{\raggedright\arraybackslash}p{3.65cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.15cm}@{}}
+    \toprule
+    \tklabel{Key} & \tklabel{Screw} & \tklabel{Qty} & \tklabel{Joint location} & \tklabel{Stack derivation} & \tklabel{Engagement} \\
+    \midrule
+    \texttt{cover}        & \texttt{M2}$\times$\num{5}  & \num{4} & Palm cover to palm          & \tkqty{2.0}{\milli\metre} cover + \tkqty{4.0}{\milli\metre} M2 hole $-$ \tkqty{0.5}{\milli\metre} & \tkqty{3.0}{\milli\metre} insert \\
+    \texttt{mount}        & \texttt{M3}$\times$\num{8}  & \num{4} & Hand mount to palm          & \tkqty{4.0}{\milli\metre} plate + \tkqty{5.0}{\milli\metre} M3 hole $-$ \tkqty{0.5}{\milli\metre} & \tkqty{4.0}{\milli\metre} insert \\
+    \texttt{thumb}        & \texttt{M3}$\times$\num{20} & \num{2} & Thumb base to palm          & \tkqty{16.0}{\milli\metre} block + \tkqty{5.0}{\milli\metre} M3 hole $-$ \tkqty{0.5}{\milli\metre} & \tkqty{4.0}{\milli\metre} insert \\
+    \texttt{wrist\_servo} & \texttt{M3}$\times$\num{10} & \num{8} & Wrist MG996R to spine       & \tkqty{2.5}{\milli\metre} tab + \tkqty{4.0}{\milli\metre} spine + \tkqty{2.4}{\milli\metre} nut & \tkqty{2.4}{\milli\metre} nut \\
+    \texttt{fork}         & \texttt{M3}$\times$\num{12} & \num{2} & Crossover forks to spine    & $2 \times \tkqty{2.8}{\milli\metre}$ feet + \tkqty{4.0}{\milli\metre} spine + \tkqty{2.4}{\milli\metre} nut & \tkqty{2.4}{\milli\metre} nut \\
+    \texttt{yaw\_bracket} & \texttt{M3}$\times$\num{8}  & \num{4} & Yaw brackets to spine       & \tkqty{4.0}{\milli\metre} spine + \tkqty{5.0}{\milli\metre} M3 hole $-$ \tkqty{0.5}{\milli\metre} & \tkqty{4.0}{\milli\metre} insert \\
+    \texttt{ear}          & \texttt{M3}$\times$\num{12} & \num{8} & Forearm shell clamping ears & $2 \times \tkqty{4.0}{\milli\metre}$ ears + \tkqty{4.0}{\milli\metre} spine (sunk nut) & \tkqty{2.4}{\milli\metre} nut \\
+    \texttt{base}         & \texttt{M3}$\times$\num{8}  & \num{4} & Wrist base to shells        & \tkqty{4.0}{\milli\metre} flange + \tkqty{5.0}{\milli\metre} M3 hole $-$ \tkqty{0.5}{\milli\metre} & \tkqty{4.0}{\milli\metre} insert \\
+    \texttt{roll\_servo}  & \texttt{M3}$\times$\num{6}  & \num{4} & Roll MG996R to base posts   & \tkqty{2.5}{\milli\metre} tab + \tkqty{5.0}{\milli\metre} M3 hole $-$ \tkqty{0.5}{\milli\metre} & \tkqty{3.5}{\milli\metre} insert \\
+    \texttt{hub}          & \texttt{M3}$\times$\num{6}  & \num{4} & Forearm shells to hub posts & \tkqty{2.5}{\milli\metre} wall/fit + \tkqty{5.0}{\milli\metre} M3 hole $-$ \tkqty{0.5}{\milli\metre} & \tkqty{3.5}{\milli\metre} insert \\
+    \texttt{bench}        & \texttt{M4}$\times$\num{20} & \num{4} & Roll base to bench board    & \tkqty{3.0}{\milli\metre} floor + \tkqty{12.0}{\milli\metre} board + \tkqty{3.2}{\milli\metre} nut & \tkqty{3.2}{\milli\metre} nut \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+  \pnotenote{Excludes the \num{15} installed \texttt{M2} and \num{3} installed \texttt{M3} servo horn center screws (\cref{sec:sys_bom}).}
+\end{table}
+
+\FloatBarrier
+\subsection{Reproducibility commands}
+\label{sec:app_repro}
+
+\Cref{tab:tab13_repro_commands} lists the exact repository-relative commands that regenerate every verification artifact in \texttt{tkhand} (checked out at primary manuscript pin \texttt{764b939}) and every figure, CAD plate, sidecar, and manifest entry from the \texttt{papers} repository root.
+Before running any \texttt{papers} row, export \tkpath{HAND1_REPO} pointing to the local \texttt{tkhand} checkout.
+Each figure script resolves the pinned render commit \texttt{f8315ea} automatically through \tkpath{figures/_p09_common.py}: if \tkpath{HAND1_REPO} is checked out at \texttt{f8315ea}, the working tree is read directly; if \tkpath{HAND1_REPO} is checked out at \texttt{764b939} or any branch whose object database contains \texttt{f8315ea}, \tkpath{_p09_common.py} extracts \texttt{f8315ea} into a temporary read-only snapshot removed on exit and verifies every STL and hull blob digest against both \texttt{f8315ea} and \texttt{764b939} (where all \num{55} STLs and \tkpath{cad/_collision_hulls.py} are byte-identical).
+Every command runs under \texttt{python3 -B} with single-threaded BLAS (\texttt{OMP}, \texttt{OPENBLAS}, \texttt{VECLIB}, and \texttt{NUMEXPR} thread caps set to~\num{1}), headless rendering (\texttt{MPLBACKEND=Agg}), and bytecode caching disabled (\texttt{-B}).
+
+\begin{table}[tbp]
+  \centering
+  \caption{Every verification check, rendered plate, and data graphic in this paper reproduces from repository-relative scripts pinned to committed geometry.}
+  \label{tab:tab13_repro_commands}
+  \begin{tkwidebox}
+  \small
+  \renewcommand{\arraystretch}{0.94}%
+  \setlength{\tabcolsep}{3.0pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{2.20cm}>{\raggedright\arraybackslash}p{1.08cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{Artifact} & \tklabel{Repo} & \tklabel{Repository-relative script or command (from repo root)} \\
+    \midrule
+    STLs \& manifest & \texttt{tkhand} & {\ttfamily \tkpath{cad/build_all.py}} \\
+    Firmware \& BOM & \texttt{tkhand} & {\ttfamily \tkpath{firmware/gen_config.py} --check}\quad;\quad{\ttfamily \tkpath{bom/total.py}} \\
+    Wrist gate \& tests & \texttt{tkhand} & {\ttfamily \tkpath{tools/wrist_gate.py}}\quad;\quad{\ttfamily pytest} (\num{605}/\num{605} tests, \num{16} suites) \\
+    Hero plate (P1) & \texttt{papers} & {\ttfamily \tkpath{vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig00_hero_plate.py}} \\
+    Signature plate (P2) & \texttt{papers} & {\ttfamily \tkpath{vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig11_signature_plate.py}} \\
+    Exploded plate (P3) & \texttt{papers} & {\ttfamily \tkpath{vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig01_hero_exploded_plate.py}} \\
+    Kinematic tree & \texttt{papers} & {\ttfamily \tkpath{vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig02_kinematic_tree.py}} \\
+    BOM \& couplers & \texttt{papers} & {\ttfamily \tkpath{vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig09_bom_budget.py}} \newline {\ttfamily \tkpath{vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig10_coupler_tracking.py}} \\
+    Slab polytopes & \texttt{papers} & {\ttfamily \tkpath{vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig03_slab_polytopes.py}} \\
+    Signed distance & \texttt{papers} & {\ttfamily \tkpath{vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/compute_fig04_signed_distance.py}} \newline {\ttfamily \tkpath{vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig04_signed_distance_heatmap.py}} \\
+    Guard acceptance & \texttt{papers} & {\ttfamily \tkpath{vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig07_guard_acceptance.py}} \\
+    Zone slices & \texttt{papers} & {\ttfamily \tkpath{vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/compute_fig06_zone_slices.py}} \newline {\ttfamily \tkpath{vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig06_zone_slices.py}} \\
+    \texttt{J16} yaw sweep & \texttt{papers} & {\ttfamily \tkpath{vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/compute_fig08_j16_sweep.py}} \newline {\ttfamily \tkpath{vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig08_j16_yaw_sweep.py}} \\
+    R13--R14 study & \texttt{papers} & {\ttfamily \tkpath{vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/compute_fig05_r13_escape.py}} \newline {\ttfamily \tkpath{vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig05_r13_escape_r14_fix.py}} \\
+    Figure manifest & \texttt{papers} & {\ttfamily \tkpath{vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_figure_manifest.py}} \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+  \pnotenote{Invoke each Python script as \texttt{python3 -B <script>} from the listed repository root. Run \texttt{tkhand} rows at commit \texttt{764b939}. For \texttt{papers} rows, first run \texttt{export HAND1\_REPO=<tkhand>} pointing to \texttt{764b939}, \texttt{f8315ea}, or any checkout containing \texttt{f8315ea}; \tkpath{figures/_p09_common.py} reads \texttt{f8315ea} deterministically without modifying \texttt{HAND1\_REPO}.}
+\end{table}
+
+Re-executing the figure scripts under these single-threaded environment caps reproduces every PDF, PNG, and JSON manifest byte-for-byte.
+Running \texttt{python3 -B} on \tkpath{_design_system/tk_plot_style.py} with \texttt{--audit} verifies palette contrast, colour-vision separation, and LaTeX token parity across the full figure suite.

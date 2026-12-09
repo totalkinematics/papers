@@ -1,0 +1,199 @@
+% =============================================================================
+% Paper 09: hand1 18-DOF Mechanical Design and Exact Half-Space Collision Hulls
+% File: sections/04_parametric_cad_mechanisms.tex
+% =============================================================================
+
+\section{Parametric CAD and mechanisms}
+\label{sec:parametric_cad}
+
+This section documents the single-source CAD build pipeline (\cref{sec:cad_single_source}), crossed four-bar distal coupler synthesis (\cref{sec:cad_couplers}), tendon load and crimp-bearing mechanics (\cref{sec:cad_loads}), and the formal wrist-bay routing gate (\cref{sec:cad_wrist}).
+Every geometric margin and structural safety factor reported here is computed from OpenCASCADE B-Rep solids, locked STL meshes, or analytical load models.
+
+\subsection{One parameter file, many consumers}
+\label{sec:cad_single_source}
+
+Every dimensional invariant of \texttt{hand1} originates in one \num{741}-line Python module, \tkpath{cad/parameters.py}.
+Nine CadQuery/OpenCASCADE solid modules (\texttt{fingers.py}, \texttt{palm.py}, \texttt{thumb.py}, \texttt{wrist.py}, \texttt{wrist\_bay.py}, \texttt{forearm.py}, \texttt{coupler.py}, \texttt{routes.py}, and \texttt{fasteners.py}), the batch exporter (\tkpath{cad/build_all.py}), the firmware header generator (\tkpath{firmware/gen_config.py}), the assembly-guide builder (\tkpath{tools/guide/data.py}, following visual assembly-diagram guidelines~\cite{agrawala2003assembly}), and all \num{13} CAD, BOM, and guide pytest suites (\num{16} repository suites total) import constants from this module.
+Two global rules govern downstream checks: a universal moving-part clearance floor $\texttt{CLEARANCE} = \tkqty{0.30}{\milli\metre}$ (\tkpath{cad/parameters.py}, line~36) and a four-bar coupler tracking ceiling \tkpath{COUPLER_MAX_ERROR_DEG} $= \tkqty{3.0}{\degree}$ (\tkpath{cad/parameters.py}, line~104).
+
+Running \tkpath{cad/build_all.py} tessellates all \num{55} B-Rep solids at \tkqty{0.02}{\milli\metre} linear chordal tolerance and \tkqty{0.1}{\radian} angular tolerance in \tkqty{118.9}{\second}--\tkqty{124.5}{\second}.
+Across three clean rebuilds at commit \texttt{764b939}, all \num{55} STL files and \tkpath{stl/manifest.csv} matched the committed files byte for byte (\num{0} diffs across \num{56} files).
+Automated \texttt{trimesh} checks confirm that all \num{55}/\num{55} meshes are watertight, single-component solids with consistent winding, positive volume, and \num{0} degenerate triangles.
+The largest B-Rep-to-mesh chordal volume discrepancy is \tkqty{1.07}{\percent} on \tkpath{forearm_shell_palmar_hub.stl} (\tkqty{31021}{\milli\metre\cubed} mesh versus \tkqty{30694}{\milli\metre\cubed} B-Rep).
+Relative to the repository \texttt{main} baseline, \num{31} STLs carry mechanism updates while \num{24} untouched STLs remain byte-identical under \tkpath{tests/test_cad.py}.
+
+All \num{55} parts fit a standard \qtyproduct{220 x 220 x 250}{\milli\metre} desktop FDM print volume (\tkqty{0.4}{\milli\metre} nozzle, \tkqty{0.20}{\milli\metre} layer height, \tkqty{0.12}{\milli\metre} for thumb gears, \num{4} perimeters giving a \tkqty{1.6}{\milli\metre} wall, \tkqty{40}{\percent} gyroid infill, and \tkqty{100}{\percent} infill for thumb gears, couplers, and TPU pads).
+Because the \tkqty{247.0}{\milli\metre} forearm clamshell exceeds the \tkqty{220.0}{\milli\metre} bed, dorsal and palmar shells split inside the \tkqty{6.0}{\milli\metre} inter-window bridges at $z = \tkqty{-147.5}{\milli\metre}$ and $z = \tkqty{-130.5}{\milli\metre}$ with a \tkqty{3.0}{\milli\metre} radial half-lap (\tkqty{0.2}{\milli\metre} fit).
+That split produces four shells spanning \tkqty{105.80}{\milli\metre}\nobreakdash--\tkqty{143.80}{\milli\metre} with two clamping-ear rows per piece and no ears straddling a lap seam.
+The monolithic \tkpath{forearm_spine} (\tkqty{92.00}{\milli\metre} $\times$ \tkqty{39.13}{\milli\metre} $\times$ \tkqty{251.00}{\milli\metre}) stands on its $-X$ edge (height $\tkqty{92.0}{\milli\metre} \le \tkqty{250.0}{\milli\metre}$) rotated \tkqty{45}{\degree} across the bed diagonal, requiring a square footprint of
+\begin{equation*}
+  s_{\text{diag}} = \frac{251.00 + 39.13}{\sqrt{2}} = \tkqty{205.15}{\milli\metre} \le \tkqty{220.0}{\milli\metre}.
+\end{equation*}
+
+Each phalanx tapers linearly from knuckle base ($s=0$) to fingertip ($s = L_{\text{tot}}$) by \num{0.82}, keeping a flat palmar land $\ge \tkqty{2.6}{\milli\metre}$ over dual tendon bores at $x = \pm\tkqty{1.6}{\milli\metre}$.
+Each finger knuckle pivots about $Y$ on two cut $3 \times \tkqty{10}{\milli\metre}$ steel dowel stubs separated by a \tkqty{4.2}{\milli\metre} neutral-axis window ($\pm\tkqty{2.5}{\milli\metre}$ in $X$) so MCP and PIP flexion tendons cross the abduction axis without parasitic length change.
+Combined with the resting fan, every single-joint abduction sweep and the fingers-together pose retain at least \tkqty{0.50}{\milli\metre} inter-finger clearance (\tkpath{tests/test_clash.py:88-99}).
+Structural ISO~4762 socket-head screw lengths are derived programmatically in \tkpath{cad/fasteners.py} from part stack thicknesses, \tkqty{0.5}{\milli\metre} blind-hole bottom clearance, and at least $1.0 d$ thread engagement~\cite{bickford2008bolted,vdi2015vdi2230}.
+Assembly torque on \texttt{M3} brass heat-set inserts is capped at \tkqty{0.6}{\newton\metre} (\tkqty{20}{\percent} of a \tkqty{3.0}{\newton\metre} PETG pull-out baseline~\cite{kastner2023inserts}) to limit polymer-matrix viscoelastic creep preload loss~\cite{xie2020preloadcreep} (\cref{tab:tab10_fasteners} in Appendix~\ref{sec:appendix}).
+
+\subsection{Printable four-bar finger couplers}
+\label{sec:cad_couplers}
+
+Each finger DIP joint tracks $\phi_{\text{DIP}} \approx 0.70\,\theta_{\text{PIP}}$ across $\theta_{\text{PIP}} \in [\tkqty{0}{\degree}, \tkqty{100}{\degree}]$, and the thumb IP joint tracks $\phi_{\text{IP}} \approx 0.875\,\theta_{\text{MCP}}$ across $\theta_{\text{MCP}} \in [\tkqty{0}{\degree}, \tkqty{80}{\degree}]$, via an internal crossed four-bar linkage with the intermediate phalanx (length $g = L_1$) as ground (\tkpath{cad/coupler.py:52-130}).
+Pivot $A$ sits on a \tkqty{0.8}{\milli\metre} ear on the proximal phalanx inside a swept tongue slot; pivot $B = (y_B, z_B)$ sits on a pressed \tkqty{2.0}{\milli\metre} steel dowel in the distal phalanx.
+Crossing from dorsal of PIP to palmar of DIP loads the \qtyproduct{0.8 x 2.0}{\milli\metre} PETG coupler bar in tension during grasping.
+
+For driving angle $\theta$, the closed-form loop law (\tkpath{cad/coupler.py:62-72}) evaluates
+\begin{align*}
+  \mathbf{a}(\theta) &= R(-\theta)\,\mathbf{a}_0, \qquad \mathbf{p} = (a_y,\, a_z - g), \\
+  m &= \frac{\|\mathbf{p}\|^2 + \|\mathbf{b}_0\|^2 - L_{\text{link}}^2}{2\|\mathbf{p}\|\,\|\mathbf{b}_0\|}, \\
+  \phi(\theta) &= \operatorname{wrap}\!\Bigl(\operatorname{atan2}(p_z, p_y) - \operatorname{atan2}(b_{0z}, b_{0y}) - \sigma \arccos(m)\Bigr),
+\end{align*}
+where $\sigma = \operatorname{sgn}(\operatorname{wrap}(\angle\mathbf{p}_0 - \angle\mathbf{b}_0))$ selects the assembly branch.
+
+Using four-bar function-generation synthesis~\cite{freudenstein1955fourbar} solved via differential evolution~\cite{storn1997differential} under wall and pin-clearance constraints (\tkpath{tools/coupler.py}, line~43), the five linkages yield $L_{\text{link}} = \tkqty{25.74}{\milli\metre}$ (index, max error \tkqty{1.91}{\degree} at \tkqty{66}{\degree}), \tkqty{29.40}{\milli\metre} (middle, \tkqty{1.73}{\degree} at \tkqty{15}{\degree}), \tkqty{25.74}{\milli\metre} (ring, \tkqty{1.91}{\degree} at \tkqty{66}{\degree}), \tkqty{19.95}{\milli\metre} (pinky, \tkqty{2.69}{\degree} at \tkqty{16}{\degree}), and \tkqty{30.69}{\milli\metre} (thumb, \tkqty{1.10}{\degree} at \tkqty{12}{\degree}).
+All five chains stay inside the \tkqty{3.0}{\degree} ceiling (\cref{fig:fig10_coupler_tracking}).
+The pinky sets the thin-feature floor: minimum dorsal skin outside its coupler slot is \tkqty{0.73}{\milli\metre} (above the \tkqty{0.70}{\milli\metre} floor), and its straight-finger coupler moment arm is \tkqty{0.73}{\milli\metre}, with the swept slot opening into the PIP bearing pocket so the flanged \texttt{MF63ZZ} seats on the tongue face.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig10_coupler_tracking.pdf}
+  \caption{All five printable crossed four-bar couplers track their linear target laws within \tkqty{2.69}{\degree}, staying under the \tkqty{3.0}{\degree} design budget. Evaluated from \texttt{cad/coupler.py} across full driving ranges at commit \texttt{764b939}. (a) Coupled distal angle against linear \num{0.70} finger and \num{0.875} thumb targets. (b) Residual tracking error; worst case is \tkqty{2.69}{\degree} on the pinky chain. Computed ideal-pin kinematics; printed pin clearance and wear remain unmeasured.}
+  \label{fig:fig10_coupler_tracking}
+\end{figure}
+
+\subsection{Tendons, spools, thumb opposition gear, and load margins}
+\label{sec:cad_loads}
+
+Each of the \num{15} hand-side MG90S servos drives an antagonistic pair of \tkqty{0.5}{\milli\metre} $7{\times}7$ stainless wire ropes on a \tkqty{14.0}{\milli\metre} pitch-diameter spool ($R_{\text{spool}} = \tkqty{7.0}{\milli\metre}$).
+Spools split into \num{7} \tkpath{servo_spool_cw} (\texttt{J01}, \texttt{J04}, \texttt{J05}, \texttt{J08}, \texttt{J09}, \texttt{J12}, \texttt{J13}) and \num{8} YZ-mirrored \tkpath{servo_spool_ccw} parts (\tkpath{cad/forearm.py}, lines~786--930).
+All \num{30} tendons therefore enter tangentially ($\le \tkqty{62.2}{\degree}$ bend, zero backward hairpins) and terminate at \tkqty{90.0}{\degree} incidence against bore-normal walls while retaining a \tkqty{1.203}{\milli\metre} intact \tkqty{360}{\degree} top flange and a \tkqty{1.200}{\milli\metre} \texttt{M2} screw floor.
+Spool clocking absorbs the $\pm\tkqty{9}{\degree}$ 20/21-tooth spline step inside each groove window, and all \num{15} widened \qtyproduct{43 x 28}{\milli\metre} shell windows compute \tkqty{0.0000}{\milli\metre\cubed} 3D interference against tapered jaw models of Knipex \texttt{34~22~130} and \texttt{35~22~115} crimping pliers across the spline range.
+
+Thumb opposition (\texttt{J13}) drives an involute spur pair ($m = \tkqty{0.8}{\milli\metre}$, \tkqty{20}{\degree} pressure angle, \tkqty{0.15}{\milli\metre} backlash, \tkqty{5.0}{\milli\metre} face width, center distance $C = \tkqty{16.0}{\milli\metre}$): a \num{16}-tooth pinion driving a \num{24}-tooth rotor ($1.5:1$ ratio, \tkqty{0.0000}{\milli\metre\squared} tooth-mesh interference in \tkpath{cad/thumb.py:116-135}) whose drop-in indexing window retains at least \tkqty{72.5}{\degree} margin to keep both drum grooves within \num{0.917}--\num{2.00} turns.
+Inside the palm cavity, four Century Spring \texttt{5406} extension springs ($k = \tkqty{0.63}{\newton\per\milli\metre}$, $F_0 = \tkqty{1.07}{\newton}$, rating \tkqty{8.0}{\newton}) sit in series with the four finger MCP extensors to remove backlash (peak tension \tkqty{5.1}{\newton}--\tkqty{6.0}{\newton}).
+
+A Mean Well \texttt{LRS-200-5} supply trimmed to \tkqty{5.5}{\volt} (\tkqty{36.4}{\ampere} continuous) feeds the servo bus through a \tkqty{25}{\ampere} ATC fuse (\tkpath{README.md:125}).
+Simultaneous stall of all \num{18} servos draws $15 \times \tkqty{1.0}{\ampere} + 3 \times \tkqty{2.3}{\ampere} = \tkqty{21.9}{\ampere}$ (\tkqty{+66}{\percent} supply margin; peak grasp stall \tkqty{18.1}{\ampere}; continuous grasp \tkqty{9.8}{\ampere}), maintaining $21.9 < 25 < \tkqty{36.4}{\ampere}$.
+Interpolating the vendor MG90S torque curve from \tkqty{4.8}{\volt} (\tkqty{0.1765}{\newton\metre}, \tkqty{1.8}{\kilo\gram\centi\metre}) to \tkqty{6.6}{\volt} (\tkqty{0.2157}{\newton\metre}, \tkqty{2.2}{\kilo\gram\centi\metre}) at \tkqty{5.5}{\volt} (\tkpath{tools/loads.py:84-92}) yields $\tau_{\text{MG90S}} = \tkqty{0.1918}{\newton\metre}$ (\tkqty{1.9556}{\kilo\gram\centi\metre}) and stall tendon tension $F_{\text{stall}} = 0.19177 / 0.007 = \tkqty{27.40}{\newton}$.
+Across finger MCP/PIP moment arms of \tkqty{4.10}{\milli\metre}--\tkqty{5.84}{\milli\metre}, analytical stall (continuous at \tkqty{50}{\percent} duty) fingertip forces are \tkqty{1.55}{\newton} (\tkqty{0.78}{\newton}) index, \tkqty{1.46}{\newton} (\tkqty{0.73}{\newton}) middle, \tkqty{1.58}{\newton} (\tkqty{0.79}{\newton}) ring, \tkqty{1.73}{\newton} (\tkqty{0.86}{\newton}) pinky, and \tkqty{1.82}{\newton} (\tkqty{0.91}{\newton}) thumb, giving \tkqty{1.55}{\newton} (\tkqty{0.78}{\newton}) two-finger pinch and \tkqty{185}{\gram} (\tkqty{93}{\gram}) whole-hand payload at friction coefficient $\mu = 0.5$.
+
+For the MG996R wrist servos (\tkqty{1.013}{\newton\metre} at \tkqty{5.5}{\volt}, datasheet \tkqty{10.3}{\kilo\gram\centi\metre}), \tkpath{tools/loads.py:304-352} bounds self-weight by multiplying every STL solid volume by \tkqty{100}{\percent} infill PETG density (\tkqty{1.27}{\gram\per\centi\metre\cubed}, which shifts the five TPU pads upward by \tkqty{+0.047}{\gram}).
+Under a horizontal \tkqty{200}{\gram} fingertip payload and \tkqty{5}{\percent} transmission loss per idler sheave~\cite{townsend1988cable}, \texttt{J16} pitch supports \tkqty{289.1}{\gram} (reported \tkqty{289}{\gram}, center of mass \tkqty{87.1}{\milli\metre}, required torque \tkqty{0.671}{\newton\metre}) and \texttt{J17} yaw supports \tkqty{278.7}{\gram} (\tkqty{279}{\gram}, center of mass \tkqty{90.7}{\milli\metre}, required torque \tkqty{0.672}{\newton\metre}).
+The \tkqty{10.37}{\gram} split comes from the Cardan gimbal: \tkpath{wrist_ring.stl} (\tkqty{8.57}{\gram}) plus its four \texttt{MF63ZZ} bearings (\tkqty{1.80}{\gram}) rotate with pitch near $z \approx 0$ while staying fixed in pure yaw, shifting pitch center of mass proximally so both axes demand nearly equal torque.
+With stall tensions of \tkqty{86.2}{\newton} (\texttt{J16}, \num{2} crossover sheaves on \texttt{P-}) and \tkqty{98.4}{\newton} (\texttt{J17}, \num{1} yaw sheave), delivered torques are \tkqty{1.623}{\newton\metre} stall / \tkqty{0.812}{\newton\metre} continuous on pitch ($\text{SF} = 2.42 / 1.21$, bare $2.68 / 1.34$) and \tkqty{2.834}{\newton\metre} / \tkqty{1.417}{\newton\metre} on yaw ($\text{SF} = 4.22 / 2.11$, bare $4.44 / 2.22$).
+Against Loos \& Co.\ $7{\times}7$ stainless wire-rope minimum breaking loads (\tkqty{156}{\newton} for \tkqty{0.5}{\milli\metre}; \tkqty{578}{\newton} for \tkqty{0.8}{\milli\metre}), rope safety factors are \num{5.68} (fingers), \num{6.71} (pitch), and \num{5.88} (yaw), all above \num{3.0} ($3\times$ yaw proof load \tkqty{295.2}{\newton}).
+
+An isoperimetric constraint governs the \num{60} bare-PETG \texttt{\#1} copper crimp seats (\num{30} on MG90S spools, \num{2} on \texttt{thumb\_pinion}, \num{28} on stepped \tkqty{0.80}{\milli\metre} phalanx and knuckle throats; \tkpath{cad/parameters.py:397-406}).
+With fixed outer perimeter $C = \pi D_0 = \tkqty{4.084}{\milli\metre}$ for a $\varnothing\tkqty{1.30}{\milli\metre}$ OD $\times$ $\varnothing\tkqty{0.80}{\milli\metre}$ ID tube, flattening to thickness $t < D_0$ forms a stadium of width $w(t) = t + (\pi/2)(D_0 - t)$ whose enclosed outer area,
+\begin{equation}
+  A_{\text{out}}(t) = \frac{\pi}{4}t^2 + \frac{\pi}{2}t(D_0 - t) = \frac{\pi}{4}t(2D_0 - t),
+  \label{eq:crimp_area}
+\end{equation}
+decreases monotonically as $t$ drops below $D_0$.
+Meanwhile, the \tkqty{0.80}{\milli\metre} tendon bore removes a fixed \tkqty{0.503}{\milli\metre\squared} from the center, and solid copper-plus-wire section ($\le \tkqty{1.021}{\milli\metre\squared}$) caps the bearing annulus.
+As shown in \cref{tab:tab08_crimp_bearing}, at \tkqty{27.40}{\newton} ($1\times$ MG90S stall) bearing stress rises from \tkqty{33.2}{\mega\pascal} (round) to \tkqty{39.6}{\mega\pascal} ($t = \tkqty{1.00}{\milli\metre}$) and \tkqty{43.6}{\mega\pascal} ($t = \tkqty{0.90}{\milli\metre}$, $\text{SF} = 1.03$ against the \tkqty{45.0}{\mega\pascal} ASTM~D695 FDM PETG compressive floor; $\le \tkqty{43.9}{\mega\pascal}$ on the \tkqty{-2.14}{\degree} oblique \texttt{thumb\_pinion} seat).
+Applying the \tkqty{82}{\newton} ($3\times$ stall) wire-slip proof test directly to bare PETG would impose \tkqty{100}{\mega\pascal}--\tkqty{131}{\mega\pascal} ($2.2\text{--}2.9\times$ yield) and crush the seat.
+Stage-0 therefore splits finger testing into an \tkqty{82}{\newton}, \tkqty{60}{\second} wire-slip proof on an external steel washer fixture and a \tkqty{27.4}{\newton}, \tkqty{60}{\second} creep proof on bare PETG.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Flattening a \texttt{\#1} copper crimp reduces its bearing area on bare PETG monotonically, requiring external steel fixtures for \tkqty{82}{\newton} wire-slip proof tests.}
+  \label{tab:tab08_crimp_bearing}
+  \begin{tkwidebox}
+  \small
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}XS[table-format=1.3]S[table-format=1.3]S[table-format=2.1]S[table-format=2.1]>{\raggedright\arraybackslash}p{3.1cm}@{}}
+    \toprule
+    \tklabel{\#1 crimp geometry (27.40\,\tkunit{\newton} stall)} & {\tklabel{Outer area}} & {\tklabel{Solid area}} & {\tklabel{Outer}} & {\tklabel{Solid}} & \tklabel{vs.\ 45\,\tkunit{\mega\pascal} floor} \\
+     & {\tklabel{[\tkunit{\milli\metre\squared}]}} & {\tklabel{[\tkunit{\milli\metre\squared}]}} & {\tklabel{[\tkunit{\mega\pascal}]}} & {\tklabel{[\tkunit{\mega\pascal}]}} &  \\
+    \midrule
+    Uncrimped $\varnothing\tkqty{1.30}{\milli\metre}$ ring & 0.825 & {---} & 33.2 & {---} & Pass (SF \num{1.36}) \\
+    Stadium \qtyproduct{1.47 x 1.00}{\milli\metre} & 0.754 & 0.693 & 36.3 & 39.6 & Pass (SF \num{1.14}) \\
+    Stadium \qtyproduct{1.53 x 0.90}{\milli\metre} & 0.699 & 0.628 & 39.2 & 43.6 & Pass (SF \num{1.03}) \\
+    \texttt{thumb\_pinion} (\tkqty{-2.14}{\degree} oblique) & {---} & {---} & {---} & {\mbox{$\le \num{43.9}$}} & Pass (SF \num{1.03}) \\
+    \tkqty{82}{\newton} ($3\times$ stall) wire-slip proof & {---} & {---} & {\num{100}--\num{131}} & {---} & Steel fixture only \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+  \pnotenote{Beadalon \texttt{\#1} copper tube ($\varnothing\tkqty{1.30}{\milli\metre}$ OD $\times$ $\varnothing\tkqty{0.80}{\milli\metre}$ ID) over \tkqty{0.80}{\milli\metre} PETG bore (\tkpath{cad/parameters.py:397-406}); area follows \cref{eq:crimp_area}. Outer and solid columns give stadium minus bore and copper-plus-wire cross-section minus bore.}
+\end{table}
+
+\subsection{Wrist gimbal, wrist-bay routing gate, and J16 crimp stack}
+\label{sec:cad_wrist}
+
+Inside the two-axis Cardan gimbal (\tkpath{cad/wrist.py}), \texttt{J16} pitch ($\pm\tkqty{45}{\degree}$ about $X$) wraps around two \tkqty{5.0}{\milli\metre}-wide circular sectors on \tkpath{wrist_ring.stl} offset at $x = \tkqty{7.0}{\milli\metre}$, giving a constant sector radius $R_{\text{sector}} = \tkqty{20.8567}{\milli\metre}$ ($\sqrt{22.0^2 - 7.0^2}$) and symmetric payout ($r_{16} = 1.7750$ on an \tkqty{11.75}{\milli\metre} spool radius).
+For \texttt{J17} yaw ($\pm\tkqty{25}{\degree}$ about $Y$), each rope passes through an eyelet lug on the pitch cheek at $(\pm\tkqty{34.0}{\milli\metre}, 0, 0)$---on the pitch axis to decouple pitch from yaw tendon length---to an ear anchor under \tkpath{wrist_hand_mount.stl} at $(\pm\tkqty{31.0}{\milli\metre}, 0, \tkqty{20.0}{\milli\metre})$.
+Straight-line rope length $\ell(\psi)$ and moment arm $r_{\text{yaw}}(\psi)$ follow (\tkpath{cad/wrist.py:59-67}):
+\begin{align*}
+  \Delta x(\psi) &= a\cos\psi + h\sin\psi - g, \qquad \Delta z(\psi) = -a\sin\psi + h\cos\psi, \\
+  \ell(\psi) &= \sqrt{\Delta x^2 + \Delta z^2}, \qquad r_{\text{yaw}}(\psi) = \frac{g\,\Delta z(\psi)}{\ell(\psi)},
+\end{align*}
+with $a = \tkqty{31.0}{\milli\metre}$, $h = \tkqty{20.0}{\milli\metre}$, and $g = \tkqty{34.0}{\milli\metre}$, yielding \tkqty{32.9}{\milli\metre\per\radian} average arm ($r_{17} = 3.1969$ on a \tkqty{10.30}{\milli\metre} spool), \tkqty{30.3}{\milli\metre} minimum arm, and at most \tkqty{0.4}{\milli\metre} antagonistic slack at $\pm\tkqty{25}{\degree}$.
+
+The forearm adopts a four-sheave longitudinal wrist bay with split shells because simpler alternatives fail hard geometric or load rules inside the \tkqty{76}{\milli\metre}-OD forearm (\cref{tab:tab06_wrist_gate}).
+Global differential evolution~\cite{storn1997differential} over 2-RSS pushrod wrists in \tkpath{tools/wrist_gate.py} peaks at $\text{SF}_{\text{cont}} = 0.74 < 1.0$ under the \tkqty{40}{\degree} transmission-angle rule ($0.89 < 1.0$ even at \tkqty{30}{\degree}), exceeds the \tkqty{30.0}{\degree} rod-end tilt cap (\tkqty{30.6}{\degree}), and sweeps rods into distal MG90S rows.
+Routing \tkqty{86.2}{\newton}--\tkqty{98.4}{\newton} wrist ropes through $2 \times \tkqty{3}{\milli\metre}$ PTFE liners ($A = \tkqty{3.927}{\milli\metre\squared}$) would impose \tkqty{22.0}{\mega\pascal}--\tkqty{25.1}{\mega\pascal} unrated axial strut compression, more than double the \tkqty{11.6}{\mega\pascal} on $1 \times \tkqty{2}{\milli\metre}$ finger liners.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Option (C) is the only evaluated wrist-bay architecture satisfying all 11 geometric, bearing, fleet-angle, and 220\,mm print-bed rules inside the 76\,mm forearm.}
+  \label{tab:tab06_wrist_gate}
+  \begin{tkwidebox}
+  \small
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{Candidate architecture} & \tklabel{Gate} & \tklabel{Computed failure or pass evidence} \\
+    \midrule
+    Straight runs / standing servos & Rejected & Straight yaw pair clashes (\tkqty{0.00}{\milli\metre} gap, \tkqty{6.7}{\degree} $> \tkqty{5.0}{\degree}$ fleet); standing-servo sheaves clash (\tkqty{-2.59}{\milli\metre} to \tkqty{-3.28}{\milli\metre}). \\
+    Option (A): 2-RSS pushrods (\texttt{igus KBRM-03}, \tkqty{3}{\milli\metre} rods) & Rejected & DE search at \tkqty{40}{\degree} transmission angle peaks at $\text{SF}_{\text{cont}} = \num{0.74} < \num{1.0}$ (\num{0.81} single-axis), rod tilt $\tkqty{30.6}{\degree} > \tkqty{30.0}{\degree}$, rods hit MG90S rows; at \tkqty{30}{\degree}, $\text{SF}_{\text{cont}} = \num{0.89}$. \\
+    Option (B): 4-sheave bay, 1-piece shells & Rejected (bed) & Passes all \num{1517} gaps, bearing, fleet, and SF rules, but \tkqty{247.0}{\milli\metre} shells exceed the \tkqty{220.0}{\milli\metre} bed by \tkqty{27.0}{\milli\metre}. \\
+    \textbf{Option (C): 4-sheave bay + split shells + diagonal spine} & \textbf{Pass (selected)} & \textbf{All 11 rules pass:} \num{1517}/\num{1517} gaps $\ge \tkqty{+0.02}{\milli\metre}$ over rules; shells \tkqty{105.8}{\milli\metre}--\tkqty{143.8}{\milli\metre}; spine diagonal \tkqty{205.15}{\milli\metre}; pitch SF \num{2.42}/\num{1.21}, yaw SF \num{4.22}/\num{2.11}. \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table}
+
+Option~(C) passes all \num{11} rules in \tkpath{tools/wrist_gate.py} using four PETG idler sheaves ($\varnothing\tkqty{12.8}{\milli\metre}$ root $= 16\times d_{\text{rope}}$, $\varnothing\tkqty{15.6}{\milli\metre}$ rim) on \texttt{MF63ZZ} bearings (ISO~76 static load rating $C_{0r} = \tkqty{74}{\newton}$ per bearing~\cite{iso76_2006}): palmar crossover fork \texttt{P-1} (\tkqty{88.6}{\degree} wrap, $2\times$ bearings, SF \num{1.23}), dorsal fork \texttt{P-2} (\tkqty{93.6}{\degree}, $2\times$ bearings, SF \num{1.18}), radial yaw bracket \texttt{Y+} (\tkqty{31.6}{\degree}, $1\times$ bearing, SF \num{1.38}), and ulnar bracket \texttt{Y-} (\tkqty{21.7}{\degree}, $1\times$ bearing, SF \num{2.00}).
+All fleet angles stay at or below \tkqty{3.7}{\degree} ($\le \tkqty{5.0}{\degree}$; dorsal \texttt{P+} leaves its ring sector \tkqty{3.7}{\degree} out of plane; yaw ropes enter grooves at \tkqty{1.6}{\degree} and \tkqty{2.8}{\degree}).
+All \num{1517} non-mating 3D gaps exceed their \tkqty{0.30}{\milli\metre} or \tkqty{1.00}{\milli\metre} floors by at least \tkqty{+0.02}{\milli\metre}.
+The three tightest wrist-bay gaps (\tkqty{0.32}{\milli\metre}, \tkqty{0.34}{\milli\metre}, \tkqty{0.35}{\milli\metre}) carry margins of \tkqty{+0.02}{\milli\metre}, \tkqty{+0.04}{\milli\metre}, and \tkqty{+0.05}{\milli\metre}, meaning an oversize clone servo body exceeding \tkqty{+0.32}{\milli\metre} on \texttt{yaw\_body}, \texttt{pitch\_body}, or the sheave stack would cause physical interference (\cref{sec:lim_mechanical}).
+Concurrently, all \num{30} finger and thumb tendons run through \tkqty{6.305}{\metre} (\tkqty{6.38}{\metre} guide-rounded) of seated \qtyproduct{1 x 2}{\milli\metre} PTFE liners (\tkqty{10.5}{\milli\metre} bend radius, \tkqty{10.0}{\milli\metre} slack versus \tkqty{3.65}{\milli\metre} wrist-pose growth) through a three-row throat and \tkqty{25.5}{\milli\metre} attic (\mbox{\texttt{attic\_need} $= \tkqty{27.72}{\milli\metre} \le \tkqty{28.0}{\milli\metre}$}, $\ge \tkqty{2.01}{\milli\metre}$ pitch).
+
+To prevent high-load \texttt{\#2} wrist crimps from crushing PETG at the \tkqty{295.2}{\newton} $3\times$ proof load (where bare crimps would impose \tkqty{206}{\mega\pascal}--\tkqty{354}{\mega\pascal}), all \num{8} wrist anchor seats (\num{2} hand-mount ears, \num{2} \tkpath{wrist_ring.stl} pitch lugs, \num{4} wrist spool bays) interpose two stacked ASME No.~0 Type 316 stainless washers (\texttt{McMaster 90107A001}: \tkqty{3.96}{\milli\metre} OD $\times$ \tkqty{1.57}{\milli\metre} ID, \tkqty{0.46}{\milli\metre} min / \tkqty{0.50}{\milli\metre} nominal each; Stage-0 accepts \tkqty{0.92}{\milli\metre}--\tkqty{1.15}{\milli\metre} pairs).
+The washer contact annulus is $A_{\text{ann}} = (\pi/4)(3.96^2 - 1.57^2) = \tkqty{10.3804}{\milli\metre\squared}$, bounding PETG bearing stress across all \num{8} B-Rep seats to $\sigma_b = \tkqty{28.44}{\mega\pascal}$ ($295.2 / 10.3804$; $\text{SF} = 1.58$ at $3\times$ proof and $4.74$ at $1\times$ stall; \tkpath{tests/test_audit_20261207_cad.py}, lines~3996--4000).
+Unbonded two-washer punching shear over the \tkqty{1.50}{\milli\metre} bore ($t_{\min} = \tkqty{0.9144}{\milli\metre}$) is $\tau = \tkqty{68.51}{\mega\pascal} < \tkqty{120}{\mega\pascal}$ ($\text{SF} = 1.75$), while plate bending remains elastic at stall ($\le \tkqty{69}{\mega\pascal}\text{--}\tkqty{134}{\mega\pascal}$) and well below the \tkqty{515}{\mega\pascal} 316~SS UTS at $3\times$ proof (\tkqty{182}{\mega\pascal}--\tkqty{231}{\mega\pascal}).
+
+Each \tkqty{6.0}{\milli\metre} ear on \tkpath{wrist_hand_mount.stl} ($b = \tkqty{12.0}{\milli\metre}$, $L = \tkqty{7.0}{\milli\metre}$) computes cantilever bending stress $\sigma = 6FL/(bh^2) = \tkqty{28.70}{\mega\pascal} < \tkqty{45.0}{\mega\pascal}$ ($\text{SF} = 1.57$)~\cite{budynas2019shigley}, and every wrist-spool OCCT wall clears at least \tkqty{1.20}{\milli\metre} (roof $\ge \tkqty{1.59}{\milli\metre}$).
+On the pitch lugs, \tkpath{WRIST_PITCH_STUB_MAX_MM} $= \tkqty{1.0}{\milli\metre}$ (\tkpath{cad/parameters.py}, line~254) sets the wire-tail trim limit verified in \cref{sec:verif_j16}.
+
+All load, bearing, electrical, and moving-gimbal safety margins are consolidated in \cref{tab:tab03_safety_margins}.
+Three moving gimbal clearances bound wrist articulation: \tkqty{0.3470}{\milli\metre} between the \tkpath{wrist_ring} \tkqty{-48}{\degree} sector corner and the \tkpath{forearm_spine} throat at $\pm\tkqty{42.0}{\degree}$ pitch (STL mesh check), \tkqty{0.5175}{\milli\metre} between \tkpath{wrist_base} and \tkpath{wrist_hand_mount} on a \num{4641}-pose grid (versus \tkqty{0.5182}{\milli\metre} at \num{9} corners), and \tkqty{1.00004}{\milli\metre} between bare \tkpath{wrist_ring} and \tkpath{wrist_hand_mount} at \tkqty{-25}{\degree} yaw.
+
+\begin{table}[tbp]
+  \centering
+  \caption{All \num{12} structural, bearing, electrical, and moving-gimbal checks clear their computational rules at commit \texttt{764b939}, with Stage-0 bench proof tests still required.}
+  \label{tab:tab03_safety_margins}
+  \begin{tkwidebox}
+  \small
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{3.45cm}>{\raggedright\arraybackslash}p{2.95cm}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{Subsystem / check} & \tklabel{Computed value} & \tklabel{Rule / limit} & \tklabel{Method} & \tklabel{Anchor and notes} \\
+    \midrule
+    Wrist torque SF (\texttt{J16}/\texttt{J17}) & \num{2.42}/\num{1.21}; \num{4.22}/\num{2.11} & $\text{SF}_{\text{cont}} \ge \num{1.0}$ & Analytical & Stall / \tkqty{50}{\percent} cont., \tkqty{200}{\gram} tip load, \tkqty{100}{\percent} infill mass (\tkpath{tools/loads.py}) \\
+    Rope SF (finger/pitch/yaw) & \num{5.68} / \num{6.71} / \num{5.88} & $\text{SF} \ge \num{3.0}$ & Datasheet & Loos $7{\times}7$ SS (\tkqty{156}{\newton} / \tkqty{578}{\newton} MBS; \tkpath{tools/loads.py}) \\
+    Power bus \& fuse & \tkqty{21.9}{\ampere} stall vs.\ \tkqty{36.4}{\ampere} & \tkqty{25}{\ampere} ATC fuse & Analytical & \tkqty{+66}{\percent} supply margin at \tkqty{5.5}{\volt} (\tkpath{README.md:125}) \\
+    Wrist washer bearing (\num{8} seats) & \tkqty{10.380}{\milli\metre\squared}, \tkqty{28.44}{\mega\pascal} & $\le \tkqty{45.0}{\mega\pascal}$ & OCCT B-Rep & At \tkqty{295.2}{\newton} ($3\times$ stall); SF \num{1.58} (\tkpath{tests/test_audit_20261207_cad.py:3996}) \\
+    Punching shear / ear bend & \num{68.51} / \tkqty{28.70}{\mega\pascal} & \num{120} / \tkqty{45}{\mega\pascal} & Analytical & 316~SS shear SF \num{1.75}; PETG ear SF \num{1.57} at \tkqty{295.2}{\newton} \\
+    Wrist crimp proof & \tkqty{295.2}{\newton}, \tkqty{60}{\second} & Stage-0 gate & Bench (open) & Both \texttt{wrist\_yaw\_spool} \& \texttt{wrist\_hand\_mount} (\tkpath{docs/assembly.md:269}) \\
+    \texttt{J16} box crimp (\tkqty{150}{\degree}) & \num{0.9089} / \tkqty{0.8119}{\milli\metre}\textsuperscript{$\dagger$} & $\ge \tkqty{0.30}{\milli\metre}$ & OCCT B-Rep & \num{1.00} / \tkqty{1.15}{\milli\metre} washers; discrete sample (\cref{sec:verif_j16}) \\
+    Wrist-bay 3D gaps & \num{1517} gaps, $\ge +\tkqty{0.02}{\milli\metre}$ & \num{0.30} / \tkqty{1.00}{\milli\metre} & OCCT B-Rep & Tightest $+\num{0.02}$, $+\num{0.04}$, $+\tkqty{0.05}{\milli\metre}$; clash at $+\tkqty{0.32}{\milli\metre}$ (\tkpath{tools/wrist_gate.py}) \\
+    \texttt{wrist\_ring}--\texttt{spine} & \tkqty{0.3470}{\milli\metre} ($\pm\tkqty{42}{\degree}$) & $\ge \tkqty{0.30}{\milli\metre}$ & STL mesh & Tightest moving gimbal gap; STL-only (\cref{sec:lim_r14}) \\
+    \texttt{wrist\_base}--\texttt{mount} & \tkqty{0.5175}{\milli\metre} dense & $\ge \tkqty{0.30}{\milli\metre}$ & OCCT grid & \num{4641}-pose min at (\tkqty{-44.25}{\degree}, \tkqty{-20.5}{\degree}) vs.\ \tkqty{0.5182}{\milli\metre} corners \\
+    \texttt{wrist\_ring}--\texttt{mount} & \tkqty{1.00004}{\milli\metre} (\tkqty{-25}{\degree}) & \tkqty{1.00}{\milli\metre} & OCCT B-Rep & Bare ring-to-mount; \texttt{wrist\_ring}--\texttt{base} $= \tkqty{1.000}{\milli\metre}$ \\
+    Washer margin / bore & \tkqty{0.52}{\milli\metre} / \tkqty{1.500}{\milli\metre} & $\ge \tkqty{0.30}{\milli\metre}$ & OCCT B-Rep & Across all \num{8} backed wrist seats (bore \tkqty{1.4996}{\milli\metre}--\tkqty{1.5000}{\milli\metre}) \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+  \pnotenote{\textsuperscript{$\dagger$}Discrete \tkqty{150}{\degree} sampled rotation of the \qtyproduct{3.0 x 2.2}{\milli\metre} box envelope; full chiral $[\tkqty{0}{\degree}, \tkqty{180}{\degree})$ sweep is analyzed in \cref{sec:verif_j16}.}
+\end{table}

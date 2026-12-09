@@ -1,0 +1,208 @@
+% =============================================================================
+% Paper 09: hand1 18-DOF Mechanical Design and Exact Half-Space Collision Hulls
+% File: sections/05_exact_outer_hulls.tex
+% =============================================================================
+
+\section{Exact outer half-space hulls}
+\label{sec:exact_hulls}
+
+This section defines the mathematical safety contract for \texttt{hand1}'s self-collision guard, proves triangle coverage under 3D Sutherland--Hodgman slab clipping, establishes exact facet-count and simplicity conditions for uniformly padded \num{26}-DOPs, bounds \texttt{int32} micrometre quantization shrinkage, and specifies the pure-NumPy runtime GJK filter.
+
+\subsection{Safety contract and conservative claim chain}
+\label{sec:hulls_contract}
+
+Independent box joint limits $q_i \in [q_{i,\text{lo}}, q_{i,\text{hi}}]$ discard large usable workspaces in coupled multi-joint hands; early box-limit rules on \texttt{hand1} rejected \tkqty{51.7}{\percent} of clear poses and \num{6} of \num{9} gesture presets.
+Conversely, embedding FCL~\cite{pan2012fcl} into host control loops adds compiled C++ dependencies.
+\texttt{hand1} instead represents each hand-side rigid link as a compact union of precomputed outer convex polytopes queried purely in NumPy via 3D GJK~\cite{gilbert1988gjk}.
+
+Let $\mathcal{L}_{\text{hand}}$ denote the \num{27} hand-side rigid links (all \num{30} links in \texttt{LINK\_PARENT} except \texttt{base}, \texttt{forearm}, and \texttt{ring}), aggregating \num{35} locked STL instances (\num{4} on \texttt{hand}, \num{6} per finger $\times 4 = 24$, and \num{7} on \texttt{thumb}, with each TPU pad merged into its distal link) totaling \num{297018} triangular faces.
+For each link $L \in \mathcal{L}_{\text{hand}}$, let $\mathcal{M}(L) \subset \mathbb{R}^3$ be the closed union of its triangles in the local link frame, and let $\mathcal{P}_{L,1}, \dots, \mathcal{P}_{L,m_L}$ be its convex polytopes with unit outward normals $\|\mathbf{u}_j\|_2 = 1$:
+\begin{equation*}
+  \mathcal{P}_{L,k} = \bigl\{\mathbf{x} \in \mathbb{R}^3 : \mathbf{u}_j^\top \mathbf{x} + b_{L,k,j} \le 0,\; j = 1,\dots,26\bigr\}, \qquad \mathcal{U}_L = \bigcup_{k=1}^{m_L} \mathcal{P}_{L,k}.
+\end{equation*}
+The guard accepts pose $\mathbf{q} \in \mathbb{R}^{18}$ if and only if no pair $(L_a, L_b)$ in the documented zone list $\mathcal{Z} = \texttt{\_ZONE\_PAIRS}$ has an intersecting polytope pair under forward kinematics $T_L(\mathbf{q}) = (R_L, \mathbf{t}_L)$.
+By set inclusion, strict mesh containment implies zero false negatives over $\mathcal{Z}$:
+\begin{multline}
+  \mathcal{M}(L) \subseteq \mathcal{U}_L \;\;\forall L \in \mathcal{L}_{\text{hand}}
+  \implies \Bigl(T_{L_a}\mathcal{M}(L_a) \cap T_{L_b}\mathcal{M}(L_b) \neq \varnothing \\
+  \implies \exists\, j,k\colon\; T_{L_a}\mathcal{P}_{L_a,j} \cap T_{L_b}\mathcal{P}_{L_b,k} \neq \varnothing\Bigr).
+  \label{eq:containment_implication}
+\end{multline}
+
+Turning \cref{eq:containment_implication} into an end-to-end guarantee requires four links in the safety chain:
+\begin{enumerate}
+  \item[(i)] \emph{Continuous triangle containment:} Every mesh triangle $T \subset \mathcal{M}(L)$---its vertices, edges, and interior points---lies inside $\mathcal{U}_L$ (\cref{sec:verif_cert}).
+  \item[(ii)] \emph{Conservative convex intersection:} The pairwise test (\tkpath{_gjk_intersect}, \num{32}-iteration cap) never returns \texttt{False} on an intersecting pair, fails closed (\texttt{True}) at the iteration cap, and matches HiGHS linear programming across \num{23093} pairs (\cref{sec:verif_fcl}).
+  \item[(iii)] \emph{Conservative sphere culling:} Link and part bounding spheres enclose all vertices of their stored \emph{polytopes}, not merely mesh vertices, so culling never drops an intersecting pair.
+  \item[(iv)] \emph{Zone-list completeness:} Every reachable contacting link pair appears in the \num{161}-pair list $\mathcal{Z}$ (checked across \num{10392} FCL poses and non-zone distance bounds in \cref{sec:verif_zones}).
+\end{enumerate}
+
+The containment certificate in~(i) applies strictly to the locked STL meshes.
+Comparing the outward pad against the nominal OpenCASCADE tessellation settings yields an indicative deflection budget
+\begin{equation*}
+  \delta_{\text{pad}} - \Delta_{\text{quant}} - \delta_{\text{chord}} = (0.030 - 0.000866 - 0.020)\,\tkunit{\milli\metre} \approx \tkqty{+0.0091}{\milli\metre} > 0,
+\end{equation*}
+where $\delta_{\text{chord}} = \tkqty{0.020}{\milli\metre}$ is the linear tessellation deflection setting in \tkpath{cad/build_all.py} and $\Delta_{\text{quant}} \le \tkqty{0.000866}{\milli\metre}$ is the \texttt{int32} rounding bound (\cref{eq:quant_bound}).
+Because the OpenCASCADE \tkpath{BRepMesh_IncrementalMesh} mesher applies per-face and per-edge deflection heuristics rather than a global Hausdorff bound, this \tkqty{+0.0091}{\milli\metre} allowance is a nominal tessellation budget rather than a B-Rep containment proof (\cref{sec:lim_method}).
+Larger FDM extrusion variations ($\pm\tkqty{0.05}{\milli\metre}$--$\tkqty{0.15}{\milli\metre}$) lie outside the STL proof and are absorbed by $\texttt{CLEARANCE} = \tkqty{0.30}{\milli\metre}$.
+
+\subsection{Slab partitioning by Sutherland--Hodgman clipping}
+\label{sec:hulls_slab}
+
+Wrapping a non-convex link (such as the arched palm) in one convex hull inflates false pose refusals, whereas hundreds of tiny hulls inflate GJK cost.
+\texttt{hand1} partitions each link along axis-aligned slab or grid planes (\tkpath{cad/_collision_hulls.py:3-6}):
+\begin{itemize}
+  \item \texttt{hand} (\texttt{palm}, \texttt{palm\_cover}, \texttt{wrist\_hand\_mount}, \texttt{thumb\_base}): a $6 \times 5$ $X$--$Z$ grid giving \num{26} non-empty cells (\num{4} empty corners pruned);
+  \item each of the \num{4} fingers: \num{3} $Z$-slabs per knuckle, \num{2} $Z$-slabs per phalanx (\texttt{proximal}, \texttt{intermediate}, \texttt{distal}), and \num{1} cell per coupler (\num{10} cells per finger, \num{40} total);
+  \item \texttt{thumb}: \num{2} $Z$-slabs each for \texttt{pinion}, \texttt{rotor}, \texttt{metacarpal}, \texttt{proximal}, and \texttt{distal}, plus \num{1} cell for \texttt{coupler} (\num{11} cells).
+\end{itemize}
+Across all \num{27} hand-side links, this partition yields $26 + 40 + 11 = 77$ convex polytopes (\cref{fig:fig03_slab_polytopes}).
+
+\begin{tkplate}[tbp]
+  \centering
+  \tkwidegraphic{figures/plates/hand1-slabs-iso.pdf}
+  \caption{Clipping straddling triangles across slab planes before building \tkqty{0.030}{\milli\metre}-padded \num{26}\nobreakdash-DOPs leaves zero uncovered area across all \num{77} hand-side polytopes. Digital render of \texttt{index\_proximal} and hand-link section from committed STL meshes and stored hulls (\texttt{cad/\_collision\_hulls.py}, commit \texttt{1b875b0}); orthographic three-quarter views in (a)--(b) and true-shape sections in (c)--(d). (a) Cubic-symmetry normal classes on one \num{48}-vertex simple cell (\num{51} canonical truncated cuboctahedra, \num{26} primary edge-flipped). (b) Two $Z$-slab hulls enclosing \texttt{index\_proximal}. (c) Clipped pieces of triangle~2233 and test-side half-space subtraction. (d) Hand $6 \times 5$ grid section at $y = \tkqty{8.501}{\milli\metre}$ with \tkqty{0.030}{\milli\metre} pad detail.}
+  \label{fig:fig03_slab_polytopes}
+\end{tkplate}
+
+To close the straddling-triangle vulnerability documented in \cref{sec:case_study}, every mesh triangle $T$ is clipped against the six bounding half-spaces of each cell $S_k$ via 3D Sutherland--Hodgman clipping~\cite{sutherland1974clipping} before computing support extents; \cref{prop:slab_clip} establishes exact triangle coverage.
+
+\begin{proposition}[Triangle coverage under slab clipping]
+\label{prop:slab_clip}
+Let $\{S_1,\dots,S_{m_L}\}$ be a finite family of closed convex axis-aligned cells covering $\mathcal{M}(L)$.
+For each triangle $T \subset \mathcal{M}(L)$, let $Q_{T,k} = T \cap S_k$ be the convex polygon produced by exact 3D Sutherland--Hodgman clipping, and let $V_{L,k} = \bigcup_{T \subset \mathcal{M}(L)} \operatorname{vert}(Q_{T,k})$.
+If each non-empty cell polytope $\mathcal{P}_{L,k}$ is an intersection of supporting half-spaces of $V_{L,k}$ padded outward by $\delta \ge 0$, then $T \subseteq \bigcup_{k=1}^{m_L} \mathcal{P}_{L,k}$ for every $T \subset \mathcal{M}(L)$.
+\end{proposition}
+
+\begin{proof}
+Because $T \subset \mathcal{M}(L) \subseteq \bigcup_{k=1}^{m_L} S_k$, we have $T = \bigcup_{k=1}^{m_L} Q_{T,k}$.
+For every $k$ with $Q_{T,k} \neq \varnothing$, $Q_{T,k}$ is a bounded convex polygon equal to the convex hull of $\operatorname{vert}(Q_{T,k}) \subseteq V_{L,k}$.
+Each padded supporting half-space $\{\mathbf{x} : \mathbf{u}_m^\top \mathbf{x} \le \max_{\mathbf{v} \in V_{L,k}} \mathbf{u}_m^\top \mathbf{v} + \delta\}$ with $\delta \ge 0$ is convex and contains $V_{L,k}$, so their intersection $\mathcal{P}_{L,k}$ satisfies $Q_{T,k} \subseteq \operatorname{conv}(V_{L,k}) \subseteq \mathcal{P}_{L,k}$.
+Taking the union over $k$ yields $T = \bigcup_k Q_{T,k} \subseteq \bigcup_k \mathcal{P}_{L,k} = \mathcal{U}_L$.
+\end{proof}
+
+By contrast, binning raw mesh vertices into cells without clipping violates $Q_{T,k} \subseteq \operatorname{conv}(V_{L,k})$ whenever a triangle crosses a slab plane, exposing its interior in the non-convex groove between adjacent polytopes (\cref{fig:fig03_slab_polytopes}(c)).
+Because the offline script that built \tkpath{cad/_collision_hulls.py} is not committed to the repository, \cref{fig:fig03_slab_polytopes} reconstructs slab planes from opposite support extents, and safety rests on certifying the committed polytope bytes directly in continuous integration (\cref{sec:verif_cert}).
+
+\subsection{26-direction half-space polytopes, padding, and integer storage}
+\label{sec:hulls_26dop}
+
+Each non-empty clipped vertex set $V_{L,k}$ is enclosed by a \num{26}-direction discrete orientation polytope ($26$-DOP)~\cite{klosowski1998kdop} using the unit normals of the cubic symmetry group,
+\begin{equation*}
+  \mathcal{U}_{26} = \left\{\frac{\mathbf{s}}{\|\mathbf{s}\|_2} \;:\; \mathbf{s} \in \{-1, 0, +1\}^3 \setminus \{\mathbf{0}\}\right\},
+\end{equation*}
+comprising \num{6} axial normals ($\|\mathbf{s}\|_1 = 1$), \num{12} edge-bevel normals ($\|\mathbf{s}\|_1 = 2$, $\mathbf{u} = \mathbf{s}/\sqrt{2}$), and \num{8} corner-bevel normals ($\|\mathbf{s}\|_1 = 3$, $\mathbf{u} = \mathbf{s}/\sqrt{3}$).
+With support function $h_{L,k}(\mathbf{u}) = \max_{\mathbf{v} \in V_{L,k}} \mathbf{u}^\top \mathbf{v}$ and outward normal pad $\delta = \tkqty{+0.03}{\milli\metre}$,
+\begin{equation}
+  \mathcal{P}_{L,k} = \Bigl\{\mathbf{x} \in \mathbb{R}^3 \;:\; \mathbf{u}_m^\top \mathbf{x} \le h_{L,k}(\mathbf{u}_m) + \delta, \quad \mathbf{u}_m \in \mathcal{U}_{26}\Bigr\}.
+  \label{eq:padded_26dop}
+\end{equation}
+
+Every one of the \num{77} stored polytopes in \tkpath{cad/_collision_hulls.py:213} has $V = 48$ vertices ($77 \times 48 = \num{3696}$ vertices total), allowing compact non-ragged array storage.
+\Cref{thm:26dop_topology} states what $\delta > 0$ guarantees unconditionally and specifies both the primary and secondary four-plane concurrencies governing combinatorial simplicity.
+
+\begin{theorem}[Facet irredundancy and generic simplicity]
+\label{thm:26dop_topology}
+Let $V_{L,k} \subset \mathbb{R}^3$ be any non-empty bounded set and let $\delta > 0$.
+Write $h(\mathbf{s}) = \max_{\mathbf{v} \in V_{L,k}} \mathbf{s}^\top \mathbf{v}$ for the positively homogeneous support function.
+Then the padded \num{26}\nobreakdash-DOP $\mathcal{P}_{L,k}$ in \cref{eq:padded_26dop} satisfies:
+\begin{enumerate}
+  \item[(a)] Every one of the \num{26} half-spaces is strictly irredundant, so $\mathcal{P}_{L,k}$ has exactly $F = 26$ two-dimensional facets, and its vertex and edge counts satisfy
+  \begin{equation}
+    V \le 2F - 4 = 48, \qquad E \le 3F - 6 = 72,
+    \label{eq:euler_48}
+  \end{equation}
+  with equality $V = 48, E = 72$ if and only if $\mathcal{P}_{L,k}$ is simple (every vertex has degree~\num{3}), which holds generically away from codimension-\num{1} four-plane concurrencies.
+  \item[(b)] No two orthogonal axial facets meet, no two adjacent corner-bevel facets meet, and no three octant-sharing edge-bevel facets (whose unit normals meet pairwise at \tkqty{60}{\degree}) meet at a common point.
+  For each of the \num{24} octant-axial quadruples $\{\mathbf{s}_1, \mathbf{s}_1+\mathbf{s}_2, \mathbf{s}_1+\mathbf{s}_3, \mathbf{s}_1+\mathbf{s}_2+\mathbf{s}_3\}$ (with $\mathbf{s}_1, \mathbf{s}_2, \mathbf{s}_3$ mutually orthogonal signed basis vectors), define the primary four-plane discriminant
+  \begin{multline}
+    \Delta(\mathbf{s}_1; \mathbf{s}_2, \mathbf{s}_3) = h(\mathbf{s}_1 + \mathbf{s}_2) + h(\mathbf{s}_1 + \mathbf{s}_3) - h(\mathbf{s}_1) \\
+    - h(\mathbf{s}_1 + \mathbf{s}_2 + \mathbf{s}_3) + (2\sqrt{2} - 1 - \sqrt{3})\,\delta.
+    \label{eq:four_plane_disc}
+  \end{multline}
+  If $\Delta > 0$ on all \num{24} quadruples, then $\mathcal{P}_{L,k}$ is simple and combinatorially isomorphic to the truncated cuboctahedron (facet vector $(8^6, 6^8, 4^{12})$).
+  Whenever a primary flip $\Delta(\mathbf{s}_3; \mathbf{s}_1, \mathbf{s}_2) < 0$ replaces the axial/corner-bevel edge $(\mathbf{s}_3, \mathbf{s}_1+\mathbf{s}_2+\mathbf{s}_3)$ with the edge-bevel pair $(\mathbf{s}_1+\mathbf{s}_3, \mathbf{s}_2+\mathbf{s}_3)$, the adjacent axial/edge-bevel edge $(\mathbf{s}_3, \mathbf{s}_1+\mathbf{s}_3)$ becomes governed by the secondary discriminant
+  \begin{multline}
+    \Delta_2(\mathbf{s}_3; \mathbf{s}_1, \mathbf{s}_2) = h(\mathbf{s}_2 + \mathbf{s}_3) + h(\mathbf{s}_1 - \mathbf{s}_2 + \mathbf{s}_3) - h(\mathbf{s}_3) \\
+    - h(\mathbf{s}_1 + \mathbf{s}_3) + (\sqrt{3} - 1)\,\delta.
+    \label{eq:sec_plane_disc}
+  \end{multline}
+  In the primary regime ($\Delta_2 > 0$), $\Delta < 0$ executes a Pachner 2--2 edge flip preserving $V = 48, E = 72$ while $\Delta = 0$ creates degree-\num{4} vertices ($V < 48$).
+  Beyond that regime, $\Delta_2 = 0$ collapses an axial/edge-bevel edge into a degree-\num{4} vertex even when all \num{24} primary $\Delta \neq 0$, and $\Delta_2 < 0$ executes a secondary 2--2 flip into a cross-octant edge-bevel/corner-bevel edge while preserving $V = 48, E = 72$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), fix any $\mathbf{u} \in \mathcal{U}_{26}$ and choose a support point $\mathbf{p}_{\mathbf{u}} \in \operatorname{conv}(V_{L,k})$ with $\mathbf{u}^\top \mathbf{p}_{\mathbf{u}} = h(\mathbf{u})$.
+Setting $\mathbf{x}_{\mathbf{u}} = \mathbf{p}_{\mathbf{u}} + \delta\mathbf{u}$ gives $\mathbf{u}^\top \mathbf{x}_{\mathbf{u}} = h(\mathbf{u}) + \delta$, whereas for every distinct unit normal $\mathbf{w} \in \mathcal{U}_{26} \setminus \{\mathbf{u}\}$, $\mathbf{w}^\top \mathbf{u} < 1$ implies
+\begin{equation*}
+  \mathbf{w}^\top \mathbf{x}_{\mathbf{u}} = \mathbf{w}^\top \mathbf{p}_{\mathbf{u}} + \delta(\mathbf{w}^\top \mathbf{u}) < h(\mathbf{w}) + \delta.
+\end{equation*}
+Thus $\mathbf{x}_{\mathbf{u}}$ lies on facet $\mathbf{u}$ and strictly inside all other \num{25} half-spaces, proving $F = 26$.
+Because $\mathcal{P}_{L,k}$ is a bounded 3-polytope, every vertex has degree at least~\num{3}, so $2E \ge 3V$.
+Substituting $E \ge (3/2)V$ into Euler's relation $V - E + F = 2$ gives \cref{eq:euler_48}, with equality if and only if every vertex has degree~\num{3}.
+
+For~(b), convexity and positive homogeneity of $h$ give subadditivity $h(\mathbf{a}+\mathbf{b}) \le h(\mathbf{a}) + h(\mathbf{b})$.
+For orthogonal axial vectors $\mathbf{s}_1, \mathbf{s}_2$, every $\mathbf{x} \in \mathcal{P}_{L,k}$ obeys
+\begin{multline*}
+  (\mathbf{s}_1 + \mathbf{s}_2)^\top \mathbf{x}
+  \le h(\mathbf{s}_1 + \mathbf{s}_2) + \sqrt{2}\,\delta \\
+  \le h(\mathbf{s}_1) + h(\mathbf{s}_2) + \sqrt{2}\,\delta
+  < \bigl(h(\mathbf{s}_1) + \delta\bigr) + \bigl(h(\mathbf{s}_2) + \delta\bigr)
+\end{multline*}
+because $\sqrt{2} < 2$; hence orthogonal axial facets never meet.
+Likewise, $(\mathbf{s}_1+\mathbf{s}_2+\mathbf{s}_3) + (\mathbf{s}_1+\mathbf{s}_2-\mathbf{s}_3) = 2(\mathbf{s}_1+\mathbf{s}_2)$ with $2\sqrt{2} < 2\sqrt{3}$ separates adjacent corner-bevel facets.
+For three octant-sharing edge-bevel facets (whose unit normals have pairwise inner product $+1/2$, meeting at \tkqty{60}{\degree}; note that no three mutually orthogonal edge-bevel normals exist in $\mathcal{U}_{26}$), the identity $(\mathbf{s}_1+\mathbf{s}_2)+(\mathbf{s}_2+\mathbf{s}_3)+(\mathbf{s}_1+\mathbf{s}_3) = 2(\mathbf{s}_1+\mathbf{s}_2+\mathbf{s}_3)$ with $2\sqrt{3} < 3\sqrt{2}$ separates them via the corner bevel.
+However, the primary four-plane identity $(\mathbf{s}_1 + \mathbf{s}_2) + (\mathbf{s}_1 + \mathbf{s}_3) = \mathbf{s}_1 + (\mathbf{s}_1 + \mathbf{s}_2 + \mathbf{s}_3)$ has $2\sqrt{2} > 1 + \sqrt{3}$, so comparing padded bounds gives
+\begin{align*}
+  &\bigl(h(\mathbf{s}_1+\mathbf{s}_2) + \sqrt{2}\,\delta\bigr) + \bigl(h(\mathbf{s}_1+\mathbf{s}_3) + \sqrt{2}\,\delta\bigr) \\
+  &\qquad - \bigl(h(\mathbf{s}_1) + \delta\bigr) - \bigl(h(\mathbf{s}_1+\mathbf{s}_2+\mathbf{s}_3) + \sqrt{3}\,\delta\bigr) = \Delta(\mathbf{s}_1;\mathbf{s}_2,\mathbf{s}_3).
+\end{align*}
+When $\Delta > 0$ on all \num{24} quadruples, the edge-bevel pair cannot saturate at any point of the axial/corner-bevel intersection, leaving every vertex at the meeting of one axial, one edge-bevel, and one corner-bevel facet (the truncated cuboctahedron, $(8^6, 6^8, 4^{12})$).
+At $\Delta = 0$, all four planes meet at a degree-\num{4} vertex; for $\Delta < 0$, the axial and corner-bevel facets separate while the two edge-bevel facets become adjacent via a primary Pachner 2--2 edge flip.
+After a primary flip $\Delta(\mathbf{s}_3; \mathbf{s}_1, \mathbf{s}_2) < 0$, the axial/edge-bevel edge $(\mathbf{s}_3, \mathbf{s}_1+\mathbf{s}_3)$ is bounded by $\mathbf{s}_2+\mathbf{s}_3$ and the adjacent-octant corner bevel $\mathbf{s}_1-\mathbf{s}_2+\mathbf{s}_3$, which obey the positive linear relation $\mathbf{s}_3 + (\mathbf{s}_1+\mathbf{s}_3) = (\mathbf{s}_2+\mathbf{s}_3) + (\mathbf{s}_1-\mathbf{s}_2+\mathbf{s}_3)$ with $\sqrt{2} + \sqrt{3} > 1 + \sqrt{2}$.
+Subtracting the padded bounds yields \cref{eq:sec_plane_disc}, so $\Delta_2 = 0$ creates a degree-\num{4} vertex and $\Delta_2 < 0$ executes a secondary 2--2 flip into the cross-octant edge $(\mathbf{s}_2+\mathbf{s}_3, \mathbf{s}_1-\mathbf{s}_2+\mathbf{s}_3)$.
+\end{proof}
+
+Simplicity therefore holds generically away from the primary and secondary four-plane concurrencies (\cref{eq:four_plane_disc,eq:sec_plane_disc}), not universally.
+At $\delta = \tkqty{0.03}{\milli\metre}$ and critical scale $a^\star = (2\sqrt{2} - 1 - \sqrt{3})\,\delta \approx \tkqty{0.002891}{\milli\metre}$, the centrally symmetric diagonal segment from $\mathbf{0}$ to $t^\star(1,\allowbreak -1,\allowbreak -1)/\sqrt{3}$ with $t^\star = \sqrt{3}\,a^\star$ (equivalently $(a^\star,\allowbreak -a^\star,\allowbreak -a^\star)$) hits $\Delta = 0$ on \num{6} antipodal quadruples (\num{3} at $(+1,\allowbreak -1,\allowbreak -1)$ and \num{3} at $(-1,\allowbreak +1,\allowbreak +1)$), collapsing the exact unquantized polytope to $V = 42, E = 66$ (\num{36} degree-\num{3} and \num{6} degree-\num{4} vertices; central symmetry forbids any odd $V$ or odd degree-\num{4} count).
+For the secondary concurrency, the segment $V = \{\mathbf{0},\, t(2,\allowbreak -1,\allowbreak 1)\}$ keeps all \num{24} primary discriminants nonzero ($\min|\Delta| = \tkqty{0.002891}{\milli\metre}$, \num{4} negative and \num{20} positive), yet at $t_{\text{crit}} = (\sqrt{3} - 1)\,\delta \approx \tkqty{0.021962}{\milli\metre}$ four secondary discriminants hit $\Delta_2 = 0$, collapsing the polytope to $V = 44, E = 68$ (\num{40} degree-\num{3} and \num{4} degree-\num{4} vertices); larger $t > t_{\text{crit}}$ triggers \num{4} secondary cross-octant flips while restoring $V = 48, E = 72$.
+Direct half-space verification of all \num{77} stored \texttt{hand1} polytopes confirms that every cell is simple ($V = 48, E = 72$, all \num{3696} vertices degree~\num{3}): \num{51}/\num{77} have the truncated-cuboctahedron type $(8^6,\allowbreak 6^8,\allowbreak 4^{12})$, \num{26}/\num{77} exhibit primary \cref{eq:four_plane_disc} flips totaling \num{83} edge-bevel/edge-bevel edges (\num{83} axial--edge--edge and \num{83} corner--edge--edge vertices), and \num{0}/\num{77} undergo any secondary $\Delta_2$ flip (\num{0} cross-octant edge-bevel/corner-bevel edges).
+
+All \num{3696} vertices are quantized to little-endian signed \num{32}-bit integers in micrometres (\texttt{<i4}, decoded by multiplying by $10^{-3}\,\tkunit{\milli\metre}$).
+Because each coordinate rounds by at most $|\Delta x_i| \le \tkqty{0.5}{\micro\metre}$, the worst-case inward facet displacement along any normal $\mathbf{u} \in \mathcal{U}_{26}$ is
+\begin{equation}
+  \Delta_{\text{quant}} = \max_{\mathbf{u} \in \mathcal{U}_{26}} \sum_{i=1}^3 |u_i| \cdot \tkqty{0.5}{\micro\metre} = \frac{\sqrt{3}}{2}\,\tkunit{\micro\metre} \approx \tkqty{0.866}{\micro\metre},
+  \label{eq:quant_bound}
+\end{equation}
+attained on the \num{8} corner-bevel unit normals $[\pm 1,\allowbreak \pm 1,\allowbreak \pm 1]/\sqrt{3}$.
+Subtracting this bound (\cref{eq:quant_bound}) from the \tkqty{30.0}{\micro\metre} pad predicts a post-quantization worst surface depth inside $[\tkqty{-0.030000}{\milli\metre}, \allowbreak \tkqty{-0.029134}{\milli\metre}]$.
+This agrees with the computed worst continuous depth of \tkqty{-0.029433}{\milli\metre} (\tkqty{0.567}{\micro\metre} rounding loss; \cref{sec:verif_cert}).
+Packed with link headers, the raw binary payload is \tkqty{44951}{B} (down from \tkqty{45147}{B} across \num{79} polytopes at commit \texttt{f5c417b}).
+It compresses via \texttt{zlib} to \tkqty{13256}{B} and ships as a \tkqty{17676}{B} Base64 string cached under \tkpath{@lru_cache(maxsize=1)} in \tkpath{cad/_collision_hulls.py} (lines~23--240).
+
+\subsection{Runtime guard over 161 documented zone pairs}
+\label{sec:hulls_runtime}
+
+At runtime, \tkpath{self_collision_zones(q)} (\tkpath{cad/kinematics.py}, lines~247--437) evaluates \num{161} non-adjacent link pairs (\tkpath{_ZONE_PAIRS}) across four coupled zones:
+\begin{itemize}
+  \item \emph{Zone~1 (\texttt{pinky\_palm}, \num{3} pairs):} \texttt{hand} against the three distal pinky links (\tkpath{pinky_intermediate}, \tkpath{pinky_distal}, and \tkpath{pinky_coupler}).
+  \item \emph{Zone~2 (\texttt{finger\_adjacent}, \num{75} pairs):} \num{3} adjacent finger pairs (index--middle, middle--ring, ring--pinky) $\times$ $5 \times 5$ links (\texttt{knuckle}, \texttt{proximal}, \texttt{intermediate}, \texttt{distal}, \texttt{coupler}).
+  \item \emph{Zone~3 (\texttt{thumb\_palm}, \num{6} pairs):} \texttt{hand} and \tkpath{index_knuckle} against \tkpath{thumb_distal}, \tkpath{thumb_proximal}, and \tkpath{thumb_coupler}.
+  \item \emph{Zone~4 (\texttt{thumb\_finger}, \num{77} pairs):} \tkpath{thumb_metacarpal}, \tkpath{thumb_proximal}, \tkpath{thumb_distal}, and \tkpath{thumb_coupler} against all $4 \times 5 = 20$ finger links, excluding the \num{3} \tkpath{index_knuckle} pairs in Zone~3.
+\end{itemize}
+
+Evaluation executes three NumPy-only stages:
+\begin{enumerate}
+  \item \emph{Link-level sphere cull:} Transform link sphere centers $\mathbf{c}_L^{\text{w}} = R_L \mathbf{c}_L + \mathbf{t}_L$; reject pair $(L_a, L_b)$ if $\|\mathbf{c}_{L_a}^{\text{w}} - \mathbf{c}_{L_b}^{\text{w}}\|_2^2 > (r_{L_a} + r_{L_b})^2$ or its zone has already flagged a contact.
+  \item \emph{Part-level sphere cull:} Lazily transform part sphere centers for surviving links; reject polytope pair $(j, k)$ if $\|\mathbf{c}_{a,j}^{\text{w}} - \mathbf{c}_{b,k}^{\text{w}}\|_2^2 > (r_{a,j} + r_{b,k})^2$.
+  \item \emph{Local-frame 3D GJK (\tkpath{_gjk_intersect}, \num{32}-iteration cap):} Evaluate the Minkowski-difference support function~\cite{gilbert1988gjk} directly in local link frames without transforming vertex arrays to world coordinates:
+  \begin{equation*}
+    s_{\mathcal{P}_a \ominus \mathcal{P}_b}(\mathbf{d}) = \bigl(R_a \mathbf{v}_{a,i^\star} + \mathbf{t}_a\bigr) - \bigl(R_b \mathbf{v}_{b,j^\star} + \mathbf{t}_b\bigr),
+  \end{equation*}
+  where $i^\star = \arg\max_i (\mathbf{v}_{a,i}^\top (R_a^\top \mathbf{d}))$ and $j^\star = \arg\max_j (\mathbf{v}_{b,j}^\top (-R_b^\top \mathbf{d}))$.
+  Search starts from $\mathbf{d}_0 = \mathbf{c}_b^{\text{w}} - \mathbf{c}_a^{\text{w}}$ (falling back to $[1,0,0]^\top$ if $\|\mathbf{d}_0\|_2^2 < 10^{-12}$), updates simplex Voronoi regions via $(\mathbf{a}\times\mathbf{b})\times\mathbf{c} = \mathbf{b}(\mathbf{a}\cdot\mathbf{c}) - \mathbf{a}(\mathbf{b}\cdot\mathbf{c})$, returns \texttt{False} on a separating support ($\mathbf{a}\cdot\mathbf{d} < 0$), returns \texttt{True} when the origin lies inside the tetrahedron or $\|\mathbf{d}\|_2^2 < 10^{-18}$, and fails closed (\texttt{True}) at \num{32} iterations.
+\end{enumerate}
+
+At commit \texttt{764b939}, \tkpath{self_collision_free(q)} and its \num{77} certified hulls reside in \tkpath{cad/kinematics.py} (\num{466} lines), whereas the parallel firmware and host branch described in Paper~10~\cite{tk2026p10} keeps a separate \num{285}-line helper and has not yet wired \tkpath{self_collision_free(q)} inline into \texttt{firmware/} or \tkpath{app/teleop.py} (\tkpath{docs/safety.md:28}).
+Integrating this guard into the live command path is a prerequisite before hardware operation (\cref{sec:conclusion}).

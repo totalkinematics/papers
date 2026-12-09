@@ -1,0 +1,290 @@
+{
+  "schema": "tk-figure-provenance/1",
+  "stem": "fig02_kinematic_tree",
+  "figure_type": "schematic generated from repository code (no measured data)",
+  "sources": [
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/kinematics.py",
+      "blob": "dedc0b7e4bbd0165d617f2eb95088e9c3bcac064",
+      "sha256": "ca5341af84f9f6b4d1aced43a4cd99a5e82dcaf3888e6396030ec5d232f10162",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "LINK_PARENT, link_transforms, _couple"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "f8315ea2c2c0cf0a89c7a8b2f0601da683a2860a",
+      "path": "cad/parameters.py",
+      "blob": "2e4c5daf3a4d15fb718f1fe94e9d739aabe95fd6",
+      "sha256": "314339e35757c04cef090149ffdb05a0735b6066f856b9ed036e12ba98a54880",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "JOINTS, CROSS_RATIOS, PIP_DIP_RATIO, THUMB_IP_RATIO, THUMB_GEAR_RATIO"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+      "path": "cad/kinematics.py",
+      "blob": "98fe782535ca85d9fe9d24de57115d9289506639",
+      "sha256": "cbf20a82ca597ef8b6d8ee8114c808fe56c2d7a17afb2e6efbddcb083f061304",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "paper pin; checked equivalent"
+    },
+    {
+      "repo": "tkhand",
+      "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+      "path": "cad/parameters.py",
+      "blob": "051e07acef8b16a515705455b6d8153a2644fc7c",
+      "sha256": "ef2d7af1242d8bab77913fa52f2ba840b9ac9bf208730f23122f4b530a21c3a1",
+      "licence": "original (Total Kinematics hand1 repository; no upstream geometry)",
+      "note": "paper pin; checked equivalent"
+    },
+    {
+      "repo": "papers",
+      "path": "vol3-hand-glove-dog/p09-hand1-cad-hulls/sections/03_system_overview.tex",
+      "sha256": "739fbd9d7b3e221d4873a4fefaf11ffffe17d00fad92490e5d5ce10b4fb45950",
+      "note": "Table tab02_joints parsed and matched joint by joint before drawing"
+    }
+  ],
+  "method": "Tree from LINK_PARENT (30 links, 29 edges, each drawn once and checked against LINK_PARENT). Each joint was nudged +1 deg from HOME through link_transforms; the link whose rotation relative to its parent changed is the one it drives. Exactly 1 deg about one body axis = servo joint (18 links, one per joint); any other ratio = passive (5 distal links and 5 couplers via the closed four-bar of _couple, and the thumb pinion at THUMB_GEAR_RATIO). Badge text from JOINTS; DIP/IP badges print the nominal PIP_DIP_RATIO and THUMB_IP_RATIO (the four-bar tracks them, Fig. 10), hence the approximately-equal sign.",
+  "checks": {
+    "links": 30,
+    "edges": 29,
+    "servo_links": 18,
+    "passive_links": 11,
+    "tab02_rows_matched": 18,
+    "unchanged_at_paper_pin": {
+      "parameters_constants_compared": 470,
+      "link_transforms_poses_compared": 5,
+      "max_abs_difference": 0.0
+    }
+  },
+  "servo_links": {
+    "forearm": {
+      "joint": "forearm_roll",
+      "axis": "z",
+      "sense": 1,
+      "code": "J18"
+    },
+    "hand": {
+      "joint": "wrist_yaw",
+      "axis": "y",
+      "sense": 1,
+      "code": "J17"
+    },
+    "index_intermediate": {
+      "joint": "index_pip_flex",
+      "axis": "x",
+      "sense": 1,
+      "code": "J03"
+    },
+    "index_knuckle": {
+      "joint": "index_mcp_abd",
+      "axis": "y",
+      "sense": 1,
+      "code": "J01"
+    },
+    "index_proximal": {
+      "joint": "index_mcp_flex",
+      "axis": "x",
+      "sense": 1,
+      "code": "J02"
+    },
+    "middle_intermediate": {
+      "joint": "middle_pip_flex",
+      "axis": "x",
+      "sense": 1,
+      "code": "J06"
+    },
+    "middle_knuckle": {
+      "joint": "middle_mcp_abd",
+      "axis": "y",
+      "sense": 1,
+      "code": "J04"
+    },
+    "middle_proximal": {
+      "joint": "middle_mcp_flex",
+      "axis": "x",
+      "sense": 1,
+      "code": "J05"
+    },
+    "pinky_intermediate": {
+      "joint": "pinky_pip_flex",
+      "axis": "x",
+      "sense": 1,
+      "code": "J12"
+    },
+    "pinky_knuckle": {
+      "joint": "pinky_mcp_abd",
+      "axis": "y",
+      "sense": 1,
+      "code": "J10"
+    },
+    "pinky_proximal": {
+      "joint": "pinky_mcp_flex",
+      "axis": "x",
+      "sense": 1,
+      "code": "J11"
+    },
+    "ring": {
+      "joint": "wrist_pitch",
+      "axis": "x",
+      "sense": 1,
+      "code": "J16"
+    },
+    "ring_intermediate": {
+      "joint": "ring_pip_flex",
+      "axis": "x",
+      "sense": 1,
+      "code": "J09"
+    },
+    "ring_knuckle": {
+      "joint": "ring_mcp_abd",
+      "axis": "y",
+      "sense": 1,
+      "code": "J07"
+    },
+    "ring_proximal": {
+      "joint": "ring_mcp_flex",
+      "axis": "x",
+      "sense": 1,
+      "code": "J08"
+    },
+    "thumb_metacarpal": {
+      "joint": "thumb_cmc_abd",
+      "axis": "x",
+      "sense": -1,
+      "code": "J14"
+    },
+    "thumb_proximal": {
+      "joint": "thumb_mcp_flex",
+      "axis": "x",
+      "sense": 1,
+      "code": "J15"
+    },
+    "thumb_rotor": {
+      "joint": "thumb_cmc_rot",
+      "axis": "z",
+      "sense": -1,
+      "code": "J13"
+    }
+  },
+  "passive_links": {
+    "index_distal": {
+      "joint": "index_pip_flex",
+      "turn_per_deg_at_home": 0.421048
+    },
+    "index_coupler": {
+      "joint": "index_pip_flex",
+      "turn_per_deg_at_home": 1.234345
+    },
+    "middle_distal": {
+      "joint": "middle_pip_flex",
+      "turn_per_deg_at_home": 0.449041
+    },
+    "middle_coupler": {
+      "joint": "middle_pip_flex",
+      "turn_per_deg_at_home": 1.225266
+    },
+    "ring_distal": {
+      "joint": "ring_pip_flex",
+      "turn_per_deg_at_home": 0.421048
+    },
+    "ring_coupler": {
+      "joint": "ring_pip_flex",
+      "turn_per_deg_at_home": 1.234345
+    },
+    "pinky_distal": {
+      "joint": "pinky_pip_flex",
+      "turn_per_deg_at_home": 0.32555
+    },
+    "pinky_coupler": {
+      "joint": "pinky_pip_flex",
+      "turn_per_deg_at_home": 1.266562
+    },
+    "thumb_pinion": {
+      "joint": "thumb_cmc_rot",
+      "turn_per_deg_at_home": 1.5
+    },
+    "thumb_distal": {
+      "joint": "thumb_mcp_flex",
+      "turn_per_deg_at_home": 0.670567
+    },
+    "thumb_coupler": {
+      "joint": "thumb_mcp_flex",
+      "turn_per_deg_at_home": 1.277493
+    }
+  },
+  "cross_terms": [
+    {
+      "from": "J02",
+      "to": "J03",
+      "printed": "+0.6803"
+    },
+    {
+      "from": "J05",
+      "to": "J06",
+      "printed": "+0.7138"
+    },
+    {
+      "from": "J08",
+      "to": "J09",
+      "printed": "+0.6817"
+    },
+    {
+      "from": "J11",
+      "to": "J12",
+      "printed": "+0.5859"
+    },
+    {
+      "from": "J14",
+      "to": "J15",
+      "printed": "−0.8340"
+    }
+  ],
+  "display_names": {
+    "ring": "wrist ring (link key 'ring')",
+    "chain links": "chain prefix omitted inside each chain row"
+  },
+  "numbers": [
+    {
+      "printed": "ranges, servo models, board/channel",
+      "class": "repository constants",
+      "anchor": "cad/parameters.py JOINTS = sections/03 Table tab02_joints"
+    },
+    {
+      "printed": "+0.6803, +0.7138, +0.6817, +0.5859, −0.8340",
+      "class": "repository constants",
+      "anchor": "cad/parameters.py CROSS_RATIOS = tab02_joints cross column"
+    },
+    {
+      "printed": "≈ 0.70 x PIP, ≈ 0.875 x MCP",
+      "class": "repository constants (nominal)",
+      "anchor": "cad/parameters.py PIP_DIP_RATIO, THUMB_IP_RATIO"
+    },
+    {
+      "printed": "gear 1.5 x J13",
+      "class": "repository constant, confirmed by link_transforms",
+      "anchor": "cad/parameters.py THUMB_GEAR_RATIO"
+    }
+  ],
+  "layout": {
+    "width_in": 6.5,
+    "height_in": 4.45,
+    "column_gap_in": 0.286
+  },
+  "command": "HAND1_REPO=<tkhand> OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1 python3 -B vol3-hand-glove-dog/p09-hand1-cad-hulls/figures/make_fig02_kinematic_tree.py",
+  "tools": {
+    "python": "3.12.13",
+    "tk_plot_style": "1.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "trimesh": "5.2.1",
+    "PIL": "13.0.0"
+  },
+  "outputs": [
+    "figures/fig02_kinematic_tree.pdf",
+    "figures/fig02_kinematic_tree.png"
+  ]
+}
