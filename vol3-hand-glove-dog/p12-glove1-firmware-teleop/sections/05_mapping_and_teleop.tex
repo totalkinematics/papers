@@ -1,0 +1,396 @@
+% =============================================================================
+% Paper 12: Section 5 -- Host Mapping and Cross-Repository Teleoperation
+% =============================================================================
+
+\section{Host mapping and cross-repository teleoperation}\label{sec:mapping_teleop}
+
+With actuation ceilings enforced below USB by the OpenRB-150 firmware and servo registers (\cref{sec:firmware}), the Python host maps operator joints onto the 18-DOF \texttt{hand1} robot hand \citep{tk2026p09,tk2026p10}.
+It also converts reflected loads into direction-preserving current requests under the servo's square-root torque law and orchestrates fail-closed dual-device teleoperation through \texttt{Bridge}.
+
+\subsection{Joint-space map from 13 operator joints to 18 \texttt{hand1} joints}\label{sec:map_joint}
+
+\texttt{glove1} is designed to read 13 operator joint angles $\symbfit{q}_{\mathrm{op}} \in \mathbb{R}^{13}$: abduction, MCP flexion, and PIP flexion for the index, middle, and ring fingers, plus thumb opposition, abduction, MCP flexion, and IP flexion.
+The target \texttt{hand1} exposes 18 actuated joints $\symbfit{q}_{\mathrm{h1}} \in \mathbb{R}^{18}$ (\tkrange{\texttt{J01}}{\texttt{J18}}, all homed at \tkqty{0.0}{\degree}) plus five mechanically coupled four-bar linkages \citep{tk2026p09}.
+Rather than solving iterative fingertip inverse kinematics at every frame \citep{handa2020dexpilot}, \tkpath{app/mapping.py} (354~lines) defines a fixed linear map $\symbf{M} \in \mathbb{R}^{18\tkx 13}$ followed by per-joint clamping (complete table in Appendix~\ref{app:jointmap}, Table~\ref{tab:appendix_hand1_joints}):
+\begin{equation}\label{eq:joint_map}
+  \symbfit{q}_{\mathrm{h1}}^{\mathrm{goal}} = \operatorname{clip}\!\left(\symbf{M}\,\symbfit{q}_{\mathrm{op}},\, \symbfit{q}_{\mathrm{h1}}^{\min},\, \symbfit{q}_{\mathrm{h1}}^{\max}\right).
+\end{equation}
+Four anatomical groups populate $\symbf{M}$ and its companion feedback matrix $\symbf{F} \in \mathbb{R}^{18\tkx 13}$:
+\begin{itemize}
+  \item \emph{Index, middle, and ring fingers (9 joints):} direct $1{:}1$ entries populate both $\symbf{M}$ and $\symbf{F}$, clamped to \texttt{hand1} bounds (abduction $\pm\tkqty{15}{\degree}$ on index/ring, $\pm\tkqty{10}{\degree}$ on middle; MCP \tkqrange{0}{90}{\degree}; PIP \tkqrange{0}{100}{\degree}).
+  Any operator hyperextension below \tkqty{0}{\degree} clamps to \tkqty{0}{\degree}.
+  \item \emph{Pinky finger (3 copied joints, \texttt{COPIES}):} mirrors the operator's ring finger with abduction scaled by $20.0 / 15.0 = 4/3$ (spanning \texttt{hand1}'s $\pm\tkqty{20}{\degree}$ pinky abduction range) and $1{:}1$ gains on MCP and PIP flexion.
+  Because the operator wears no pinky arm, all three pinky rows are zeroed in $\symbf{F}$ so pinky loads never corrupt ring-finger feedback.
+  \item \emph{Thumb ($4 \to 3$ joints):} \texttt{thumb\_cmc\_rot} maps opposition $1{:}1$ (\tkqrange{0}{90}{\degree}), and \texttt{thumb\_cmc\_abd} maps abduction $1{:}1$ (\tkqrange{0}{60}{\degree}).
+  The single \texttt{thumb\_mcp\_flex} joint (\tkqrange{0}{80}{\degree}) maps the sum of operator thumb MCP and IP curl through the inverse of \texttt{hand1}'s four-bar coupling ratio $r_{\mathrm{IP}} = 70.0 / 80.0 = 0.875$:
+  \begin{equation}\label{eq:thumb_flex_map}
+  \begin{split}
+    q_{\mathrm{tf}} &= \frac{q_{\mathrm{tm}} + q_{\mathrm{ti}}}{1 + r_{\mathrm{IP}}} = \frac{8}{15}\left(q_{\mathrm{tm}} + q_{\mathrm{ti}}\right)\\
+    &\approx 0.5333\left(q_{\mathrm{tm}} + q_{\mathrm{ti}}\right),
+  \end{split}
+  \end{equation}
+  where $q_{\mathrm{tf}}$ is the \texttt{hand1} \tkpath{thumb_mcp_flex} goal and $q_{\mathrm{tm}}$, $q_{\mathrm{ti}}$ are the operator thumb MCP and IP angles.
+  By~\eqref{eq:thumb_flex_map}, a total operator thumb curl of $\tkqty{60}{\degree} + \tkqty{80}{\degree} = \tkqty{140}{\degree}$ maps to \texttt{hand1} MCP \tkqty{74.67}{\degree} plus coupled IP \tkqty{65.33}{\degree} (total \tkqty{140.00}{\degree}).
+  \item \emph{Wrist and forearm roll (3 joints):} \tkpath{wrist_pitch} ($\pm\tkqty{45}{\degree}$), \tkpath{wrist_yaw} ($\pm\tkqty{25}{\degree}$), and \tkpath{forearm_roll} ($\pm\tkqty{90}{\degree}$) have zero rows in both $\symbf{M}$ and $\symbf{F}$ and command \tkqty{0.0}{\degree} (hold home).
+\end{itemize}
+
+Regarding coordinate frames, \texttt{glove1} and \texttt{hand1} share axis directions ($+X$ radial, $+Y$ dorsal, $+Z$ distal, positive abduction radial on both hands).
+Their origins differ: \texttt{glove1}'s origin sits at the Size~M middle MCP joint, whereas \texttt{hand1}'s origin sits at the Cardan wrist gimbal center, an $(X, Y, Z)$ offset of $(+10.50,\, 0.00,\, +122.00)$~\tkunit{\milli\meter}.
+Because~\eqref{eq:joint_map} operates strictly in joint space, no 3D rigid-frame registration is required between the repositories.
+
+\subsection{Square-root supply-current physics and torque-space current cap}\label{sec:map_torque}
+
+Unlike industrial drives using phase-winding shunts, the \texttt{XL330-M077-T} senses current on its \tkqty{5}{\volt} DC supply rail.
+At stall with duty cycle $D \in [0, 1]$, winding current scales as $I_{\mathrm{wind}} = D I_{\mathrm{stall}}$ (yielding stalled torque $\tau = D \tau_{\mathrm{stall}}$), while average supply current scales quadratically as $I = D I_{\mathrm{wind}} = D^2 I_{\mathrm{stall}}$ (omitting standby draw $I_{\mathrm{idle}} = \tkqty{17}{\milli\ampere}$).
+Eliminating $D$ yields the forward and inverse laws in \tkpath{cad/parameters.py} (\mbox{lines~55--68}) and \tkpath{app/mapping.py}:
+\begin{equation}\label{eq:sqrt_torque_law}
+  \tau(I) = \operatorname{sign}(I)\,\tau_{\mathrm{stall}}\sqrt{\frac{|I|}{I_{\mathrm{stall}}}}, \qquad
+  I(\tau) = \operatorname{sign}(\tau)\,I_{\mathrm{stall}}\left(\frac{\tau}{\tau_{\mathrm{stall}}}\right)^{\!2},
+\end{equation}
+with $\tau_{\mathrm{stall}} = \tkqty{0.215}{\newton\meter}$ and $I_{\mathrm{stall}} = \tkqty{1.47}{\ampere} = \tkqty{1470}{\milli\ampere}$.
+Table~\ref{tab:torque_law_caps} contrasts these caps with a linear stall-line slope of $0.215/1.47 \approx \tkqty{0.1463}{\newton\meter\per\ampere}$, yielding $\tau_{\mathrm{lin}}(I) = \mbox{$(\tkqty{0.1463}{\newton\meter\per\ampere})\,I$}$.
+Earlier linear caps of \tkqty{478}{\milli\ampere} and \tkqty{683}{\milli\ampere} would deliver \tkqty{0.1226}{\newton\meter} and \tkqty{0.1466}{\newton\meter} under~\eqref{eq:sqrt_torque_law}, exceeding the intended \tkqty{0.07}{\newton\meter} and \tkqty{0.10}{\newton\meter} limits by 75\% and 47\%.
+Those high linear estimates motivated the revised \tkqty{155}{\milli\ampere} and \tkqty{318}{\milli\ampere} firmware limits.
+Omitting \tkqty{17}{\milli\ampere} of standby logic draw ($I_{\mathrm{idle}}$) inside the \tkqty{155}{\milli\ampere} cap adds a minor offset: if logic draw bypasses the motor coils, $|I| \le \tkqty{17}{\milli\ampere}$ leaves a zero-torque deadzone and $\tau(\tkqty{138}{\milli\ampere})$ equals \tkqty{0.0659}{\newton\meter}.
+Conversely, if internal \texttt{XL330} sensing instead tracks phase current linearly, $\tau_{\mathrm{lin}}(\tkqty{155}{\milli\ampere}) = \tkqty{0.0227}{\newton\meter}$, placing true stalled output inside the analytical bracket $[\tkqty{0.0227}{\newton\meter},\, \tkqty{0.0698}{\newton\meter}]$ ahead of bench dynamometry (\cref{sec:limitations}).
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Under the square-root model, the \tkqty{155}{\milli\ampere} worn cap gives \tkqty{0.0698}{\newton\meter}, about three times the \tkqty{0.0227}{\newton\meter} predicted by the linear stall slope. Analytical operating caps ($\tau_{\mathrm{stall}} = \tkqty{0.215}{\newton\meter}$, $I_{\mathrm{stall}} = \tkqty{1.47}{\ampere}$); Scale is the equivalent mass at the \tkqty{22.0}{\milli\meter} crank and $F_{\max}$ is the computed worst compressive finger force from \texttt{cad-docs-r11} (\texttt{3239eae}; earlier \texttt{be72db4} notes rounded \tkqty{15.9}{\newton} and \tkqty{34.2}{\newton} to \tkqty{15.8}{\newton} and \tkqty{34.0}{\newton}), all awaiting bench calibration.}
+  \label{tab:torque_law_caps}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+      S[table-format=4.0] S[table-format=1.4] S[table-format=1.4]
+      S[table-format=3.0] S[table-format=2.1]@{}}
+    \toprule
+    & {$I$} & {$\tau(I)$} & {$\tau_{\mathrm{lin}}(I)$} & {Scale} & {$F_{\max}$} \\
+    Regime & {(\tkunit{\milli\ampere})} & {(\tkunit{\newton\meter})} & {(\tkunit{\newton\meter})} & {(\tkunit{\gram})} & {(\tkunit{\newton})} \\
+    \midrule
+    Worn (active default)              & 155  & 0.0698 & 0.0227 & 324   & 11.1 \\
+    Execution (bench only)             & 318  & 0.1000 & 0.0465 & 463   & 15.9 \\
+    Historical linear worn (obsolete)  & 478  & 0.1226 & 0.0699 & \multicolumn{1}{r}{---} & \multicolumn{1}{r}{---} \\
+    Historical linear exec (obsolete)  & 683  & 0.1466 & 0.0999 & \multicolumn{1}{r}{---} & \multicolumn{1}{r}{---} \\
+    Stall backstop (unclamped)         & 1470 & 0.2150 & 0.2150 & \multicolumn{1}{r}{---} & 34.2 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Virtual-work reflection and pre-squaring capping}
+Given a reflected load vector $\symbfit{L}_{\mathrm{h1}} \in \mathbb{R}^{18}$ and scalar feedback gain $g \ge 0$, \tkpath{feedback_torques()} computes operator joint torques $\symbfit{\tau}_{\mathrm{op}} = -g\,\symbf{F}^{\top}\symbfit{L}_{\mathrm{h1}}$ (raising \texttt{ValueError} on any non-finite entry).
+By virtual work \citep{lynch2017modernrobotics}, the $13\tkx 13$ exoskeleton Jacobian $\symbf{J} = \partial\symbfit{\theta}_{\mathrm{servo}} / \partial\symbfit{q}_{\mathrm{op}}$ relates servo torques $\symbfit{s}$ to operator torques by $\symbf{J}^{\top}\symbfit{s} = \symbfit{\tau}_{\mathrm{op}}$.
+Because the four linkage arms are mechanically decoupled, \tkpath{servo_currents()} (\tkpath{app/mapping.py}, \mbox{lines~241--354}) partitions $\symbf{J}$ into four diagonal blocks (\tkpath{_ARM_BLOCKS}: \texttt{0:3}, \texttt{3:6}, \texttt{6:9}, and \texttt{9:13}).
+That yields three currents on each finger arm (index \tkrange{\texttt{G01}}{\texttt{G03}}, middle \tkrange{\texttt{G04}}{\texttt{G06}}, ring \tkrange{\texttt{G07}}{\texttt{G09}}) and four on the thumb arm (\tkrange{\texttt{G10}}{\texttt{G13}}).
+At workspace boundaries, it falls back to one-sided finite differences (\tkpath{_fallback_jacobian}).
+
+For each arm block $a \in \{1,2,3,4\}$ with Jacobian $\symbf{J}_a$ and requested joint torque $\symbfit{\tau}_a$:
+\begin{enumerate}
+  \item \emph{Singularity rejection:} if $\kappa(\symbf{J}_a)$ is non-finite or exceeds \texttt{\_MAX\_ARM\_COND} ($10^3$), all currents on arm $a$ are zeroed rather than amplifying noise near singularities \citep{nakamura1986dls}.
+  \item \emph{Pre-squaring normalization:} let $\tau_{\mathrm{scale}} = \|\symbfit{\tau}_a\|_{\infty}$.
+  Zero torques output zero; otherwise form $\hat{\symbfit{\tau}}_a = \symbfit{\tau}_a / \tau_{\mathrm{scale}}$, solve $\symbf{J}_a^{\top}\hat{\symbfit{s}}_a = \hat{\symbfit{\tau}}_a$, and set $s_{\mathrm{peak}} = \|\hat{\symbfit{s}}_a\|_{\infty}$.
+  Let $\tau_{\mathrm{cap}} = |\tau(I_{\mathrm{cap}})|$.
+  Under \mbox{\texttt{np.errstate(over="ignore")}}, evaluate $\tau_{\mathrm{peak}} = \tau_{\mathrm{scale}} s_{\mathrm{peak}}$.
+  Whenever $\tau_{\mathrm{peak}} > \tau_{\mathrm{cap}}$ (including binary64 overflow to $+\infty$ up to \tkqty{1e300}{\newton\meter}), assign currents in torque-normalized space \emph{before} squaring:
+  \begin{equation}\label{eq:presquare_cap}
+    I_i = \operatorname{sign}(\hat{s}_i)\,I_{\mathrm{cap}}\left(\frac{\hat{s}_i}{s_{\mathrm{peak}}}\right)^{\!2}, \qquad i \in \mathcal{I}_a.
+  \end{equation}
+  Substituting~\eqref{eq:presquare_cap} into~\eqref{eq:sqrt_torque_law} gives
+  \begin{equation}\label{eq:direction_preservation}
+  \begin{split}
+    \tau(I_i)
+      &= \operatorname{sign}(\hat{s}_i)\,\tau_{\mathrm{stall}}
+         \sqrt{\frac{I_{\mathrm{cap}}}{I_{\mathrm{stall}}}\left(\frac{\hat{s}_i}{s_{\mathrm{peak}}}\right)^{\!2}}
+       = \frac{\tau_{\mathrm{cap}}}{s_{\mathrm{peak}}}\,\hat{s}_i,\\
+    \symbf{J}_a^{\top}\symbfit{\tau}(\symbfit{I}_a)
+      &= \frac{\tau_{\mathrm{cap}}}{s_{\mathrm{peak}}}\,\hat{\symbfit{\tau}}_a
+       = \frac{\tau_{\mathrm{cap}}}{\tau_{\mathrm{peak}}}\,\symbfit{\tau}_a.
+  \end{split}
+  \end{equation}
+  By~\eqref{eq:direction_preservation}, realized operator torque stays collinear with $\symbfit{\tau}_a$ (\mbox{$\cos\theta = 1$} up to binary64 rounding) while saturating the peak servo at $I_{\mathrm{cap}}$, whereas per-servo clipping rotates the wrench off the virtual-wall normal.
+  Because $|\hat{s}_i / s_{\mathrm{peak}}| \le 1$, squaring cannot overflow for finite torques up to \tkqty{1.79e308}{\newton\meter}.
+  \item \emph{Lower-binade IEEE-754 ULP backstop:} on the uncapped branch ($\tau_{\mathrm{peak}} \le \tau_{\mathrm{cap}}$), binary64 rounding in $I_i = I(\tau_{\mathrm{scale}}\hat{s}_i)$ can push $I_{\mathrm{peak}} = \|\symbfit{I}_a\|_\infty$ one or two ULPs over $I_{\mathrm{cap}}$, tripping strict $|I_i| > I_{\mathrm{cap}}$ guards \citep{goldberg1991floating,higham2002accuracy}.
+  Whenever $I_{\mathrm{peak}} > I_{\mathrm{cap}}$, \tkpath{app/mapping.py} (\mbox{lines~348--353}) rescales the arm uniformly in current space by $c = \operatorname{rn}(I_{\mathrm{cap}} / I_{\mathrm{peak}})$.
+  Uniform current scaling multiplies every servo torque by $\sqrt{c}$, preserving torque direction.
+  Because $c \in (0.5, 1.0)$ lies one binary64 binade below $1.0$ (halving ULP spacing at $I_{\mathrm{peak}}$), $\operatorname{rn}(I_{\mathrm{peak}}\cdot c) \le I_{\mathrm{cap}}$ holds with zero overshoots across 8,000 near-cap probes.
+  This backstop made the legacy \texttt{for arm in} \tkpath{ARM_JOINTS} loop in \tkpath{app/teleop.py} redundant, so \texttt{be72db4} removed it.
+\end{enumerate}
+
+Figure~\ref{fig:fig_mapping_current_cap_transfer_curves} summarizes the square-root torque curve, per-servo transfer curves against demand ratio $x = \tau_{\mathrm{peak}}/\tau_{\mathrm{cap}}$ (illustrative shares $1{:}0.6{:}0.3$ on index \tkrange{\texttt{G01}}{\texttt{G03}} and $1{:}0.75{:}0.5{:}0.25$ on thumb \tkrange{\texttt{G10}}{\texttt{G13}}), servo-space direction error against per-servo clipping (up to \tkqty{24.4}{\degree} and \tkqty{24.1}{\degree}), and a 601-point magnitude sweep ($s_{\mathrm{peak}}=1$) from \tkqty{1e-6}{\newton\meter} to \tkqty{1e300}{\newton\meter} where the uncapped path overflows binary64 above $\approx \tkqty{7.5e151}{\newton\meter}$.
+Teleoperation runs in worn mode only, treats the glove-reported cap as an untrusted request, and reflects zero physical force on \texttt{hand1} because the \texttt{hand1} design has no load sensors.
+
+\begin{figure*}
+  \centering
+  \tkwidegraphic{figures/fig_mapping_current_cap_transfer_curves.pdf}
+  \caption{Torque-space capping holds every servo at or below \tkqty{155}{\milli\ampere} with zero direction error, whereas per-servo clipping rotates servo torque by up to \tkqty{24.4}{\degree}. Software model; bench dynamometry pending. \textbf{(a)}~Square-root torque law versus linear stall slope. \textbf{(b)}~Per-servo transfer curves versus demand ratio $x$. \textbf{(c)}~Servo-space direction error. \textbf{(d)}~Magnitude sweep up to \tkqty{1e300}{\newton\meter}.}
+  \label{fig:fig_mapping_current_cap_transfer_curves}
+\end{figure*}
+
+\subsection{Cross-repository \texttt{Bridge}: start, guard, loop, rollback, and stop}\label{sec:map_bridge}
+
+The teleoperation bridge in \tkpath{app/teleop.py} (499~lines at \texttt{be72db4}) couples \texttt{glove1} to \texttt{hand1} \citep{tk2026p09,tk2026p10}, a sibling repository running C++17 firmware on a Raspberry Pi Pico (\texttt{RP2040}) that drives 18 hobby PWM servos through two PCA9685 boards over 115,200~baud USB serial.
+Table~\ref{tab:cross_repo_contract} summarizes the cross-repository contract verified against \texttt{hand1} commit \texttt{336cc74} (branch \tkpath{hand1-firmware-app-r32} and prior commit \texttt{dc9dab3}).
+Both devices share 115,200~baud ASCII framing, 64-byte \texttt{V} tags, and IEEE-754 float32 parsing, while differing sharply in link timers (\tkqty{100}{\milli\second} versus \tkqty{300}{\milli\second}) and enable latencies (up to $\approx$\tkqty{3.7}{\second} versus $\approx$\tkqty{7}{\milli\second}), which dictates the asymmetric startup and disarm ordering below.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{\texttt{glove1} and \texttt{hand1} share framing, joint order, and float encoding exactly; their link timers differ, so \texttt{glove1} is armed first and disarmed first. Cross-repository contract between \texttt{glove1} (\texttt{be72db4}) and \texttt{hand1} (\texttt{336cc74} / \texttt{dc9dab3}), pinned by \texttt{tests/test\_mapping.py} and compiled \texttt{hand1::Controller} checks.}
+  \label{tab:cross_repo_contract}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}l >{\hsize=0.98\hsize\raggedright\arraybackslash}X >{\hsize=0.98\hsize\raggedright\arraybackslash}X >{\hsize=1.04\hsize\raggedright\arraybackslash}X@{}}
+    \toprule
+    Contract element & \texttt{glove1} (\texttt{app/teleop.py}) & \texttt{hand1} (\texttt{cad/parameters.py}) & Safety or integration role \\
+    \midrule
+    Joint table      & \texttt{HAND1} (18 joints \tkrange{\texttt{J01}}{\texttt{J18}}) & \texttt{JOINTS} (18 joints, \texttt{home=0}) & Exact order + bounds via \texttt{L} \\
+    \addlinespace[4pt]
+    Serial framing   & 115,200~baud, \tkqty{512}{\byte} line (\tkqty{256}{\byte} RX/pass), \tkqty{64}{\byte} tag & 115,200~baud, \tkqty{256}{\byte} max (\texttt{LINE\_MAX\_LEN}), \tkqty{64}{\byte} tag & Shared \texttt{\textbackslash x00\textbackslash nV <seq>} resync \\
+    \addlinespace[4pt]
+    Link timers      & \tkqty{100}{\milli\second} link; \tkqty{3.5}{\second} \texttt{E}; \mbox{\tkqty{50}{\milli\second} \texttt{h1}~IO} & \tkqty{300}{\milli\second} link; \tkqty{7}{\milli\second} \texttt{E}; \mbox{\tkqty{360}{\degree\per\second} slew} & Arm and disarm \texttt{glove1} first \\
+    \addlinespace[4pt]
+    Rail/board fault & \tkqty{4.5}{\volt} min, 3-period debounce & 3-period rail, 1-period PCA9685 & \texttt{loads()} raises on \texttt{en=0} \\
+    \addlinespace[4pt]
+    Float32 wire     & $|d|<10^{-30}\to 0$, \mbox{IEEE-754 f32} & Identical \texttt{parse\_float()} & Bit-exact \texttt{SimHand1} parity \\
+    \addlinespace[4pt]
+    Start guard (S5) & \texttt{START\_HOME\_TOL\_DEG}~$=$ \tkqty{15.0}{\degree} & Unslewed \texttt{E}: \tkqrange{114.1}{1284.6}{\degree\per\second} & Operator offset only (see text) \\
+    \addlinespace[4pt]
+    Reflected load   & \tkqty{0.01}{\newton\meter\per\degree} post-settling lag & Open-loop PWM (no sensors) & \tkqty{0.0}{\newton\meter} real; \texttt{SimHand1} only \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\paragraph{Four-phase handshake and asymmetric ordering}
+Figure~\ref{fig:fig_bridge_start_rollback_sequence_glove1_hand1} traces the 13 wire requests that \texttt{Bridge.start()} (\tkpath{app/teleop.py}, \mbox{lines~390--470}) issues across four phases, along with \texttt{\_rollback()}, one \texttt{step()}, and \texttt{stop()}:
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}[
+    x=1cm, y=1cm,
+    >=Stealth,
+    head/.style={draw=tkslatedeep, fill=tkpaper, line width=0.55pt, rounded corners=1.2pt,
+      font=\tkfigticks, text=tkink, align=center, minimum width=1.18cm, minimum height=0.56cm,
+      inner sep=1.5pt},
+    headhw/.style={draw=tkslatedeep, fill=tkpaper, line width=0.65pt, dash pattern=on 2.6pt off 1.8pt,
+      rounded corners=1.2pt, font=\tkfigticks, text=tkink, align=center, minimum width=1.18cm,
+      minimum height=0.56cm, inner sep=1.5pt},
+    hon/.style={draw=tkamber, fill=tkpaper, line width=0.5pt, font=\tkfigticks, text=tkamberdeep,
+      inner sep=2pt},
+    req/.style={draw=tkslatedeep, line width=0.7pt, -{Stealth[length=3.6pt,width=2.3pt]}},
+    ret/.style={draw=tkslatedeep, line width=0.7pt, dash pattern=on 2.5pt off 1.5pt,
+      -{Stealth[length=3.6pt,width=2.3pt]}},
+    err/.style={draw=tkvermilion, line width=0.75pt, -{Stealth[length=3.6pt,width=2.3pt]}},
+    erret/.style={draw=tkvermilion, line width=0.75pt, dash pattern=on 2.5pt off 1.5pt,
+      -{Stealth[length=3.6pt,width=2.3pt]}},
+    pill/.style={draw=tkink, fill=tkpaper, line width=0.55pt, rounded corners=3.5pt,
+      font=\tkfigticks\bfseries, text=tkink, inner xsep=2.2pt, inner ysep=0.8pt},
+    note/.style={font=\tkfigticks, text=tkink, anchor=west, inner sep=0pt}
+  ]
+    % Geometry: 11.55 cm wide (4.55 in), 27 rows at 0.355 cm pitch
+    % Lifelines: CLI=2.05, GLV=3.50, BRG=4.95, H1=6.40; notes start x=6.88
+    \def\xC{2.05}\def\xG{3.50}\def\xB{4.95}\def\xH{6.40}\def\xN{6.88}
+    \def\yTop{10.50}
+
+    % Header & key strip (clear separation between key on left and honesty tag on right)
+    \node[hon, anchor=east] at (11.55,10.76) {glove1, hand1 not built; code at be72db4};
+    \node[font=\tkfigticks, text=tkslatedeep, anchor=west] at (0.04,10.76)
+      {1--13: start() · ×: refusal · vermilion: error};
+
+    % Band shading (yTop - (r-1)*0.355 .. yTop - r*0.355)
+    % Phase I: rows 2..8
+    \fill[tktint] (0,7.25) rectangle (11.60,9.72);
+    % Phase III: rows 10..12
+    \fill[tktint] (0,5.83) rectangle (11.60,6.89);
+    % _rollback(): rows 16..18
+    \fill[tktint] (0,3.70) rectangle (11.60,4.77);
+    \draw[draw=tkvermilion, line width=1.1pt] (0,3.70) -- (0,4.77);
+    % step(): rows 19..23
+    \fill[tktint] (0,1.93) rectangle (11.60,3.70);
+    \draw[draw=tkcobalt, line width=1.1pt] (0,1.93) -- (0,3.70);
+    % Subtle horizontal dividers
+    \foreach \yy in {9.72,7.25,6.89,5.83,4.77,3.70,1.93,0.86} {
+      \draw[tk hairline] (0,\yy) -- (11.60,\yy);
+    }
+
+    % Actor heads
+    \node[head] (hC) at (\xC,10.16) {\textbf{CLI}\\[-1pt]main.py};
+    \node[headhw] (hG) at (\xG,10.16) {\textbf{glove1}\\[-1pt]fw + link};
+    \node[head] (hB) at (\xB,10.16) {\textbf{Bridge}\\[-1pt]teleop.py};
+    \node[headhw] (hH) at (\xH,10.16) {\textbf{hand1}\\[-1pt]fw + link};
+
+    % Lifelines
+    \foreach \xx in {\xC,\xG,\xB,\xH} {
+      \draw[draw=tkslate, line width=0.45pt, dash pattern=on 2pt off 2pt] (\xx,9.88) -- (\xx,0.86);
+    }
+    % Bridge activation bar
+    \fill[tkpaper, draw=tkslatedeep, line width=0.55pt]
+      (\xB-0.07,0.96) rectangle (\xB+0.07,9.78);
+
+    % Band labels (left column x=0.08..1.65)
+    \node[font=\tkfigticks\bfseries, text=tkink, anchor=west] at (0.08,9.52) {I · Verify};
+    \node[font=\tkfigticks, text=tkslatedeep, anchor=west] at (0.08,9.20) {7 requests};
+    \node[font=\tkfigticks\bfseries, text=tkink, anchor=west] at (0.08,7.07) {II · Guard};
+    \node[font=\tkfigticks\bfseries, text=tkink, anchor=west] at (0.08,6.69) {III · Stage};
+    \node[font=\tkfigticks, text=tkslatedeep, anchor=west] at (0.08,6.37) {3 requests};
+    \node[font=\tkfigticks\bfseries, text=tkink, anchor=west] at (0.08,5.63) {IV · Arm};
+    \node[font=\tkfigticks, text=tkslatedeep, anchor=west] at (0.08,5.31) {3 requests};
+    \node[font=\tkfigticks\bfseries, text=tkvermilion, anchor=west] at (0.08,4.55) {\_rollback()};
+    \node[font=\tkfigticks, text=tkslatedeep, anchor=west] at (0.08,4.23) {any BaseExc};
+    \node[font=\tkfigticks\bfseries, text=tkcobalt, anchor=west] at (0.08,3.48) {Loop};
+    \node[font=\tkfigticks, text=tkslatedeep, anchor=west] at (0.08,3.16) {one step()};
+    \node[font=\tkfigticks\bfseries, text=tkink, anchor=west] at (0.08,1.72) {stop()};
+    \node[font=\tkfigticks, text=tkslatedeep, anchor=west] at (0.08,1.40) {teardown};
+
+    % Helper macro: row y coordinate = 9.90 - r*0.355
+    % Row 0 (start call): y=9.76? Put start() above Phase I at y=9.80 -> actually put inside row 1
+    % Let's use explicit clean y coordinates matching the band fills!
+    % Phase I rows: 9.54, 9.19, 8.83, 8.48, 8.12, 7.77, 7.42 (7 requests)
+    \draw[req] (\xB-0.07,9.54) -- (\xG,9.54);
+    \node[pill] at (4.54,9.54) {1}; \node[font=\tkfigticks\bfseries, fill=tktint, inner sep=1pt] at (4.04,9.54) {Q};
+    \node[note] at (\xN,9.54) {glove.check(): disarm if enabled,};
+
+    \draw[req] (\xB-0.07,9.19) -- (\xG,9.19);
+    \node[pill] at (4.54,9.19) {2}; \node[font=\tkfigticks\bfseries, fill=tktint, inner sep=1pt] at (4.04,9.19) {L};
+    \node[note] at (\xN,9.19) {match joint table, worn 155 mA,};
+
+    \draw[req] (\xB-0.07,8.83) -- (\xG,8.83);
+    \node[pill] at (4.54,8.83) {3}; \node[font=\tkfigticks\bfseries, fill=tktint, inner sep=1pt] at (4.04,8.83) {Q};
+    \node[note] at (\xN,8.83) {home latch; zero glove currents};
+
+    \draw[req] (\xB+0.07,8.48) -- (\xH,8.48);
+    \node[pill] at (5.34,8.48) {4}; \node[font=\tkfigticks\bfseries, fill=tktint, inner sep=1pt] at (5.86,8.48) {Q};
+    \node[note] at (\xN,8.48) {hand1 must report disabled};
+
+    \draw[req] (\xB+0.07,8.12) -- (\xH,8.12);
+    \node[pill] at (5.34,8.12) {5}; \node[font=\tkfigticks\bfseries, fill=tktint, inner sep=1pt] at (5.86,8.12) {L};
+    \node[note] at (\xN,8.12) {18 joint limits match in order};
+
+    \draw[req] (\xB-0.07,7.77) -- (\xG,7.77);
+    \node[pill] at (4.54,7.77) {6}; \node[font=\tkfigticks\bfseries, fill=tktint, inner sep=1pt] at (4.04,7.77) {Q};
+    \node[note] at (\xN,7.77) {glove disabled, worn, bus ok};
+
+    \draw[req] (\xB-0.07,7.42) -- (\xG,7.42);
+    \node[pill] at (4.54,7.42) {7}; \node[font=\tkfigticks\bfseries, fill=tktint, inner sep=1pt] at (4.04,7.42) {H};
+    \node[note] at (\xN,7.42) {unpowered heartbeat reads q\_op};
+
+    % Phase II: Guard (y=7.07)
+    \draw[req] (\xB+0.07,7.17) -- (\xB+0.42,7.17) -- (\xB+0.42,6.97) -- (\xB+0.07,6.97);
+    \node[font=\tkfigticks\bfseries, text=tkvermilion] at (\xB+0.42,7.07) {×};
+    \node[font=\tkfigticks, text=tkink, anchor=west] at (\xB+0.54,7.07) {≤15°};
+    \node[note] at (\xN,7.07) {strict >15.0° from home refuses start};
+
+    % Phase III: Stage (6.71, 6.36, 6.01)
+    \draw[req] (\xB+0.07,6.71) -- (\xH,6.71);
+    \node[pill] at (5.34,6.71) {8}; \node[font=\tkfigticks\bfseries, fill=tktint, inner sep=1pt] at (5.86,6.71) {Q};
+    \node[note] at (\xN,6.71) {both flags False; hand1 disabled};
+
+    \draw[req] (\xB+0.07,6.36) -- (\xH,6.36);
+    \node[pill] at (5.34,6.36) {9}; \node[font=\tkfigticks\bfseries, fill=tktint, inner sep=1pt] at (5.86,6.36) {P};
+    \node[note] at (\xN,6.36) {stage mapped pose while unpowered};
+
+    \draw[req] (\xB-0.07,6.01) -- (\xG,6.01);
+    \node[pill] at (4.52,6.01) {10}; \node[font=\tkfigticks\bfseries, fill=tktint, inner sep=1pt] at (3.96,6.01) {Q};
+    \node[note] at (\xN,6.01) {re-verify glove disabled, worn, bus ok};
+
+    % Phase IV: Arm (5.65, 5.30, 4.95)
+    \draw[req] (\xB-0.07,5.65) -- (\xG,5.65);
+    \node[pill] at (4.52,5.65) {11}; \node[font=\tkfigticks\bfseries, fill=tkpaper, inner sep=1pt] at (3.96,5.65) {E};
+    \node[note] at (\xN,5.65) {glove1 first (≤3.5 s vs 300 ms h1)};
+
+    \draw[req] (\xB-0.07,5.30) -- (\xG,5.30);
+    \node[pill] at (4.52,5.30) {12}; \node[font=\tkfigticks\bfseries, fill=tkpaper, inner sep=1pt] at (3.96,5.30) {Q};
+    \node[note] at (\xN,5.30) {confirm glove en=1, valid home};
+
+    \draw[req] (\xB+0.07,4.95) -- (\xH,4.95);
+    \node[pill] at (5.36,4.95) {13}; \node[font=\tkfigticks\bfseries, fill=tkpaper, inner sep=1pt] at (5.92,4.95) {E};
+    \node[note] at (\xN,4.95) {hand1 last (≈7 ms, ≤50 ms IO)};
+
+    % Refusal crosses on lifelines
+    \foreach \xx/\yy in {\xG/8.65,\xH/8.30,\xH/7.95,\xG/7.60,\xG/7.28,\xH/6.54,\xG/5.86,\xG/5.12} {
+      \node[font=\tkfigticks\bfseries, text=tkvermilion, inner sep=0pt] at (\xx,\yy) {×};
+    }
+
+    % _rollback() (4.58, 4.23, 3.88)
+    \draw[err] (\xB-0.07,4.58) -- (\xG,4.58);
+    \node[font=\tkfigticks\bfseries, text=tkvermilion, fill=tktint, inner sep=1pt] at (4.22,4.58) {X};
+    \node[note] at (\xN,4.58) {glove1 X first (suppress BaseExc)};
+
+    \draw[err] (\xB+0.07,4.23) -- (\xH,4.23);
+    \node[font=\tkfigticks\bfseries, text=tkvermilion, fill=tktint, inner sep=1pt] at (5.68,4.23) {X};
+    \node[note] at (\xN,4.23) {hand1 X second (suppress BaseExc)};
+
+    \draw[erret] (\xB-0.07,3.88) -- (\xC,3.88);
+    \node[font=\tkfigticks\bfseries, text=tkvermilion, fill=tktint, inner sep=1pt] at (3.02,3.88) {re-raise};
+    \node[note] at (\xN,3.88) {78/78 injected faults never swallowed};
+
+    % Loop step() (3.48, 3.13, 2.78, 2.43, 2.08)
+    \draw[req] (\xB-0.07,3.48) -- (\xG,3.48);
+    \node[font=\tkfigticks\bfseries, fill=tktint, inner sep=1pt] at (4.22,3.48) {T};
+    \node[note] at (\xN,3.48) {capped currents queued last cycle};
+
+    \draw[ret] (\xG,3.13) -- (\xB-0.07,3.13);
+    \node[font=\tkfigticks\bfseries, fill=tktint, inner sep=1pt] at (4.22,3.13) {S};
+    \node[note] at (\xN,3.13) {state line → q\_op → to\_hand1()};
+
+    \draw[req] (\xB+0.07,2.78) -- (\xH,2.78);
+    \node[font=\tkfigticks\bfseries, fill=tktint, inner sep=1pt] at (5.68,2.78) {P};
+    \node[note] at (\xN,2.78) {18 mapped joint goals};
+
+    \draw[req] (\xB+0.07,2.43) -- (\xH,2.43);
+    \node[font=\tkfigticks\bfseries, fill=tktint, inner sep=1pt] at (5.68,2.43) {loads()};
+    \node[note] at (\xN,2.43) {feedback\_torques → servo\_currents};
+
+    \draw[ret] (\xH,2.08) -- (\xB+0.07,2.08);
+    \node[font=\tkfigticks\bfseries, fill=tktint, inner sep=1pt] at (5.68,2.08) {loads};
+    \node[note] at (\xN,2.08) {queued for next T (0.0 N·m real)};
+
+    % stop() (1.68, 1.33, 1.02)
+    \draw[req] (\xB-0.07,1.68) -- (\xG,1.68);
+    \node[font=\tkfigticks\bfseries, fill=tkpaper, inner sep=1pt] at (4.22,1.68) {X};
+    \node[note] at (\xN,1.68) {glove1 X first; record any BaseExc};
+
+    \draw[req] (\xB+0.07,1.33) -- (\xH,1.33);
+    \node[font=\tkfigticks\bfseries, fill=tkpaper, inner sep=1pt] at (5.68,1.33) {X};
+    \node[note] at (\xN,1.33) {hand1 X always second; clear flags};
+  \end{tikzpicture}
+  \caption{\texttt{Bridge.start()} arms \texttt{glove1} before \texttt{hand1}, whereas \texttt{\_rollback()} and \texttt{stop()} disarm \texttt{glove1} first so a stalled \texttt{hand1} link cannot delay torque removal. Software code path at \texttt{be72db4}; neither device is built. Timers governing this order appear in Table~\ref{tab:timing_budget_ladder} and Table~\ref{tab:cross_repo_contract}.}
+  \label{fig:fig_bridge_start_rollback_sequence_glove1_hand1}
+\end{figure}
+
+\begin{enumerate}
+  \item \emph{Phase~I---Verify (7 requests: glove \texttt{Q,\,L,\,Q}; hand1 \texttt{Q,\,L}; glove \texttt{Q,\,H}):} calls \texttt{glove.check()} (\tkpath{refuse_enabled=True}) to disarm an enabled glove and verify worn mode (\tkqty{155}{\milli\ampere}), joint table, and home latch.
+  It then clears currents, verifies \tkpath{hand1.check_disabled()} and the ordered 18-joint \tkpath{hand1.limits()}, re-verifies \texttt{glove1} disabled, worn, and \mbox{\texttt{bus == "ok"}}, adopts the cap, and reads an unpowered \texttt{H}.
+  \item \emph{Phase~II---Guard (0 requests):} computes $\symbfit{q}_{\mathrm{op}}$ and mapped goals $\symbfit{q}_{\mathrm{h1}}^{\mathrm{goal}} = \mathtt{to\_hand1}(\symbfit{q}_{\mathrm{op}})$.
+  Startup fails if any operator joint deviates more than \tkqty{15.0}{\degree} (\texttt{START\_HOME\_TOL\_DEG}) from \texttt{HAND\_HOME}, unless \texttt{--allow-curled} is supplied.
+  \item \emph{Phase~III---Stage (3 requests: hand1 \texttt{Q, P}; glove \texttt{Q}):} with both enable flags \texttt{False}, confirms \texttt{hand1} stays disabled, sends initial pose \texttt{P} to unpowered \texttt{hand1}, and re-verifies \texttt{glove1} disabled, worn, and \mbox{\texttt{bus == "ok"}}.
+  \item \emph{Phase~IV---Arm (3 requests: glove \texttt{E, Q}; hand1 \texttt{E}):} sets both enable flags \texttt{True}, enables \texttt{glove1} first at passive \tkqty{0}{\milli\ampere} inside the \tkqty{3.5}{\second} timeout, and confirms \texttt{en=1} with valid status and home.
+  Finally it enables \texttt{hand1} ($\approx$\tkqty{7}{\milli\second} RAM enable), bounded inside \texttt{glove1}'s \tkqty{100}{\milli\second} link timer by the \tkqty{50}{\milli\second} serial timeout \texttt{HAND1\_SERIAL\_TIMEOUT\_S}.
+\end{enumerate}
+
+This handshake obeys an \emph{asymmetric enable versus disarm ordering}.
+Enabling \texttt{hand1} first would trip \texttt{hand1}'s \tkqty{300}{\milli\second} link timeout whenever \texttt{glove1} performs fresh EEPROM commits (even seven \tkqty{50}{\milli\second} EEPROM writes exceed \tkqty{300}{\milli\second}, and Table~\ref{tab:timing_budget_ladder} derives an extreme of $\approx$\tkqty{3.7}{\second}), so \texttt{glove1} arms first.
+Conversely, both \tkpath{Bridge._rollback()} (\tkpath{app/teleop.py}, \mbox{lines~380--388}) and \tkpath{Bridge.stop()} (\tkpath{app/teleop.py}, \mbox{lines~482--499}) disarm \texttt{glove1} first so neither a \tkqty{50}{\milli\second} \texttt{hand1} stall nor a nested interrupt delays removing torque from the wearer.
+At commit \texttt{5f38a93}, rollback suppressed only \texttt{Exception}, so a second \texttt{KeyboardInterrupt} during glove disarm could skip \tkpath{hand1.stop()}.
+Commit \texttt{be72db4} wrapped both \tkpath{glove.stop()} and \tkpath{hand1.stop()} inside independent \texttt{BaseException} suppression blocks (\tkpath{contextlib.suppress}) before re-raising.
+Similarly, \tkpath{Bridge.stop()} disarms \texttt{glove1} first (recording any \texttt{BaseException}), always runs \tkpath{hand1.stop()} second, clears both flags in \texttt{finally:}, and prioritizes the glove error if both fail.
+
+\paragraph{Exact scope of the \texorpdfstring{\tkqty{15.0}{\degree}}{15.0 degree} start guard versus physical \texttt{hand1} startup snap}
+The \tkqty{15.0}{\degree} start tolerance (\tkpath{START_HOME_TOL_DEG}) bounds only the commanded operator offset from \texttt{HAND\_HOME}; it does not bound physical \texttt{hand1} startup snap, for three independent reasons (repository documentation at \texttt{be72db4} overstated finger-snap containment and was corrected at \texttt{5939fb4}):
+\begin{enumerate}
+  \item \emph{Cross-gains exceed \tkqty{15}{\degree} even on fresh boot (\texttt{hand1} at \tkqty{0}{\degree}):}
+  index, middle, and ring joints map $1{:}1$, but pinky abduction scales ring abduction by $4/3$, so setting $q_{\mathrm{ring\_abd}} = +\tkqty{15.0}{\degree}$ drives $q_{\mathrm{pinky\_mcp\_abd}} = +\tkqty{20.0}{\degree}$ (33\% above \tkqty{15}{\degree}).
+  Thumb MCP flexion sums both thumb MCP and IP with gain $8/15$: from \texttt{HAND\_HOME} $(\tkqty{10}{\degree}, \tkqty{10}{\degree}) \mapsto \tkqty{10.67}{\degree}$, a passing pose at $(\tkqty{25}{\degree}, \tkqty{25}{\degree})$ commands \tkqty{26.67}{\degree}, an offset of $+\tkqty{16.00}{\degree}$.
+  \item \emph{Unbounded up to \tkqty{100}{\degree} finger snap on Session~2+ without rebooting \texttt{hand1}:}
+  calling \texttt{Bridge.stop()} sends \texttt{X} (disarming PWM without homing), and \texttt{hand1} has no position readback.
+  If Session~1 ended in a fist (\tkqrange{70}{90}{\degree} MCP, \tkqrange{80}{100}{\degree} PIP) and Session~2 starts open inside $\texttt{HAND\_HOME} \pm \tkqty{15}{\degree}$, \texttt{hand1} jumps \emph{unslewed} on \texttt{E} at \tkqrange{963.2}{1284.6}{\degree\per\second} (\tkqrange{458.3}{1284.6}{\degree\per\second} across the 15 finger and thumb joints) by \tkqty{-70}{\degree} to \tkqty{-100}{\degree}.
+  \item \emph{Gravity-settled wrist and forearm snap:}
+  when unpowered, \tkpath{wrist_pitch} ($\pm\tkqty{45}{\degree}$), \tkpath{wrist_yaw} ($\pm\tkqty{25}{\degree}$), and \tkpath{forearm_roll} ($\pm\tkqty{90}{\degree}$) sag freely and snap unslewed to \tkqty{0}{\degree} on each \texttt{E} at \tkqrange{114.1}{364.9}{\degree\per\second} (overall \tkqrange{114.1}{1284.6}{\degree\per\second} across all 18~joints).
+\end{enumerate}
+Accordingly, \texttt{START\_HOME\_TOL\_DEG}~$=$ \tkqty{15.0}{\degree} bounds \emph{solely} the operator's initial commanded offset from \texttt{HAND\_HOME} (at most \tkqty{15}{\degree} index/middle/ring, \tkqty{20}{\degree} pinky abduction, \tkqty{16}{\degree} thumb MCP flexion above \tkqty{10.67}{\degree}), not physical \texttt{hand1} travel.
+Operators must stay clear of all \texttt{hand1} joints on every enable event.
+
+\paragraph{Zero physical force feedback on \texttt{hand1} as designed}
+On each \texttt{step()} cycle (\tkpath{app/teleop.py}, \mbox{lines~471--480}), \texttt{Bridge} sends torque currents to \texttt{glove1}, parses operator angles, and forwards mapped goals \texttt{P} to \texttt{hand1}.
+It then reads \tkpath{hand1.loads()}, converts those loads via \tkpath{feedback_torques()} and \tkpath{servo_currents()}, and queues capped currents for the next step.
+However, \texttt{hand1} as designed uses open-loop hobby PWM servos with neither joint encoders nor current sensors \citep{tk2026p09,tk2026p10}.
+\texttt{Hand1.loads()} estimates load as \tkqty{0.01}{\newton\meter\per\degree} of lag between internal target and motion estimate, gated by a \tkpath{_settled} latch ($|t - e| < \tkqty{0.005}{\degree}$ post-\texttt{E}) so startup jumps do not inject torque kicks.
+Because all 15 glove-driven \texttt{hand1} joints have unloaded speeds of \tkqrange{458.3}{1284.6}{\degree\per\second}---faster than \texttt{hand1}'s \tkqty{360}{\degree\per\second} slew---the internal estimate tracks the target on every tick and the \texttt{hand1} design reflects \tkqty{0.0}{\newton\meter}.
+The \texttt{teleop} subcommand prints this disclaimer at startup; the full bilateral loop runs only in simulation against \texttt{SimHand1(blocked=...)} (Appendix~\ref{app:simtrace}, Figure~\ref{fig:fig_simhand1_blocked_finger_feedback_trace}) or against a future sensorized hand.
+
+

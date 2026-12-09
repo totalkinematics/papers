@@ -1,0 +1,96 @@
+% =============================================================================
+% Total Kinematics Technical Series -- Volume III, Paper 12 of 16
+% Reproducible build (clean checkout, fixed epoch from commit be72db4):
+%   SOURCE_DATE_EPOCH=1796774277 tectonic --keep-logs main.tex
+%   (idempotent: repeated clean-checkout runs emit byte-identical main.pdf)
+% =============================================================================
+\documentclass[11pt]{article}
+\PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
+\usepackage{tk_series}
+
+\sisetup{group-separator={,},group-minimum-digits=4,group-digits=integer,%
+  inter-unit-product=\ensuremath{\mskip2mu\mathord{\cdot}\mskip2mu},%
+  exponent-product={\mskip4mu\mathord{\times}\mskip4mu},%
+  range-phrase={\text{\nobreakdash--}},range-units=single}
+\newcommand\tkx{\mskip2mu\mathord{\times}\mskip2mu}
+\newcommand\tkp{\mskip2mu\mathord{+}\mskip2mu}
+\newcommand\tkrange[2]{\mbox{#1--#2}}
+\newcommand\tkqrange[3]{\mbox{\num{#1}--\tkqty{#2}{#3}}}
+\hyphenation{ROBOTIS EEPROM McKeeman DYNAMIXEL Section Total Address-Sanitizer Undefined-Behavior-Sanitizer atomicity}
+\brokenpenalty=10000
+\doublehyphendemerits=100000
+
+% Disable Inter contextual alternates (preventing 0x80 -> 0x00D7 substitution)
+% and match matplotlib's Inter-Bold weight for inline TikZ schematics.
+\setsansfont{Inter}[
+  Extension=.otf,
+  UprightFont=*-Regular,
+  ItalicFont=*-Italic,
+  BoldFont=*-Bold,
+  BoldItalicFont=*-BoldItalic,
+  RawFeature=-calt]
+
+% Keep monospaced identifiers upright without synthetic oblique shear (AutoFakeSlant),
+% disable monospace hyphenation and interword stretch, break \tkpath only at slashes,
+% and disable microtype protrusion so XeTeX multi-pass cold builds and warm builds
+% produce zero text or pixel differences across every page.
+\setmonofont{Inconsolatazi4}[
+  Extension=.otf,
+  UprightFont=*-Regular,
+  ItalicFont=*-Regular,
+  BoldFont=*-Bold,
+  BoldItalicFont=*-Bold,
+  HyphenChar=None,
+  WordSpace={1.0,0.0,0.0},
+  Scale=MatchLowercase]
+\AtBeginDocument{\microtypesetup{protrusion=false}}
+
+\renewenvironment{figure*}[1][tbp]{\begin{figure}[#1]}{\end{figure}}
+\renewenvironment{table*}[1][tbp]{\begin{table}[#1]}{\end{table}}
+
+\tkpdfmeta{glove1 OpenRB-150 (SAMD21) Firmware, Dual-Watchdog Current Control, and Torque-Bounded Cross-Repository Teleoperation}{Total Kinematics Technical Series Contributors}
+\hypersetup{%
+  pdfsubject={OpenRB-150 (SAMD21) firmware architecture, dual-watchdog current control, differential replay verification, and cross-repository teleoperation for the glove1 exoskeleton},%
+  pdfkeywords={wearable force-feedback exoskeleton, OpenRB-150, ATSAMD21G18A, DYNAMIXEL Protocol 2.0, fail-closed embedded firmware, dual-watchdog current control, torque-space current capping, differential replay fuzzing, cross-repository teleoperation}%
+}
+\tkseriesheader{Vol.~III}{Paper 12}{glove1 Firmware \& Teleop}
+
+\begin{document}
+
+\tktitleblock
+  {\texttt{glove1} OpenRB-150 (SAMD21) Firmware, Dual-Watchdog Current Control, and Torque-Bounded Cross-Repository Teleoperation}
+  {Custom Protocol 2.0 Transport, Non-Blocking USB Buffering, Differential Replay Verification, and Cross-Repository Hand Retargeting}
+  {Total Kinematics Technical Series Contributors}
+  {December 2026}
+  {https://github.com/totalkinematics/papers}
+  {Volume~III, Paper~12 of~16; evidence pin \texttt{be72db4}}
+
+\begingroup
+\renewcommand\title[1]{}
+\renewcommand\author[1]{}
+\renewcommand\date[1]{}
+\input{sections/00_meta_and_abstract}
+\endgroup
+
+\begin{tkhonesty}
+\tkhardwarestatement[monograph]
+\end{tkhonesty}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_system_overview}
+\input{sections/04_firmware_safety}
+\input{sections/05_mapping_and_teleop}
+\input{sections/06_verification}
+\input{sections/07_limitations_and_honesty}
+\input{sections/08_conclusion}
+
+\clearpage
+\bibliographystyle{unsrtnat}
+\bibliography{../../_design_system/master_references}
+
+\clearpage
+\appendix
+\input{sections/09_appendices}
+
+\end{document}

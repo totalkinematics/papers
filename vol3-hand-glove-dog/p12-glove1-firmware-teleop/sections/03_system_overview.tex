@@ -1,0 +1,366 @@
+% =============================================================================
+% Paper 12: Section 3 -- System Overview and Build
+% =============================================================================
+
+\section{System overview and build}\label{sec:system}
+
+This section describes the hardware architecture \texttt{glove1} targets, its single-source configuration and cross-compilation pipeline, and the Python host stack and wire protocol above the firmware safety boundary.
+No \texttt{glove1} or \texttt{hand1} hardware has been built (\cref{sec:limitations}).
+
+\subsection{Hardware design, servo bus topology, and operating modes}\label{sec:sys_hw}
+
+Figure~\ref{fig:fig_glove1_firmware_and_host_architecture_openrb150} presents the four-band architecture of \texttt{glove1} (Host, Firmware, Servo bus, and Build strip).
+Thirteen \texttt{XL330-M077-T} servos (\tkrange{\texttt{G01}}{\texttt{G13}}) from ROBOTIS drive four independent linkage chains \citep{tk2026p11}.
+Three-servo arms actuate the index (\tkrange{\texttt{G01}}{\texttt{G03}}: abduction, MCP, PIP), middle (\tkrange{\texttt{G04}}{\texttt{G06}}), and ring (\tkrange{\texttt{G07}}{\texttt{G09}}) fingers, while a four-servo arm drives the thumb (\tkrange{\texttt{G10}}{\texttt{G13}}: yaw, shoulder, elbow, IP).
+The embedded controller is a ROBOTIS OpenRB-150 board housing a Microchip \mbox{ATSAMD21G18A} ARM Cortex-M0+ processor (\tkqty{262144}{\byte} flash, \tkqty{32768}{\byte} SRAM, USB-C CDC at 115,200~baud, and hardware \texttt{Serial1} half-duplex TTL DYNAMIXEL bus at \tkqty{1}{\mega\bit\per\second}).
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}[
+    x=1cm, y=1cm,
+    >=Stealth,
+    sw/.style={draw=tkslatedeep, fill=tkpaper, line width=0.55pt, rounded corners=1.2pt,
+      font=\tkfigticks, text=tkink, align=center, inner sep=2.2pt},
+    hw/.style={draw=tkslatedeep, fill=tkpaper, line width=0.65pt, dash pattern=on 3pt off 2pt,
+      rounded corners=1.2pt, font=\tkfigticks, text=tkink, align=center, inner sep=2.2pt},
+    twin/.style={draw=tkslate, fill=tkpaper, line width=0.6pt, dash pattern=on 1.6pt off 1.3pt,
+      rounded corners=1.2pt, font=\tkfigticks, text=tkink, align=center, inner sep=2.2pt},
+    hon/.style={draw=tkamber, fill=tkpaper, line width=0.5pt, font=\tkfigticks, text=tkamberdeep,
+      inner sep=2pt},
+    badge/.style={circle, draw=tkgreen, fill=tkpaper, line width=0.8pt, font=\tkfigticks\bfseries,
+      text=tkink, inner sep=0.5pt, minimum size=8.8pt},
+    lnk/.style={draw=tkslatedeep, line width=0.7pt, -{Stealth[length=3.8pt,width=2.5pt]}},
+    blnk/.style={draw=tkslatedeep, line width=0.7pt, {Stealth[length=3.6pt,width=2.4pt]}-{Stealth[length=3.6pt,width=2.4pt]}},
+    tlnk/.style={draw=tkslate, line width=0.65pt, dash pattern=on 1.6pt off 1.3pt, -{Stealth[length=3.6pt,width=2.4pt]}},
+    srv/.style={draw=tkslatedeep, fill=tkpaper, line width=0.6pt, dash pattern=on 2.5pt off 1.6pt,
+      rounded corners=1pt, font=\tkfigticks, text=tkink, minimum width=0.64cm, minimum height=0.42cm,
+      inner xsep=2.0pt, inner ysep=1.5pt}
+  ]
+    % --- Background lane bands (11.60 cm total width = 4.57 in, strictly inside 4.60 in) ---
+    \fill[tktint] (0,7.55) rectangle (11.60,10.95);
+    \fill[tkpaper] (0,4.35) rectangle (11.60,7.55);
+    \fill[tktint] (0,1.45) rectangle (11.60,4.35);
+    \fill[tkpaper] (0,0.00) rectangle (11.60,1.45);
+    \draw[tk hairline] (0,7.55) -- (11.60,7.55);
+    \draw[tk hairline] (0,4.35) -- (11.60,4.35);
+    \draw[tk hairline] (0,1.45) -- (11.60,1.45);
+
+    % --- Rotated lane labels ---
+    \node[rotate=90, font=\tkfigfont\bfseries, text=tkink] at (0.24,9.25) {Host (Python)};
+    \node[rotate=90, font=\tkfigticks, text=tkslatedeep] at (0.52,9.25) {app/, 3,472 lines};
+    \node[rotate=90, font=\tkfigfont\bfseries, text=tkink] at (0.24,5.95) {Firmware};
+    \node[rotate=90, font=\tkfigticks, text=tkslatedeep] at (0.52,5.95) {1,505 lines};
+    \node[rotate=90, font=\tkfigfont\bfseries, text=tkink] at (0.24,2.90) {Servo bus};
+    \node[rotate=90, font=\tkfigticks, text=tkslatedeep] at (0.52,2.90) {13 servos};
+    \node[rotate=90, font=\tkfigfont\bfseries, text=tkink] at (0.36,0.72) {Build};
+
+    % ==================== LANE 1: HOST ====================
+    \node[sw, minimum width=6.10cm, minimum height=0.62cm] (cli) at (3.92,10.50)
+      {\textbf{CLI} (main.py)\\[-1pt]info · home · record · teleop · run · hold · {-}{-}size M|L};
+    \node[hon, anchor=east] at (11.48,10.50) {requests only, not a safety layer};
+
+    \node[sw, minimum width=1.80cm, minimum height=0.68cm] (rec) at (1.77,9.45)
+      {\textbf{Recorder}\\[-1pt]recorder.py};
+    \node[sw, minimum width=1.60cm, minimum height=0.68cm] (pol) at (3.70,9.45)
+      {\textbf{Runner}\\[-1pt]policy.py};
+    \node[sw, minimum width=2.85cm, minimum height=0.68cm] (brg) at (6.25,9.45)
+      {\textbf{Bridge} (teleop.py)\\[-1pt]start · step · stop; Hand1};
+
+    \node[sw, minimum width=3.20cm, minimum height=0.72cm] (glv) at (2.47,8.18)
+      {\textbf{GloveClient} (link.py)\\[-1pt]SerialLink, tagged resync};
+    \node[twin, minimum width=1.78cm, minimum height=0.72cm] (simc) at (5.20,8.18)
+      {\textbf{SimController}\\[-1pt]sim.py twin};
+    \node[sw, minimum width=1.90cm, minimum height=0.72cm] (jmap) at (7.30,8.18)
+      {\textbf{Joint map}\\[-1pt]18×13, cap};
+
+    \node[hw, minimum width=2.85cm, minimum height=1.75cm, align=left] (h1) at (10.05,8.98)
+      {\textbf{hand1} (other repo)\\[-1pt]RP2040 · 18 PWM\\[-1pt]2×PCA9685\\[-1pt]300 ms link timer\\[-1pt]no load sensing};
+    \node[hon, anchor=south east] at (11.48,7.63) {hand1: not built};
+
+    \draw[lnk] (1.77,10.19) -- (rec.north);
+    \draw[lnk] (3.70,10.19) -- (pol.north);
+    \draw[lnk] (6.25,10.19) -- (brg.north);
+    \draw[lnk] (rec.south) -- (1.77,8.54);
+    \draw[lnk] (pol.south) -- (3.70,8.54);
+    \draw[lnk] (5.25,9.11) -- (5.25,8.82) -- (3.92,8.82) -- (3.92,8.54);
+    \draw[lnk] (7.30,9.11) -- (jmap.north);
+    \draw[tlnk] (glv.east) -- (simc.west);
+    \draw[blnk] (brg.east) -- (8.62,9.45);
+    \node[font=\tkfigticks, text=tkslatedeep, anchor=south] at (8.16,9.50) {USB};
+
+    % ==================== LANE 2: FIRMWARE ====================
+    \node[sw, minimum width=10.40cm, minimum height=0.58cm] (loop) at (6.24,6.76)
+      {\textbf{loop()} (firmware.ino): WDT feed → 10 ms tick → ReplyTx::pump() → ≤256 B RX → TX};
+    \draw[blnk] (2.47,7.82) -- (2.47,7.05);
+    \node[font=\tkfigticks, text=tkslatedeep, anchor=west] at (2.58,7.30)
+      {USB CDC · 115,200 baud · V E X H T P Q L Z};
+
+    \node[hw, minimum width=2.45cm, minimum height=1.18cm] (brd) at (2.14,5.60)
+      {\textbf{OpenRB-150}\\[-1pt]SAMD21 Cortex-M0+\\[-1pt]262,144 B flash\\[-1pt]32,768 B SRAM};
+    \node[sw, minimum width=2.50cm, minimum height=1.18cm] (ctrl) at (4.86,5.60)
+      {\textbf{Controller}\\[-1pt]controller.cpp, .h\\[-1pt]enable, tick,\\[-1pt]limit(), release};
+    \node[badge] at (3.78,6.18) {1};
+    \node[sw, minimum width=2.32cm, minimum height=1.18cm] (dxl) at (7.50,5.60)
+      {\textbf{Protocol 2.0}\\[-1pt]dxl2.h · stateless\\[-1pt]CRC-16, stuffing,\\[-1pt]no vendor lib};
+    \node[sw, minimum width=2.40cm, minimum height=1.18cm] (rtx) at (10.22,5.60)
+      {\textbf{ReplyTx}\\[-1pt]serial\_tx.hpp\\[-1pt]non-blocking USB\\[-1pt]2,048 B ring};
+
+    \node[hon, anchor=west] at (0.86,4.66) {board: not built};
+    \draw[tk leader] (3.62,4.93) -- (3.62,4.82) -- (11.40,4.82) -- (11.40,4.93);
+    \node[font=\tkfigticks, text=tkslatedeep] at (7.51,4.62)
+      {host-compiled under ASan + UBSan (tests, differential replay)};
+
+    % ==================== LANE 3: SERVO BUS ====================
+    \node[hw, minimum width=1.06cm, minimum height=0.66cm] (sup) at (1.42,3.45)
+      {\textbf{Supply}\\[-1pt]5 V, 10 A};
+    \node[hw, minimum width=1.06cm, minimum height=0.46cm] (fuse) at (1.42,2.28)
+      {\textbf{3 A fuse}};
+    \node[hw, minimum width=0.98cm, minimum height=1.40cm] (hub) at (2.76,2.88)
+      {\textbf{U2D2}\\[-1pt]Power\\[-1pt]Hub};
+
+    \draw[lnk, line width=0.9pt] (sup.south) -- (fuse.north);
+    \draw[lnk, line width=0.9pt] (fuse.east) -- (hub.west |- fuse.east);
+    \draw[blnk] (2.76,5.01) -- (hub.north);
+    \node[font=\tkfigticks, text=tkslatedeep, anchor=west] at (2.88,4.10)
+      {1 Mbit/s TTL · data only (power off PCB)};
+    \node[hon, anchor=east] at (11.48,4.10) {servo bus: not built};
+
+    % Radial chain (7 servos; 0.64 cm chips at 0.73 cm pitch -> 2.6 pt connectors)
+    \foreach \gid/\k in {G03/0, G02/1, G01/2, G10/3, G11/4, G12/5, G13/6} {
+      \node[srv] (r\k) at ({3.84 + \k*0.73}, 3.42) {\gid};
+    }
+    \draw[tk leader, line width=0.7pt] (hub.east |- r0.west) -- (r0.west);
+    \foreach \k/\kn in {0/1, 1/2, 2/3, 3/4, 4/5, 5/6} {
+      \draw[tk leader, line width=0.7pt] (r\k.east) -- (r\kn.west);
+    }
+    \draw[draw=tkslate, line width=0.5pt] (3.52,3.13) -- (5.62,3.13);
+    \node[font=\tkfigticks, text=tkslatedeep] at (4.57,2.95) {index arm};
+    \draw[draw=tkslate, line width=0.5pt] (5.72,3.13) -- (8.54,3.13);
+    \node[font=\tkfigticks, text=tkslatedeep] at (7.13,2.95) {thumb arm · radial (7)};
+
+    % Ulnar chain (6 servos)
+    \foreach \gid/\k in {G06/0, G05/1, G04/2, G07/3, G08/4, G09/5} {
+      \node[srv] (u\k) at ({3.84 + \k*0.73}, 2.34) {\gid};
+    }
+    \draw[tk leader, line width=0.7pt] (hub.east |- u0.west) -- (u0.west);
+    \foreach \k/\kn in {0/1, 1/2, 2/3, 3/4, 4/5} {
+      \draw[tk leader, line width=0.7pt] (u\k.east) -- (u\kn.west);
+    }
+    \draw[draw=tkslate, line width=0.5pt] (3.52,2.05) -- (5.62,2.05);
+    \node[font=\tkfigticks, text=tkslatedeep] at (4.57,1.87) {middle arm};
+    \draw[draw=tkslate, line width=0.5pt] (5.72,2.05) -- (7.81,2.05);
+    \node[font=\tkfigticks, text=tkslatedeep] at (6.76,1.87) {ring arm · ulnar (6)};
+
+    % Bounds 2 and 3 over all 13 servos
+    \draw[tk leader] (8.68,3.60) -- (8.77,3.60) -- (8.77,2.16) -- (8.68,2.16);
+    \draw[tk leader] (8.77,2.88) -- (8.90,2.88);
+    \node[badge] at (9.10,3.34) {2};
+    \node[font=\tkfigticks, text=tkink, align=left, anchor=west] at (9.30,3.34)
+      {\textbf{CURRENT\_LIMIT}\\[-1pt]EEPROM at E};
+    \node[badge] at (9.10,2.42) {3};
+    \node[font=\tkfigticks, text=tkink, align=left, anchor=west] at (9.30,2.42)
+      {\textbf{Stall backstop}\\[-1pt]0.215 N·m / 1.47 A};
+
+    % ==================== LANE 4: BUILD STRIP ====================
+    \node[sw, minimum width=1.80cm, minimum height=0.46cm] (b1) at (1.78,1.02) {parameters.py};
+    \node[sw, minimum width=1.68cm, minimum height=0.46cm] (b2) at (3.80,1.02) {gen\_config.py};
+    \node[sw, minimum width=1.12cm, minimum height=0.46cm] (b3) at (5.48,1.02) {config.h};
+    \node[sw, minimum width=1.86cm, minimum height=0.46cm] (b4) at (7.26,1.02) {arduino-cli 1.5.1};
+    \draw[lnk] (b1.east) -- (b2.west);
+    \draw[lnk] (b2.east) -- (b3.west);
+    \draw[lnk] (b3.east) -- (b4.west);
+    \node[font=\tkfigticks, text=tkink, align=left, anchor=west] at (8.42,1.02)
+      {28,896 B flash (11\%)\\[-1pt]7,604 B SRAM (23\%)};
+    \node[font=\tkfigticks, text=tkslatedeep, anchor=west] at (0.88,0.34)
+      {Gate 1: {-}{-}check byte parity · 0 warnings, 0 third-party libraries};
+    \node[hon, anchor=east] at (11.48,0.34) {compiled, never flashed};
+  \end{tikzpicture}
+  \caption{Three actuation bounds act below the untrusted Python host: the boot-latched firmware clamp (1), each servo's EEPROM \texttt{CURRENT\_LIMIT} (2), and stall torque (3). Architecture and build evidence only; dashed devices are unbuilt and the compiled image (\tkqty{28896}{\byte} flash, \tkqty{7604}{\byte} SRAM) has never been flashed. The Servo bus lane splits 13~\texttt{XL330} units into radial (7) and ulnar (6) chains behind a \tkqty{3}{\ampere} fuse, and the Build strip tracks single-source header generation.}
+  \label{fig:fig_glove1_firmware_and_host_architecture_openrb150}
+\end{figure}
+
+Servo power is kept physically off the OpenRB-150 PCB.
+An external \tkqty{5}{\volt}, \tkqty{10}{\ampere} desktop supply feeds a U2D2 Power Hub through a \tkqty{3}{\ampere} inline ATC blade fuse protecting the hub's \tkqty{3}{\ampere}-rated JST~EH sockets and X3P harnesses.
+Socket~1 connects the OpenRB-150 over a \tkqty{100}{\milli\meter} TTL lead with its power conductor disconnected, while \texttt{setup()} in \tkpath{firmware/firmware.ino} immediately drives \tkpath{BDPIN_DXL_PWR_EN} \texttt{LOW}.
+Keeping servo power off the board avoids PCB-trace heating and eliminates the \tkqty{500}{\milli\second} onboard FET turn-on delay in the vendor \texttt{Dynamixel2Arduino} \texttt{begin()} path.
+The 13 servos split across two hub chains: the \emph{radial chain} of seven servos (\texttt{G03}~$\to$ \texttt{G02}~$\to$ \texttt{G01}~$\to$ \texttt{G10}~$\to$ \texttt{G11}~$\to$ \texttt{G12}~$\to$ \texttt{G13}) and the \emph{ulnar chain} of six servos (\texttt{G06}~$\to$ \texttt{G05}~$\to$ \texttt{G04}~$\to$ \texttt{G07}~$\to$ \texttt{G08}~$\to$ \texttt{G09}).
+
+\texttt{glove1} defines two mutually exclusive operating modes selected solely by a physical jumper tying OpenRB-150 pin \texttt{D2} (\tkpath{MODE_PIN=2}, \texttt{INPUT\_PULLUP}) to ground:
+\begin{itemize}
+  \item \emph{Worn mode (default, jumper open):} caps every servo at \tkqty{155}{\milli\ampere}, modeled at \tkqty{0.0698}{\newton\meter} (nominal \tkqty{0.07}{\newton\meter}) under the supply-current torque law (\cref{sec:map_torque}).
+  On the \tkqty{22.0}{\milli\meter} linkage crank verified in the companion CAD monograph~\citep{tk2026p11} (\tkpath{cad-docs-r11}, commit \texttt{3239eae}), this equals a \tkqty{324}{\gram} bench-scale gate and a computed worst-case finger force of \tkqty{11.1}{\newton} (uncalibrated model, not measured).
+  \item \emph{Execution mode (bench only, jumper closed):} caps each servo at \tkqty{318}{\milli\ampere}, modeled at \tkqty{0.1000}{\newton\meter} (\tkqty{463}{\gram} on the \tkqty{22.0}{\milli\meter} crank).
+  The computed worst-case finger force is \tkqty{15.9}{\newton}, rising to \tkqty{34.2}{\newton} at unclamped stall (pre-merge \texttt{be72db4:docs/safety.md} rounded these to \tkqty{15.8}{\newton} and \tkqty{34.0}{\newton}).
+  Execution mode is forbidden whenever a human hand is inside the exoskeleton; host subcommands \texttt{record} and \texttt{teleop} always refuse it.
+\end{itemize}
+At startup, \tkpath{firmware.ino} samples \texttt{D2} \tkpath{MODE_SAMPLES=5} times at \tkqty{1}{\milli\second} intervals and latches the mode for that boot.
+Execution mode requires all five samples \texttt{LOW}, so bounce, an open wire, or a floating pin defaults fail-safe to worn mode (\tkqty{155}{\milli\ampere}); no USB command can alter the active cap after boot.
+
+Analytical electrical sizing (Appendix~\ref{app:power}, Figure~\ref{fig:fig_servo_bus_power_budget_worn_vs_execution}) includes \tkqty{17}{\milli\ampere} standby draw per servo.
+Worn mode draws \mbox{$13\tkx(155\tkp 17) = \tkqty{2.24}{\ampere}$} (75\% of the \tkqty{3}{\ampere} fuse; \tkqty{1.20}{\ampere} on the radial chain), and execution mode draws \mbox{$13\tkx(318\tkp 17) = \tkqty{4.36}{\ampere}$} (145\% of the \tkqty{3}{\ampere} fuse; radial chain \tkqty{2.35}{\ampere}, within the \tkqty{3}{\ampere} socket limit).
+Because the hub input carries \tkqty{4.36}{\ampere} without a published input rating and no fuse time--current curve is assumed, execution mode exceeds the fuse rating and is not for sustained all-joint use.
+Along the seven-hop radial chain, the model assumes equal \tkqty{180}{\milli\meter} hops, four JST~EH contacts per hop, and \mbox{26--28}~AWG leads.
+In worn mode, terminal voltage at \texttt{G13} stays at \tkqrange{4.2}{4.4}{\volt} new and \tkqrange{4.0}{4.2}{\volt} aged (\tkqty{4.02}{\volt} at 28~AWG).
+Under simultaneous seven-servo execution, \texttt{G13} sags to \tkqrange{3.5}{3.7}{\volt} new and \tkqrange{3.1}{3.4}{\volt} aged---at or below the \texttt{XL330}'s \tkqty{3.7}{\volt} minimum operating voltage and therefore gated by wiring check \texttt{W4}.
+
+\subsection{Single-source configuration and OpenRB-150 build}\label{sec:sys_build}
+
+To prevent parameter divergence across CAD models, Python host code, and C++ firmware \citep{ore2017dimensional}, one Python generator (\tkpath{firmware/gen_config.py}, 76~lines) reads \tkpath{cad/parameters.py} and emits \tkpath{firmware/config.h} (47~lines).
+Every safety-critical constant flows through this generator (Table~\ref{tab:generated_constants}), including the 13 per-servo angle boxes (nominal operator range padded by a \tkqty{3}{\degree} margin).
+Running \texttt{python firmware/gen\_config.py --check} serves as Release Gate~1 and fails immediately on any single-byte drift.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{All 15 safety-critical constants are generated from one file so firmware and host parameters cannot drift. Values appear verbatim as C++ preprocessor literals emitted by \texttt{firmware/gen\_config.py} into \texttt{firmware/config.h}; the generator also emits the 13 per-servo angle boxes.}
+  \label{tab:generated_constants}
+  \begin{tabularx}{\linewidth}{@{}l r >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Constant & C++ literal & Meaning \\
+    \midrule
+    \texttt{NUM\_JOINTS} & \texttt{13} & joints and servos \\
+    \texttt{WORN\_CURRENT\_CAP\_MA} & \texttt{155} & worn current cap (\tkunit{\milli\ampere}) \\
+    \texttt{EXEC\_CURRENT\_CAP\_MA} & \texttt{318} & execution current cap (\tkunit{\milli\ampere}) \\
+    \texttt{LINK\_TIMEOUT\_MS} & \texttt{100} & host link timeout (\tkunit{\milli\second}) \\
+    \texttt{CONTROL\_PERIOD\_MS} & \texttt{10} & control period (\tkqty{100}{\hertz}) \\
+    \texttt{SERVO\_BUS\_WATCHDOG\_MS} & \texttt{100} & \mbox{$5\tkx\tkqty{20}{\milli\second}$} register ticks \\
+    \texttt{RELEASE\_TIME\_MS} & \texttt{120} & release time (\tkunit{\milli\second}) \\
+    \texttt{COUNTS\_PER\_REV} & \texttt{4096} & encoder counts per revolution \\
+    \texttt{ZERO\_TRIM\_LIMIT\_COUNTS} & \texttt{569} & $\operatorname{round}(\tkqty{50}{\degree}\tkx 4096/\tkqty{360}{\degree})$ \\
+    \texttt{POSITION\_KP\_MA\_PER\_DEG} & \texttt{30.0} & position-mode $K_{\mathrm{p}}$ (\tkunit{\milli\ampere\per\degree}) \\
+    \texttt{POSITION\_KD\_MA\_PER\_DEG\_S} & \texttt{0.6} & position-mode $K_{\mathrm{d}}$ (\tkunit{\milli\ampere\second\per\degree}) \\
+    \texttt{SLEW\_DEG\_PER\_S} & \texttt{360.0} & slew limit (\tkunit{\degree\per\second}) \\
+    \texttt{DXL\_BAUD} & \texttt{1000000} & servo bus rate (\tkunit{\bit\per\second}) \\
+    \texttt{USB\_BAUD} & \texttt{115200} & USB serial rate (\tkunit{\bit\per\second}) \\
+    \texttt{MODE\_PIN} & \texttt{2} & mode-select pin \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Cross-compiling with \texttt{arduino-cli} for OpenRB-150 SAMD core~0.2.1 (command in Appendix~\ref{app:repro}, Table~\ref{tab:appendix_reproducibility}) produces \tkqty{28896}{\byte} of flash (11\% of \tkqty{262144}{\byte}) and \tkqty{7604}{\byte} of static RAM (23\% of \tkqty{32768}{\byte}).
+The build emits zero warnings and links zero third-party libraries.
+The footprint is identical at \texttt{5f38a93} and \texttt{be72db4}, which changes no file under \tkpath{firmware/}.
+Compiling under a generic \tkpath{arduino:samd:mkrzero} fallback profile (core~1.8.14) yields \tkqty{28888}{\byte} flash (11\%) and \tkqty{6436}{\byte} RAM (19\%), omitting OpenRB-150 board tables; only the native \tkpath{OpenRB-150:samd:OpenRB-150} footprint is authoritative.
+
+Separating software commits from CAD, STL, and bill-of-materials files follows open-source hardware technical-documentation practice~\citep{bonvoisin2020standardisation,dinspec3105_1_2020}; from fork base \texttt{eeb437d}, the \texttt{be72db4} slice touches 25~files ($+21{,}207/{-}543$ across 82~commits) and modifies zero CAD, STL, or BOM files.
+Commit \texttt{598f7df} is a sibling merge, not an ancestor, so a two-dot diff against it adds 24 phantom CAD reversions that the slice never made.
+All mechanical dimensions and force limits come from the companion CAD monograph~\citep{tk2026p11}.
+
+Table~\ref{tab:code_inventory} summarizes the codebase inventory at evidence pin \texttt{be72db4}.
+The firmware core totals 1,505~lines, the host stack totals 3,472~lines, and the C++17 off-target harness totals 3,545~lines.
+At the later commits \texttt{c674d2f} and \texttt{5939fb4}, firmware and C++ harness line counts remain byte-identical, while disk-writer additions grow \tkpath{app/recorder.py} ($569 \to 592$~lines) and \tkpath{app/main.py} ($451 \to 478$~lines), bringing the host package to 3,522~lines.
+Table~\ref{tab:code_inventory} covers runtime and C++ harness sources; the five non-CAD Python \texttt{pytest} suites are tracked under Release Gate~4 (\cref{sec:ver_gates}).
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Firmware and C++ harness sources are byte-identical across all five evidence commits, so results from any of them apply to \texttt{be72db4}. Source-line inventory at commit \texttt{be72db4} (branch \texttt{audit20261207/glove1-firmware-app-r33}, 25~modified files above fork base \texttt{eeb437d}).}
+  \label{tab:code_inventory}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}l l S[table-format=4.0] >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Subsystem & File & {Lines} & Primary responsibility \\
+    \midrule
+    Firmware (1,505) & \texttt{firmware/firmware.ino} & 190 & SAMD21 WDT, boot jumper, \texttt{UsbTxSink}, loop \\
+                     & \texttt{firmware/src/controller.cpp} & 603 & Control law, \texttt{limit()}, \texttt{E}/\texttt{X} FSM, parser \\
+                     & \texttt{firmware/src/controller.h} & 136 & \texttt{Bus} interface, controller state, constants \\
+                     & \texttt{firmware/src/dxl2.h} & 357 & Stateless DYNAMIXEL Protocol~2.0 transport \\
+                     & \texttt{firmware/src/serial\_tx.hpp} & 172 & Non-blocking \tkqty{2048}{\byte} ring, stall eviction, poison \\
+                     & \texttt{firmware/config.h} & 47 & Generated header from \texttt{cad/parameters.py} \\
+    \midrule
+    Host (3,472)     & \texttt{app/link.py} & 667 & \texttt{SerialLink}, \texttt{GloveClient}, tagged resync \\
+                     & \texttt{app/sim.py} & 621 & \texttt{SimController} behavioral model, \texttt{SimGlove} \\
+                     & \texttt{app/recorder.py} & 569 & Multi-rate logger, Shepperd quaternion, cameras \\
+                     & \texttt{app/teleop.py} & 499 & Cross-repo \texttt{Bridge}, \texttt{Hand1}, \texttt{SimHand1} \\
+                     & \texttt{app/main.py} & 451 & CLI (\texttt{info}, \texttt{home}, \texttt{record}, \texttt{teleop}, \texttt{run}, \texttt{hold}) \\
+                     & \texttt{app/mapping.py} & 354 & $18\tkx 13$ map, Jacobian, torque-space cap \\
+                     & \texttt{app/policy.py} & 311 & \texttt{Runner} ($>\tkqty{10}{\hertz}$), \texttt{ReplayPolicy} \\
+    \midrule
+    C++ harness      & \texttt{tests/firmware\_host\_test.cpp} & 3311 & Unit, boundary, wraparound, and stress suites \\
+    (3,545)          & \texttt{tests/fake\_bus.hpp} & 187 & Register-level \texttt{XL330} fake bus + fault hooks \\
+                     & \texttt{tests/firmware\_replay.cpp} & 47 & Stdin/stdout differential replay driver \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\subsection{Host software stack, wire protocol, and persistence semantics}\label{sec:sys_host}
+
+The Python host (\tkpath{app/}) exposes six CLI subcommands in \tkpath{app/main.py} parameterized by \texttt{--size M|L}: \texttt{info}, \texttt{home}, \texttt{record}, \texttt{teleop}, \texttt{run}, and \texttt{hold}.
+CLI entry enforces mode discipline: \texttt{record} and \texttt{teleop} refuse execution mode unconditionally, whereas bench-only \texttt{run} and \texttt{hold} require the \texttt{--execution} flag explicitly.
+Every physical \texttt{--port} run of \texttt{record}, \texttt{teleop}, \texttt{run}, or \texttt{hold} requires a validated \texttt{--home FILE} calibration JSON \citep{bray2017rfc8259}.
+Intentionally, \texttt{hold} catches \texttt{Exception} rather than \texttt{KeyboardInterrupt} so pressing \texttt{Ctrl-C} exits without sending \texttt{X}, allowing future bench tests of the \tkqty{120}{\milli\second} host-silent release gate.
+
+Communication over USB CDC (115,200~baud via \texttt{pySerial}) uses a line-oriented printable-ASCII protocol summarized in Table~\ref{tab:wire_protocol_summary} (full error catalog in Appendix~\ref{app:protocol}).
+Any inbound line reaching \tkqty{512}{\byte} of non-NUL data returns \texttt{ERR line too long}, executes nothing, and leaves the link timer untouched.
+A babbling host therefore cannot reset the link timeout; any embedded NUL byte returns \texttt{ERR bad byte in line}.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Only accepted commands refresh the \tkqty{100}{\milli\second} link timer; every rejected command leaves it running. Summary of the \texttt{glove1} USB CDC ASCII wire protocol (115,200~baud); commands \texttt{E}, \texttt{H}, \texttt{T}, and \texttt{P} return a state line \texttt{S <u32 ms> <en> <fresh> <13 angles .2f>} \mbox{\texttt{<13 mA ints>}} on success.}
+  \label{tab:wire_protocol_summary}
+  \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Command & Semantics & Reply format \\
+    \midrule
+    \texttt{V [seq]} & Version, mode, cap; optional \tkrange{1}{64} char resync tag & \texttt{OK glove1 0.1.0 XL330-M077-T <mode> cap\_ma=<c>[ <seq>]} \\
+    \addlinespace[3pt]
+    \texttt{E} & Zero goals, \texttt{configure()} 13 servos, arm bus watchdog, enable & \texttt{S ...} (or \texttt{ERR fault...} / \texttt{ERR bus...}) \\
+    \addlinespace[3pt]
+    \texttt{X} & Immediate release (\texttt{reason=stop}) & \texttt{OK} \\
+    \addlinespace[3pt]
+    \texttt{H} & Heartbeat refreshing \tkqty{100}{\milli\second} link timer & \texttt{S ...} \\
+    \addlinespace[3pt]
+    \texttt{T <13 mA>} & Torque-mode currents (all-or-nothing, $|v|<10^6$) & \texttt{S ...} \\
+    \addlinespace[3pt]
+    \texttt{P <13 deg>} & Position goals (box-clamped, \tkqty{360}{\degree\per\second} slew, PD) & \texttt{S ...} \\
+    \addlinespace[3pt]
+    \texttt{Q} & Status: enable, reason, mode, cap, age, bus, \texttt{read\_us} & \texttt{OK en=.. reason=.. mode=.. cap\_ma=.. age\_ms=..} \\
+    \addlinespace[3pt]
+    \texttt{L} & Active 13-joint limit table from \texttt{config.h} & \texttt{OK index\_abd=<lo>:<hi> ...} \\
+    \addlinespace[3pt]
+    \texttt{Z [?|13 cnt]} & Capture home (disabled), query (\texttt{Z ?}), or restore & \texttt{OK <13 ints>} (counts $\in \num{2048} \pm 569$) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Tagged resynchronization and fail-closed link handling}
+Inside \texttt{app/link.py}, each \texttt{SerialLink} opens in a dirty-transmit state (\texttt{\_dirty\_tx=True}) and allocates monotonic session-unique tags \mbox{$\mathtt{seq} = (\mathtt{session} \ll 40) \mid (\mathtt{rand}_{39} + 1)$} drawn from cryptographic randomness.
+After any timeout, garbage frame, or NUL-poisoned line, the flush helper \texttt{\_flush\_dirty\_tx()} sends \texttt{\textbackslash x00\textbackslash n} plus \mbox{\texttt{V <seq>\textbackslash n}} and drains up to 1,024 lines until a clean printable-ASCII reply carrying \texttt{<seq>} arrives.
+Prepending \texttt{\textbackslash x00\textbackslash n} poisons any half-received command lingering in \texttt{glove1}'s \texttt{Controller::feed} or \texttt{hand1}'s \texttt{LineReader}, stopping truncated prefixes from executing.
+The initial flush sets its deadline to $\max(\text{budget},\, \tkqty{3.5}{\second})$ (matching \texttt{ENABLE\_TIMEOUT\_S}) whenever the base timeout is at least \tkqty{0.5}{\second}.
+If flushing fails during an \texttt{X} release, the link keeps its output buffer (\tkpath{reset_out=False}) and queues \texttt{X\textbackslash n} behind the probe so release executes in FIFO order once a slow \texttt{E} finishes.
+\texttt{GloveClient.check()} enforces strict parsing (rejecting NULs, non-ASCII bytes, partial lines lacking \texttt{\textbackslash n}, cap mismatches, or unhomed state via \tkpath{require_home=True} and a persistent \tkpath{was_homed} latch across \texttt{limits()}).
+With \tkpath{refuse_enabled=True}, it immediately sends \texttt{X} if \mbox{\texttt{en != "0"}} or if \texttt{Q}/\texttt{L} fails.
+Torque requests are formatted to \tkqty{0.1}{\milli\ampere}, clipped to $\pm\tkqty{9999}{\milli\ampere}$, and emitted only while enabled.
+
+\paragraph{Recorder, quaternion pivot, and persistence}
+The \texttt{Recorder} class in \tkpath{app/recorder.py} logs episodes on one monotonic clock (\tkpath{time.monotonic_ns}) at \tkqty{100}{\hertz} joint state, \tkqty{30}{\hertz} optional RealSense D405 RGB-D frames \citep{keselman2017realsense}, and \tkqty{100}{\hertz} optional VIVE Tracker~3.0 poses (neither peripheral has ever run against hardware; \cref{sec:limitations}).
+Blocking camera reads run on a bounded daemon thread (\tkqty{200}{\milli\second} \texttt{CAMERA\_TIMEOUT\_MS}) so slow frames never starve the \tkqty{100}{\hertz} loop.
+The loop uses non-burst scheduling ($\max(\mathtt{due} + T,\, t_{\mathrm{now}})$), applies a \tkqty{100}{\milli\second} clock-skew guard (\texttt{\_MAX\_CLOCK\_SKEW\_MS}), and aborts outages after three stale ticks (\texttt{MAX\_CONSECUTIVE\_STALE}~$=$ 3, \mbox{\texttt{bus\_err >= 3}}).
+Similarly, \texttt{Runner} in \tkpath{app/policy.py} enforces control rates strictly above $1000 / \texttt{LINK\_TIMEOUT\_MS} = \tkqty{10}{\hertz}$ (default \tkqty{50}{\hertz}), propagates camera errors, tolerates \tkpath{K.Unreachable} poses in bench corners, and sends \texttt{X} on normal or exceptional exit.
+
+For VIVE Tracker rotation conversion (\tkpath{app/recorder.py}, \mbox{lines~35--58}), naive trace-based matrix-to-quaternion extraction fails near \tkqty{180}{\degree} wrist rotations, where its divisor $2\sqrt{1 + \operatorname{tr}(\symbf{R})}$ tends to zero.
+\texttt{Recorder} implements Shepperd's four-branch pivot \citep{shepperd1978quaternion} over the four discriminants
+\begin{equation}\label{eq:shepperd_discriminants}
+\begin{aligned}
+  s_0 &= 1 + r_{00} + r_{11} + r_{22}, & s_1 &= 1 + r_{00} - r_{11} - r_{22}, \\
+  s_2 &= 1 - r_{00} + r_{11} - r_{22}, & s_3 &= 1 - r_{00} - r_{11} + r_{22}.
+\end{aligned}
+\end{equation}
+Because the diagonal entries of~\eqref{eq:shepperd_discriminants} cancel identically in their average,
+\begin{equation}\label{eq:shepperd_mean}
+  \frac{1}{4}\sum_{b=0}^{3} s_b = 1 \implies s_{\max} \triangleq \max_{b\in\{0,1,2,3\}} s_b \ge 1
+\end{equation}
+for \emph{every} finite matrix $\symbf{R} \in \mathbb{R}^{3\tkx 3}$---even singular, non-orthogonal, or reflection inputs.
+By~\eqref{eq:shepperd_mean}, the pivot divisor $k = 2\sqrt{s_{\max}} \ge 2$ and pre-normalization norm $n \ge 0.5 > 0$ stay strictly away from zero across all finite IEEE-754 inputs (verified on 5,007 adversarial matrices in \cref{sec:ver_gates}), complemented by a non-finite guard in \tkpath{ViveTracker.read()}.
+
+Persistence atomicity differs across revisions in the commit history.
+At \texttt{be72db4}, \texttt{Recorder.record()} (\mbox{lines~535--546} in \tkpath{app/recorder.py}) implements atomic in-memory rollback, appending to \texttt{self.frames} only on clean exit while reverting \texttt{self.joint}, \texttt{self.poses}, and the monotonicity and home latches to their prior slices on failure.
+On-disk persistence at \texttt{be72db4} is not atomic.
+Both \texttt{Recorder.save()} (\tkpath{app/recorder.py}, line~560, using \texttt{savez\_compressed}) and \tkpath{app/main.py} (line~228, using \texttt{write\_text}) overwrite files in place, so \texttt{ENOSPC} or a \texttt{KeyboardInterrupt} can truncate prior data into a corrupt file.
+Because \texttt{KeyboardInterrupt} inherits from \texttt{BaseException} rather than \texttt{OSError}, it also bypasses the \mbox{\texttt{except OSError:}} fallback in \texttt{record}.
+Later commits address this outside the evidence pin.
+Commit \texttt{c674d2f} adds temporary-file-and-rename writers for \tkpath{home.json} and \texttt{.npz} episodes, though rewritten files become owner-only and symlinked paths are replaced.
+Commit \texttt{8a085b1} attempted to consolidate both into a mode-preserving, symlink-following helper, but post-snapshot analysis exposed a \tkpath{missing/..} parent-traversal bypass and a process-global \tkpath{os.umask} race in host file output.
+
+

@@ -1,0 +1,215 @@
+% =============================================================================
+% Paper 12: Section 4 -- Firmware: Bounded Actuation and Bounded Release
+% =============================================================================
+
+\section{Firmware: bounded actuation and bounded release}\label{sec:firmware}
+
+Because \texttt{glove1} pushes directly on the wearer's fingers, every safety check sits below the host inside the OpenRB-150 firmware, the \texttt{XL330-M077-T} control tables, and the fused power bus.
+This section specifies the three actuation bounds, the custom Protocol~2.0 transport and bus timing budget, the five release paths, deaf-servo quiet-bus retries, and the non-blocking USB CDC reply buffer.
+
+\subsection{Three actuation bounds below the host}\label{sec:fw_bounds}
+
+Actuation authority is bounded by three independent layers below USB.
+Host-side torque limits (including the cap in \cref{sec:map_torque}) remain untrusted requests rather than safety barriers:
+
+\begin{enumerate}
+  \item \emph{Firmware per-tick clamp:}
+  commands enter \texttt{limit()} in \texttt{firmware/src/}\allowbreak\texttt{controller.cpp} (\mbox{lines~215--220}), mapping any out-of-range index or \texttt{NaN} request to \tkqty{0}{\milli\ampere}.
+  Finite requests clamp to $[-I_{\mathrm{cap}},\, +I_{\mathrm{cap}}]$, where $I_{\mathrm{cap}} \in \{\tkqty{155}{\milli\ampere}, \tkqty{318}{\milli\ampere}\}$ is latched at boot from jumper \texttt{D2}, and any outward current past $[\theta_{j,\min}, \theta_{j,\max}]$ is zeroed:
+  \begin{equation}\label{eq:fw_limit}
+    I_j^{\mathrm{out}} =
+    \begin{cases}
+      0, & j \notin \mathcal{J} \text{ or } \operatorname{isnan}(I_j^{\mathrm{want}}),\\
+      0, & B_j^{+} \lor B_j^{-},\\
+      \operatorname{clip}\!\left(I_j^{\mathrm{want}},\,-I_{\mathrm{cap}},\,+I_{\mathrm{cap}}\right), & \text{otherwise,}
+    \end{cases}
+  \end{equation}
+  for $j \in \mathcal{J} = \{0,\dots,12\}$, with outward-drive flags $B_j^{+} \equiv (\theta_j \ge \theta_{j,\max} \land I_j^{\mathrm{want}} > 0)$ and $B_j^{-} \equiv (\theta_j \le \theta_{j,\min} \land I_j^{\mathrm{want}} < 0)$.
+  A static source check in the repository test suite (\texttt{test\_only\_one\_path\_reaches\_the\_servos}) confirms that no call site besides \texttt{Controller::tick()} ever sends non-zero currents through \texttt{bus\_.write\_currents()}; every other call writes \texttt{ZERO\_MA} or single-servo \mbox{\texttt{ADDR\_GOAL\_CURRENT=0}}.
+
+  \item \emph{Servo \texttt{CURRENT\_LIMIT} EEPROM register:}
+  on every boot and \texttt{E} enable, \texttt{configure()} writes each servo's EEPROM \texttt{CURRENT\_LIMIT} (address~38) strictly \emph{before} \texttt{OPERATING\_MODE} (address~11), then reads both back prior to setting \texttt{TORQUE\_ENABLE=1}.
+  Should a firmware fault later issue a larger \texttt{GOAL\_CURRENT} (address~102), the \texttt{XL330} rejects it with a Data Range Error.
+
+  \item \emph{Physical servo stall torque:}
+  as a final mechanical backstop, each \texttt{XL330} servo saturates at \tkqty{0.215}{\newton\meter} (\tkqty{1.47}{\ampere} stall), bounding worst-case computed finger force to \tkqty{34.2}{\newton} even under total firmware and EEPROM bypass \citep{tk2026p11}.
+\end{enumerate}
+
+\paragraph{Honest scope of per-servo angle boxes}
+The firmware's per-servo angle box in~\eqref{eq:fw_limit} does not keep a human finger inside anatomical limits.
+Each finger's MCP and PIP joints couple through a closed-chain linkage, so independent per-servo limits still admit hyperextension corners in joint space.
+A vendored 20,000-sample probe per hand size inside the boxes at \texttt{be72db4} found coupled PIP hyperextension reaching \tkqty{-58.9}{\degree} (Size~M) and \tkqty{-59.0}{\degree} (Size~L).
+Corner enumeration in the merged safety notes (\tkpath{docs/safety.md}) gives PIP \tkqty{-56}{\degree} and MCP \tkqty{-76}{\degree}; that gap reflects interior sampling versus box corners.
+Only the latched current cap ($I_{\mathrm{cap}}$) limits force into those postures, while each angle box stops its servo from driving past its own stop.
+
+\paragraph{Position (\texttt{P}) and torque (\texttt{T}) control laws}
+While enabled and fresh, torque mode (\texttt{T}) feeds the 13 requested currents directly into~\eqref{eq:fw_limit}.
+Position mode (\texttt{P}) slews each target toward the goal at $\dot{\theta}_{\max} = \tkqty{360}{\degree\per\second}$ using a clamped step $\Delta t_{\mathrm{slew}} = \operatorname{clip}(\Delta t,\,0,\,\tkqty{50}{\milli\second})$ so stalls cannot cause step jumps.
+It then computes a PD current request with $K_{\mathrm{p}} = \tkqty{30.0}{\milli\ampere\per\degree}$ and $K_{\mathrm{d}} = \tkqty{0.6}{\milli\ampere\second\per\degree}$:
+\begin{equation}\label{eq:fw_pd}
+  I_j^{\mathrm{want}} = K_{\mathrm{p}}\left(\theta_{j,\mathrm{tgt}} - \theta_j\right) - K_{\mathrm{d}}\,\dot{\theta}_j.
+\end{equation}
+The angular rate $\dot{\theta}_j$ in~\eqref{eq:fw_pd} divides by true elapsed milliseconds \tkpath{raw_read_ms} since \tkpath{last_read_ms_} (clamped $\ge 0$) rather than a fixed \tkqty{10}{\milli\second}, avoiding derivative kick after a missed read.
+Without a fresh angle reading, both modes output \tkqty{0}{\milli\ampere}.
+
+\subsection{Stateless Protocol~2.0 transport, enable ordering, and bus timing}\label{sec:fw_bus}
+
+The firmware replaces \texttt{Dynamixel2Arduino} (v0.8.1) with a self-contained 357-line header (\tkpath{firmware/src/dxl2.h}).
+Dropping the vendor library removes retained static parser state, sync-read buffer corruption hazards, and the \tkqty{500}{\milli\second} \texttt{dxl.begin()} FET startup delay.
+Key transport invariants in \tkpath{dxl2.h} include:
+\begin{itemize}
+  \item \emph{Local stateless RX parser with exact echo skipping:}
+  each \tkpath{rx_status()} call runs a fresh local state machine with CRC-16 (\texttt{0x8005}), TX byte stuffing, and RX unstuffing via \tkpath{expect_stuff} (\mbox{\texttt{FF FF FD}} $\leftrightarrow$ \mbox{\texttt{FF FF FD FD}}).
+  It enforces ID matching, payload bounds \mbox{$\texttt{pkt\_len} \in [3, 256]$}, and a scan cap of \num{1024}~bytes (\texttt{MAX\_RX\_SCAN\_BYTES}).
+  Echoed or non-status frames (\mbox{\texttt{inst != 0x55}}) enter a \texttt{SKIP} state consuming exact wire length so payload bytes matching \mbox{\texttt{FF FF FD 00}} cannot forge a header.
+  \item \emph{Hardware-error alert preservation:}
+  bit \texttt{0x80} (Hardware Error Alert) in a status error byte latches into \tkpath{*err_out} and \tkpath{*any_hw_alert} immediately \emph{after} CRC and ID verification and \emph{before} rejecting protocol error bits (\mbox{\texttt{err \& 0x7F != 0}}), length mismatches, or aborted partial \tkpath{sync_read} loops.
+  An upstream hardware fault therefore triggers tick-1 release even if a downstream servo times out in the same frame.
+  \item \emph{Half-duplex turnaround guard:}
+  after any aborted or timed-out receive, \tkpath{need_idle_wait_} holds off transmit until RX stays silent for \tkqty{300}{\micro\second} (\texttt{BUS\_IDLE\_US}), capped at \tkqty{5000}{\micro\second} (\texttt{BUS\_DRAIN\_MAX\_US}), avoiding collisions with late replies.
+  On a mid-frame \texttt{Sync Read} abort at \tkqty{1}{\mega\bit\per\second}, up to 12 remaining worst-case stuffed status packets ($12\tkx\tkqty{250}{\micro\second} = \tkqty{3.00}{\milli\second}$) plus the \tkqty{300}{\micro\second} silence tail drain in \tkqty{3.30}{\milli\second} ($<\tkqty{5.00}{\milli\second}$), while foreign frames skipped via \texttt{SKIP} ($\le\tkqty{255}{\byte}$ each within the \tkqty{1024}{\byte} scan cap) remain bounded by the \tkqty{3}{\milli\second} read timeout and \tkqty{5}{\milli\second} drain cap.
+\end{itemize}
+
+\paragraph{XL330 control-table ordering hazard in \texttt{configure()}}
+Two \texttt{XL330-M077-T} firmware behaviors make naive initialization hazardous (\texttt{firmware/src/}\allowbreak\texttt{controller.cpp}, \mbox{lines~158--182}).
+First, writing \texttt{OPERATING\_MODE} (address~11) to \texttt{0} (Current Control Mode) causes the servo to preload \texttt{GOAL\_CURRENT} (102) from \texttt{CURRENT\_LIMIT} (38).
+If \texttt{OPERATING\_MODE} were written before lowering \texttt{CURRENT\_LIMIT} from its factory default of \tkqty{1750}{\milli\ampere}, the servo would silently preload \tkqty{1750}{\milli\ampere}---$11.3\tkx$ the \tkqty{155}{\milli\ampere} worn cap---into its goal register.
+Second, once a servo's \texttt{BUS\_WATCHDOG} (98) trips into its fault state (\texttt{-1}), \texttt{GOAL\_CURRENT} becomes read-only until \texttt{BUS\_WATCHDOG} is cleared to \texttt{0} while torque is off.
+Accordingly, \texttt{configure(id)} executes a strict sequence per servo:
+\begin{enumerate}
+  \item \texttt{TORQUE\_ENABLE=0}.
+  \item \texttt{BUS\_WATCHDOG=0} (status-packet ACK verified).
+  \item Read four EEPROM registers: \texttt{RETURN\_DELAY\_TIME} (9), \texttt{DRIVE\_MODE} (10), \texttt{OPERATING\_MODE} (11), and \texttt{CURRENT\_LIMIT} (38).
+  \item \emph{Selectively write only differing registers} (avoiding EEPROM flash wear), always writing \texttt{CURRENT\_LIMIT} before \texttt{OPERATING\_MODE}.
+  \item Read back all four EEPROM registers.
+  \item Write and read back \texttt{GOAL\_CURRENT=0}.
+  \item Require \texttt{HARDWARE\_ERROR\_STATUS==0}.
+\end{enumerate}
+Command \texttt{E} first broadcasts \texttt{ZERO\_MA} (keeping re-entrant \texttt{E} passive), configures all 13 servos, and runs one \texttt{Sync Read} for fresh angles.
+It then arms the \tkqty{100}{\milli\second} \texttt{BUS\_WATCHDOG} (\texttt{=5}), enables torque (\texttt{TORQUE\_ENABLE=1}), and verifies readback from every servo before setting \mbox{\texttt{enabled\_ = true}}.
+
+\paragraph{\texorpdfstring{\tkqty{1}{\mega\bit\per\second}}{1 Mbit/s} bus wire model and enable-timeout envelope}
+At \tkqty{1}{\mega\bit\per\second} (8N1, \tkqty{10}{\bit} or \tkqty{10}{\micro\second} per byte), each tick transmits a nominal unstuffed \tkqty{27}{\byte} \texttt{Sync Read} instruction for 10~bytes starting at address~126 (\tkqty{2}{\byte} \texttt{Present Current}, \tkqty{4}{\byte} \texttt{Present Velocity}, and \tkqty{4}{\byte} \texttt{Present Position}).
+The bus receives thirteen nominal unstuffed \tkqty{21}{\byte} status packets (\tkqty{273}{\byte}) and sends an unstuffed \tkqty{53}{\byte} \texttt{Sync Write} (\tkqty{2}{\byte} \texttt{Goal Current} $\tkx 13$ at address~102), totaling \tkqty{353}{\byte} (\tkqty{3.53}{\milli\second}) plus 13 inter-packet return delays $t_{\mathrm{ret}}$:
+\begin{equation}\label{eq:bus_wire_time}
+\begin{split}
+  T_{\mathrm{bus}}(t_{\mathrm{ret}})
+    &= \underbrace{(27 + 13\tkx 21)\cdot\tkqty{10}{\micro\second} + 13\,t_{\mathrm{ret}}}_{T_{\mathrm{SR}}}
+       + \underbrace{53\cdot\tkqty{10}{\micro\second}}_{T_{\mathrm{SW}}} \\
+    &= \tkqty{3.53}{\milli\second} + 13\,t_{\mathrm{ret}},
+\end{split}
+\end{equation}
+where $T_{\mathrm{SR}}$ and $T_{\mathrm{SW}}$ are the nominal unstuffed Sync Read and Sync Write wire times.
+Under Protocol~2.0 byte stuffing (\mbox{\texttt{FF FF FD}} $\to$ \mbox{\texttt{FF FF FD FD}}), neither instruction triggers stuffing (IDs~\tkrange{1}{13} and $\pm\tkqty{318}{\milli\ampere}$ currents never emit that triple), while each 10-byte status payload admits at most $\lfloor 10/3 \rfloor = 3$ stuffed bytes ($+\tkqty{39}{\byte}$, or $+\tkqty{0.39}{\milli\second}$ over 13~servos).
+Worst-case times stay bounded at $T_{\mathrm{SR}} \le \tkqty{3.52}{\milli\second}$ (below \tkqty{5.00}{\milli\second}) and $T_{\mathrm{bus}} \le \tkqty{4.05}{\milli\second}$ (below \tkqty{10.00}{\milli\second}).
+As shown in Figure~\ref{fig:fig_firmware_tick_timing_and_release_budget_ladder}(a) and~\eqref{eq:bus_wire_time}, factory \texttt{XL330} units ship with \texttt{RETURN\_DELAY\_TIME(9)=250} ($t_{\mathrm{ret}} = \tkqty{500}{\micro\second}$), injecting \tkqty{6.50}{\milli\second} of idle turnaround dead time so $T_{\mathrm{SR}} = \tkqty{9.50}{\milli\second}$ and $T_{\mathrm{bus}} = \tkqty{10.03}{\milli\second}$ overrun the \tkqty{10.0}{\milli\second} tick.
+Writing \texttt{RETURN\_DELAY\_2US=5} ($t_{\mathrm{ret}} = \tkqty{10}{\micro\second}$) compresses turnaround dead time to \tkqty{0.13}{\milli\second}, reducing nominal $T_{\mathrm{SR}}$ to \tkqty{3.13}{\milli\second} and $T_{\mathrm{bus}}$ to \tkqty{3.66}{\milli\second} (\tkqty{6.34}{\milli\second}, or 63.4\%, CPU and USB headroom per tick; bench gate \mbox{\texttt{read\_us} $\le \num{5000}$}).
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_firmware_tick_timing_and_release_budget_ladder.pdf}
+  \caption{With a configured \tkqty{10}{\micro\second} return delay, one control tick occupies \tkqty{3.66}{\milli\second} of its \tkqty{10}{\milli\second} period; the factory \tkqty{500}{\micro\second} delay overruns it at \tkqty{10.03}{\milli\second}. Analytical model; nothing measured on hardware. \textbf{(a)}~Nominal unstuffed \tkqty{1}{\mega\bit\per\second} wire occupancy against the \tkqty{5000}{\micro\second} \texttt{read\_us} gate (missing servo adds \tkqty{3}{\milli\second}). \textbf{(b)}~Factory-fresh \texttt{glove1} \texttt{E} duration versus \texttt{ENABLE\_TIMEOUT\_S} (\tkqty{3.5}{\second}).}
+  \label{fig:fig_firmware_tick_timing_and_release_budget_ladder}
+\end{figure}
+
+For worst-case \texttt{E} duration on a factory-fresh bus (four EEPROM writes per servo), we report both the source comment and a derived upper bound (Figure~\ref{fig:fig_firmware_tick_timing_and_release_budget_ladder}(b) and Table~\ref{tab:timing_budget_ladder}).
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{A silent host releases the glove within \tkqty{120}{\milli\second}; if the firmware itself stalls, the nominal \tkqty{500}{\milli\second} hardware watchdog resets it into the released boot state. Complete timer and latency ladder across servo, firmware, and host layers (design constants and analytical bounds; no hardware measurements).}
+  \label{tab:timing_budget_ladder}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}l l r >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Owner & Timer or budget & Value & Basis and safety role \\
+    \midrule
+    Servo bus & \texttt{RETURN\_DELAY\_2US} & \tkqty{10}{\micro\second} & Configured (factory \tkqty{500}{\micro\second} overruns tick) \\
+              & \texttt{BUS\_IDLE\_US} & \tkqty{300}{\micro\second} & Turnaround silence guard after aborted RX \\
+              & \texttt{DXL\_SYNC\_READ\_TIMEOUT\_MS} & \tkqty{3}{\milli\second} & Per-packet Sync Read timeout \\
+              & \texttt{BUS\_DRAIN\_MAX\_US} / \texttt{DXL\_TIMEOUT\_MS} & \tkqty{5}{\milli\second} & Bus drain cap / RAM transaction timeout \\
+              & \texttt{DXL\_EEPROM\_TIMEOUT\_MS} & \tkqty{50}{\milli\second} & EEPROM write timeout (\texttt{addr < 64}) \\
+              & \texttt{SERVO\_BUS\_WATCHDOG\_MS} & \tkqty{100}{\milli\second} & Servo bus watchdog ($5\tkx \tkqty{20}{\milli\second}$) \\
+    \midrule
+    Firmware  & \texttt{CONTROL\_PERIOD\_MS} & \tkqty{10}{\milli\second} & \tkqty{100}{\hertz} tick (\tkqty{3.66}{\milli\second} wire; \tkqty{5}{\milli\second} read gate) \\
+              & Slew $\Delta t$ cap & \tkqty{50}{\milli\second} & Bounds position-mode step after stall \\
+              & \texttt{STALL\_TIMEOUT\_MS} & \tkqty{60}{\milli\second} & \texttt{ReplyTx} USB stall eviction threshold \\
+              & \texttt{LINK\_TIMEOUT\_MS} & \tkqty{100}{\milli\second} & Wrap-safe host link timer bound \\
+              & \texttt{RELEASE\_TIME\_MS} & \tkqty{120}{\milli\second} & End-to-end host-silent release budget \\
+              & Dead-bus \texttt{E} bound & $\approx$\tkqty{130}{\milli\second} & Derived: \mbox{$13\tkx\tkqty{5}{\milli\second}$} config + release \\
+              & Max WDT inter-feed gap & $\approx$\tkqty{0.31}{\second} & Derived: one \texttt{configure()} + Sync Read \\
+              & SAMD21 hardware WDT & \tkqty{500}{\milli\second} & Nominal (\tkqrange{431}{641}{\milli\second}) $\to$ boot release \\
+    \midrule
+    Host      & \texttt{hand1} enable / serial timeout & \tkqty{7}{\milli\second} / \tkqty{50}{\milli\second} & RAM enable; $\tkqty{50}{\milli\second} \ll \tkqty{100}{\milli\second}$ glove link \\
+              & \texttt{hand1} link timeout & \tkqty{300}{\milli\second} & Forces \texttt{glove1} enable before \texttt{hand1} \\
+              & \texttt{glove1} \texttt{E} source / derived & \tkqrange{2.14}{2.79}{\second} / \tkqty{3.7}{\second} & Against \texttt{ENABLE\_TIMEOUT\_S}~$=$ \tkqty{3.5}{\second} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+Timeout constants in Table~\ref{tab:timing_budget_ladder} allow \tkqty{50}{\milli\second} per EEPROM write, \tkqty{5}{\milli\second} per RAM transaction, and \tkqty{3}{\milli\second} per Sync Read packet:
+\begin{itemize}
+  \item \emph{Source comment (\tkpath{app/link.py}, line~27; no derivation):} \tkqrange{2.14}{2.79}{\second}, sitting inside the \tkqty{3.5}{\second} host timeout (\tkpath{ENABLE_TIMEOUT_S}).
+  \item \emph{Derived timeout extreme:} one \texttt{configure()} can run up to 13 RAM and readback transactions (at most \tkqty{65}{\milli\second}) plus four EEPROM writes (at most \tkqty{200}{\milli\second}), so one servo takes at most $\approx$\tkqty{265}{\milli\second} (\tkqty{3.445}{\second} across all 13 calls).
+  Adding one \texttt{Sync Read} ($13\tkx\tkqty{3}{\milli\second} = \tkqty{39}{\milli\second}$), three enable, watchdog, and readback checks per servo ($13\tkx 3\tkx\tkqty{5}{\milli\second} = \tkqty{195}{\milli\second}$), and wire transmit time yields a theoretical success-path extreme of $\approx$\tkqty{3.7}{\second}---above the \tkqty{3.5}{\second} host timeout.
+\end{itemize}
+Even if a factory-fresh bus ever reached \tkqty{3.7}{\second}, a \tkqty{3.5}{\second} host timeout fails safely toward release: \texttt{Bridge} invokes \texttt{\_rollback()} (queuing \texttt{X} behind the resync probe), and a silent host causes \texttt{glove1} to release \tkqty{100}{\milli\second} after its last accepted command.
+However, a bus hitting that \tkqty{3.7}{\second} extreme would fail every start-up, so confirming first-enable latency inside \tkqty{3.5}{\second} with zero watchdog resets is an explicit bench gate (\cref{sec:limitations}).
+
+\subsection{Five release paths, deaf-servo quiet-bus retry, and hardware watchdog}\label{sec:fw_release}
+
+Every transition out of the enabled state records one of five explicit release reasons visible via \texttt{Q}:
+\begin{enumerate}
+  \item \texttt{boot}: power-on or SAMD21 watchdog reset initialization.
+  \item \texttt{stop}: explicit host \texttt{X} command.
+  \item \texttt{link}: signed 32-bit wrap-safe silence check $(\mathtt{int32\_t})(t_{\mathrm{now}} - t_{\mathrm{last\_cmd}}) > \tkqty{100}{\milli\second}$ evaluated on entry to \texttt{tick()}, \texttt{handle()}, and \texttt{feed()} error paths, enforcing release inside \texttt{RELEASE\_TIME\_MS}~$=$ \tkqty{120}{\milli\second} ($100 + 2\tkx\tkqty{10}{\milli\second}$).
+  \item \texttt{bus}: three consecutive failed bus frames (\texttt{BUS\_ERROR\_LIMIT=3}), with any single failed read immediately clearing \texttt{fresh\_} and broadcasting \texttt{ZERO\_MA} so stale angles never drive current.
+  \item \texttt{fault}: any Protocol~2.0 hardware-alert bit (\texttt{0x80}) observed while enabled, releasing on tick~1 and latching \tkpath{fault_=true}.
+\end{enumerate}
+
+The \texttt{release()} routine (\texttt{firmware/src/}\allowbreak\texttt{controller.cpp}, \mbox{lines~226--237}) broadcasts \texttt{ZERO\_MA} in one frame, commands \tkpath{TORQUE_ENABLE=0} per servo, marks unconfirmed servos in \texttt{off\_[j]}, and clears \texttt{fresh\_} if any \texttt{off\_[j]} stays pending.
+
+\paragraph{The deaf-servo quiet-bus paradox}
+A subtle watchdog hazard arises when any servo misses \tkpath{TORQUE_ENABLE=0} during a half-duplex collision \citep{koopman2010better}.
+In DYNAMIXEL Protocol~2.0, \emph{every} valid instruction packet addressed or broadcast to a servo---even a read-only Sync Read of \tkpath{PRESENT_POSITION}---resets that servo's \tkqty{100}{\milli\second} \tkpath{BUS_WATCHDOG}.
+Continuing normal \tkqty{100}{\hertz} polling (or servicing a bare \texttt{Z} home read) while \texttt{off\_[j]} stayed pending would pet that faulted servo's watchdog every \tkqty{10}{\milli\second}.
+The servo would then stay energized indefinitely whenever torque-off retries failed to decode.
+\texttt{glove1} resolves this structurally (\texttt{firmware/src/}\allowbreak\texttt{controller.cpp}, \mbox{lines~265--274} and \mbox{541--552}).
+While any \texttt{off\_[j]} is pending, \texttt{tick()} retries \tkpath{TORQUE_ENABLE=0} only for unconfirmed servos and \emph{polls nobody} (\texttt{Sync Read} suppressed), and bare \texttt{Z} returns \texttt{ERR home: servo bus down}.
+Bus silence on all non-retry traffic guarantees that a deaf servo deterministically exhausts its \tkqty{100}{\milli\second} bus watchdog and drops torque.
+
+\paragraph{Entry clock, hardware WDT, and loop ordering}
+To avoid mid-command rollover glitches (such as returning \texttt{en=1} with \texttt{age\_ms=101}), \texttt{handle()} reads a single entry clock value (\texttt{entry\_ms}) from \texttt{bus\_.now\_ms()}.
+Only a valid \texttt{E} updates \texttt{done\_ms}, while rejected commands leave \texttt{last\_cmd\_ms\_} untouched.
+To guard against MCU hangs, \texttt{firmware/firmware.ino} (\mbox{lines~24--47}) clocks \texttt{GCLK2} from \texttt{OSCULP32K} (\tkqty{32.768}{\kilo\hertz}) divided by $2^{4+1} = 32$ (\tkqty{1.024}{\kilo\hertz}) using \texttt{WDT\_CONFIG\_PER\_512}.
+That gives a nominal \tkqty{500}{\milli\second} timeout (\tkqrange{474}{524}{\milli\second} at \tkqty{25}{\degreeCelsius} and \tkqrange{431}{641}{\milli\second} across \num{-40} to \tkqty{85}{\degreeCelsius} per Microchip DS40001882 silicon tolerances).
+During \texttt{setup()}, \texttt{controller->begin()} initializes all 13 servos (up to $\approx$\tkqty{3.45}{\second} on a fresh bus) before \texttt{watchdog\_begin()} syncs the \texttt{GCLK} and \texttt{WDT} \texttt{SYNCBUSY} flags.
+Because ATSAMD21G18A clears \texttt{WDT->CTRL.ENABLE} on reset and \texttt{glove1} does not set NVM user-row WDT fuses, a SERCOM UART or \texttt{SysTick} hang in \texttt{setup()} (even after a warm WDT reset) runs with the MCU WDT off.
+That startup window instead relies on \texttt{begin()}'s initial \texttt{ZERO\_MA} broadcast and each servo's \tkqty{100}{\milli\second} \texttt{BUS\_WATCHDOG} (\cref{sec:limitations}).
+The main firmware feeds \texttt{WDT->CLEAR} once per \texttt{loop()} pass and once per servo in \texttt{configure()}/\texttt{E}, keeping the longest derived inter-feed gap ($\approx$\tkqty{0.31}{\second}) below the \tkqty{431}{\milli\second} cold-corner floor.
+Finally, \texttt{loop()} executes five steps in strict priority order:
+\begin{enumerate}
+  \item feed the hardware watchdog;
+  \item \texttt{run\_due\_tick()};
+  \item \texttt{ReplyTx::pump()};
+  \item consume at most \tkqty{256}{\byte} of RX (\texttt{SERIAL\_BYTES\_PER\_PASS}) and parse at most one complete command line (up to \tkqty{511}{\byte} non-NUL);
+  \item transmit.
+\end{enumerate}
+Running due ticks \emph{before} draining USB RX prevents buffered host lines from beating an expired \tkqty{100}{\milli\second} link timer.
+Capping RX consumption at \texttt{SERIAL\_BYTES\_PER\_PASS}~$=$ \tkqty{256}{\byte} stops byte floods from starving control ticks, and \tkpath{advance_tick_deadline} re-anchors \tkpath{next_tick_ms} after any late tick so catch-up ticks never starve USB I/O.
+
+\subsection{Non-blocking SAMD21 USB CDC replies and poison framing}\label{sec:fw_usb}
+
+In the stock \texttt{arduino:samd} core, \texttt{Serial}'s \texttt{availableForWrite()} method blindly returns \texttt{63} without inspecting the endpoint status register.
+Calling \texttt{Serial.println()} invokes \texttt{USBDeviceClass::send()} twice (payload plus \texttt{\textbackslash r\textbackslash n}), spin-blocking up to \tkqty{70}{\milli\second} per stalled \tkqty{64}{\byte} Bulk~IN packet.
+A host that stops reading USB can therefore freeze a naive main loop for \tkqrange{70}{260}{\milli\second}---directly breaching \texttt{RELEASE\_TIME\_MS}~$=$ \tkqty{120}{\milli\second} (Appendix~\ref{app:protocol}, Figure~\ref{fig:fig_line_protocol_robustness_tx_poison_and_tagged_resync}).
+Writing an exact \tkqty{64}{\byte} packet (\texttt{EPX\_SIZE}) also triggers \texttt{USBCore} multi-packet and AutoZLP waits, while \texttt{CDC::write()} returns \texttt{(uint32\_t)-1} upon USB reset.
+
+\texttt{glove1} resolves all three hazards in \texttt{UsbTxSink} (\texttt{firmware/}\allowbreak\texttt{firmware.ino}, \mbox{lines~113--132}) and \texttt{ReplyTx} (\texttt{firmware/src/}\allowbreak\texttt{serial\_tx.hpp}, 172~lines):
+\begin{itemize}
+  \item \emph{Direct endpoint inspection:} \texttt{UsbTxSink} scans SAMD21 endpoints $1$ to \tkpath{USB_EPT_NUM-1} for the CDC Bulk~IN endpoint (\tkpath{EPCFG.bit.EPTYPE1==3}, EP3) and reports zero availability whenever \tkpath{EPSTATUS.bit.BK1RDY} is set or \tkpath{!USBDevice.configured()}.
+  \item \emph{Bounded single-chunk writes:} \texttt{ReplyTx} buffers replies inside a \tkqty{2048}{\byte} ring (6.25\% of SRAM, holding at least three full \tkqty{511}{\byte} lines), sends at most one \tkqty{63}{\byte} chunk (\tkpath{MAX_CHUNK}, under \tkqty{64}{\byte} so AutoZLP never triggers) per pass, and sanitizes \tkpath{CDC.cpp}'s unsigned \texttt{-1} sentinel with \mbox{\texttt{wrote <= len ? wrote : 0}}.
+  \item \emph{Stall eviction with \texttt{\textbackslash 0\textbackslash r\textbackslash n} poison framing:} when ring space fills or the endpoint stalls for \tkpath{STALL_TIMEOUT_MS}~$=$ \tkqty{60}{\milli\second}, \texttt{ReplyTx} evicts the oldest complete line.
+  If partial bytes already left (\tkpath{mid_line_ == true}), \texttt{ReplyTx} latches a three-byte poison separator (\texttt{\textbackslash 0\textbackslash r\textbackslash n}, \tkpath{ABORT_SEP_LEN=3}).
+  This lets \tkpath{app/link.py} detect the embedded NUL and discard the truncated prefix rather than splicing a stale \texttt{S} fragment onto a later \texttt{E} or \texttt{X} reply \citep{romkey1988rfc1055}.
+\end{itemize}
+Because silicon-level \texttt{EP3} \texttt{BK1RDY} dynamics cannot be observed in host compilation, verifying the host-stops-reading scenario (\tkqty{50}{\hertz} \texttt{H} traffic for \tkqty{2}{\second} without reading, confirming \texttt{en=1} continuity and \texttt{\textbackslash 0\textbackslash r\textbackslash n} recovery) remains a physical bench gate (\cref{sec:limitations}).

@@ -1,0 +1,19 @@
+% =============================================================================
+% Paper 12: Section 8 -- Conclusion
+% =============================================================================
+
+\section{Conclusion}\label{sec:conclusion}
+
+When a wearable hand exoskeleton becomes an active force-feedback device, safety cannot be delegated to the host workstation.
+\texttt{glove1}'s design bounds actuation below the host using a latched current clamp, servo EEPROM limits, and stall torque (\cref{sec:fw_bounds}).
+Five release paths uphold a \tkqty{120}{\milli\second} release budget, backed by servo bus watchdogs and a \tkqty{500}{\milli\second} hardware WDT (\cref{sec:fw_release}).
+On the host, torque-space capping before squaring preserves wrench direction under the servo's square-root supply-current law, and an asymmetric four-phase handshake arms and disarms \texttt{glove1} before \texttt{hand1} (\cref{sec:map_torque,sec:map_bridge}).
+Off-target replay shows that the host-compiled firmware core and its Python model agree byte for byte across all five optimization tiers and injected bus faults, reproduced by a vendored verification script alongside the repository's seven-seed test (\cref{sec:ver_diff}).
+Software evidence cannot show how real servos, the SAMD21 USB endpoint, or a human hand behave; only the bench gates in \cref{sec:limitations} settle those questions.
+
+Four steps lead from software evidence to hardware.
+First, resolve the ten \texttt{strict=True} CAD holds in the companion CAD monograph~\citep{tk2026p11}.
+Second, flash an OpenRB-150 board and run every bench gate: USB \texttt{BK1RDY} stall recovery, \tkqty{1}{\mega\bit\per\second} turnaround with \mbox{\texttt{read\_us} $\le \tkqty{5000}{\micro\second}$}, factory-reset \texttt{E} latency, \texttt{XL330} current-mode bus-watchdog release on USB pull, and the radial-chain voltage check \texttt{W4}.
+Third, calibrate~\eqref{eq:sqrt_torque_law} on a dynamometer and relocate \texttt{watchdog\_begin()} ahead of \texttt{controller->begin()} to close the pre-watchdog boot window.
+Fourth, if a real follower hand is to reflect force, add joint position or load sensing to \texttt{hand1}.
+No \texttt{glove1} or \texttt{hand1} hardware has been built (\cref{sec:limitations}).

@@ -1,0 +1,67 @@
+% =============================================================================
+% Paper 12: Section 2 -- Related Work
+% =============================================================================
+
+\section{Related work}\label{sec:related}
+
+The \texttt{glove1} firmware and teleoperation stack sits at the intersection of three research areas: dexterous hand teleoperation interfaces, bilateral force-feedback control and contact safety, and off-target verification of embedded robotics software.
+
+\subsection{Teleoperation interfaces for dexterous robot hands}\label{sec:rel_teleop}
+
+Teleoperation interfaces for multi-fingered robot hands \citep{ma2017yaleopenhand,shaw2023leaphand,christoph2025orcahand,zorin2025ruka} fall into four groups: vision retargeting, passive motion-capture gloves, kinematic-replica leaders, and active force-feedback exoskeletons.
+
+Vision pipelines such as DexPilot \citep{handa2020dexpilot} and MediaPipe trackers \citep{zhang2020mediapipe} infer operator poses from RGB-D streams \citep{keselman2017realsense} and solve frame-by-frame constrained optimization to retarget onto a dissimilar robot hand.
+Hand-held teaching tools such as UMI \citep{chi2024umi} and multi-modal interfaces such as TriMI \citep{zhu2025trimi} bypass whole-arm teleoperation to collect demonstrations in the wild.
+Motion-capture gloves such as DexCap \citep{wang2024dexcap} fuse magnetic finger tracking with wrist SLAM to collect dexterous data without desktop rigs.
+For arms and grippers, low-cost kinematic-replica leader-follower systems---ALOHA \citep{zhao2023aloha}, Mobile ALOHA \citep{fu2024mobilealoha}, GELLO \citep{wu2024gello}, and LeRobot \citep{cadene2026lerobot}---map leader encoder angles directly to follower joint commands with low latency.
+Recent open-source wearable exoskeletons extend this paradigm to hands with active force reflection.
+DOGlove \citep{zhang2025doglove} combines 21-DOF joint-motion sensing via rotary encoders with five servo-actuated Bowden-cable force-feedback channels and five fingertip vibrotactile actuators to aid fine manipulation.
+Wearable rehabilitation exoskeletons focus on self-aligning chains that shield human joints from parasitic reaction loads \citep{cempini2013selfalignment,buchholz1992anthropometric}.
+
+Published evaluations across these families concentrate on retargeting fidelity, task success rates, and policy throughput.
+Two operational problems remain underspecified across prior active leader-follower systems.
+First, coordinating start, stop, pose guards, and asymmetric timers across two independently watchdogged microcontrollers is rarely specified as a single state machine.
+Second, deterministic behavior when a host stalls, a USB cable pulls out, or one device refuses to enable mid-handshake is seldom verified before hardware assembly.
+\texttt{glove1} complements prior work with a fixed $18\tkx 13$ joint-space map onto \texttt{hand1} \citep{tk2026p09,tk2026p10}.
+It adds a torque-space current cap for reflected loads and a four-phase \texttt{Bridge.start()} sequence with \texttt{BaseException}-safe rollback.
+
+\subsection{Bilateral teleoperation, sampled-data haptics, and contact safety}\label{sec:rel_bilateral}
+
+Classical bilateral teleoperation frames force reflection as a trade-off between closed-loop stability and transparency across communication delays \citep{lawrence1993stability}.
+For sampled-data haptics coupled to a passive operator, \citet{colgate1997passivity} established the passivity bound linking virtual stiffness $K$, virtual damping $B$, physical damping $b$, and sample period $T$, namely \mbox{$b > KT/2 + |B|$}.
+That bound shows zero-order-hold energy injection destabilizes stiff virtual walls unless physical dissipation or passivity control compensates.
+In physical human-robot interaction, \mbox{ISO/TS~15066:2016} \citep{isots15066_2016} tabulates quasi-static and transient biomechanical force and pressure limits, including hand and finger thresholds.
+Machinery safety standards---\mbox{ISO~13849-1:2023} \citep{iso13849_1_2023} and \mbox{IEC~60204-1:2016} \citep{iec60204_1_2016}---formalize architectural safety categories, diagnostic coverage, and Stop Category~0/1 power removal.
+From a systems-safety view, \citet{leveson2012safer} and \citet{avizienis2004dependable} argue that safety constraints must be enforced structurally at the lowest competent control boundary.
+\citet{koopman2010better} further shows how hardware watchdogs fail when software services them during degraded operation.
+
+Classical passivity analyses assume linear torque actuation and well-characterized current loops.
+Smart serial servos such as the \texttt{XL330-M077-T} instead sense current on the \tkqty{5}{\volt} supply rail rather than the phase winding, yielding a square-root relation between supply current and stalled torque ($\tau \propto \sqrt{|I|}$).
+Under that nonlinearity, naive current-space scaling distorts multi-DOF force vectors, and host-side limits offer zero protection against serial corruption or host crashes.
+\texttt{glove1} claims neither sampled-data passivity nor conformance to ISO/TS~15066 or \mbox{ISO~13849-1}.
+Instead, it follows a defense-in-depth containment model \citep{tk2026p06}: three nested actuation bounds act below the host, the host rescales torques before squaring, and every host command is treated as an untrusted request.
+
+\subsection{Off-target verification of embedded and robotics software}\label{sec:rel_verify}
+
+Empirical studies show that physical robot testing is costly, slow, and risky, motivating simulation, dimensional checks, and off-target verification before deployment \citep{afzal2020challenges,timperley2018crashing,garcia2020robotics,ore2017dimensional,luckcuck2019formal}.
+Three complementary techniques underpin pre-fabrication software assurance:
+
+\begin{itemize}
+  \item \emph{Compiler sanitizers and floating-point rigor:}
+  tools such as ASan \citep{serebryany2012asan} and UBSan \citep{dietz2015integer} catch out-of-bounds memory accesses, signed integer overflow, and undefined shifts during host execution.
+  As \citet{goldberg1991floating}, \citet{higham2002accuracy}, \citet{monniaux2008pitfalls}, and \citet{darulova2014sound} show, fused multiply-add contraction, extended-precision registers, and algebraic reordering can shift numeric results across compiler flags even in standard C++.
+  Suppressing FP contraction explicitly and checking parity across optimization tiers prevents these shifts.
+
+  \item \emph{Differential and property-based testing:}
+  running two implementations on identical random inputs---combining differential testing \citep{mckeeman1998differential} with property-based generators such as QuickCheck \citep{claessen2000quickcheck}---exposes divergences without hand-coded expected outputs.
+  Unlike binary rehosting tools focused on crash oracles, differential replay against an executable model checks protocol state machines, integer wraparound, and error replies byte for byte.
+  It remains subject to the common-mode limit noted by \citet{knight1986experimental} and \citet{avizienis1985nversion}: a misunderstanding shared by both implementations passes silently.
+
+  \item \emph{Mutation testing:}
+  seeding small syntactic faults and tracking kill ratios checks whether a test suite enforces its safety assertions \citep{jia2011mutation,petrovic2022practical}.
+  Within the Total Kinematics series \citep{tk2026p02,tk2026p06,tk2026p10,tk2026p14}, mutation testing complements large-scale differential replay under the series review protocol~\citep{tk2026p01}.
+\end{itemize}
+
+\texttt{glove1} integrates all three techniques into its build.
+The exact C++17 firmware core (\tkpath{controller.cpp}, \tkpath{dxl2.h}, \tkpath{serial_tx.hpp}) compiles on the host with ASan, UBSan, and \texttt{-ffp-contract=off} across five optimization levels (from \texttt{-O0} to \texttt{-Os}) against a register-level fake \texttt{XL330} bus.
+A vendored verification script then replays seeded grammar and bus-fault campaigns differentially against Python \texttt{SimController} and evaluates deterministic safety mutants.

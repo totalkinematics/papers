@@ -1,0 +1,60 @@
+% =============================================================================
+% Paper 12: Section 7 -- Limitations, Open Issues, and Hardware Honesty
+% =============================================================================
+
+\section{Limitations, open issues, and hardware honesty}\label{sec:limitations}
+
+Pre-fabrication verification must state with equal precision what software checks establish and what only physical hardware testing can resolve.
+This section catalogs the remaining physical bench gates, architectural limits, upstream CAD holds, and open engineering tasks.
+
+\subsection{Explicit verification boundaries and unverified physical bench gates}\label{sec:lim_gates}
+
+No physical \texttt{glove1} or \texttt{hand1} hardware has been ordered, printed, wired, flashed, or bench-tested.
+No OpenRB-150 board, \texttt{XL330} servo, U2D2 Power Hub, \tkqty{3}{\ampere} ATC fuse, \texttt{D2} jumper, RealSense D405 camera, VIVE Tracker~3.0, or printed linkage exists yet.
+Six concrete physical and architectural boundaries remain open:
+
+\begin{enumerate}
+  \item \emph{Unverified silicon, bus, and peripheral bench gates:}
+  four physical bring-up gates cannot be retired by host compilation or fake-bus replay:
+  \begin{enumerate}
+    \item \emph{SAMD21 USB endpoint stall recovery:} confirming on real silicon that \texttt{UsbTxSink} detects \texttt{EP3} \texttt{BK1RDY}, holds \texttt{en=1} under \tkqty{50}{\hertz} \texttt{H} traffic for \tkqty{2}{\second} while unread, and recovers via \texttt{\textbackslash 0\textbackslash r\textbackslash n} framing.
+    \item \emph{Half-duplex \tkqty{1}{\mega\bit\per\second} \texttt{Serial1} timing, EEPROM latency, and pre-WDT boot window:} confirming the \tkqty{300}{\micro\second} \tkpath{BUS_IDLE_US} turnaround, RX echo skip, and \mbox{\texttt{read\_us} $\le \tkqty{5000}{\micro\second}$} (versus the \tkqty{3130}{\micro\second} wire model).
+    First factory-reset \texttt{E} must also finish inside \tkqty{3.5}{\second} with zero watchdog resets (reaching the $\approx$\tkqty{3.7}{\second} extreme would block start-up even though release stays fail-safe).
+    Because \texttt{setup()} invokes \texttt{controller->begin()} ahead of \texttt{watchdog\_begin()} without NVM WDT fuses programmed, a peripheral hang during \texttt{setup()} runs without MCU WDT coverage and relies on each servo's \tkqty{100}{\milli\second} bus watchdog.
+    \item \emph{Real \texttt{XL330-M077-T} electromechanical and watchdog behavior:} dynamometer calibration of~\eqref{eq:sqrt_torque_law} against the \tkqty{22.0}{\milli\meter} crank gates (at most \tkqty{324}{\gram} worn at \tkqty{155}{\milli\ampere}, \tkqty{463}{\gram} execution at \tkqty{318}{\milli\ampere}), verifying Data Range Error refusal above \tkpath{CURRENT_LIMIT}.
+    Bench checks must also confirm that \texttt{XL330} \tkpath{BUS_WATCHDOG} drops torque in Current Control Mode upon USB pull or MCU power loss.
+    Wiring check \texttt{W4} must measure \texttt{G13} voltage under load, where analysis predicts \tkqrange{3.1}{3.7}{\volt} in full seven-servo execution (at or below the \tkqty{3.7}{\volt} minimum).
+    \item \emph{Live host peripherals:} \texttt{RealSenseCamera}, \texttt{ViveTracker}, and physical dual-serial \texttt{glove1}-to-\texttt{hand1} teleoperation latency have never run against hardware; the adapters use \texttt{pyrealsense2} and \texttt{openvr}.
+  \end{enumerate}
+
+  \item \emph{Zero physical force feedback from \texttt{hand1} as designed:}
+  because \texttt{hand1} uses open-loop hobby PWM servos without joint encoders or current sensing \citep{tk2026p09,tk2026p10}, its estimate tracks the \tkqty{360}{\degree\per\second} slew on all 15 glove-driven joints (\tkqrange{458.3}{1284.6}{\degree\per\second} unloaded).
+  Physical teleoperation therefore reflects exactly \tkqty{0.0}{\newton\meter} of load.
+
+  \item \emph{Unslewed \texttt{hand1} startup snap beyond \tkqty{15}{\degree}:}
+  as shown in \cref{sec:map_bridge}, the \tkqty{15.0}{\degree} guard (\texttt{START\_HOME\_TOL\_DEG}) bounds only the operator's commanded offset from \texttt{HAND\_HOME}.
+  It does not bound physical \texttt{hand1} travel from an unmeasured closed fist (up to \tkqty{100}{\degree} snap at \tkqrange{963.2}{1284.6}{\degree\per\second}) or from gravity-settled wrist and forearm joints ($\pm\tkqty{45}{\degree}$, $\pm\tkqty{25}{\degree}$, and $\pm\tkqty{90}{\degree}$ at \tkqrange{114.1}{364.9}{\degree\per\second}).
+
+  \item \emph{Unproven haptic passivity, coupled hyperextension, and non-conformance to safety standards:}
+  static virtual-work reflection at \tkqty{100}{\hertz} ZOH without passivity control \citep{colgate1997passivity} has never been tested with a human hand, and the fake bus models zero inertia or friction.
+  The per-servo angle box in~\eqref{eq:fw_limit} permits coupled PIP hyperextension: \tkqty{-58.9}{\degree} (Size~M) and \tkqty{-59.0}{\degree} (Size~L) in the vendored 20,000-sample probe, versus PIP \tkqty{-56}{\degree} and MCP \tkqty{-76}{\degree} by corner enumeration in \texttt{docs/safety.md}.
+  \texttt{glove1} claims \emph{no} conformance to \mbox{ISO/TS~15066:2016} \citep{isots15066_2016}, \mbox{ISO~13849-1:2023} \citep{iso13849_1_2023}, or \mbox{IEC~60204-1:2016} \citep{iec60204_1_2016}; its current caps are engineering choices rather than certified functional-safety limits.
+
+  \item \emph{Non-atomic on-disk writes at \texttt{be72db4}:}
+  although in-memory rollback in \tkpath{Recorder.record()} is atomic at \texttt{be72db4}, on-disk \texttt{.npz} and \texttt{home.json} writes truncate targets in place; crash-atomic writers arrive only in later commits (\cref{sec:sys_host}).
+
+  \item \emph{Ten upstream CAD holds blocking physical wear:}
+  although the five-file \tkpath{firmware-app} pytest suite passes 216/216 tests with zero \texttt{xfail} markers at \texttt{be72db4}, physical build and wear remain blocked by ten \tkpath{strict=True} CAD owner-decision holds grouped under six tags in the companion CAD monograph~\citep{tk2026p11}.
+  Those tags cover carriage neck stress (\tkpath{GLOVE1-CAD-1}, \tkqrange{188}{479}{\mega\pascal}), the \tkqty{0.4}{\milli\meter} \texttt{link2} stud wall (\texttt{C24}), and zero rack ball-link clearance in both sizes (\tkpath{GLOVE1-CAD-4}).
+  They also cover 11/13 blocked rear cable exits (\tkpath{GLOVE1-CAD-5}), thumb yaw and prism geometry on \tkpath{standin_hand_M} (\tkpath{GLOVE1-CAD-10}, $+\tkqty{36.1}{\degree}$), and cover post, D405 camera, and VIVE tracker clearances (\texttt{M23}).
+\end{enumerate}
+
+\subsection{Open engineering tasks}\label{sec:lim_snapshot}
+
+Four non-blocking software and bench engineering tasks remain open before physical bring-up:
+\begin{enumerate}
+  \item In \texttt{firmware.ino}, enable the hardware watchdog (\texttt{watchdog\_begin()}) ahead of \texttt{controller->begin()} (safe since \texttt{configure()} feeds the WDT every \tkqty{265}{\milli\second} or less, below the \tkqty{431}{\milli\second} floor) and mirror the verification runner into \texttt{glove1}'s repository CI.
+  \item Harmonize the three hyperextension reporting methods (analytic CAD range, 20,000-sample probe, and servo-box corner enumeration) at the post-merge commit.
+  \item Calibrate~\eqref{eq:sqrt_torque_law} and physical \tkqty{22.0}{\milli\meter} crank forces on a bench dynamometer and scale.
+  \item Recompute host mapping transfer curves against the merged CAD kinematics parameters whenever linkage geometry changes.
+\end{enumerate}

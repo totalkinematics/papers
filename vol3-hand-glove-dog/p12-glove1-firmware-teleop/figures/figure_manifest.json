@@ -1,0 +1,336 @@
+{
+  "paper": "P12: glove1 OpenRB-150 (SAMD21) firmware and cross-repo teleoperation (glove1 to hand1)",
+  "paper_dir": "papers/vol3-hand-glove-dog/p12-glove1-firmware-teleop",
+  "paths": "relative to the paper directory, as in the \\includegraphics calls of sections/*.tex",
+  "generated": "2026-12-09",
+  "figure_count": 7,
+  "inline_tikz_schematic_count": 4,
+  "total_numbered_figures": 10,
+  "rebuild": {
+    "all": "python -B figures/make_all.py",
+    "one": "python -B figures/<stem>.py",
+    "interpreter": ".venv/bin/python -B (PYTHONDONTWRITEBYTECODE=1)",
+    "environment": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "MPLBACKEND": "Agg"
+    },
+    "shared_helper": "figures/_p12_common.py (puts the design system on sys.path relative to itself, applies the house style, drawing primitives, layout QA)",
+    "make_all_gate": "stops on any failed assert, any warning or any layout QA note",
+    "last_make_all": "7 figures rendered, 0 QA notes, 0 warnings",
+    "verification_data": "python -B scripts/run_p12_verification.py -> figures/data/verification_results.json"
+  },
+  "style": {
+    "module": "papers/_design_system/tk_plot_style.py (apply_tk_style, tk_figure, save_tk_fig, palette, TK_CYCLE, TK_DASHES, TK_PLATE_TONES, TK_SEQUENTIAL_STOPS, TK_DIVERGING_STOPS)",
+    "widths_in": {
+      "text": 4.6,
+      "wide": 6.5
+    },
+    "bbox_inches_tight": false,
+    "font": "Inter, embedded TrueType subsets (pdf.fonttype 42); no Type 3 fonts",
+    "sizes_pt": {
+      "labels": 8,
+      "ticks": 7,
+      "minimum_text": 7
+    },
+    "data_linewidth_pt": 1.2,
+    "background": "#FFFFFF",
+    "grid": "#E2E6EC, dashed",
+    "axes_linewidth_pt": 0.6,
+    "spines": "left and bottom only",
+    "text_colours": {
+      "ink": "#15171C",
+      "slatedeep": "#3A4150",
+      "slate": "#6A7282",
+      "cobalt": "#2C5896",
+      "amberdeep (honesty tags)": "#8C5E14"
+    },
+    "series_encoding": "TK_CYCLE colours always paired with TK_DASHES, hatching or fill/outline contrast, so every series reads in grayscale and under colour-vision deficiency",
+    "png": "300 dpi, RGB, opaque white"
+  },
+  "hardware_status": "No glove1 or hand1 hardware has been built; the firmware is compiled, never flashed. The hand1 design has no load sensors and reflects 0.0 N·m, so feedback exists only in SimHand1. Figures draw physical devices dashed and tag them; simulated and illustrative content is labelled in the figure.",
+  "latex_placement": "Two four-panel wide (6.5 in) figures (Figs. 3, 10) are placed at native 1:1 width via \\tkwidegraphic{figures/<stem>.pdf} inside figure*, and five text-width (4.6 in) data figures (Fig. 2, Fig. 5b, Fig. 6, Fig. 8, Fig. 9) are placed at native 1:1 width via \\includegraphics[width=\\linewidth]{figures/<stem>.pdf} inside figure [tbp]. Four system/protocol schematics (Fig. 1, Fig. 4, Fig. 5a, Fig. 7) are drawn as pure-Inter inline TikZ at text-tier width (<= 4.57 in) using house tk* palette tokens. Zero figures are rescaled.",
+  "automated_checks": {
+    "layout_qa": "_p12_common.qa_report and qa_lines on every render (clipping, text overlap, spill off the canvas, text touched by a line): 0 notes for all 7",
+    "tk_style_warnings": 0,
+    "pdf": "MediaBox width 468.0 pt (6.5 in) or 331.2 pt (4.6 in); fonts are Inter subsets only, embedded as FontFile2; no Type 3; Creator tk_plot_style 1.0",
+    "png": "RGB, 300 dpi, white corners, width 1950 px (wide) or 1380 px (text)",
+    "rendered_text": "every string is Inter, at least 7 pt, in an allowed ink colour, with typographic apostrophes and none of the series banned words",
+    "path_leaks": "0 absolute user or home paths in scripts, PDFs, PNGs and this manifest"
+  },
+  "inline_tikz_schematics": [
+    {
+      "figure_number": 1,
+      "label": "fig:fig_glove1_firmware_and_host_architecture_openrb150",
+      "file": "sections/03_system_overview.tex",
+      "tier": "text",
+      "width_cm": 11.6,
+      "content": "Four-lane system architecture (Host Python, OpenRB-150 Firmware, 13-servo bus split into radial/ulnar chains, and Build strip) with three numbered actuation bounds and honesty tags."
+    },
+    {
+      "figure_number": 4,
+      "label": "fig:fig_bridge_start_rollback_sequence_glove1_hand1",
+      "file": "sections/05_mapping_and_teleop.tex",
+      "tier": "text",
+      "width_cm": 11.55,
+      "content": "Four-phase Bridge.start() sequence across CLI, glove1, Bridge, and hand1 lifelines, plus _rollback(), one step(), and stop()."
+    },
+    {
+      "figure_number": "5a",
+      "label": "fig:fig_differential_replay_fuzz_architecture_421456_replies",
+      "file": "sections/06_verification.tex",
+      "tier": "text",
+      "width_cm": 11.55,
+      "content": "Differential replay harness linking unmodified C++ firmware core (ASan+UBSan against fake_bus.hpp) and Python SimController under a shared seeded script generator and byte-exact comparator."
+    },
+    {
+      "figure_number": 7,
+      "label": "fig:tagged_resync_sequence",
+      "file": "sections/09_appendices.tex",
+      "tier": "text",
+      "width_cm": 11.55,
+      "content": "Host tagged resynchronization protocol in app/link.py (\\x00\\n command poison, session-unique V <seq>, up to 1,024-line drain)."
+    }
+  ],
+  "figures": [
+    {
+      "stem": "fig_firmware_tick_timing_and_release_budget_ladder",
+      "figure_number": 2,
+      "pdf": "figures/fig_firmware_tick_timing_and_release_budget_ladder.pdf",
+      "png": "figures/fig_firmware_tick_timing_and_release_budget_ladder.png",
+      "script": "figures/fig_firmware_tick_timing_and_release_budget_ladder.py",
+      "tier": "text",
+      "width_in": 4.6,
+      "height_in": 3.12,
+      "png_px": [
+        1380,
+        936
+      ],
+      "dpi": 300,
+      "png_mode": "RGB",
+      "pdf_bytes": 32287,
+      "png_bytes": 143661,
+      "tex": {
+        "file": "sections/04_firmware_safety.tex",
+        "line": 109,
+        "environment": "figure",
+        "label": "fig:fig_firmware_tick_timing_and_release_budget_ladder",
+        "include": "\\includegraphics[width=\\linewidth]{figures/fig_firmware_tick_timing_and_release_budget_ladder.pdf}"
+      },
+      "content": "(a) Nominal unstuffed 1 Mbit/s wire occupancy of one 10 ms control tick against the 5,000 us read_us gate. (b) Factory-fresh glove1 E duration envelope (2.14-2.79 s source estimate vs. ~3.7 s derived extreme) against ENABLE_TIMEOUT_S (3.5 s).",
+      "evidence_class": [
+        "design",
+        "derived",
+        "source estimate (glove1 E 2.14-2.79 s)",
+        "derived bound stated in the paper (~3.7 s)"
+      ],
+      "qa": {
+        "layout_qa_notes": 0,
+        "tk_style_warnings": 0
+      }
+    },
+    {
+      "stem": "fig_mapping_current_cap_transfer_curves",
+      "figure_number": 3,
+      "pdf": "figures/fig_mapping_current_cap_transfer_curves.pdf",
+      "png": "figures/fig_mapping_current_cap_transfer_curves.png",
+      "script": "figures/fig_mapping_current_cap_transfer_curves.py",
+      "tier": "wide",
+      "width_in": 6.5,
+      "height_in": 4.62,
+      "png_px": [
+        1950,
+        1386
+      ],
+      "dpi": 300,
+      "png_mode": "RGB",
+      "pdf_bytes": 34908,
+      "png_bytes": 316480,
+      "tex": {
+        "file": "sections/05_mapping_and_teleop.tex",
+        "line": 122,
+        "environment": "figure*",
+        "label": "fig:fig_mapping_current_cap_transfer_curves",
+        "include": "\\tkwidegraphic{figures/fig_mapping_current_cap_transfer_curves.pdf}"
+      },
+      "content": "(a) XL330-M077-T square-root torque law vs linear stall slope; (b) per-servo transfer curves (direct-labelled clip vs cap); (c) servo-space direction error; (d) magnitude sweep up to 1e300 N·m.",
+      "evidence_class": [
+        "derived"
+      ],
+      "qa": {
+        "layout_qa_notes": 0,
+        "tk_style_warnings": 0
+      }
+    },
+    {
+      "stem": "fig_differential_replay_fuzz_architecture_421456_replies",
+      "figure_number": "5b",
+      "pdf": "figures/fig_differential_replay_fuzz_architecture_421456_replies.pdf",
+      "png": "figures/fig_differential_replay_fuzz_architecture_421456_replies.png",
+      "script": "figures/fig_differential_replay_fuzz_architecture_421456_replies.py",
+      "tier": "text",
+      "width_in": 4.6,
+      "height_in": 1.98,
+      "png_px": [
+        1380,
+        594
+      ],
+      "dpi": 300,
+      "png_mode": "RGB",
+      "pdf_bytes": 30736,
+      "png_bytes": 89283,
+      "tex": {
+        "file": "sections/06_verification.tex",
+        "line": 116,
+        "environment": "figure",
+        "label": "fig:fig_differential_replay_fuzz_architecture_421456_replies",
+        "include": "\\includegraphics[width=\\linewidth]{figures/fig_differential_replay_fuzz_architecture_421456_replies.pdf}"
+      },
+      "content": "Panel (b) of Figure 5: verified reply counts per build tier across all four vendored differential campaigns loaded from figures/data/verification_results.json at be72db4 (paired with inline TikZ panel a).",
+      "evidence_class": [
+        "vendored-verification"
+      ],
+      "qa": {
+        "layout_qa_notes": 0,
+        "tk_style_warnings": 0
+      }
+    },
+    {
+      "stem": "fig_line_protocol_robustness_tx_poison_and_tagged_resync",
+      "figure_number": 6,
+      "pdf": "figures/fig_line_protocol_robustness_tx_poison_and_tagged_resync.pdf",
+      "png": "figures/fig_line_protocol_robustness_tx_poison_and_tagged_resync.png",
+      "script": "figures/fig_line_protocol_robustness_tx_poison_and_tagged_resync.py",
+      "tier": "text",
+      "width_in": 4.6,
+      "height_in": 2.66,
+      "png_px": [
+        1380,
+        798
+      ],
+      "dpi": 300,
+      "png_mode": "RGB",
+      "pdf_bytes": 34075,
+      "png_bytes": 153381,
+      "tex": {
+        "file": "sections/09_appendices.tex",
+        "line": 25,
+        "environment": "figure",
+        "label": "fig:fig_line_protocol_robustness_tx_poison_and_tagged_resync",
+        "include": "\\includegraphics[width=\\linewidth]{figures/fig_line_protocol_robustness_tx_poison_and_tagged_resync.pdf}"
+      },
+      "content": "USB IN-endpoint stall timeline (0-300 ms) contrasting stock SAMD blocking send() (70-260 ms) against non-blocking ReplyTx (60 ms stall eviction, 10 ms ticks continuing), plus 3 B \\0\\r\\n poison framing strip and live be72db4 framing-fuzz counts.",
+      "evidence_class": [
+        "design",
+        "illustrative timeline of documented bounds",
+        "vendored-verification"
+      ],
+      "qa": {
+        "layout_qa_notes": 0,
+        "tk_style_warnings": 0
+      }
+    },
+    {
+      "stem": "fig_servo_bus_power_budget_worn_vs_execution",
+      "figure_number": 8,
+      "pdf": "figures/fig_servo_bus_power_budget_worn_vs_execution.pdf",
+      "png": "figures/fig_servo_bus_power_budget_worn_vs_execution.png",
+      "script": "figures/fig_servo_bus_power_budget_worn_vs_execution.py",
+      "tier": "text",
+      "width_in": 4.6,
+      "height_in": 2.28,
+      "png_px": [
+        1380,
+        684
+      ],
+      "dpi": 300,
+      "png_mode": "RGB",
+      "pdf_bytes": 21620,
+      "png_bytes": 106602,
+      "tex": {
+        "file": "sections/09_appendices.tex",
+        "line": 169,
+        "environment": "figure",
+        "label": "fig:fig_servo_bus_power_budget_worn_vs_execution",
+        "include": "\\includegraphics[width=\\linewidth]{figures/fig_servo_bus_power_budget_worn_vs_execution.pdf}"
+      },
+      "content": "Modeled terminal voltage at seventh radial servo G13 across 7 x 180 mm hops (26-28 AWG, new 10 mOhm and aged 20 mOhm JST EH contacts) against the 3.7 V XL330 datasheet minimum.",
+      "evidence_class": [
+        "derived",
+        "analysis range"
+      ],
+      "qa": {
+        "layout_qa_notes": 0,
+        "tk_style_warnings": 0
+      }
+    },
+    {
+      "stem": "fig_fuzz_reply_class_coverage_seeds_0_299",
+      "figure_number": 9,
+      "pdf": "figures/fig_fuzz_reply_class_coverage_seeds_0_299.pdf",
+      "png": "figures/fig_fuzz_reply_class_coverage_seeds_0_299.png",
+      "script": "figures/fig_fuzz_reply_class_coverage_seeds_0_299.py",
+      "tier": "text",
+      "width_in": 4.6,
+      "height_in": 4.26,
+      "png_px": [
+        1380,
+        1278
+      ],
+      "dpi": 300,
+      "png_mode": "RGB",
+      "pdf_bytes": 30497,
+      "png_bytes": 220463,
+      "tex": {
+        "file": "sections/09_appendices.tex",
+        "line": 200,
+        "environment": "figure",
+        "label": "fig:fig_fuzz_reply_class_coverage_seeds_0_299",
+        "include": "\\includegraphics[width=\\linewidth]{figures/fig_fuzz_reply_class_coverage_seeds_0_299.pdf}"
+      },
+      "content": "Log-scale dot plot of 100% itemized reply-class counts loaded from figures/data/verification_results.json at be72db4: (a) five-tier grammar (115,531 replies/tier, 22 classes); (b) bus-fault injection (36,112 replies, 19 classes).",
+      "evidence_class": [
+        "vendored-verification"
+      ],
+      "qa": {
+        "layout_qa_notes": 0,
+        "tk_style_warnings": 0
+      }
+    },
+    {
+      "stem": "fig_simhand1_blocked_finger_feedback_trace",
+      "figure_number": 10,
+      "pdf": "figures/fig_simhand1_blocked_finger_feedback_trace.pdf",
+      "png": "figures/fig_simhand1_blocked_finger_feedback_trace.png",
+      "script": "figures/fig_simhand1_blocked_finger_feedback_trace.py",
+      "tier": "wide",
+      "width_in": 6.5,
+      "height_in": 4.63,
+      "png_px": [
+        1950,
+        1389
+      ],
+      "dpi": 300,
+      "png_mode": "RGB",
+      "pdf_bytes": 31665,
+      "png_bytes": 224891,
+      "tex": {
+        "file": "sections/09_appendices.tex",
+        "line": 217,
+        "environment": "figure*",
+        "label": "fig:fig_simhand1_blocked_finger_feedback_trace",
+        "include": "\\tkwidegraphic{figures/fig_simhand1_blocked_finger_feedback_trace.pdf}"
+      },
+      "content": "Four-panel simulated 10 ms Bridge.step() blocked-finger trace (SimController + SimHand1, Size M, g = 1.0, 1.2 pt house data lines, house tint tokens): (a) angles, (b) lag load, (c) operator torque, (d) servo currents under the 155 mA worn cap.",
+      "evidence_class": [
+        "simulated-illustrative"
+      ],
+      "qa": {
+        "layout_qa_notes": 0,
+        "tk_style_warnings": 0
+      }
+    }
+  ]
+}

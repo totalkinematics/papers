@@ -1,0 +1,76 @@
+% =============================================================================
+% Paper 12: Section 1 -- Introduction
+% =============================================================================
+
+\section{Introduction}\label{sec:intro}
+
+Wearable hand exoskeletons and kinematic-replica leaders are primary interfaces for teleoperating dexterous robot hands and collecting human demonstrations \citep{zhao2023aloha,wu2024gello,wang2024dexcap,zhang2025doglove,cadene2026lerobot}.
+When an interface is purely passive---tracking fingers via vision, magnetic sensors, or unpowered potentiometers \citep{handa2020dexpilot,chi2024umi}---software faults degrade throughput without threatening physical injury.
+The safety calculus changes once actuators are mounted on the human hand to reflect contact forces.
+In an exoskeleton that reflects force, every servo sits in direct mechanical series with the operator's phalanges and metacarpals.
+Under those conditions, the host workstation cannot be trusted as a safety layer.
+Python garbage-collection pauses, OS USB scheduling jitter, partial serial frames, user-space hangs, and interrupts can stall or corrupt commands at any moment.
+How hard and how long an actuator can push therefore depends on the microcontroller firmware, the servo control table, and the power-distribution path below the host \citep{leveson2012safer,koopman2010better}.
+
+Despite this hazard surface, force-feedback glove papers focus mostly on linkage kinematics, sensing, and task success rates \citep{zhang2025doglove,cempini2013selfalignment}.
+Their firmware is rarely specified as a formal hierarchy of actuation bounds and time-budgeted release paths.
+Subtle peripheral traps---blocking USB serial writes, servo EEPROM write ordering, or telemetry polling that pets a faulted actuator's watchdog---are seldom audited before hardware bring-up.
+Conversely, embedded verification work focuses largely on finding memory-safety crashes in opaque binaries rather than proving reply-level semantic parity between a deterministic controller and an executable model across optimization tiers and bus faults \citep{mckeeman1998differential,serebryany2012asan,dietz2015integer,monniaux2008pitfalls}.
+
+This monograph addresses that gap for the \texttt{glove1} exoskeleton, a 13-actuator (\texttt{XL330-M077-T}) force-feedback device in the Total Kinematics series \citep{tk2026p04,tk2026p11}.
+The companion mechanical monograph \citep{tk2026p11} covers \texttt{glove1}'s parametric linkage geometry, pinch clearances, stress, and ergonomic fit.
+Here we give the architectural, mathematical, and verification treatment of \texttt{glove1}'s firmware, host stack, and cross-repository teleoperation with the 18-DOF \texttt{hand1} hand \citep{tk2026p09,tk2026p10}.
+
+\subsection{Target platform and architectural thesis}\label{sec:intro_thesis}
+
+A ROBOTIS OpenRB-150 board (Microchip ATSAMD21G18A Cortex-M0+ MCU) controls \texttt{glove1} (\tkqty{262144}{\byte} flash, \tkqty{32768}{\byte} SRAM, USB-C CDC, and a hardware \texttt{Serial1} half-duplex TTL DYNAMIXEL bus).
+The board drives 13 \texttt{XL330-M077-T} servos (\tkrange{\texttt{G01}}{\texttt{G13}}) across two daisy chains powered through a U2D2 Power Hub behind a \tkqty{3}{\ampere} inline ATC blade fuse.
+Throughout this paper, ``dual-watchdog current control'' refers to the two hardware watchdogs below the host---each servo's \tkqty{100}{\milli\second} \texttt{XL330} bus watchdog and the nominal \tkqty{500}{\milli\second} SAMD21 hardware watchdog timer (WDT)---backing the firmware's \tkqty{100}{\milli\second} software link timer.
+Our engineering thesis rests on three claims tested in software prior to fabrication:
+
+\begin{enumerate}
+  \item \emph{Three non-host actuation bounds and five time-bounded release paths:}
+  a compact, sensor-free C++17 firmware (\tkqty{28896}{\byte} flash, \tkqty{7604}{\byte} static RAM, zero warnings, zero third-party libraries) enforces all actuation caps below the host.
+  The three layers are a boot-latched clamp (\tkqty{155}{\milli\ampere} worn, \tkqty{318}{\milli\ampere} execution) set by a five-sample jumper on pin \texttt{D2}, each servo's EEPROM \texttt{CURRENT\_LIMIT} written before \texttt{OPERATING\_MODE} with readback, and physical stall torque.
+  Replacing the vendor transport library with a stateless Protocol~2.0 engine (\texttt{dxl2.h}) and a non-blocking USB CDC transmitter (\texttt{UsbTxSink} and \texttt{ReplyTx}) removes \tkqrange{70}{260}{\milli\second} SAMD21 stall freezes.
+  Five explicit release paths (\texttt{boot}, \texttt{stop}, \texttt{link}, \texttt{bus}, \texttt{fault}) enforce a \tkqty{120}{\milli\second} release budget, backed by deaf-servo quiet-bus retries and the nominal \tkqty{500}{\milli\second} hardware WDT (\cref{sec:fw_bounds,sec:fw_release}).
+
+  \item \emph{Bit-exact differential replay across optimization tiers:}
+  the hardware-free control core (\tkpath{controller.cpp}, \tkpath{dxl2.h}, and \tkpath{serial_tx.hpp}) stays separate from the thin SAMD21 shim (\tkpath{firmware.ino}).
+  The exact embedded C++ sources compile on the host under AddressSanitizer (ASan) and UndefinedBehaviorSanitizer (UBSan) across \texttt{-O0} through \texttt{-Os}, with \texttt{-ffp-contract=off}, against a register-level fake bus.
+  Replaying seeded scripts through the C++ core and Python \texttt{SimController} via a vendored runner yields byte-exact parity at \texttt{be72db4}: 115,531 replies per tier across five optimization levels (577,655 build-replies).
+  Injected bus faults (36,112 replies), wraparound boundary scripts (4,692 replies), and the repository's seven-seed test (755 replies) all finish with zero divergences and empty sanitizer logs (\cref{sec:ver_diff}).
+
+  \item \emph{Direction-preserving torque capping and fail-closed teleoperation:}
+  because the \texttt{XL330-M077-T} senses \tkqty{5}{\volt} supply current rather than phase current, stalled torque obeys \mbox{$\tau(I) \propto \sqrt{|I|}$}.
+  Pre-normalizing virtual-work joint torques per independent arm block (three servos per finger arm, four on the thumb arm) before squaring preserves wrench direction ($\cos\theta = 1$ within binary64 rounding) and prevents overflow up to \tkqty{1e300}{\newton\meter}.
+  A lower-binade IEEE-754 rounding backstop yields zero cap overshoots across 8,000 near-cap probes.
+  Across repositories, a four-phase \texttt{Bridge.start()} sequence respects the asymmetric timer hierarchy between \texttt{glove1} (\tkqty{3.5}{\second} enable, \tkqty{100}{\milli\second} link) and \texttt{hand1} (\tkqty{300}{\milli\second} link, \tkqty{50}{\milli\second} serial, $\approx$\tkqty{7}{\milli\second} RAM enable).
+  Failure at any request triggers \tkpath{BaseException}-safe rollback (\cref{sec:map_torque,sec:map_bridge}).
+\end{enumerate}
+
+\subsection{Scope, revision anchor, and hardware honesty}\label{sec:intro_honesty}
+
+No \texttt{glove1} or \texttt{hand1} hardware has been built (\cref{sec:limitations}).
+Every quantitative result comes from static analysis, cross-compilation, analytical bus and power models, sanitized host builds, differential replay, mutation analysis, and simulation.
+Primary source line numbers, tests, and provenance are pinned to commit \texttt{be72db4} (full hash and branch in Appendix~\ref{app:repro}, Table~\ref{tab:appendix_reproducibility}; 82~commits and 25~files above fork base \texttt{eeb437d}, 216/216 passing non-CAD pytest tests).
+Later commits (\texttt{c674d2f}, \texttt{5939fb4}, and post-pin \texttt{8a085b1}) refined documentation, added disk writers, merged the parallel CAD slice, or expanded tests without altering the firmware core, Python model, or mapping logic; each is traced explicitly so revision boundaries stay clear.
+
+We preserve five safety caveats alongside these software verification findings:
+\begin{itemize}
+  \item \tkpath{START_HOME_TOL_DEG} (\tkqty{15.0}{\degree}) caps only the commanded offset from \tkpath{HAND_HOME}, not unslewed physical \texttt{hand1} motion (\tkqrange{114.1}{1284.6}{\degree\per\second}) from an unhomed or limp pose.
+  \item Per-servo firmware angle boxes do not prevent coupled human finger hyperextension.
+  \item At \texttt{be72db4}, in-memory episode rollback is atomic, whereas on-disk \texttt{.npz} and \texttt{home.json} writes are in-place and non-atomic.
+  \item \texttt{hand1} as designed uses open-loop PWM servos with no load sensing, so physical teleoperation reflects \tkqty{0.0}{\newton\meter}.
+  \item Physical powered wear remains blocked by ten \texttt{strict=True} CAD holds in the companion CAD monograph~\citep{tk2026p11}.
+\end{itemize}
+
+\subsection{Paper organization}\label{sec:intro_org}
+
+\Cref{sec:related} positions \texttt{glove1} against dexterous teleoperation interfaces, bilateral safety, and off-target verification.
+\Cref{sec:system} details the OpenRB-150 hardware design, single-source configuration, cross-compile footprint, host stack, and line protocol.
+\Cref{sec:firmware} specifies the three actuation bounds, custom Protocol~2.0 transport, bus timing budgets, five release paths, quiet-bus retries, and non-blocking USB CDC transmitter.
+\Cref{sec:mapping_teleop} develops the $18\tkx 13$ \texttt{glove1}-to-\texttt{hand1} map, the square-root torque law, pre-squaring torque-space capping, and the fail-closed \texttt{Bridge} handshake.
+\Cref{sec:verification} reports the five release gates, differential replay campaigns, mutation analysis, and compiled cross-repository \texttt{hand1} parity checks.
+\Cref{sec:limitations} catalogs unverified bench gates, open tasks, and upstream CAD holds, and \cref{sec:conclusion} summarizes conclusions and hardware bring-up steps.
+Appendices~\tkrange{\ref{app:protocol}}{\ref{app:repro}} compile the wire protocol reference, joint map, voltage-drop budget, reply-class coverage, simulated blocked-finger trace, and software reproducibility manifest.

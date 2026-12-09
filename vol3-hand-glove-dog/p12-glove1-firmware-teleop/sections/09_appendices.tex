@@ -1,0 +1,272 @@
+% =============================================================================
+% Paper 12: Appendices A.1 -- A.6
+% =============================================================================
+
+\section{Technical reference, budgets, and verification records}\label{app:all}
+
+This appendix consolidates the wire-protocol framing specification and full error catalog, the 18-joint \texttt{glove1}-to-\texttt{hand1} map and startup-speed table, the analytical servo-bus power and voltage-drop budget, the itemized differential reply-class distributions, a simulated blocked-finger teleoperation trace, and the software reproducibility manifest.
+Every quantitative record traces to pinned commits \texttt{glove1@be72db4} and \texttt{hand1@336cc74}; no physical hardware has been built.
+
+\subsection{Line protocol reference, error strings, and framing checks}\label{app:protocol}
+
+On ATSAMD21G18A silicon, the stock \texttt{arduino:samd} stack exposes a blocking USB write hazard that threatens the \tkqty{120}{\milli\second} release budget (\cref{sec:fw_usb}).
+Its \texttt{availableForWrite()} returns \texttt{63} without inspecting endpoint status, so \texttt{Serial.println()} invokes \texttt{USBDeviceClass::send()} twice and can spin-block up to \tkqty{70}{\milli\second} per stalled \tkqty{64}{\byte} Bulk~IN packet, freezing a naive loop for \tkqrange{70}{260}{\milli\second} when the host stops reading.
+\texttt{glove1} avoids that freeze by pairing \texttt{UsbTxSink} with \texttt{ReplyTx}: the sink inspects \texttt{EP3} \texttt{BK1RDY} directly, while the ring buffers \tkqty{2048}{\byte} (6.25\% of SRAM), emits at most one \tkqty{63}{\byte} chunk per loop pass, evicts the oldest complete line after \texttt{STALL\_TIMEOUT\_MS}~$=$ \tkqty{60}{\milli\second} without progress, and latches a three-byte poison separator (\texttt{\textbackslash 0\textbackslash r\textbackslash n}) whenever a partially transmitted line is dropped.
+In the vendored framing-fuzz suite at \texttt{be72db4} (\texttt{scripts/}\allowbreak\texttt{run\_p12\_verification.py}), 10,000 \texttt{ReplyTx} operations (3,011 queued lines: 224 delivered intact, 2,285 clean whole-line drops, and 502 poisoned partial drops) plus 5,000 adversarial \texttt{dxl2} packets (986 valid, 4,014 rejected, 992 \texttt{0x80} hardware alerts preserved) yielded zero forged or spliced frames, zero false accepts, and empty sanitizer logs (Figure~\ref{fig:fig_line_protocol_robustness_tx_poison_and_tagged_resync}).
+
+Above USB, \texttt{app/link.py} pairs firmware poison framing with tagged host resynchronization after any timeout, garbage line, or NUL-poisoned prefix (Figure~\ref{fig:tagged_resync_sequence}).
+\texttt{SerialLink} prepends \texttt{\textbackslash x00\textbackslash n} to poison any partial command lingering in \texttt{Controller::feed()}, sends \mbox{\texttt{V <seq>\textbackslash n}} with a session-unique cryptographic tag \mbox{$\mathtt{seq} = (\mathtt{session} \ll 40) \mid (\mathtt{rand}_{39} + 1)$}, and drains up to 1,024 lines until the first clean printable-ASCII reply carrying \texttt{<seq>} arrives.
+The initial flush expands its deadline to $\max(\text{budget}, \tkqty{3.5}{\second})$ whenever the base timeout is at least \tkqty{0.5}{\second}, and a flush failure during \texttt{X} leaves \texttt{X\textbackslash n} queued behind the probe in FIFO order.
+
+Inbound command parsing inside \texttt{Controller::feed()} reads at most \tkqty{256}{\byte} per loop pass and applies three ordered framing checks before argument or state handling.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_line_protocol_robustness_tx_poison_and_tagged_resync.pdf}
+  \caption{Non-blocking transmission and \texttt{\textbackslash 0\textbackslash r\textbackslash n} poison framing keep a stalled USB host from breaching the \tkqty{120}{\milli\second} release budget or splicing truncated replies. Analytical bounds and host fuzzing at \texttt{be72db4}; silicon USB stall behavior remains a physical bench gate.}
+  \label{fig:fig_line_protocol_robustness_tx_poison_and_tagged_resync}
+\end{figure}
+
+\begin{figure}[tbp]
+  \centering
+  \begin{tikzpicture}[
+    x=1cm, y=1cm,
+    >=Stealth,
+    actor/.style={draw=tkslatedeep, fill=tktint, line width=0.55pt, rounded corners=1.2pt,
+      font=\tkfigticks, text=tkink, align=center, minimum width=2.85cm, minimum height=0.62cm,
+      inner sep=2pt},
+    hon/.style={draw=tkamber, fill=tkpaper, line width=0.5pt, font=\tkfigticks, text=tkamberdeep,
+      inner sep=2pt},
+    req/.style={draw=tkslatedeep, line width=0.75pt, -{Stealth[length=3.8pt,width=2.5pt]}},
+    ret/.style={draw=tkslatedeep, line width=0.75pt, dash pattern=on 2.6pt off 1.8pt,
+      -{Stealth[length=3.8pt,width=2.5pt]}}
+  ]
+    % 11.55 cm wide (4.55 in) host tagged resync sequence (1.04 cm message pitch)
+    % Every message title and its gloss sit grouped directly ABOVE their own arrow.
+    \def\xH{2.95}\def\xG{9.30}
+    \node[hon, anchor=east] at (11.55,5.76) {software protocol; board timing: bench gate};
+
+    \node[actor] (hH) at (\xH,5.18) {\textbf{Host} (app/link.py)\\[-1pt]SerialLink};
+    \node[actor] (hG) at (\xG,5.18) {\textbf{glove1 firmware}\\[-1pt]Controller::feed()};
+
+    \draw[draw=tkslate, line width=0.5pt, dash pattern=on 2.4pt off 1.8pt] (\xH,4.87) -- (\xH,0.22);
+    \draw[draw=tkslate, line width=0.5pt, dash pattern=on 2.4pt off 1.8pt] (\xG,4.87) -- (\xG,0.22);
+
+    % Trigger diamond (well clear above Message 1)
+    \fill[tkcobalt] (\xH,4.54) ++(0,0.09) -- ++(0.09,-0.09) -- ++(-0.09,-0.09) -- ++(-0.09,0.09) -- cycle;
+    \node[font=\tkfigticks, text=tkink, anchor=west] at (\xH+0.18,4.54)
+      {trigger: timeout, garbage, or NUL-poisoned line};
+
+    % Four messages spaced by 1.04 cm; bold command + slate gloss grouped above each arrow
+    \draw[req] (\xH,3.52) -- (\xG,3.52);
+    \node[font=\tkfigticks\bfseries, text=tkink, anchor=south] at (6.12,3.82) {\textbackslash x00\textbackslash n};
+    \node[font=\tkfigticks, text=tkslatedeep, anchor=south] at (6.12,3.56)
+      {poisons any half-received command line};
+
+    \draw[req] (\xH,2.48) -- (\xG,2.48);
+    \node[font=\tkfigticks\bfseries, text=tkink, anchor=south] at (6.12,2.78) {V <seq>\textbackslash n};
+    \node[font=\tkfigticks, text=tkslatedeep, anchor=south] at (6.12,2.52)
+      {seq = (session {<}{<} 40) | (39-bit random + 1)};
+
+    \draw[ret] (\xG,1.44) -- (\xH,1.44);
+    \node[font=\tkfigticks\bfseries, text=tkink, anchor=south] at (6.12,1.74) {ERR bad byte in line};
+    \node[font=\tkfigticks, text=tkslatedeep, anchor=south] at (6.12,1.48)
+      {truncated prefix runs nothing; host discards};
+
+    \draw[ret] (\xG,0.40) -- (\xH,0.40);
+    \node[font=\tkfigticks\bfseries, text=tkink, anchor=south] at (6.12,0.70) {OK glove1 ... <seq>};
+    \node[font=\tkfigticks, text=tkslatedeep, anchor=south] at (6.12,0.44)
+      {first clean printable-ASCII line matching <seq>};
+
+    % Drain bracket spanning the host receive/discard loop (Messages 3 and 4)
+    \draw[tk leader] (2.68,1.98) -- (2.56,1.98) -- (2.56,0.34) -- (2.68,0.34);
+    \node[font=\tkfigticks, text=tkink, align=right, anchor=east] at (2.46,1.16)
+      {drains\\[-1pt]≤1,024\\[-1pt]lines};
+  \end{tikzpicture}
+  \caption{Tagged resynchronization clears stale or partial serial state by poisoning any half-received command before matching a session-unique \texttt{V <seq>} reply. Software protocol verified by host unit tests and differential replay at \texttt{be72db4}.}
+  \label{fig:tagged_resync_sequence}
+\end{figure}
+
+First, any line accumulating at least \tkqty{512}{\byte} of non-NUL data immediately yields \texttt{ERR line too long} (taking precedence even if a NUL byte appears later).
+Second, any embedded NUL byte (\texttt{0x00}) yields \texttt{ERR bad byte in line}.
+Third, any unrecognized verb or \texttt{V} tag exceeding 64~characters yields \texttt{ERR unknown command}.
+Every \texttt{ERR} reply leaves actuators untouched and never updates \texttt{last\_cmd\_ms\_}, so a babbling host still exhausts the \tkqty{100}{\milli\second} link timer.
+Table~\ref{tab:appendix_protocol_full} compiles the complete error-string catalog and all five release reasons emitted by \texttt{firmware/src/}\allowbreak\texttt{controller.cpp}.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Every \texttt{ERR} reply leaves actuators untouched and never advances the \tkqty{100}{\milli\second} link timer. Exhaustive error strings and \texttt{Q} release reasons in \texttt{controller.cpp}.}
+  \label{tab:appendix_protocol_full}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}l >{\raggedright\arraybackslash}p{2.3in} >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Category & Wire token or prefix & Trigger condition \\
+    \midrule
+    Framing     & \texttt{ERR line too long} & Inbound line $\ge \tkqty{512}{\byte}$ non-NUL \\
+                & \texttt{ERR bad byte in line} & Embedded NUL (\texttt{0x00}) detected by \texttt{feed()} \\
+                & \texttt{ERR unknown command} & Unrecognized verb or tag length ($>64$) \\
+    \midrule
+    Arguments   & \texttt{ERR need 13 numbers} & Malformed or wrong-arity \texttt{T} or \texttt{P} payload \\
+                & \texttt{ERR home must be 13...} & Wrong arity, non-integer, or count outside $\num{2048}\pm 569$ \\
+    \midrule
+    State / bus & \texttt{ERR release the joints...} & Bare \texttt{Z} or \texttt{Z <13>} attempted while enabled \\
+                & \texttt{ERR home: servo bus down} & Bare \texttt{Z} while bus down or any \texttt{off\_[j]} pending \\
+                & \texttt{ERR disabled: <reason>} & \texttt{T}/\texttt{P} while disabled (\texttt{boot/stop/link/bus/fault}) \\
+                & \texttt{ERR fault: a servo...} & Protocol~2.0 \texttt{0x80} alert or nonzero \texttt{HARDWARE\_ERROR} \\
+                & \texttt{ERR bus: the servos...} & \texttt{E} or tick failed bus communication or readback \\
+    \midrule
+    Release     & \texttt{boot}, \texttt{stop}, \texttt{link}, \texttt{bus}, \texttt{fault} & Five exhaustive \texttt{Q} status \texttt{reason=} states (\texttt{none} if enabled) \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\subsection{Complete 18-joint \texttt{glove1}-to-\texttt{hand1} map and speed table}\label{app:jointmap}
+
+Table~\ref{tab:appendix_hand1_joints} specifies every row of the \mbox{$18\tkx 13$} forward map $\symbf{M}$, the feedback weight matrix $\symbf{F}$, and \texttt{hand1}'s software angle limits from \texttt{hand1@336cc74} (\tkpath{cad/parameters.py}).
+Nine index, middle, and ring joints map $1{:}1$ in both $\symbf{M}$ and $\symbf{F}$, whereas the three copied pinky rows (\tkrange{\texttt{J10}}{\texttt{J12}}) track the ring finger with abduction gain $4/3$ ($1.333$) and zero feedback weight so uninstrumented pinky loads never bias ring-finger forces.
+Thumb opposition and abduction map $1{:}1$, while \tkpath{thumb_mcp_flex} (\texttt{J15}) sums operator thumb MCP and IP curl with rational gain $8/15$ ($0.533$) to match \texttt{hand1}'s $7/8$ four-bar IP coupling, and the three wrist and forearm axes (\tkrange{\texttt{J16}}{\texttt{J18}}) hold home at \tkqty{0.0}{\degree}.
+The final column records exact per-joint unslewed \texttt{E} startup speeds computed from \texttt{hand1}'s servo ratings and linkage ratios, spanning \tkqrange{458.3}{1284.6}{\degree\per\second} across the 15 finger and thumb joints, \tkqrange{114.1}{364.9}{\degree\per\second} on the wrist and forearm, and \tkqrange{114.1}{1284.6}{\degree\per\second} overall.
+During Phase~I of \texttt{Bridge.start()}, \texttt{hand1.limits()} verifies all 18 joint names, ordering, and bounds against this exact table before any motion command is staged, failing closed on any single-joint drift.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Fifteen of the 18 \texttt{hand1} joints follow an operator joint; the pinky copies the ring finger with zero feedback weight, and the wrist holds home. Forward map $\symbf{M}$, feedback weights $\symbf{F}$ ($1.333 = 4/3$, $0.533 = 8/15$), limits, and unslewed \texttt{E} speeds at \texttt{hand1@336cc74}.}
+  \label{tab:appendix_hand1_joints}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}l c >{\raggedright\arraybackslash}X S[table-format=1.3] >{\raggedright\arraybackslash}p{1.08in} l@{}}
+    \toprule
+    \texttt{hand1} joint group & $n$ & Operator ($\symbf{M}$ gain) & {$\symbf{F}$ wt.} & \texttt{hand1} range & Speed (\tkunit{\degree\per\second}) \\
+    \midrule
+    Index abd / MCP / PIP    & 3 & Index abd / MCP / PIP ($1.000$) & 1.000 & $\pm\tkqty{15}{\degree}$; \tkqrange{0}{90}{\degree}; \tkqrange{0}{100}{\degree} & \num{763.9}; \num{1010.6}; \num{1103.5} \\
+    \addlinespace[4pt]
+    Middle abd / MCP / PIP   & 3 & Middle abd / MCP / PIP ($1.000$) & 1.000 & $\pm\tkqty{10}{\degree}$; \tkqrange{0}{90}{\degree}; \tkqrange{0}{100}{\degree} & \num{734.7}; \num{963.2}; \num{1053.8} \\
+    \addlinespace[4pt]
+    Ring abd / MCP / PIP     & 3 & Ring abd / MCP / PIP ($1.000$) & 1.000 & $\pm\tkqty{15}{\degree}$; \tkqrange{0}{90}{\degree}; \tkqrange{0}{100}{\degree} & \num{763.9}; \num{1008.5}; \num{1102.3} \\
+    \addlinespace[4pt]
+    Pinky abd (copy)         & 1 & Ring abd ($1.333$) & 0.000 & $\pm\tkqty{20}{\degree}$ & \num{908.1} \\
+    \addlinespace[4pt]
+    Pinky MCP / PIP (copy)   & 2 & Ring MCP / PIP ($1.000$) & 0.000 & \tkqrange{0}{90}{\degree}; \tkqrange{0}{100}{\degree} & \num{1173.4}; \num{1284.6} \\
+    \addlinespace[4pt]
+    Thumb CMC rot / abd      & 2 & Thumb opp / abd ($1.000$) & 1.000 & \tkqrange{0}{90}{\degree}; \tkqrange{0}{60}{\degree} & \num{458.3}; \num{824.3} \\
+    \addlinespace[4pt]
+    Thumb MCP flex           & 1 & Thumb MCP + IP ($0.533$) & 0.533 & \tkqrange{0}{80}{\degree} (IP $7/8$) & \num{908.3} \\
+    \addlinespace[4pt]
+    Wrist pitch / yaw / roll & 3 & None (hold home \tkqty{0.0}{\degree}) & 0.000 & $\pm\tkqty{45}{\degree}$; $\pm\tkqty{25}{\degree}$; $\pm\tkqty{90}{\degree}$ & \num{205.6}; \num{114.1}; \num{364.9} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\subsection{Servo-bus power and end-of-chain voltage budget}\label{app:power}
+
+The electrical budget models an external \tkqty{5}{\volt}, \tkqty{10}{\ampere} supply feeding a U2D2 Power Hub through one \tkqty{3}{\ampere} inline ATC blade fuse (Table~\ref{tab:appendix_power_budget}).
+Power splits between the seven-servo radial chain (\texttt{G03}~$\to$ \texttt{G02}~$\to$ \texttt{G01}~$\to$ \texttt{G10}~$\to$ \texttt{G11}~$\to$ \texttt{G12}~$\to$ \texttt{G13}; cumulative hop factor $\sum_{k=1}^{7} k = 28$ servo-currents) and the six-servo ulnar chain (\texttt{G06}~$\to$ \texttt{G05}~$\to$ \texttt{G04}~$\to$ \texttt{G07}~$\to$ \texttt{G08}~$\to$ \texttt{G09}).
+Because the stock X3P wire gauge is unpublished, the analysis brackets \mbox{26--28}~AWG ($\approx$\tkqrange{0.09}{0.12}{\ohm} round-trip per \tkqty{180}{\milli\meter} hop including four JST~EH contacts at \tkqty{10}{\milli\ohm} new or \tkqty{20}{\milli\ohm} aged).
+In worn mode (\tkqty{155}{\milli\ampere} active plus \tkqty{17}{\milli\ampere} standby per servo), total draw is \tkqty{2.24}{\ampere} (75\% of the \tkqty{3}{\ampere} fuse) and end-of-chain terminal voltage at \texttt{G13} stays at or above \tkqty{4.0}{\volt} even with aged contacts (\tkqty{4.02}{\volt} at 28~AWG; Figure~\ref{fig:fig_servo_bus_power_budget_worn_vs_execution}).
+Under simultaneous seven-servo execution (\tkqty{318}{\milli\ampere} plus \tkqty{17}{\milli\ampere}), total draw reaches \tkqty{4.36}{\ampere} (exceeding the \tkqty{3}{\ampere} fuse) and \texttt{G13} sags to \tkqrange{3.1}{3.7}{\volt}---at or below the \texttt{XL330} \tkqty{3.7}{\volt} datasheet floor.
+Additionally, the equal-hop model is optimistic if the first hub-to-\texttt{G03} lead exceeds \tkqty{180}{\milli\meter}, so full-load execution remains gated by physical bench wiring check \texttt{W4} prior to bring-up.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_servo_bus_power_budget_worn_vs_execution.pdf}
+  \caption{Modeled terminal voltage at end-of-chain servo \texttt{G13} stays at or above \tkqty{4.0}{\volt} in worn mode on \mbox{26--28}~AWG wire, whereas full execution sags to or below the \tkqty{3.7}{\volt} \texttt{XL330} floor. Analytical values only; no harness has been built.}
+  \label{fig:fig_servo_bus_power_budget_worn_vs_execution}
+\end{figure}
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Worn mode draws 75\% of the \tkqty{3}{\ampere} fuse and holds \texttt{G13} above \tkqty{4.0}{\volt}, whereas execution draws \tkqty{4.36}{\ampere} and sags to or below \tkqty{3.7}{\volt}. Analytical power budget (equal \tkqty{180}{\milli\meter} hops, \mbox{26--28}~AWG; gated by check \texttt{W4}).}
+  \label{tab:appendix_power_budget}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X S[table-format=1.2] r r r@{}}
+    \toprule
+    & {Bus} & Rad./uln. & \texttt{G13} new & \texttt{G13} aged \\
+    Mode (per servo) & {(\tkunit{\ampere})} & (\tkunit{\ampere}) & (\tkunit{\volt}) & (\tkunit{\volt}) \\
+    \midrule
+    Worn (\num{155} + \tkqty{17}{\milli\ampere})      & 2.24 & 1.20 / 1.03 & \tkrange{4.2}{4.4} & \tkrange{4.0}{4.2} \\
+    \addlinespace[4pt]
+    Execution (\num{318} + \tkqty{17}{\milli\ampere}) & 4.36 & 2.35 / 2.01 & \tkrange{3.5}{3.7} & \tkrange{3.1}{3.4} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Replay grammar and reply-class coverage}\label{app:fuzz}
+
+Both vendored differential replay campaigns at \texttt{be72db4} write every reply emitted by the host-compiled C++ core and Python \texttt{SimController} into the JSON data artifact (\texttt{figures/data/}\allowbreak\texttt{verification\_results.json}) with zero divergences and zero unrecorded classes (Figure~\ref{fig:fig_fuzz_reply_class_coverage_seeds_0_299}).
+In the five-tier grammar campaign (\texttt{-O0} through \texttt{-Os}, 1,500 scripts per tier), each tier emits 115,531 replies partitioned across 22 itemized classes; panel~(a) plots the ten largest classes alongside the aggregate of the remaining 12 itemized classes.
+In the bus-fault injection campaign (600 scripts, 95,684 input lines, and 8,432 fault directives at \texttt{-O2}), 36,112 replies span 19 itemized classes covering normal state streaming, zero-trim bounds, tag-length rejections, all five release paths, and malformed inputs; panel~(b) plots the top 14 classes plus the remaining five itemized classes.
+Across both campaigns, \texttt{bus\_refusals} stays strictly zero and every servo goal stays within its latched current cap across all 1,500 grammar truth dumps and 3,584 bus-fault truth dumps.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_fuzz_reply_class_coverage_seeds_0_299.pdf}
+  \caption{Neither vendored differential campaign diverged, and every reply is itemized with zero unrecorded classes. Host-compiled C++17 versus \texttt{SimController} at \texttt{be72db4} (green circles: accepted replies; vermilion squares: refusals; hollow diamonds: remaining itemized classes): \textbf{(a)}~five-tier grammar (115,531 replies/tier, 22 classes); \textbf{(b)}~bus-fault injection (36,112 replies, 19 classes).}
+  \label{fig:fig_fuzz_reply_class_coverage_seeds_0_299}
+\end{figure}
+
+\subsection{Simulated blocked-finger teleoperation scenario}\label{app:simtrace}
+
+This closed-loop trace runs \texttt{Bridge.step()} using \texttt{SimController} and a blocked \texttt{SimHand1} instance under Size~M and unity gain ($g = 1.0$) at \tkqty{10}{\milli\second} steps.
+Starting after Phase~IV completes, the scripted operator closes the index MCP joint from \tkqty{0}{\degree} to \tkqty{60}{\degree} over \tkqty{2}{\second}, holds for \tkqty{1}{\second}, and opens back to \tkqty{0}{\degree} before \texttt{Bridge.stop()} disarms \texttt{glove1} first and \texttt{hand1} second at \tkqty{4.5}{\second}.
+Before the simulated block arrests \texttt{hand1}'s index MCP at \tkqty{30}{\degree} ($t = \tkqty{1.25}{\second}$), the internal estimate tracks the \tkqty{360}{\degree\per\second} slewed target with zero lag (panel~a) and zero reflected load (panel~b).
+Once blocked after \tkpath{_settled} latches ($|t - e| < \tkqty{0.005}{\degree}$), tracking lag grows at \tkqty{0.01}{\newton\meter\per\degree} to a peak of \tkqty{0.30}{\newton\meter}, producing requested operator torque $-\symbf{F}^{\top}\symbfit{L}_{\mathrm{h1}} = \tkqty{-0.30}{\newton\meter}$ (Figure~\ref{fig:fig_simhand1_blocked_finger_feedback_trace}, \mbox{panels~b--c}).
+Pre-squaring torque-space capping with illustrative index-arm servo shares $1{:}0.6{:}0.3$ saturates \tkrange{\texttt{G01}}{\texttt{G03}} cleanly at \tkqty{155.0}{\milli\ampere}, \tkqty{55.8}{\milli\ampere}, and \tkqty{13.95}{\milli\ampere} from \tkqty{6.98}{\degree} of lag onward (panel~d), holding modeled operator torque at \tkqty{-0.0698}{\newton\meter} without exceeding the worn cap.
+Servo current commands arrive one \tkqty{10}{\milli\second} cycle after each \texttt{loads()} query because \texttt{Bridge.step()} queues torque updates for the following tick, and \texttt{Bridge.stop()} disarms \texttt{glove1} before \texttt{hand1} at \tkqty{4.5}{\second} so operator current drops to zero immediately.
+Because the \texttt{hand1} design has no load sensors, physical teleoperation reflects \tkqty{0.0}{\newton\meter}; this trace validates only the software feedback loop.
+
+\begin{figure*}
+  \centering
+  \tkwidegraphic{figures/fig_simhand1_blocked_finger_feedback_trace.pdf}
+  \caption{With \texttt{hand1}'s index MCP blocked in simulation, reflected load drives \tkrange{\texttt{G01}}{\texttt{G03}} up to, but never past, the \tkqty{155}{\milli\ampere} worn cap. Software simulation (\texttt{SimController} + \texttt{SimHand1}, Size~M, $g=1.0$; physical \texttt{hand1} reflects \tkqty{0.0}{\newton\meter}): \textbf{(a)}~angles, \textbf{(b)}~lag load, \textbf{(c)}~operator torque, \textbf{(d)}~servo currents.}
+  \label{fig:fig_simhand1_blocked_finger_feedback_trace}
+\end{figure*}
+
+\subsection{Reproducibility manifest and colophon}\label{app:repro}
+
+Table~\ref{tab:appendix_reproducibility} collects every pinned commit hash, toolchain version, compiler flag, differential seed, verification command, and deterministic paper build recipe required to reproduce Paper~12 inside an isolated checkout.
+Running \texttt{scripts/}\allowbreak\texttt{run\_p12\_verification.py} requires a Python environment providing \texttt{pytest}, \texttt{numpy}, and \texttt{trimesh} (needed for pre-\texttt{5939fb4} test collection); the runner checks that every unmutated baseline test exits with \mbox{\texttt{rc = 0}} before applying each Python safety mutant so environment faults can never masquerade as kills.
+Exporting \texttt{SOURCE\_DATE\_EPOCH=1796774277} and running \texttt{tectonic --keep-logs main.tex} from a clean checkout is idempotent: repeated runs produce a byte-identical PDF whose SHA-256 matches \texttt{paper\_meta.json}, with zero cold-versus-warm pixel differences across all pages.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{All five release gates, vendored verification sweeps, figure scripts, and deterministic paper builds run cleanly in isolated checkouts without hardware. Software reproducibility manifest for Paper~12.}
+  \label{tab:appendix_reproducibility}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.68in} >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Artifact or parameter & Verified value \\
+    \midrule
+    Evidence pin                  & \texttt{be72db4cc21017556b0714bbaae9595c34f93506} (25 files, $+21{,}207/{-}543$ vs.\ \texttt{eeb437d}) \\
+    \addlinespace[3pt]
+    Evidence branch               & \tkpath{audit20261207/glove1-firmware-app-r33} \\
+    \addlinespace[3pt]
+    True common fork base         & \texttt{eeb437d18d9f3ab603b723b0b7dac7c641d93020} \\
+    \addlinespace[3pt]
+    Byte-identical firmware span  & \texttt{56488ba}, \texttt{5f38a93}, \texttt{be72db4}, \texttt{c674d2f}, \texttt{5939fb4} \\
+    \addlinespace[3pt]
+    Later CAD merge and writer    & \texttt{87b9369} (base merge in \texttt{5939fb4}); \texttt{8a085b1} (post-pin atomic-writer attempt; host output-path defects noted in \cref{sec:sys_host}) \\
+    \addlinespace[3pt]
+    CAD and \texttt{hand1} pins   & \texttt{glove1} \texttt{cad-docs-r11} \texttt{3239eae}; \texttt{hand1} \texttt{336cc74} and \texttt{dc9dab3} \\
+    \addlinespace[3pt]
+    MCU toolchain                 & \texttt{arduino-cli 1.5.1}, board \texttt{OpenRB-150:samd:OpenRB-150}, SAMD core \texttt{0.2.1} \\
+    \addlinespace[3pt]
+    Firmware build command        & \texttt{arduino-cli compile -b OpenRB-150:samd:OpenRB-150} \mbox{\texttt{--warnings all --clean}} \\
+    \addlinespace[3pt]
+    Host C++17 sanitizer build    & Apple clang version 21.0.0 (\texttt{clang-2100.4.1.1}), \texttt{-std=c++17 -ffp-contract=off -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all} from \texttt{-O0} to \texttt{-Os} \\
+    \addlinespace[3pt]
+    Vendored differential seeds   & 0, 1, 7, 42, 99, 248, 399 (\tkpath{tests/test_audit_20261207_fw_app.py}, line~3561) \\
+    \addlinespace[3pt]
+    Replay SHA-256 prefixes       & Worn: \texttt{d231aa74e60d9b12...}; Execution: \texttt{632a5fcc61a94c93...} \mbox{(235 lines/mode)} \\
+    \addlinespace[3pt]
+    Verification suite            & \texttt{python -B scripts/run\_p12\_verification.py} in an env with \texttt{pytest}, \texttt{numpy}, and \texttt{trimesh} (emits \tkpath{figures/data/verification_results.json}) \\
+    \addlinespace[3pt]
+    Figure regeneration           & \texttt{python -B figures/make\_all.py} (7 data figures; 4 schematics in inline TikZ) \\
+    \addlinespace[3pt]
+    Paper build (byte-identical)  & Export \texttt{SOURCE\_DATE\_EPOCH=1796774277} (\texttt{be72db4}); run \texttt{tectonic --keep-logs main.tex} from a clean tree (idempotent; SHA-256 in \tkpath{paper_meta.json}) \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\paragraph{Colophon}
+This monograph is set in Libertinus Serif (11/15 body), Libertinus Serif Display (titles), Inter (figure labels and inline TikZ schematics), Inconsolata (monospaced identifiers), and Libertinus Math via the Total Kinematics stylesheet (\tkpath{tk_series.sty}), built with Tectonic under \mbox{\texttt{SOURCE\_DATE\_EPOCH=1796774277}}.
+All seven data plots render directly from analytical equations or \tkpath{figures/data/verification_results.json} at native 4.6~in or 6.5~in width via \tkpath{figures/make_all.py}, and all four system and protocol schematics are inline TikZ.
+As of this revision, no physical \texttt{glove1} or \texttt{hand1} hardware has been ordered, printed, wired, flashed, or bench-tested; every reported figure and table reflects software evidence at \texttt{glove1@be72db4} and \texttt{hand1@336cc74}.

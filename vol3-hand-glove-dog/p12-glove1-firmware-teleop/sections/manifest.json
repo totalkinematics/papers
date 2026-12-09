@@ -1,0 +1,397 @@
+{
+  "paper_id": "p12-glove1-firmware-teleop",
+  "volume": "vol3-hand-glove-dog",
+  "title": "glove1 OpenRB-150 (SAMD21) Firmware, Dual-Watchdog Current Control, and Torque-Bounded Cross-Repository Teleoperation",
+  "evidence_pin": {
+    "branch": "audit20261207/glove1-firmware-app-r33",
+    "sha": "be72db4cc21017556b0714bbaae9595c34f93506",
+    "source_date_epoch": 1796774277,
+    "true_common_fork_base": "eeb437d18d9f3ab603b723b0b7dac7c641d93020",
+    "commits_above_fork_base": 82,
+    "diffstat_above_fork_base": "25 files changed, +21,207 / -543 (0 CAD/STL/BOM files)",
+    "commit_delta_from_5f38a93": "3 files changed, +687 / -14 (app/teleop.py 510->499 lines, tests/test_docs.py +22, tests/test_audit_20261207_fw_app.py +662)",
+    "non_cad_pytest_counts": {
+      "5f38a93": "211/211 (5-file suite)",
+      "be72db4": "216/216 (5-file suite)",
+      "c674d2f": "218/218 (5-file suite)",
+      "5939fb4": "219/219 (5-file suite; 225/225 including test_bom.py)"
+    },
+    "byte_identical_firmware_commits": [
+      "56488ba",
+      "5f38a93",
+      "be72db4",
+      "c674d2f",
+      "5939fb4"
+    ],
+    "post_pin_commits_traced": {
+      "c674d2f": "218/218 5-file pytest; temporary-file-and-rename writers for home.json and .npz; doc fixes",
+      "5939fb4": "merge 87b9369; 219/219 5-file pytest (225/225 with test_bom.py); corrected docs/safety.md S5 wording",
+      "8a085b1": "post-pin atomic-writer consolidation attempt; host file-output missing/.. traversal and os.umask race documented in Section 3.3"
+    },
+    "companion_cad_pin": "3239eae (glove1-cad-docs-r11)",
+    "cross_repo_hand1_pins": [
+      "336cc7415d90bf4454b6909c5ca8171a7477fef7 (hand1-firmware-app-r32)",
+      "dc9dab3 (hand1-firmware-app-r31)"
+    ],
+    "vendored_verification_runner": "scripts/run_p12_verification.py -> figures/data/verification_results.json"
+  },
+  "hardware_honesty": "Zero physical glove1 or hand1 hardware has been ordered, fabricated, printed, wired, flashed, or bench-tested. All evidence derives from OpenRB-150 cross-compilation, sanitized host C++17 execution, register-level fake-bus differential replay, analytical bus/electrical modeling, mutation analysis, and cross-repository simulation against compiled hand1::Controller.",
+  "section_files": [
+    "00_meta_and_abstract.tex",
+    "01_introduction.tex",
+    "02_related_work.tex",
+    "03_system_overview.tex",
+    "04_firmware_safety.tex",
+    "05_mapping_and_teleop.tex",
+    "06_verification.tex",
+    "07_limitations_and_honesty.tex",
+    "08_conclusion.tex",
+    "09_appendices.tex"
+  ],
+  "sections": [
+    {
+      "file": "00_meta_and_abstract.tex",
+      "word_count": 216,
+      "figures": [],
+      "tables": [],
+      "citations": []
+    },
+    {
+      "file": "01_introduction.tex",
+      "word_count": 1217,
+      "figures": [],
+      "tables": [],
+      "citations": [
+        "cadene2026lerobot",
+        "cempini2013selfalignment",
+        "chi2024umi",
+        "dietz2015integer",
+        "handa2020dexpilot",
+        "koopman2010better",
+        "leveson2012safer",
+        "mckeeman1998differential",
+        "monniaux2008pitfalls",
+        "serebryany2012asan",
+        "tk2026p04",
+        "tk2026p09",
+        "tk2026p10",
+        "tk2026p11",
+        "wang2024dexcap",
+        "wu2024gello",
+        "zhang2025doglove",
+        "zhao2023aloha"
+      ]
+    },
+    {
+      "file": "02_related_work.tex",
+      "word_count": 957,
+      "figures": [],
+      "tables": [],
+      "citations": [
+        "afzal2020challenges",
+        "avizienis1985nversion",
+        "avizienis2004dependable",
+        "buchholz1992anthropometric",
+        "cadene2026lerobot",
+        "cempini2013selfalignment",
+        "chi2024umi",
+        "christoph2025orcahand",
+        "claessen2000quickcheck",
+        "colgate1997passivity",
+        "darulova2014sound",
+        "dietz2015integer",
+        "fu2024mobilealoha",
+        "garcia2020robotics",
+        "goldberg1991floating",
+        "handa2020dexpilot",
+        "higham2002accuracy",
+        "iec60204_1_2016",
+        "iso13849_1_2023",
+        "isots15066_2016",
+        "jia2011mutation",
+        "keselman2017realsense",
+        "knight1986experimental",
+        "koopman2010better",
+        "lawrence1993stability",
+        "leveson2012safer",
+        "luckcuck2019formal",
+        "ma2017yaleopenhand",
+        "mckeeman1998differential",
+        "monniaux2008pitfalls",
+        "ore2017dimensional",
+        "petrovic2022practical",
+        "serebryany2012asan",
+        "shaw2023leaphand",
+        "timperley2018crashing",
+        "tk2026p01",
+        "tk2026p02",
+        "tk2026p06",
+        "tk2026p09",
+        "tk2026p10",
+        "tk2026p14",
+        "wang2024dexcap",
+        "wu2024gello",
+        "zhang2020mediapipe",
+        "zhang2025doglove",
+        "zhao2023aloha",
+        "zhu2025trimi",
+        "zorin2025ruka"
+      ]
+    },
+    {
+      "file": "03_system_overview.tex",
+      "word_count": 2573,
+      "figures": [
+        "fig:fig_glove1_firmware_and_host_architecture_openrb150"
+      ],
+      "tables": [
+        "tab:code_inventory",
+        "tab:generated_constants",
+        "tab:wire_protocol_summary"
+      ],
+      "citations": [
+        "bonvoisin2020standardisation",
+        "bray2017rfc8259",
+        "dinspec3105_1_2020",
+        "keselman2017realsense",
+        "ore2017dimensional",
+        "shepperd1978quaternion",
+        "tk2026p11"
+      ]
+    },
+    {
+      "file": "04_firmware_safety.tex",
+      "word_count": 2878,
+      "figures": [
+        "fig:fig_firmware_tick_timing_and_release_budget_ladder"
+      ],
+      "tables": [
+        "tab:timing_budget_ladder"
+      ],
+      "citations": [
+        "koopman2010better",
+        "romkey1988rfc1055",
+        "tk2026p11"
+      ]
+    },
+    {
+      "file": "05_mapping_and_teleop.tex",
+      "word_count": 2996,
+      "figures": [
+        "fig:fig_bridge_start_rollback_sequence_glove1_hand1",
+        "fig:fig_mapping_current_cap_transfer_curves"
+      ],
+      "tables": [
+        "tab:cross_repo_contract",
+        "tab:torque_law_caps"
+      ],
+      "citations": [
+        "goldberg1991floating",
+        "handa2020dexpilot",
+        "higham2002accuracy",
+        "lynch2017modernrobotics",
+        "nakamura1986dls",
+        "tk2026p09",
+        "tk2026p10"
+      ]
+    },
+    {
+      "file": "06_verification.tex",
+      "word_count": 1938,
+      "figures": [
+        "fig:fig_differential_replay_fuzz_architecture_421456_replies"
+      ],
+      "tables": [
+        "tab:differential_campaigns",
+        "tab:release_gates"
+      ],
+      "citations": [
+        "avizienis1985nversion",
+        "claessen2000quickcheck",
+        "darulova2014sound",
+        "dietz2015integer",
+        "jia2011mutation",
+        "knight1986experimental",
+        "mckeeman1998differential",
+        "monniaux2008pitfalls",
+        "petrovic2022practical",
+        "serebryany2012asan"
+      ]
+    },
+    {
+      "file": "07_limitations_and_honesty.tex",
+      "word_count": 869,
+      "figures": [],
+      "tables": [],
+      "citations": [
+        "colgate1997passivity",
+        "iec60204_1_2016",
+        "iso13849_1_2023",
+        "isots15066_2016",
+        "tk2026p09",
+        "tk2026p10",
+        "tk2026p11"
+      ]
+    },
+    {
+      "file": "08_conclusion.tex",
+      "word_count": 289,
+      "figures": [],
+      "tables": [],
+      "citations": [
+        "tk2026p11"
+      ]
+    },
+    {
+      "file": "09_appendices.tex",
+      "word_count": 2668,
+      "figures": [
+        "fig:fig_fuzz_reply_class_coverage_seeds_0_299",
+        "fig:fig_line_protocol_robustness_tx_poison_and_tagged_resync",
+        "fig:fig_servo_bus_power_budget_worn_vs_execution",
+        "fig:fig_simhand1_blocked_finger_feedback_trace",
+        "fig:tagged_resync_sequence"
+      ],
+      "tables": [
+        "tab:appendix_hand1_joints",
+        "tab:appendix_power_budget",
+        "tab:appendix_protocol_full",
+        "tab:appendix_reproducibility"
+      ],
+      "citations": []
+    }
+  ],
+  "total_word_count": 17209,
+  "figures": {
+    "defined": [
+      "fig:fig_bridge_start_rollback_sequence_glove1_hand1",
+      "fig:fig_differential_replay_fuzz_architecture_421456_replies",
+      "fig:fig_firmware_tick_timing_and_release_budget_ladder",
+      "fig:fig_fuzz_reply_class_coverage_seeds_0_299",
+      "fig:fig_glove1_firmware_and_host_architecture_openrb150",
+      "fig:fig_line_protocol_robustness_tx_poison_and_tagged_resync",
+      "fig:fig_mapping_current_cap_transfer_curves",
+      "fig:fig_servo_bus_power_budget_worn_vs_execution",
+      "fig:fig_simhand1_blocked_finger_feedback_trace",
+      "fig:tagged_resync_sequence"
+    ],
+    "count": 10,
+    "all_referenced": true,
+    "parity_ok": true
+  },
+  "tables": {
+    "defined": [
+      "tab:appendix_hand1_joints",
+      "tab:appendix_power_budget",
+      "tab:appendix_protocol_full",
+      "tab:appendix_reproducibility",
+      "tab:code_inventory",
+      "tab:cross_repo_contract",
+      "tab:differential_campaigns",
+      "tab:generated_constants",
+      "tab:release_gates",
+      "tab:timing_budget_ladder",
+      "tab:torque_law_caps",
+      "tab:wire_protocol_summary"
+    ],
+    "count": 12,
+    "all_referenced": true,
+    "parity_ok": true
+  },
+  "citations": {
+    "bibliography": "_design_system/master_references.bib",
+    "unique_keys_used": [
+      "afzal2020challenges",
+      "avizienis1985nversion",
+      "avizienis2004dependable",
+      "bonvoisin2020standardisation",
+      "bray2017rfc8259",
+      "buchholz1992anthropometric",
+      "cadene2026lerobot",
+      "cempini2013selfalignment",
+      "chi2024umi",
+      "christoph2025orcahand",
+      "claessen2000quickcheck",
+      "colgate1997passivity",
+      "darulova2014sound",
+      "dietz2015integer",
+      "dinspec3105_1_2020",
+      "fu2024mobilealoha",
+      "garcia2020robotics",
+      "goldberg1991floating",
+      "handa2020dexpilot",
+      "higham2002accuracy",
+      "iec60204_1_2016",
+      "iso13849_1_2023",
+      "isots15066_2016",
+      "jia2011mutation",
+      "keselman2017realsense",
+      "knight1986experimental",
+      "koopman2010better",
+      "lawrence1993stability",
+      "leveson2012safer",
+      "luckcuck2019formal",
+      "lynch2017modernrobotics",
+      "ma2017yaleopenhand",
+      "mckeeman1998differential",
+      "monniaux2008pitfalls",
+      "nakamura1986dls",
+      "ore2017dimensional",
+      "petrovic2022practical",
+      "romkey1988rfc1055",
+      "serebryany2012asan",
+      "shaw2023leaphand",
+      "shepperd1978quaternion",
+      "timperley2018crashing",
+      "tk2026p01",
+      "tk2026p02",
+      "tk2026p04",
+      "tk2026p06",
+      "tk2026p09",
+      "tk2026p10",
+      "tk2026p11",
+      "tk2026p14",
+      "wang2024dexcap",
+      "wu2024gello",
+      "zhang2020mediapipe",
+      "zhang2025doglove",
+      "zhao2023aloha",
+      "zhu2025trimi",
+      "zorin2025ruka"
+    ],
+    "count": 57,
+    "missing_keys": [],
+    "deprecated_aliases_used": []
+  },
+  "validation": {
+    "pages": 51,
+    "reproducible_build": "SOURCE_DATE_EPOCH=1796774277 tectonic --keep-logs main.tex",
+    "main_pdf_sha256": "4b5df66aed6dd2af59003979a9371209def9f89c679dc36d53eafc4d598edf61",
+    "cold_warm_text_diffs": 0,
+    "cold_warm_pixel_diffs": 0,
+    "cold_box_font_warnings": 0,
+    "warm_all_warnings": 0,
+    "float_only_pages": 0,
+    "floats_within_delta_1": "13/13 main (appendix Fig. 10 & Table 12 +2 from subsection start, +1 from end)",
+    "hyphen_ladders_ge3": 0,
+    "page_turn_hyphens": 0,
+    "skewed_mono_spans": 0,
+    "smask_hits": 0,
+    "type3_fonts": 0,
+    "path_or_username_leaks": 0,
+    "esp32_mentions": 0,
+    "strict_siunitx_ok": true
+  },
+  "forensic_audit_checklist": {
+    "MCU_IDENTITY_OPENRB150_SAMD21": "Honored: ROBOTIS OpenRB-150 (ATSAMD21G18A Cortex-M0+, 262,144 B flash / 32,768 B SRAM; compiled to 28,896 B [11%] flash and 7,604 B [23%] RAM, 0 warnings, 0 third-party libraries); generic arduino:samd:mkrzero core 1.8.14 fallback verified at 28,888 B (11%) flash / 6,436 B (19%) RAM and explicitly marked non-authoritative.",
+    "P12-DISC-01_start_home_tol_vs_hand1_snap": "Honored: START_HOME_TOL_DEG (15.0 deg) bounds only the operator's commanded offset from HAND_HOME, not physical hand1 unslewed travel (114.1-1284.6 deg/s across all 18 joints from hand1@336cc74:cad/parameters.py; 458.3-1284.6 deg/s across the 15 finger/thumb joints; 114.1-364.9 deg/s wrist/forearm).",
+    "P12-DISC-02_true_fork_base_and_25_file_diffstat": "Honored: diffstats anchored on true common fork base eeb437d (25 files, +21,207/-543, 82 commits, 0 CAD/STL/BOM files).",
+    "P12-DISC-03_disk_save_atomicity_separation": "Honored: strictly separated atomic in-memory rollback in Recorder.record() (app/recorder.py, lines 535-546) from non-atomic in-place Recorder.save() (line 560) and home.json writes (app/main.py, line 228) at be72db4, tracing c674d2f and 8a085b1 explicitly.",
+    "P12-DISC-04_vendored_verification_reproducibility": "Honored: every reported replay, fault-injection, wraparound, framing-fuzz, numeric-sweep, startup exception-injection, cross-repo hand1 parity, and 35-mutant result is reproduced deterministically from pinned commits by scripts/run_p12_verification.py into figures/data/verification_results.json; repository 7-seed test cited accurately at tests/test_audit_20261207_fw_app.py:3561.",
+    "P12-DISC-05_be72db4_teleop_line_numbers": "Honored: pinned exact be72db4 app/teleop.py (499 lines) spans: _rollback() :380-388, start() :390-470, step() :471-480, stop() :482-499.",
+    "P12-DISC-06_thumb_arm_four_currents": "Honored: app/mapping.py:241 (_ARM_BLOCKS) partitions 3 currents per finger arm (0:3, 3:6, 6:9) and 4 currents on the thumb arm (9:13).",
+    "P12-DISC-07_quarantine_stale_pre_r4_cad_numbers": "Honored: mechanical values sourced exclusively from cad-docs-r11 (3239eae, tk2026p11): 22.0 mm crank, 324 g / 463 g scale gates, 11.1 N / 15.9 N / 34.2 N computed finger forces, plus the 10 strict=True CAD holds.",
+    "P12-DISC-08_frame_origins_and_hand1_r32_sync": "Honored: shared axis directions (+X radial, +Y dorsal, +Z distal) vs distinct origins (Size M middle MCP vs hand1 Cardan wrist gimbal, (+10.50, 0.00, +122.00) mm offset), synced to hand1@336cc74 (and prior dc9dab3).",
+    "HARDWARE_HONESTY_AND_ZERO_FORCE_FEEDBACK": "Honored: zero physical hardware built/flashed across Abstract, Sections 1, 3, 6, 7, 8, and Appendices; hand1 reflects 0.0 N m load; all 4 physical bench gate categories + 10 CAD strict=True holds remain open."
+  }
+}

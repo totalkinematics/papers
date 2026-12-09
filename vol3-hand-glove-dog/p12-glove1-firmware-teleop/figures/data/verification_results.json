@@ -1,0 +1,349 @@
+{
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "cross_repo_hand1_parity": {
+    "bridge_100_cycles_max_ma": 0.0,
+    "cmd_53_max_diff_deg": 0.01,
+    "cmd_53_mismatches": 0,
+    "joint_speeds": [
+      {
+        "code": "J01",
+        "name": "index_mcp_abd",
+        "ratio": 0.9,
+        "servo": "MG90S",
+        "speed_deg_s": 763.9
+      },
+      {
+        "code": "J02",
+        "name": "index_mcp_flex",
+        "ratio": 0.6803,
+        "servo": "MG90S",
+        "speed_deg_s": 1010.6
+      },
+      {
+        "code": "J03",
+        "name": "index_pip_flex",
+        "ratio": 0.623,
+        "servo": "MG90S",
+        "speed_deg_s": 1103.5
+      },
+      {
+        "code": "J04",
+        "name": "middle_mcp_abd",
+        "ratio": 0.9357,
+        "servo": "MG90S",
+        "speed_deg_s": 734.7
+      },
+      {
+        "code": "J05",
+        "name": "middle_mcp_flex",
+        "ratio": 0.7138,
+        "servo": "MG90S",
+        "speed_deg_s": 963.2
+      },
+      {
+        "code": "J06",
+        "name": "middle_pip_flex",
+        "ratio": 0.6524,
+        "servo": "MG90S",
+        "speed_deg_s": 1053.8
+      },
+      {
+        "code": "J07",
+        "name": "ring_mcp_abd",
+        "ratio": 0.9,
+        "servo": "MG90S",
+        "speed_deg_s": 763.9
+      },
+      {
+        "code": "J08",
+        "name": "ring_mcp_flex",
+        "ratio": 0.6817,
+        "servo": "MG90S",
+        "speed_deg_s": 1008.5
+      },
+      {
+        "code": "J09",
+        "name": "ring_pip_flex",
+        "ratio": 0.6237,
+        "servo": "MG90S",
+        "speed_deg_s": 1102.3
+      },
+      {
+        "code": "J10",
+        "name": "pinky_mcp_abd",
+        "ratio": 0.7571,
+        "servo": "MG90S",
+        "speed_deg_s": 908.1
+      },
+      {
+        "code": "J11",
+        "name": "pinky_mcp_flex",
+        "ratio": 0.5859,
+        "servo": "MG90S",
+        "speed_deg_s": 1173.4
+      },
+      {
+        "code": "J12",
+        "name": "pinky_pip_flex",
+        "ratio": 0.5352,
+        "servo": "MG90S",
+        "speed_deg_s": 1284.6
+      },
+      {
+        "code": "J13",
+        "name": "thumb_cmc_rot",
+        "ratio": 1.5,
+        "servo": "MG90S",
+        "speed_deg_s": 458.3
+      },
+      {
+        "code": "J14",
+        "name": "thumb_cmc_abd",
+        "ratio": 0.834,
+        "servo": "MG90S",
+        "speed_deg_s": 824.3
+      },
+      {
+        "code": "J15",
+        "name": "thumb_mcp_flex",
+        "ratio": 0.7569,
+        "servo": "MG90S",
+        "speed_deg_s": 908.3
+      },
+      {
+        "code": "J16",
+        "name": "wrist_pitch",
+        "ratio": 1.775,
+        "servo": "MG996R",
+        "speed_deg_s": 205.6
+      },
+      {
+        "code": "J17",
+        "name": "wrist_yaw",
+        "ratio": 3.197,
+        "servo": "MG996R",
+        "speed_deg_s": 114.1
+      },
+      {
+        "code": "J18",
+        "name": "forearm_roll",
+        "ratio": 1.0,
+        "servo": "MG996R",
+        "speed_deg_s": 364.9
+      }
+    ],
+    "steps_2000_max_diff_deg": 0.01,
+    "steps_2000_mismatches": 0
+  },
+  "fault_injection": {
+    "bus_refusals": 0,
+    "divergences": 0,
+    "fault_directives": 8432,
+    "input_lines": 95684,
+    "replies": 36112,
+    "reply_classes": {
+      "BEGIN ok": 600,
+      "ERR bus: ...": 19,
+      "ERR disabled: bus": 392,
+      "ERR disabled: fault": 5216,
+      "ERR disabled: link": 1394,
+      "ERR disabled: stop": 6215,
+      "ERR fault: ...": 2272,
+      "ERR home must be 13...": 888,
+      "ERR home: servo bus down": 1529,
+      "ERR line too long": 2806,
+      "ERR need 13 numbers": 985,
+      "ERR release the joints...": 204,
+      "ERR unknown command": 948,
+      "OK (X release)": 2836,
+      "OK Q (status)": 3360,
+      "OK V (version/resync)": 600,
+      "OK Z (home counts)": 1069,
+      "S (disabled or stale)": 2733,
+      "S en=1 fresh=1": 2046
+    },
+    "scripts": 600,
+    "truth_dumps": 3584
+  },
+  "five_tier_sanitizers": {
+    "all_tiers_identical": true,
+    "execution_sha256": "632a5fcc61a94c939900afbd7407586beaf983819188fd50811b7ef953b0513a",
+    "fixed_replay_input_lines_per_mode": 506,
+    "fixed_replay_reply_lines_per_mode": 235,
+    "opt_levels": [
+      "-O0",
+      "-O1",
+      "-O2",
+      "-O3",
+      "-Os"
+    ],
+    "worn_sha256": "d231aa74e60d9b122fe92cc3c8ff28f7e29d7fca1bb595d399e37828aca1f3ef"
+  },
+  "framing_fuzz": {
+    "clean_whole_line_drops": 2285,
+    "dxl2_packets": 5000,
+    "dxl_false_accepts": 0,
+    "dxl_hw_alerts_preserved": 992,
+    "dxl_rejected_corrupt_or_echo": 4014,
+    "dxl_valid_accepted": 986,
+    "forged_or_spliced": 0,
+    "frames_delivered": 224,
+    "lines_queued": 3011,
+    "op_pump": 6989,
+    "op_send": 3011,
+    "poisoned_partial_drops": 502,
+    "total_dropped": 2787,
+    "tx_ops": 10000
+  },
+  "glove1_pin": "be72db4cc21017556b0714bbaae9595c34f93506",
+  "grammar_five_tier": {
+    "bus_refusals": 0,
+    "divergences": 0,
+    "fault_directives": 0,
+    "input_lines": 248750,
+    "opt_tiers": [
+      "-O0",
+      "-O1",
+      "-O2",
+      "-O3",
+      "-Os"
+    ],
+    "replies": 115531,
+    "reply_classes": {
+      "BEGIN fault": 2275,
+      "BEGIN ok": 5278,
+      "ERR bad byte in line": 2939,
+      "ERR disabled: boot": 9222,
+      "ERR disabled: bus": 792,
+      "ERR disabled: fault": 10848,
+      "ERR disabled: link": 7336,
+      "ERR disabled: stop": 14531,
+      "ERR fault: ...": 2284,
+      "ERR home must be 13...": 3110,
+      "ERR home: servo bus down": 432,
+      "ERR line too long": 2959,
+      "ERR need 13 numbers": 1739,
+      "ERR release the joints...": 509,
+      "ERR unknown command": 5599,
+      "OK (X release)": 5971,
+      "OK L (limits)": 7406,
+      "OK Q (status)": 9332,
+      "OK V (version/resync)": 4208,
+      "OK Z (home counts)": 1936,
+      "S (disabled or stale)": 5385,
+      "S en=1 fresh=1": 11440
+    },
+    "scripts": 1500,
+    "total_build_replies": 577655,
+    "total_build_scripts": 7500,
+    "truth_dumps": 1500
+  },
+  "hand1_pin": "336cc7415d90bf4454b6909c5ca8171a7477fef7",
+  "numeric_sweeps": {
+    "hyperextension_20k_min_pip_deg": {
+      "L": -59.0,
+      "M": -58.9
+    },
+    "present_counts_mismatches": 0,
+    "present_counts_states": 9330688,
+    "shepperd_matrices": 5007,
+    "shepperd_max_norm_err": 3.3306690738754696e-16,
+    "simglove_extreme_poses": 600,
+    "ulp_max_overshoot_ma": 0.0,
+    "ulp_min_cos_theta": 1.0,
+    "ulp_vectors": 8000
+  },
+  "oracle_sensitivity": {
+    "caught": 2,
+    "seeded": 2
+  },
+  "safety_mutations": {
+    "cpp_details": {
+      "C01_limit_nan": true,
+      "C02_limit_cap_hi": true,
+      "C03_limit_cap_lo": true,
+      "C04_limit_box_hi": true,
+      "C05_limit_box_lo": true,
+      "C06_configure_limit_before_mode": true,
+      "C07_configure_clear_wdg": true,
+      "C08_configure_hw_zero": true,
+      "C09_link_timeout_gt": true,
+      "C10_bus_error_limit": true,
+      "C11_slew_dt_cap": true,
+      "C12_quiet_bus_skip_poll": true,
+      "C13_hw_alert_release": true,
+      "C14_line_too_long_check": true,
+      "C15_bad_byte_check": true,
+      "C16_dxl_crc_check": true,
+      "C17_dxl_hw_alert_order": true,
+      "C18_dxl_expect_stuff": true,
+      "C19_replytx_poison_sep": true,
+      "C20_replytx_stall_timeout": true
+    },
+    "cpp_killed": 20,
+    "cpp_total": 20,
+    "py_details": {
+      "P01_start_home_tol": true,
+      "P02_rollback_suppress": true,
+      "P03_mapping_pinky_fb_zero": true,
+      "P04_mapping_cond_reject": true,
+      "P05_mapping_ulp_clamp": true,
+      "P06_link_poison_prefix": true,
+      "P07_link_nul_reject": true,
+      "P08_link_refuse_enabled": true,
+      "P09_policy_rate_floor": true,
+      "P10_recorder_stale_abort": true,
+      "P11_recorder_rollback_del": true,
+      "P12_teleop_start_tol_check": true,
+      "P13_mapping_thumb_gain": true,
+      "P14_mapping_pinky_abd_gain": true,
+      "P15_link_dirty_tx_flush": true
+    },
+    "py_killed": 15,
+    "py_total": 15
+  },
+  "schema": "p12-verification-results/1",
+  "startup_exception_injection": {
+    "cases": 78,
+    "passed": 78,
+    "requests": 13
+  },
+  "vendored_seven_seeds": {
+    "bus_refusals": 0,
+    "divergences": 0,
+    "fault_directives": 0,
+    "input_lines": 1438,
+    "replies": 755,
+    "reply_classes": {
+      "BEGIN ok": 7,
+      "ERR disabled: link": 229,
+      "OK (X release)": 64,
+      "OK Q (status)": 100,
+      "OK V (version/resync)": 7,
+      "OK Z (home counts)": 64,
+      "S (disabled or stale)": 51,
+      "S en=1 fresh=1": 233
+    },
+    "scripts": 7,
+    "truth_dumps": 0
+  },
+  "wraparound_boundary": {
+    "bus_refusals": 0,
+    "divergences": 0,
+    "fault_directives": 0,
+    "input_lines": 10260,
+    "replies": 4692,
+    "reply_classes": {
+      "BEGIN ok": 120,
+      "ERR bad byte in line": 199,
+      "ERR disabled: link": 2276,
+      "ERR line too long": 374,
+      "OK Q (status)": 727,
+      "OK V (version/resync)": 120,
+      "S (disabled or stale)": 556,
+      "S en=1 fresh=1": 320
+    },
+    "scripts": 120,
+    "truth_dumps": 120
+  }
+}

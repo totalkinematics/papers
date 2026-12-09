@@ -1,0 +1,24 @@
+% =============================================================================
+% Paper 12: glove1 OpenRB-150 (SAMD21) Firmware and Cross-Repo Teleoperation
+% File: 00_meta_and_abstract.tex
+% Primary Codebase Pin: be72db4cc21017556b0714bbaae9595c34f93506
+% True Common Fork Base: eeb437d18d9f3ab603b723b0b7dac7c641d93020
+% =============================================================================
+
+% Recommended title and subtitle metadata (consumed by master wrapper):
+% Title:    glove1 OpenRB-150 (SAMD21) Firmware, Dual-Watchdog Current Control, and Torque-Bounded Cross-Repository Teleoperation
+% Subtitle: Custom Protocol 2.0 Transport, Non-Blocking USB Buffering, Differential Replay Verification, and Cross-Repository Hand Retargeting
+
+\title{\texttt{glove1} OpenRB-150 (SAMD21) Firmware, Dual-Watchdog Current Control, and Torque-Bounded Cross-Repository Teleoperation}
+
+\begin{abstract}
+Active force-feedback hand exoskeletons put electric actuators in series with human fingers, so the host cannot be the safety boundary.
+We present the firmware, host stack, teleoperation bridge, and off-target verification of \texttt{glove1}, a 13-servo OpenRB-150 exoskeleton teleoperating the 18-DOF \texttt{hand1} hand.
+Three bounds act below the host: a boot-latched firmware clamp, per-servo EEPROM current limits, and physical stall torque.
+Five release paths meet a \tkqty{120}{\milli\second} release budget, backed by servo bus watchdogs and a hardware watchdog.
+On the host, a torque-space cap preserves reflected load direction, and a four-phase handshake arms and disarms \texttt{glove1} before \texttt{hand1}.
+In automated tests reproduced by a vendored script, sanitized host builds matched a Python model across 115,531 grammar replies per tier across five optimization tiers (577,655 build-replies) and 36,112 bus-fault replies, with zero divergences.
+All evidence comes from analysis, simulation, and automated tests; no hardware has been built, so forces, latencies, and thermal limits remain unmeasured.
+\end{abstract}
+
+{\small\raggedright\noindent\llap{\tklabel{Keywords}\hspace{\tkhang}}wearable force-feedback exoskeleton, OpenRB-150, \mbox{ATSAMD21G18A}, DYNAMIXEL Protocol~2.0, fail-closed embedded firmware, dual-watchdog current control, torque-space current capping, differential replay fuzzing, cross-repository teleoperation.\par}
