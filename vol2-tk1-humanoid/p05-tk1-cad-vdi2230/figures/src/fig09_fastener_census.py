@@ -119,8 +119,8 @@ def main() -> None:
     sw = 5.5 / 72.0
     lab_x = 0.16
     cnt_l, cnt_r = 1.24, 2.66
-    mas_l, mas_r = 3.04, 3.74
-    col_planned, col_legged = 4.16, 4.56
+    mas_l, mas_r = 3.02, 3.68
+    col_planned, col_legged = 4.11, 4.56
     top, bot = 2.62, 0.38
     rows_fam = list(range(len(FAMILIES)))
     y_total = len(FAMILIES) + 0.18
@@ -281,15 +281,15 @@ def main() -> None:
     )
     leaders.extend([ann_plan, ann_leg])
 
-    # Clean numeric column headers only (no legend swatches; 'Legged' unambiguous — m22)
+    # Clean numeric column headers only (no legend swatches; consistent Planned/Legged wording)
     yh_in = top + 0.08
     yh = yh_in / H
-    fig.text(col_planned / W, yh, "Plan.", ha="right", va="center", fontsize=fs, color=C.SLATE)
+    fig.text(col_planned / W, yh, "Planned", ha="right", va="center", fontsize=fs, color=C.SLATE)
     fig.text(col_legged / W, yh, "Legged", ha="right", va="center", fontsize=fs, color=C.SLATE)
     y_span = yh_in + 0.15
-    fig.text(((col_planned - 0.28 + col_legged) / 2) / W, y_span / H, "Mass (g)", ha="center", va="center",
+    fig.text(((col_planned - 0.36 + col_legged) / 2) / W, y_span / H, "Mass (g)", ha="center", va="center",
              fontsize=fs, color=C.SLATE)
-    fig.add_artist(Line2D([(col_planned - 0.28) / W, col_legged / W], [(y_span - 0.07) / H] * 2,
+    fig.add_artist(Line2D([(col_planned - 0.36) / W, col_legged / W], [(y_span - 0.07) / H] * 2,
                           transform=fig.transFigure, color=C.HAIR, lw=C.LW["leader"]))
 
     lprobs = C.leader_clearance_problems(fig, leaders, pad_text_pt=1.5)

@@ -294,9 +294,14 @@ def main() -> None:
     add_callout(axa, "ISO 10642 csk (0.175)", (r_csk["ratio"], idx_a["A05 → EL05 housing"]),
                 (0.445, idx_a["A05 → EL05 housing"] + 0.15), ha="left", relpos=(0.0, 0.5))
 
-    # Subtle right-side scope note inside (b) open zone (no ampersand — m31)
+    # Subtle right-side scope note and open-square key inside (b) open zone (m012)
     axb.text(0.57, 3.0, "Bench fixtures and\nEL05 outputs\n(0.50 cap)", ha="left", va="center",
              fontsize=fs, color=C.SLATE, linespacing=1.2)
+    mk_h, ms_h, fc_h, ec_h, mew_h = MARK["hollow"]
+    axb.plot([0.585], [9.6], ls="none", marker=mk_h, ms=ms_h, mfc=fc_h, mec=ec_h, mew=mew_h,
+             zorder=6, clip_on=False)
+    axb.text(0.608, 9.6, "Flat-collar\ncheck (0.14)", ha="left", va="center",
+             fontsize=fs, color=C.INK, linespacing=1.15)
 
     # Geometric self-check: zero leader collisions with any text box or cap line (D002, m21)
     lprobs = C.leader_clearance_problems(fig, leaders, forbidden_lines=cap_lines, pad_text_pt=1.5)

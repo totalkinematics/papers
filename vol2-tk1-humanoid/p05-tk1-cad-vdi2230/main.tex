@@ -6,22 +6,22 @@
 \PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
 \usepackage{tk_series}
 % Paper-local typography overrides (shared _design_system/tk_series.sty left untouched):
-% 1. Rigid non-breaking ord dot in siunitx unit products (Opus M003, shared S1)
-\sisetup{inter-unit-product=\ensuremath{\mkern1mu\mathord{\cdot}\mkern1mu}}
-% 2. Restrict \tkpath breaks strictly to '/' so monospace identifiers never split mid-token (Opus M005, shared S2)
+% 1. Rigid non-breaking ord dot in siunitx unit products, rigid exponent spacing, explicit plus signs
+\sisetup{inter-unit-product=\ensuremath{\mkern1mu\mathord{\cdot}\mkern1mu},exponent-product=\ensuremath{\mkern1.5mu\mathord{\times}\mkern1.5mu},retain-explicit-plus=true}
+% 2. Restrict \tkpath breaks strictly to '/' so monospace identifiers never split mid-token
 \DeclareUrlCommand\tkpath{\urlstyle{tt}\def\UrlBreaks{\do\/}\def\UrlBigBreaks{}\def\UrlNoBreaks{\do\(\do\[\do\{\do\<\do\.\do\_\do\=\do\,\do\:\do\-}}
-% 3. Prevent inline-math line breaks at relations or binary operators (Opus m003)
-\relpenalty=10000
-\binoppenalty=10000
-% 4. Cold/warm deterministic font pre-instantiation & strict [72, 540] pt bounds (Opus S4)
+% 3. Strongly discourage (without forbidding) inline-math breaks at relations or binary operators
+\relpenalty=1200
+\binoppenalty=2000
+% 4. Cold/warm deterministic font pre-instantiation and strict [72, 540] pt horizontal bounds
 \AtBeginDocument{%
   \microtypesetup{protrusion=false}%
   \setbox0=\hbox{{\rmfamily X}{\rmfamily\itshape X}{\rmfamily\bfseries X}{\rmfamily\scshape X}{\sffamily X}{\sffamily\bfseries X}{\ttfamily X}$x$}%
 }
 \newcommand\tkby{\ensuremath{\mkern1mu{\times}\mkern1mu}}
-\doublehyphendemerits=15000
+\doublehyphendemerits=30000
 \finalhyphendemerits=15000
-\hyphenation{Loctite RealSense RobStride SendCutSend CadQuery MuJoCo OpenCASCADE TheRobotStudio Figure Figures Table Tables Section Sections standstill}
+\hyphenation{Loctite RealSense RobStride SendCutSend CadQuery MuJoCo OpenCASCADE TheRobotStudio Figure Figures Table Tables Section Sections Appendix Appendices Nyloc standstill}
 
 \tkpdfmeta{tk1 Mechanical Architecture and VDI 2230 Fastener Preload Verification}{Total Kinematics Technical Series Contributors}
 \tkseriesheader{Vol.~II}{Paper 05}{tk1 mechanical CAD \& VDI 2230}

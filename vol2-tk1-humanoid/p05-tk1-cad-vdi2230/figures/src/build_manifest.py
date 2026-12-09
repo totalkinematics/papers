@@ -50,11 +50,11 @@ class ManifestError(RuntimeError):
 INSPECTED_PNG_SHA256 = {
     "tk1-assembly-hero": "38f2d13e2459ac53a08fd406fed08573e39457c7085af08550d285bffb7dbb30",
     "tk1-waist-exploded": "ad3c16d7fcaf77a59de45eca82e7307e7bd884da5faaad824e0d9d7e128ac4cd",
-    "fig03_strip_margin_census": "64137cb13d80c244674b9ca6cd18d76aee5decb4d487894b3948b6250c9379c4",
+    "fig03_strip_margin_census": "0dcb263e64d0c1bced05a9564e88c9722d594925e68accf5ac93aef6bddd5f61",
     "fig04_friction_hold_margin": "2405ce6004fc9ea8582b5f7c6c23eaf2db71799a2dbf96a4e15c729514ce72a4",
     "fig05_a01_torque_window": "14c37ca6753b7cc1c84160879e6626946f47a082c4f260d2113d8a009adce335",
     "fig08_mass_budget": "27d8e4701c6f8c6c275da30bca236196c8c3b1188ea0cb607cd49df3dfab0900",
-    "fig09_fastener_census": "c2345d000d806f87349441dc8df710a92fe3dfa5814112dcc3e094d0452ca398",
+    "fig09_fastener_census": "b1808f0d17e18257fac1545266ce351b493bdbe0d7554307cbcbcddb128051a4",
     "fig10_review_trajectory": "d1b9db1b0278b176e46f5f63252f50bb01cf416538568ff70dd154c2e1b56a5c",
 }
 
@@ -83,9 +83,10 @@ INSPECTION_NOTES = {
     ),
     "fig03_strip_margin_census": (
         "Stacked 2-panel census at native 4.6 x 5.05 in with bold lowercase (a)/(b) panel letters, quantity-"
-        "labelled Torque (N*m) header, direct inline marker callouts with 1.6 pt ink dots, zero cap-line "
-        "crossings, zero leader/text collisions (including full clearance around 0.601 and 0.741), and non-"
-        "subscripted x-axis label."
+        "labelled Torque (N*m) header, direct inline marker callouts with 1.6 pt ink dots, explicit panel-(b) "
+        "hollow-square key ('Flat-collar check (0.14)') in open right whitespace, zero cap-line crossings, "
+        "zero leader/text collisions (including full clearance around 0.601, 0.741, 0.490, and 0.467), and "
+        "non-subscripted x-axis label."
     ),
     "fig04_friction_hold_margin": (
         "Native 4.6 in friction-hold margin plot with direct inline series labels (no top legend row), "
@@ -106,10 +107,11 @@ INSPECTION_NOTES = {
         "Section 3 (21.7745 kg vs 21.88 kg cap). Zero vector alpha and zero leader/bar collisions."
     ),
     "fig09_fastener_census": (
-        "Native 4.6 x 2.95 in stacked fastener census with direct O1-O4 segment headers, direct Planned / "
-        "Legged build bar labels, and paper-white grid knockouts behind all bar counts and direct labels "
-        "(bottom notes moved to caption), zero hairline stroke on narrow bars, and pre-blended opaque tints "
-        "(zero vector alpha). Totals 730 planned pieces (534 legged)."
+        "Native 4.6 x 2.95 in stacked fastener census with direct O1-O4 segment headers, full 'Planned' / "
+        "'Legged' Mass (g) column headers and direct Planned / Legged build bar labels, paper-white grid "
+        "knockouts behind all bar counts and direct labels (bottom notes moved to caption), zero hairline "
+        "stroke on narrow bars, and pre-blended opaque tints (zero vector alpha). Totals 730 planned pieces "
+        "(534 legged)."
     ),
     "fig10_review_trajectory": (
         "Native 4.6 in 2-panel review trajectory with bold lowercase (a)/(b) panel letters, direct Seat A/B/C "

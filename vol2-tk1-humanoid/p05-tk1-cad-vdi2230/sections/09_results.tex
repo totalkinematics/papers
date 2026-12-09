@@ -4,23 +4,24 @@
 
 \section{Results}
 \label{sec:results}
+\suppressfloats[t]
 
 This section evaluates \texttt{tk1}'s verification stack at commit \texttt{744e8cc} (versus prior baseline \texttt{b3ff6c8}), covering strip margins, friction-hold counterexamples, the \texttt{A01} torque window, and deterministic export parity.
 
 \subsection{Margins across the torque schedule and open counterexamples}
 \label{sec:results_margins}
 
+Two complementary census sweeps evaluate every bolted joint on the robot and bench fixtures: a wet-bound thread-strip sweep (\cref{fig:fig03_strip_margin_census}) testing shear utilization against tapped aluminum capacity, and a dry-bound friction-hold sweep testing torsional and axial clamping capacity against peak actuator, stall, and stance demands.
+Both sweeps confirm all coded checks pass at \texttt{744e8cc} while surfacing specific tolerance-band, criterion-choice, and friction-consistency counterexamples ahead of hardware procurement.
+
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig03_strip_margin_census.pdf}
   \caption{All 34 modeled torque classes clear their wet strip ceilings as coded, yet applying the true \mbox{ISO~2768-1} class~m \tkqty{\pm 0.20}{\milli\meter} band above \tkqty{6.0}{\milli\meter} pushes \texttt{W06} ($0.741\times$) and \texttt{L02} ($0.706\times$) past the 0.70 cap.
   (a)~On-robot joints (0.70 cap); (b)~bench fixtures and \texttt{EL05} outputs (0.50 cap).
-  All ratios are analytical worst-case stack calculations; no thread has been torqued.}
+  Open squares mark flat-collar ($K = 0.14$) docstring reference checks in both panels, and open triangles mark the \mbox{ISO~2768-1} \tkqty{\pm 0.20}{\milli\meter} probe; all ratios are analytical worst-case stack calculations.}
   \label{fig:fig03_strip_margin_census}
 \end{figure}
-
-Two complementary census sweeps evaluate every bolted joint on the robot and bench fixtures: a wet-bound thread-strip sweep (\cref{fig:fig03_strip_margin_census}) testing shear utilization against tapped aluminum capacity, and a dry-bound friction-hold sweep testing torsional and axial clamping capacity against peak actuator, stall, and stance demands.
-Both sweeps confirm all coded checks pass at \texttt{744e8cc} while surfacing specific tolerance-band, criterion-choice, and friction-consistency counterexamples ahead of hardware procurement.
 
 \paragraph{Thread-strip utilization and the \mbox{ISO~2768-1} \tkqty{6.0}{\milli\meter} step trap}
 \Cref{fig:fig03_strip_margin_census} plots wet-bound strip utilization $F_{\max}(K_{\mathrm{strip}}) / F_{\mathrm{strip}}$ across all 34 torque classes under committed tolerances.
@@ -28,12 +29,12 @@ All 34 sites clear their coded ceilings.
 On the robot ($0.70$ cap), the tightest sites are wheel hub \texttt{W06} ($0.685\times$), ankle-pitch output \texttt{L06}+\texttt{L12}\,$\to$\,\texttt{RS06} ($0.683\times$, relying on \texttt{RS06}'s \tkqty{6.0}{\milli\meter} drawing depth), hip-pitch and knee outputs \texttt{L02}/\texttt{L06}+\texttt{L05}\,$\to$\,\texttt{RS03} ($0.656\times$), hip-roll output \texttt{L02}\,$\to$\,\texttt{RS03} ($0.650\times$), shoulder-roll output \texttt{A02}\,$\to$\,\texttt{RS02} ($0.649\times$), and undowelled shoulder-pitch \texttt{A01}+\texttt{A10}\,$\to$\,\texttt{RS02} ($0.606\times$).
 In the $0.50$ bench and \texttt{EL05} group, the tightest sites are the \texttt{C4a} \texttt{RS02} proof lever ($0.480\times$), bench \texttt{RS06} output ($0.473\times$), and caliper-sorted \texttt{EL05} outputs ($0.469\times$).
 
-Independent auditing caught a major tolerance defect (triangles in \cref{fig:fig03_strip_margin_census}).
-Line~150 of \tkpath{cad/lib/build.py} sets \tkpath{ISO_2768_M_TOL}~$=$~\tkqty{0.10}{\milli\meter} and prints ``ISO 2768-m ($\pm 0.10$\,mm)'' on 2D drawings, overlooking the step in \mbox{ISO~2768-1} Table~1 class~m~\cite{iso2768_1_1989} at \tkqty{6.0}{\milli\meter}: dimensions in $(0.5, 6.0]\,\tkunit{\milli\meter}$ take \tkqty{\pm 0.10}{\milli\meter}, whereas dimensions in $(6.0, 30.0]\,\tkunit{\milli\meter}$ take \tkqty{\pm 0.20}{\milli\meter}.
+Independent auditing exposed a major tolerance defect (marked by triangles in \cref{fig:fig03_strip_margin_census}).
+At line~150 of \tkpath{cad/lib/build.py}, \tkpath{ISO_2768_M_TOL} is fixed at \tkqty{0.10}{\milli\meter} and 2D drawings print ``ISO 2768-m ($\pm 0.10$\,mm)'', overlooking the step in \mbox{ISO~2768-1} Table~1 class~m~\cite{iso2768_1_1989} at \tkqty{6.0}{\milli\meter}: dimensions in $(0.5, 6.0]\,\tkunit{\milli\meter}$ take \tkqty{\pm 0.10}{\milli\meter}, whereas dimensions in $(6.0, 30.0]\,\tkunit{\milli\meter}$ take \tkqty{\pm 0.20}{\milli\meter}.
 Because $1/4$\,in (\tkqty{6.35}{\milli\meter}) stock plates and \qtyrange{6.95}{8.56}{\milli\meter} CNC adapters sit just above \tkqty{6.0}{\milli\meter}, that \tkqty{+0.10}{\milli\meter} step triggers two distinct failure modes:
 \begin{enumerate}
-  \item \emph{Blind-hole bottoming on \texttt{RS00} housings (\texttt{A03}, \texttt{L10}, \texttt{W05}):} when an untoleranced \tkqty{6.35}{\milli\meter} CNC web arrives at its \tkqty{6.15}{\milli\meter} lower bound and an \mbox{$\mathrm{M3}\tkby 10$} flat head arrives at $+\delta_{js15}$ (\tkqty{10.29}{\milli\meter}) with minimum head diameter ($\delta_{\mathrm{sink}} = \tkqty{0.68}{\milli\meter}$), worst-case reach into \texttt{RS00}'s \tkqty{5.00}{\milli\meter} blind bore rises from \tkqty{4.720}{\milli\meter} to \tkqty{4.820}{\milli\meter} ($> \tkqty{4.800}{\milli\meter}$, leaving \tkqty{0.180}{\milli\meter}~${<}$~\tkqty{0.200}{\milli\meter} gap). Bottoming before seating the cone lets a driver click at \tkqty{0.6}{\newton\meter} with zero stator clamp preload.
-  \item \emph{Short-stack thread stripping (\texttt{W06} wheel hub and \texttt{L02} hip-roll yoke):} when untoleranced \texttt{W06} (\tkqty{8.35}{\milli\meter}) arrives at \tkqty{8.55}{\milli\meter}, unsorted \mbox{$\mathrm{M3}\tkby 25$} + DIN~125 engagement drops from \tkqty{1.321}{\milli\meter} ($2.64P$) to \tkqty{1.221}{\milli\meter} ($2.44P < 2.5P$), lowering $F_{\mathrm{strip}}$ from \tkqty{1390}{\newton} to \tkqty{1284}{\newton} and raising wet strip ratio from $0.685\times$ to $0.741\times > 0.70\times$. Likewise, \texttt{L02}'s \tkqty{3.664}{\milli\meter} web is the difference between an \tkqty{8.564}{\milli\meter} outer thickness (\tkqty{\pm 0.20}{\milli\meter}) and a \tkqty{4.90}{\milli\meter} counterbore (\tkqty{\pm 0.10}{\milli\meter}); its combined \tkqty{\pm 0.30}{\milli\meter} stack raises \mbox{$\mathrm{M4}\tkby 8$} strip ratio from $0.650\times$ to $0.706\times > 0.70\times$.
+  \item \emph{Blind-hole bottoming on \textup{\texttt{RS00}} housings (\textup{\texttt{A03}}, \textup{\texttt{L10}}, \textup{\texttt{W05}}):} when an untoleranced \tkqty{6.35}{\milli\meter} CNC web arrives at its \tkqty{6.15}{\milli\meter} lower bound and an \mbox{$\mathrm{M3}\tkby 10$} flat head arrives at $+\delta_{js15}$ (\tkqty{10.29}{\milli\meter}) with minimum head diameter ($\delta_{\mathrm{sink}} = \tkqty{0.68}{\milli\meter}$), worst-case reach into \texttt{RS00}'s \tkqty{5.00}{\milli\meter} blind bore rises from \tkqty{4.720}{\milli\meter} to \tkqty{4.820}{\milli\meter} ($> \tkqty{4.800}{\milli\meter}$, leaving \tkqty{0.180}{\milli\meter}~${<}$~\tkqty{0.200}{\milli\meter} gap). Bottoming before seating the cone lets a driver click at \tkqty{0.6}{\newton\meter} with zero stator clamp preload.
+  \item \emph{Short-stack thread stripping (\textup{\texttt{W06}} wheel hub and \textup{\texttt{L02}} hip-roll yoke):} when untoleranced \texttt{W06} (\tkqty{8.35}{\milli\meter}) arrives at \tkqty{8.55}{\milli\meter}, unsorted \mbox{$\mathrm{M3}\tkby 25$} + DIN~125 engagement drops from \tkqty{1.321}{\milli\meter} ($2.64P$) to \tkqty{1.221}{\milli\meter} ($2.44P < 2.5P$), lowering $F_{\mathrm{strip}}$ from \tkqty{1390}{\newton} to \tkqty{1284}{\newton} and raising wet strip ratio from $0.685\times$ to $0.741\times > 0.70\times$. Likewise, \texttt{L02}'s \tkqty{3.664}{\milli\meter} web is the difference between an \tkqty{8.564}{\milli\meter} outer thickness (\tkqty{\pm 0.20}{\milli\meter}) and a \tkqty{4.90}{\milli\meter} counterbore (\tkqty{\pm 0.10}{\milli\meter}); its combined \tkqty{\pm 0.30}{\milli\meter} stack raises \mbox{$\mathrm{M4}\tkby 8$} strip ratio from $0.650\times$ to $0.706\times > 0.70\times$.
 \end{enumerate}
 Both defects are fixable before fabrication by implementing piecewise \mbox{ISO~2768-1} bands, thickening \texttt{A03}/\texttt{L10}/\texttt{W05} webs to \tkqty{6.50}{\milli\meter} (\tkqty{4.670}{\milli\meter} reach), and adding explicit \tkqty{\pm 0.05}{\milli\meter} or \tkqty{\pm 0.10}{\milli\meter} callouts on \tkpath{W06.pdf} and \tkpath{L02.pdf} (or caliper-sorting \texttt{W06}'s \mbox{$\mathrm{M3}\tkby 25$} screws).
 
@@ -49,7 +50,8 @@ Both defects are fixable before fabrication by implementing piecewise \mbox{ISO~
 \Cref{fig:fig04_friction_hold_margin} compares dry clamp-bound capacity against required load across all four criterion classes.
 In group~(i), every audited robot housing exceeds peak actuator torque---from \texttt{RS00} housings ($16.07 / 14.0 = 1.15\times$) to M4 \texttt{RS03} housings ($115.50 / 60.0 = 1.93\times$)---while undowelled \texttt{A01} clears \texttt{RS02} peak at $1.02\times$ ($1.93\times$ the \tkqty{9.0}{\newton\meter} software arm limit).
 In groups~(ii)\nobreakdash--(iii), under the committed $K_{\mathrm{clamp,sock}} = 0.20$ ($\mu = 0.1395$), the tightest passing fixtures sit at $1.05\times$ (\texttt{X02}\,$\to$\,\texttt{RS03} stall and \texttt{X01}\,$\to$\,\texttt{RS03} peak) and $1.07\times$ (\texttt{C4a} lever bending), while waist tabs reach $6.89\times$ ($1875 / 272.0\,\tkunit{\newton}$).
-However, enforcing a single consistent dry friction upper bound $\mu_{\max} = 0.150$ across both head types raises M4 ISO~4762 socket $K$ from $0.200$ to $0.2124$ ($+6.2\%$, \cref{tab:T2_nut_factor_model}), lowering bench \texttt{X02}\,$\to$\,\texttt{RS03} (\tkqty{0.80}{\newton\meter}) dry hold from \tkqty{13.68}{\newton\meter} to \tkqty{12.88}{\newton\meter} ($< \tkqty{13.0}{\newton\meter}$ stall, a $-0.9\%$ shortfall) and lowering \texttt{C4a} \texttt{RS03} lever preload (\tkqty{0.75}{\newton\meter}) from \tkqty{938}{\newton} ($1.07\times$) to \tkqty{883}{\newton} against \tkqty{877}{\newton} ($1.007\times$).
+However, enforcing a single consistent dry friction upper bound $\mu_{\max} = 0.150$ across both head types raises M4 ISO~4762 socket $K$ from $0.200$ to $0.2124$ (\tkqty{+6.2}{\percent}, \cref{tab:T2_nut_factor_model}).
+That shift lowers bench \texttt{X02}\,$\to$\,\texttt{RS03} (\tkqty{0.80}{\newton\meter}) dry hold from \tkqty{13.68}{\newton\meter} to \tkqty{12.88}{\newton\meter} ($< \tkqty{13.0}{\newton\meter}$ stall, a \tkqty{-0.9}{\percent} shortfall) and reduces \texttt{C4a} \texttt{RS03} lever preload (\tkqty{0.75}{\newton\meter}) from \tkqty{938}{\newton} ($1.07\times$) to \tkqty{883}{\newton} against \tkqty{877}{\newton} ($1.007\times$).
 Raising bench \texttt{X02}\,$\to$\,\texttt{RS03} torque from \tkqty{0.80}{\newton\meter} to \tkqty{0.85}{\newton\meter} ahead of Order~1 restores \tkqty{13.69}{\newton\meter} $> \tkqty{13.0}{\newton\meter}$ at $K = 0.2124$ while keeping wet strip at $0.367 \le 0.50$ (\cref{app:torque_schedule}).
 
 Group~(iv) isolates the second open major defect, proving that \emph{criterion choice}, not arithmetic, governs safety.
@@ -77,8 +79,8 @@ Extending \mbox{2\tkby$\varnothing 3\tkby 12$} dowels into reamed F7/slot featur
 \begin{figure}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig05_a01_torque_window.pdf}
-  \caption{Raising \texttt{A01} tightening torque from \tkqty{1.3}{\newton\meter} to \tkqty{1.8}{\newton\meter} places the undowelled shoulder-pitch joint inside its \qtyrange{1.763}{2.079}{\newton\meter} conical-head feasible window (shaded band).
-  (a)~Dry friction hold under flat-collar ($K = 0.20$) and adopted conical ($K = 0.28$) bounds against the \tkqty{17.0}{\newton\meter} \texttt{RS02} peak.
+  \caption{Raising \texttt{A01} tightening torque from \tkqty{1.3}{\newton\meter} to \tkqty{1.8}{\newton\meter} places the undowelled shoulder-pitch joint inside its \qtyrange[range-phrase=\text{--},range-units=single]{1.763}{2.079}{\newton\meter} conical-head feasible window (shaded band).
+  (a)~Dry friction hold at flat-collar ($K = 0.20$) and conical ($K = 0.28$) bounds versus the \tkqty{17.0}{\newton\meter} \texttt{RS02} peak.
   (b)~Wet strip utilization at $K = 0.175$ against the 0.70 cap, with the nominal-head analytical probe interval below.}
   \label{fig:fig05_a01_torque_window}
 \end{figure}
@@ -95,7 +97,7 @@ Enforcing both $T_{\mathrm{fric}}(T, 0.28) \ge \tkqty{17.0}{\newton\meter}$ and 
 \end{equation}
 
 Raising \tkpath{A01_OUTPUT_TORQUE} from \tkqty{1.3}{\newton\meter} (\tkqty{12.54}{\newton\meter} dry hold under $K = 0.28$) to \tkqty{1.8}{\newton\meter} places the joint inside \eqref{eq:a01_window} (\tkqty{17.36}{\newton\meter} dry hold, $1.93\times$ the \tkqty{9.0}{\newton\meter} software arm limit, $0.606\times$ strip ratio).
-Evaluating \eqref{eq:vdi2230_exact} at the nominal flat-head diameter ($d_k = \tkqty{8.00}{\milli\meter}$, $K_{\mathrm{clamp,csk}} = 0.2539$, $K_{\mathrm{strip,csk}} = 0.1751$) gives an analytical nominal-head window of \qtyrange{1.598}{2.080}{\newton\meter}, likewise excluding \tkqty{1.3}{\newton\meter} and accepting \tkqty{1.8}{\newton\meter}.
+Evaluating \eqref{eq:vdi2230_exact} at the nominal flat-head diameter ($d_k = \tkqty{8.00}{\milli\meter}$, $K_{\mathrm{clamp,csk}} = 0.2539$, $K_{\mathrm{strip,csk}} = 0.1751$) gives an analytical nominal-head window of \qtyrange[range-phrase=\text{--},range-units=single]{1.598}{2.080}{\newton\meter}, likewise excluding \tkqty{1.3}{\newton\meter} and accepting \tkqty{1.8}{\newton\meter}.
 
 \begin{table}[tbp]
   \centering
@@ -117,13 +119,15 @@ Evaluating \eqref{eq:vdi2230_exact} at the nominal flat-head diameter ($d_k = \t
   \end{tabularx}}
 \end{table}
 
-\paragraph{Adversarial sensitivity and operating scope of \texttt{A01}}
-Although \tkqty{1.80}{\newton\meter} satisfies the pure-torsion static screen \eqref{eq:a01_window} (\cref{tab:T4_findings_and_status}), it sits only \tkqty{0.037}{\newton\meter} ($-2.06\%$) above the \tkqty{1.763}{\newton\meter} slip floor---too close to guarantee unpinned \tkqty{17.0}{\newton\meter} peak hold under realistic assembly and operating losses:
-(i)~standard ISO~6789 torque-screwdriver calibration scatter ($\pm 4\%$ to $\pm 6\%$, VDI~2230 tightening factor $\alpha_A \ge 1.1\text{--}1.2$) lowers dry hold to \tkqty{16.66}{\newton\meter} at $-4\%$ (\tkqty{1.728}{\newton\meter}) and \tkqty{16.32}{\newton\meter} at $-6\%$ (\tkqty{1.692}{\newton\meter});
-(ii)~integrating uniform contact pressure over the conical frustum replaces the arithmetic mean diameter (\tkqty{6.730}{\milli\meter}) with $D_{w,\mathrm{press}} = \tkqty{6.976}{\milli\meter}$ (\cref{app:kcsk_derivation}), raising $K_{\mathrm{csk,max}}(\mu = 0.150)$ from $0.2831$ to $0.2896$ and reducing \tkqty{1.80}{\newton\meter} dry hold to \tkqty{16.78}{\newton\meter} $< \tkqty{17.0}{\newton\meter}$;
-(iii)~overturning bending from the \tkqty{2.24}{\kilo\gram} cantilevered arm plus payload and orthogonal \texttt{RS02} shoulder-roll moments (\tkqty{9.0}{\newton\meter} arm limit to \tkqty{17.0}{\newton\meter} peak) unloads screws on the \tkqty{24.0}{\milli\meter} PCD by $\Delta F \approx M/(3r) = \qtyrange{132}{472}{\newton}$ (\qtyrange{8.2}{29.4}{\percent} of $F_{\min}$); and
-(iv)~VDI~2230 R3 asperity embedding ($f_Z = \qtyrange{3}{8}{\micro\meter}$ across the short $\approx \tkqty{9.9}{\milli\meter}$ aluminum stack resilience $\delta_s + \delta_p \approx \tkqty{14.3}{\micro\meter\per\kilo\newton}$) removes another \qtyrange{209}{558}{\newton} (\qtyrange{13}{35}{\percent} of preload).
-Accordingly, we scope the committed \tkqty{1.80}{\newton\meter} guarantee strictly to static pure-torsion screening against \tkpath{ARM_TORQUE_LIMIT["RS02"]}~$=$~\tkqty{9.0}{\newton\meter} ($1.93\times$ nominal margin, retaining over $1.0\times$ margin even under combined wrench, embedding, and bending losses) and flag recentering \tkpath{A01_OUTPUT_TORQUE} near the window midpoint (\qtyrange{1.90}{1.92}{\newton\meter}, delivering \tkqty{18.32}{\newton\meter} at $K = 0.28$ and \tkqty{17.71}{\newton\meter} at $K_{\mathrm{press}} = 0.2896$ with $0.640\times$ wet strip) as a pre-Order-2 refinement alongside \texttt{TKM-1} (\cref{tab:T4_findings_and_status}).
+\paragraph{Adversarial sensitivity and operating scope of \textup{\texttt{A01}}}
+Although \tkqty{1.80}{\newton\meter} satisfies the pure-torsion static screen \eqref{eq:a01_window} (\cref{tab:T4_findings_and_status}), it sits only \tkqty{0.037}{\newton\meter} (\tkqty{+2.10}{\percent} above the \tkqty{1.763}{\newton\meter} slip floor, leaving \tkqty{-2.06}{\percent} torque-drop tolerance from \tkqty{1.80}{\newton\meter}).
+Four realistic assembly and operating losses can therefore erode unpinned \tkqty{17.0}{\newton\meter} peak hold.
+First, ISO~6789 torque-screwdriver calibration scatter (\tkqty{\pm 4}{\percent} to \tkqty{\pm 6}{\percent}; VDI~2230 tightening factor $\alpha_A \ge 1.1\text{--}1.2$) lowers dry hold to \tkqty{16.66}{\newton\meter} at \tkqty{-4}{\percent} (\tkqty{1.728}{\newton\meter}) and \tkqty{16.32}{\newton\meter} at \tkqty{-6}{\percent} (\tkqty{1.692}{\newton\meter}).
+Second, integrating uniform contact pressure over the conical frustum replaces the arithmetic mean diameter (\tkqty{6.730}{\milli\meter}) with $D_{w,\mathrm{press}} = \tkqty{6.976}{\milli\meter}$ (\cref{app:kcsk_derivation}), raising $K_{\mathrm{csk,max}}$ at $\mu = 0.150$ from $0.2831$ to $0.2896$ and lowering \tkqty{1.80}{\newton\meter} dry hold to \tkqty{16.78}{\newton\meter} ($< \tkqty{17.0}{\newton\meter}$).
+Third, overturning bending from the \tkqty{2.24}{\kilo\gram} cantilevered arm plus payload and orthogonal \texttt{RS02} shoulder-roll moments (\tkqty{9.0}{\newton\meter} arm limit to \tkqty{17.0}{\newton\meter} peak) unloads screws on the \tkqty{24.0}{\milli\meter} PCD by $\Delta F \approx M/(3r) = \qtyrange{132}{472}{\newton}$ (\qtyrange{8.2}{29.4}{\percent} of $F_{\min}$).
+Fourth, VDI~2230 R3 asperity embedding ($f_Z = \qtyrange{3}{8}{\micro\meter}$ across the short $\approx \tkqty{9.9}{\milli\meter}$ aluminum stack resilience $\delta_s + \delta_p \approx \tkqty{14.3}{\micro\meter\per\kilo\newton}$) removes another \qtyrange{209}{558}{\newton} (\qtyrange{13}{35}{\percent} of preload).
+Accordingly, we scope the committed \tkqty{1.80}{\newton\meter} guarantee strictly to static pure-torsion screening against the \tkqty{9.0}{\newton\meter} \tkpath{ARM_TORQUE_LIMIT["RS02"]} cap ($1.93\times$ nominal margin, retaining over $1.0\times$ margin under combined wrench, embedding, and bending losses).
+We also flag recentering \tkpath{A01_OUTPUT_TORQUE} near the window midpoint (\qtyrange{1.90}{1.92}{\newton\meter}, delivering \tkqty{18.32}{\newton\meter} at $K = 0.28$ and \tkqty{17.71}{\newton\meter} at $K_{\mathrm{press}} = 0.2896$ with $0.640\times$ wet strip) as a pre-Order-2 refinement alongside \texttt{TKM-1} (\cref{tab:T4_findings_and_status}).
 
 Across all twelve CAD verification rounds (36 seat reviews out of 187 on \texttt{tk1} and 604 across the six-repository Total Kinematics series---606 raw TSV lines including two wrapped continuation lines; \cref{app:evidence_ledger}, methodology in~\cite{tk2026p01}), Round~4 raised three critical findings and Round~5 raised none.
 Only one critical finding appeared thereafter (in Round~6), falling permanently to zero from Round~7 onward.

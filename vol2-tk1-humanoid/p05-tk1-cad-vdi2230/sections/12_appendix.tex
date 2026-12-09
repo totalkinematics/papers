@@ -4,32 +4,31 @@
 
 \section{Bench, special, and undocumented torque classes}
 \label{app:torque_schedule}
+\suppressfloats[t]
 
 Complementing the nine on-robot torque rows in \cref{tab:T1_torque_schedule}, this appendix documents the remaining fastening classes: bench-fixture actuator joints, special non-actuator joints, and manual-coverage gaps.
 Bench fixtures experience repeated assembly and teardown across actuator screening, so \tkpath{cad/bench.py} holds all eight bench actuator classes to the stricter $0.50$ wet strip-utilization ceiling (\cref{tab:T1b_bench_schedule}).
 Under the committed dry socket factor $K_{\mathrm{clamp,sock}} = 0.20$ ($\mu = 0.1395$), all eight bench rows clear their stall, peak, or axial-separation criteria.
-When re-evaluated at the unified dry friction upper bound $\mu_{\max} = 0.150$ ($K = 0.2124$, $+6.2\%$; \cref{tab:T2_nut_factor_model}), two tight bench socket sites shrink noticeably: \texttt{X02}\,$\to$\,\texttt{RS03} (\tkqty{0.80}{\newton\meter}) drops from \tkqty{13.68}{\newton\meter} to \tkqty{12.88}{\newton\meter} ($-0.9\%$ below \tkqty{13.0}{\newton\meter} stall), and the \texttt{C4a} \texttt{RS03} proof lever (\tkqty{0.75}{\newton\meter}) drops from \tkqty{938}{\newton} to \tkqty{883}{\newton} against \tkqty{877}{\newton} ($1.007\times$).
+When re-evaluated at the unified dry friction upper bound $\mu_{\max} = 0.150$ ($K = 0.2124$, \tkqty{+6.2}{\percent}; \cref{tab:T2_nut_factor_model}), two tight bench socket sites shrink noticeably: \texttt{X02}\,$\to$\,\texttt{RS03} (\tkqty{0.80}{\newton\meter}) drops from \tkqty{13.68}{\newton\meter} to \tkqty{12.88}{\newton\meter} (\tkqty{-0.9}{\percent} below \tkqty{13.0}{\newton\meter} stall), and the \texttt{C4a} \texttt{RS03} proof lever (\tkqty{0.75}{\newton\meter}) drops from \tkqty{938}{\newton} to \tkqty{883}{\newton} against \tkqty{877}{\newton} ($1.007\times$).
 Raising \texttt{X02}\,$\to$\,\texttt{RS03} to \tkqty{0.85}{\newton\meter} ahead of Order~1 restores \tkqty{13.69}{\newton\meter} $> \tkqty{13.0}{\newton\meter}$ at $K = 0.2124$ while keeping wet strip at $0.367 \le 0.50$.
 
 \begin{table}[tbp]
   \centering
-  \caption{All eight bench-fixture actuator torque classes stay strictly below the 0.50 wet strip cap under committed tolerances at commit \texttt{744e8cc}.
-  Abbreviations: pk~vendor peak torque, sep.~axial separation. Provenance: committed code and docstrings.}
+  \caption{All eight bench-fixture actuator torque classes stay strictly below the 0.50 wet strip cap under committed tolerances at commit \texttt{744e8cc} (pk~peak, st.~stall, rt.~rated, sep.~separation; provenance: code and docstrings).}
   \label{tab:T1b_bench_schedule}
-  \small\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.26in} l S[table-format=1.2] S[table-format=1.3] S[table-format=1.2] S[table-format=1.2,table-space-text-pre={$\le\,$}] >{\raggedright\arraybackslash}X l l@{}}
+  \small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.04}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}l l S[table-format=1.2] S[table-format=1.3] S[table-format=1.2] S[table-format=<1.2] >{\raggedright\arraybackslash}X l l@{}}
     \toprule
-    Bench joint / site & Head & {$T$} & {$K_s$} & {$K_c$} & {Strip} & Dry hold / criterion & Lock & Source \\
-                       &      & {(\tkunit{\newton\meter})} & & & {(cap 0.50)} & & & \\
+    Bench joint / site & Head & {$T$ (\tkunit{\newton\meter})} & {$K_s$} & {$K_c$} & {Strip} & Dry hold / criterion (cap 0.50) & Lock & Source \\
     \midrule
-    \texttt{X02}\,$\to$\,\texttt{RS03}/\texttt{RS02} (C4) & Sock M4 & 0.80 & 0.140 & 0.20 & {$\le\,$}0.36 & \tkqty{13.68}{\newton\meter} vs.\ 13; \tkqty{10.80}{\newton\meter} vs.\ 6 stall & 243 & \tkpath{bench.py}:87 \\
-    \texttt{X02}+\texttt{X10}\,$\to$\,\texttt{RS06} (sort) & Sock M4 & 0.65 & 0.140 & 0.20 & 0.47 & \tkqty{8.77}{\newton\meter} $> 8.0$ stall; \tkqty{24}{\mega\pascal} \mbox{PA6-CF} & 243 & \tkpath{bench.py}:92 \\
-    \texttt{C4a} lever \texttt{X14}+\texttt{X15} (sort) & Sock M4 & 0.75 & 0.140 & 0.20 & {$\le\,$}0.48 & \tkqty{938}{\newton} $> 877$ (\texttt{RS03}), \tkqty{556}{\newton} (\texttt{RS02}) & 243 & \tkpath{bench.py}:97 \\
-    \texttt{X01}\,$\to$\,\texttt{RS03} and \texttt{X07}\nobreakdash--\texttt{X09} & Csk M4 & 1.20 & 0.175 & 0.28 & 0.39 & \tkqty{63.0}{\newton\meter} $> 60$ pk; $5.25\times$ \tkqty{204}{\newton} sep. & 243 & \tkpath{bench.py}:102 \\
-    \texttt{X08}\,$\to$\,\texttt{RS00} housing (6\tkby) & Csk M3 & 0.35 & 0.175 & 0.28 & 0.37 & \tkqty{9.37}{\newton\meter} ($2.60\times$ stall, $1.87\times$ rated) & 243 & \tkpath{bench.py}:108 \\
-    \texttt{X02} M4 into \texttt{X12} (thru) & Sock M4 & 1.20 & 0.140 & 0.20 & 0.40 & \tkqty{16.20}{\newton\meter} $> \tkqty{14.0}{\newton\meter}$ \texttt{RS00} pk & 243 & \tkpath{bench.py}:245 \\
-    \texttt{X12}\,$\to$\,\texttt{RS00} output (6\tkby) & Sock M3 & 0.40 & 0.140 & 0.20 & 0.42 & \tkqty{8.10}{\newton\meter} ($2.25\times$ \tkqty{3.6}{\newton\meter} C4 stall) & 243 & \tkpath{build.py}:164 \\
-    \texttt{C3} \texttt{EL05} gauge (sort) & Sock M4 & 0.20 & 0.140 & 0.20 & 0.42 & Finger-tight static gauge ($\le \tkqty{0.2}{\newton\meter}$) & None & \tkpath{bench.py}:72 \\
+    \texttt{X02}\,$\to$\,\texttt{RS03/02} (C4) & Sock M4 & 0.80 & 0.140 & 0.20 & \le 0.36 & \tkqty{13.68}{\newton\meter} vs.\ 13; \tkqty{10.80}{\newton\meter} vs.\ 6 st. & 243 & \tkpath{bench.py}:87 \\
+    \texttt{X02+X10}\,$\to$\,\texttt{RS06} (sort) & Sock M4 & 0.65 & 0.140 & 0.20 & 0.47 & \tkqty{8.77}{\newton\meter} $> 8.0$ st.; \tkqty{24}{\mega\pascal} \mbox{PA6-CF} & 243 & \tkpath{bench.py}:92 \\
+    \texttt{C4a} \texttt{X14+X15} (sort) & Sock M4 & 0.75 & 0.140 & 0.20 & \le 0.48 & \tkqty{938}{\newton} $> 877$ (\texttt{RS03}), 556 (\texttt{RS02}) & 243 & \tkpath{bench.py}:97 \\
+    \texttt{X01}\,$\to$\,\texttt{RS03}, \texttt{X07}\nobreakdash--\texttt{09} & Csk M4 & 1.20 & 0.175 & 0.28 & 0.39 & \tkqty{63.0}{\newton\meter} $> 60$ pk; $5.25\times$ sep. & 243 & \tkpath{bench.py}:102 \\
+    \texttt{X08}\,$\to$\,\texttt{RS00} body (6\tkby) & Csk M3 & 0.35 & 0.175 & 0.28 & 0.37 & \tkqty{9.37}{\newton\meter} ($2.60\times$ st., $1.87\times$ rt.) & 243 & \tkpath{bench.py}:108 \\
+    \texttt{X02}\,$\to$\,\texttt{X12} (thru) & Sock M4 & 1.20 & 0.140 & 0.20 & 0.40 & \tkqty{16.20}{\newton\meter} $> \tkqty{14.0}{\newton\meter}$ \texttt{RS00} pk & 243 & \tkpath{bench.py}:245 \\
+    \texttt{X12}\,$\to$\,\texttt{RS00} out (6\tkby) & Sock M3 & 0.40 & 0.140 & 0.20 & 0.42 & \tkqty{8.10}{\newton\meter} ($2.25\times$ \tkqty{3.6}{\newton\meter} C4 st.) & 243 & \tkpath{build.py}:164 \\
+    \texttt{C3} \texttt{EL05} gauge (sort) & Sock M4 & 0.20 & 0.140 & 0.20 & 0.42 & Finger-tight ($\le \tkqty{0.2}{\newton\meter}$) & None & \tkpath{bench.py}:72 \\
     \bottomrule
   \end{tabularx}}
 \end{table}
@@ -43,14 +42,14 @@ Separating brass inserts, clinch nuts, nylon locknuts, and sensor mounts into ex
   Provenance: C~code, P~build manual, A~analytical check.}
   \label{tab:T1b_special_schedule}
   \small\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.10}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.28in} l S[table-format=2.1,table-space-text-pre={$\le\,$},table-space-text-post={$^*$}] >{\raggedright\arraybackslash}X l l c@{}}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.28in} l S[table-format=<2.1,table-space-text-post={$^*$}] >{\raggedright\arraybackslash}X l l c@{}}
     \toprule
     Joint / site & Fastener & {$T$ (\tkunit{\newton\meter})} & Strength / assembly status & Lock & Source & Prov. \\
     \midrule
-    \texttt{X02} clamp brass inserts & Sock M5\tkby 12+W & {$\le\,$}1.5 & Short L-key; prevents \mbox{PA6-CF} spin-out & None & \tkpath{bench.py}:113 & C, P \\
-    \texttt{H04}\,$\to$\,\texttt{H02} brass inserts & Sock M3\tkby 8 & {$\le\,$}0.4 & Short L-key; \tkqty{2.0}{\milli\meter} PA12 wall & None & \tkpath{phone.py}:142 & C, P \\
-    \texttt{P04} fuse DIN rail (2\tkby) & Sock M4\tkby 8+2W & 1.5 & \texttt{PEM S-M4-0} ($0.63\,T_{\mathrm{out}}$); \tkqty{1.015}{\milli\meter} min clear & 222 & \tkpath{torso.py}:769 & C, P \\
-    \texttt{T07} IMU\,$\to$\,\texttt{P04} & Sock M3\tkby 14+W & {Snug} & Clamps \tkqty{8.0}{\milli\meter} PETG into \texttt{PEM S-M3-1} & 222 & \tkpath{build.md}:339 & P \\
+    \texttt{X02} clamp brass inserts & Sock M5\tkby 12+W & \le 1.5 & Short L-key; prevents \mbox{PA6-CF} spin-out & None & \tkpath{bench.py}:113 & C, P \\
+    \texttt{H04}\,$\to$\,\texttt{H02} brass inserts & Sock M3\tkby 8 & \le 0.4 & Short L-key; \tkqty{2.0}{\milli\meter} PA12 wall & None & \tkpath{phone.py}:142 & C, P \\
+    \texttt{P04} fuse DIN rail (2\tkby) & Sock M4\tkby 8+2W & 1.5 & \texttt{PEM~S-M4-0} ($0.63\,T_{\mathrm{out}}$); \tkqty{1.015}{\milli\meter} min clear & 222 & \tkpath{torso.py}:769 & C, P \\
+    \texttt{T07} IMU\,$\to$\,\texttt{P04} & Sock M3\tkby 14+W & {Snug} & Clamps \tkqty{8.0}{\milli\meter} PETG into \texttt{PEM~S-M3-1} & 222 & \tkpath{build.md}:339 & P \\
     Leg idler axles (8\tkby) & Sock M6\tkby 16 & 4.0 & Carries \texttt{626-2RS} / \texttt{F626-2RS} radial load & 243 & \tkpath{build.md}:326 & P \\
     Hoist eyes (\texttt{T01}+\texttt{T02}) & Hex M8\tkby 16+W & 12.0 & \tkqty{5.663}{\milli\meter} full thread ($\ge 0.70D$) incl.\ M8 W tol & 243 & \tkpath{build.py}:732 & C, A \\
     Stand/wheels M8 & M8\tkby 20/30, T-nut & 12.0 & $0.25\times$ proof; protects 6063 T-slot thread & 243/None & \tkpath{stand.py}:47 & C, P \\
@@ -59,7 +58,7 @@ Separating brass inserts, clinch nuts, nylon locknuts, and sensor mounts into ex
     RealSense D435i (2\tkby) & Bare M3\tkby 6 & 0.4 & Intel Fig.~\mbox{10-9} ($\le \tkqty{3.0}{\milli\meter}$ reach) & None & \tkpath{build.py}:1235 & C, P \\
     \texttt{BNO085} and \texttt{S02} plywood & M2.5\tkby 6 / M6\tkby 35 & {Snug} & Self-cut PETG; avoid crushing plywood & None & \tkpath{build.md}:337 & P \\
     \midrule
-    \multicolumn{7}{@{}l}{\emph{Eight \texttt{fasteners.csv} rows omitted from \texttt{docs/build.md}:326--347}} \\
+    \multicolumn{7}{@{}l}{\emph{Eight \textup{\texttt{fasteners.csv}} rows omitted from \textup{\texttt{docs/build.md}}:326--347}} \\
     \addlinespace[2pt]
     Thigh/shin standoffs (28\tkby) & Csk M4\tkby 12 & 2.2{$^*$} & \tkqty{10.0}{\milli\meter} thread; standoff alloy unverified & 243 & \tkpath{fasteners.csv} & A \\
     Ankle sides \texttt{L08/09} (16\tkby) & Csk M3\tkby 10 & 1.0{$^*$} & 8/leg; \texttt{L08}/\texttt{L09} held by Owner~\texttt{D8} & 243 & \tkpath{fasteners.csv} & A \\
@@ -68,7 +67,7 @@ Separating brass inserts, clinch nuts, nylon locknuts, and sensor mounts into ex
   \end{tabularx}}
 \end{table}
 
-\section{Exact conical nut-factor (\texorpdfstring{$K_{\mathrm{csk}}$}{K\_csk}) derivation and sensitivity}
+\section{Exact conical nut-factor (\texorpdfstring{$\symbfit{K}_{\symbfup{csk}}$}{K\_csk}) derivation and sensitivity}
 \label{app:kcsk_derivation}
 
 Consider an ISO metric screw of nominal diameter $d$, pitch $P$, ISO~724 pitch diameter $d_2 = d - 0.64952\,P$, and flank half-angle $\beta = \tkqty{30}{\degree}$ tightened to axial preload $F_M$.
@@ -79,6 +78,7 @@ Advancing against axial tension $F_M$ over lead angle $\phi = \arctan(P / (\pi d
       &\approx F_M\left[\frac{P}{2\pi} + \frac{d_2\,\mu_t}{2\cos\beta}\right] = F_M\left[\frac{P}{2\pi} + \frac{d_2\,\mu_t}{\sqrt{3}}\right],
 \end{split}
 \end{equation}
+\suppressfloats[t]
 where $\sec(\tkqty{30}{\degree})/2 = 1/\sqrt{3}$ ($0.577350$) and the second-order term $\mu_t \tan\phi \ll 1$ is neglected per Motosh~\cite{motosh1976bolts} and VDI~2230 Part~1~\cite{vdi2015vdi2230}.
 Under the screw head, let the conical bearing frustum have included angle $\lambda$ (half-angle $\alpha = \lambda/2$) spanning bore $d_h$ to outer diameter $d_k$ at arithmetic mean diameter $D_w = (d_k + d_h)/2$.
 Axial equilibrium requires normal force $dN = dF_M / {\sin\alpha}$ and friction $\mu_b\,dN = (\mu_b/{\sin\alpha})\,dF_M$; integrating at radius $D_w/2$ gives
@@ -89,10 +89,10 @@ so $(M_G + M_K)/(F_M d)$ yields \eqref{eq:vdi2230_exact}, with wedge factor $1$ 
 
 \begin{table}[tbp]
   \centering
-  \caption{Conical seating raises exact VDI~2230 nut factors by $1.243\times$ to $1.333\times$ across the full M3 and M4 head tolerance bands ($1.291\times$ to $1.333\times$ at $d_{k,\max}$; $\mu = 0.0909$, $0.1395$, $0.1500$; ISO~724 $d_2 = \tkqty{2.675}{\milli\meter}$ M3, $\tkqty{3.545}{\milli\meter}$ M4; ratio evaluated at $\mu = 0.1500$).}
+  \caption{Conical seating raises exact VDI~2230 nut factors by $1.243\times$ to $1.333\times$ across the full M3 and M4 head tolerance bands ($1.291\times$ to $1.333\times$ at $d_{k,\max}$; evaluated at rounded $\mu = 0.0909$, $0.1395$, $0.1500$, with M4 socket $K = 0.1396$ at unrounded $\mu = 0.090852$; ISO~724 $d_2 = \tkqty{2.675}{\milli\meter}$ M3, $\tkqty{3.545}{\milli\meter}$ M4; ratio at $\mu = 0.1500$).}
   \label{tab:kcsk_sensitivity}
-  \small
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}X S[table-format=1.2] S[table-format=1.3] S[table-format=1.4] S[table-format=1.4] S[table-format=1.4] S[table-format=1.3,table-space-text-post={$\times$}]@{}}
+  \small\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}l S[table-format=1.2] S[table-format=1.3] S[table-format=1.4] S[table-format=1.4] S[table-format=1.4] S[table-format=1.3,table-space-text-post={$\times$}]@{}}
     \toprule
     Thread and head geometry & {$d_k$ (\tkunit{\milli\meter})} & {$D_w$ (\tkunit{\milli\meter})} & {$K_{0.091}$} & {$K_{0.140}$} & {$K_{0.150}$} & {Ratio} \\
     \midrule
@@ -104,25 +104,25 @@ so $(M_G + M_K)/(F_M d)$ yields \eqref{eq:vdi2230_exact}, with wedge factor $1$ 
     M4 ISO~10642 csk (nom $d_k$) & 8.00 & 6.250 & 0.1748 & 0.2534 & 0.2703 & 1.273{$\times$} \\
     M4 ISO~10642 csk (max $d_k$) & 8.96 & 6.730 & 0.1825 & 0.2652 & 0.2831 & 1.333{$\times$} \\
     \bottomrule
-  \end{tabularx}}
+  \end{tabular}
 \end{table}
 
-\Cref{tab:kcsk_sensitivity} evaluates \eqref{eq:vdi2230_exact} using tabulated 3-decimal ISO~724 pitch diameters ($d_2 = \tkqty{2.675}{\milli\meter}$ for M3 and \tkqty{3.545}{\milli\meter} for M4) across the ISO~10642 M4 head band ($d_k = 7.53$, $8.00$, and \tkqty{8.96}{\milli\meter}):
-(1)~at reference $\mu = 0.0909$ wet and $0.1500$ dry, \eqref{eq:vdi2230_exact} yields $K_{\mathrm{csk,nom}} = 0.1748$ (matching $0.175$) and $K_{\mathrm{csk,max}} = 0.2831$, which the adopted $0.28$ rounds by $-1.1\%$ (covering $\mu \le 0.1482$ at $d_{k,\mathrm{theo}}$ while \texttt{A01} still yields \tkqty{17.17}{\newton\meter} $> \tkqty{17.0}{\newton\meter}$ at $0.2831$);
-(2)~on undowelled \texttt{A01} at \tkqty{1.8}{\newton\meter}, dry hold spans \qtyrange{17.17}{19.63}{\newton\meter} from $(d_{k,\max},\, \mu = 0.150)$ to $(d_{k,\min},\, \mu = 0.1395)$, staying above \texttt{RS02}'s \tkqty{17.0}{\newton\meter} peak; and
-(3)~on \texttt{L10}/\texttt{A03}/\texttt{W05}\,$\to$\,\texttt{RS00} housings (\tkqty{0.6}{\newton\meter}), dry hold is \tkqty{15.92}{\newton\meter} ($> \tkqty{14.0}{\newton\meter}$ peak) and wet flat-collar strip reaches $0.60\times$ ($0.481\times$ at $0.175$), so blind reach governs.
+\Cref{tab:kcsk_sensitivity} evaluates \eqref{eq:vdi2230_exact} using tabulated 3-decimal ISO~724 pitch diameters ($d_2 = \tkqty{2.675}{\milli\meter}$ for M3 and \tkqty{3.545}{\milli\meter} for M4) across the ISO~10642 M4 head band ($d_k = 7.53$, $8.00$, and \tkqty{8.96}{\milli\meter}).
+First, at reference $\mu = 0.0909$ wet and $0.1500$ dry, \eqref{eq:vdi2230_exact} yields $K_{\mathrm{csk,nom}} = 0.1748$ (matching $0.175$) and $K_{\mathrm{csk,max}} = 0.2831$, which the adopted $0.28$ rounds by \tkqty{-1.1}{\percent} (covering $\mu \le 0.1482$ at $d_{k,\mathrm{theo}}$, while \texttt{A01} still delivers \tkqty{17.17}{\newton\meter} $> \tkqty{17.0}{\newton\meter}$ at $0.2831$).
+Second, on undowelled \texttt{A01} at \tkqty{1.8}{\newton\meter}, dry hold spans \qtyrange{17.17}{19.63}{\newton\meter} from $(d_{k,\max},\, \mu = 0.150)$ to $(d_{k,\min},\, \mu = 0.1395)$, staying above \texttt{RS02}'s \tkqty{17.0}{\newton\meter} peak.
+Third, on \texttt{L10}/\texttt{A03}/\texttt{W05}\,$\to$\,\texttt{RS00} housings (\tkqty{0.6}{\newton\meter}), dry hold is \tkqty{15.92}{\newton\meter} ($> \tkqty{14.0}{\newton\meter}$ peak) and wet flat-collar strip reaches $0.60\times$ ($0.481\times$ at $0.175$), so blind reach governs.
 
 Two higher-order refinements bound the remaining modeling sensitivity of \eqref{eq:vdi2230_exact} and \eqref{eq:strip_capacity}.
-First, integrating uniform contact pressure over the conical frustum replaces $D_w = (d_k + d_h)/2$ with
+First, integrating uniform contact pressure over the conical frustum ($d_k = \tkqty{8.96}{\milli\meter}$, $d_h = \tkqty{4.50}{\milli\meter}$) replaces $D_w = (d_k + d_h)/2$ with
 \begin{equation}
-  D_{w,\mathrm{press}} = \frac{2}{3}\frac{d_k^3 - d_h^3}{d_k^2 - d_h^2} = \tkqty{6.976}{\milli\meter}
-  \qquad (d_k = \tkqty{8.96}{\milli\meter},\; d_h = \tkqty{4.50}{\milli\meter}),
+  D_{w,\mathrm{press}} = \frac{2}{3}\frac{d_k^3 - d_h^3}{d_k^2 - d_h^2} = \tkqty{6.976}{\milli\meter},
 \end{equation}
-raising $K_{\mathrm{csk,max}}(\mu = 0.150)$ from $0.2831$ to $0.2896$ and lowering \texttt{A01}'s \tkqty{1.80}{\newton\meter} static dry hold to \tkqty{16.78}{\newton\meter} ($< \tkqty{17.0}{\newton\meter}$); recentering \texttt{A01} to \tkqty{1.90}{\newton\meter} restores \tkqty{17.71}{\newton\meter} at $K_{\mathrm{press}} = 0.2896$ with $0.640\times$ wet strip.
+which raises $K_{\mathrm{csk,max}}$ at $\mu = 0.150$ from $0.2831$ to $0.2896$ and lowers \texttt{A01}'s \tkqty{1.80}{\newton\meter} static dry hold to \tkqty{16.78}{\newton\meter} ($< \tkqty{17.0}{\newton\meter}$); recentering \texttt{A01} to \tkqty{1.90}{\newton\meter} restores \tkqty{17.71}{\newton\meter} at $K_{\mathrm{press}} = 0.2896$ with $0.640\times$ wet strip.
 Second, replacing the $0.60\,\pi d L_e$ strip-area factor with exact ISO~965 6g/6H minimum-material internal shear ratios ($0.5885$ on M3, $0.6182$ on M4, $0.6365$ on M5) nudges M3 \texttt{W06} strip utilization from $0.685\times$ to $0.698\times$ as coded (and from $0.741\times$ to $0.755\times$ under the \mbox{ISO~2768-1} \tkqty{\pm 0.20}{\milli\meter} step), while Alexander's~\cite{alexander1977threaded} nut-dilation ($C_2$) and thread-bending ($C_3$) knockdowns ($\approx 0.85\text{--}0.95$) underscore why shallow aluminum threads on \texttt{W06} and \texttt{EL05} require conservative pre-fabrication margins and bench torque-tension verification in step~\texttt{C4}.
 
-\section{Evidence ledger, verification trajectory, and figure reproduction}
+\section{Evidence ledger, trajectory, and reproduction}
 \label{app:evidence_ledger}
+\suppressfloats[t]
 
 \begin{figure}[tbp]
   \centering
@@ -154,7 +154,7 @@ Every entry in Part~I resolves against read-only files in the pinned robot check
   Provenance: C~code, T~test, D~docstring, P~plan/manifest, A~analytical.}
   \label{tab:T3_ledger_part1}
   \small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.08}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.30in} >{\raggedright\arraybackslash}X c l >{\raggedright\arraybackslash}p{1.88in}@{}}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.30in} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}p{0.62in} >{\raggedright\arraybackslash}p{1.88in}@{}}
     \toprule
     Claim / metric & Value & Prov. & SHA & Repo-relative anchor \\
     \midrule
@@ -185,7 +185,7 @@ Each entry pairs the exact numerical quantity reported in \cref{sec:preload,sec:
   Provenance: C~code, T~test, P~plan, G~isolated verification gate, A~analytical check.}
   \label{tab:T3_ledger_part2}
   \small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.04}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.30in} >{\raggedright\arraybackslash}X c l >{\raggedright\arraybackslash}p{1.88in}@{}}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.30in} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}p{0.62in} >{\raggedright\arraybackslash}p{1.88in}@{}}
     \toprule
     Claim / metric & Value & Prov. & SHA & Repo-relative anchor \\
     \midrule

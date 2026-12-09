@@ -11,11 +11,11 @@ Manual fastener bills of materials fail routinely at tolerance extremes: a screw
 \subsection{Length selection under worst-case tolerance stacks}
 \label{sec:sizing_stacks}
 
-Every threaded joint enforces four simultaneous tolerance sources:
-(i)~stock screw-length half-band $\pm\delta_{js15}(L)$ per ISO~4759-1 grade~A (\tkqty{0.24}{\milli\meter} for $L \le \tkqty{6}{\milli\meter}$, \tkqty{0.29}{\milli\meter} for~$\le \tkqty{10}{\milli\meter}$, \tkqty{0.35}{\milli\meter} for~$\le \tkqty{18}{\milli\meter}$, \tkqty{0.42}{\milli\meter} for~$\le \tkqty{30}{\milli\meter}$, \tkqty{0.50}{\milli\meter} for~$\le \tkqty{50}{\milli\meter}$, and \tkqty{0.60}{\milli\meter} for~$\le \tkqty{80}{\milli\meter}$);
-(ii)~incomplete point allowance \tkpath{POINT_PITCHES} of~2 ($2P$) per ISO~4753, plus bottoming-tap chamfer \tkpath{TAP_POINT_PITCHES} of~3 ($3P$, DIN~2197 Form~C, giving \tkpath{full_thread}$(d, h_{\mathrm{drill}}) = h_{\mathrm{drill}} - 3P$);
-(iii)~plate thickness tolerances $\pm\delta_{\mathrm{plate}}$, from ASTM~B209 for rolled/laser sheet (\tkqty{\pm 0.012}{in} or \tkqty{\pm 0.305}{\milli\meter} on \tkqty{0.250}{in} plate, \tkqty{\pm 0.006}{in} or \tkqty{\pm 0.152}{\milli\meter} on \tkqty{0.160}{in}, \tkqty{\pm 0.005}{in} or \tkqty{\pm 0.127}{\milli\meter} on \tkqty{0.125}{in}) and \mbox{ISO~2768-1} class~m~\cite{iso2768_1_1989} for machined features (currently coded as scalar \tkpath{ISO_2768_M_TOL} at \tkqty{0.10}{\milli\meter}, line~150 of \tkpath{cad/lib/build.py}, whose step to \tkqty{\pm 0.20}{\milli\meter} above \tkqty{6.0}{\milli\meter} is analyzed in \cref{sec:results_margins}); and
-(iv)~DIN~125 / ISO~7089 washer thickness tolerance $\pm\delta_w$ (\tkpath{WASHER_TOL}: \tkqty{\pm 0.05}{\milli\meter} for M2/M3, \tkqty{\pm 0.10}{\milli\meter} for M4/M5, \tkqty{\pm 0.20}{\milli\meter} for M6/M8).
+Every threaded joint enforces four simultaneous tolerance sources.
+First, ISO~4759-1 grade~A defines the stock screw-length half-band $\pm\delta_{js15}(L)$: \tkqty{0.24}{\milli\meter} for $L \le \tkqty{6}{\milli\meter}$, \tkqty{0.29}{\milli\meter} up to \tkqty{10}{\milli\meter}, \tkqty{0.35}{\milli\meter} up to \tkqty{18}{\milli\meter}, \tkqty{0.42}{\milli\meter} up to \tkqty{30}{\milli\meter}, \tkqty{0.50}{\milli\meter} up to \tkqty{50}{\milli\meter}, and \tkqty{0.60}{\milli\meter} up to \tkqty{80}{\milli\meter}.
+Second, incomplete points deduct \tkpath{POINT_PITCHES} of~2 ($2P$) per ISO~4753, and bottoming taps deduct \tkpath{TAP_POINT_PITCHES} of~3 ($3P$, DIN~2197 Form~C), giving \tkpath{full_thread}$(d, h_{\mathrm{drill}}) = h_{\mathrm{drill}} - 3P$.
+Third, plate thickness tolerances $\pm\delta_{\mathrm{plate}}$ follow ASTM~B209 for rolled or laser sheet (\tkqty{\pm 0.012}{in} or \tkqty{\pm 0.305}{\milli\meter} on \tkqty{0.250}{in} plate, \tkqty{\pm 0.006}{in} or \tkqty{\pm 0.152}{\milli\meter} on \tkqty{0.160}{in}, and \tkqty{\pm 0.005}{in} or \tkqty{\pm 0.127}{\milli\meter} on \tkqty{0.125}{in}) and \mbox{ISO~2768-1} class~m~\cite{iso2768_1_1989} for machined parts; line~150 of \tkpath{cad/lib/build.py} currently codes a scalar \tkpath{ISO_2768_M_TOL} of \tkqty{0.10}{\milli\meter}, whose step to \tkqty{\pm 0.20}{\milli\meter} above \tkqty{6.0}{\milli\meter} is analyzed in \cref{sec:results_margins}.
+Fourth, DIN~125 / ISO~7089 washer thickness tolerance $\pm\delta_w$ (\tkpath{WASHER_TOL}) adds \tkqty{\pm 0.05}{\milli\meter} for M2/M3, \tkqty{\pm 0.10}{\milli\meter} for M4/M5, and \tkqty{\pm 0.20}{\milli\meter} for M6/M8.
 
 \paragraph{Socket-head screws (\textup{\texttt{screw\_fit}})}
 For a nominal grip stack $g$ with $w \in \{0,1\}$ flat washers of height $h_w$, define effective grip $g_{\mathrm{eff}} = g + w\,h_w$ and stack tolerance $\delta_{\mathrm{eff}} = \delta_{\mathrm{stack}} + w\,\delta_w$.
@@ -44,15 +44,19 @@ Defining seated grip $g_s = t_{\mathrm{plate}} - \texttt{head\_seat}$ (or $g_s =
 \end{align}
 Here \eqref{eq:flat_bottom} applies to blind tapped holes while \eqref{eq:flat_full} applies to both blind and through-tapped holes.
 
-\paragraph{Clinch nuts, dowels, and an audited washer-tolerance omission}
-For \texttt{PEM S-M4-0} clinch nuts (barrel projection \qtyrange{1.75}{2.25}{\milli\meter} and clinched shank $A_{\min} = \tkqty{0.69}{\milli\meter}$), the waist helper \tkpath{worst_case_engagement()} (lines~105\nobreakdash--116 of \tkpath{cad/waist.py}, invoked by \tkpath{tab_screw()} at lines~119\nobreakdash--147) enforces both worst-case tip projection past the barrel and minimum full thread engagement:
+\paragraph{Clinch nuts, dowels, and washer-tolerance auditing}
+For \texttt{PEM~S-M4-0} clinch nuts (barrel projection \qtyrange{1.75}{2.25}{\milli\meter} and clinched shank $A_{\min} = \tkqty{0.69}{\milli\meter}$), the waist helper \tkpath{worst_case_engagement()} (lines~105\nobreakdash--116 of \tkpath{cad/waist.py}, invoked by \tkpath{tab_screw()} at lines~119\nobreakdash--147) enforces both worst-case tip projection past the barrel and minimum full thread engagement:
 \begin{align}
   \begin{split}
     \mathrm{tip}_{\min} &= L - g_{\mathrm{stack}} - t_{\mathrm{plate}} - \delta_{js15}(L) \\
                         &\quad - (\delta_{\mathrm{tab}} + \delta_{\mathrm{plate}} + w\,\delta_w) \ge T_{\max} = \tkqty{2.25}{\milli\meter},
   \end{split} \label{eq:clinch_tip} \\
-  L_{\mathrm{full,clinch}} &= \min\bigl(A_{\min} + T_{\min},\; A_{\min} + \mathrm{tip}_{\min} - 2P\bigr) \ge 2.5P = \tkqty{1.75}{\milli\meter}. \label{eq:clinch_full}
+  \begin{split}
+    L_{\mathrm{full,clinch}} &= \min\bigl(A_{\min} + T_{\min},\; A_{\min} + \mathrm{tip}_{\min} - 2P\bigr) \\
+                             &\ge 2.5P = \tkqty{1.75}{\milli\meter}.
+  \end{split} \label{eq:clinch_full}
 \end{align}
+On the \texttt{P04} pack-fuse DIN rail (\tkpath{cad/torso.py}:772), \tkpath{_clinch_screw()} passes \tkpath{waist.TAB_TOL} (\tkqty{0.127}{\milli\meter}, the \tkqty{0.080}{in} sheet tolerance alone) for the combined \tkqty{1.0}{\milli\meter} nominal rail web and \tkqty{2.032}{\milli\meter} \texttt{P04} sheet without an added rail-web tolerance; even adding a \tkqty{\pm 0.10}{\milli\meter} rail-web tolerance leaves \tkqty{+0.401}{\milli\meter} ($\ge \tkqty{0.35}{\milli\meter}$) collar projection and \tkqty{1.941}{\milli\meter} ($2.77P \ge 2.50P$) full thread.
 
 For ISO~2338 dowels (\tkpath{DOWEL_LENGTH_TOL} of \tkqty{\pm 0.5}{\milli\meter}), \tkpath{dowel()} in \tkpath{cad/lib/build.py}:1571\nobreakdash--1620 (default \tkpath{max_proud} $= \tkqty{0.0}{\milli\meter}$ at line~1579) enforces three engagement contracts (in millimeters):
 \begin{equation}
@@ -88,6 +92,6 @@ Edge-case auditing at commit \texttt{744e8cc} showed that fail-loud validation i
   \item \emph{Non-finite counterbore loop:} lines~994\nobreakdash--1006 of \tkpath{cad/lib/build.py} define \tkpath{counterbore_depth()}, which takes thread size, material thickness, thread depth, and $1.0D$ default engagement. It loops while remaining wall $\texttt{material} - \texttt{depth}$ is at least $d/2$, advancing \texttt{depth} in \tkqty{0.5}{\milli\meter} steps (via \tkpath{COUNTERBORE_STEP}) around a \texttt{try/except} call to \tkpath{screw_fit()} catching \tkpath{ValueError}. Passing $\texttt{material} = \infty$ (\tkpath{math.inf}) raises \tkpath{ValueError}, the handler swallows it, and IEEE-754 evaluates $\infty - \texttt{depth} \ge d/2$ as \texttt{True} forever, hanging the call.
   \item \emph{Negative fixed-pin depth:} calling \tkpath{fixed_pin_hole_depth()} on \texttt{RS03} returns \tkqty{-6.2}{\milli\meter} rather than rejecting non-fixed-pin actuators.
   \item \emph{Silent \textup{\texttt{NaN}} and invalid bolt standard:} \tkpath{plate_tol()} (lines~58\nobreakdash--60 of \tkpath{cad/waist.py}) falls through to \tkqty{0.3048}{\milli\meter} on \texttt{NaN}, while \tkpath{through_bolt()} on M6 with \texttt{head="pan"} emits \texttt{"ISO 7045 M6"} (ISO~7045 ends at M5), crashing the mass parser.
-  \item \emph{Dual-parser asymmetry:} in \tkpath{cad/lib/fastener_mass.py}, the fallback parser \tkpath{_parse_spec_mass()} accepts socket or flat heads paired with DIN~582 eye nuts that the typed parser \tkpath{_structured_mass()} rejects.
+  \item \emph{Dual-parser asymmetry:} inside \tkpath{cad/lib/fastener_mass.py}, the fallback parser \tkpath{_parse_spec_mass()} accepts socket or flat heads paired with DIN~582 eye nuts that the typed parser \tkpath{_structured_mass()} rejects.
 \end{enumerate}
 None of these gaps affects nominal builds of \texttt{tk1}'s 56 parts, and all four are tracked in \cref{sec:results_a01_window} for cleanup ahead of Order~1.

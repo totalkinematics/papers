@@ -4,6 +4,7 @@
 
 \section{Census verification of every fastener site}
 \label{sec:census}
+\suppressfloats[t]
 
 This section describes the five-layer verification stack that ensures every part file honors \texttt{tk1}'s fastener sizing, preload, and documentation invariants.
 Encoding VDI~2230 helpers in a library fails if an individual bracket bypasses them, overrides a nut factor, or lets assembly instructions diverge from code.
@@ -42,12 +43,13 @@ Instead, the audit suite (\tkpath{tests/test_audit_20261207_cad.py}) instruments
   \item \emph{Countersunk housing census} (lines~3162\nobreakdash--3251): audits every ISO~10642 actuator housing on the robot and bench fixtures using wet $K_{\mathrm{strip,csk}}$ at $0.175$ ($\le 0.70$ robot, $\le 0.50$ bench) and dry $K_{\mathrm{clamp,csk}}$ at $0.28$, asserting dry friction exceeds peak torque on every robot housing (and rated torque on bench \texttt{RS00} ring \texttt{X08}, \tkqty{9.37}{\newton\meter} $> \tkqty{5.0}{\newton\meter}$).
 \end{enumerate}
 A key lesson emerged during auditing (\cref{sec:results_margins}): line~2989 currently checks \texttt{RS00} output friction only against $2 \times \tkqty{3.6}{\newton\meter} = \tkqty{7.2}{\newton\meter}$ (twice standstill torque), rather than comparing each undowelled friction-only interface generically against the joint's own software \tkpath{torque_limit}.
-That missing generic check allowed the undowelled \texttt{L14} foot and \texttt{W03}\nobreakdash--\texttt{W07} wheel adapters to pass Layer~2 while failing independent Layer~5 review (\cref{sec:results_margins}).
+Omitting that generic check let undowelled \texttt{L14} foot and \texttt{W03}\nobreakdash--\texttt{W07} wheel adapters pass Layer~2 while failing independent Layer~5 review (\cref{sec:results_margins}).
 
 \subsection{Documentation parity, property boundaries, and mutation evidence}
 \label{sec:census_parity_mutation}
 
-The suite in \tkpath{tests/test_audit_20261207_cad.py} also checks assembly documentation, parsing \tkpath{docs/build.md} at lines~2889\nobreakdash--2894 (covering \tkpath{cad/lib/build.py} and \tkpath{cad/bench.py} prose) and lines~3420\nobreakdash--3475 (covering \tkpath{cad/wheels.py} and \tkpath{cad/waist.py} prose) to verify verbatim agreement between manual torque tables and Python constants while flagging eight non-actuator rows and \tkpath{bom/items.yaml} prose where coverage must expand.
+The suite in \tkpath{tests/test_audit_20261207_cad.py} (lines~2889\nobreakdash--2894 covering \tkpath{cad/lib/build.py} and \tkpath{cad/bench.py} prose, and lines~3423\nobreakdash--3485 covering \tkpath{cad/wheels.py}, \tkpath{cad/waist.py}, and driver-range checks) also parses \tkpath{docs/build.md}.
+It verifies verbatim agreement between manual torque tables and Python constants while flagging eight non-actuator rows and \tkpath{bom/items.yaml} prose where coverage must expand.
 
 To verify that census guards genuinely detect subtle regressions rather than passing trivially, property-style boundary witnesses~\cite{claessen2000quickcheck} and systematic mutation tests~\cite{jia2011mutation,petrovic2022practical} were run at commit \texttt{b3ff6c8}:
 \begin{itemize}

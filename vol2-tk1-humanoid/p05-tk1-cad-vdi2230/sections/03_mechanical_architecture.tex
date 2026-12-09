@@ -29,7 +29,8 @@ Each foot spans \tkqty{167}{\milli\meter} fore-aft (\tkqty{58}{\milli\meter} hee
 \end{tkplate}
 
 \paragraph{Top-to-lower modularity and working-height alignment}
-One \tkqty{9.690}{\kilo\gram} \emph{top module} (torso chassis \texttt{T01}\nobreakdash--\texttt{T07}, battery tray \texttt{P04}, bilateral 5-DOF arms \texttt{A01}\nobreakdash--\texttt{A11} with SO-101 grippers~\cite{therobotstudio2024soarm100}, 2-DOF pan/tilt head \texttt{H01}/\texttt{H02}/\texttt{H04} carrying an Intel RealSense D435i~\cite{keselman2017realsense} and ELP stereo camera, two 6S LiPo packs, power board, and mini-PC) bolts to three interchangeable \emph{lower modules} at one horizontal waist plane above the hip-center datum, \tkpath{WAIST_Z}~$=$~\tkqty{86.5}{\milli\meter} (\cref{fig:tk1_waist_exploded}):
+One \tkqty{9.690}{\kilo\gram} \emph{top module} bolts to three interchangeable \emph{lower modules} across a single horizontal waist plane at \tkpath{WAIST_Z}~$=$~\tkqty{86.5}{\milli\meter} above the hip-center datum (\cref{fig:tk1_waist_exploded}).
+The top module integrates the torso chassis (\texttt{T01}\nobreakdash--\texttt{T07}), battery tray (\texttt{P04}), bilateral 5-DOF arms (\texttt{A01}\nobreakdash--\texttt{A11}) with SO-101 grippers~\cite{therobotstudio2024soarm100}, a 2-DOF pan/tilt head (\texttt{H01}/\texttt{H02}/\texttt{H04}) carrying an Intel RealSense D435i~\cite{keselman2017realsense} and ELP stereo camera, two 6S LiPo packs, a power board, and a mini-PC:
 \begin{itemize}
   \item \texttt{LEGS} \emph{(26 actuated DOF, floating base, \tkqty{21.773}{\kilo\gram}):} pelvis plate \texttt{P02} plus bilateral 6-DOF legs \texttt{L01}\nobreakdash--\texttt{L15} (12 leg RobStride actuators, 10 arm actuators, 4 STS3215 neck/gripper servos; lower module \tkqty{12.083}{\kilo\gram}).
   \item \texttt{WHEELS} \emph{(16 actuated DOF, floating base, \tkqty{14.794}{\kilo\gram}):} differential-drive chassis \texttt{W01}\nobreakdash--\texttt{W07} with two \texttt{RS00} drive wheels (\tkqty{75.0}{\milli\meter} radius, \tkqty{360.0}{\milli\meter} track, \texttt{AS568-431} O-ring tires on \tkqty{136.8}{\milli\meter} hubs) and a \tkqty{539}{\milli\meter} 4040 extrusion column (lower module \tkqty{5.103}{\kilo\gram}).
@@ -48,7 +49,7 @@ This preserves an identical \tkqty{581.50}{\milli\meter} floor-to-waist span acr
 
 \paragraph{Column stacks and tip resistance}
 Holding the \tkqty{581.50}{\milli\meter} waist height fixes exact Misumi 4040 column lengths in \tkpath{cad/wheels.py} and \tkpath{cad/stand.py}.
-On \texttt{STAND}, the \tkqty{18.256}{\milli\meter} plywood base and two \tkqty{6.350}{\milli\meter} (\tkqty{0.250}{in}) \mbox{6061-T6} plates (\texttt{S02}, \texttt{S01}) leave a span of $80.150 - (-470.394) = \tkqty{550.544}{\milli\meter}$, rounded to a \tkqty{551}{\milli\meter} column (\texttt{HFS8-4040-551-HPW}, \tkqty{826}{\gram}).
+On \texttt{STAND}, the \tkqty{18.256}{\milli\meter} plywood base and two \tkqty{6.350}{\milli\meter} (\tkqty{0.250}{in}) \mbox{6061-T6} plates (\texttt{S02}, \texttt{S01}) leave a \tkqty{550.544}{\milli\meter} span ($80.150 - (-470.394)$), rounded to a \tkqty{551}{\milli\meter} column (\texttt{HFS8-4040-551-HPW}, \tkqty{826}{\gram}).
 On \texttt{WHEELS}, two fore/aft Pololu~2692 \tkqty{1}{in} ball casters (height $H_{\mathrm{caster}} = \tkqty{29.0}{\milli\meter}$, mounted at $x = \pm\tkqty{125.0}{\milli\meter}$) bolt beneath plate \texttt{W01}.
 Setting \tkpath{CASTER_HEIGHT} to \tkqty{30.0}{\milli\meter} ($H_{\mathrm{caster}} + \tkqty{1.0}{\milli\meter}$) places \texttt{W01}'s underside at \tkpath{CHASSIS_Z0} (\tkqty{-465.0}{\milli\meter}), giving a span of $80.150 - (-458.650) = \tkqty{538.800}{\milli\meter}$ and a \tkqty{539}{\milli\meter} column (\texttt{HFS8-4040-539-HPW}, \tkqty{808}{\gram}).
 Inserting a shim of thickness $s \ge 0$ between \texttt{W01} and the caster housing places the ball bottom at
@@ -56,9 +57,9 @@ Inserting a shim of thickness $s \ge 0$ between \texttt{W01} and the caster hous
   z_{\mathrm{ball}}(s) = \texttt{CHASSIS\_Z0} - (H_{\mathrm{caster}} + s) = \texttt{FLOOR\_Z} + (\tkqty{1.0}{\milli\meter} - s).
   \label{eq:caster_shim}
 \end{equation}
-An earlier revision used \tkpath{CASTER_HEIGHT}~$=$~\tkqty{28.0}{\milli\meter} (placing balls \tkqty{1.0}{\milli\meter} below the tires) while instructing builders to add shims to raise them---an inverted sign error caught during independent design review.
+An earlier revision set \tkpath{CASTER_HEIGHT} to \tkqty{28.0}{\milli\meter} (placing balls \tkqty{1.0}{\milli\meter} below the tires) while instructing builders to add shims to raise them---a reversed sign error caught during independent review.
 Under \eqref{eq:caster_shim}, unshimmed casters clear the floor by \tkqty{1.0}{\milli\meter} so the \tkqty{150.78}{\milli\meter} drive wheels maintain normal traction while casters arrest fore/aft lean.
-(Pololu~2692's~\tkqty{\approx 4.5}{\kilo\gram} nominal rating remains an open pre-Order-3 check against the \tkqty{14.794}{\kilo\gram} wheeled mass; \cref{sec:limitations}.)
+(Pololu~2692's \tkqty{\approx 4.5}{\kilo\gram} nominal rating remains an open pre-Order-3 check against the \tkqty{14.794}{\kilo\gram} wheeled mass; see \cref{sec:limitations}.)
 On the pedestal stand, the \tkqty{610}{\milli\meter} square plywood base ($\pm\tkqty{305}{\milli\meter}$ tip edge) guarantees horizontal push resistance at shoulder height ($z_{\mathrm{shoulder}} - z_{\mathrm{floor}} = \tkqty{875}{\milli\meter}$) satisfying
 \begin{equation}
 \begin{split}
@@ -77,9 +78,11 @@ in arms-down and \tkqty{0.5}{\kilo\gram}-payload reach poses (\tkpath{tests/test
 \end{figure}
 
 \paragraph{Mass budget and embedded structural reserve}
-Ten mass groups partition the legged robot budget (\tkpath{spec/robot.py}:446\nobreakdash--480), itemized directly in \cref{fig:fig08_mass_budget}: leg actuators (6~\texttt{RS03}, 2~\texttt{RS06}, 2~\texttt{RS02}, 2~\texttt{RS00}), structure (\tkqty{5.4198}{\kilo\gram} CAD plus \tkqty{0.4500}{\kilo\gram} reserve), arm actuators (4~\texttt{RS02}, 2~\texttt{RS00}, 4~\texttt{EL05}), electronics (mini-PC, power board, fuse rail, harness), battery (2\tkby 6S \tkqty{5000}{\milli\ampere\hour} LiPo packs), fasteners (534 fitted legged pieces), grippers (2\tkby SO-101 bodies and jaws), head (2\tkby STS3215, D435i, stereo camera), phone (iPhone~16~Pro), and hardware (8~bearings, 14~M4 standoffs).
-Against the \tkqty{21.88}{\kilo\gram} target (\tkpath{TARGET_MASS_KG}), live CAD sums to \tkqty{21.7745}{\kilo\gram} in \tkpath{tools/mass_table.csv} and \tkqty{21.773442}{\kilo\gram} unrounded across 27 legged links in \tkpath{assets/inertials.json} (the \tkqty{1.06}{\gram} delta reflects \tkqty{0.1}{\gram} CSV rounding).
-To anticipate planned Order-4 reinforcement of pelvis plate \texttt{P02} (thickening from \tkqty{0.160}{in} to \tkqty{0.250}{in}) and ribbing of hip-yaw brackets \texttt{L01} for \tkqty{60}{\newton\meter} sideways-fall loads, \tkpath{cad.assembly.place()} embeds a \tkqty{0.450}{\kilo\gram} structural reserve (\tkpath{STRUCTURE_RESERVE_KG}: \tkqty{0.130}{\kilo\gram} on \texttt{P02} plus $2\tkby\tkqty{0.160}{\kilo\gram}$ on \texttt{L01}) directly into exported inertias and torque checks.
+Ten mass groups partition the legged robot budget (lines~446\nobreakdash--480 of \tkpath{spec/robot.py}) and are itemized in \cref{fig:fig08_mass_budget}.
+The primary heavy groups are leg actuators (6~\texttt{RS03}, 2~\texttt{RS06}, 2~\texttt{RS02}, 2~\texttt{RS00}), structure (\tkqty{5.4198}{\kilo\gram} CAD plus \tkqty{0.4500}{\kilo\gram} reserve), arm actuators (4~\texttt{RS02}, 2~\texttt{RS00}, 4~\texttt{EL05}), electronics (mini-PC, power board, fuse rail, harness), and battery (2\tkby 6S \tkqty{5000}{\milli\ampere\hour} LiPo packs).
+The remaining five groups are fasteners (534 fitted legged pieces), grippers (2\tkby SO-101 bodies and jaws), head (2\tkby STS3215, D435i, stereo camera), phone (iPhone~16~Pro), and hardware (8~bearings, 14~M4 standoffs).
+Against the \tkqty{21.88}{\kilo\gram} target (\tkpath{TARGET_MASS_KG}), live CAD sums to \tkqty{21.7745}{\kilo\gram} in \tkpath{tools/mass_table.csv} and \tkqty{21.773442}{\kilo\gram} unrounded across 27 legged links in \tkpath{assets/inertials.json}, where the \tkqty{1.06}{\gram} delta reflects \tkqty{0.1}{\gram} CSV rounding.
+To anticipate planned Order-4 reinforcement of pelvis plate \texttt{P02} (thickening from \tkqty{0.160}{in} to \tkqty{0.250}{in}) and ribbing of hip-yaw brackets \texttt{L01} for \tkqty{60}{\newton\meter} sideways-fall loads, \tkpath{cad.assembly.place()} embeds a \tkqty{0.450}{\kilo\gram} structural reserve via \tkpath{STRUCTURE_RESERVE_KG} (\tkqty{0.130}{\kilo\gram} on \texttt{P02} plus $2\tkby\tkqty{0.160}{\kilo\gram}$ on \texttt{L01}) directly into exported inertias and torque checks.
 Every group remains below cap, with \texttt{structure} tightest at \tkqty{5.8698}{\kilo\gram} against \tkqty{5.87}{\kilo\gram} (\tkqty{+0.2}{\gram} headroom).
 
 \subsection{Actuators and mechanical interfaces}
@@ -172,11 +175,11 @@ Bend allowance, inset, and relief depths follow
 and \tkpath{tests/test_bend_rule.py} verifies that every hole and countersink rim clears every bend line by at least $W_{\mathrm{die}}/2$ under \eqref{eq:bend_allowance} and that no placed part enters any $r \tkby r$ inside-bend keep-out prism.
 
 \paragraph{Waist interface and hoist catch-load sizing}
-Torso side plates \texttt{T01} bolt to \texttt{P02}, \texttt{S01}, or \texttt{W02} via four M4 tab screws at $(\pm 44.5, \pm 113.0)\,\tkunit{\milli\meter}$ threading into self-clinching \texttt{PEM S-M4-0} nuts (\tkpath{cad/waist.py}:21\nobreakdash--79).
+Torso side plates \texttt{T01} bolt to \texttt{P02}, \texttt{S01}, or \texttt{W02} via four M4 tab screws at $(\pm 44.5, \pm 113.0)\,\tkunit{\milli\meter}$ threading into self-clinching \texttt{PEM~S-M4-0} nuts (\tkpath{cad/waist.py}:21\nobreakdash--79).
 Tightening to \tkpath{TAB_TORQUE}~$=$~\tkqty{1.5}{\newton\meter} with low-strength Loctite~222 stays at $0.633\times$ of PEM's \tkqty{2.37}{\newton\meter} torque-out rating in \mbox{5052-H34} aluminum---so a binding screw turns in its thread before spinning the clinch nut---while delivering $F_{\min}(K = 0.20) = \tkqty{1875}{\newton}$ dry preload per screw.
 Under a \tkqty{1600}{\newton} overhead hoist catch event ($7.45\times$ the \tkqty{21.88}{\kilo\gram} budget weight), the lower-body mass fraction carried across the waist tabs ($\sum M_{\mathrm{cap}} = \tkqty{14.88}{\kilo\gram}$ across leg actuators, structure, hardware, and fasteners) imposes
 \begin{equation}
   F_{\mathrm{catch/tab}} = \frac{\tkqty{1600}{\newton} \times \tkqty{14.88}{\kilo\gram}}{4 \times \tkqty{21.88}{\kilo\gram}} = \tkqty{272.03}{\newton},
 \end{equation}
 giving a $6.89\times$ preload-to-catch-load ratio per tab.
-Identical \tkqty{1.5}{\newton\meter} and Loctite~222 rules govern the two \texttt{PEM S-M4-0} clinch nuts holding the \texttt{P04} pack-fuse DIN rail directly above the left hip-yaw \texttt{RS02} actuator, where two DIN~125 M4 washers (\tkpath{FUSE_RAIL_WASHERS}~$=$~$2$) maintain $\ge \tkqty{1.015}{\milli\meter}$ tip clearance above the motor housing and \tkqty{+0.501}{\milli\meter} of worst-case screw-tip projection beyond the clinch barrel (\tkqty{2.041}{\milli\meter}~$=$~$2.92P$ of full thread inside the nut).
+Identical \tkqty{1.5}{\newton\meter} and Loctite~222 rules govern the two \texttt{PEM~S-M4-0} clinch nuts holding the \texttt{P04} pack-fuse DIN rail directly above the left hip-yaw \texttt{RS02} actuator, where two DIN~125 M4 washers (\tkpath{FUSE_RAIL_WASHERS}~$=$~$2$) maintain $\ge \tkqty{1.015}{\milli\meter}$ tip clearance above the motor housing and \tkqty{+0.501}{\milli\meter} of worst-case screw-tip projection beyond the clinch barrel (\tkqty{2.041}{\milli\meter}~$=$~$2.92P$ of full thread inside the nut).

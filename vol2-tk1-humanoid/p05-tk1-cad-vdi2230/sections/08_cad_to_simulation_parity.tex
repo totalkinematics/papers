@@ -4,66 +4,69 @@
 
 \section{CAD-to-simulation parity}
 \label{sec:sim_parity}
+\suppressfloats[t]
+
+This section describes how \texttt{tk1} builds its MuJoCo XML model directly from CAD \mbox{B-Rep} solids and prevents silent policy-to-hardware drift through two automated gates (\cref{fig:fig06_mjcf_parity_pipeline}).
+A frequent sim-to-real failure mode in robotics is silent divergence between evolving CAD assemblies and the XML description read by physics engines such as MuJoCo~\cite{todorov2012mujoco,tola2024urdf}.
+When an engineer thickens a bracket or adds washers, hand-maintained URDF or MJCF files keep stale masses and inertias while previously trained policies stay paired with outdated dynamics.
 
 \begin{figure}[tbp]
   \centering
   {\renewcommand{\arraystretch}{1.0}%
   \begin{tikzpicture}[x=1mm,y=1mm,>=Latex,
       box/.style={draw=tkink,line width=0.5pt,rounded corners=1.2pt,fill=tkpaper,
-                  font=\tkfigticks,text=tkink,inner sep=4.2pt},
+                  font=\tkfigticks,text=tkink,inner xsep=4.5pt,inner ysep=4.0pt,minimum height=12.5mm},
       gatea/.style={draw=tkgreen,line width=0.7pt,rounded corners=1.2pt,fill=tktint,
-                    font=\tkfigticks,text=tkink,inner sep=4.2pt},
+                    font=\tkfigticks,text=tkink,inner xsep=4.5pt,inner ysep=4.0pt,minimum height=12.5mm},
       gateb/.style={draw=tkcobalt,line width=0.7pt,dash pattern=on 3pt off 1.8pt,rounded corners=1.2pt,fill=tktint,
-                    font=\tkfigticks,text=tkink,inner sep=4.2pt},
+                    font=\tkfigticks,text=tkink,inner xsep=4.5pt,inner ysep=4.0pt,minimum height=14.5mm},
       note/.style={draw=tkhair,line width=0.5pt,rounded corners=1.2pt,fill=tkpaper,
-                   font=\tkfigticks,text=tkslatedeep,inner sep=4.2pt}]
-    % Row 1: CAD -> place -> merge (strictly inside 116.84 mm measure with >= 4.2 pt inner padding)
-    \node[box,minimum width=24mm,minimum height=12.5mm] (spec) at (13,66)
+                   font=\tkfigticks,text=tkslatedeep,inner xsep=4.5pt,inner ysep=4.0pt,minimum height=14.5mm}]
+    % Row 1: CAD -> place -> merge (natural widths with uniform 4.5 pt horizontal padding)
+    \node[box,anchor=west] (spec) at (0,66)
       {\begin{tabular}{@{}l@{}}\textbf{Parametric CAD}\\spec/, cad/*.py\end{tabular}};
-    \node[box,minimum width=26mm,minimum height=12.5mm] (place) at (45,66)
+    \node[box,right=7mm of spec] (place)
       {\begin{tabular}{@{}l@{}}\textbf{Place solids}\\mirror right side\\B-Rep post-ream\end{tabular}};
-    \node[box,minimum width=38mm,minimum height=12.5mm] (merge) at (87,66)
+    \node[box,right=7mm of place] (merge)
       {\begin{tabular}{@{}l@{}}\textbf{Parallel-axis roll-up}\\exact \textbf{I}, \textbf{c}, \textit{M}\\32/32 links: \texttt{"cad"}\end{tabular}};
     \draw[tk leader,->] (spec) -- (place);
     \draw[tk leader,->] (place) -- (merge);
 
     % Row 2: inertials -> build_mjcf -> tk1.xml -> MuJoCo
-    \node[box,minimum width=24mm,minimum height=12.5mm] (iner) at (13,44)
+    \node[box,anchor=west] (iner) at (0,44)
       {\begin{tabular}{@{}l@{}}\textbf{Inertials JSON}\\18\,725 B\\all 6 tensor terms\end{tabular}};
-    \node[box,minimum width=23mm,minimum height=12.5mm] (mjcf) at (42,44)
+    \node[box,right=5mm of iner] (mjcf)
       {\begin{tabular}{@{}l@{}}\textbf{MJCF builder}\\build\_mjcf()\\deterministic\end{tabular}};
-    \node[box,minimum width=24mm,minimum height=12.5mm] (xml) at (71,44)
+    \node[box,right=5mm of mjcf] (xml)
       {\begin{tabular}{@{}l@{}}\textbf{Committed XML}\\assets/tk1.xml\\17\,107 B\end{tabular}};
-    \node[box,minimum width=25mm,minimum height=12.5mm] (sim) at (102,44)
+    \node[box,right=5mm of xml] (sim)
       {\begin{tabular}{@{}l@{}}\textbf{MuJoCo and RL}\\policies tagged\\with physics hash\end{tabular}};
     \draw[tk leader,->] (merge.south) -- ++(0,-4.5) -| (iner.north);
     \draw[tk leader,->] (iner) -- (mjcf);
     \draw[tk leader,->] (mjcf) -- (xml);
     \draw[tk leader,->] (xml) -- (sim);
 
-    % Row 3: Gate A directly below MJCF builder & left side of Committed XML (zero crossings)
-    \node[gatea,minimum width=52mm,minimum height=12.5mm] (ga) at (47,23)
+    % Row 3: Gate A ends at xml.center so xmlR drops cleanly right of Gate A (zero crossings)
+    \coordinate (xmlL) at ([xshift=-4.5mm]xml.south);
+    \coordinate (xmlR) at ([xshift=6.5mm]xml.south);
+    \node[gatea,anchor=east] (ga) at ($(xml.center)+(0,-21)$)
       {\begin{tabular}{@{}l@{}}\textbf{Gate A: exact-text parity}\\CI asserts build\_mjcf() == tk1.xml\\plus shoulder limits and IMU datum\end{tabular}};
-    \draw[tkgreen,line width=0.7pt,->] (mjcf.south) -- (ga.north -| mjcf);
-    \draw[tkgreen,line width=0.7pt,->] (65,29.5) -- (65,37.7);
+    \draw[tkgreen,line width=0.7pt,->] (mjcf.south) -- (ga.north -| mjcf.south);
+    \draw[tkgreen,line width=0.7pt,->] (ga.north -| xmlL) -- (xmlL);
 
-    % Row 4: Scope boundary bottom-left + Gate B below right side of Committed XML & MuJoCo
-    \node[note,minimum width=42mm,minimum height=14.5mm] (scope) at (22,4.5)
+    % Row 4: Scope boundary bottom-left + Gate B bottom-right (uniform padding)
+    \node[note,anchor=west] (scope) at (0,3.5)
       {\begin{tabular}{@{}l@{}}\textbf{Scope boundary}\\armature, damping, frictionloss\\are placeholders; contact shapes\\use analytical primitives\end{tabular}};
-    \node[gateb,minimum width=66mm,minimum height=14.5mm] (gb) at (82,4.5)
+    \node[gateb,anchor=east] (gb) at (sim.east |- scope)
       {\begin{tabular}{@{}l@{}}\textbf{Gate B: canonical physics hash}\\strips visual/asset/inertial tags into SHA-256;\\flags stale policies (ecdeea8: 26 drift items)\end{tabular}};
-    \draw[tkcobalt,line width=0.7pt,dash pattern=on 3pt off 1.8pt,->] (78,37.7) -- (78,12.0);
-    \draw[tkcobalt,line width=0.7pt,dash pattern=on 3pt off 1.8pt,->] (gb.north -| sim) -- (sim.south);
+    \draw[tkcobalt,line width=0.7pt,dash pattern=on 3pt off 1.8pt,->] (xmlR) -- (gb.north -| xmlR);
+    \draw[tkcobalt,line width=0.7pt,dash pattern=on 3pt off 1.8pt,->] (gb.north -| sim.south) -- (sim.south);
   \end{tikzpicture}}
   \caption{Two automated gates keep \texttt{tk1}'s MuJoCo XML synchronized with CAD inertias and expose stale locomotion checkpoints.
   Slate arrows trace forward artifact generation; solid green arrows mark exact-text XML regeneration parity (Gate~A); dashed cobalt arrows mark canonical \mbox{SHA-256} physics-hash drift checks (Gate~B).
   Parity covers software artifacts only; joint damping and friction remain uncalibrated placeholders.}
   \label{fig:fig06_mjcf_parity_pipeline}
 \end{figure}
-
-This section describes how \texttt{tk1} compiles its MuJoCo XML model directly from CAD \mbox{B-Rep} solids and prevents silent policy-to-hardware drift through two automated gates (\cref{fig:fig06_mjcf_parity_pipeline}).
-A frequent sim-to-real failure mode in robotics is silent divergence between evolving CAD assemblies and the XML description read by physics engines such as MuJoCo~\cite{todorov2012mujoco,tola2024urdf}.
-When an engineer thickens a bracket or adds washers, hand-maintained URDF or MJCF files keep stale masses and inertias while previously trained policies stay paired with outdated dynamics.
 
 \subsection{Exact \mbox{B-Rep} inertial roll-up and collision-scope boundary}
 \label{sec:sim_inertials}
@@ -74,7 +77,8 @@ Given each solid's assigned mass $m_k$ (\tkunit{\kilo\gram})---material density 
   \symbf{I}_k = \symbf{M}_{\mathrm{OCCT},k}\,\frac{m_k}{V_k}\cdot 10^{-6}.
   \label{eq:occt_inertia}
 \end{equation}
-Fasteners enter their host links as point masses ($\symbf{I}_j = \symbf{0}$) at each part's centroid via closed-form volume formulas on typed \tkpath{FastenerSpec} records (lines~26\nobreakdash--152 of \tkpath{cad/lib/fastener_mass.py}; steel $\rho = \tkqty{7.85e-6}{\kilo\gram\per\milli\meter\cubed}$, 6061 aluminum \tkqty{2.70e-6}{\kilo\gram\per\milli\meter\cubed}, PA66 nylon \tkqty{1.14e-6}{\kilo\gram\per\milli\meter\cubed}, plus six allowlisted hardware strings):
+Fasteners enter host links as centroid point masses ($\symbf{I}_j = \symbf{0}$) using \tkpath{cad/lib/fastener_mass.py} (lines~26\nobreakdash--152), which evaluates closed-form volume equations on typed \tkpath{FastenerSpec} records.
+The table sets densities for steel (\tkqty{7.85e-6}{\kilo\gram\per\milli\meter\cubed}), 6061 aluminum (\tkqty{2.70e-6}{\kilo\gram\per\milli\meter\cubed}), and PA66 nylon (\tkqty{1.14e-6}{\kilo\gram\per\milli\meter\cubed}), alongside six allowlisted hardware strings:
 \begin{equation}
 \begin{aligned}
   V_{\mathrm{shank}} &= \frac{\pi}{4}(d - 0.65P)^2 L, \\
@@ -100,7 +104,8 @@ At commit \texttt{744e8cc}, all 32/32 links and lower modules (27 legged links t
 
 \paragraph{Modeling scope boundary}
 Two scope boundaries apply.
-First, \eqref{eq:occt_inertia} assumes uniform density over each bought component's outer \mbox{B-Rep} volume (\tkpath{cad/export.py}:36\nobreakdash--42) and distributes \tkpath{STRUCTURE_RESERVE_KG} uniformly across \texttt{P02} ($+\tkqty{0.130}{\kilo\gram}$) and bilateral \texttt{L01} ($+\tkqty{0.160}{\kilo\gram}\tkby 2$) pending Order-4 reinforcement; internal copper-versus-iron distributions inside sealed motors (peripheral stator mass versus a uniform cylinder) are not modeled, and point-mass fasteners at part centroids ($\symbf{I}_j = \symbf{0}$, \tkqty{3.6}{\percent} of legged mass at \qtyrange{10}{30}{\milli\meter} bolt-circle radii) introduce a bounded $< \qtyrange{1}{3}{\percent}$ rotational-inertia approximation relative to limb-scale tensors until bench identification.
+First, \eqref{eq:occt_inertia} assumes uniform density across each bought component's outer \mbox{B-Rep} volume (lines~36\nobreakdash--42 of \tkpath{cad/export.py}) and distributes \tkpath{STRUCTURE_RESERVE_KG} uniformly across \texttt{P02} ($+\tkqty{0.130}{\kilo\gram}$) and bilateral \texttt{L01} ($+2\tkby\tkqty{0.160}{\kilo\gram}$) pending Order-4 thickening and ribbing.
+Internal copper-versus-iron mass distributions inside sealed motors (peripheral stator steel versus a uniform cylinder) are not modeled, and centroid point-mass fasteners ($\symbf{I}_j = \symbf{0}$, \tkqty{3.6}{\percent} of legged mass at \qtyrange{10}{30}{\milli\meter} bolt-circle radii) introduce a bounded $< \qtyrange{1}{3}{\percent}$ rotational-inertia approximation relative to limb-scale tensors until bench identification.
 Second, although \tkpath{assets/tk1.xml} (\tkqty{17107}{\byte}) inherits exact \mbox{B-Rep} masses, centers of mass, and inertia tensors from \tkpath{assets/inertials.json}, \emph{MuJoCo runtime collision shapes} (\texttt{<geom>} spheres, capsules, boxes, and cylinders) come from \tkpath{sim/estimate.py}'s analytical primitives rather than convex-decomposed CAD meshes (\tkpath{cad/export.py}:79\nobreakdash--80, 90).
 Exact \mbox{B-Rep} interference checking therefore rests strictly on offline \tkpath{cad.check} (\cref{sec:geom_clash}), not on MuJoCo mesh contacts.
 
@@ -110,16 +115,16 @@ Exact \mbox{B-Rep} interference checking therefore rests strictly on offline \tk
 Two automated gates lock the simulation XML and trained policies to the CAD codebase (\cref{fig:fig06_mjcf_parity_pipeline}).
 
 \paragraph{Gate~A: Exact-text MJCF parity}
-The parity test (lines~1383\nobreakdash--1394 of \tkpath{tests/test_audit_20261207_cad.py}) calls \tkpath{build_mjcf()} on \tkpath{load_inertials()}, asserts string equality against committed \tkpath{assets/tk1.xml} after Python universal newline decoding,\footnote{Because \tkpath{Path.read_text()} normalizes line endings, we call this \emph{exact-text parity}; on POSIX hosts it is byte-identical.} and verifies the shoulder-pitch joint range (\texttt{"-2.5 1"}).
+The parity test (lines~1383\nobreakdash--1394 of \tkpath{tests/test_audit_20261207_cad.py}) calls \tkpath{build_mjcf()} on \tkpath{load_inertials()}, asserts string equality against committed \tkpath{assets/tk1.xml} after Python universal newline decoding,\footnote{Because \tkpath{Path.read_text()} normalizes line endings, we call this \emph{exact-text parity}; on POSIX hosts it is byte-identical.} and verifies the shoulder-pitch joint range (\texttt{"-2.5~1"}).
 Sibling parity tests lock three cross-artifact invariants:
 \begin{enumerate}
-  \item \emph{IMU datum (lines~2316\nobreakdash--2321):} pins the XML IMU site position (\texttt{-0.012 -0.1 0.143832}) to both \tkpath{IMU_POS} in \tkpath{spec/robot.py} and \tkpath{IMU_SITE_MM} scaled to meters in \tkpath{cad/torso.py}.
+  \item \emph{IMU datum (lines~2316\nobreakdash--2321):} verifies that \tkpath{IMU_POS} in \tkpath{spec/robot.py} and scaled \tkpath{IMU_SITE_MM} in \tkpath{cad/torso.py} match the XML site string \mbox{\texttt{-0.012~-0.1~0.143832}}.
   \item \emph{Mass-table reconciliation:} confirms \tkpath{tools/mass_table.csv} (\tkqty{21774.5}{\gram}) agrees with \tkpath{assets/inertials.json} (\tkqty{21773.442}{\gram}) within CSV rounding, and legged fastener mass in \tkpath{cad/out/fasteners.csv} (\tkqty{792.16}{\gram}) matches \tkpath{robot_fasteners()} (\tkqty{792.4}{\gram}) within \tkqty{1.0}{\gram}.
   \item \emph{Manifest parity:} locks generated \tkpath{docs/fixtures.md} and BOM manifests to live CAD exports so any edit to mass, inertia, or joint limits breaks Gate~A until \tkpath{assets/tk1.xml} is regenerated.
 \end{enumerate}
 
-\paragraph{Gate~B: Canonical physics hash and policy drift}
-Regenerating \tkpath{assets/tk1.xml} keeps the simulator current without revealing whether an older locomotion checkpoint has drifted.
+\paragraph{Gate~B: Canonical physics hash and drift}
+Regenerating \tkpath{assets/tk1.xml} updates the simulator without revealing whether an older locomotion checkpoint has drifted.
 To close that gap, \tkpath{sim/model.py}:64\nobreakdash--135 defines \tkpath{_physics()} and \tkpath{trained_model_drift()}.
 The helper \tkpath{_physics()} parses the XML, strips cosmetic fields (\texttt{<camera>}, \texttt{<light>}, \texttt{<asset>}, \texttt{rgba}, and \texttt{material}) along with \texttt{<inertial>}, \texttt{<option>}, and \texttt{mass} entries---tracked separately via \tkpath{inertials_sha256}, body mass maps, and solver snapshots---and hashes the remaining kinematic, joint, actuator, and contact topology with \mbox{SHA-256}.
 Exported RL policies such as \tkpath{walk.trained_model.json} in \tkpath{assets/policies/} (line~46 of \tkpath{sim/model.py}) store both physics hashes, total mass (\tkqty{21.754276}{\kilo\gram} at \texttt{ecdeea8} vs.\ \tkqty{21.773442}{\kilo\gram} at \texttt{744e8cc}, a \tkqty{+19.2}{\gram} shift), and solver settings (\tkqty{0.004}{\second} training vs.\ \tkqty{0.002}{\second} evaluation \texttt{timestep}, \texttt{"implicitfast"} integration, \texttt{"elliptic"} contact cone, and \texttt{impratio} of~10).
@@ -128,7 +133,8 @@ At commit \texttt{744e8cc}, \tkpath{trained_model_drift()} flags 26 active drift
   \item 21~per-body mass deltas plus the \tkqty{+19.2}{\gram} total-mass shift;
   \item a hash mismatch against updated \tkpath{assets/inertials.json};
   \item the added evaluation solver option \tkpath{noslip_iterations} (\texttt{"10"}); and
-  \item mismatches on training (\tkpath{training_physics_sha256}) and evaluation (\tkpath{evaluation_physics_sha256}) physics hashes, caused by shifting the XML IMU site from \texttt{0 0 0.06} to \texttt{-0.012 -0.1 0.143832} and narrowing \tkpath{shoulder_pitch} from \texttt{"-3 1"} to \texttt{"-2.5 1"} since \texttt{ecdeea8}.
+  \item mismatches on training (\tkpath{training_physics_sha256}) and evaluation (\tkpath{evaluation_physics_sha256}) physics hashes, caused by shifting the XML IMU site from \mbox{\texttt{0~0~0.06}} to \mbox{\texttt{-0.012~-0.1~0.143832}} and narrowing \tkpath{shoulder_pitch} from \texttt{"-3~1"} to \texttt{"-2.5~1"} since \texttt{ecdeea8}.
 \end{enumerate}
 Drift tests surface every mass, kinematic, contact, and solver change explicitly rather than deploying a stale policy silently.
-As noted in \cref{fig:fig06_mjcf_parity_pipeline}, Gates~A and~B verify software consistency only: joint \texttt{armature}, \texttt{damping}, and \texttt{frictionloss} (\tkpath{sim/model.py}:28\nobreakdash--32) remain nominal placeholders until physical identification via \tkpath{sysid.fit} in commissioning step~\texttt{C4}~\cite{tk2026p07}.
+As noted in \cref{fig:fig06_mjcf_parity_pipeline}, Gates~A and~B verify software consistency only: joint \texttt{armature}, \texttt{damping}, and \texttt{frictionloss} (lines~28\nobreakdash--32 of \tkpath{sim/model.py}) remain nominal placeholders until bench identification with \tkpath{sysid.fit} in step~\texttt{C4}~\cite{tk2026p07}.
+
