@@ -1,0 +1,584 @@
+{
+ "schema": "tk-p04-figure-data/1",
+ "figure": "margin_forest",
+ "names": [],
+ "structural_tokens": [],
+ "numbers": [
+  {
+   "id": "glove1_neck_range",
+   "text": "187.92–479.37 MPa",
+   "value": 187.92,
+   "values": [
+    187.92,
+    479.37
+   ],
+   "unit": "MPa",
+   "repo": "glove1",
+   "context": "glove1 PETG carriage-neck stress range",
+   "printed": true,
+   "source": {
+    "kind": "multi",
+    "parts": [
+     {
+      "kind": "report",
+      "file": "reports/council-r11-glove1-cad-docs-{seat}.md",
+      "file_sha256": "07c4d879f4f343008d5b6bc48d4b1885d468c0006d85828d1cab78651ab459c0",
+      "line": 85,
+      "line_sha256": "d89791e1177231f8a0b0850244eafdd7654e831c7ee2b2b675069ea1fcc402f2",
+      "excerpt": "- `GLOVE1-CAD-1` live stress (`187.92–479.37 MPa` carriage VM, `1.3556 N·m` horn roll, `39.98–101.98 MPa` `link1` bending) matches xfail reason, `README.md`, `d…",
+      "needle": "187.92"
+     },
+     {
+      "kind": "report",
+      "file": "reports/council-r10-glove1-cad-docs-{seat}.md",
+      "file_sha256": "bc3ae67a272490eefb1ea84bdc6ffa124a717e56cbb5b67f0055aa0f455a801b",
+      "line": 101,
+      "line_sha256": "883fd39080a2f2d7ff0eaefe0e3de220af87e6a9a1306567dfd0e9ec06e1c90c",
+      "excerpt": "… Mises, `40–102 MPa` `link1` bending, `1.36 N·m` horn roll — verified live: `479.37 MPa`, `101.98 MPa`, `1.356 N·m`), but the `@pytest.mark.xfail(reason=...)` s…",
+      "needle": "479.37"
+     }
+    ]
+   },
+   "paper": {
+    "file": "sections/05_cross_platform_evidence.tex",
+    "line": 114,
+    "line_sha256": "c17c77aaf19da2bbbff71c6b90d008e1b67fd7da81bdaa2db263a60786ba4fc0"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "glove1_petg_cap",
+   "text": "45 MPa",
+   "value": 45.0,
+   "values": [
+    45.0
+   ],
+   "unit": "MPa",
+   "repo": "glove1",
+   "context": "glove1 PETG allowable",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/fix-r6-glove1-cad-docs.md",
+    "file_sha256": "871591c4e6d039f35cab0d665102aeed1b1d8a7959258729a92ebffe25e044d4",
+    "line": 19,
+    "line_sha256": "720178dfbc7752829a741657625b8fa93d95507d768c2040e4c0d34695f069e6",
+    "excerpt": "…washer) flanked by twin `2.0 × 4.25 mm` side rails (`y = ±[3.0, 5.0]`, `x = [-3.0, +1.25]`; `8.5 MPa` worn-cap bending / `26.3 MPa` stall << 45 MPa PETG yield).",
+    "needle": "45 MPa"
+   },
+   "paper": {
+    "file": "sections/01_introduction.tex",
+    "line": 37,
+    "line_sha256": "7c29f045a7abd8c9774e697671511eaefaadb1c8e4c4fcd2385134232e2bd41a"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "glove1_neck_ratio",
+   "text": "4.18–10.65×",
+   "value": 4.18,
+   "values": [
+    4.18,
+    10.65
+   ],
+   "unit": "ratio",
+   "repo": "glove1",
+   "context": "glove1 carriage-neck demand/capacity",
+   "printed": true,
+   "source": {
+    "kind": "derived",
+    "expr": [
+     "187.92 / 45",
+     "479.37 / 45"
+    ],
+    "from": [
+     "glove1_neck_range",
+     "glove1_petg_cap"
+    ],
+    "exact": [
+     4.176,
+     10.652667
+    ]
+   },
+   "paper": {
+    "file": "sections/05_cross_platform_evidence.tex",
+    "line": 69,
+    "line_sha256": "dd5dad26561b7c3377d63392a42d32afdd91f7f26ddbf1c948ff2ac3946b6d89"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "tk1_slip_limit",
+   "text": "14.0 N·m",
+   "value": 14.0,
+   "values": [
+    14.0
+   ],
+   "unit": "N·m",
+   "repo": "tk1",
+   "context": "tk1 L14/W03 actuator torque limit",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "robot",
+    "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+    "path": "cad/lib/build.py",
+    "line": 182,
+    "line_sha256": "e0ff23b405b8e184be8ba76bd97865e6109b5edb64df88328800a03c8e703772",
+    "excerpt": "(> RS00 14.0 N·m peak; bench ring X08 uses BENCH_RS00_HOUSING_TORQUE = 0.35 N·m; [seat]-R8-1, [seat]-R11-1, [seat]-R11-1).\"\"\"",
+    "needle": "14.0 N",
+    "other_hits": 0
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 14,
+    "line_sha256": "38d50e9874b660aa05e8e81762b2875b9b40a6a745db6759ea5dcc139a7889b3"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "tk1_slip_friction",
+   "text": "8.10 N·m",
+   "value": 8.1,
+   "values": [
+    8.1
+   ],
+   "unit": "N·m",
+   "repo": "tk1",
+   "context": "tk1 capped-adapter friction capacity",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r12-tk1-cad-spec-{seat}.md",
+    "file_sha256": "4ba78ae5b44898ee9055a0d54e0862832f2e606d6142ef7de536ede18b8391b2",
+    "line": 70,
+    "line_sha256": "b100bee1e68b8e190226c863906c04e9b65505aebf56ef8426ac66dd7c4088eb",
+    "excerpt": "RS00_OUTPUT_TORQUE=0.4 K_clamp=0.2 preload/screw=667 N n=6 pcd=27.0 fric=8.10 N*m",
+    "needle": "8.10 N"
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 14,
+    "line_sha256": "38d50e9874b660aa05e8e81762b2875b9b40a6a745db6759ea5dcc139a7889b3"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "tk1_slip_ratio",
+   "text": "1.73×",
+   "value": 1.73,
+   "values": [
+    1.73
+   ],
+   "unit": "ratio",
+   "repo": "tk1",
+   "context": "tk1 slip demand/capacity",
+   "printed": true,
+   "source": {
+    "kind": "derived",
+    "expr": [
+     "14 / 8.1"
+    ],
+    "from": [
+     "tk1_slip_friction",
+     "tk1_slip_limit"
+    ],
+    "exact": [
+     1.728395
+    ]
+   },
+   "paper": {
+    "file": "sections/05_cross_platform_evidence.tex",
+    "line": 69,
+    "line_sha256": "dd5dad26561b7c3377d63392a42d32afdd91f7f26ddbf1c948ff2ac3946b6d89"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "dog1_bearing_range",
+   "text": "1057.7–1461.2 N",
+   "value": 1057.7,
+   "values": [
+    1057.7,
+    1461.2
+   ],
+   "unit": "N",
+   "repo": "dog1",
+   "context": "dog1 front 6801 bearing load range",
+   "printed": true,
+   "source": {
+    "kind": "multi",
+    "parts": [
+     {
+      "kind": "git",
+      "repo": "dog1",
+      "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+      "path": "tests/test_audit_20261207_cad.py",
+      "line": 944,
+      "line_sha256": "9c311047315fe3b493001b9527b1d8bc18466c1c3e352d6c896e646f03b5cbe5",
+      "excerpt": "assert b6801[\"front_self_consistent_260n_x230_n\"] == pytest.approx(1057.7, abs=1.0), b6801",
+      "needle": "1057.7",
+      "other_hits": 7
+     },
+     {
+      "kind": "git",
+      "repo": "dog1",
+      "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+      "path": "tests/test_audit_20261207_cad.py",
+      "line": 947,
+      "line_sha256": "b92774eaf00700ba580b761b8838ccfdfcf7937e0f0b7487333f5792c7ccc128",
+      "excerpt": "assert b6801[\"front_governing_n\"] == pytest.approx(1461.2, abs=1.0), b6801",
+      "needle": "1461.2",
+      "other_hits": 11
+     }
+    ]
+   },
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 154,
+    "line_sha256": "000865286b24a35a8bb2b0f575ca93a31506927a6126837a675a5895441745e4"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "dog1_bearing_cap",
+   "text": "915 N",
+   "value": 915.0,
+   "values": [
+    915.0
+   ],
+   "unit": "N",
+   "repo": "dog1",
+   "context": "dog1 6801 SKF rating",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "dog1",
+    "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+    "path": "bom/bom.csv",
+    "line": 30,
+    "line_sha256": "dce9914cc4173720d5fe2bdbd4b32b3af03d49210772bd1eb03422bc9d7b0a5f",
+    "excerpt": "…ed (HELD with hip blocks/carriers per D54/D59); branded SKF 61801-2RS1 (C0 = 915 N) or NSK 6801DDU (C0 = 1040 N) pass D50 rope-only (684 N), working+160 N@330 (…",
+    "needle": "915 N",
+    "other_hits": 19
+   },
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 127,
+    "line_sha256": "b1d3bbfa88e6c34b6655fad72208ff8ffbd42e00ad1b47562416d865c0d32eda"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "dog1_bearing_ratio",
+   "text": "1.16–1.60×",
+   "value": 1.16,
+   "values": [
+    1.16,
+    1.6
+   ],
+   "unit": "ratio",
+   "repo": "dog1",
+   "context": "dog1 bearing demand/capacity",
+   "printed": true,
+   "source": {
+    "kind": "derived",
+    "expr": [
+     "1057.7 / 915",
+     "1461.2 / 915"
+    ],
+    "from": [
+     "dog1_bearing_cap",
+     "dog1_bearing_range"
+    ],
+    "exact": [
+     1.155956,
+     1.59694
+    ]
+   },
+   "paper": {
+    "file": "sections/05_cross_platform_evidence.tex",
+    "line": 69,
+    "line_sha256": "dd5dad26561b7c3377d63392a42d32afdd91f7f26ddbf1c948ff2ac3946b6d89"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "tk1_hip",
+   "text": "13.28 → 12.48 N·m",
+   "value": 13.28,
+   "values": [
+    13.28,
+    12.48
+   ],
+   "unit": "N·m",
+   "repo": "tk1",
+   "context": "tk1 right hip roll demand before and after the clamp",
+   "printed": true,
+   "source": {
+    "kind": "multi",
+    "parts": [
+     {
+      "kind": "git",
+      "repo": "robot",
+      "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+      "path": "tests/test_arm_poses.py",
+      "line": 61,
+      "line_sha256": "08a654fe50547c6b260a9eaf08b974e9b89df580217cd497fde7e7d06580288c",
+      "excerpt": "tk1-spec-cad-12 & tk1-spec-cad-22, [seat]-5), carried single-support hip roll drops from 13.28 N·m (unreachable",
+      "needle": "13.28",
+      "other_hits": 16
+     },
+     {
+      "kind": "git",
+      "repo": "robot",
+      "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+      "path": "tests/test_stale_text.py",
+      "line": 108,
+      "line_sha256": "421cd412125dc44b9728a19830605c1b28ead359351dfc670a77c1ea720169e3",
+      "excerpt": "# [seat]-4 & [seat]-R5-5: docs/plan.md reflects actual clamped 12.48 <= 13.00 N·m PASS and live CAD mass.",
+      "needle": "12.48",
+      "other_hits": 2
+     }
+    ]
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 14,
+    "line_sha256": "38d50e9874b660aa05e8e81762b2875b9b40a6a745db6759ea5dcc139a7889b3"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "tk1_hip_cap",
+   "text": "13.00 N·m",
+   "value": 13.0,
+   "values": [
+    13.0
+   ],
+   "unit": "N·m",
+   "repo": "tk1",
+   "context": "tk1 right hip roll capacity",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "robot",
+    "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+    "path": "tests/test_arm_poses.py",
+    "line": 62,
+    "line_sha256": "fcf9c68076d6f2300626b32731d89d83c119338e5b9eee50ca814ae1e56732c9",
+    "excerpt": "+0.222 rad) to 12.47 N·m against the 13.00 N·m cyclic limit.\"\"\"",
+    "needle": "13.00 N",
+    "other_hits": 3
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 14,
+    "line_sha256": "38d50e9874b660aa05e8e81762b2875b9b40a6a745db6759ea5dcc139a7889b3"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "tk1_hip_ratio",
+   "text": "1.022 → 0.960",
+   "value": 1.022,
+   "values": [
+    1.022,
+    0.96
+   ],
+   "unit": "ratio",
+   "repo": "tk1",
+   "context": "tk1 right hip roll demand/capacity before and after the clamp",
+   "printed": true,
+   "source": {
+    "kind": "derived",
+    "expr": [
+     "13.28 / 13",
+     "12.48 / 13"
+    ],
+    "from": [
+     "tk1_hip",
+     "tk1_hip_cap"
+    ],
+    "exact": [
+     1.021538,
+     0.96
+    ]
+   },
+   "paper": {
+    "file": "sections/05_cross_platform_evidence.tex",
+    "line": 69,
+    "line_sha256": "dd5dad26561b7c3377d63392a42d32afdd91f7f26ddbf1c948ff2ac3946b6d89"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "hand1_washer_stress_mpa",
+   "text": "28.44 MPa",
+   "value": 28.44,
+   "values": [
+    28.44
+   ],
+   "unit": "MPa",
+   "repo": "hand1",
+   "context": "hand1 stacked-washer bearing stress",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r13-hand1-cad-guide-{seat}.md",
+    "file_sha256": "c695c7c90da3212eb56096f3c1c37cc6e7dbf7d9c6e051f75e9a25ac2a34fd1e",
+    "line": 83,
+    "line_sha256": "2a916189a8a7aad9b36bd8a747b94585147ba97b983ebd54e76fb7cb50d04e86",
+    "excerpt": "annulus 3.96x1.57: 10.380 mm2 -> 28.44 MPa; nominal 4.0x1.5: 10.799 mm2 -> 27.34 MPa",
+    "needle": "28.44"
+   },
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 35,
+    "line_sha256": "dcdb92858839a070208aef5f632dd4a88c2b74d2ddc0a3d4c82d6edc932a873c"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "hand1_washer_cap",
+   "text": "45.0 MPa",
+   "value": 45.0,
+   "values": [
+    45.0
+   ],
+   "unit": "MPa",
+   "repo": "hand1",
+   "context": "hand1 PETG bearing allowable",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "tkhand",
+    "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+    "path": "bom/bom.csv",
+    "line": 23,
+    "line_sha256": "3228598f3d7c14f17e2e08185a09d003a2be48f772df8f22e0098d465005c4fb",
+    "excerpt": "… bench pull test); spreading load over >= 10.38 mm^2 of PETG (<= 28.4 MPa vs 45 MPa floor). Measure ID <= 1.65 mm; OD <= 4.0 mm and pair thickness 0.92-1.15 mm …",
+    "needle": "45 MPa",
+    "other_hits": 57
+   },
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 35,
+    "line_sha256": "dcdb92858839a070208aef5f632dd4a88c2b74d2ddc0a3d4c82d6edc932a873c"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "hand1_washer_ratio",
+   "text": "0.632×",
+   "value": 0.632,
+   "values": [
+    0.632
+   ],
+   "unit": "ratio",
+   "repo": "hand1",
+   "context": "hand1 washer demand/capacity",
+   "printed": true,
+   "source": {
+    "kind": "derived",
+    "expr": [
+     "28.44 / 45"
+    ],
+    "from": [
+     "hand1_washer_cap",
+     "hand1_washer_stress_mpa"
+    ],
+    "exact": [
+     0.632
+    ]
+   },
+   "paper": {
+    "file": "sections/05_cross_platform_evidence.tex",
+    "line": 69,
+    "line_sha256": "dd5dad26561b7c3377d63392a42d32afdd91f7f26ddbf1c948ff2ac3946b6d89"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "hand1_r14_worst",
+   "text": "−0.029433 mm",
+   "value": -0.029433,
+   "values": [
+    -0.029433
+   ],
+   "unit": "mm",
+   "repo": "hand1",
+   "context": "hand1 R14 worst signed distance",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r14-hand1-cad-guide-{seat}.md",
+    "file_sha256": "1916dba3f8544823fc870c0a8b13759522ee0ac68d83b9b936b71ca682e5457d",
+    "line": 21,
+    "line_sha256": "7e3335404622d81116c2013c33de71efe89d8615f7fedb7d744ee51986f66766",
+    "excerpt": "…ger/thumb STL instances (`>= 290,000` triangles) -> worst signed distance `-0.029433 mm` (100% of vertices, edges, and triangle interiors strictly inside outer …",
+    "needle": "-0.029433"
+   },
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 30,
+    "line_sha256": "2f1e86da741bfab35ea914ea7d8808240d7ddc59d919939d3c5fca638d61a0a8"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "hand1_uncovered",
+   "text": "0 uncovered",
+   "value": 0.0,
+   "values": [
+    0.0
+   ],
+   "unit": "faces",
+   "repo": "hand1",
+   "context": "hand1 faces outside the R14 hulls (exact polygon subtraction)",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r14-hand1-cad-guide-{seat}.md",
+    "file_sha256": "1916dba3f8544823fc870c0a8b13759522ee0ac68d83b9b936b71ca682e5457d",
+    "line": 21,
+    "line_sha256": "7e3335404622d81116c2013c33de71efe89d8615f7fedb7d744ee51986f66766",
+    "excerpt": "…00` triangles) -> worst signed distance `-0.029433 mm` (100% of vertices, edges, and triangle interiors strictly inside outer polytope unions); `N = 2,500` seed…",
+    "needle": "100% of vertices, edges, and triangle interiors"
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 2,
+    "line_sha256": "f5076fcbd8c577c1bb3d8b85db85e0bda25fd51440f75143269a4a3ac3857851"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "hand1_faces",
+   "text": "297018 faces",
+   "value": 297018.0,
+   "values": [
+    297018.0
+   ],
+   "unit": "faces",
+   "repo": "hand1",
+   "context": "hand1 hand-chain STL faces certified inside their R14 hulls",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r14-hand1-cad-guide-{seat}.md",
+    "file_sha256": "0a9c2371ed436e9b10176a38e25e87657329fdb386d3e300a4102a22da6d3c90",
+    "line": 113,
+    "line_sha256": "7bd5f430b29df31285d842ad92d4c99530e8bf6c67122aa564172042a5447507",
+    "excerpt": "- **Hull containment:** all 297 018 STL faces of the 35 hand/finger/thumb instances are certified inside a convex polytope of their link (adaptive subdivision);…",
+    "needle": "297 018 STL faces"
+   },
+   "paper": {
+    "file": "sections/01_introduction.tex",
+    "line": 38,
+    "line_sha256": "52fdd2f456934db242c7a380040c8fb6f0928c9c829f72a018feecd38cc7896f"
+   },
+   "paper_only": false
+  }
+ ]
+}

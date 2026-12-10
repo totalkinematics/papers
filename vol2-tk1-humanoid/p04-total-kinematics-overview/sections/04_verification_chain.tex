@@ -1,0 +1,285 @@
+% =============================================================================
+% Section 4: The Six-Stage Pre-Fabrication Verification Chain
+% =============================================================================
+
+\section{The six-stage pre-fabrication verification chain}
+\label{sec:chain}
+
+Across all six repositories, pre-fabrication verification operates as a six-stage chain ordered by physical causality: geometry precedes mechanics, mechanics precedes firmware and locomotion control, control precedes supervisory fault containment, and software parity precedes embodied benchmarking and public distribution (\cref{fig:verification_chain}).
+This section details the mathematical formulation and concrete engineering mechanics of each stage.
+
+\begin{figure}[tbp]
+  \centering
+  \tkwidegraphic{figures/verification_chain.pdf}
+  \caption{The six-stage pre-fabrication verification chain orders deterministic checks from geometric interference through mechanical stress, firmware parity, fail-closed supervision, embodied evaluation, and web distribution. Each stage box names its mathematical kernels and execution harnesses; the panel beside it gives per-repository evidence at the pinned commits across \texttt{tk1}, \texttt{hand1}, \texttt{glove1}, \texttt{dog1}, \texttt{robotics-builds}, and \texttt{totalkinematics.tech}. Provenance: unified gate inventory in Section~4.}
+  \label{fig:verification_chain}
+\end{figure}
+
+\subsection{Stage 1: exact collision geometry and convex-hull soundness}
+\label{sec:chain_collision}
+
+At Stage~1, self-collision checks in compact dexterous mechanisms fail quietly whenever proxy primitives clip through mesh edges or omit narrow pinch zones; Total Kinematics addresses collision geometry at three levels matched to each platform's kinematic density.
+
+\subsubsection{\texorpdfstring{\texttt{hand1}: 26-DOP Sutherland--Hodgman hulls and exact polygon subtraction}{hand1: 26-DOP Sutherland-Hodgman hulls and exact polygon subtraction}}
+On \texttt{hand1}~\cite{tk2026p09}, \num{27} hand-side moving links (\num{35} STL mesh instances totaling \num{297018} triangles) are decomposed into \num{77} convex bounding polytopes constructed as fixed-direction \num{26}-DOPs~\cite{klosowski1998kdop}.
+Let $\mathcal{D} = \{ \symbf{n}_1, \dots, \symbf{n}_{26} \} \subset \mathbb{S}^2$ denote the normalized directions of the \num{6} coordinate axes, \num{12} face diagonals, and \num{8} space diagonals.
+For any sub-mesh vertex cloud $P \subset \mathbb{R}^3$ and positive inflation margin $\delta = \tkqty{0.03}{\milli\meter} > 0$, the half-space polytope is
+\begin{equation}
+  \mathcal{H}(P; \delta)
+  = \bigcap_{k=1}^{26} \left\{ \symbf{x} \in \mathbb{R}^3 : \symbf{n}_k^\top \symbf{x} \le b_k \right\},
+  \qquad
+  b_k = \max_{\symbf{p} \in P} \symbf{n}_k^\top \symbf{p} + \delta.
+  \label{eq:kdop}
+\end{equation}
+\Cref{tab:gates} inventories the executable verification kernels and pinned quantitative coverage across all six stages, beginning with these Stage~1 polytopes.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Inventory of executable pre-fabrication verification gates across the six Total Kinematics repositories at pinned commits.}
+  \label{tab:gates}
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}P{0.84cm}P{2.35cm}P{2.25cm}P{4.36cm}L@{}}
+    \toprule
+    \tklabel{Stage} & \tklabel{Gate class} & \tklabel{Platforms} & \tklabel{Mathematical / software kernel} & \tklabel{Quantitative coverage at pinned SHAs} \\
+    \midrule
+    1 & Exact collision geometry &
+    \texttt{hand1}, \texttt{glove1}, \texttt{tk1} &
+    \num{26}-DOP Sutherland--Hodgman + exact polygon subtraction; FCL + primal-dual rod QP; OCCT sequential-cutter B-Rep &
+    \texttt{hand1}: \num{77} hulls $\times$ \num{48} verts over \num{297018} faces, worst $-\tkqty{0.029433}{\milli\meter}$, \num{0} FN across \num{10392} council + \num{500} CI poses; \texttt{glove1}: M/L pinch \& rod QP; \texttt{tk1}: \num{138}-pose B-Rep. \\
+    \addlinespace[1.5pt]
+    2 & Bolted joints, mechanics \& FEA &
+    \texttt{tk1}, \texttt{dog1}, \texttt{hand1} &
+    Exact dual-bound VDI~2230~\cite{vdi2015vdi2230} + ISO~2768-1~\cite{iso2768_1_1989}; Wilson Q6 SA-AMG~\cite{wilson1973incompatible,vanek1996saamg} + PDAS/L-BFGS-B~\cite{hintermuller2002pdas,byrd1995lbfgsb}; washer bearing &
+    \texttt{tk1}: \num{730} fasteners, \num{88} parts; \texttt{dog1}: up to \num{118953} hexes, \num{27}/\num{27} carrier keys $\le \tkqty{0.800}{\milli\meter}$; \texttt{hand1}: \tkqty{28.44}{\mega\pascal} $\le \tkqty{45.0}{\mega\pascal}$ stacked-washer bearing. \\
+    \addlinespace[1.5pt]
+    3 & Sim-to-firmware parity \& RL &
+    \texttt{hand1}, \texttt{glove1}, \texttt{dog1}, \texttt{tk1} &
+    Bit-exact differential replay, ASan/UBSan~\cite{serebryany2012asan}, mutation killing~\cite{jia2011mutation}, \tkqty{1}{\kilo\hertz} FIL MuJoCo, exact PPO symmetry involution &
+    \texttt{hand1}: \num{6696}/\num{6696} lines, \num{930}/\num{930} sanitizer checks; \texttt{glove1}: \num{421456} fuzz replies, \num{9330688} quant., \num{48}/\num{50} mutants; \texttt{dog1}: \tkqty{0.4417}{\meter\per\second} site-clip FIL; \texttt{tk1}: \tkqty{600}{\second} \tkpath{walk_eval} \num{0.00} overload. \\
+    \addlinespace[1.5pt]
+    4 & Fail-closed supervision &
+    \texttt{tk1}, \texttt{hand1}, \texttt{glove1}, \texttt{dog1} &
+    Monotonic latch state machines, chaos seed injection~\cite{basiri2016chaos}, SLIP+CRC-16~\cite{romkey1988rfc1055}, causal sequence acks~\cite{lamport1978time} &
+    \texttt{tk1}: \num{3100} chaos seeds / \num{1178000} ticks (\num{0} violations); \texttt{hand1}: OE-high boot, \num{224}-tick stagger, \tkqty{60}{\milli\second} stall drop; \texttt{glove1}: $\le \tkqty{120}{\milli\second}$ release; \texttt{dog1}: \num{20000}/\num{20000} SLIP resync. \\
+    \addlinespace[1.5pt]
+    5 & Embodied eval \& companion &
+    \texttt{tk1} (\texttt{KineBench}, \texttt{TK1Face}) &
+    Single-clock acting + deliberation budget, \num{14} MCP tools, oracle/null task validity, Wilson intervals~\cite{wilson1927probable}, Swift strict concurrency &
+    \num{7} tasks, \num{21}/\num{21} \texttt{validate --seeds 3} pass, \texttt{seer} \num{3}/\num{6}, \num{0} live LLM runs; \texttt{TK1Face} \num{0} warn / \num{0} err under Swift~5 \& Swift~6 strict concurrency. \\
+    \addlinespace[1.5pt]
+    6 & Pre-purchase audit \& zero-drift web &
+    \tkpath{robotics-builds}, \texttt{hand1} guide, \texttt{site} &
+    Exact-rational kinematics, \num{39} servo codes, Chrome layout check, \num{16}-bit mesh quantization, HTML5 SHA-256 CSP, UI-smell lint &
+    \tkpath{robotics-builds}: \num{989}/\num{989} pytest, \$\num{380.76} BOM savings; \texttt{hand1}: \num{0}/\num{73} overflows (\num{194} SVGs); \texttt{site}: \num{23}/\num{23} Playwright, \num{0} smells (\num{13} R3 / \num{14} at \texttt{65bfe3f}). \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table}
+Because $\delta > 0$ makes every half-space strictly active over the bounding box of any non-empty bounded mesh, cutting an enclosing cube sequentially by the \num{26} planes via Sutherland--Hodgman clipping~\cite{sutherland1974clipping} yields the combinatorial graph of a truncated rhombicuboctahedron: every vertex is \num{3}-valent ($3V = 2E$), giving $F = 26$, $E = 72$, and by Euler's formula $V = E - F + 2 = 48$ simple vertices per polytope (full proof in \cref{app:proofs}), or $77 \times 48 = \num{3696}$ vertices across the entire hand.
+
+Crucially, checking only mesh vertices against~\eqref{eq:kdop} is \emph{insufficient} whenever a single STL is partitioned across multiple sub-link polytopes.
+In Round~13 of the blind audit on \texttt{hand1}~\cite{tk2026p09}, a reviewer discovered that while all vertices lay inside the union of polytopes (vertex worst signed distance $-\tkqty{0.0297}{\milli\meter}$ on \tkpath{wrist_hand_mount}, with all other links $\le -\tkqty{0.0295}{\milli\meter}$), \num{524} straddling triangles bridged the boundary between adjacent sub-hulls and protruded outside every individual polytope by up to $+\tkqty{0.6033}{\milli\meter}$ under 40-edge / 30-grid face sampling (\cref{fig:collision_hulls}a; full exact protrusion study in~\cite{tk2026p09}).
+Round~14 (\texttt{764b939}/\texttt{1b875b0}) resolved this defect by replacing vertex-only verification with \emph{exact half-space polygon subtraction} (\texttt{tol=0.0}): each triangle $T$ is iteratively clipped against the complement of every polytope $\mathcal{H}_m$ belonging to its link, certifying that the residual uncovered polygon set $\mathcal{R}(T) = T \setminus \bigcup_m \mathcal{H}_m$ is empty (or bounded in maximum outward excursion by residual tolerance $\eta_{\mathrm{res}}$):
+\begin{equation}
+  \max_{T \in \mathcal{T}_\ell}\; \sup_{\symbf{x} \in T}\; \min_{m \in \mathcal{M}_\ell}\; \max_{k \in \{1,\dots,26\}} \bigl(\symbf{n}_k^\top \symbf{x} - b_{m,k}\bigr) \le \eta_{\mathrm{res}}.
+  \label{eq:contain}
+\end{equation}
+
+\begin{figure}[tbp]
+  \centering
+  \tkwidegraphic{figures/collision_hulls.pdf}
+  \caption{Stage~1 exact collision geometry resolves edge protrusions and narrow kinematic pinch zones missed by vertex-only or single-joint checks. (a)~\texttt{hand1}: worst signed distance to the \num{26}-DOP Sutherland--Hodgman polytopes. The Round~13 vertex-only check on \texttt{wrist\_hand\_mount} passed ($-\tkqty{0.0297}{\milli\meter}$) while sampled points on \num{524} straddling faces protruded by up to $+\tkqty{0.6033}{\milli\meter}$; Round~14 exact half-space polygon subtraction bounds the worst continuous signed distance at $-\tkqty{0.029433}{\milli\meter}$, with \num{0} of \num{297018} faces uncovered (tolerance $\le \tkqty{0.002}{\milli\meter}$). (b)~\texttt{glove1}: Size~M and L minimum hub clearances to \texttt{middle\_middle} (\tkqty{0.5618}{\milli\meter}, \tkqty{0.6452}{\milli\meter}, and \tkqty{1.9938}{\milli\meter}) fall below \texttt{PINCH\_CLEARANCE} (\tkqty{2.0}{\milli\meter}); pinch onset at \texttt{thumb\_mcp} $\le \tkqty{61.5}{\degree}$ (M) and $\le \tkqty{61.0}{\degree}$ (L) lies beyond \texttt{HAND\_RANGE} at the \texttt{thumb\_ip} firmware limit. (c)~\texttt{tk1}: the \num{138}-pose B-Rep interference sweep runs offline on the \num{88} OCCT parts; only mass properties (\texttt{inertials.json}, \num{32}/\num{32} links) reach MuJoCo, whose runtime collision shapes are analytical primitives. Provenance: \texttt{hand1} R13/R14, \texttt{glove1} R11/R12, and \texttt{tk1} R12 CAD checks (no hardware exists).}
+  \label{fig:collision_hulls}
+\end{figure}
+
+Across all \num{297018} faces on \texttt{hand1}, exact polygon subtraction establishes \num{0} uncovered faces and a continuous-triangle worst signed distance of $-\tkqty{0.029433}{\milli\meter}$, well inside the CI ceiling $\eta_{\mathrm{res}} = \tkqty{0.002}{\milli\meter}$.
+Conditioned on~\eqref{eq:contain}, a Hoffman-constant soundness lemma bounds the collision guard (proof in \cref{app:proofs}):
+
+\begin{lemma}[Conditional soundness of the 26-DOP guard]
+\label{lem:guard}
+Let $H_{\mathcal{D}} > 0$ be the Hoffman error-bound constant~\cite{hoffman1952approximate} of the fixed normal matrix $\symbf{N}_{\mathcal{D}} \in \mathbb{R}^{26 \times 3}$.
+If two checked links $\ell_1, \ell_2$ satisfy~\eqref{eq:contain} with $\eta_{\mathrm{res}} \le 0$, then disjoint polytopes ($\mathrm{dist}(\mathcal{H}_{\ell_1}, \mathcal{H}_{\ell_2}) > 0$) imply disjoint triangle meshes.
+If $\eta_{\mathrm{res}} > 0$, then every mesh point lies within Euclidean distance $H_{\mathcal{D}}\,\eta_{\mathrm{res}}$ of its union of polytopes, so $\mathrm{dist}(\mathcal{H}_{\ell_1}, \mathcal{H}_{\ell_2}) > 2 H_{\mathcal{D}}\,\eta_{\mathrm{res}}$ implies disjoint meshes, leaving an uncertified boundary band of width $2 H_{\mathcal{D}}\,\eta_{\mathrm{res}}$ when the guard tests zero separation without computing $H_{\mathcal{D}}$.
+\end{lemma}
+
+Empirically, NumPy GJK queries~\cite{gilbert1988gjk} over the \num{77} polytopes achieved \num{0} false negatives against exact triangle-mesh FCL~\cite{pan2012fcl} across \num{10392} combined Round~14 probe poses (\num{4773}, \num{2000}, and \num{3619} poses across three independent suites) plus \num{9} predefined presets and the \num{500}-pose deterministic CI sweep in \tkpath{tests/test_clash.py}, while maintaining \tkqtyrange{93.41}{95.79}{\percent} clear-pose acceptance ($\ge \tkqty{90}{\percent}$ test gate) at \tkqtyrange{1.4}{4.5}{\milli\second}/pose versus \tkqtyrange{24}{37}{\milli\second}/pose for FCL~\cite{tk2026p09}.
+Two explicit scope limits remain documented: \tkpath{pair_in_documented_zones()} uses substring matching that requires discipline when naming future link pairs, and \tkpath{self_collision_free(q)} is not yet wired inline into the RP2040 \tkpath{firmware/} or host \tkpath{app/teleop.py}.
+
+\subsubsection{\texorpdfstring{\texttt{glove1} dual-solver pinch clearance and \texttt{tk1} 138-pose B-Rep sweeps}{glove1 dual-solver pinch clearance and tk1 138-pose B-Rep sweeps}}
+On \texttt{glove1}~\cite{tk2026p11}, collision and pinch verification explicitly separates two numerical solvers across two anthropometric stand-in hands (Medium and Large, parameterized from~\cite{buchholz1992anthropometric}):
+(i)~\tkpath{Scene.clashes()} and \tkpath{Scene.pinch()} evaluate circumscribed polyhedral BVHs in \texttt{python-fcl}~\cite{pan2012fcl}, and
+(ii)~\tkpath{Scene.inter_finger_rod_gaps()} computes minimum clearance between dorsal linkage rods using primal-dual alternating projections, bound-constrained \texttt{L-BFGS-B}~\cite{byrd1995lbfgsb}, accelerated FISTA with adaptive restart~\cite{beck2009fista,odonoghue2015restart}, and Nelder--Mead dual certification.
+As documented in \cref{sec:evidence_defects}, this dual verification exposed both a zero-gradient collateral-ligament clearance plateau (\tkqty{0.5618}{\milli\meter} on M \tkpath{ring_link1}, \tkqty{0.6452}{\milli\meter} on M \tkpath{index_link2}, and \tkqty{1.9938}{\milli\meter} on L \tkpath{index_link2}) and coupled \tkpath{thumb_mcp} pinch onset ($\le \tkqty{61.5}{\degree}$ M / $\le \tkqty{61.0}{\degree}$ L) missed by single-joint sweeps (\cref{fig:collision_hulls}b).
+On \texttt{tk1}~\cite{tk2026p05}, full-assembly collision checking runs directly on exact OpenCASCADE B-Rep solids using sequential-cutter Boolean sweeps across \num{138} kinematic poses in \texttt{cad.check}, while runtime MuJoCo collision detection deliberately uses lightweight analytical primitives from \tkpath{sim/estimate.py} alongside exact B-Rep inertias (\num{32}/\num{32} links, \cref{fig:collision_hulls}c).
+
+\subsection{Stage 2: analytical bolted-joint, structural, and finite-element contact mechanics}
+\label{sec:chain_mechanics}
+
+Every load-bearing interface in Total Kinematics is audited quantitatively against analytical machine-design standards or in-house finite-element solvers before a single drawing is released to a machine shop.
+
+\subsubsection{\texorpdfstring{\texttt{tk1}: exact dual-bound VDI 2230 bolted joints, ISO 2768-1 step traps, and dowel load paths}{tk1: exact dual-bound VDI 2230 bolted joints, ISO 2768-1 step traps, and dowel load paths}}
+The \texttt{tk1} mechanical suite audits all \num{730} fasteners (\num{60} unique types; \num{534} on \texttt{LEGS}) across \num{56} unique (\num{88} total) custom parts~\cite{tk2026p05}.
+Following VDI~2230~Part~1~\cite{vdi2015vdi2230} and Motosh~\cite{motosh1976bolts}, the tightening torque $T$ relates to bolt preload $F_M$ through the exact analytical nut factor $K$ for ISO metric threads (pitch $P$, pitch diameter $d_2$, nominal diameter $d$, effective bearing diameter $D_w$, thread friction $\mu_t$, under-head friction $\mu_b$, and half-cone seat angle $\alpha$, with $\alpha = \tkqty{90}{\degree}$ for flat socket heads and $\alpha = \tkqty{45}{\degree}$ for \tkqty{90}{\degree} ISO~10642 countersunk heads):
+\begin{equation}
+  T = K\, d\, F_M,
+  \qquad
+  K = \frac{1}{d}\!\left[\frac{P}{2\pi} + \frac{d_2\,\mu_t}{\sqrt{3}} + \frac{D_w\,\mu_b}{2\sin\alpha}\right].
+  \label{eq:vdi_k}
+\end{equation}
+Using exact trigonometric constants ($\frac{1}{2\pi} = 0.159155$ and $\frac{1}{2}\sec 30^\circ = 1/\sqrt{3} = 0.577350$) rather than two-digit textbook approximations yields exact M4 nut factors $K_{\mathrm{sock}} \in [0.1397,\allowbreak 0.1995]$ (socket head) and $K_{\mathrm{csk,nom}} \in [0.1748,\allowbreak 0.2534]$, rising to $K_{\mathrm{csk,max}} = 0.2831$ at upper tolerance and $\mu = 0.20$.
+Because actual installation friction is unmeasured until hardware exists ($\mathsf{H}=\emptyset$), every joint must satisfy a \emph{dual-bound} feasible torque window simultaneously:
+\begin{equation}
+  T_{\min}(\text{slip/sep.\ at } K_{\max}) \;\le\; T_{\mathrm{spec}} \;\le\; T_{\max}(\text{yield/strip at } K_{\min}),
+  \label{eq:torque_window}
+\end{equation}
+evaluating aluminum internal-thread stripping against a modeled wrought 6061-T6 shear strength $\tau_{\mathrm{Al}} = \tkqty{186.0}{\mega\pascal}$~\cite{alexander1977threaded} (flagged as an uncertified vendor-alloy assumption pending hardware verification).
+For example, on shoulder-pitch joint \texttt{A01}+\texttt{A10} $\to$ \texttt{RS02}, the feasible torque window spans \tkqtyrange{1.763}{2.079}{\newton\meter} around the \tkqty{1.80}{\newton\meter} specification, delivering \tkqty{17.36}{\newton\meter} frictional capacity against a \tkqty{17.0}{\newton\meter} actuator peak.
+
+Applying~\eqref{eq:vdi_k}--\eqref{eq:torque_window} inside blind cross-family review at Round~12 (\texttt{744e8cc0}, finalized \num{8}/\num{8}/\num{8} \texttt{NEEDS\_WORK}, \num{0} Critical) exposed three structural defects that single-point spreadsheet checks missed~\cite{tk2026p05}:
+\begin{enumerate}
+  \item \textbf{Capped-adapter dowel load-path severance:} Adapters \texttt{L13} (ankle roll) and \texttt{W06} (wheel hub) recess their $2\times\varnothing\tkqty{3}{\milli\meter}\times\tkqty{10}{\milli\meter}$ locating dowels by \tkqty{0.40}{\milli\meter} (\tkpath{capped=True}) so thin adapters cannot jack outer plates off their seats. Because outer foot plate \texttt{L14} and wheel discs \texttt{W03}, \texttt{W04}, and \texttt{W07} carry zero dowel holes (\tkpath{pins=False}), torque across \texttt{L14}$\leftrightarrow$\allowbreak\texttt{L13} and \tkpath{W03/4/7}$\leftrightarrow$\allowbreak\texttt{W06} transfers \tkqty{100}{\percent} by bolt friction (\tkqty{8.10}{\newton\meter} at $K_{\mathrm{clamp}}=0.20, \mu_f=0.15$). Unlike the elbow (\texttt{A05+A11}$\to$\allowbreak\texttt{RS00}, software-capped at \tkqty{5.0}{\newton\meter}), \tkpath{ankle_roll} and \texttt{wheel} inherit \tkpath{torque_limit}~$= \tkqty{14.0}{\newton\meter}$. Thus \tkqty{8.10}{\newton\meter} is only \num{0.579}$\times$ the software peak limit, below the \tkqty{11.67}{\newton\meter} transient budget and below the single-support CoP-edge static roll moment ($\tkqty{21.773}{\kilo\gram} \times \tkqty{9.81}{\meter\per\second\squared} \times \tkqty{0.040}{\meter} = \tkqty{8.54}{\newton\meter}$ static; \tkqty{11.11}{\newton\meter} at \num{1.3}$\times$ dynamic GRF), risking Junker transverse micro-slip loosening~\cite{junker1969loosening}.
+  \item \textbf{ISO~2768-1 class \texttt{m} \tkqty{6.00}{\milli\meter} step discontinuity:} Under ISO~2768-1:\allowbreak 1989~\cite{iso2768_1_1989}, general linear tolerance jumps discontinuously at \tkqty{6.00}{\milli\meter} from $\pm\tkqty{0.10}{\milli\meter}$ to $\pm\tkqty{0.20}{\milli\meter}$. On \tkqty{6.35}{\milli\meter} ($1/4$~in.) plate stock, that \tkqty{0.10}{\milli\meter} tolerance step drives blind fastener reach on \texttt{A03}/\texttt{L10}/\texttt{W05} to \tkqty{4.820}{\milli\meter} $> \tkqty{4.800}{\milli\meter}$ and pushes \texttt{W06}/\texttt{L02} thread-strip ratios to \num{0.741}$\times$ and \num{0.706}$\times$ above the \num{0.70}$\times$ cap.
+  \item \textbf{Fastener documentation coverage gap:} Eight fastener rows in \tkpath{cad/out/fasteners.csv} (including \num{28}$\times$ thigh and shin standoffs \texttt{M4}$\times$\num{12} and \num{16}$\times$ ankle-block side screws \texttt{M3}$\times$\num{10}) had unit-test assumptions (\tkqty{2.2}{\newton\meter} and \tkqty{1.0}{\newton\meter}) without corresponding explicit torque or snug-tight lines in \tkpath{docs/build.md}~\S4.
+\end{enumerate}
+
+\subsubsection{\texorpdfstring{\texttt{dog1}: Wilson Q6 SA-AMG finite elements and PDAS/L-BFGS-B bore contact}{dog1: Wilson Q6 SA-AMG finite elements and PDAS/L-BFGS-B bore contact}}
+Thin-walled PET-CF and additive-polymer motor carriers on \texttt{dog1}'s \num{9.6}:1 Dyneema capstan legs deform through combined torsion, bending, and unilateral bolt-bore contact that Euler--Bernoulli beams cannot predict~\cite{tk2026p13}.
+Rather than depending on proprietary GUI FEA packages outside CI, \texttt{dog1} embeds a pure-NumPy/SciPy continuum solver using \num{8}-node incompatible Wilson Q6 hexahedra~\cite{wilson1973incompatible,taylor1976qm6} (eliminating shear locking in bending-dominated carrier walls) solved via a smoothed-aggregation algebraic multigrid conjugate-gradient solver (\tkpath{_SAPCGSolver}, aggregation factor \num{5}, relative tolerance $\mathrm{rtol}=10^{-9}$)~\cite{vanek1996saamg,saad2003iterative} scaling up to \num{118953} hexahedral elements at $h = \frac{4}{3}\,\tkunit{\milli\meter}$.
+At bolted shaft and motor interfaces where radial contact is strictly unilateral (compressive contact normal pressure $\lambda_i \ge 0$, zero tension across separating faces), the interior structural DOFs $\symbf{u}_I$ are condensed via the Schur complement $\symbf{S} = \symbf{K}_{CC} - \symbf{K}_{CI}\symbf{K}_{II}^{-1}\symbf{K}_{IC}$ onto the contact boundary $\symbf{u}_C$, yielding the strictly convex bound-constrained quadratic program (KKT derivation in \cref{app:proofs}):
+\begin{equation}
+  \min_{\symbf{u}_C \in \mathbb{R}^{n_C}} \; \frac{1}{2}\symbf{u}_C^\top \symbf{S}\,\symbf{u}_C - \symbf{f}_{\mathrm{red}}^\top \symbf{u}_C
+  \qquad \text{subject to} \qquad
+  \symbf{B}\,\symbf{u}_C \le \symbf{g}_0,
+  \label{eq:dog1_qp}
+\end{equation}
+solved monolithically by a primal-dual active-set (PDAS) semismooth Newton method~\cite{hintermuller2002pdas} with a guaranteed-descent \texttt{L-BFGS-B} fallback~\cite{byrd1995lbfgsb} (superseding a stale PGS reference retained in an older docstring).
+This solver confirmed \num{27}/\num{27} front-left and front-right carrier deflection gate keys ($\le \tkqty{0.800}{\milli\meter}$) under mandatory \texttt{A+} outboard capstan winding while quarantining critical hardware blockers: front \texttt{6801} bearing loads of \tkqtyrange{1057.7}{1461.2}{\newton} exceeding SKF (\tkqty{915}{\newton}) and Enduro (\tkqty{1272}{\newton}) ISO~76 static ratings~\cite{iso76_2006}, elastic-core washer prying, and unkeyed M4 hip shear-slip with $x=0$ splice separation ($\mathrm{SF} = \num{0.88}\text{--}\num{0.94}$).
+
+\subsubsection{\texorpdfstring{\texttt{hand1}: tendon proof loads, washer bearing area, and chiral clearance}{hand1: tendon proof loads, washer bearing area, and chiral clearance}}
+On \texttt{hand1}~\cite{tk2026p09}, actuator stall physics at \tkqty{5.5}{\volt} gives \texttt{MG90S} torque $\tau_{\mathrm{stall}} = \tkqty{1.956}{\kilo\gram\centi\meter} \times \tkqty{9.80665}{\meter\per\second\squared} = \tkqty{0.1918}{\newton\meter}$ (computed with exact standard gravity $g_0 = \tkqty{9.80665}{\meter\per\second\squared}$), generating \tkqty{27.40}{\newton} line tension on a \tkqty{7.0}{\milli\meter} spool.
+To hold bearing stress below the \tkqty{45.0}{\mega\pascal} polymer limit at the \tkqty{295.2}{\newton} $3\times$ wrist proof load, all eight wrist seats stack two ASME~No.~0 316 stainless washers (\tkqty{10.380}{\milli\meter\squared} contact area $\to \tkqty{28.44}{\mega\pascal} \le \tkqty{45.0}{\mega\pascal}$).
+Audit mechanics also exposed a subtle \texttt{\#1} crimp-sleeve flattening paradox: flattening a sleeve directly against bare PETG reduces bearing area at $t=\tkqty{0.90}{\milli\meter}$ to \tkqty{43.6}{\mega\pascal} ($\mathrm{SF}=1.03$), mandating split Stage-0 proof gates (\tkqty{82}{\newton} on external steel washers versus \tkqty{27.4}{\newton} on bare PETG anchors).
+Chiral $\tkqty{120}{\degree}$ routing of \texttt{J16} retains \tkqty{1.0816}{\milli\meter} crimp clearance ($3.0 \times \tkqty{0.8}{\milli\meter}$ sleeve on \tkqty{1.15}{\milli\meter} washers) and \tkqty{0.3470}{\milli\meter} \tkpath{wrist_ring}-to-\tkpath{forearm_spine} throat clearance, alongside a verified \tkqty{10.37}{\gram} \texttt{J16}/\texttt{J17} hand-side mass split (\tkqty{289.1}{\gram} versus \tkqty{278.7}{\gram} under the \tkqty{100}{\percent}-solid conservative density model) and exact hardware accounting (\num{34} installed \texttt{MF63ZZ} bearings plus \num{6} spares = \num{40} bought; \num{15} installed M2 horn screws plus \num{1} spare; \num{3} M3 horn screws).
+
+\subsection{Stage 3: simulation-to-firmware parity, sanitizers, and policy invariants}
+\label{sec:chain_parity}
+
+Embedded robotics firmware typically escapes host testing because it depends on register-level peripherals.
+Total Kinematics eliminates that gap via hardware abstraction layers (HALs) enabling two complementary parity patterns (\cref{fig:parity_patterns}):
+\begin{equation}
+  \forall s \in \mathcal{S}_{\mathrm{script}}:\quad
+  \mathrm{Out}_{\mathrm{FW}}(s) \equiv_{\mathrm{byte}} \mathrm{Out}_{\mathrm{Twin}}(s)
+  \quad\text{or}\quad
+  \pi_{\mathrm{sim}} \equiv_{\mathrm{binary}} \pi_{\mathrm{FW}}.
+  \label{eq:parity}
+\end{equation}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/parity_patterns.pdf}
+  \caption{Simulation-to-firmware parity operates through shared-code compilation on \texttt{tk1} and \texttt{dog1} and differential-twin lockstep replay on \texttt{hand1} and \texttt{glove1}. (a)~Shared code, two targets: the same safety and control source drives both MuJoCo and the hardware path (\texttt{tk1} \texttt{SafeRobot} over the \texttt{RobotIO} interface, with \texttt{SimRobot} and \texttt{RealHardware} back ends; \texttt{dog1} firmware C++ compiled as a host library for \tkqty{1}{\kilo\hertz} MuJoCo firmware-in-the-loop and by PlatformIO for the Teensy~4.1). (b)~Differential-twin lockstep replay compares host builds of the embedded C++ firmware under ASan/UBSan and mutation suites against independent Python protocol twins (\texttt{hand1} \num{6696}/\num{6696} lines; \texttt{glove1} \num{421456}/\num{421456} replies). Provenance: \texttt{tk1}, \texttt{hand1}, \texttt{glove1}, and \texttt{dog1} test suites at the pinned commits.}
+  \label{fig:parity_patterns}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Shared-code compilation (\texttt{tk1}, \texttt{dog1}):} On \texttt{tk1}, one command pipeline (\texttt{SafeRobot} to \texttt{RobotIO}) executes identically against both the MuJoCo backend and the CAN/UART hardware driver~\cite{tk2026p06}. On \texttt{dog1}, the production Teensy~4.1 C++20 controller (\num{85624}~B flash, \num{0} warnings under \texttt{-Wall -Wextra -Wdouble-promotion -Werror}) compiles directly into a \tkqty{1}{\kilo\hertz} firmware-in-the-loop (FIL) MuJoCo harness~\cite{tk2026p14}, achieving a \tkqty{0.43}{\meter\per\second} \tkqty{15}{\second} average trot (\tkqty{0.4417}{\meter\per\second} site-clip travel speed at \tkqty{80}{\newton\meter\per\radian} leg stiffness, subject to explicitly logged D48 sim-to-real caveats omitting rope stretch, torque--speed rolloff, supply sag, CAN latency, and sensor noise). Crucially, unlike \texttt{hand1} and \texttt{glove1}, \texttt{dog1} does \emph{not} currently compile its C++ firmware under ASan/UBSan in CI---a concrete gap recorded in our evidence ledger.
+  \item \textbf{Differential-twin lockstep replay (\texttt{hand1}, \texttt{glove1}):} On \texttt{hand1}~\cite{tk2026p10}, the RP2040 C++17 firmware (\num{68540}~B flash [\tkqty{3}{\percent}], \num{15736}~B SRAM [\tkqty{6}{\percent}], \num{171008}~B UF2, \num{0} warnings) is exercised against an independent Python twin across \num{930}/\num{930} ASan/UBSan checks~\cite{serebryany2012asan,dietz2015integer}, \num{6696}/\num{6696} ($8 \times 837$) byte-identical serial replay lines, a \num{2312}-line tick-rollover fuzz stream, \num{321}/\num{321} pytest suites, and a four-mode headless (no-Tk) CLI degradation test (\num{0} tracebacks). On \texttt{glove1}~\cite{tk2026p12}, the zero-third-party-library OpenRB-150 (ATSAMD21G18) C++ firmware (\num{28896}~B flash [\tkqty{11}{\percent}], \num{7604}~B RAM [\tkqty{23}{\percent}], \num{0} warnings) achieves \num{421456}/\num{421456} byte-identical differential fuzz replies across \num{3300} scripts (at \texttt{-O0} and \texttt{-O2}, alongside ASan+UBSan host builds from \texttt{-O0} to \texttt{-Os}), \num{9330688}/\num{9330688} quantization round-trip checks, \num{48}/\num{50} hand-written safety mutants killed at Round~32 (all \num{24}/\num{24} firmware mutants \texttt{F1}--\texttt{F24} plus \num{24}/\num{26} Python mutants, with survivor \texttt{P21} provably equivalent, alongside an independent Round~32 C++ sweep killing \num{20}/\num{20} non-equivalent mutants and Round~31 killing \num{23}/\num{23} non-equivalent of \num{24})~\cite{jia2011mutation}, and \num{216}/\num{216} pytest passes on the finalized Round~33 firmware revision (\texttt{be72db4}, \num{10}/\num{10}/\num{8}).
+\end{itemize}
+
+For learned bipedal locomotion on \texttt{tk1}~\cite{tk2026p07}, an asymmetric actor-critic PPO policy~\cite{schulman2017ppo,schulman2016gae,pinto2018asymmetric,rudin2022learning} maps a \num{47}-dimensional proprioceptive actor observation through a \num{256}--\num{128}--\num{64} ELU network to \num{12} leg joint targets (exported at ONNX \texttt{opset=17}), paired with a \num{52}-dimensional privileged critic.
+Left-right morphological symmetry~\cite{yu2018symmetric,mittal2024symmetry} is enforced by explicit permutation-and-sign involutions $\symbf{M}_o, \symbf{M}_a$ verified algebraically to \num{0.0} floating-point residual:
+\begin{equation}
+  \symbf{M}_o\bigl(\symbf{M}_o(\symbf{o})\bigr) = \symbf{o},
+  \qquad
+  \symbf{M}_a\bigl(\symbf{M}_a(\symbf{a})\bigr) = \symbf{a},
+  \label{eq:mirror}
+\end{equation}
+paired with a virtual-address storage-aliasing guard that prevents silent in-place tensor corruption during rollout collection~\cite{engstrom2020implementation}.
+Over a \tkqty{600}{\second} MuJoCo \texttt{walk\_eval} suite, the verified policy holds knee torque peaks at \tkqty{28.0}{\newton\meter} $\le \tkqty{50.0}{\newton\meter}$, loaded ankle-roll RMS at \tkqty{1.44}{\newton\meter} $\le \tkqty{3.85}{\newton\meter}$, post-carry ankle pitch at \tkqty{5.28}{\newton\meter} $\le \tkqty{6.15}{\newton\meter}$, and \num{0.00} thermal overload fraction.
+Following Knight and Leveson~\cite{knight1986experimental}, we emphasize an explicit limit of Stage~3 and~\eqref{eq:parity}: differential parity guarantees that firmware and twin agree on scripted inputs, not that their shared specification is free of physical modeling omissions.
+
+\subsection{Stage 4: fail-closed supervision and per-link timing ladders}
+\label{sec:chain_supervision}
+
+Every actuator bus in the portfolio terminates in a monotonic fail-closed latch~\cite{avizienis2004dependable,koopman2010better,leveson2012safer}.
+Let $\sigma_t \in \{\mathsf{IDLE}, \mathsf{ACTIVE}, \mathsf{DAMPED}, \mathsf{LATCHED}\}$ denote the supervisor state at tick $t$, with fault predicate $F_t$ covering watchdog expiry, CRC/framing error, thermal overload, limit violation, or unconfirmed power state.
+Transition monotonicity enforces
+\begin{equation}
+  \begin{split}
+    F_t = 1 &\implies \sigma_{t+1} = \mathsf{LATCHED}, \\
+    \bigl(\sigma_t = \mathsf{LATCHED} \wedge \neg \mathrm{ExplicitReset}_t\bigr) &\implies \sigma_{t+1} = \mathsf{LATCHED},
+  \end{split}
+  \label{eq:latch}
+\end{equation}
+with no automatic fault clearing upon link recovery (\cref{fig:timing_ladders}).
+
+\begin{figure}[tbp]
+  \centering
+  \tkwidegraphic{figures/timing_ladders.pdf}
+  \caption{Every supervised actuator link across the four custom robots enforces a monotonic fail-closed timing ladder on a logarithmic silence axis. Filled diamonds with a trailing bar mark safe states latched until cleared; open circles mark timers or backup layers. \texttt{tk1}: \tkqty{50}{\milli\second} command timeout backed by \tkqty{100}{\milli\second} actuator CAN watchdogs, power-board status query at \tkqty{2.2}{\second} and damping at \tkqty{3.0}{\second}, and a power-board Monitor chaos fuzz (\num{1178000} ticks, \num{0} violations); \texttt{hand1}: OE-high-first boot, \num{224}-tick phase stagger, \tkqty{60}{\milli\second} \texttt{ReplyTx} stall drop, \tkqty{300}{\milli\second} command timeout, and \tkqty{1000}{\milli\second} RP2040 watchdog; \texttt{glove1}: \tkqty{100}{\milli\second} link timeout, $\le \tkqty{120}{\milli\second}$ link-loss release, and \tkqty{155}{\milli\ampere} worn cap, while the host app's \tkqty{3.5}{\second} wait for the Enable reply is a host timeout, not a safety window; and \texttt{dog1}: \tkqty{300}{\milli\second} Holding, \tkqty{200}{\milli\second} Fault, SLIP+CRC-16, causal \num{8}-bit ack, and \texttt{unconfirmedPowerRisk} latch (the last two at \texttt{3471847}). Provenance: \texttt{tk1} R21/R22, \texttt{hand1} R10 and R31/R32, \texttt{glove1} R33, and \texttt{dog1} R31; constants read at \texttt{744e8cc0}, \texttt{764b939}/\texttt{336cc74}, \texttt{3239eae}/\texttt{be72db4}, and \texttt{27fecef}/\texttt{3471847}.}
+  \label{fig:timing_ladders}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{\texttt{tk1} thermal overload ODE and power-board chaos monitor~\cite{tk2026p06}:} Every actuator command traverses \texttt{SafeRobot} $\to$ \texttt{RobotIO}, integrating a continuous-torque thermal overload accumulator for each joint $j$ with continuous limit $\tau_{\mathrm{cont},j}$ and cooling time constant $\tau_{\mathrm{cool},j}$:
+  \begin{equation}
+    \dot{E}_j(t) = \max\!\left(0,\; \left(\frac{|\tau_j(t)|}{\tau_{\mathrm{cont},j}}\right)^2 - 1\right) - \frac{E_j(t)}{\tau_{\mathrm{cool},j}},
+    \quad
+    E_j(t) \ge E_{\max} \implies F_t = 1.
+    \label{eq:overload}
+  \end{equation}
+  The power-board safety monitor passed \num{3100} chaos seeds (\num{1178000} ticks) with \num{0} invariant violations at Round~21 (\texttt{eaddb6e1}, council scores \num{8}/\allowbreak\num{10}/\allowbreak\num{9}), killing \num{20}/\num{20} targeted \texttt{Monitor} mutants (Model Family~B) and \num{20} of \num{21} executed mutants (\num{1} skipped and survivor \texttt{M14} in \tkpath{setup_pending()}, Model Family~A); follow-up remediation commit \texttt{14990fa5} (Round~22) replaced unordered parameter reads with a per-parameter FIFO \tkpath{deque[_PendingRead]}, eliminated mutation side effects in \tkpath{setup_pending()}, added out-of-range diagnosis, and passed an independent \num{22}/\num{22} Round~22 surgical mutant sweep.
+  \item \textbf{\texttt{hand1} power-up pull-up, phase stagger, and stall poisoning~\cite{tk2026p10}:} A \tkqty{1.0}{\kilo\ohm} external pull-up holds the PCA9685 output-enable (\texttt{OE}) pin high throughout RP2040 boot until all \num{18} channels initialize; \tkpath{CHANNEL_PHASE_STEP}~$= \num{224}$ ticks staggers PWM turn-on across \num{16} PCA9685 channels (channel~\num{15} off-tick $\num{3872} < \num{4096}$) to reduce supply inrush spikes; a \num{4096}-byte \texttt{ReplyTx} ring buffer detects host USB stalls at \tkqty{60}{\milli\second} and injects a \texttt{\textbackslash 0\textbackslash r\textbackslash n} poison delimiter to force host resynchronization; a \tkqty{300}{\milli\second} command timeout disables all outputs until the next Enable; and a \tkqty{1000}{\milli\second} RP2040 hardware watchdog resets a hung loop with outputs off. Round~32 commit \texttt{336cc74} further replaced a \num{1288}-LOC heap-scrubber regression introduced in Round~31's \tkpath{app/main.py} with an $O(1)$ teardown path.
+  \item \textbf{\texttt{glove1} bounded worn force and \tkqty{120}{\milli\second} release~\cite{tk2026p12}:} The host controller requires an explicit \texttt{--home FILE} calibration flag and waits up to \tkpath{ENABLE_TIMEOUT_S}~$= \tkqty{3.5}{\second}$ for the Enable reply (a host wait in \tkpath{app/link.py}, not a firmware safety window, corrected from stale \tkqty{2.0}{\second} docs), while firmware separates the four thumb currents (\tkpath{slice(9,13)}), clamps worn actuator current at \tkqty{155}{\milli\ampere} (\tkqty{0.07}{\newton\meter} $\to$ \tkqty{11.1}{\newton} fingertip force, \tkqty{8}{\percent} of the ISO/TS~15066:2016~\cite{isots15066_2016} \tkqty{140}{\newton} quasi-static hand/finger reference; no ISO compliance is claimed) versus \tkqty{318}{\milli\ampere} (\tkqty{0.10}{\newton\meter} $\to$ \tkqty{15.9}{\newton}) in bench execution mode, and releases torque within $\le \tkqty{120}{\milli\second}$ (\tkqty{100}{\milli\second} link timeout plus $2 \times \tkqty{10}{\milli\second}$ control frames, backed by a \tkqty{100}{\milli\second} servo bus watchdog).
+  \item \textbf{\texttt{dog1} causal supervision and power latch~\cite{tk2026p14}:} The Teensy~4.1 and Raspberry~Pi~4 exchange SLIP frames protected by CRC-16/\allowbreak CCITT-FALSE~\cite{romkey1988rfc1055} (\num{20000} of \num{20000} corrupted-frame resyncs) and WebSocket telemetry~\cite{fette2011rfc6455} under a four-mode \texttt{Supervisor} (\tkqty{300}{\milli\second} Holding, \tkqty{200}{\milli\second} driver-silent Fault, \tkqty{1000}{\milli\second} \texttt{TurnLost}), causal \num{8}-bit command acknowledgments~\cite{lamport1978time}, and \tkpath{unconfirmedPowerRisk} latches. Notably, while \num{3000}-seed bridge fuzzing produced \num{0} violations, Round~31 blind review (\texttt{3471847}, \num{8}/\num{7}/\num{8}) exposed two defects that fuzzing missed---\tkpath{tx_buf} scrubbing gaps and \tkpath{free_count==0} queue saturation---confirming empirically that randomized fuzzing and adversarial review find disjoint defect classes~\cite{tk2026p01}.
+\end{itemize}
+
+\subsection{Stage 5: clock-budgeted embodied evaluation (\texorpdfstring{\texttt{KineBench}}{KineBench}) and \texorpdfstring{\texttt{TK1Face}}{TK1Face}}
+\label{sec:chain_kinebench}
+
+Embodied AI benchmarks commonly freeze simulated physics while an external planner deliberates, awarding equal credit to a \tkqty{0.2}{\second} controller and a \tkqty{45}{\second} chain-of-thought query.
+\texttt{KineBench}~\cite{tk2026p08} closes this loophole by charging both physical execution time and agent deliberation latency onto one robot-clock budget $B_k$ for each task $k$:
+\begin{equation}
+  T_{\mathrm{used}} = \sum_{i=1}^{N_{\mathrm{calls}}} \Bigl(t_{\mathrm{act},i} + \Delta t_{\mathrm{think},i}\Bigr) \le B_k,
+  \qquad
+  N_{\mathrm{calls}} \le C_k,
+  \label{eq:clock}
+\end{equation}
+where all actions traverse \texttt{tk1}'s exact \num{14} production MCP tools~\cite{anthropic2024mcp} plus \texttt{finish}.
+Across its \num{7} ground-truth contact tasks (\texttt{pick-named}, \texttt{place-on-pad}, \texttt{count}, \texttt{nearest-hand}, \texttt{sort-two}, \texttt{walk-to-ball}, and \texttt{walk-and-pick}), task validity is gated before any frontier model is scored by pairing a privileged \texttt{oracle} agent against a do-nothing \texttt{null} baseline and analytical chance floor $p_{\mathrm{chance},k}$:
+\begin{equation}
+  \begin{split}
+    \mathrm{Valid}(k) \iff
+    \bigl(\hat{p}_{\mathrm{oracle},k} = 1\bigr)
+    &\;\wedge\;
+    \bigl(\hat{p}_{\mathrm{null},k} \le p_{\mathrm{chance},k}\bigr) \\
+    &\;\wedge\;
+    \bigl(\mathrm{errors}_{\mathrm{oracle},k} = 0\bigr).
+  \end{split}
+  \label{eq:validity}
+\end{equation}
+Because per-task seed counts are small, every success rate $\hat{p} = m / n$ is reported strictly with its two-sided \tkqty{95}{\percent} Wilson score interval~\cite{wilson1927probable} ($z = 1.96$):
+\begin{equation}
+  \mathrm{CI}_{95}(m, n)
+  = \frac{\hat{p} + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}.
+  \label{eq:wilson}
+\end{equation}
+At pinned commit \texttt{a48b3d02} (Round~20, \num{9}/\num{9}/\num{8}), \texttt{validate --seeds 3} satisfies~\eqref{eq:validity} on \num{21}/\num{21} task-seed checks and the scripted vision reference agent \texttt{seer} scores \num{3}/\num{6} on the table-and-walk validation split; zero paid frontier-LLM runs are reported.
+On the same commit, the companion iOS face application \texttt{TK1Face} builds in Swift~5 language mode with \tkpath{SWIFT_STRICT_CONCURRENCY: complete}~\cite{lattner2021se0302,mccall2021se0306,gregor2022se0337} and typechecks with \num{0} warnings and \num{0} errors under both Swift~5 and Swift~6 concurrency checking modes (without calling it a ``Swift~6 app'' and without claiming physical iPhone deployment).
+
+\subsection{Stage 6: companion pre-purchase verification and zero-drift publishing}
+\label{sec:chain_publishing}
+
+Verification-first engineering extends beyond custom robots to community BOMs, paginated assembly manuals, and public web geometry:
+\begin{itemize}
+  \item \textbf{\tkpath{robotics-builds} pre-purchase suite~\cite{tk2026p15}:} At \texttt{HEAD} \texttt{177f532}, \num{989}/\num{989} pytest checks audit six community printable robots (\texttt{so-101}, \texttt{stringman}, \texttt{amazinghand}, \texttt{xlerobot}, \texttt{rocky-desk}, and \texttt{hexapods}) with zero hosted CAD binaries. \tkpath{verify_servos.py} encodes \num{39} distinct \texttt{ValidationIssue} codes (protocol framing, ID collision, baud/bus overload, torque/voltage limits); \texttt{hexapods} runs \num{21} electrical and kinematic check families (\num{20} findings on naive configurations versus \num{33} recommended checks due to per-rail multiplicity); and cross-platform BOM deduplication across \num{93} primary rows (\num{106} total with optional second-hand rows) embedded in the \num{33363}-byte raw (\num{33361}-byte stripped) \tkpath{#bom-data} JSON block of \tkpath{docs/dashboard.html} compresses a standalone \$\num{2694.06} six-build purchase down to \$\num{2313.30}, saving \$\num{380.76} across three waves before placing an order. Blind council Round~12 (\num{7}/\num{7} across two completed seats) additionally caught four subtle residual edge cases: decimal-prefix stripping turning \texttt{.75~deg} into \texttt{75~deg} prior to normalization, negative-infinity float retention creating phantom flight in \texttt{Gait}, overly greedy regex context stripping, and box pre-clamping versus exact Euclidean projection.
+  \item \textbf{\texttt{hand1} automated \num{73}-page build guide~\cite{tk2026p10}:} Rather than hand-authoring assembly manuals that fall behind CAD edits, \texttt{hand1} compiles \num{194} hidden-line SVGs~\cite{saito1990comprehensible,agrawala2003assembly,li2008exploded} directly from parametric geometry into a \num{73}-page PDF, verified in headless Chromium via \texttt{G.measure} (\num{0}/\num{73} page overflows; tightest margin \texttt{p33} at $-\tkqty{1.7}{\milli\meter}$), a 1:1 physical calibration bar verified to $\tkqty{50.0}{\milli\meter} \times \tkqty{2.0}{\milli\meter} \pm \num{0.05}\,\mathrm{pt}$, and raw-plus-Flate-stream scanning confirming \num{0} workstation path leaks.
+  \item \textbf{\tkpath{totalkinematics.tech} zero-drift web portal~\cite{tk2026p16}:} At \tkpath{site-full-r4} (\texttt{65bfe3f}), Astro~7.4.12 and Three.js~0.187.0 serve \num{9} bespoke \num{16}-bit quantized hidden-line CAD wireframe and motion archives (\num{3714057}~B gzipped from \num{11391764}~B raw, \tkqty{67.4}{\percent} overall savings, inside a \num{28}-file, \num{4075063}~B \tkpath{public/} tree with \num{3833796}~B across the \num{9} binary archives and \num{9} JSON manifests; zero \tkpath{.glb}/\tkpath{.gltf} assets). Mapping each coordinate $x_j \in [x_{j,\min}, x_{j,\max}]$ onto $q_j \in \{0, \dots, 65535\}$ bounds worst-case single-axis quantization error~\cite{deering1995geometry,khronos2020meshquant} strictly by
+  \begin{equation}
+    |\hat{x}_j - x_j| \le \frac{L_{\max}}{2 \cdot (2^{16}-1)} = \frac{L_{\max}}{131070},
+    \label{eq:quant}
+  \end{equation}
+  yielding \tkqty{3.81}{\micro\meter} on a \tkqty{0.5}{\meter} envelope. The four geometry archives (\tkpath{model.bin.gz}) shrink to \tkqtyrange{19.3}{26.5}{\percent} of raw quantized size (saving \tkqtyrange{73.5}{80.7}{\percent}, a \num{3.77}--\num{5.19}$\times$ deflate ratio, or \num{5.88}--\num{7.57}$\times$ relative to uncompressed \texttt{Float32} vertices and triangle indices), while the exporter \tkpath{Blob.write_gzip()} pins RFC~1952 \tkpath{mtime=0} and \tkpath{OS=0x03} header fields on fresh exports~\cite{deutsch1996gzip} (earlier committed archives still retain \tkpath{OS=0x13}). Security and visual quality are enforced deterministically: a single-pass HTML5 state-machine parser computes per-page SHA-256 CSP hashes with zero \tkpath{'unsafe-inline'}~\cite{weichselbaum2016csp}; alpha-composited scrims satisfy WCAG~2.1~AA~\cite{w3c2018wcag21} ($\alpha=0.92$ in \tkpath{Design.astro} $\to \num{4.70}:1$; $\alpha=0.94$ in \tkpath{Intelligence.astro} $\to \num{4.64}:1$); \num{23}/\num{23} Playwright E2E checks~\cite{mahajan2015html,walsh2017layout} and unit tests (\tkpath{scripts/*.test.mjs} and \tkpath{scripts/test_tkmodel.py}) pass; and a two-tier lexical (\tkpath{lint-ui-smells.mjs}) plus semantic UI-smell audit confirms \num{0} smells across all \num{13} UI files scanned in Round~3 and all \num{14} UI source files (\texttt{.astro} and \texttt{.css}) at \texttt{65bfe3f}. Forensic auditing also surfaced three honest gaps documented in \cref{sec:evidence_drift}: \texttt{sphere} prop serialization in \tkpath{export_scene.py} is unsupported in \tkpath{run.ts} (falling back to \texttt{BoxGeometry}), \tkpath{public/} assets and \tkpath{src/data/kinebench.json} (\num{6}-task snapshot versus the \num{7}-task TypeScript schema) remain pinned to pre-merge robot commits, and \tkpath{Layout.astro}'s \texttt{<meta name="description">} tag requires harmonization with the explicit hardware-honesty disclosure on \tkpath{Mission.astro}.
+\end{itemize}

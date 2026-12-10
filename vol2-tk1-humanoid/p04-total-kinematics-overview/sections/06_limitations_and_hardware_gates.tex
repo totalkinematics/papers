@@ -1,0 +1,79 @@
+% =============================================================================
+% Section 6: Limitations, Threats to Validity, and Hardware Bring-Up Gates
+% =============================================================================
+
+\section{Limitations, threats to validity, and hardware bring-up gates}
+\label{sec:limitations}
+
+Verification before fabrication reduces avoidable engineering rework, but it cannot substitute for physical experimentation.
+Every limitation below is stated alongside the claim it bounds, followed by the pre-registered hardware bring-up gates that subsequent physical reports must satisfy pass-or-fail.
+
+\subsection{Empty hardware tier and unmeasured physical parameters}
+\label{sec:lim_hardware}
+
+\textbf{Zero physical hardware exists at the audited commits.}
+No actuator, billet plate, fastener, polymer filament part, PCB, battery pack, wiring harness, or sensor across \texttt{tk1}, \texttt{hand1}, \texttt{glove1}, \texttt{dog1}, or the six platforms audited in \texttt{robotics-builds} has been ordered, fabricated, wired, weighed, or powered on a test bench ($\mathcal{E}_{\mathsf{H}} = \emptyset$).
+Every quantitative margin in \cref{sec:arch,sec:chain,sec:evidence} therefore inherits the modeling assumptions of Tier~$\mathsf{M}$ and Tier~$\mathsf{V}$, including five classes of unmeasured physical parameters:
+\begin{enumerate}
+  \item \textbf{Fastener friction and alloy strength:} \texttt{tk1}'s dual-bound VDI~2230 torque windows assume $K_{\mathrm{sock}} \in [0.14, 0.20]$, $K_{\mathrm{csk}} \in [0.175, 0.28]$, joint friction $\mu_f = 0.15$, and wrought 6061-T6 thread shear $\tau_{\mathrm{Al}} = \tkqty{186.0}{\mega\pascal}$~\cite{vdi2015vdi2230,alexander1977threaded}. Vendor actuator housing alloys are uncertified, and real fastener friction depends sensitively on anodizing, lubricant, and threadlocker cure state~\cite{bickford2008bolted}.
+  \item \textbf{Additive manufacturing anisotropy and creep:} \texttt{hand1} (\tkqty{678.76}{\gram} solid), \texttt{glove1} (\tkqty{557.2}{\gram} solid), and \texttt{dog1} (\tkqty{8.940}{\kilo\gram} CAD) rely on isotropic linear-elastic or conservative solid-density approximations in CAD and Wilson Q6 FEA. Actual FDM interlayer adhesion, PET-CF fiber orientation, heat-set insert pull-out~\cite{kastner2023inserts}, and viscoelastic bolt-preload relaxation~\cite{xie2020preloadcreep} remain unmeasured until future test coupons are pulled to failure.
+  \item \textbf{Actuator, transmission, and contact physics:} \texttt{tk1}'s MuJoCo actuator models use placeholder dynamics until system identification~\cite{ljung1999sysid,swevers1997excitation,armstrong1994friction}; \texttt{dog1}'s FIL MuJoCo model uses rigid position actuators at \tkqty{7.53}{\kilo\gram} mass and explicitly omits Dyneema capstan rope stretch, creep~\cite{werkmeister2007capstan}, motor torque--speed rolloff, battery sag, CAN latency, and IMU noise; and \texttt{KineBench} assumes grasp friction and squeeze torque, making simulated grasp success an upper bound.
+  \item \textbf{Electrical fault current and thermal resistance:} \texttt{tk1}'s \tkqty{5}{\ampere} MINI fuse interrupting rating (\tkqty{1.0}{\kilo\ampere}) remains quarantined against estimated 12S LiPo short-circuit fault currents (\tkqtyrange{1.1}{1.9}{\kilo\ampere}, \texttt{C5}/Decision~6), and \texttt{tk1}'s \tkqty{12.48}{\newton\meter} (\tkqty{96}{\percent}) hip-roll standstill margin depends on real ambient airflow and stator thermal resistance~\cite{tk2026p06}.
+  \item \textbf{Pricing volatility and supply availability:} Pre-tax BOM totals include unverified estimate shares (\tkqty{40.7}{\percent} / \$\num{220.17} on \texttt{hand1}; \num{22}/\num{28} lines estimated and \num{5}/\num{6} dated readings sold out as of 2026-11-21 on \texttt{glove1}), while \texttt{dog1}'s as-bought \$\num{2506.45} (\$\num{2561.45} replacement) explicitly exceeds its \$\num{2200} ceiling.
+\end{enumerate}
+
+\subsection{Verification, benchmark, and process threats to validity}
+\label{sec:lim_process}
+
+Four methodological limits bound the computational evidence itself:
+\begin{itemize}
+  \item \textbf{Collision-guard scope limits:} \Cref{lem:guard} is strictly conditional. Without computing the Hoffman constant $H_{\mathcal{D}}$, zero-separation polytope testing leaves an uncertified band of width $2 H_{\mathcal{D}} \eta_{\mathrm{res}}$; \num{0} false negatives against FCL across \num{10392} combined Round~14 probe poses and the \num{500}-pose CI test is an empirical result, not a universal proof~\cite{pan2012fcl}; \tkpath{pair_in_documented_zones()} uses substring matching; and \tkpath{self_collision_free(q)} is not yet wired inline into \texttt{hand1}'s firmware or teleoperation loop.
+  \item \textbf{Common-mode parity and sanitizer gaps:} Because firmware and twins share an authorial specification, differential replay catches translation and state-machine bugs but cannot catch specification errors present in both~\cite{knight1986experimental}. Moreover, \texttt{dog1}'s C++20 firmware is not yet compiled under ASan/UBSan in CI, and as \texttt{dog1} Round~31 demonstrated (\tkpath{tx_buf} scrub gap and \tkpath{free_count==0} missed by \num{3000}-seed fuzzing), randomized testing alone misses structured concurrency and buffer-lifecycle bugs.
+  \item \textbf{\texttt{KineBench} construct and statistical limits:} With \num{7} tasks on one simulated embodiment and small seed counts, single-task Wilson intervals remain wide (e.g., $[0.188, 0.812]$ for \num{3}/\num{6}). The privileged \texttt{oracle} reads ground-truth simulator poses, so \texttt{validate} proves tool solvability rather than perceptual solvability (specifically, \texttt{count} validates the answer parser and scorer at \tkqty{0}{\second} acting time, not vision). Furthermore, charging real network and inference latency $\Delta t_{\mathrm{think}}$ to~\eqref{eq:clock} ties future model scores to provider load and geography; no live frontier-LLM runs are reported here.
+  \item \textbf{Single-team authorship, review boundaries, and licensing:} All repositories were engineered and audited within a single research effort using multi-family adversarial review councils~\cite{tk2026p01}; independent external fabrication and replication have not yet occurred. Following robotics testing studies~\cite{afzal2020challenges}, our suites establish a verifiable floor rather than external certification. Formal open-hardware licenses have not yet been committed to the four custom robot repositories ahead of release freeze.
+\end{itemize}
+
+\subsection{Pre-registered staged procurement and hardware bring-up gates}
+\label{sec:lim_gates}
+
+To prevent sunk-cost escalation once fabrication begins, every custom platform defines staged, pass-or-fail physical gates published prior to spending (\cref{tab:hardware_gates}).
+No subsequent purchase stage or powered integration step is authorized until the preceding bench gate passes or its root defect returns through the six-stage verification chain of \cref{sec:chain}.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Pre-registered staged procurement and physical bench bring-up gates published ahead of hardware ordering across all four custom platforms. Every gate currently has status \emph{unrun} ($\mathcal{E}_{\mathsf{H}} = \emptyset$).}
+  \label{tab:hardware_gates}
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}P{1.60cm}P{2.70cm}L P{3.75cm}P{2.45cm}@{}}
+    \toprule
+    \tklabel{Platform} & \tklabel{Pre-purchase prerequisite} & \tklabel{Staged physical gate} & \tklabel{Quantitative pass criterion} & \tklabel{Quarantined claims settled} \\
+    \midrule
+    \texttt{tk1}~\cite{tk2026p05,tk2026p06,tk2026p07} &
+    Close R12 \texttt{L14}/\texttt{W03} dowel path, ISO~2768-m \tkqty{6.35}{\milli\meter} tolerance, \texttt{C5} fuse, \texttt{D7}/\texttt{D8} \texttt{xfail}s &
+    Staged Orders~1--4 (\texttt{STAND} + single-actuator dyno $\to$ upper body $\to$ \texttt{LEGS}/\texttt{WHEELS}); commissioning gates C1--C9a &
+    C2 CAN/E-stop timing; C5 fault protection; C7 actuator sysid; C9 \tkqty{12.48}{\newton\meter} hip-roll thermal soak; scale mass $\le \tkqty{21.88}{\kilo\gram}$ &
+    $K, \mu_f$, $\tau_{\mathrm{Al}}$, actuator friction/thermal, full mass budget \\
+    \addlinespace[3pt]
+    \texttt{hand1}~\cite{tk2026p09,tk2026p10} &
+    Resolve \texttt{C21} yaw lug rub, \texttt{H1M-5} \texttt{J18} bearing, forearm stripboard, wire \tkpath{self_collision_free(q)} &
+    Stage-0 coupon \& tendon proof pulls; caliper fit check; RP2040 OE-high power-up oscilloscope trace &
+    \tkqty{295.2}{\newton} stacked-washer wrist proof, \tkqty{82}{\newton} steel-washer / \tkqty{27.4}{\newton} bare-PETG crimp proofs; \tkqty{0.3470}{\milli\meter} throat \& \tkqty{1.0816}{\milli\meter} J16 clearance &
+    PETG anchor bearing stress, crimp slip, PWM phase-stagger inrush \\
+    \addlinespace[3pt]
+    \texttt{glove1}~\cite{tk2026p11,tk2026p12} &
+    Retire all \num{10} strict \texttt{xfail} items (\tkqty{479.37}{\mega\pascal} neck, \tkqty{0.40}{\milli\meter} wall, cable exits, thumb clash, collateral plateau) &
+    Step-0 print caliper audit; kitchen-scale mass gate; bench load-cell force \& timeout verification prior to human donning &
+    Worn mass $\le \tkqty{324}{\gram}$ (system $\le \tkqty{463}{\gram}$); \tkqty{155}{\milli\ampere} cap $\le \tkqty{11.1}{\newton}$; torque release $\le \tkqty{120}{\milli\second}$ on forced link drop &
+    Polymer carriage yield, real pinch clearance, OpenRB-150 timing \\
+    \addlinespace[3pt]
+    \texttt{dog1}~\cite{tk2026p13,tk2026p14} &
+    Retire all \num{14} strict \texttt{xfail} items (\texttt{6801} bearing, $x=0$ splice, M4 shear-slip, \texttt{D46}--\texttt{D59}), add firmware ASan/UBSan &
+    Single-leg Dyneema capstan stiffness/creep bench rig; bearing static load proof; tethered FIL-to-bench trot test &
+    Carrier deflection $\le \tkqty{0.800}{\milli\meter}$; zero bore slip or splice separation; synced CAD/sim mass (\tkqty{8.940}{\kilo\gram}) trot stability &
+    PET-CF modulus, rope stretch/creep, bearing static life, CAN latency \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table}

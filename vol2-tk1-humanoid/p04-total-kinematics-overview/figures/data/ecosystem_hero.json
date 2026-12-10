@@ -1,0 +1,466 @@
+{
+ "schema": "tk-p04-figure-data/1",
+ "figure": "ecosystem_hero",
+ "names": [],
+ "structural_tokens": [],
+ "numbers": [
+  {
+   "id": "tk1_dof",
+   "text": "26-DOF",
+   "value": 26.0,
+   "values": [
+    26.0
+   ],
+   "unit": "DOF",
+   "repo": "tk1",
+   "context": "tk1 actuated hinge joints (LEGS configuration)",
+   "printed": true,
+   "source": {
+    "kind": "computed",
+    "result": 26,
+    "repo": "robot",
+    "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+    "path": "assets/tk1.xml",
+    "blob_sha256": "80997843d80ffef01c09c02e851fb06c089ce1029dd713851823b87e135b2aa9",
+    "method": "hinge <joint> elements under <worldbody>; the floating base is one <freejoint>"
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 11,
+    "line_sha256": "0bdeed3ed8e10abb90257e39c401275d84b78242e7722984d586ec603906dad5"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "tk1_mass",
+   "text": "21.773 kg",
+   "value": 21.773,
+   "values": [
+    21.773
+   ],
+   "unit": "kg",
+   "repo": "tk1",
+   "context": "tk1 bottom-up CAD mass",
+   "printed": true,
+   "source": {
+    "kind": "computed",
+    "result": 21.7734433,
+    "repo": "robot",
+    "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+    "path": "assets/tk1.xml",
+    "blob_sha256": "80997843d80ffef01c09c02e851fb06c089ce1029dd713851823b87e135b2aa9",
+    "method": "sum of the 27 <inertial mass> values (bottom-up CAD inertials) = 21.7734 kg"
+   },
+   "paper": {
+    "file": "sections/01_introduction.tex",
+    "line": 37,
+    "line_sha256": "7c29f045a7abd8c9774e697671511eaefaadb1c8e4c4fcd2385134232e2bd41a"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "hand1_dof",
+   "text": "18-DOF",
+   "value": 18.0,
+   "values": [
+    18.0
+   ],
+   "unit": "DOF",
+   "repo": "hand1",
+   "context": "hand1 actuated joints (one servo each)",
+   "printed": true,
+   "source": {
+    "kind": "computed",
+    "result": 18,
+    "repo": "tkhand",
+    "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+    "path": "firmware/config.h",
+    "blob_sha256": "2f95f7550fe1d6303adf6c9651af9307024e1ee9792971d5d6c4257b50b7abab",
+    "method": "rows of the JOINTS[NUM_JOINTS] table written by firmware/gen_config.py (one servo per row)"
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 11,
+    "line_sha256": "0bdeed3ed8e10abb90257e39c401275d84b78242e7722984d586ec603906dad5"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "hand1_passive",
+   "text": "5 passive",
+   "value": 5.0,
+   "values": [
+    5.0
+   ],
+   "unit": "joints",
+   "repo": "hand1",
+   "context": "hand1 passive joints driven by a coupled actuated joint",
+   "printed": true,
+   "source": {
+    "kind": "computed",
+    "result": 5,
+    "repo": "tkhand",
+    "commit": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+    "path": "firmware/config.h",
+    "blob_sha256": "2f95f7550fe1d6303adf6c9651af9307024e1ee9792971d5d6c4257b50b7abab",
+    "method": "JOINTS rows with coupled != 0, each driving one passive joint (1: PIP drives DIP, 2: thumb MCP drives IP): J03 index_pip_flex, J06 middle_pip_flex, J09 ring_pip_flex, J12 pinky_pip_flex, J15 thumb_mcp_flex"
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 11,
+    "line_sha256": "0bdeed3ed8e10abb90257e39c401275d84b78242e7722984d586ec603906dad5"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "glove1_dof",
+   "text": "13-DOF",
+   "value": 13.0,
+   "values": [
+    13.0
+   ],
+   "unit": "DOF",
+   "repo": "glove1",
+   "context": "glove1 measured joints",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "glove1",
+    "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+    "path": "firmware/config.h",
+    "line": 9,
+    "line_sha256": "149f260eba1b2ee0387782a96c92b3dd04c45d56b4b4068b45e9f6325e73613e",
+    "excerpt": "#define NUM_JOINTS 13",
+    "needle": "NUM_JOINTS 13",
+    "other_hits": 3
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 11,
+    "line_sha256": "0bdeed3ed8e10abb90257e39c401275d84b78242e7722984d586ec603906dad5"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "dog1_dof",
+   "text": "12-DOF",
+   "value": 12.0,
+   "values": [
+    12.0
+   ],
+   "unit": "DOF",
+   "repo": "dog1",
+   "context": "dog1 actuated joints",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "dog1",
+    "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+    "path": "docs/spec.md",
+    "line": 10,
+    "line_sha256": "e617fe80f85d971ab70c9c9d695ed9a6b2787551a027bdfdbedd7bd02cc0b981",
+    "excerpt": "- **Legs & DOF:** 4 legs, 3 DOF/leg (12 DOF total); coaxial 5-bar linkage (joints a, b) rotated about hip ab/ad axis [[00:04:02], [cara](https://aaedmusa.com/pr…",
+    "needle": "12 DOF",
+    "other_hits": 7
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 11,
+    "line_sha256": "0bdeed3ed8e10abb90257e39c401275d84b78242e7722984d586ec603906dad5"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "dog1_capstan",
+   "text": "9.6:1",
+   "value": 9.6,
+   "values": [
+    9.6,
+    1.0
+   ],
+   "unit": "ratio",
+   "repo": "dog1",
+   "context": "dog1 rope-capstan reduction",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "dog1",
+    "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+    "path": "README.md",
+    "line": 4,
+    "line_sha256": "ffa0c1526bfe1d63230baf931b650e68f3456810ad6da70392f1cb87d6462688",
+    "excerpt": "crank, rear crank per leg), coaxial 5-bar legs driven by 9.6:1 rope capstans,",
+    "needle": "9.6:1",
+    "other_hits": 75
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 11,
+    "line_sha256": "0bdeed3ed8e10abb90257e39c401275d84b78242e7722984d586ec603906dad5"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "dog1_cad_mass",
+   "text": "8.940 kg",
+   "value": 8.94,
+   "values": [
+    8.94
+   ],
+   "unit": "kg",
+   "repo": "dog1",
+   "context": "dog1 bottom-up CAD mass",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "dog1",
+    "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+    "path": "cad/parameters.py",
+    "line": 565,
+    "line_sha256": "d22540be7fde0d2c53b79ec71cd6773dbdf7260aeea648a6331892573983ea0b",
+    "excerpt": "# + core/cradle/ebox plastic & misc hardware (1.274 kg) = 8.94 kg total.",
+    "needle": "8.94 kg",
+    "other_hits": 13
+   },
+   "paper": {
+    "file": "sections/01_introduction.tex",
+    "line": 40,
+    "line_sha256": "67251b68cee744412dd405e2fcced488b4b1b777ad23189eeac6091ee0382953"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "teleop_angles",
+   "text": "13 angles",
+   "value": 13.0,
+   "values": [
+    13.0
+   ],
+   "unit": "angles",
+   "repo": "glove1+hand1",
+   "context": "glove1 joint angles streamed to hand1",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "glove1",
+    "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+    "path": "firmware/config.h",
+    "line": 9,
+    "line_sha256": "149f260eba1b2ee0387782a96c92b3dd04c45d56b4b4068b45e9f6325e73613e",
+    "excerpt": "#define NUM_JOINTS 13",
+    "needle": "NUM_JOINTS 13",
+    "other_hits": 3
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 11,
+    "line_sha256": "0bdeed3ed8e10abb90257e39c401275d84b78242e7722984d586ec603906dad5"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "teleop_dofs",
+   "text": "15 DOFs",
+   "value": 15.0,
+   "values": [
+    15.0
+   ],
+   "unit": "DOF",
+   "repo": "glove1+hand1",
+   "context": "hand1 joints commanded by teleoperation (glove1 tests/test_mapping.py)",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "glove1",
+    "commit": "3239eae86a50729f56b10dacf679a745a91454bd",
+    "path": "tests/test_mapping.py",
+    "line": 118,
+    "line_sha256": "035a92d2e270e8179b3e6624ab044fa418a814e6457c4b4a54b9f486089b78fd",
+    "excerpt": "assert len(driven) == 15 and all(hand1.SERVO_SPEED_DEG_PER_S[j.servo] / j.ratio >= hand1.SLEW_DEG_PER_S for j in hand1.JOINTS if j.name in driven)",
+    "needle": "len(driven) == 15",
+    "other_hits": 3
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 11,
+    "line_sha256": "0bdeed3ed8e10abb90257e39c401275d84b78242e7722984d586ec603906dad5"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "teleop_tests",
+   "text": "5/5",
+   "value": 5.0,
+   "values": [
+    5.0,
+    5.0
+   ],
+   "unit": "tests",
+   "repo": "glove1+hand1",
+   "context": "live cross-repository teleoperation tests at glove1 R33",
+   "printed": true,
+   "source": {
+    "kind": "computed",
+    "result": 5,
+    "repo": "glove1",
+    "commit": "be72db4cc21017556b0714bbaae9595c34f93506",
+    "method": "test functions under tests/ that load the hand1 checkout (hand1_parameters(), HAND1_REPO, or a helper that does); the R33 runs with HAND1_REPO set report 0 skipped",
+    "tests": [
+     "tests/test_audit_20261207_fw_app.py::test_cross07_live_bridge_against_tkhand_simulated_hand",
+     "tests/test_audit_20261207_fw_app.py::test_r15_link_validation_parity_and_sim_hand1_vs_tkhand_cpp",
+     "tests/test_audit_20261207_fw_app.py::test_r16_carbon4_sim_hand1_rollover_jitter_limits_and_h_v_parity",
+     "tests/test_mapping.py::test_hand1_as_built_gives_no_force_feedback_and_the_documents_say_so",
+     "tests/test_mapping.py::test_hand1_table_matches_the_hand1_checkout"
+    ],
+    "helpers": [
+     "_load_tkhand_simulated_hand",
+     "hand1_parameters"
+    ]
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 11,
+    "line_sha256": "0bdeed3ed8e10abb90257e39c401275d84b78242e7722984d586ec603906dad5"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "kb_tasks",
+   "text": "7 tasks",
+   "value": 7.0,
+   "values": [
+    7.0
+   ],
+   "unit": "tasks",
+   "repo": "tk1",
+   "context": "KineBench task registry",
+   "printed": true,
+   "source": {
+    "kind": "computed",
+    "result": 7,
+    "repo": "robot",
+    "commit": "a48b3d02649b2ea608e3700e3c405b91ffa68a55",
+    "path": "kinebench/tasks.py",
+    "blob_sha256": "dc09cfc11720bede694e1d34845967eab77cfc9b504979fdc6940eff1ca7b3fd",
+    "method": "Task(...) constructors in the TASKS registry"
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 14,
+    "line_sha256": "38d50e9874b660aa05e8e81762b2875b9b40a6a745db6759ea5dcc139a7889b3"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "mcp_tools",
+   "text": "14 MCP tools",
+   "value": 14.0,
+   "values": [
+    14.0
+   ],
+   "unit": "tools",
+   "repo": "tk1",
+   "context": "tk1 MCP server tools",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "robot",
+    "commit": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+    "path": "docs/software.md",
+    "line": 185,
+    "line_sha256": "9314b1c8d2d7d5f8413d8cb3613e2ce255333bfc311b2b42a566c70ba1b1ca84",
+    "excerpt": "The model then has fourteen tools: `get_status`, `stand`, `point_head`, `look`, `locate`, `walk_to`, `turn`,",
+    "needle": "fourteen tools",
+    "other_hits": 5
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 14,
+    "line_sha256": "38d50e9874b660aa05e8e81762b2875b9b40a6a745db6759ea5dcc139a7889b3"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "rb_builds",
+   "text": "6 builds",
+   "value": 6.0,
+   "values": [
+    6.0
+   ],
+   "unit": "builds",
+   "repo": "robotics-builds",
+   "context": "robotics-builds platform specs",
+   "printed": true,
+   "source": {
+    "kind": "computed",
+    "result": 6,
+    "repo": "robotics-builds",
+    "commit": "177f5321466af2eb2b7b1b5f2974819cef8ecad9",
+    "method": "folders under builds/: amazinghand, hexapods, rocky-desk, so-101, stringman, xlerobot"
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 11,
+    "line_sha256": "0bdeed3ed8e10abb90257e39c401275d84b78242e7722984d586ec603906dad5"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "rb_pytest",
+   "text": "989/989",
+   "value": 989.0,
+   "values": [
+    989.0,
+    989.0
+   ],
+   "unit": "tests",
+   "repo": "robotics-builds",
+   "context": "robotics-builds pytest",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r12-robotics-builds-full-{seat}.md",
+    "file_sha256": "64b3aab88169c6ed5f78b0df03d373068b6454154fdc507afa436cbccd31c234",
+    "line": 18,
+    "line_sha256": "5e05771a579373638951bd94c699c0b84128ce9b01a6900aa9e4f61610985d1f",
+    "excerpt": "- `ROCKY_REQUIRE_CPP=1 pytest -p no:cacheprovider -q` across Python 3.11 (`989/989 PASS`), Python 3.12 (`989/989 PASS`), and Python 3.14 (`988/989 PASS, 1 FAIL`…",
+    "needle": "989/989"
+   },
+   "paper": {
+    "file": "sections/01_introduction.tex",
+    "line": 41,
+    "line_sha256": "616960dca5e55c45372650f6aba3456e3e24836f9e7850c017457a63cb40628a"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "site_16bit",
+   "text": "16-bit",
+   "value": 16.0,
+   "values": [
+    16.0
+   ],
+   "unit": "bit",
+   "repo": "site",
+   "context": "quantized vertex positions in the site meshes",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "totalkinematics.tech",
+    "commit": "65bfe3ff23459f53cadc77438bb33fa7ee69eec7",
+    "path": "scripts/tkmodel.py",
+    "line": 13,
+    "line_sha256": "02cc485d4fa75794823ac550cb41608aca523c3d2946a04e49684d85f536c863",
+    "excerpt": "A mesh is stored on a 16-bit grid over its own box, which holds a part half a metre long to 4 micrometres, and each",
+    "needle": "16-bit",
+    "other_hits": 2
+   },
+   "paper": {
+    "file": "sections/01_introduction.tex",
+    "line": 33,
+    "line_sha256": "e0a5c91d43635aa90111af1faddd3699ec63f85b4a97ca4565437f0c93a4ff2c"
+   },
+   "paper_only": false
+  }
+ ]
+}

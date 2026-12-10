@@ -1,0 +1,63 @@
+% =============================================================================
+% Section 1: Introduction
+% =============================================================================
+
+\section{Introduction}
+\label{sec:intro}
+
+Multi-disciplinary robot designs rarely fail from a single catastrophic mistake inside one tool; they fail at the seams between tools.
+A bracket thickness is adjusted in a mechanical assembly without updating the fastener length table, driving a countersunk screw to bottom in a blind aluminum bore or stripping soft housing threads.
+A link mass grows during part refinement while the rigid-body simulation model retains hand-typed inertia estimates, causing learned locomotion policies to violate continuous actuator torque limits.
+An embedded microcontroller parser diverges from its host simulator on byte framing, integer rollover, or watchdog timeouts, leaving a safety latch untested until a physical power bus is energized.
+In open-hardware robotics---where community builders often spend thousands of dollars on actuators, machined aluminum, and custom wiring harnesses based solely on published files~\cite{bonvoisin2018openometer,bonvoisin2020standardisation,dinspec3105_1_2020}---cross-domain artifact drift converts inexpensive digital inconsistencies into ruined hardware, wasted budgets, and irreproducible builds (\cref{fig:ecosystem_hero}).
+
+Recent open robotics platforms have lowered the cost of capable humanoids, quadrupeds, dexterous hands, and teleoperation rigs~\cite{grimminger2020solo,shaw2023leaphand,chi2025berkeleyhumanoidlite,shi2025toddlerbot,christoph2025orcahand,zhang2025doglove,zorin2025ruka}.
+Yet the prevailing development cycle still relies on physical assembly as the primary integration check: parts are fabricated, interferences are discovered with calipers and files, firmware bugs surface on the bench, and fixes are patched back unevenly into CAD models, URDF/MJCF descriptions, bills of materials (BOMs), and assembly guides~\cite{tola2024urdf,afzal2020challenges,garcia2020robotics}.
+Every round of physical rework incurs weeks of lead time and substantial procurement cost while leaving no executable proof that the revised CAD, simulator, firmware, and documentation agree.
+
+\subsection{The verification-first inversion}
+\label{sec:intro_inversion}
+
+\emph{Total Kinematics} inverts this workflow by treating a multi-robot portfolio as a single verifiable software-and-hardware codebase prior to procurement.
+Instead of verifying artifacts after cutting metal or printing polymer, each geometric, structural, electrical, firmware, simulation, and web-publishing artifact is derived from parameterized programmatic sources and checked by automated pre-fabrication gates.
+When a defect is found---either by an executable check or by a strictly blind cross-family adversarial review council~\cite{tk2026p01,tk2026p02}---it is either eliminated at the source or encoded as a \emph{strict expected failure} (\tkpath{pytest.mark.xfail(strict=True)}).
+A strict expected failure serves as an executable quarantine: it keeps the defect visible in continuous integration and turns the test suite red if a downstream edit alters the underlying condition without updating the engineering ledger.
+
+To prevent computational checks from being confused with physical validation, the architecture enforces an explicit four-tier evidence calculus, $\mathsf{H} > \mathsf{Q} > \mathsf{M} > \mathsf{V}$, distinguishing physical hardware measurements ($\mathsf{H}$), explicitly quarantined unresolved holds ($\mathsf{Q}$), quantitative deterministic and simulation checks ($\mathsf{M}$), and static structural and schema audits ($\mathsf{V}$).
+Every figure, table, and quantitative claim in this monograph is anchored to pinned repository commits and annotated with its evidence tier, separating what deterministic analysis has already established from what remains gated on physical bench experiments.
+
+\subsection{Scope of the Total Kinematics ecosystem and series map}
+\label{sec:intro_scope}
+
+This monograph serves as the flagship Volume~II architectural umbrella for the \num{16}-paper \emph{Total Kinematics Technical Series} (Volumes~I--IV).
+Whereas Volume~I~\cite{tk2026p01,tk2026p02,tk2026p03} investigates the methodology of strictly blind cross-family adversarial councils, longitudinal patch divergence, and two-lane multi-agent workstation scaling, Volumes~II--IV document the complete technical engineering of six repositories spanning four custom robot platforms, six community-derived printable robotics builds, and a zero-drift web distribution portal (\cref{fig:ecosystem_hero}):
+
+\begin{enumerate}
+  \item \textbf{\texttt{tk1} modular humanoid, control, \texttt{KineBench}, and \texttt{TK1Face} (Volume~II, Papers~05--08~\cite{tk2026p05,tk2026p06,tk2026p07,tk2026p08}):} A \tkqty{1.12}{\meter}-tall (\tkqty{1.04}{\meter} without its phone head) humanoid configured around a four-bolt modular waist supporting interchangeable \texttt{LEGS} (\num{26}~DOF), \texttt{WHEELS} (\num{16}~DOF), and desktop \texttt{STAND} (\num{14}~DOF) modules at a bottom-up CAD mass of \tkqty{21.773}{\kilo\gram} (\tkqty{21.7745}{\kilo\gram} CSV) against a \tkqty{21.88}{\kilo\gram} budget~\cite{tk2026p05}. Its software stack couples a single-path fail-closed supervisor and power-board monitor~\cite{tk2026p06}, asymmetric proximal policy optimization (PPO) walking policies with exact mirror-symmetry guards~\cite{tk2026p07}, the seven-task clock-budgeted \texttt{KineBench} Model Context Protocol (MCP) benchmark, and the \texttt{TK1Face} iOS companion checked under strict Swift concurrency~\cite{tk2026p08}.
+  \item \textbf{\texttt{hand1} tendon-driven anthropomorphic hand (Volume~III, Papers~09--10~\cite{tk2026p09,tk2026p10}):} An \num{18}-DOF independently actuated tendon hand (\num{15} MG90S hand-side servos plus \num{3} MG996R wrist and forearm servos) with five coupled passive four-bar distal joints (\num{23} articulated joints total), verified via \num{26}-DOP Sutherland--Hodgman exact half-space collision hulls over \num{297018} mesh faces~\cite{tk2026p09}, paired with RP2040 C++17 firmware verified by \num{6696}-line bit-exact C++/Python replay and an automated \num{73}-page, \num{194}-SVG illustrated build-guide pipeline~\cite{tk2026p10}.
+  \item \textbf{\texttt{glove1} wearable exoskeleton (Volume~III, Papers~11--12~\cite{tk2026p11,tk2026p12}):} A \num{13}-DOF dorsal haptic exoskeleton driven by DYNAMIXEL XL330-\allowbreak M077-T servos (\num{13} actuators) on a ROBOTIS OpenRB-\allowbreak 150 (Microchip ATSAMD21G18 Cortex-\allowbreak M0+) controller. It shares coordinate conventions with \texttt{hand1}, checks 3D pinch clearance and inter-finger rod collision across medium and large hand stand-ins~\cite{tk2026p11}, and passes \num{421456} differential fuzz replies plus live cross-repository teleoperation from \texttt{glove1} to \texttt{hand1}~\cite{tk2026p12}.
+  \item \textbf{\texttt{dog1} capstan-drive quadruped (Volume~III, Papers~13--14~\cite{tk2026p13,tk2026p14}):} A \num{12}-DOF coaxial five-bar quadruped using \num{9.6}:1 Dyneema rope-capstan transmissions at \tkqty{8.940}{\kilo\gram} bottom-up CAD mass, verified by an in-house Wilson Q6 smoothed-aggregation multigrid finite-element solver and primal-dual active-set (PDAS) and L-BFGS-B unilateral bore-slip contact mechanics~\cite{tk2026p13}, paired with Teensy~4.1 C++20 firmware running at \tkqty{1}{\kilo\hertz} inside MuJoCo and a causal Raspberry~Pi~4 WebSocket supervisor~\cite{tk2026p14}.
+  \item \textbf{\tkpath{robotics-builds} pre-purchase audit suite (Volume~IV, Paper~15~\cite{tk2026p15}):} A zero-CAD-binary companion repository auditing six open-hardware printable builds---\texttt{so-101}, \texttt{stringman}, \texttt{amazinghand}, \texttt{xlerobot}, \tkpath{rocky-desk}, and \texttt{hexapods}---through \num{989} automated tests, \num{39} servo-protocol validation codes, exact-rational geometry checks, and cross-build BOM deduplication reducing a standalone \$\num{2694.06} six-platform expenditure to \$\num{2313.30} (\$\num{380.76} saved across three waves).
+  \item \textbf{\tkpath{totalkinematics.tech} web portal (Volume~IV, Paper~16~\cite{tk2026p16}):} An Astro~7.4.12 and Three.js~0.187.0 static site distributing bespoke \num{16}-bit quantized hidden-line CAD wireframes directly from repository geometry (zero \texttt{.glb} or \texttt{.gltf} assets), protected by a single-pass HTML5 state-machine SHA-256 Content Security Policy (CSP), WCAG~2.1~AA contrast scrims, \num{23} Playwright browser checks, and a two-tier UI-smell audit.
+\end{enumerate}
+
+\subsection{Contributions}
+\label{sec:intro_contributions}
+
+This monograph makes four architectural and empirical contributions across the portfolio:
+
+\begin{itemize}
+  \item \textbf{C1: Unified artifact-graph and evidence-calculus architecture.} We formalize a single-source programmatic co-design graph $G = (\mathcal{A}\cup\mathcal{C}, E_{\mathrm{gen}}\cup E_{\mathrm{chk}})$ spanning CAD, simulation, firmware, BOMs, assembly guides, and web meshes, paired with strict-\texttt{xfail} quarantine semantics and a four-tier evidence calculus ($\mathsf{H} > \mathsf{Q} > \mathsf{M} > \mathsf{V}$) that prevents pre-fabrication analyses from masquerading as physical validation (\cref{sec:arch}).
+  \item \textbf{C2: Six-stage cross-domain pre-fabrication verification chain.} We synthesize the mathematical and software verification mechanisms shared and adapted across all six repositories: exact \num{26}-DOP Sutherland--Hodgman half-space collision hulls with a Hoffman-constant soundness boundary, dual-bound VDI~2230 conical and flat bolted-joint verification and Wilson Q6 SA-AMG / PDAS-L-BFGS-B bore-slip contact mechanics, shared-code and differential-twin firmware-to-simulator parity, per-link fail-closed timing ladders, clock-budgeted embodied evaluation, and zero-drift web asset and UI auditing (\cref{sec:chain}).
+  \item \textbf{C3: Cross-platform forensic defect ledger and drift taxonomy.} Drawing on \num{606} blind cross-family adversarial review seats across six repositories, we quantify the structural, kinematic, thermal, firmware, and documentation defects quarantined before spending a dollar on custom fabrication, and we document every cross-branch drift edge where manual or unmerged synchronization still allows discrepancies (\cref{sec:evidence}).
+  \item \textbf{C4: Pre-registered hardware bring-up and staged procurement gates.} Rather than speculating about sim-to-real transfer, we tabulate the exact unmeasured physical parameters and the staged commissioning gates (including \texttt{tk1}'s four-stage purchase sequence, \texttt{hand1}'s split Stage-0 tendon proof loads, \texttt{glove1}'s Step-0 caliper and mass gates, and \texttt{dog1}'s bearing and splice bench gates) that future hardware reports must satisfy pass-or-fail (\cref{sec:limitations}).
+\end{itemize}
+
+\subsection{Pre-fabrication hardware honesty and licensing status}
+\label{sec:intro_honesty}
+
+At the pinned revisions audited in this monograph, no physical robot hardware has been ordered, machined, laser-cut, bent, 3D-printed, wired, weighed, or bench-tested across \texttt{tk1}, \texttt{hand1}, \texttt{glove1}, \texttt{dog1}, or the six community builds tracked in \texttt{robotics-builds}.
+Consequently, the physical-hardware tier $\mathsf{H}$ is completely empty.
+No safety certification, ISO compliance assessment, or physical locomotion or manipulation transfer is claimed; standards such as VDI~2230~\cite{vdi2015vdi2230}, ISO~2768-1~\cite{iso2768_1_1989}, ISO~76~\cite{iso76_2006}, IEC~60204-1~\cite{iec60204_1_2016}, and ISO/TS~15066~\cite{isots15066_2016} are referenced solely as analytical design models or reference force and tolerance bounds.
+Similarly, while the companion \texttt{robotics-builds} repository audits upstream open-hardware designs distributed under Apache-2.0, CERN-OHL-W, CC-BY-4.0, or MIT licenses~\cite{therobotstudio2024soarm100,neufangled2025stringman,pollen2025amazinghand,wang2025xlerobot}, formal open-hardware license files have not yet been committed to the four custom Total Kinematics robot repositories ahead of release freeze; we therefore describe the four custom platforms as open-architecture, publicly documented pre-release designs.
+Throughout the text, all blind review panels are denoted by anonymized seats (\emph{Model Families~A, B, and~C}) following the methodology established in Volume~I~\cite{tk2026p01}.

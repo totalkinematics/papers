@@ -1,0 +1,594 @@
+{
+ "schema": "tk-p04-figure-data/1",
+ "figure": "parity_patterns",
+ "names": [],
+ "structural_tokens": [],
+ "numbers": [
+  {
+   "id": "dog1_flash",
+   "text": "85624 B",
+   "value": 85624.0,
+   "values": [
+    85624.0
+   ],
+   "unit": "B",
+   "repo": "dog1",
+   "context": "dog1 Teensy firmware flash",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r28-dog1-firmware-pi-sim-app-{seat}.md",
+    "file_sha256": "a7cf7b483c8974d4b475edc86c5bcb22c02403bcb7202173029fc82890373521",
+    "line": 15,
+    "line_sha256": "f902f127298c0feed04db7a216b23ed0406560f7d0416b05561a8ea548a91f89",
+    "excerpt": "…n -d <tmp>/firmware -t clean && pio run -d <tmp>/firmware`: **PASS** (0 warnings under `-Wall -Wextra -Wdouble-promotion -Werror`, FLASH 85624 B, RAM1 25632 B).",
+    "needle": "85624"
+   },
+   "paper": {
+    "file": "sections/03_system_architecture.tex",
+    "line": 116,
+    "line_sha256": "a8a0d1d20c5982fcd7ef2c48bf1eecdd9493dfe6abf6281d2881aec6884d1d3f"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "dog1_warnings",
+   "text": "0 warnings",
+   "value": 0.0,
+   "values": [
+    0.0
+   ],
+   "unit": "count",
+   "repo": "dog1",
+   "context": "dog1 firmware compiler warnings",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "dog1",
+    "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+    "path": "tests/test_firmware.py",
+    "line": 1,
+    "line_sha256": "71b178d4332c2fc23cf8900a49239ff0b4f12884372b6baff6f75ebb8ac485be",
+    "excerpt": "\"\"\"Spec acceptance check 4 (firmware compiles with 0 warnings, flash under 60%) and",
+    "needle": "0 warnings",
+    "other_hits": 7
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 2,
+    "line_sha256": "f5076fcbd8c577c1bb3d8b85db85e0bda25fd51440f75143269a4a3ac3857851"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "dog1_fil_rate",
+   "text": "1 kHz",
+   "value": 1.0,
+   "values": [
+    1.0
+   ],
+   "unit": "Hz",
+   "repo": "dog1",
+   "context": "dog1 firmware-in-the-loop rate (1 ms MuJoCo timestep)",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "dog1",
+    "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+    "path": "docs/decisions.md",
+    "line": 1315,
+    "line_sha256": "9abf950eaae13838195ecbd70b680598e2a47330a9e94f9884ae79fb2ee6e942",
+    "excerpt": "least 5.0 m at 0.4 m/s or more. At the 1 ms timestep, which matches the 1 kHz",
+    "needle": "1 ms timestep, which matches the 1 kHz",
+    "other_hits": 3
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 11,
+    "line_sha256": "0bdeed3ed8e10abb90257e39c401275d84b78242e7722984d586ec603906dad5"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "dog1_trot_avg",
+   "text": "0.43 m/s",
+   "value": 0.43,
+   "values": [
+    0.43
+   ],
+   "unit": "m/s",
+   "repo": "dog1",
+   "context": "dog1 average FIL trot speed",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "dog1",
+    "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+    "path": "README.md",
+    "line": 26,
+    "line_sha256": "91d13eb49e250b1c34554e59c96d7f6a8fd6f1e870f4ef62212aff1c70077315",
+    "excerpt": "| Trot (simulated) | 2 Hz, 0.43 m/s at a 500 mm/s command |",
+    "needle": "0.43 m/s",
+    "other_hits": 7
+   },
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 183,
+    "line_sha256": "91f1710a0b0d2fae4f42f755d4c632cebf5ac35ec938360ddfb0256e8b52e3d4"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "dog1_trot_window",
+   "text": "15 s",
+   "value": 15.0,
+   "values": [
+    15.0
+   ],
+   "unit": "s",
+   "repo": "dog1",
+   "context": "dog1 FIL trot averaging window",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "dog1",
+    "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+    "path": "README.md",
+    "line": 99,
+    "line_sha256": "091702b617528b21bee71b198ef35cd378eff01f0d06fc4123facffe6ded559b",
+    "excerpt": "uv run python sim/dog1_sim.py --headless # 15 s trot, spec check 6 criteria",
+    "needle": "15 s",
+    "other_hits": 28
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 11,
+    "line_sha256": "0bdeed3ed8e10abb90257e39c401275d84b78242e7722984d586ec603906dad5"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "dog1_trot_ss",
+   "text": "0.4417 m/s",
+   "value": 0.4417,
+   "values": [
+    0.4417
+   ],
+   "unit": "m/s",
+   "repo": "dog1+site",
+   "context": "dog1 FIL trot travel speed of the site motion clip (clip from dog1@55c53c0, uniform travel removed); not a hardware speed",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "totalkinematics.tech",
+    "commit": "65bfe3ff23459f53cadc77438bb33fa7ee69eec7",
+    "path": "public/dog1/motion.json",
+    "line": 9,
+    "line_sha256": "b69228a591c5f9f7cf15900c0bc4405e8b34deabe64bc93c96aefc02413243fa",
+    "excerpt": "\"speed\": 0.4417,",
+    "needle": "0.4417",
+    "other_hits": 0
+   },
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 40,
+    "line_sha256": "c9aaceb6c6ca791d51e0bc679b95e727053c48fc355a6eca7666d89932a18fc7"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "dog1_kp",
+   "text": "80 N·m/rad",
+   "value": 80.0,
+   "values": [
+    80.0
+   ],
+   "unit": "N·m/rad",
+   "repo": "dog1",
+   "context": "dog1 joint stiffness in the FIL run",
+   "printed": true,
+   "source": {
+    "kind": "git",
+    "repo": "dog1",
+    "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+    "path": "README.md",
+    "line": 128,
+    "line_sha256": "b0f985200659c7d9b21f1197fd2b9ac92e2117497296f62bd562c4d73c0d1c4d",
+    "excerpt": "also tuned to the 80 Nm/rad stiffness (320 fails 0.4 m/s). Treat \"trots at",
+    "needle": "80 Nm/rad",
+    "other_hits": 11
+   },
+   "paper": {
+    "file": "sections/03_system_architecture.tex",
+    "line": 110,
+    "line_sha256": "a3733221e439870f419aaf049dc94d6fc651cdbe9367fe4e9085824bd9035358"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "hand1_flash",
+   "text": "68540 B",
+   "value": 68540.0,
+   "values": [
+    68540.0
+   ],
+   "unit": "B",
+   "repo": "hand1",
+   "context": "hand1 RP2040 firmware flash",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r18-hand1-firmware-app-{seat}.md",
+    "file_sha256": "5fc12956b5b3a30db32732581c9c0e569127e5b9adf2d1a4ae402c1b7772f3df",
+    "line": 20,
+    "line_sha256": "9d1e9ee991e78b3147bb2d3881a1b50aabf2200c7e77e843b27c8e4daf3c1574",
+    "excerpt": "…(`arduino-cli compile -b rp2040:rp2040:rpipico --warnings all` into `/tmp`) -> exit 0, zero warnings (`68540 B` flash = 3%, `15736 B` RAM = 6%, `167 KB` `.uf2`)",
+    "needle": "68540"
+   },
+   "paper": {
+    "file": "sections/03_system_architecture.tex",
+    "line": 100,
+    "line_sha256": "326caab024861c58efac9aebb194c6c7fb345612d1437365ebb8aed3102ccee6"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "hand1_sram",
+   "text": "15736 B",
+   "value": 15736.0,
+   "values": [
+    15736.0
+   ],
+   "unit": "B",
+   "repo": "hand1",
+   "context": "hand1 RP2040 static RAM",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r10-hand1-firmware-app-{seat}.md",
+    "file_sha256": "5d1c59bd7384e57827dea951ad1bd12aa2e21252d176df7d0e4e6cbf6cc5beca",
+    "line": 180,
+    "line_sha256": "dae6c526ce7d5131f96f53d3a05d99027bc1960ad90f15753808bb3d29afbf21",
+    "excerpt": "- Exit 0 with 0 warnings: \"Sketch uses 68372 bytes (3%) … Global variables use 15736 bytes (6%)\".",
+    "needle": "15736"
+   },
+   "paper": {
+    "file": "sections/03_system_architecture.tex",
+    "line": 100,
+    "line_sha256": "326caab024861c58efac9aebb194c6c7fb345612d1437365ebb8aed3102ccee6"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "hand1_diff_lines",
+   "text": "6696/6696",
+   "value": 6696.0,
+   "values": [
+    6696.0,
+    6696.0
+   ],
+   "unit": "lines",
+   "repo": "hand1",
+   "context": "hand1 firmware/twin differential replay",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r31-hand1-firmware-app-{seat}.md",
+    "file_sha256": "a48843e4ee067a4b8bf70309c9b20a320de6fe703f3b0361ddb9ce82bacbbc2a",
+    "line": 69,
+    "line_sha256": "30da5f5fe863f69b8bf2ad5f01b3d471d8c45aa6ec2e91b580460553b8fe0b14",
+    "excerpt": "…no-Tk handling are solid, and all eight gates pass: 930 ASan/UBSan checks, 6696/6696 replay lines identical, 321/321 tests under both SIGINT setups, and a clean…",
+    "needle": "6696/6696"
+   },
+   "paper": {
+    "file": "sections/01_introduction.tex",
+    "line": 38,
+    "line_sha256": "52fdd2f456934db242c7a380040c8fb6f0928c9c829f72a018feecd38cc7896f"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "hand1_diff_split",
+   "text": "8 × 837",
+   "value": 8.0,
+   "values": [
+    8.0,
+    837.0
+   ],
+   "unit": "lines",
+   "repo": "hand1",
+   "context": "hand1 replay split (8 seeds of 837 lines)",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r34-hand1-firmware-app-{seat}.md",
+    "file_sha256": "70f9476890bd292d98fecb2658da4a2d4e064c1817b8abe5d3cbd31ca047524e",
+    "line": 133,
+    "line_sha256": "b1e95edd654587b05e2c8204a7fb462fe2d579542b5283e5b8b44a9fdd6b7193",
+    "excerpt": "…contract=off`), 8-seed `firmware_replay` vs `app/sim.py` (0 diffs across 8 x 837 lines), RP2040 double-then-float32 parsing and subnormal flush (`< 1e-30`), and…",
+    "needle": "8 x 837 lines"
+   },
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 184,
+    "line_sha256": "2922ee17ce056c7c1d9650aeb3fda271981b9061e38b1192517d431293709177"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "hand1_asan",
+   "text": "930/930",
+   "value": 930.0,
+   "values": [
+    930.0,
+    930.0
+   ],
+   "unit": "tests",
+   "repo": "hand1",
+   "context": "hand1 ASan/UBSan sanitizer tests",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r21-hand1-firmware-app-{seat}.md",
+    "file_sha256": "6caae0fcbaebcd9f4b96aa0d3447494370c4f101e18b143ab002d0983d051ae6",
+    "line": 31,
+    "line_sha256": "91a7f1f6e5df1c74e67dd8ddf647d6f4cf5eb928ff352212752495818d2aa511",
+    "excerpt": "…red gates pass with zero warnings (417/417 non-CAD pytest under `-W error`, 930/930 C++ ASan+UBSan checks, 0-warning RP2040 `.uf2` build, clean `ruff`, up-to-da…",
+    "needle": "930/930"
+   },
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 40,
+    "line_sha256": "c9aaceb6c6ca791d51e0bc679b95e727053c48fc355a6eca7666d89932a18fc7"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "hand1_rollover",
+   "text": "2312-line",
+   "value": 2312.0,
+   "values": [
+    2312.0
+   ],
+   "unit": "lines",
+   "repo": "hand1",
+   "context": "hand1 rollover fuzz script",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r31-hand1-firmware-app-{seat}.md",
+    "file_sha256": "5dcffbdd2b97582b2941b70646939c71009e0d3466b6aaeedcaf4527e43b4d69",
+    "line": 96,
+    "line_sha256": "863735d27a7e08da6444e083f5c896f6f03a7e44151f3a2e2172ab291ee6e55a",
+    "excerpt": "…ilence, `SYNC_TAG_MAX_LEN = 64`), verified with an additional 1,500-step / 2,312-line ASan+UBSan differential fuzz across `uint32_t` wraparound (`0 diffs`), plu…",
+    "needle": "2,312-line"
+   },
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 184,
+    "line_sha256": "2922ee17ce056c7c1d9650aeb3fda271981b9061e38b1192517d431293709177"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "hand1_pytest",
+   "text": "321/321",
+   "value": 321.0,
+   "values": [
+    321.0,
+    321.0
+   ],
+   "unit": "tests",
+   "repo": "hand1",
+   "context": "hand1 pytest",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r31-hand1-firmware-app-{seat}.md",
+    "file_sha256": "a48843e4ee067a4b8bf70309c9b20a320de6fe703f3b0361ddb9ce82bacbbc2a",
+    "line": 69,
+    "line_sha256": "30da5f5fe863f69b8bf2ad5f01b3d471d8c45aa6ec2e91b580460553b8fe0b14",
+    "excerpt": "… eight gates pass: 930 ASan/UBSan checks, 6696/6696 replay lines identical, 321/321 tests under both SIGINT setups, and a clean one-line error in all four no-Tk…",
+    "needle": "321/321"
+   },
+   "paper": {
+    "file": "sections/03_system_architecture.tex",
+    "line": 91,
+    "line_sha256": "b9059e284a635f34317fe9b185c78bea4b03f10a89842f5833778ddd525a752e"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "glove1_flash",
+   "text": "28896 B",
+   "value": 28896.0,
+   "values": [
+    28896.0
+   ],
+   "unit": "B",
+   "repo": "glove1",
+   "context": "glove1 firmware flash",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r19-glove1-firmware-app-{seat}.md",
+    "file_sha256": "6234eeb98566b564b07db980da85f214b92a9e6e486ca2f6e4f8e6ef9a266125",
+    "line": 18,
+    "line_sha256": "6d9ce43ea7c5aa16f87f6a6a4039fa1da524a13b7e6b1c4bfb77742e5fcfe36a",
+    "excerpt": "3. `arduino-cli compile -b OpenRB-150:samd:OpenRB-150 --warnings all --clean` -> exit 0, 0 warnings (`28896` B flash / `7604` B SRAM)",
+    "needle": "28896"
+   },
+   "paper": {
+    "file": "sections/03_system_architecture.tex",
+    "line": 108,
+    "line_sha256": "c0ba849feccfe5c46e871bc31ba6ee9296072e154a2d284ccff771455cbacf87"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "glove1_ram",
+   "text": "7604 B",
+   "value": 7604.0,
+   "values": [
+    7604.0
+   ],
+   "unit": "B",
+   "repo": "glove1",
+   "context": "glove1 firmware RAM",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r10-glove1-firmware-app-{seat}.md",
+    "file_sha256": "5079f6f61d7fcbf25310ea7a14eb30e6e0492f320692e35447d35a6a67dcb172",
+    "line": 16,
+    "line_sha256": "63f638e1779b0e080017f76b88effa97d40c16e1640f4b0834126331dc7aec49",
+    "excerpt": "…nRB-150:samd:OpenRB-150 --warnings all --clean --build-path <tmp>/... --output-dir <tmp>/... firmware` -> rc=0, 0 warnings, 28348 B flash (10%), 7604 B RAM (23%).",
+    "needle": "7604"
+   },
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 184,
+    "line_sha256": "2922ee17ce056c7c1d9650aeb3fda271981b9061e38b1192517d431293709177"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "glove1_replies",
+   "text": "421456/421456",
+   "value": 421456.0,
+   "values": [
+    421456.0,
+    421456.0
+   ],
+   "unit": "replies",
+   "repo": "glove1",
+   "context": "glove1 fuzzed protocol replies matching the twin",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r32-glove1-firmware-app-{seat}.md",
+    "file_sha256": "a953f690a89f4f634ae36605f5714a9483479eee3f734f80ec6fbe28cabde407",
+    "line": 36,
+    "line_sha256": "50cad71ce4bc35fceb40639387dbbef966879ecafc4fe6492770c94d54199e70",
+    "excerpt": "…passes with all 15 CPUs saturated. A new-grammar differential fuzz compared 421,456 replies between the compiled `controller.cpp` and `app/sim.py` and found no …",
+    "needle": "421,456"
+   },
+   "paper": {
+    "file": "sections/01_introduction.tex",
+    "line": 39,
+    "line_sha256": "24da7753214b0066aa59f44479030c1b88375286ec295f3c5a6b70b5eb8170d5"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "glove1_scripts",
+   "text": "3300 scripts",
+   "value": 3300.0,
+   "values": [
+    3300.0
+   ],
+   "unit": "scripts",
+   "repo": "glove1",
+   "context": "glove1 differential replay scripts: seeds 0-299 at -O0 and 300-3299 at -O2",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r32-glove1-firmware-app-{seat}.md",
+    "file_sha256": "a953f690a89f4f634ae36605f5714a9483479eee3f734f80ec6fbe28cabde407",
+    "line": 22,
+    "line_sha256": "ce9dcada0546a493a84aa4dda93cb90258776d51bb71b80a562968a1162b9d50",
+    "excerpt": "… seeds 0-299 on `-O0` gave `replies_compared=38432 divergent_scripts=0`; seeds 300-3299 on `-O2` gave `replies_compared=383024 divergent_scripts=0`; empty stder…",
+    "needle": "seeds 300-3299"
+   },
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 184,
+    "line_sha256": "2922ee17ce056c7c1d9650aeb3fda271981b9061e38b1192517d431293709177"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "glove1_quant",
+   "text": "9330688",
+   "value": 9330688.0,
+   "values": [
+    9330688.0
+   ],
+   "unit": "checks",
+   "repo": "glove1",
+   "context": "glove1 quantization checks",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r32-glove1-firmware-app-{seat}.md",
+    "file_sha256": "ec5c2d1ad4da5b9d6125369a2f875f89d5877627a24516d8bfaced90c3492a0d",
+    "line": 24,
+    "line_sha256": "889a22a4625e7c556db9118233b08c53eb14964d74db74fbdaacaa652c990b88",
+    "excerpt": "- Tested all `9,330,688` `(sign in {-1,+1}, zero_count in 1479..2617, pos in 0..4095)` combinations through `fixed2` state serialization and `GloveClient.presen…",
+    "needle": "9,330,688"
+   },
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 40,
+    "line_sha256": "c9aaceb6c6ca791d51e0bc679b95e727053c48fc355a6eca7666d89932a18fc7"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "glove1_mutants",
+   "text": "48/50",
+   "value": 48.0,
+   "values": [
+    48.0,
+    50.0
+   ],
+   "unit": "mutants",
+   "repo": "glove1",
+   "context": "glove1 hand-written safety mutants killed (one survivor provably equivalent)",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r32-glove1-firmware-app-{seat}.md",
+    "file_sha256": "a953f690a89f4f634ae36605f5714a9483479eee3f734f80ec6fbe28cabde407",
+    "line": 36,
+    "line_sha256": "50cad71ce4bc35fceb40639387dbbef966879ecafc4fe6492770c94d54199e70",
+    "excerpt": "…een the compiled `controller.cpp` and `app/sim.py` and found no divergence. 48 of 50 hand-written safety mutants were killed, and one of the two survivors (P21)…",
+    "needle": "48 of 50"
+   },
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 14,
+    "line_sha256": "38d50e9874b660aa05e8e81762b2875b9b40a6a745db6759ea5dcc139a7889b3"
+   },
+   "paper_only": false
+  },
+  {
+   "id": "glove1_pytest",
+   "text": "216/216",
+   "value": 216.0,
+   "values": [
+    216.0,
+    216.0
+   ],
+   "unit": "tests",
+   "repo": "glove1",
+   "context": "glove1 pytest",
+   "printed": true,
+   "source": {
+    "kind": "report",
+    "file": "reports/council-r33-glove1-firmware-app-{seat}.md",
+    "file_sha256": "760dabb94c68d285ee3fc21e9ca4d26fdace5b722e154634410661c1c20fa1b5",
+    "line": 19,
+    "line_sha256": "3da220cce5b63554e69d0deba22c3e5513c37968bb7766ef18452a8ff58ce66b",
+    "excerpt": "…scratch/2026-12-07-tk-full-audit/worktrees/hand1-firmware-app-r32`, `-p no:cacheprovider -q -ra`) -> **`216 passed in 142.28s`, 0 warnings, 0 skips, 0 xfails**.",
+    "needle": "216 passed"
+   },
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 184,
+    "line_sha256": "2922ee17ce056c7c1d9650aeb3fda271981b9061e38b1192517d431293709177"
+   },
+   "paper_only": false
+  }
+ ]
+}

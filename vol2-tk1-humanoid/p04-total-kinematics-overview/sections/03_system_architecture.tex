@@ -1,0 +1,195 @@
+% =============================================================================
+% Section 3: System Architecture
+% =============================================================================
+
+\section{System architecture}
+\label{sec:arch}
+
+Total Kinematics treats a multi-robot hardware portfolio as a typed, version-controlled build graph rather than a collection of disconnected files.
+Every robot repository defines a minimal set of programmatic root specifications in Python or C++ from which downstream CAD solids, simulation descriptions, BOMs, firmware tables, assembly documentation, and web wireframes are generated and cross-checked.
+This section formalizes the artifact graph, the strict expected-failure quarantine contract, the four-tier evidence calculus, and the cross-platform co-design boundaries linking the six repositories.
+
+\subsection{Single-source artifact graph and regeneration invariant}
+\label{sec:arch_graph}
+
+For each repository $r \in \mathcal{R} = \{\texttt{tk1},\allowbreak \texttt{hand1},\allowbreak \texttt{glove1},\allowbreak \texttt{dog1},\allowbreak \text{\tkpath{robotics-builds}},\allowbreak \texttt{site}\}$, let $\mathcal{A}_r$ denote its set of engineering artifacts---partitioned into authoritative programmatic root sources $\mathcal{A}_r^{\mathrm{src}}$ and derived artifacts $\mathcal{A}_r^{\mathrm{der}}$---and let $\mathcal{C}_r$ denote its executable verification checks.
+The repository architecture forms a directed acyclic graph
+\begin{equation}
+  G_r = \bigl(\mathcal{A}_r \cup \mathcal{C}_r,\; E_{\mathrm{gen}}^{(r)} \cup E_{\mathrm{chk}}^{(r)}\bigr),
+  \label{eq:artifact_dag}
+\end{equation}
+where each generation edge $(u, v) \in E_{\mathrm{gen}}^{(r)}$ links an upstream specification or derived model $u \in \mathcal{A}_r$ to a deterministic generator $f_{u \to v}$ producing $v \in \mathcal{A}_r^{\mathrm{der}}$, and each check edge $(v, c) \in E_{\mathrm{chk}}^{(r)}$ binds one or more artifacts to an executable verifier $c \in \mathcal{C}_r$ that emits a structured verdict.
+
+Whenever an artifact $v \in \mathcal{A}_r^{\mathrm{der}}$ is committed alongside its generator (such as watertight STL meshes, deterministic STEP exports, compiled MJCF XML descriptions, SVG build-guide plates, or gzipped web wireframes), the pipeline enforces a deterministic regeneration equality invariant at pinned commit $h_r^\star$:
+\begin{equation}
+  \mathrm{SHA256}\!\left(v\big|_{h_r^\star}\right)
+  = \mathrm{SHA256}\!\left(f_{u \to v}\!\left(u\big|_{h_r^\star}\right)\right).
+  \label{eq:regen}
+\end{equation}
+Byte-identical regeneration requires eliminating non-deterministic serialization artifacts: STL facet ordering and triangle orientation are canonicalized, OCCT exports are serialized deterministically, fresh gzip archives pin RFC~1952 header metadata (\texttt{mtime=0}, \texttt{OS=0x03})~\cite{deutsch1996gzip}, and JSON/CSV tables use sorted keys and fixed floating-point formatting.
+Crucially, \cref{fig:artifact_graph} distinguishes \emph{verified automated edges} satisfying~\eqref{eq:regen} from \emph{manual or unmerged cross-branch edges} where drift can still occur---for example, \texttt{tk1}'s analytical MuJoCo collision primitives versus exact B-Rep meshes~\cite{tk2026p05}, \texttt{dog1}'s bottom-up CAD mass (\tkqty{8.940}{\kilo\gram}) versus its earlier simulation model (\tkqty{7.53}{\kilo\gram})~\cite{tk2026p13,tk2026p14}, and \texttt{totalkinematics.tech}'s \texttt{public/} asset snapshots pinned to pre-merge robot commits~\cite{tk2026p16}.
+Making those non-automated edges explicit in the graph turns hidden drift into auditable engineering debt.
+
+\begin{figure}[tbp]
+  \centering
+  \tkwidegraphic{figures/artifact_graph.pdf}
+  \caption{The portfolio artifact graph separates verified programmatic regeneration edges from explicit cross-repository drift boundaries across all six repositories. Each row reads left to right: upstream source, derived artifact, automated check, and the documented boundary (dashed box) that the check does not cover. Solid arrows indicate deterministic programmatic generation and check edges verified by SHA-256 regeneration checks or unit tests; dashed arrows mark explicitly tracked cross-repository or cross-branch boundaries (including \texttt{glove1}-to-\texttt{hand1} teleoperation, \texttt{tk1} CAD-to-MuJoCo collision simplification, and \texttt{site} snapshot synchronization) whose numerical deltas appear in the drift ledger. Provenance: repository architecture at the pinned commits listed in Appendix~A.}
+  \label{fig:artifact_graph}
+\end{figure}
+
+\subsection{Strict expected-failure semantics and four-tier evidence calculus}
+\label{sec:arch_evidence}
+
+Traditional CI suites treat tests as binary pass/fail gates, creating perverse pressure either to weaken failing checks or to hide unresolved mechanical defects in prose notes outside the test runner.
+Total Kinematics replaces prose bug lists with executable quarantine tests.
+Each verifier $c \in \mathcal{C}_r$ produces one of three verdicts on commit $h_r^\star$:
+\begin{equation}
+  \mathrm{verdict}(c, h_r^\star) \in
+  \begin{cases}
+    \mathsf{PASS}, & \text{active assertion satisfied}, \\
+    \mathsf{HELD}, & \text{strict \texttt{xfail} fails as documented}, \\
+    \mathsf{RED},  & \text{active failure or unexpected pass (\texttt{XPASS})}.
+  \end{cases}
+  \label{eq:xfail_verdict}
+\end{equation}
+Marking unresolved defects as \tkpath{pytest.mark.xfail(strict=True)} under~\eqref{eq:xfail_verdict} achieves two properties simultaneously.
+First, the defect remains continuously re-evaluated against current geometry, kinematics, or firmware on every commit, guaranteeing that its quantitative margin cannot quietly worsen unexamined.
+Second, if an upstream change causes the quarantined assertion to pass unexpectedly (\texttt{XPASS}), the test runner exits non-zero ($\mathsf{RED}$), forcing the engineer to verify whether the root cause was genuinely resolved and to promote the check back to an active $\mathsf{PASS}$ assertion.
+
+To separate computational evidence from physical validation across all \num{16} monographs, every quantitative claim $\phi$ in the portfolio is tagged with a unique tier in the totally ordered four-tier evidence calculus:
+\begin{equation}
+  \tau(\phi) \in \{\mathsf{H},\; \mathsf{Q},\; \mathsf{M},\; \mathsf{V}\},
+  \qquad
+  \mathsf{H} > \mathsf{Q} > \mathsf{M} > \mathsf{V},
+  \label{eq:evidence_tier}
+\end{equation}
+defined as follows:
+\begin{itemize}
+  \item \textbf{Tier $\mathsf{H}$ (physical hardware measurement):} Direct bench measurements on fabricated, machined, or wired hardware (caliper metrology, calibrated torque wrenches, load cells, thermistors, oscilloscopes, and live robot trials). Across the entire portfolio at the audited commits, $\mathcal{E}_{\mathsf{H}} = \emptyset$.
+  \item \textbf{Tier $\mathsf{Q}$ (quarantined defect / owner hold):} Executable strict-\texttt{xfail} holds or documented pre-fabrication owner decisions that explicitly block ordering, fabrication, or powered operation until resolved or retired at a hardware gate. Placing $\mathsf{Q}$ immediately below $\mathsf{H}$ ensures unresolved blockers always dominate optimistic model checks when reporting build readiness.
+  \item \textbf{Tier $\mathsf{M}$ (quantitative deterministic and simulation verification):} Exact B-Rep/STL geometric queries, analytical VDI~2230 bolted-joint margins, custom Wilson Q6 finite-element and PDAS/L-BFGS-B contact solves, MuJoCo dynamics rollouts, compiled C++ sanitizer/differential-fuzz suites, and mutation killing scores.
+  \item \textbf{Tier $\mathsf{V}$ (static structural, schema, and hygiene verification):} Deterministic BOM reconciliation, JSON/CSP schema validators, Playwright DOM/layout checks, static UI-smell linters, Swift strict-concurrency typechecking, and link-integrity audits.
+\end{itemize}
+
+\subsection{Cross-platform architectural inventory}
+\label{sec:arch_platforms}
+
+\Cref{tab:platforms} summarizes the four custom robot platforms with their actuation, embedded controllers, bottom-up CAD masses, pre-tax BOM estimates, primary verification engines, and quarantine counts (reporting collected \texttt{pytest} strict-\texttt{xfail} test items at the pinned slices, noting parametrized decorators where applicable).
+Although the four platforms span four orders of magnitude in actuator torque---from \tkqty{0.1918}{\newton\meter} micro-servos on \texttt{hand1} to \tkqty{120}{\newton\meter} peak-class QDD modules on \texttt{tk1}---and four distinct embedded targets (Raspberry~Pi~5 + CAN/ESP32-C3 IMU bridge, RP2040, OpenRB-150 ATSAMD21G18, and Teensy~4.1 + Raspberry~Pi~4), all four obey the same single-source graph~\eqref{eq:artifact_dag} and fail-closed supervisory discipline.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Architectural summary of the four custom Total Kinematics robot platforms at pinned pre-fabrication commits. Physical hardware tier $\mathsf{H}$ is empty across all platforms; quarantine counts report collected strict-\texttt{xfail} test items (which expand parametrized decorators) and documented owner holds.}
+  \label{tab:platforms}
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}P{1.65cm}P{2.30cm}P{2.40cm}P{2.45cm}P{2.00cm}P{2.15cm}L@{}}
+    \toprule
+    \tklabel{Platform} & \tklabel{Morphology \& DOF} & \tklabel{Actuation \& drive} & \tklabel{Compute / MCU} & \tklabel{CAD mass \& cap} & \tklabel{BOM snapshot} & \tklabel{Status ($\mathsf{H}$ / $\mathsf{Q}$)} \\
+    \midrule
+    \texttt{tk1}~\cite{tk2026p05,tk2026p06,tk2026p07,tk2026p08} &
+    Modular humanoid: \num{26}~DOF \texttt{LEGS}, \num{16} \texttt{WHEELS}, \num{14} \texttt{STAND}; \tkqty{1.12}{\meter} tall &
+    \num{22} RobStride QDD (\texttt{RS00}--\texttt{RS06}) + \num{4} Feetech \texttt{STS3215} &
+    Raspberry~Pi~5 + \num{4} CAN buses + ESP32-C3 BNO085 IMU &
+    \tkqty{21.773}{\kilo\gram} JSON (\tkqty{21.7745}{\kilo\gram} CSV) $\le$ \tkqty{21.88}{\kilo\gram} &
+    \$\num{9815.71} (\texttt{cad-spec}); \$\num{9648.42} (\texttt{power-bom}) &
+    $\mathsf{H}=\emptyset$; \num{5} strict \texttt{xfail} items (\num{4} dec.) at \texttt{744e8cc0} + \num{1} on \texttt{7197f8e3} + R12 majors \\
+    \addlinespace[4pt]
+    \texttt{hand1}~\cite{tk2026p09,tk2026p10} &
+    Tendon hand: \num{18} actuated (\texttt{J01}--\texttt{J18}) + \num{5} passive 4-bar = \num{23} joints &
+    \num{15} MG90S (\tkqty{0.1918}{\newton\meter} at \tkqty{5.5}{\volt}) + \num{3} MG996R wrist; braided tendons &
+    RP2040 C++17 (\num{68540}~B flash, \num{15736}~B SRAM) + PCA9685 &
+    \tkqty{678.76}{\gram} solid (\num{70} parts, \num{55} STLs) &
+    \$\num{541.48} pre-tax (\$\num{220.17} / \tkqty{40.7}{\percent} estimated) &
+    $\mathsf{H}=\emptyset$; \num{0} \texttt{xfail}s; \num{3} owner holds (yaw rub, J18 bearing, stripboard) \\
+    \addlinespace[4pt]
+    \texttt{glove1}~\cite{tk2026p11,tk2026p12} &
+    Wearable haptic exoskeleton: \num{13}~DOF dorsal finger + thumb chains &
+    \num{13} DYNAMIXEL XL330-M077-T (\tkqty{155}{\milli\ampere} worn cap $\to$ \tkqty{11.1}{\newton}) &
+    ROBOTIS OpenRB-150 (ATSAMD21G18 Cortex-M0+, \num{28896}~B flash) &
+    \tkqty{557.2}{\gram} solid (\num{44} parts, \num{26} STLs; \tkqty{324}{\gram} worn) &
+    \$\num{676.77} $\le$ \$\num{800} (\num{22}/\num{28} lines estimated) &
+    $\mathsf{H}=\emptyset$; \num{10} strict \texttt{xfail} items (\num{8} dec.) at \texttt{3239eae}; active print \& wear hold \\
+    \addlinespace[4pt]
+    \texttt{dog1}~\cite{tk2026p13,tk2026p14} &
+    Coaxial 5-bar quadruped: \num{12}~DOF (\num{3}/leg), modular hip/carrier &
+    \num{12} MAD~5008 + MKS XDrive Mini FOC; \num{9.6}:1 Dyneema capstan &
+    Teensy~4.1 C++20 (\num{85624}~B flash) + Raspberry~Pi~4 bridge &
+    \tkqty{8.940}{\kilo\gram} CAD (\tkqty{7.53}{\kilo\gram} earlier sim; \num{53} parts) &
+    \$\num{2506.45} as-bought (\$\num{2561.45} repl. $>$ \$\num{2200} cap) &
+    $\mathsf{H}=\emptyset$; \num{14} strict \texttt{xfail} items (\num{13} CAD + \num{1} FW; \num{12} dec. at \texttt{27fecef}) \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table}
+
+Two companion repositories complete the ecosystem:
+\begin{itemize}
+  \item \textbf{\tkpath{robotics-builds}~\cite{tk2026p15}:} Rather than hosting redistributed STEP or STL binaries (\num{0} CAD binaries committed), this repository encodes upstream specifications, servo protocols, exact-rational kinematics, electrical budgets, and deduplicated BOMs for six canonical printable platforms: \texttt{so-101}~\cite{therobotstudio2024soarm100}, \texttt{stringman}~\cite{neufangled2025stringman}, \texttt{amazinghand}~\cite{pollen2025amazinghand}, \texttt{xlerobot}~\cite{wang2025xlerobot}, \tkpath{rocky-desk}, and \texttt{hexapods}. Its Python tooling (\num{13416} lines under \tkpath{builds/} plus \num{3166} shared lines under \tkpath{tools/}, alongside \num{723} lines of C++ in \tkpath{rocky_eyes.h} and \num{320} shell lines) is verified by \num{989}/\num{989} unit and property tests (\num{12728} test LOC, zero \texttt{xfail}s).
+  \item \textbf{\tkpath{totalkinematics.tech}~\cite{tk2026p16}:} A static Astro~7.4.12 and Three.js~0.187.0 web portal exporting bespoke \num{16}-bit quantized hidden-line CAD wireframes and motion clips (\num{9} \tkpath{.bin.gz} archives compressing \num{11391764}~B raw to \num{3714057}~B gzipped inside a \num{28}-file, \num{4075063}~B \tkpath{public/} tree, with \num{3833796}~B across the \num{9} binary archives and \num{9} JSON manifests and zero \texttt{.glb} or \texttt{.gltf} assets) directly from the robot repositories, guarded by automated hash-strict CSP, accessibility contrast math, Playwright browser checks, and a two-tier UI-smell audit.
+\end{itemize}
+
+\subsection{Narrow cross-platform co-design contracts}
+\label{sec:arch_contracts}
+
+Coupling four robots into a single monolithic codebase would create brittle build dependencies across incompatible toolchains (OpenCASCADE/\allowbreak Build123d, MuJoCo, Pico~SDK, Arduino/\allowbreak SAMD21, Teensyduino, Xcode/\allowbreak Swift, and Node/\allowbreak Astro).
+Total Kinematics instead isolates each platform in its own repository and couples them exclusively across four narrow, schema-tested interface contracts (\cref{tab:edges}):
+
+\begin{table}[tbp]
+  \centering
+  \caption{Key edges in the Total Kinematics artifact graph $G$, distinguishing verified deterministic generation edges from explicitly tracked manual, simplified, or pre-re-export boundaries.}
+  \label{tab:edges}
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}P{2.15cm}P{2.55cm}P{2.85cm}P{1.85cm}L@{}}
+    \toprule
+    \tklabel{Repo / boundary} & \tklabel{Upstream source} & \tklabel{Derived artifact} & \tklabel{Edge type} & \tklabel{Verification status \& explicit gap} \\
+    \midrule
+    \texttt{tk1} CAD $\to$ Sim~\cite{tk2026p05} &
+    Parametric OCCT CAD (\num{56} unique / \num{88} parts) &
+    \tkpath{assets/inertials.json} (\num{18725}~B), \tkpath{assets/tk1.xml} &
+    Automated (inertia) / Analytical (geom) &
+    All \num{32}/\num{32} links carry CAD masses/CoMs/inertias (rollup \tkqty{1e-6}{\kilo\gram}; total within \tkqty{1e-4}{\kilo\gram} in \tkpath{tests/test_mass.py}); runtime MuJoCo uses analytical primitives (offline \num{138}-pose B-Rep clash). \\
+    \addlinespace[2pt]
+    \texttt{hand1} CAD $\to$ Hulls \& Guide~\cite{tk2026p09,tk2026p10} &
+    Build123d / OCCT Python sources &
+    \num{55} STLs, \num{77} \num{26}-DOP hulls, \num{73}-page / \num{194}-SVG PDF &
+    Automated (byte-exact) &
+    \num{55}/\num{55} watertight STLs byte-identical; continuous-triangle coverage $\le \tkqty{0.002}{\milli\meter}$; \num{0}/\num{73} Chrome overflows; \tkpath{self_collision_free(q)} not yet wired inline. \\
+    \addlinespace[2pt]
+    \texttt{glove1} $\to$ \texttt{hand1} Teleop~\cite{tk2026p12} &
+    \texttt{glove1} OpenRB-150 \num{13}-joint stream &
+    \texttt{hand1} \num{15}-DOF target frame (wrist \tkqty{0}{\degree}) &
+    Automated (cross-repo) &
+    \num{5}/\num{5} live cross-repo tests pass; shared axis frame, distinct origins; explicit zero real force feedback from open-loop \texttt{hand1}. \\
+    \addlinespace[2pt]
+    \texttt{dog1} CAD $\to$ FEA \& Sim~\cite{tk2026p13,tk2026p14} &
+    Parametric CAD (\num{28} STLs, \tkqty{8.940}{\kilo\gram}) &
+    Wilson Q6 voxel/hex FEA; MuJoCo XML (\tkqty{7.53}{\kilo\gram}) &
+    Automated (FEA) / Drifted (sim) &
+    \num{28}/\num{28} watertight byte-identical STLs; \num{27}/\num{27} carrier FEA keys pass; MuJoCo mass (\tkqty{7.53}{\kilo\gram}) lags CAD (\tkqty{8.940}{\kilo\gram}) and omits rope stretch and CAN latency. \\
+    \addlinespace[2pt]
+    \tkpath{robotics-builds} Audit~\cite{tk2026p15} &
+    \num{6} upstream specs (zero binaries) &
+    \tkpath{#bom-data} (\num{33363}~B raw / \num{33361}~B stripped), checks &
+    Automated (\num{989} tests) &
+    \num{989}/\num{989} pytest pass; custom-robot reference ledger reflects frozen pre-audit snapshots (e.g., pre-clamp \texttt{tk1} \tkqty{13.28}{\newton\meter} hip roll). \\
+    \addlinespace[2pt]
+    Robots $\to$ Web Portal~\cite{tk2026p16} &
+    Robot CAD meshes \& \texttt{KineBench} JSON &
+    \num{9} \tkpath{.bin.gz} archives, \tkpath{src/data/kinebench.json}, CSP &
+    Automated (snapshot-pinned) &
+    \num{23}/\num{23} Playwright E2E; documented gaps: \texttt{sphere} prop renders as box in \tkpath{run.ts}, \tkpath{public/} pinned pre-merge (\num{6}- vs.\ \num{7}-task), and archives retain \tkpath{OS=0x13}. \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table}
+
+\begin{enumerate}
+  \item \textbf{\texttt{glove1} $\to$ \texttt{hand1} teleoperation contract~\cite{tk2026p11,tk2026p12}:} Both repositories adopt an identical anatomical axis convention ($+X$ radial, $+Y$ dorsal, $+Z$ distal, finger flexion toward $-Y$), while deliberately retaining distinct mechanical origins---\texttt{glove1}'s origin lies at the Size~M middle-finger MCP flexion axis, whereas \texttt{hand1}'s origin lies at the Cardan wrist gimbal centre (palm proximal face at $z = +\tkqty{26.0}{\milli\meter}$, middle MCP at $(+\tkqty{10.50}{\milli\meter}, +\tkqty{122.00}{\milli\meter})$). Live cross-repository integration tests (\num{5}/\num{5} passing) map \texttt{glove1}'s \num{13} sensed joint angles onto \texttt{hand1}'s \num{15} hand-side finger and thumb DOFs, hold \texttt{hand1}'s three wrist DOFs (\texttt{J16}--\texttt{J18}) fixed at \tkqty{0}{\degree}, and explicitly zero force-feedback torque commands because \texttt{hand1}'s open-loop hobby servos provide no fingertip force sensing.
+  \item \textbf{\texttt{tk1} $\to$ \texttt{KineBench} and \texttt{TK1Face} contract~\cite{tk2026p07,tk2026p08}:} \texttt{KineBench} consumes \texttt{tk1}'s exact generated MuJoCo XML and invokes the same \num{14} production MCP robot tools (plus \texttt{finish}) used by the desktop and humanoid control stack, ensuring benchmark trajectories cannot bypass the supervisor or inverse-kinematics layer. \texttt{TK1Face} consumes \texttt{tk1}'s JSON state and expression schema over local networking without duplicating kinematics logic.
+  \item \textbf{Modular waist interface on \texttt{tk1}~\cite{tk2026p05}:} A shared four-bolt waist plate (\tkqty{0.0865}{\meter} interface) mates the upper torso interchangeably to \texttt{LEGS}, \texttt{WHEELS}, and \texttt{STAND}. In \tkpath{spec/robot.py}, \texttt{STAND} and \texttt{WHEELS} hold the waist at \tkpath{DIMENSIONS.working_height}~$= \tkqty{0.495}{\meter}$, whereas \texttt{LEGS} defines \tkpath{base_height}~$= \tkqty{0.505}{\meter}$ in the all-zero straight-leg pose ($\tkqty{0.065}{\meter} + 2\times\tkqty{0.220}{\meter}$) and drops to $\tkqty{0.4962}{\meter} \approx \tkqty{0.495}{\meter}$ ($\tkqty{0.065}{\meter} + 2\times\tkqty{0.220}{\meter}\cos\tkqty{0.2}{\radian}$) in the default bent-knee crouch (\tkpath{hip_pitch}~$= -\tkqty{0.2}{\radian}$, \texttt{knee}~$= +\tkqty{0.4}{\radian}$, \tkpath{ankle_pitch}~$= -\tkqty{0.2}{\radian}$).
+  \item \textbf{Multi-robot export $\to$ \texttt{totalkinematics.tech} contract~\cite{tk2026p16}:} Each robot repository emits triangulated meshes and scene manifests into \tkpath{site/scripts/export_scene.py} and per-robot exporters, which quantize vertices onto \num{16}-bit unsigned grids and extract crease-angle silhouettes into \texttt{.bin.gz} streams consumed by the static Three.js viewer (with \texttt{Blob.write\_gzip()} pinning RFC~1952 \texttt{mtime=0, OS=0x03} on fresh exports, while the \num{9} pre-normalization committed archives at \texttt{65bfe3f} retain \texttt{mtime=0, XFL=0x02, OS=0x13} pending post-merge re-export).
+\end{enumerate}

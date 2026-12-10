@@ -1,0 +1,185 @@
+{
+ "schema": "tk-p04-figure-data/1",
+ "entries": 151,
+ "by_source": {
+  "computed": 31,
+  "derived": 5,
+  "git": 59,
+  "multi": 5,
+  "report": 51
+ },
+ "paper_only": [],
+ "not_printed": [
+  {
+   "id": "hand1_poses",
+   "paper_text": "10392",
+   "reason": "hand1 self-collision poses: in no pinned commit or audit report",
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 30,
+    "line_sha256": "2f1e86da741bfab35ea914ea7d8808240d7ddc59d919939d3c5fca638d61a0a8"
+   }
+  },
+  {
+   "id": "hand1_r13_exact",
+   "paper_text": "0.610",
+   "reason": "R13 exact worst signed distance: only the sampled +0.6033 mm (524 faces) is in the R13 report; the 0.610 mm in tests/test_loads.py is a rope diameter",
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 80,
+    "line_sha256": "3c908db6f4e241d77ba5c943f5485e021817b8c6baa1cfab00573ec473fddb37"
+   }
+  },
+  {
+   "id": "rb_bom_bytes",
+   "paper_text": "33362",
+   "reason": "#bom-data store size: no tracked blob of that size at the pins",
+   "paper": {
+    "file": "sections/03_system_architecture.tex",
+    "line": 178,
+    "line_sha256": "fef0c3a2aaf6c918ac4e66d2c9c49c612d0cd878ce51c21832ff95a038c1cbe7"
+   }
+  },
+  {
+   "id": "rb_savings",
+   "paper_text": "323.80",
+   "reason": "robotics-builds savings: in no pinned commit or audit report",
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 55,
+    "line_sha256": "1bbc802de228771eb7a39f5e71e4f7582322fa795a8d2ffa4c59a8db7e2414e5"
+   }
+  },
+  {
+   "id": "glove1_cpp_mutants",
+   "paper_text": "24/24",
+   "reason": "the reports give 23/23 non-equivalent C++ mutants at R31 (M_CPP_1..24 with M_CPP_22 provably equivalent) and 20/20 at R32",
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 184,
+    "line_sha256": "2922ee17ce056c7c1d9650aeb3fda271981b9061e38b1192517d431293709177"
+   }
+  },
+  {
+   "id": "tk1_mut_a",
+   "paper_text": "20/21",
+   "reason": "only 20/20 targeted Monitor mutants (R21) is in the reports",
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 228,
+    "line_sha256": "8e707b07facd4d9cf987a63b845ff745ed56325bb932ec5624ab5c857256f6cb"
+   }
+  },
+  {
+   "id": "q_holds",
+   "paper_text": "owner holds",
+   "reason": "Q-hold counts per repository are not printed: strict-xfail decorator calls differ by pin (tk1 4 at 744e8cc0, one parametrized over RS02/RS06, and 5 at eaddb6e1 and a48b3d02; hand1 0; glove1 8 at 3239eae and 4 at be72db4; dog1 12 at 27fecef, one parametrized over the joints, and 6 at 3471847; robotics-builds 0) and hand1's holds are documented owner decisions, so the tier matrix shows Q flags without counts; the per-cell basis is in data/tier_matrix.json",
+   "paper": {
+    "file": "sections/03_system_architecture.tex",
+    "line": 103,
+    "line_sha256": "d10df5cd24c0b8071cadd626f3d4c0b4f448cd56361b6231ab66edf4d2c99433"
+   }
+  },
+  {
+   "id": "site_smell_files",
+   "paper_text": "14",
+   "reason": "the R3 site reports scan 13 UI files (0 smells)",
+   "paper": {
+    "file": "sections/00_meta_and_abstract.tex",
+    "line": 14,
+    "line_sha256": "38d50e9874b660aa05e8e81762b2875b9b40a6a745db6759ea5dcc139a7889b3"
+   }
+  },
+  {
+   "id": "tk1_decimals",
+   "paper_text": "6 decimals",
+   "reason": "no pinned test compares the 32 link inertials to 6 decimals; tests/test_mass.py compares the inertials.json total with the CAD mass at abs=1e-4 kg",
+   "paper": {
+    "file": "sections/03_system_architecture.tex",
+    "line": 156,
+    "line_sha256": "36a2e7701859d1706937610f53f7e2102ba73374595ff0a5bab36476896c9084"
+   }
+  },
+  {
+   "id": "hand1_r13_vertex",
+   "paper_text": "-0.0294$",
+   "reason": "the paper gives the R13 vertex-only worst signed distance as -0.0294 mm; the R13 report gives vertex_max -0.0297 mm on wrist_hand_mount (every other link <= -0.0295 mm); -0.0294 mm (-0.029433 mm) is the R14 worst vertex. The figure prints the R13 value",
+   "paper": {
+    "file": "sections/04_verification_chain.tex",
+    "line": 80,
+    "line_sha256": "3c908db6f4e241d77ba5c943f5485e021817b8c6baa1cfab00573ec473fddb37"
+   }
+  }
+ ],
+ "ledger": {
+  "file": "council_scores.tsv",
+  "frozen_physical_lines": "1-609",
+  "frozen_sha256": "2ef83f36069464e8e3bea067efac943fbbb1b3f4f441a9e2c5be63645eca4f16",
+  "records": 606,
+  "table": "data/council_seats_606.tsv"
+ },
+ "report_files_indexed": 1096,
+ "pins": {
+  "tk1": {
+   "dir": "robot",
+   "pins": {
+    "744e8cc0": "744e8cc02dbf9c0f8e2f43c10afbf1364e660847",
+    "eaddb6e1": "eaddb6e16d3379903a8d4f2dd786ea3bc3a9c50d",
+    "14990fa5": "14990fa59d98bf824002a00e6d40039211186d16",
+    "a48b3d02": "a48b3d02649b2ea608e3700e3c405b91ffa68a55",
+    "7197f8e3": "7197f8e30dba9a9de994a5909a53d2e870491f94",
+    "167fc7e": "167fc7ea797dfa9ff0da4bd24c9c9eb73943a87b"
+   }
+  },
+  "hand1": {
+   "dir": "tkhand",
+   "pins": {
+    "764b939": "764b93935cbfef090b1b3a73c0081a5e3e45a409",
+    "1b875b0": "1b875b005540a3a73e1b321e9ef0f73273e3bcf1",
+    "336cc74": "336cc7415d90bf4454b6909c5ca8171a7477fef7",
+    "dc9dab3": "dc9dab3aaedcac0739dd0600fb7508b578257640",
+    "0ddae41": "0ddae41736a52a4de7b53a2df3276da64f28c712"
+   }
+  },
+  "glove1": {
+   "dir": "glove1",
+   "pins": {
+    "3239eae": "3239eae86a50729f56b10dacf679a745a91454bd",
+    "be72db4": "be72db4cc21017556b0714bbaae9595c34f93506",
+    "5f38a93": "5f38a93336d3b5ee16b294c6aa6bf2655f0cd910",
+    "eeb437d": "eeb437d18d9f3ab603b723b0b7dac7c641d93020"
+   }
+  },
+  "dog1": {
+   "dir": "dog1",
+   "pins": {
+    "27fecef": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+    "2857db4": "2857db4ce6ea316d07667fa823a5dd3546cb0508",
+    "3471847": "3471847f199ed44954170425ca1e7af7d90b6d16",
+    "55c53c0": "55c53c094c19d99ecc3cc6a374168bf9a592518a"
+   }
+  },
+  "robotics-builds": {
+   "dir": "robotics-builds",
+   "pins": {
+    "177f532": "177f5321466af2eb2b7b1b5f2974819cef8ecad9"
+   }
+  },
+  "site": {
+   "dir": "totalkinematics.tech",
+   "pins": {
+    "65bfe3f": "65bfe3ff23459f53cadc77438bb33fa7ee69eec7"
+   }
+  }
+ },
+ "figures": {
+  "ecosystem_hero": 16,
+  "artifact_graph": 30,
+  "verification_chain": 41,
+  "collision_hulls": 16,
+  "parity_patterns": 21,
+  "timing_ladders": 37,
+  "tier_matrix": 7,
+  "margin_forest": 18
+ }
+}

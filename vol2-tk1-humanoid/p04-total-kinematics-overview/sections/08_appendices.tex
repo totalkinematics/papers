@@ -1,0 +1,184 @@
+% =============================================================================
+% Appendices A, B, and C
+% =============================================================================
+
+\section{Pinned repository commit matrix and audit provenance}
+\label{app:commits}
+
+\Cref{tab:pinned_commits} pins every repository slice, commit SHA, blind adversarial council outcome (anonymized Model Families~A, B, and~C~\cite{tk2026p01}), test suite result, and strict-\texttt{xfail} count cited across this monograph.
+No workstation-local or absolute filesystem path is relied upon; every check is invoked from repository-relative entry points at these pinned commits.
+
+To regenerate all quantitative provenance snapshots, vector data figures, hero digital render, and the compiled monograph PDF from the paper directory (\tkpath{vol2-tk1-humanoid/p04-total-kinematics-overview}), execute the following repository-relative commands in order:
+\begin{enumerate}
+  \item Run \texttt{python3 -B} \tkpath{figures/freeze_provenance.py} to extract and freeze pinned commit facts, test counts, and cross-branch deltas into \tkpath{figures/data/}.
+  \item Generate the \tkqty{600}{dpi} hero plate (\tkpath{figures/ecosystem_hero.pdf}) and its sidecar (\tkpath{figures/plates/tk1-ecosystem-hero.plate.json}) from committed web archives (\tkpath{public/*/model.bin.gz} at \texttt{65bfe3f}) by running \texttt{python3 -B} \tkpath{figures/gen_ecosystem_hero.py}.
+  \item Run \texttt{python3 -B} \tkpath{figures/make_all.py} to generate all seven analytical vector figures (\cref{fig:artifact_graph,fig:verification_chain,fig:collision_hulls,fig:parity_patterns,fig:timing_ladders,fig:tier_matrix,fig:margin_forest}) via \tkpath{../../_design_system/tk_plot_style.py} and emit per-figure QA manifests.
+  \item Run \texttt{tectonic --keep-logs} \tkpath{main.tex} to build the deterministic monograph PDF using the local stylesheet link \tkpath{tk_series.sty} and \tkpath{../../_design_system/master_references.bib}.
+\end{enumerate}
+
+\begin{table}[tbp]
+  \centering
+  \caption{Pinned commit provenance across all six Total Kinematics repositories and active worktree slices (\num{606} completed blind adversarial seat reviews total).}
+  \label{tab:pinned_commits}
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}P{2.05cm}P{2.80cm}P{1.90cm}P{2.60cm}L@{}}
+    \toprule
+    \tklabel{Repository} & \tklabel{Slice / role} & \tklabel{Pinned SHA} & \tklabel{Blind council (A/B/C)} & \tklabel{Verified test \& artifact snapshot} \\
+    \midrule
+    \texttt{tk1}~\cite{tk2026p05} & \tkpath{cad-spec-r12} & \texttt{744e8cc0} & R12: \num{8}/\num{8}/\num{8} (\texttt{NEEDS\_WORK}, \num{0} Crit) & \num{795} pass / \num{5} \texttt{xfail} items (\num{4} dec.); \num{195} det.\ exports; \tkqty{21.773442}{\kilo\gram} JSON; \$\num{9815.71}. \\
+    \texttt{tk1}~\cite{tk2026p06} & \tkpath{power-bom-docs} & \texttt{eaddb6e1} $\to$ \texttt{14990fa5} & R21: \num{8}/\num{10}/\num{9}; R22 fix & \num{3100} seeds / \num{1178000} ticks (\num{0} viol.); R21 \num{20}/\num{20} (B) \& \num{20}/\num{21} exec.\ (A); R22 FIFO, \tkpath{setup_pending()}, \num{22}/\num{22} mutants. \\
+    \texttt{tk1}~\cite{tk2026p07,tk2026p08} & \tkpath{sim-kinebench-ios} & \texttt{a48b3d02} & R20: \num{9}/\num{9}/\num{8} & \tkqty{600}{\second} \tkpath{walk_eval} (\num{0.00} overload); \texttt{KineBench} \num{7} tasks \num{21}/\num{21} valid; \texttt{TK1Face} Swift~5/6 \num{0} err. \\
+    \texttt{tk1}~\cite{tk2026p07} & \tkpath{control-skills-r10} & \texttt{7197f8e3} (unmerged) & R10 slice & Retains pre-clamp \texttt{RL2} \tkqty{13.28}{\newton\meter} \& \texttt{EL05} \tkqty{5.0}{\newton\meter} vs.\ \tkqty{3.0}{\newton\meter} damping \texttt{xfail}s. \\
+    \addlinespace[1.5pt]
+    \texttt{hand1}~\cite{tk2026p09} & CAD, hulls \& guide & \texttt{764b939} / \texttt{1b875b0} & R14: \num{9}/\num{9}/\num{9} (\num{0} Crit, \num{0} Maj) & \num{512}/\num{512} pytest; \num{55}/\num{55} watertight STLs; \num{77} \num{26}-DOP hulls ($-\tkqty{0.029433}{\milli\meter}$); \num{73}-p / \num{194}-SVG PDF (\num{0} ovfl.). \\
+    \texttt{hand1}~\cite{tk2026p10} & RP2040 C++17 FW & \texttt{dc9dab3} $\to$ \texttt{336cc74} & R31; R32 $O(1)$ teardown & \num{68540}~B flash; \num{930}/\num{930} ASan/UBSan; \num{6696}/\num{6696} replay + \num{2312} rollover; \num{321}/\num{321} pytest. \\
+    \addlinespace[1.5pt]
+    \texttt{glove1}~\cite{tk2026p11} & \tkpath{cad-docs} (base \texttt{eeb437d}) & \texttt{3239eae} & R11: \num{9}/\num{7}/\num{8} & \num{26} STLs / \num{44} parts / \tkqty{557.2}{\gram}; \$\num{676.77} BOM; \num{249} pass + \num{10} \texttt{xfail} items (\num{8} dec., wear hold). \\
+    \texttt{glove1}~\cite{tk2026p12} & \tkpath{firmware-app} (base \texttt{eeb437d}) & \texttt{5f38a93} $\to$ \texttt{be72db4} & R32: \num{9}/\num{9}/\num{9}; R33: \num{10}/\num{10}/\num{8} & OpenRB-150 SAMD21 \num{28896}~B flash; \num{421456} fuzz; \num{9330688} quant.; \num{48}/\num{50} mutants; \num{216}/\num{216} pytest; \num{5}/\num{5} teleop. \\
+    \addlinespace[1.5pt]
+    \texttt{dog1}~\cite{tk2026p13} & \tkpath{cad-docs} & \texttt{2857db4} $\to$ \texttt{27fecef} & R9: \num{8}/\num{10}/\num{9}; R10 open & \num{28}/\num{28} STLs (\tkqty{8.940}{\kilo\gram}); \num{27}/\num{27} carrier FEA keys $\le \tkqty{0.800}{\milli\meter}$; \$\num{2506.45} BOM; \num{13} CAD \texttt{xfail} items. \\
+    \texttt{dog1}~\cite{tk2026p14} & \tkpath{firmware-pi-sim-app} & \texttt{3471847} & R31: \num{8}/\num{7}/\num{8} (\num{0} Crit, \num{4} Maj) & Teensy~4.1 \num{85624}~B (\num{0} warn, no ASan/UBSan); \tkqty{0.4417}{\meter\per\second} site-clip FIL; \num{135} pass + \num{1} \texttt{xfail} + \num{57} Node. \\
+    \addlinespace[1.5pt]
+    \tkpath{robotics-builds}~\cite{tk2026p15} & \num{6} printable builds & \texttt{177f532} & R12: \num{7}/\num{7} (2 seats) & \num{989}/\num{989} pytest (\num{0} \texttt{xfail}); \num{39} servo codes; \num{21} hexapod families; \$\num{2313.30} dedup.\ (\$\num{380.76} saved). \\
+    \texttt{site}~\cite{tk2026p16} & \tkpath{site-full-r4} (vs.\ \texttt{44df4e4}) & \texttt{65bfe3f} & R4 finalized (\num{9} seats) & Astro~7.4.12 + Three.js~0.187.0; \num{9} \tkpath{.bin.gz} (\num{3714057}~B in \num{4075063}~B \tkpath{public/}); \num{23}/\num{23} Playwright; \num{0} smells (\num{13} R3 / \num{14}). \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table}
+\FloatBarrier
+
+\section{Complete strict-\texorpdfstring{\texttt{xfail}}{xfail} quarantine catalogue}
+\label{app:xfails}
+
+\Cref{tab:xfail_catalogue} lists every strict-\texttt{xfail} quarantine (\tkpath{pytest.mark.xfail(strict=True)}) and documented owner hold active across the four custom robot repositories at the commits in \cref{tab:pinned_commits}.
+Where a parametrized test decorator expands into multiple \texttt{pytest} items, both counts are reported explicitly so item-level test tallies match continuous-integration output while decorator-level counts trace directly to source annotations.
+Under~\eqref{eq:xfail_verdict}, every listed item remains continuously re-evaluated on every commit and automatically fails the suite (\texttt{XPASS}) if an upstream edit satisfies its assertion without explicit engineering review and gate promotion.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Complete catalogue of strict-\texttt{xfail} quarantine tests and owner holds across \texttt{tk1}, \texttt{hand1}, \texttt{glove1}, and \texttt{dog1}. Counts report collected \texttt{pytest} items alongside decorator counts where parametrization expands a single decorator.}
+  \label{tab:xfail_catalogue}
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}P{1.45cm}P{2.05cm}P{2.65cm}L P{2.25cm}@{}}
+    \toprule
+    \tklabel{Platform} & \tklabel{Count} & \tklabel{Quarantine group} & \tklabel{Specific technical defect} & \tklabel{Disposition} \\
+    \midrule
+    \texttt{tk1} & \num{5} items (\num{4} dec.) at \texttt{744e8cc0} + \num{1} at \texttt{7197f8e3} &
+    Vendor STEP / geometry, electrical \& control holds &
+    (1) \texttt{RS02} \tkqty{6.0}{\milli\meter} vs.\ \tkqty{7.0}{\milli\meter} STEP/drawing;
+    (2) \texttt{RS06} \tkqty{4.7}{\milli\meter} vs.\ \tkqty{6.0}{\milli\meter} STEP/drawing (parametrized with \texttt{RS02});
+    (3) \texttt{D8}: \texttt{L08}/\texttt{L09} \tkqty{0.275}{\milli\meter} countersink breakout;
+    (4) \texttt{D7}: \texttt{P04} battery-tray strap slots;
+    (5) \texttt{C5}/Decision~6: \tkqty{5}{\ampere} MINI \tkqty{1.0}{\kilo\ampere} fuse vs.\ \tkqtyrange{1.1}{1.9}{\kilo\ampere} 12S LiPo fault;
+    (6) \texttt{tk1-ctrl-16}: \texttt{EL05} \tkqty{5.0}{\newton\meter} vs.\ \tkqty{3.0}{\newton\meter} damping bypass on \texttt{7197f8e3}.
+    (Resolved on \texttt{744e8cc0}: \texttt{RL2} \tkpath{right_hip_roll} \tkqty{13.28}{\newton\meter} $\to$ \tkqty{12.48}{\newton\meter}.) &
+    Active strict \texttt{xfail}s; block full purchase \\
+    \addlinespace[2pt]
+    \texttt{hand1} & \num{0} \texttt{xfail}s; \num{3} owner holds &
+    Compact wrist \& forearm mechanical holds &
+    (1) \texttt{C21} (\texttt{M13}) yaw rope lug rub past $\sim\tkqty{27}{\degree}$ pitch (\tkqty{0}{\degree} yaw) / $\sim\tkqty{7.4}{\degree}$ pitch ($\pm\tkqty{25}{\degree}$ yaw);
+    (2) \texttt{H1M-5}: no dedicated \texttt{J18} wrist-roll bearing;
+    (3) forearm junction stripboard unfinalized (\tkqty{0.73}{\milli\meter} pinky coupler skin/arm clearance logged). &
+    Owner decisions ahead of build \\
+    \addlinespace[2pt]
+    \texttt{glove1} & \num{10} items (\num{8} dec. at \texttt{3239eae}) &
+    Structural, clearance \& anthropometric holds &
+    \tkpath{GLOVE1-CAD-1} carriage neck \tkqtyrange{187.92}{479.37}{\mega\pascal} VM vs.\ \tkqtyrange{40}{50}{\mega\pascal} PETG; \texttt{C24} \tkqty{0.40}{\milli\meter} stud wall; \tkpath{GLOVE1-CAD-4} \tkqty{0.00}{\milli\meter} rack ball-link gap; \tkpath{GLOVE1-CAD-5} \num{11}/\num{13} pockets lacking cable exits; \tkpath{GLOVE1-CAD-10} Size~M thumb $+\tkqty{36.1}{\degree} > +\tkqty{17}{\degree}$; \texttt{M23} posts/camera/tracker clashes; R11 collateral-ligament plateau (\tkqty{0.5618}{\milli\meter}, \tkqty{0.6452}{\milli\meter}, \tkqty{1.9938}{\milli\meter}) and coupled \tkpath{thumb_mcp} pinch ($\le \tkqty{61.5}{\degree}$ M / $\le \tkqty{61.0}{\degree}$ L). &
+    Active print \& powered-wear hold \\
+    \addlinespace[2pt]
+    \texttt{dog1} & \num{14} items (\num{13} CAD + \num{1} FW; \num{12} dec. at \texttt{27fecef}) &
+    BOM, rope routing, bearings, splice \& FW hold &
+    \texttt{D46} BOM ceiling ($\times 2$); \texttt{D47} rope core travel (parametrized $\times 3$); \texttt{D53} unfused lead; \texttt{D55} rope corner overlap; \texttt{D36}/\texttt{D47}/\texttt{D59} \num{12}-motor assembly catch-22; \texttt{D54}/\texttt{D59} front \texttt{6801} bearing (\tkqtyrange{1057.7}{1461.2}{\newton} $>$ \tkqty{915}{\newton} SKF / \tkqty{1272}{\newton} Enduro); \texttt{D59} washer prying; \texttt{D59} M4 hip shear-slip \& $x=0$ splice ($\mathrm{SF}=\num{0.88}\text{--}\num{0.94}$); \texttt{D36} path~(a) bearing/fatigue ($\times 2$); plus \num{1} FW strict \texttt{xfail} (\texttt{M24}). &
+    Active procurement \& CAD/FW hold \\
+    \bottomrule
+  \end{tabularx}
+  \end{tkwidebox}
+\end{table}
+\FloatBarrier
+
+\section{Closed notation and mathematical proof sketches}
+\label{app:proofs}
+
+\subsection{Euler proof of the 48-vertex 26-DOP polytope and proof of \texorpdfstring{\cref{lem:guard}}{Lemma 1}}
+\label{app:proof_kdop}
+
+\begin{proof}[Vertex count of $\mathcal{H}(P; \delta)$ for $\delta > 0$]
+Let $P \subset \mathbb{R}^3$ be any non-empty bounded point cloud and let $\mathcal{D}$ be the \num{26} unit outward normals aligned with the \num{6} faces ($\pm \symbf{e}_i$), \num{12} edges ($\frac{1}{\sqrt{2}}(\pm \symbf{e}_i \pm \symbf{e}_j)$), and \num{8} corners ($\frac{1}{\sqrt{3}}(\pm \symbf{e}_1 \pm \symbf{e}_2 \pm \symbf{e}_3)$) of the unit cube.
+For each direction $\symbf{n}_k \in \mathcal{D}$, define the tight support plane $h_k = \max_{\symbf{p} \in P} \symbf{n}_k^\top \symbf{p}$ and inflated offset $b_k = h_k + \delta$ with $\delta > 0$.
+Because $\mathcal{H}(P; 0) = \bigcap_k \{ \symbf{x} : \symbf{n}_k^\top \symbf{x} \le h_k \}$ is non-empty and compact, the Minkowski sum $\mathcal{H}(P; 0) \oplus B_2(0, \delta)$ is strictly contained in $\mathcal{H}(P; \delta)$ and touches every facet plane $\symbf{n}_k^\top \symbf{x} = b_k$ along an open \num{2}-dimensional polygon of non-zero radius determined by $\delta$.
+Hence all $F = 26$ facet planes are strictly active (non-redundant), and no four facet planes meet at a point: every vertex lies at the unique intersection of one coordinate-axis plane, one adjacent face-diagonal plane, and one adjacent space-diagonal plane, matching the \num{3}-regular combinatorial graph of the truncated rhombicuboctahedron (with \num{6} octagons, \num{12} rectangles, and \num{8} hexagons).
+Since every vertex has degree \num{3}, $3V = 2E$; counting polygon sides directly yields $2E = 6(8) + 12(4) + 8(6) = 144$, so $E = 72$.
+By Euler's polyhedron formula for convex \num{3}-polytopes, $V - E + F = 2$, hence $V = 72 - 26 + 2 = 48$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:guard}]
+Let $\mathcal{H}_m = \{ \symbf{x} \in \mathbb{R}^3 : \symbf{N}_{\mathcal{D}} \symbf{x} \le \symbf{b}_m \}$ be a non-empty \num{26}-DOP with fixed normal matrix $\symbf{N}_{\mathcal{D}} \in \mathbb{R}^{26 \times 3}$.
+By Hoffman's error bound for linear inequalities~\cite{hoffman1952approximate}, there exists a finite constant $H_{\mathcal{D}} > 0$ depending solely on $\symbf{N}_{\mathcal{D}}$ (independent of $\symbf{b}_m$) such that for every $\symbf{x} \in \mathbb{R}^3$,
+\begin{equation}
+  \mathrm{dist}_2(\symbf{x}, \mathcal{H}_m)
+  \le H_{\mathcal{D}} \left\| \bigl(\symbf{N}_{\mathcal{D}} \symbf{x} - \symbf{b}_m\bigr)_+ \right\|_\infty,
+\end{equation}
+where $(v)_+ = \max(v, 0)$.
+If link $\ell$ satisfies~\eqref{eq:contain} with residual $\eta_{\mathrm{res}} \le 0$, then for every $\symbf{x} \in \bigcup_{T \in \mathcal{T}_\ell} T$ there exists $m \in \mathcal{M}_\ell$ with $(\symbf{N}_{\mathcal{D}} \symbf{x} - \symbf{b}_m)_+ = \symbf{0}$, so $\symbf{x} \in \mathcal{H}_m \subseteq \mathcal{H}_\ell$.
+Consequently, $\mathcal{H}_{\ell_1} \cap \mathcal{H}_{\ell_2} = \emptyset$ directly implies disjoint meshes.
+If instead $\eta_{\mathrm{res}} > 0$, then every mesh point $\symbf{x}_i \in \mathcal{T}_{\ell_i}$ ($i \in \{1, 2\}$) admits a closest point $\symbf{y}_i \in \mathcal{H}_{\ell_i}$ with $\|\symbf{x}_i - \symbf{y}_i\|_2 \le H_{\mathcal{D}} \eta_{\mathrm{res}}$.
+By the triangle inequality,
+\begin{equation}
+  \begin{split}
+    \|\symbf{x}_1 - \symbf{x}_2\|_2
+    &\ge \|\symbf{y}_1 - \symbf{y}_2\|_2 - \|\symbf{x}_1 - \symbf{y}_1\|_2 - \|\symbf{x}_2 - \symbf{y}_2\|_2 \\
+    &\ge \mathrm{dist}(\mathcal{H}_{\ell_1}, \mathcal{H}_{\ell_2}) - 2 H_{\mathcal{D}} \eta_{\mathrm{res}}.
+  \end{split}
+\end{equation}
+Therefore $\mathrm{dist}(\mathcal{H}_{\ell_1}, \mathcal{H}_{\ell_2}) > 2 H_{\mathcal{D}} \eta_{\mathrm{res}}$ guarantees $\|\symbf{x}_1 - \symbf{x}_2\|_2 > 0$, whereas testing only $\mathrm{dist}(\mathcal{H}_{\ell_1}, \mathcal{H}_{\ell_2}) > 0$ without computing $H_{\mathcal{D}}$ leaves an uncertified boundary band of width $2 H_{\mathcal{D}} \eta_{\mathrm{res}}$.
+\end{proof}
+
+\subsection{Schur-condensed unilateral contact KKT conditions on \texorpdfstring{\texttt{dog1}}{dog1}}
+\label{app:proof_dog1}
+
+Partitioning the symmetric positive-definite Wilson Q6 stiffness matrix $\symbf{K}$ into interior DOFs $\symbf{u}_I$ and unilateral bore-contact DOFs $\symbf{u}_C$ yields
+\begin{equation}
+  \begin{split}
+    \begin{bmatrix} \symbf{K}_{II} & \symbf{K}_{IC} \\ \symbf{K}_{CI} & \symbf{K}_{CC} \end{bmatrix}
+    \begin{bmatrix} \symbf{u}_I \\ \symbf{u}_C \end{bmatrix}
+    &= \begin{bmatrix} \symbf{f}_I \\ \symbf{f}_C - \symbf{B}^\top \symbfit{\lambda} \end{bmatrix}, \\
+    \symbfit{\lambda} \ge \symbf{0}, \qquad
+    \symbf{B}\symbf{u}_C \le \symbf{g}_0, &\qquad
+    \symbfit{\lambda}^\top (\symbf{B}\symbf{u}_C - \symbf{g}_0) = 0.
+  \end{split}
+\end{equation}
+Eliminating $\symbf{u}_I = \symbf{K}_{II}^{-1}(\symbf{f}_I - \symbf{K}_{IC}\symbf{u}_C)$ via \texttt{\_SAPCGSolver} yields the reduced symmetric positive-definite Schur complement $\symbf{S} = \symbf{K}_{CC} - \symbf{K}_{CI}\symbf{K}_{II}^{-1}\symbf{K}_{IC}$ and reduced load $\symbf{f}_{\mathrm{red}} = \symbf{f}_C - \symbf{K}_{CI}\symbf{K}_{II}^{-1}\symbf{f}_I$.
+The Karush--Kuhn--Tucker (KKT) system of~\eqref{eq:dog1_qp} is equivalent to the semismooth complementarity equation $\symbfit{\lambda} = \max(\symbf{0},\; \symbfit{\lambda} + c\,(\symbf{B}\symbf{u}_C - \symbf{g}_0))$ for any $c > 0$, which PDAS~\cite{hintermuller2002pdas} solves iteratively by partitioning active contact constraints $\mathcal{A}^{(k)} = \{ i : \lambda_i^{(k)} + c\,(\symbf{B}\symbf{u}_C^{(k)} - \symbf{g}_0)_i > 0 \}$ and solving one reduced equality system per step; when active-set cycling is detected, the solver switches cleanly to dual bound-constrained \texttt{L-BFGS-B}~\cite{byrd1995lbfgsb} guaranteeing global descent on the strictly convex dual objective.
+
+\subsection{16-bit web mesh quantization error bound and closed symbol list}
+\label{app:proof_quant}
+
+Let a CAD bounding box have maximal axis span $L_{\max} = \max_{j} (x_{j,\max} - x_{j,\min}) > 0$ over $j \in \{x,y,z\}$.
+Each coordinate $x_j$ is mapped uniformly onto integer code $q_j \in \{0, \dots, 65535\}$,
+\begin{equation}
+  q_j = \mathrm{round}\!\left(65535\,\frac{x_j - x_{j,\min}}{x_{j,\max} - x_{j,\min}}\right),
+  \qquad
+  \Delta_j = \frac{x_{j,\max} - x_{j,\min}}{65535} \le \frac{L_{\max}}{65535}.
+\end{equation}
+Because nearest-integer rounding incurs at most half a quantization step, the dequantized coordinate $\hat{x}_j = x_{j,\min} + q_j \Delta_j$ satisfies
+\begin{equation}
+  |\hat{x}_j - x_j| \le \frac{\Delta_j}{2} \le \frac{L_{\max}}{2 \times 65535} = \frac{L_{\max}}{131070},
+\end{equation}
+giving~\eqref{eq:quant} (for $L_{\max} = \tkqty{0.5}{\meter}$, $|\hat{x}_j - x_j| \le \tkqty{3.8147}{\micro\meter}$).
+
+\paragraph{Closed symbol summary}
+\begin{itemize}
+  \item $G_r$, $h_r^\star$: repository artifact DAG~\eqref{eq:artifact_dag} and pinned commit SHA~\eqref{eq:regen}.
+  \item $\mathsf{H} > \mathsf{Q} > \mathsf{M} > \mathsf{V}$: four-tier evidence calculus~\eqref{eq:evidence_tier}.
+  \item $\mathcal{H}(P; \delta)$, $\mathcal{D}$, $\delta$, $\eta_{\mathrm{res}}$, $H_{\mathcal{D}}$: \num{26}-DOP hull, normal set, inflation, residual tolerance, and Hoffman constant~\eqref{eq:kdop}--\eqref{eq:contain}, \cref{lem:guard}.
+  \item $T$, $K$, $d$, $P$, $d_2$, $D_w$, $\mu_t$, $\mu_b$, $\alpha$, $F_M$: exact VDI~2230 bolted-joint parameters~\eqref{eq:vdi_k}--\eqref{eq:torque_window}.
+  \item $\symbf{K}$, $\symbf{S}$, $\symbf{u}_C$, $\symbfit{\lambda}$, $\symbf{B}$, $\symbf{g}_0$: Wilson Q6 stiffness, Schur complement, contact displacement, multiplier, and gap~\eqref{eq:dog1_qp}.
+  \item $\symbf{M}_o$, $\symbf{M}_a$: PPO observation and action mirror involutions~\eqref{eq:mirror}.
+  \item $\sigma_t$, $F_t$, $E_j$, $\tau_{\mathrm{cont},j}$, $\tau_{\mathrm{cool},j}$: fail-closed latch state and thermal overload ODE~\eqref{eq:latch}--\eqref{eq:overload}.
+  \item $B_k$, $C_k$, $t_{\mathrm{act},i}$, $\Delta t_{\mathrm{think},i}$, $\mathrm{CI}_{95}(m,n)$: \texttt{KineBench} clock budget and Wilson score interval~\eqref{eq:clock}--\eqref{eq:wilson}.
+  \item $L_{\max}$, $q_j$, $\hat{x}_j$: \num{16}-bit web geometry quantization span, code, and decoded coordinate~\eqref{eq:quant}.
+\end{itemize}
