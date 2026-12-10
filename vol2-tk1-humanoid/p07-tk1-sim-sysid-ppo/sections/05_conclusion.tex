@@ -1,0 +1,56 @@
+% =============================================================================
+% Paper 07 (Volume II): tk1 Simulation, System Identification, and Hardened PPO
+% File: sections/05_conclusion.tex
+% =============================================================================
+
+\section{Limitations, threats to validity, and bring-up plan}
+\label{sec:conclusion-limitations}
+
+This section delineates the physical reality-gap boundaries, open software and companion-platform holds at commit \texttt{96587d73}, and the staged hardware commissioning sequence required before any physical locomotion is attempted.
+
+\subsection{Hardware-honesty and physical reality-gap boundary}
+\label{sec:limitations-reality-gap}
+
+Nothing in this monograph demonstrates physical sim-to-real transfer.
+All quantitative evidence derives exclusively from exact B-Rep CAD inertias, analytical mechanics, MuJoCo physics simulation, synthetic-rig system identification, and host software verification; no physical \texttt{tk1} hardware, actuator, power board, bench fixture, or structural part has been ordered, printed, or assembled.
+Even with dual-fidelity evaluation, the simulator omits several electromechanical effects that will govern physical locomotion:
+\begin{itemize}
+  \item \emph{Unidentified actuator and thermal models:} All joint armatures, Coulomb frictions, and passive dampings in \cref{tab:actuator_classes} are placeholder estimates, and winding heating uses a one-node \tkqty{120}{\second} first-order model without temperature-dependent copper resistance $R(T) = R_{25}(1 + \alpha_{\text{Cu}}(T - \tkqty{25}{\celsius}))$ or reduced leg-plate heatsink areas (\texttt{L08} provides \tkqty{74}{\centi\meter\squared} versus the vendor's \tkqty{202}{\centi\meter\squared} test plate).
+  \item \emph{Unmodeled drive and structural non-idealities:} Planetary gear backlash, harmonic compliance, Stribeck stiction-to-Coulomb breakaway hysteresis, PWM inverter dead-time distortion near zero current, structural bending in pelvis \texttt{P02} and hip-yaw brackets \texttt{L01}, variable floor compliance and restitution, and Linux scheduling (\texttt{SCHED\_FIFO}, \texttt{mlockall}) or USB--SocketCAN jitter under \num{12000}~frames/s load remain unmodeled.
+  \item \emph{Contact-model simplification:} Online collision detection is restricted to feet, jaws, props, and floor; limb-to-limb self-collision is audited offline via B-Rep CAD replay rather than dynamically during training rollouts.
+\end{itemize}
+
+\subsection{Open software, verification, and companion-system holds}
+\label{sec:limitations-holds}
+
+Within Paper~07's software boundary, five transparent limitations remain open at commit \texttt{96587d73}:
+\begin{enumerate}
+  \item \emph{Static \texttt{right\_hip\_roll} cyclic exceedance (\textbf{T1}):} The \tkqty{13.28}{\newton\meter} cyclic load versus \tkqty{13.00}{\newton\meter} \texttt{RS03} standstill rating (\texttt{strict=True} \texttt{xfail}) remains an open owner-decision hold pending \texttt{C4b} bench thermal-soak testing.
+  \item \emph{Cross-\hspace{0pt}file checkpoint pair atomicity (\textbf{G3}):} While gaps \textbf{G1} and \textbf{G2} were closed and regression-\hspace{0pt}tested at \texttt{96587d73}, the two-file pairs (\tkcode{learner.pt}/\tkcode{model.pt} and \tkcode{.trained_on.json}/\tkcode{.trained_model.json}) remain individually crash-atomic via \texttt{fsync} + \tkcode{os.replace()} rather than transactionally paired on POSIX filesystems.
+  \item \emph{Absence of training-curve logs:} No \tkpath{logs/train/<run>/progress.csv} file exists for shipped \texttt{walk.onnx} in the audited snapshot, precluding inclusion of training-curve plots.
+  \item \emph{Shipped-policy provenance drift and unexecuted \textbf{T2} subsets:} \texttt{trained\_model\_drift()} (\textbf{T1}) flags \num{12} lines across five drift categories on shipped \texttt{walk.onnx} (mass $+0.040\%$, \texttt{inertials\_sha256}, \texttt{noslip\_iterations=10}, and commit \texttt{95317e77} physics hashes), which also explains the small shift in carrying ankle-roll RMS from \tkqty{1.44}{\newton\meter} (\textbf{T2}) to \tkqty{1.47}{\newton\meter} (\textbf{T1}). While \texttt{run()}, \texttt{carry()}, \texttt{clock\_runs()}, \texttt{gate\_runs()}, and \texttt{torque\_check} are re-executed at \textbf{T1}, \texttt{START\_GRID}, \texttt{gait\_clashes()}, \texttt{test\_settle.py}, post-carry stand holds, and \texttt{--stress} remain \textbf{T2}, and the \texttt{clock\_runs} docstring in \tkpath{tools/walk_eval.py} remains stale despite \textbf{T1} refutation.
+  \item \emph{Synthetic-only system identification:} All \textbf{T1} system-identification fits in \cref{sec:exp-sysid} exercise the \tkqty{2}{\kilo\hertz} software \texttt{Rig}; zero physical bench logs exist.
+\end{enumerate}
+
+Across the broader \texttt{tk1} platform documented in companion monographs, parallel pre-fabrication holds also remain explicitly open prior to procurement and assembly: \texttt{L08}/\texttt{L09} countersink clearances and \texttt{P04} battery-strap slots (Paper~05~\cite{tk2026p05}), the \texttt{KLKD005} servo-feed fuse sizing and \texttt{VOLTS\_ORDER} stage-\texttt{C2} check (Paper~06~\cite{tk2026p06}), and the \texttt{TK1Face} iOS companion, which has never been compiled for or run on a physical iPhone (Paper~08~\cite{tk2026p08}).
+
+\subsection{Hardware bring-up plan (\texorpdfstring{\texttt{C1}--\texttt{C9}}{C1--C9}, future work)}
+\label{sec:limitations-bringup}
+
+Once physical parts are fabricated and procured, commissioning follows a gated sequence enforced by software tooling:
+(1)~stages \texttt{C1}--\texttt{C3} qualify the power board, CAN topology, and \tkqty{200}{\hertz} IMU bridge (\texttt{sysid.bench imu-log});
+(2)~stage \texttt{C4} runs free-output steps, chirps, and hanging-weight \texttt{hold} checks on bench plate \texttt{X01} to identify $(J, b, \tau_c, K_t)$ and loop delay, while \texttt{C4a} executes \tkqty{30}{\minute} \tkqty{0.5}{\hertz} bearing proof-load soaks (\tkqty{40}{\newton\meter} on \texttt{RS03}, \tkqty{20}{\newton\meter} on \texttt{RS02}) and \texttt{C4b} executes \tkqty{30}{\minute} clamped leg-plate thermal soaks at knee \tkqty{9.5}{\newton\meter} (\texttt{L03}) and ankle pitch \tkqty{7.7}{\newton\meter} (\texttt{L08}), directly resolving the \texttt{right\_hip\_roll} thermal hold;
+(3)~each fitted actuator is gated by \tkpath{sysid/fit.py} against \texttt{walk.trained\_on.json}; if any leg class triggers \texttt{FAIL} (or weighed fabricated parts differ by $> \tkqty{10}{\percent}$ from CAD), \tkpath{assets/actuator_models.json} and \tkpath{assets/inertials.json} are promoted, PPO is retrained with updated provenance sidecars, and the full \texttt{tools/walk\_eval.py --stress --long} suite is re-verified; and
+(4)~stage \texttt{C9} initiates standing and slow walking inside the workshop hoist under the procedural hoist interlock before any untethered locomotion is permitted.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+The \texttt{tk1} simulation, system-identification, and PPO training stack demonstrates that pre-hardware credibility in learned humanoid locomotion comes from closing verification seams across the entire software boundary rather than tuning policy-gradient objectives in isolation.
+Four architectural couplings carry the primary burden of trust at commit \texttt{96587d73}.
+First, compiling both the \tkqty{250}{\hertz} training model and the \tkqty{500}{\hertz} elliptic-cone evaluation model from one CAD-pinned generator---and running the exported ONNX binary through the unmodified \texttt{ControlLoop} $\to$ \texttt{SafeRobot} $\to$ \texttt{LocalBus} $\to$ \texttt{SimRobot} stack---eliminates train--deploy interface drift and exposes substep PD torque spikes invisible to \tkqty{250}{\hertz} telemetry.
+Second, elevating six MuJoCo warning counters, non-finite states, and clock rewinds into a fail-closed divergence latch ensures that solver blow-ups trip supervision immediately during evaluation and never corrupt episodic fall statistics during training.
+Third, pairing an exact unit-tested sagittal involution ($M_a^2 = I_{12}$, $M_o^2 = I_{47}$) with pre-load exact-dtype checks, virtual byte-span storage non-aliasing, float64 bias-corrected Adam carry-step bounds, and \texttt{fsync}'d atomic file writes prevents silent checkpoint and optimizer corruption across multi-chunk training runs.
+Fourth, binding \tkpath{sysid/fit.py} acceptance windows to \tkpath{sim/train/env.py:Ranges} and \tkcode{walk.trained_on.json} establishes an unambiguous software gate connecting future stage-\texttt{C4} bench tests to policy retraining.
+
+With \textbf{T1} reruns confirming all dynamic torque, tracking, endurance, and synthetic-rig identification gates alongside \textbf{T2}/\textbf{T3} regression and mutation suites---and with the static \texttt{right\_hip\_roll} exceedance (\tkqty{13.28}{\newton\meter} vs \tkqty{13.00}{\newton\meter}) and gap \textbf{G3} held transparently open---the software pipeline is ready to absorb physical bench data as soon as commissioning stage \texttt{C1} begins.

@@ -1,0 +1,517 @@
+% =============================================================================
+% Paper 07 (Volume II): tk1 Simulation, System Identification, and Hardened PPO
+% File: sections/03_methodology.tex
+% =============================================================================
+
+\section{Methodology}
+\label{sec:methodology}
+
+This section details the \texttt{tk1} locomotion architecture, binding mechanical specifications, dual-\hspace{0pt}fidelity rigid-\hspace{0pt}body simulation, firmware-\hspace{0pt}faithful actuation and thermal supervision, exact morphological symmetry, storage-\hspace{0pt}safe on-policy training, bench system identification, and end-to-end evaluation into one reproducible software pipeline.
+Every module, line count, and invariant described below is verified against commit \texttt{96587d73} on branch \tkcode{audit20261207/tk1-sim-kinebench-ios-r21} (\num{69} non-merge commits above base \texttt{167fc7ea}).
+
+\subsection{System overview and interfaces}
+\label{sec:method-overview}
+
+\begin{figure*}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_tk1_mujoco_multiview_render.pdf}
+  \caption{The \texttt{tk1} evaluation model spans \tkqty{1.063}{\meter} to the MJCF head box and \tkqty{1.119}{\meter} to the phone-frame envelope across five quasi-direct-drive actuator classes. Digital render of repository geometry (\texttt{assets/tk1.xml}, \num{200} lines, SHA-256 prefix \texttt{6046ddf8}, commit \texttt{96587d73}) at \texttt{qpos0} with all hinges at zero and the phone envelope from \texttt{cad/phone.py}; not a photograph, and no physical hardware exists. Panels (a)~left side, (b)~front, (c)~back, and (d)~three-quarter are orthographic views at one common scale (\tkqty{0.5}{\meter} bar). Links are tinted by actuator class (\texttt{RS03}, \texttt{RS06}, \texttt{RS02}, \texttt{RS00}, \texttt{EL05}, \texttt{STS3215} servos, unactuated torso, and phone envelope), and vertical field-of-view wedges in panel~(a) indicate the eye (\tkqty{62}{\degree}), depth (\tkqty{42.5}{\degree}), and rear phone (\tkqty{55}{\degree}) cameras.}
+  \label{fig:fig_tk1_mujoco_multiview_render}
+\end{figure*}
+
+\paragraph{Robot morphology and actuator classes}
+As defined in \tkpath{spec/robot.py} and \tkpath{spec/actuators.py} and rendered in \cref{fig:fig_tk1_mujoco_multiview_render}, \texttt{tk1} has a nominal CAD height of \tkqty{1.12}{\meter} (\tkqty{1.04}{\meter} excluding its phone head; in the \texttt{qpos0} MJCF primitive geometry, the head box reaches \tkqty{1.063}{\meter} and the \tkpath{cad/phone.py} phone-frame envelope reaches \tkqty{1.119}{\meter}, agreeing with the \tkqty{1.12}{\meter} specification to \tkqty{1}{\milli\meter}) and a CAD legged mass of \tkqty{21.762872}{\kilogram} against a \tkqty{21.88}{\kilogram} mass budget (including \tkqty{0.45}{\kilogram} of structural reserve across pelvis \texttt{P02} and hip-yaw brackets \texttt{L01}; mechanical details are given in Paper~05~\cite{tk2026p05}).
+One canonical upper module---torso \texttt{base}, two 5-DOF arms (\num{10} CAN joints), \texttt{neck}, \texttt{head}, and \num{4} Feetech \texttt{STS3215} serial servos (\texttt{neck\_pan}, \texttt{neck\_tilt}, \texttt{left\_gripper}, \texttt{right\_gripper})---bolts onto one of three lower modules: \texttt{LEGS} (floating base at \tkqty{0.505}{\meter}, \num{22} CAN joints including \num{12} leg DOFs), \texttt{WHEELS} (floating base at \tkqty{0.495}{\meter}, \num{2} drive wheels plus \num{2} frictionless casters), or \texttt{STAND} (fixed pedestal at \tkqty{0.495}{\meter}).
+Across the \texttt{LEGS} configuration, \num{22} CAN joints are driven by five RobStride quasi-direct-drive actuator classes: \texttt{RS03} (\tkqty{60}{\newton\meter} peak, \tkqty{20}{\newton\meter} rated, \tkqty{13.0}{\newton\meter} standstill) at hip roll, hip pitch, and knee; \texttt{RS06} (\tkqty{36}{\newton\meter} / \tkqty{11}{\newton\meter} / \tkqty{8.0}{\newton\meter}) at ankle pitch; \texttt{RS02} (\tkqty{17}{\newton\meter} / \tkqty{6}{\newton\meter} / \tkqty{6.0}{\newton\meter}) at hip yaw and shoulders; \texttt{RS00} (\tkqty{14}{\newton\meter} / \tkqty{5}{\newton\meter} / \tkqty{3.6}{\newton\meter}) at ankle roll, elbows, and drive wheels; and \texttt{EL05} (\tkqty{6}{\newton\meter} / \tkqty{1.8}{\newton\meter} / \tkqty{1.1}{\newton\meter}) at arm yaw and wrist roll.
+Arm joints additionally cap commanded torque via firmware parameter \texttt{LIMIT\_TORQUE} (\texttt{0x700B}) at \tkqty{9.0}{\newton\meter} (\texttt{RS02}), \tkqty{5.0}{\newton\meter} (\texttt{RS00}), and \tkqty{3.0}{\newton\meter} (\texttt{EL05}), approximately $2.5\times$ the worst-case \tkqty{0.5}{\kilogram} static hold torque; \cref{tab:actuator_classes} summarizes all five classes, their evaluation gates, and their unidentified placeholder joint dynamics.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{RobStride actuator classes, evaluation torque gates (\texttt{RATED\_MARGIN}~$= 1.3$, \texttt{PEAK\_MARGIN}~$= 1.2$), default derivative gains ($k_d$), and unidentified placeholder joint dynamics from \texttt{spec/actuators.py}, \texttt{spec/robot.py}, and \texttt{sim/model.py}. Arm joints enforce tighter torque caps (\texttt{RS02}: \tkqty{9.0}{\newton\meter}, \texttt{RS00}: \tkqty{5.0}{\newton\meter}, \texttt{EL05}: \tkqty{3.0}{\newton\meter}). Placeholder armature, friction loss, and damping match \texttt{walk.trained\_on.json} verbatim because \texttt{assets/actuator\_models.json} does not yet exist.}
+  \label{tab:actuator_classes}
+  \tkwide{\setlength{\tabcolsep}{2.9pt}\begin{tabular}{@{}llS[table-format=2.1]S[table-format=2.1]S[table-format=2.1]S[table-format=2.2]S[table-format=2.2]S[table-format=1.1]S[table-format=1.3]S[table-format=1.2]S[table-format=1.2]@{}}
+    \toprule
+    \tklabel{Class} & \tklabel{Assigned joints} & {\tklabel{Peak}} & {\tklabel{Rated}} & {\tklabel{Stall}} & {\tklabel{RMS}} & {\tklabel{Peak}} & {\tklabel{$k_d$}} & {\tklabel{Arm.}} & {\tklabel{Fric.}} & {\tklabel{Damp.}} \\
+          &                 & {(\tkunit{\newton\meter})} & {(\tkunit{\newton\meter})} & {(\tkunit{\newton\meter})} & {(\tkunit{\newton\meter})} & {(\tkunit{\newton\meter})} & {(\tkunit{\newton\meter\second\per\radian})} & {(\tkunit{\kilogram\meter\squared})} & {(\tkunit{\newton\meter})} & {(\tkunit{\newton\meter\second\per\radian})} \\
+    \midrule
+    \texttt{RS03} & Hip roll, hip pitch, knee   & 60.0 & 20.0 & 13.0 & 15.38 & 50.00 & 3.0 & 0.020 & 0.40 & 0.10 \\
+    \texttt{RS06} & Ankle pitch                 & 36.0 & 11.0 &  8.0 &  8.46 & 30.00 & 2.0 & 0.012 & 0.25 & 0.06 \\
+    \texttt{RS02} & Hip yaw, shoulders          & 17.0 &  6.0 &  6.0 &  4.62 & 14.17 & 1.5 & 0.006 & 0.15 & 0.04 \\
+    \texttt{RS00} & Ankle roll, elbows, wheels  & 14.0 &  5.0 &  3.6 &  3.85 & 11.67 & 1.0 & 0.005 & 0.12 & 0.03 \\
+    \texttt{EL05} & Arm yaw, wrist roll         &  6.0 &  1.8 &  1.1 &  1.38 &  5.00 & 0.5 & 0.002 & 0.06 & 0.02 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\paragraph{Control rates, observation contract, and runtime stack}
+To eliminate train--deploy interface drift, \tkpath{sim/train/env.py} imports joint ordering, action scaling, gait timing, and observation assembly directly from \tkpath{lowlevel/control.py}.
+The control loop runs at $\texttt{CONTROL\_RATE\_HZ} = \tkqty{250.0}{\hertz}$ ($\Delta t_{\text{ctrl}} = \tkqty{0.004}{\second}$) over four \num{1}~Mbit/s CAN buses (\texttt{LL=1}, \texttt{RL=2}, \texttt{LA=3}, \texttt{RA=4}; host identifier \texttt{0xFD}), while locomotion policy inference executes at $\texttt{POLICY\_RATE\_HZ} = \tkqty{50.0}{\hertz}$ ($\Delta t = \tkqty{0.020}{\second}$).
+Policy outputs $a_t \in \mathbb{R}^{12}$ map to leg joint position targets $q^* = q_{\text{def}} + \texttt{ACTION\_SCALE}\cdot a_t$ with $\texttt{ACTION\_SCALE} = \tkqty{0.25}{\radian}$.
+Nominal locomotion operates at gait period $\texttt{GAIT\_PERIOD} = \tkqty{0.7}{\second}$ with speed limits $\texttt{MAX\_SPEED} = (\tkqty{0.3}{\meter\per\second},\, \tkqty{0.15}{\meter\per\second},\, \tkqty{0.6}{\radian\per\second})$ (forward, lateral, yaw rate) and command deadband $\texttt{MIN\_COMMAND} = 0.1$.
+The actor consumes a \num{47}-dimensional proprioceptive observation vector
+\begin{equation}
+  \begin{aligned}
+    o_t = \big[\,& v^{\text{cmd}}_t \in \mathbb{R}^3,\; \omega_t \in \mathbb{R}^3,\; g_t \in \mathbb{R}^3, \\
+    & q_t - q_{\text{def}} \in \mathbb{R}^{12},\; \dot{q}_t \in \mathbb{R}^{12},\; a_{t-1} \in \mathbb{R}^{12},\; c(\phi_t) \in \mathbb{R}^2 \,\big]^\top,
+  \end{aligned}
+\end{equation}
+where $c(\phi) = (\sin 2\pi\phi, \cos 2\pi\phi)$ is the periodic gait clock; the asymmetric critic receives a \num{52}-dimensional privileged vector concatenating $o_t$ with body-frame base linear velocity $v_t \in \mathbb{R}^3$ and binary foot-contact flags $(c_{L,t}, c_{R,t}) \in \{0,1\}^2$~\cite{pinto2018asymmetric}.
+
+In runtime execution, high-level skills communicate over RPC with a single daemon that drives \texttt{SafeRobot}---the sole module permitted to build actuator CAN frames~\cite{tk2026p06}.
+Walking cannot be armed unless the operator explicitly confirms a workshop hoist interlock (\tkqty{30}{\minute} default timeout, \tkqty{60}{\minute} hard maximum), establishing a procedural boundary for initial bring-up.
+\Cref{fig:fig_sim_to_policy_pipeline_overview} traces the complete path from SHA-pinned CAD inertias through dual-variant MJCF synthesis, batched PPO training, atomic checkpointing, production-stack evaluation, and the unexercised bench and bring-up loops.
+
+\begin{figure*}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_sim_to_policy_pipeline_overview.pdf}
+  \caption{One CAD-pinned generator feeds both \tkqty{250}{\hertz} PPO training and \tkqty{500}{\hertz} stack evaluation while isolating unexercised physical paths. Solid arrows denote paths verified in code or simulation: \tkcode{build_mjcf()} emits the in-memory training model (\num{26} position actuators) and \tkcode{assets/tk1.xml} (\num{22} motors plus \num{4} servos); \texttt{WalkEnv} (\num{2048} environments, \num{64} variants) trains hardened PPO and writes \texttt{fsync}'d checkpoints (\tkcode{learner.pt}, \tkcode{model.pt}, \tkcode{walk.onnx}) and provenance sidecars (\tkcode{walk.trained_on.json}, \tkcode{walk.trained_model.json}); \tkcode{tools/walk_eval.py} evaluates the exported ONNX binary through \texttt{ControlLoop}, \texttt{SafeRobot}, \texttt{LocalBus}, and \texttt{SimRobot} while \tkcode{trained_model_drift()} flags \num{12} console lines in the \textbf{T1} rerun. Dashed edges denote unexercised physical paths (bench system identification and bring-up checks \texttt{C1}--\texttt{C9}); dotted edges indicate manual human promotion and retraining.}
+  \label{fig:fig_sim_to_policy_pipeline_overview}
+\end{figure*}
+
+\subsection{Dual-fidelity simulation model and provenance}
+\label{sec:method-dual-mjcf}
+
+\paragraph{Single-source MJCF synthesis}
+A single generator \texttt{build\_mjcf()} in \tkpath{sim/model.py} (\num{608} lines) synthesizes both MuJoCo~\cite{todorov2012mujoco} XML variants from the canonical kinematic tree and CAD inertia table (\tkpath{assets/inertials.json}), falling back to lumped solid-box inertias in \tkpath{sim/estimate.py} whenever CAD exports are absent.
+\Cref{tab:dual_mjcf} details the exact differences between the training variant (\tkcode{training=True}) used inside \texttt{WalkEnv} and the evaluation variant (\tkcode{training=False}, checked into \tkpath{assets/tk1.xml}, \num{200} lines, SHA-256 \texttt{6046ddf8...}) used by \texttt{SimRobot} and \tkpath{tools/walk_eval.py}.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Dual-fidelity MuJoCo variants emitted by \texttt{build\_mjcf()} (\texttt{sim/model.py}). Both share the same kinematic tree, link inertias, and contact bitmasks while separating fast implicit CPU rollout throughput from stiff elliptic-cone, firmware-in-the-loop evaluation.}
+  \label{tab:dual_mjcf}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.22in}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{Element} & \tklabel{Training variant} (\tkcode{training=True}) & \tklabel{Evaluation variant} (\tkcode{assets/tk1.xml}) \\
+    \midrule
+    Timestep & \tkqty{0.004}{\second} (\tkqty{250}{\hertz}; \num{5} substeps per \tkqty{50}{\hertz} policy step) & \tkqty{0.002}{\second} (\tkqty{500}{\hertz}; \num{2} substeps per \tkqty{250}{\hertz} control tick) \\
+    Integrator & \texttt{implicitfast} & \texttt{implicitfast} \\
+    Contact solver & Default pyramidal cone, no \texttt{noslip} pass & \texttt{cone="elliptic"}, \texttt{impratio="10"}, \texttt{noslip\_iterations="10"} \\
+    RobStride actuators & \texttt{<position kp="j.kp" kv="j.kd" ctrlrange="lower..upper" forcerange="$\pm$limit"/>} & \texttt{<motor ctrlrange="$\pm$peak\_torque"/>} driven by \texttt{SimActuator} over \texttt{LocalBus} CAN \\
+    \texttt{STS3215} servos (\num{4}) & \texttt{<position kp="8" kv="0.4"/>}, $\pm\tkqty{3.0}{\newton\meter}$ neck, $\pm\tkqty{1.5}{\newton\meter}$ grippers & Identical \\
+    Sensors & \texttt{imu\_gyro}, \texttt{imu\_accel}, \texttt{imu\_quat}, plus \texttt{\{left,right\}\_contact}, \texttt{sole\_velocity}, \texttt{sole\_position} & \texttt{imu\_gyro}, \texttt{imu\_accel}, \texttt{imu\_quat} on \texttt{imu} site at $(-0.012,-0.100,0.143832)\,\tkunit{\meter}$ \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+Contact geometry uses explicit collision bitmasks: visual link shells carry \texttt{contype="0"} and \texttt{conaffinity="0"} (self-collision is instead audited directly against exact B-Rep CAD geometry during gait clash replay), foot soles and wheels carry \texttt{1/1}, \mbox{SO-101} gripper jaw pads carry \texttt{2/2} with \texttt{condim="6"} and high sliding friction (\num{1.5}), world props carry \texttt{3/3} with \texttt{condim="4"}, and the \tkqty{20}{\meter}$\times$\tkqty{20}{\meter} floor carries \texttt{1/3}.
+Enabling \texttt{noslip\_iterations="10"} with elliptic friction cones in the evaluation model resolves soft-contact creep observed earlier, where a \tkqty{0.15}{\kilogram} grasped cylinder slipped out of closed gripper jaws within \tkqty{10}{\second} despite nominal normal force.
+
+\paragraph{Sim-to-sim discretization and contact-cone asymmetry}
+The two variants create a deliberate sim-to-sim transfer test inside software before hardware exists.
+During training ($\Delta t_{\text{train}} = \tkqty{4}{\milli\second}$), MuJoCo's \texttt{<position>} actuators under \texttt{implicitfast} fold derivative damping $-k_d \dot{q}_{k+1}$ implicitly into the effective mass matrix $(\symbf{M} + \Delta t_{\text{train}}\symbf{D})\Delta\dot{q}$ with pyramidal friction cones, whereas \texttt{WalkEnv.\_torque()} computes reward torque penalties from explicit pre-substep states.
+In contrast, evaluation ($\Delta t_{\text{eval}} = \tkqty{2}{\milli\second}$) drives \texttt{<motor>} actuators with explicit zero-order-hold CAN torques computed by \texttt{SimActuator} at \tkqty{250}{\hertz} (one update every two substeps) under elliptic friction cones, \texttt{impratio=10}, and \num{10} no-slip solver iterations.
+Passing every evaluation gate without retraining therefore verifies policy transfer across integrator discretization, contact-cone geometry, and actuator causality.
+
+\paragraph{Exact 3D rigid-body composition and runtime payload mutation}
+Rigid link composition in \texttt{combine(a, b)} and runtime hand-payload attachment in \texttt{set\_hand\_payload()} compute exact mass-weighted centers of mass and parallel-axis inertia tensors~\cite{lynch2017modernrobotics}:
+\begin{equation}
+  \symbf{I}_{\text{total}} = \sum_{p \in \{a,b\}} \left[\symbf{I}_p + m_p\!\left(\|\symbf{r}_p\|_2^2 \symbf{I}_3 - \symbf{r}_p \symbf{r}_p^\top\right)\right], \qquad \symbf{r}_p = \symbf{c}_p - \symbf{c}_{\text{total}}.
+\end{equation}
+When attaching a point payload of mass $m_{\text{load}} \ge 0$ at hand-frame coordinates $\texttt{GRIP} = (0.013,\allowbreak 0.0,\allowbreak -0.095)\,\tkunit{\meter}$, \tkcode{set_hand_payload()} rejects negative or non-finite masses, computes the composite symmetric eigendecomposition via \tkcode{np.linalg.eigh}, negates the first eigenvector whenever $\det(\symbf{V}) < 0$ to guarantee a proper rotation in $SO(3)$ before converting to \texttt{body\_iquat}, and calls \tkcode{mujoco.mj_setConst} on a \emph{scratch} \texttt{MjData} instance so mass constants update without resetting live simulation coordinates, followed by \texttt{mj\_forward}.
+Round-trip parallel-axis composition agrees with analytical values to better than $10^{-12}$.
+
+\paragraph{Placeholder joint dynamics and cryptographic provenance}
+Because physical bench measurements do not yet exist (\tkpath{assets/actuator_models.json} is absent), \texttt{joint\_dynamics()} falls back to the class-level placeholder constants in \cref{tab:actuator_classes}; inspection of \tkpath{assets/policies/walk.trained_on.json} confirms exact equality with these placeholders.
+To prevent silent drift between CAD, physics settings, and trained binaries, \texttt{record\_trained\_on()} stages, \texttt{fsync}s, and atomically replaces two provenance sidecars beside every exported policy:
+\begin{enumerate}
+  \item \textbf{Actuator file} (\tkcode{.trained_on.json}): stores active \texttt{armature}, \texttt{friction\_loss}, and \texttt{damping} values for all five actuator classes used during training;
+  \item \textbf{Model file} (\tkcode{.trained_model.json}): stores total and per-body masses (\tkcode{total_mass_kg}, \tkcode{body_mass_kg}), the inertia digest (\tkcode{inertials_sha256}), training and evaluation option maps (\tkcode{training_options}, \tkcode{evaluation_options}), and physics digests (\tkcode{training_physics_sha256}, \tkcode{evaluation_physics_sha256}). Each digest comes from \tkcode{_physics(xml)}, which strips visual tags (\texttt{<camera>}, \texttt{<light>}, \texttt{<asset>}) and separately audited fields (\texttt{<inertial>}, \texttt{<option>}, \texttt{rgba}, \texttt{material}, \texttt{mass}) before canonical XML serialization.
+\end{enumerate}
+
+At commit \texttt{96587d73}, running \tkcode{trained_model_drift()} on the shipped \tkcode{walk.trained_model.json} (from historical training commit \texttt{ecdeea8}) in the \textbf{T1} rerun (\tkpath{raw_materials/walk_eval_T1.json}) emits \num{12} console lines spanning \emph{five} drift categories:
+(1)~\emph{mass drift} across seven bodies (\texttt{head}, \tkcode{left/right_ankle}, \tkcode{left/right_hip_yaw_link}, and \tkcode{left/right_shoulder_roll_link}) shifting total mass from \tkqty{21.754276}{\kilogram} to \tkqty{21.762872}{\kilogram} ($+\tkqty{0.008596}{\kilogram}$ or $+0.040\%$);
+(2)~\emph{inertia-table digest drift} (\texttt{inertials\_sha256} prefix \texttt{bca4f595} $\to$ \texttt{62892c33});
+(3)~\emph{evaluation solver-option drift} (\texttt{noslip\_iterations} unset at training and \texttt{"10"} now); and
+(4--5)~\emph{canonical training and evaluation physics-hash drift} (\tkcode{training_physics_sha256} and \tkcode{evaluation_physics_sha256}), because commit \texttt{95317e77} updated \tkcode{GRIPPER_TORQUE_LIMIT} from \tkqty{2.5}{\newton\meter} to \tkqty{1.5}{\newton\meter}, \texttt{IMU\_POS}, and foot sole site coordinates, all of which \tkcode{_physics()} intentionally retains.
+
+\subsection{Actuator, thermal, and overload models}
+\label{sec:method-actuator-thermal}
+
+\begin{figure*}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_actuator_thermal_divergence_model.pdf}
+  \caption{Firmware-faithful torque clamping, coupled thermal/overload supervision, and latched divergence share one fail-closed safety path across simulation and host code. (a)~Top lane: \texttt{SimActuator.output\_torque()} enforces a \tkqty{0.1}{\second} CAN watchdog, 11-scalar finiteness gate, and two-stage nested saturation; the right trace shows one \texttt{RS03} drive clamping \tkqty{90}{\newton\meter} to \tkqty{60}{\newton\meter} before dropping to \tkqty{0}{\newton\meter} after a \tkqty{0.1}{\second} watchdog lapse. (b)~Middle lane: the \tkqty{120}{\second} winding thermal model (\tkqty{110}{\celsius} supervisor trip; \tkqty{135}{\celsius}/\tkqty{145}{\celsius} drive fault) runs alongside the supervisor's standstill overload integrator ($u > 0.5$ walk refusal, $u > 0.8$ trip), verified analytically and in simulation on \texttt{RS03} from \tkqty{25}{\celsius}. (c)~Bottom lane: six MuJoCo warning counters, non-finite states, or clock rewinds latch \texttt{SimRobot} frozen while advancing a monotonic clock, tripping \texttt{SafeRobot} and failing \texttt{walk\_eval} closed; injecting \texttt{BADQACC} at \tkqty{0.3}{\second} cuts left-knee torque to \tkqty{0}{\newton\meter} and freezes base height at \tkqty{0.493}{\meter}.}
+  \label{fig:fig_actuator_thermal_divergence_model}
+\end{figure*}
+
+\Cref{fig:fig_actuator_thermal_divergence_model} summarizes the coupled actuation, thermal, overload, and divergence latch shared across evaluation and runtime simulation.
+
+\paragraph{Firmware-faithful actuator law}
+Each simulated joint uses a \texttt{SimActuator} instance (\tkpath{sim/actuator.py}, \num{290} lines) bound to one of four in-process \texttt{LocalBus} CAN channels (bounded \num{4096}-frame ring buffer).
+\texttt{SimActuator} implements RobStride's 29-bit private CAN protocol~\cite{iso11898_1_2015} across nine frame types (\texttt{CONTROL}, \texttt{FEEDBACK}, \texttt{ENABLE}, \texttt{STOP}, \texttt{SET\_ZERO}, \texttt{READ\_PARAM}, \texttt{WRITE\_PARAM}, \texttt{FAULT}, \texttt{GET\_ID}), including volatile RAM reset on motor-branch power cut (clearing \texttt{can\_timeout} and restoring \texttt{torque\_limit} to $\tau_{\text{peak}}$) and Type-21 fault-frame emission whenever the fault set changes.
+Before computing torque, \tkcode{output_torque(now)} enforces a \tkqty{0.1}{\second} CAN watchdog~\cite{koopman2010better} and an 11-scalar finiteness gate over $q - q_0$, $\dot{q}$, $T$, $q^*$, $\dot{q}^*$, $k_p$, $k_d$, $\tau_{\text{ff}}$, $s$, $\tau_{\text{limit}}$, and $V_{\text{bus}}$; any violation or non-finite intermediate drops the drive to \tkcode{Mode.RESET} with zero torque.
+In \tkcode{Mode.RUN}, applied torque obeys the two-stage nested saturation law (\tkpath{sim/actuator.py}:250--262) in \cref{eq:sim-actuator}:
+\begin{equation}
+  \begin{aligned}
+    \tau_{\text{wanted}} &= k_p\big(q^* - (q - q_0)\big) + k_d\big(\dot{q}^* - \dot{q}\big) + \tau_{\text{ff}}, \\
+    \tau_{\text{lim}} &= \min\!\big(\tau_{\text{peak}},\, \max(0, \tau_{\text{limit}})\big), \\
+    \tau_{\text{applied}} &= \operatorname{clip}\!\Big(s \cdot \operatorname{clip}\!\big(\tau_{\text{wanted}}, -\tau_{\text{lim}}, \tau_{\text{lim}}\big),\; -\tau_{\text{peak}},\, \tau_{\text{peak}}\Big),
+  \end{aligned}
+  \label{eq:sim-actuator}
+\end{equation}
+where $q_0$ is the stored zero offset, $\tau_{\text{limit}}$ is the active \texttt{LIMIT\_TORQUE} (\texttt{0x700B}) cap (\tkqty{9}{\newton\meter}, \tkqty{5}{\newton\meter}, and \tkqty{3}{\newton\meter} on arm joints), and $s$ is the domain-\hspace{0pt}randomization strength multiplier.
+Applying the outer clamp $[-\tau_{\text{peak}}, +\tau_{\text{peak}}]$ after scaling in \cref{eq:sim-actuator} guarantees that $s > 1$ never produces super-physical torque exceeding the actuator rating.
+
+\paragraph{Winding thermal model and drive over-temperature trip}
+At every \tkqty{500}{\hertz} evaluation physics step ($\Delta t_{\text{eval}} = \tkqty{0.002}{\second}$), \texttt{SimActuator.heat()} advances a first-order copper-loss winding temperature model (\tkpath{sim/actuator.py}:264--290):
+\begin{equation}
+  \begin{aligned}
+    T_{\text{target}}(\tau) &= T_{\text{amb}} + \tkqty{85.0}{\celsius}\left(\frac{\tau}{\tau_{\text{stall}}}\right)^2, \\
+    T_{k+1} &= T_k + \frac{\Delta t}{\tau_{\text{th}}}\big(T_{\text{target}}(\tau_{\text{applied}}) - T_k\big),
+  \end{aligned}
+  \label{eq:winding-thermal}
+\end{equation}
+with $T_{\text{amb}} = \tkqty{25.0}{\celsius}$ and thermal time constant $\tau_{\text{th}} = \tkqty{120.0}{\second}$.
+By construction, sustaining $|\tau_{\text{applied}}| = \tau_{\text{stall}}$ converges to $T_{\text{target}} = \tkqty{110.0}{\celsius}$, coinciding with the supervisor's software trip threshold $\texttt{LIMITS.temperature\_trip} = \tkqty{110.0}{\celsius}$ (\cref{tab:supervisor_limits}).
+Non-finite or negative $\Delta t$, non-finite torque or temperature, and arithmetic overflow drop the drive to \texttt{Mode.RESET} with zero torque without poisoning $T_k$.
+In addition to the supervisor's \tkqty{110.0}{\celsius} software threshold, \texttt{SimActuator.heat()} explicitly models each actuator's hardware drive over-temperature fault threshold (\tkpath{spec/actuators.py}: \tkqty{145.0}{\celsius} on \texttt{RS03} and \texttt{RS00}; \tkqty{135.0}{\celsius} on \texttt{RS06}, \texttt{RS02}, and \texttt{EL05}): whenever $T_{k+1} > T_{\text{over}}$, the actuator adds \texttt{"overtemperature"} to its fault set and transitions to \texttt{Mode.RESET}.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Core \texttt{Supervisor} runtime limits enforced identically in simulation and host supervision (\texttt{lowlevel/safety.py}).}
+  \label{tab:supervisor_limits}
+  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xr@{}}
+    \toprule
+    \tklabel{Parameter} & \tklabel{Role} & \tklabel{Threshold} \\
+    \midrule
+    \texttt{still\_timeout}      & Max walk-to-stand settle latency & \tkqty{3.0}{\second} \\
+    \texttt{max\_tilt}           & Torso inclination trip limit     & \tkqty{45}{\degree} \\
+    \texttt{command\_timeout}    & Host command freshness window    & \tkqty{0.05}{\second} \\
+    \texttt{actuator\_watchdog}  & Drive CAN frame timeout          & \tkqty{0.10}{\second} \\
+    \texttt{temperature\_trip}   & Software winding trip threshold  & \tkqty{110.0}{\celsius} \\
+    \texttt{cooling\_time}       & Overload decay constant $T_{\text{cool}}$ & \tkqty{600.0}{\second} \\
+    \texttt{overload\_walk}      & Walk-refusal allowance gate      & \num{0.50} \\
+    \texttt{overload\_trip}      & Immediate damping trip gate      & \num{0.80} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Supervisor standstill overload integrator}
+Separately from the winding temperature, \texttt{Supervisor} (\tkpath{lowlevel/safety.py}, \num{1006} lines at commit \texttt{96587d73}) integrates a dimensionless overload allowance $u_j \ge 0$ for each joint $j$ directly from the vendor standstill curve $\{(\tau_i, t_i)\}_{i=1}^{n}$.
+Let $\tau_0 = 1.02\,\tau_{\text{stall}}$ and $t_0 = \tkqty{3600.0}{\second}$ define the lower bracket anchor above continuous standstill torque.
+The allowed hold time $t_{\text{allow}}(\tau)$ is piecewise across four regions (\tkpath{lowlevel/safety.py}:261--284):
+\begin{equation}
+  t_{\text{allow}}(\tau) =
+  \begin{cases}
+    t_n, & \text{if } |\tau| \text{ non-finite or } |\tau| \ge \tau_n, \\
+    +\infty, & \text{if } |\tau| \le \tau_{\text{stall}}, \\
+    \tkqty{3600.0}{\second}, & \text{if } \tau_{\text{stall}} < |\tau| \le 1.02\,\tau_{\text{stall}}, \\
+    \exp\!\big(\ln t_{\text{lo}} + \alpha \ln(t_{\text{hi}} / t_{\text{lo}})\big), & \text{if } 1.02\,\tau_{\text{stall}} < |\tau| < \tau_n,
+  \end{cases}
+  \label{eq:allowed-seconds}
+\end{equation}
+where $\alpha = \ln(|\tau|/\tau_{\text{lo}}) / \ln(\tau_{\text{hi}}/\tau_{\text{lo}})$, and $(\tau_{\text{lo}}, t_{\text{lo}})$, $(\tau_{\text{hi}}, t_{\text{hi}})$ are the adjacent bracket points enclosing $|\tau|$ in $\{(\tau_0, t_0)\} \cup \{(\tau_i, t_i)\}_{i=1}^{n}$.
+The flat \tkqty{3600.0}{\second} plateau on $(\tau_{\text{stall}},\allowbreak 1.02\,\tau_{\text{stall}}]$ prevents an unbounded jump right above the standstill rating, while non-finite torque fails closed to the shortest tabulated duration $t_n$.
+(\texttt{RS06}'s vendor table specifies two consecutive \tkqty{1}{\second} entries at \tkqty{30}{\newton\meter} and \tkqty{36}{\newton\meter}, yielding a flat \tkqty{1.0}{\second} segment across \tkqtyrange{30}{36}{\newton\meter}.)
+
+With control step clamped to $\Delta t \in [0, 0.1]\,\tkunit{\second}$, the supervisor updates $u_j$ via
+\begin{equation}
+  \begin{aligned}
+    u_j &\leftarrow
+    \begin{cases}
+      u_j + \dfrac{\Delta t}{t_{\text{allow}}(\tau_j)}, & \text{if } t_{\text{allow}}(\tau_j) < \infty, \\[8pt]
+      \max\!\left(0,\; u_j - \dfrac{m_j\,\Delta t}{T_{\text{cool}}}\right), & \text{if } t_{\text{allow}}(\tau_j) = \infty,
+    \end{cases} \\
+    m_j &= \max\!\left(0,\, 1 - \left(\frac{\tau_j}{\tau_{\text{stall},j}}\right)^2\right),
+  \end{aligned}
+  \label{eq:overload-integrator}
+\end{equation}
+with $T_{\text{cool}} = \tkqty{600.0}{\second}$.
+Two thresholds govern runtime execution: if any joint reaches $u_j > 0.5$ (or non-finite), \texttt{Supervisor.walk\_rest()} refuses new walks and computes the stand-hold recovery duration; if any joint exceeds $u_j > 0.8$ or becomes non-finite, the supervisor immediately trips to \texttt{Mode.DAMPING} (IEC~60204-1 Stop Category~1 behavior~\cite{iec60204_1_2016,iso13849_1_2023,tk2026p06}).
+Together with the remaining runtime limits in \cref{tab:supervisor_limits}, \cref{fig:fig_thermal_overload_law_curves} plots the analytic model laws of \cref{eq:winding-thermal,eq:allowed-seconds,eq:overload-integrator} across all five actuator classes.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_thermal_overload_law_curves.pdf}
+  \caption{Continuous standstill torque aligns the \tkqty{110}{\celsius} winding trip with the onset of overload accrual while halting recovery cooling across all five drive classes. Analytic model laws from \texttt{sim/actuator.py} and \texttt{lowlevel/safety.py}, not hardware measurements. (a)~Steady-state winding temperature $T_{\text{ss}} = 25 + 85 r^2$ crossing the \tkqty{110}{\celsius} supervisor trip at $r = 1$ beneath the \tkqtyrange{135}{145}{\celsius} drive-fault band. (b)~First-order step responses ($\tau_{\text{th}} = \tkqty{120}{\second}$) from \tkqty{25}{\celsius} for $r \in \{0.5, 0.8, 1.0\}$. (c)~Log--log allowed hold time $t_{\text{allow}}(\tau)$ from \texttt{allowed\_seconds()} and \texttt{spec/actuators.py} \texttt{stall\_curve} points, anchored at $(1.02\,\tau_{\text{stall}}, \tkqty{3600}{\second})$ with infinite allowance for $r \le 1$. (d)~Cooling multiplier $m(r) = \max(0, 1 - r^2)$, vanishing for $r \ge 1$.}
+  \label{fig:fig_thermal_overload_law_curves}
+\end{figure}
+
+\subsection{Numerical divergence as a safety event}
+\label{sec:method-divergence}
+
+In a simulation stack that mirrors the robot's safety architecture~\cite{leveson2012safer,avizienis2004dependable}, a physics-solver blow-up must behave as a latched hardware fault rather than a silent reset.
+MuJoCo's default behavior upon encountering non-finite state or arena overflow can reset \texttt{data.time} to zero, which would silently corrupt watchdog timers, IMU freshness checks, and episodic rollouts.
+
+\paragraph{Physics latch}
+The \texttt{SimRobot} wrapper (\tkpath{sim/world.py}, \num{495} lines) monitors six \tkcode{mjWARN_} counters (\texttt{BADQPOS}, \texttt{BADQVEL}, \texttt{BADQACC}, \texttt{BADCTRL}, \texttt{CONTACTFULL}, and \texttt{CNSTRFULL}), checks that simulated time, positions, and velocities (\tkcode{data.time}, \tkcode{qpos}, \tkcode{qvel}) stay finite, and enforces monotonic time against \texttt{\_last\_finite\_time}.
+Whenever any trigger fires, \tkcode{_latch_diverged()} permanently sets \tkcode{self._diverged = True}, clamps \tkcode{data.time} to a monotonic finite floor, snapshots warning baselines, cuts power to every \texttt{SimActuator} (dropping each drive to \tkcode{Mode.RESET} with zero torque and cleared volatile \texttt{can\_timeout}), and drains stale CAN bus queues.
+Post-latch, \texttt{step()} becomes a no-op so physics remains frozen, while \tkcode{sleep_until()} advances the monotonic clock forward without stepping physics so the control loop executes its next tick deterministically.
+Every downstream sensor and camera accessor fails closed: \tkcode{read_imu()} returns \texttt{None}, \tkcode{servo_angles()} returns \texttt{\{\}}, \tkcode{phone_pose()} returns \texttt{[]}, and both \texttt{render()} and \tkcode{set_hand_payload()} raise a \texttt{RuntimeError} requiring daemon restart (\texttt{"simulation diverged: restart the daemon"}).
+
+\paragraph{Supervisor escalation, training isolation, and gating}
+Inside the production stack, \tkcode{SafeRobot.check_diverged()} checks both \tkcode{hardware.diverged} and \tkcode{isfinite(hardware.now())} on every \texttt{command()} and \texttt{reset()} call, invoking \tkcode{supervisor.trip(SIMULATION_DIVERGED, force_reason=True)} on the first tick regardless of body type or timeout window so divergence never masquerades as a \tkqty{50}{\milli\second} IMU timeout.
+\tkcode{ControlLoop.check_diverged()} transitions immediately to \tkcode{Behaviour.IDLE} and cancels active skills.
+
+Inside batched training (\tkpath{sim/train/env.py}), \texttt{WalkEnv.step()} constructs a per-environment boolean mask:
+\begin{equation}
+  \begin{aligned}
+    \text{diverged}_i =\; &\neg\operatorname{isfinite}(a_i) \lor \neg\operatorname{isfinite}(u_i) \lor \neg\operatorname{isfinite}(t_{\text{before},i}) \\
+    &\lor \big(t_{\text{after},i} < t_{\text{before},i} + \Delta t - 0.5\,\Delta t_{\text{train}}\big) \\
+    &\lor \neg\operatorname{isfinite}(s_{\text{after},i}) \lor \neg\operatorname{isfinite}(y_{\text{after},i}) \\
+    &\lor \neg\operatorname{isfinite}(r_i) \lor \neg\operatorname{isfinite}(\overline{\tau^2}_i),
+  \end{aligned}
+  \label{eq:env-divergence}
+\end{equation}
+where the time inequality in \cref{eq:env-divergence} catches both MuJoCo auto-resets ($t_{\text{after}} = 0$) and early substep warning aborts ($t_{\text{after}} < t_{\text{before}} + \tkqty{0.018}{\second}$).
+For diverged environments only, \texttt{WalkEnv} clears the fall flag, zeroes all reward terms, emits finite placeholder observations, marks the episode as \texttt{timed\_out} so PPO bootstraps rather than injecting a false $-200\,\Delta t$ fall penalty~\cite{pardo2018timelimits}, and resets immediately.
+\texttt{RolloutStats} (\tkpath{sim/train/train.py}) excludes diverged terminations from \texttt{fall\_share} and \texttt{episode\_seconds} while recording \texttt{diverged} and \texttt{diverged\_share} explicitly in \texttt{progress.csv}.
+During evaluation in \tkpath{tools/walk_eval.py}, any latched divergence fails the gate closed unconditionally.
+
+\subsection{Batched environment, domain randomization, and reward}
+\label{sec:method-env}
+
+\paragraph{Batched CPU rollout architecture}
+\texttt{WalkEnv} (\tkpath{sim/train/env.py}, \num{473} lines) advances \num{2048} parallel environments across \num{64} pre-randomized \texttt{(hanging, carrying)} \texttt{MjModel} pairs using MuJoCo's multi-threaded C rollout pool (\texttt{mujoco.rollout.Rollout})~\cite{todorov2012mujoco,rudin2022learning}.
+Each \tkqty{50}{\hertz} policy step ($\Delta t = \tkqty{0.020}{\second}$) executes \num{5} physics substeps at $\Delta t_{\text{train}} = \tkqty{0.004}{\second}$ over \tkqty{20}{\second} episodes (\num{1000} steps), with velocity commands resampled every \tkqty{4}{\second} (staggered per environment to avoid synchronized transients) and lateral velocity pushes applied every \tkqty{6}{\second}.
+When a command returns to zero, a one-stride grace window ($\texttt{CLOSING\_STEPS} = \num{35}$ steps $= \tkqty{0.7}{\second}$) pays full contact reward regardless of foot state so the policy brings its feet side by side before handing off to the stiff stand hold rather than stopping staggered.
+Half of all model variants assign a payload to the left hand and half to the right; at reset, $\texttt{carry\_share} = 0.5$ selects the carrying variant with that arm folded into \texttt{carry\_pose} and a randomized mass $m_{\text{load}} \in [0, 0.6]\,\tkunit{\kilogram}$ attached at \texttt{GRIP}.
+
+To close the substep torque-aliasing gap between \tkqty{50}{\hertz} policy outputs and \tkqtyrange{250}{500}{\hertz} drive physics, \texttt{WalkEnv} applies a discrete per-episode action delay of $\{0, 1, 2\}$ substeps (\tkqty{0}{\milli\second}, \tkqty{4}{\milli\second}, or \tkqty{8}{\milli\second}) by holding \texttt{previous\_ctrl} across the delayed prefix, and evaluates exact per-substep PD torque across all \num{5} substeps using each environment's own randomized $(k_p, k_d)$ gains from the pre-substep state.
+An exponential moving average with window $T_{\text{RMS}} = \tkqty{4.0}{\second}$ tracks per-joint mean-square torque:
+\begin{equation}
+  \overline{\tau^2}_{t,j} = \overline{\tau^2}_{t-1,j} + \frac{\Delta t}{\tkqty{4.0}{\second}}\!\left(\frac{1}{5}\sum_{k=0}^{4} \tau_{t,k,j}^2 - \overline{\tau^2}_{t-1,j}\right).
+  \label{eq:env-rms}
+\end{equation}
+An episode terminates as a fall if projected gravity satisfies $g_z > -0.7$ (tilt exceeding $\arccos(0.7) \approx \tkqty{45.57}{\degree}$) or base height drops below \tkqty{0.28}{\meter}, strictly masked by $\neg\text{diverged}$.
+
+\paragraph{Domain randomization and 25-term reward alignment}
+Following established dynamics randomization~\cite{tobin2017domain,peng2018sim2real}, \texttt{WalkEnv} randomizes commands (forward \tkqtyrange{-0.3}{0.6}{\meter\per\second}, lateral $\pm\tkqty{0.2}{\meter\per\second}$, yaw rate $\pm\tkqty{0.8}{\radian\per\second}$, standing share \num{0.25}), contact friction ($[0.5, 1.2]$), torso mass delta (\tkqtyrange{-1.0}{2.0}{\kilogram}, then \tkcode{mj_setConst}), independent actuator $(k_p, k_d)$ gain scales ($[0.85, 1.15]$), joint armature scaling ($\times[0.7, 1.5]$), friction-loss scaling ($\times[0.5, 2.0]$), encoder offsets ($\pm\tkqty{0.02}{\radian}$), pushes ($\pm\tkqty{0.4}{\meter\per\second}$), payloads (\tkqtyrange{0}{0.6}{\kilogram}), and uniform observation noise (gyro $\pm\tkqty{0.2}{\radian\per\second}$, gravity $\pm 0.05$, $q \pm\tkqty{0.01}{\radian}$, $\dot{q} \pm\tkqty{1.0}{\radian\per\second}$); full distributions appear in \cref{app:randomization}.
+
+Per-step reward sums \num{25} weighted terms $r_t = \Delta t \sum_{k=1}^{25} w_k \phi_k(s_t, a_t)$ spanning velocity tracking, kinematic regularization, periodic gait shaping~\cite{siekmann2021periodic}, torque budgeting, posture and stance alignment, and survival or termination (complete table in \cref{app:rewards}).
+The torque-budget terms import \tkcode{RATED_MARGIN}~$= 1.3$ and \tkcode{PEAK_MARGIN}~$= 1.2$ directly from \tkpath{tools/walk_eval.py}, defining
+\begin{equation}
+  \tau_{\text{rating},j} = \frac{\tau_{\text{rated},j}}{1.3}, \qquad \tau_{\text{budget},j} = 0.9 \cdot \frac{\tau_{\text{peak},j}}{1.2},
+\end{equation}
+and charging penalties whenever the \tkqty{4}{\second} running RMS in \cref{eq:env-rms} exceeds $0.8\,\tau_{\text{rating},j}$ (term \tkcode{torque_over_rating}, weight $-10.0$) or any physics substep exceeds $\tau_{\text{budget},j}$ (term \tkcode{torque_over_budget}, weight $-2.0$).
+Training objectives therefore target the exact margins that the evaluation harness enforces.
+
+\subsection{Exact symmetry involution}
+\label{sec:method-symmetry}
+
+Rather than relying on hand-typed index maps prone to sign errors~\cite{yu2018symmetric,mittal2024symmetry}, \tkpath{sim/train/symmetry.py} (\num{50} lines) constructs exact sagittal ($XZ$-plane) reflection operators directly from \tkpath{spec/robot.py:LEG_JOINTS} (\cref{fig:fig_symmetry_involution_operator}).
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_symmetry_involution_operator.pdf}
+  \caption{Deriving $M_a$ and $M_o$ directly from the canonical joint table guarantees exact involution ($M_a^2 = I_{12}$, $M_o^2 = I_{47}$) and mirror-invariant observation normalization. (a)~Leg skeleton mirrored across the $XZ$ plane pairing joints $i \leftrightarrow i+6$ with sign chips $s = (-1,-1,+1,+1,+1,-1)$. (b)~Negating the gait clock shifts phase by $+1/2$, swapping left-swing $(0.05,0.45)$ and right-swing $(0.55,0.95)$ intervals. (c)~\num{47}-D observation reflection probed from \texttt{mirror\_observation}. (d)~Shared actor $\mu_\theta$ trained against stop-gradient target $\operatorname{sg}[M_a \mu_\theta(o)]$ with actor normalizer fit on $[o;\, M_o o]$, while the \num{52}-D privileged critic remains unmirrored.}
+  \label{fig:fig_symmetry_involution_operator}
+\end{figure}
+
+Ordered per leg as (\texttt{hip\_yaw}, \texttt{hip\_roll}, \texttt{hip\_pitch}, \texttt{knee}, \texttt{ankle\_pitch}, \texttt{ankle\_roll}) for left ($0\text{--}5$) then right ($6\text{--}11$), let $P \in \{0,1\}^{12\times 12}$ be the disjoint transposition swapping $i \leftrightarrow i + 6$ and let $s = (-1, -1, +1, +1, +1, -1)$ preserve $Y$-axis pitch joints while negating $X$-axis roll and $Z$-axis yaw joints.
+The action and observation mirror matrices are
+\begin{equation}
+  \begin{aligned}
+    M_a &= \operatorname{diag}(s, s)\, P, \\
+    M_o &= \operatorname{diag}\!\big(S_{\text{cmd}},\, S_{\text{gyro}},\, S_{\text{grav}},\, M_a,\, M_a,\, M_a,\, -I_2\big),
+  \end{aligned}
+  \label{eq:symmetry-ops}
+\end{equation}
+where $S_{\text{cmd}} = \operatorname{diag}(1, -1, -1)$ reflects linear velocity as a polar vector and yaw rate as an axial pseudovector, $S_{\text{gyro}} = \operatorname{diag}(-1, 1, -1)$ reflects base angular velocity as an axial pseudovector, $S_{\text{grav}} = \operatorname{diag}(1, -1, 1)$ reflects projected gravity as a polar vector, and $-I_2$ acts on the gait clock $(\sin 2\pi\phi, \cos 2\pi\phi)$ because
+\begin{equation}
+  -\big(\sin 2\pi\phi,\, \cos 2\pi\phi\big) = \big(\sin 2\pi(\phi + \tfrac{1}{2}),\, \cos 2\pi(\phi + \tfrac{1}{2})\big),
+\end{equation}
+exchanging left-swing $(0.05, 0.45)$ and right-swing $(0.55, 0.95)$ intervals identically.
+
+\paragraph{Involution proof and loss coupling}
+Because $P$ swaps disjoint pairs $(i, i+6)$ and $\operatorname{diag}(s, s)$ is identical across both halves ($s_i = s_{i+6} \in \{-1, +1\}$), $P$ and $\operatorname{diag}(s, s)$ commute and $P^2 = I_{12}$, whence
+\begin{equation}
+  M_a^2 = \operatorname{diag}(s, s)\,P\,\operatorname{diag}(s, s)\,P = \operatorname{diag}(s^2, s^2)\,P^2 = I_{12},
+\end{equation}
+and because every diagonal sign block of $M_o$ in \cref{eq:symmetry-ops} squares to the identity, $M_o^2 = I_{47}$ identically with exact \num{0.0} floating-point residual.
+During PPO updates, \texttt{Learner.update()} adds a stop-gradient mirror loss on the actor mean:
+\begin{equation}
+  \mathcal{L}_{\text{sym}}(\theta) = \mathbb{E}_{o}\!\left[\big\|\mu_\theta(M_o o) - \operatorname{sg}\!\big(M_a \mu_\theta(o)\big)\big\|_2^2\right],
+  \label{eq:symmetry-loss}
+\end{equation}
+weighted by \texttt{--symmetry} (CLI default \num{1.0}, \texttt{Config} default \num{0.0}, bounded by $\texttt{MAX\_SYMMETRY} = 10^6$).
+Between iterations, \texttt{update\_normalizers()} feeds the concatenated batch $[o;\, M_o o]$ into \texttt{actor\_norm}, eliminating up to \num{0.26} channel-mean asymmetry that previously forced \cref{eq:symmetry-loss} to fight skewed input scaling; the \num{52}-D privileged critic remains unmirrored.
+Five unit tests in \tkpath{tests/test_symmetry.py} pin all six symmetry invariants in \cref{tab:symmetry_invariants} (\cref{fig:fig_symmetry_involution_operator}; full 47+12 index tables in \cref{app:symmetry}).
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Sagittal symmetry invariants (\texttt{S1}--\texttt{S6}) enforced in \texttt{sim/train/symmetry.py} and \texttt{sim/train/ppo.py} at commit \texttt{96587d73}. Test names list the descriptive tails in \texttt{tests/test\_symmetry.py}.}
+  \label{tab:symmetry_invariants}
+  \tkwide{\setlength{\tabcolsep}{4pt}\begin{tabularx}{\tkwidewidth}{@{}l>{\raggedright\arraybackslash}p{1.60in}>{\raggedright\arraybackslash}p{0.92in}>{\raggedright\arraybackslash}p{1.22in}>{\raggedright\arraybackslash}Xl@{}}
+    \toprule
+    \tklabel{ID} & \tklabel{Invariant} & \tklabel{Module} & \tklabel{Failure blocked} & \tklabel{Verification} & \tklabel{Status} \\
+    \midrule
+    \texttt{S1} & $M_a^2 = I_{12}$ and $M_o^2 = I_{47}$ (exact \num{0.0} error) & \texttt{symmetry.py} & Permutation or sign typo biasing gait & \tkcode{mirror_is_an_involution} & \textsc{enforced} \\
+    \texttt{S2} & Mirror flips roll ($X$) and preserves pitch ($Y$) & \texttt{symmetry.py} & Inverted IMU axis convention & \tkcode{mirrored_roll_flips_sign_and_pitch_keeps_it} & \textsc{enforced} \\
+    \texttt{S3} & $(0.2, 0.1, 0.4) \mapsto (0.2, -0.1, -0.4)$ & \texttt{symmetry.py} & Unmirrored lateral/yaw command & \tkcode{a_sideways_command_mirrors_to_the_other_side} & \textsc{enforced} \\
+    \texttt{S4} & Deployment clock equals training clock & \texttt{symmetry.py}, \texttt{control.py} & Train/deploy phase mismatch & \tkcode{the_robot_clock_ticks_like_the_training_clock} & \textsc{enforced} \\
+    \texttt{S5} & Negated clock ($\phi + \tfrac{1}{2}$) swaps swing foot & \texttt{symmetry.py} & Mirrored sample paired with wrong stance & \tkcode{mirroring_the_clock_swaps_which_foot_swings} & \textsc{enforced} \\
+    \texttt{S6} & Stop-gradient $\mathcal{L}_{\text{sym}}$; unmirrored critic; $[o;M_o o]$ norm & \texttt{ppo.py} & Target gradient leak; skewed norm & Code audit + normalizer symmetry check & \textsc{enforced} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\subsection{Hardened PPO}
+\label{sec:method-ppo}
+
+\paragraph{Algorithm, normalization, and on-policy hygiene}
+\tkpath{sim/train/ppo.py} (\num{738} lines at commit \texttt{96587d73}) implements clipped PPO~\cite{schulman2017ppo} ($\epsilon = 0.2$) with GAE~\cite{schulman2016gae} ($\gamma = 0.99$, $\lambda = 0.95$), \num{24}-step rollouts, \num{5} epochs $\times$ \num{4} minibatches, entropy weight \num{0.005}, clipped value loss (weight \num{1.0}), time-limit value bootstrapping~\cite{pardo2018timelimits}, gradient-norm clipping at \num{1.0}, and Adam optimization (initial learning rate $10^{-3}$, adjusted by $\times/\div 1.5$ within $[10^{-5}, 10^{-2}]$ toward target KL \num{0.01}; complete hyperparameter and guard table in \cref{app:ppo_constants}).
+Both actor (\num{47} $\to$ \num{256} $\to$ \num{128} $\to$ \num{64} $\to$ \num{12}) and privileged critic (\num{52} $\to$ \num{256} $\to$ \num{128} $\to$ \num{64} $\to$ \num{1}) use ELU activations and embedded \texttt{RunningNorm} modules, with \texttt{Deployed(model)} exporting raw-observation inference to ONNX opset~17.
+
+Three numerical and algorithmic defects common in off-the-shelf PPO codebases~\cite{engstrom2020implementation,andrychowicz2021what} are explicitly eliminated:
+\begin{enumerate}
+  \item \emph{Float64 variance merging:} Inside \tkcode{RunningNorm.update()}, buffers and batches are promoted to \texttt{float64} for normalized-weight Chan parallel variance merging~\cite{chan1983variance,welford1962note,higham2002accuracy}, $v_{\text{new}} = w_{\text{old}} v_{\text{old}} + w_{\text{new}} v_{\text{batch}} + w_{\text{old}} w_{\text{new}}(\mu_{\text{batch}} - \mu_{\text{old}})^2$ with $w_{\text{old}} = c / (c + n)$ and $w_{\text{new}} = n / (c + n)$, avoiding catastrophic float32 cancellation and count overflow.
+  \item \emph{Frozen rollout normalizers:} Fresh runs warm up \texttt{RunningNorm} over \num{24} steps before collecting data, and normalizers stay frozen across \tkcode{collect()} and \tkcode{Learner.update()}, updating once post-epoch. Online mid-rollout updates previously caused stored and recomputed log-probabilities to diverge before step~1, dispersing initial importance ratios $\rho_0(\theta_{\text{old}})$ across $[0.70, 1.53]$ with \tkqty{6}{\percent} of samples already outside $[0.8, 1.2]$ prior to any gradient update.
+  \item \emph{Post-step adaptive-KL gating:} KL-based learning-rate adjustment executes strictly when $\texttt{updates} > 0$ (\tkpath{sim/train/ppo.py}:691--694), preventing minibatch~0 (where $\text{KL} = 0$ prior to any optimizer step) from spuriously multiplying the learning rate by $1.5\times$ on every iteration, and avoiding floating-point noise false triggers present in $\text{KL} > 0$ heuristics.
+\end{enumerate}
+
+\paragraph{Pre-load schema, exact-dtype, and model-storage guards}
+A subtle PyTorch hazard arises when resuming from an untrusted or corrupted \tkcode{model.pt} file: \tkcode{nn.Module.load_state_dict()} copies checkpoint tensors into existing \texttt{float32} module storage via in-place \tkcode{copy_()}, which silently casts \texttt{bool} or \texttt{int64} payloads to \texttt{float32} and silently strips the imaginary part of \texttt{complex64} tensors (turning $0.0 + \text{NaN}\,i$ into clean $0.0$).
+At commit \texttt{96587d73}, \tkcode{validate_model_state_dict(raw_state, model)} (\tkpath{sim/train/ppo.py}:261--311) runs \emph{before} \tkcode{model.load_state_dict()} (\tkpath{sim/train/train.py}:339), rejecting non-\texttt{Mapping} payloads, missing or unexpected keys, non-\texttt{Tensor} entries, non-strided/nested, non-CPU, inference-mode, negated, or conjugated tensors, any exact \tkcode{tensor.dtype != ref.dtype} mismatch, shape mismatches, non-finite values, $|w| > \texttt{PARAM\_MAX}$ ($10^6$), and invalid \texttt{log\_std}.
+
+The storage guard \tkcode{_check_model_storage()} (lines~215--258 of \tkpath{sim/train/ppo.py}) executes inside both \tkcode{assert_finite_model()} (including ONNX export) and \tkcode{assert_finite_learner()}. It inspects every parameter and buffer (\tkcode{named_parameters} and \tkcode{named_buffers} with \tkcode{remove_duplicate=False}) for strided CPU \texttt{float32} or \texttt{float64} layout, contiguity, absence of broadcast expansion ($\exists\,d : \text{size}_d > 1 \land \text{stride}_d = 0$), backed storage (\tkcode{data_ptr() != 0}), and pairwise non-aliasing using exact virtual byte spans $[b_{\text{lo}}, b_{\text{hi}})$ computed by \tkcode{_strided_byte_span()} (\tkpath{sim/train/ppo.py}:359--371, handling both positive and negative strides).
+This closes model-internal aliasing such as \tkcode{actor_norm.mean} aliased to \tkcode{actor_norm.var}; \cref{tab:ppo_model_invariants} lists all eight model, dtype, aliasing, and optimizer invariants (\texttt{P1}--\texttt{P8}).
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{PPO model, dtype, storage-aliasing, and optimizer invariants (\texttt{P1}--\texttt{P8}) verified at commit \texttt{96587d73}. Test names list the descriptive tails inside \texttt{tests/test\_train\_env.py}.}
+  \label{tab:ppo_model_invariants}
+  \tkwide{\setlength{\tabcolsep}{3.5pt}\begin{tabularx}{\tkwidewidth}{@{}l>{\raggedright\arraybackslash}p{1.66in}>{\raggedright\arraybackslash}p{1.05in}>{\raggedright\arraybackslash}p{1.15in}>{\raggedright\arraybackslash}Xl@{}}
+    \toprule
+    \tklabel{ID} & \tklabel{Invariant} & \tklabel{Enforced in} & \tklabel{Failure blocked} & \tklabel{Test tail} & \tklabel{Status} \\
+    \midrule
+    \texttt{P1} & $\sigma \in [10^{-6},10^6]$; $\sigma,\sigma^2,2\sigma^2,\sigma^{-2},(2\sigma^2)^{-1}$ normal f32 & \tkcode{is_valid_log_std}, \tkcode{ActorCritic} & \texttt{NaN}/\texttt{inf} log-prob or rollout samples & \tkcode{std_and_log_std_enforce_safe_normal_float32_bounds} & \textsc{enforced} \\
+    \texttt{P2} & Pre-load exact-dtype schema; $|w|\le 10^6$; norm bounds; zero-obs forward finite & \tkcode{validate_model_state_dict}, \tkcode{assert_finite_model} & Silent \texttt{complex64}/\texttt{bool} coercion; poisoned weights & \tkcode{running_norm_float64_update}; \tkcode{model_state_dict_self_aliasing} & \textsc{enforced} \\
+    \texttt{P3} & $\text{lr}\in[10^{-5},10^{-2}]$, $\beta\le 0.9999$, $\varepsilon\in[10^{-12},10^{-3}]$; strict reals & \tkcode{assert_finite_learner} & Unsafe resumed Adam hyperparams & \tkcode{assert_finite_learner_validates_adam_hyperparams} & \textsc{enforced} \\
+    \texttt{P4} & \tkcode{maximize}, \tkcode{amsgrad}, \tkcode{capturable}, \tkcode{differentiable}, \tkcode{decoupled_weight_decay} off & \tkcode{assert_finite_learner} & Flipped gradient sign or altered update rule & \tkcode{resume_refuses_adam_direction_and_freeze_flags} & \textsc{enforced} \\
+    \texttt{P5} & Single param group; 1-to-1 exact-\texttt{int} param IDs & \tkcode{assert_finite_learner} & Optimizer bound to wrong tensor & \tkcode{optimizer_tensor_guards_and_param_ids} & \textsc{enforced} \\
+    \texttt{P6} & Strided, CPU, non-inference, f32/f64, contiguous, non-broadcast, non-neg/conj, backed & \tkcode{_check_model_storage}, \tkcode{assert_finite_learner} & Undefined in-place tensor writes & \tkcode{optimizer_contiguity_aliasing}; \tkcode{model_state_dict_self_aliasing} & \textsc{enforced} \\
+    \textbf{\texttt{P7}} & \textbf{Zero virtual byte-span overlap across all optimizer tensors, model parameters, and buffers} & \tkcode{_check_model_storage}, \tkcode{assert_finite_learner} & In-place Adam or norm write corrupting another tensor & \tkcode{optimizer_contiguity_aliasing}; \tkcode{model_state_dict_self_aliasing} & \textsc{enforced} \\
+    \texttt{P8} & $|m|\le 10^2$, $v\le 10^4$, $s\le 10^{30}$, float64 $\Delta_{\text{carry}}\le 1.0$ & \tkcode{assert_finite_learner} & Exploding first update on resume & \tkcode{optimizer_contiguity_aliasing} & \textsc{enforced} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\paragraph{Dual model bounds, distribution guards, and optimizer carry-step bounds}
+The guard \tkcode{is_valid_log_std()} (\tkpath{sim/train/ppo.py}:193--212) requires \texttt{log\_std} to yield finite, non-subnormal \texttt{float32} tensors across $\sigma \in [10^{-6}, 10^6]$, $\sigma^2$, $2\sigma^2$, $\sigma^{-2}$, and $(2\sigma^2)^{-1}$ (each at least the normal float32 floor \tkcode{finfo(float32).tiny}), and runs inside both \texttt{ActorCritic} initialization (validating \texttt{initial\_std}) and \tkcode{distribution()} (preventing standalone rollouts from drawing infinite samples or \texttt{NaN} log-probabilities).
+\tkcode{assert_finite_model()} combines per-tensor bounds ($|w| \le 10^6$, normalizer $|\mu| \le 10^{15}$, $0 \le \sigma^2 \le 10^{30}$, $0 < c \le 10^{30}$) with a zero-observation forward probe (\texttt{mean(0)}, \texttt{value(0)}): neither check suffices alone, because opposite-sign weights $[+10^{20}, -10^{20}]$ cancel identically to zero on zero input yet overflow \texttt{float32} on the first real sensor vector, while individually bounded tensors can amplify through three hidden layers when $|\mu|/\sqrt{\sigma^2}$ is large~\cite{goldberg1991floating,monniaux2008pitfalls}.
+
+\texttt{assert\_finite\_learner()} (\tkpath{sim/train/ppo.py}:386--617) validates scalar hygiene (rejecting booleans, \texttt{timedelta64}, and complex values), enforces Adam bounds ($\text{lr} \in [10^{-5}, 10^{-2}]$, $\beta_{1,2} \in [0, 0.9999]$, $\varepsilon \in [10^{-12}, 10^{-3}]$, zero weight decay), forbids all five update-altering flags (\texttt{maximize}, \texttt{amsgrad}, \texttt{capturable}, \texttt{differentiable}, \texttt{decoupled\_weight\_decay}), requires \texttt{fused} in $\{\texttt{None}, \texttt{False}\}$ and boolean/\texttt{None} \texttt{foreach}, verifies a single parameter group with 1-to-1 parameter IDs, checks contiguous CPU \texttt{float32}/\texttt{float64} optimizer tensors, rejects any byte-span overlap between two optimizer tensors or between an optimizer tensor and any model parameter or buffer, bounds moments ($|m| \le 10^2$, $0 \le v \le 10^4$, $0 \le s \le 10^{30}$), and enforces a \texttt{float64} bias-corrected carried Adam step bound:
+\begin{equation}
+  \Delta_{\text{carry}} = \frac{\max(\text{lr}, \text{glr}, \texttt{LR\_MAX})}{1 - \beta_1^{s+1}} \cdot \frac{\beta_1 |m|}{\sqrt{\dfrac{\beta_2 v}{1 - \beta_2^{s+1}}} + \varepsilon} \le \texttt{ADAM\_STEP\_MAX} = 1.0
+  \label{eq:adam-carry}
+\end{equation}
+(with $\beta^{s+1} \equiv 0$ when $\beta = 0$ or $s + 1 > 10^8$).
+Without \cref{eq:adam-carry}, a resumed state with benign-looking individual values ($m = 10^{-4}$, $v = 0$, $s = 1$, $\varepsilon = 10^{-15}$) generates a zero-gradient carry step of $\sim 4.7 \times 10^7$ on minibatch~1 before gradient clipping ever executes.
+
+\paragraph{Atomic persistence and open residual gap}
+Every \num{100} iterations (and on run completion), \tkpath{sim/train/train.py} (\num{418} lines) validates model and learner state before touching disk, then stages each file (\texttt{learner.pt}, \texttt{model.pt}, \texttt{walk.onnx}, and provenance JSONs) into PID-scoped sibling temporary files, flushes and calls \texttt{os.fsync()}, and atomically renames via \texttt{os.replace()} (unlinking temporary files on any \texttt{BaseException}).
+Resume validation completes strictly before \texttt{WalkEnv} is constructed and before \tkpath{logs/train/<run>} is created, and \texttt{progress.csv} supports atomic migration from legacy 8-column logs to the 10-column schema while rotating corrupt or mixed-width files aside.
+
+An earlier audit snapshot (\texttt{a48b3d02}) logged three residual gaps: \textbf{G1} (raw \tkcode{model.pt} pre-load dtype checks, internal buffer aliasing, and stride-0 broadcast buffers), \textbf{G2} (routing \tkcode{distribution()} and \texttt{initial\_std} through \tkcode{is_valid_log_std}), and \textbf{G3} (cross-file checkpoint pair atomicity).
+Commit \texttt{96587d73} closed and regression-\hspace{0pt}tested both \textbf{G1} and \textbf{G2} (\tkpath{tests/test_train_env.py}, \num{26} test functions), leaving \textbf{only G3} open: \tkcode{learner.pt} and \tkcode{model.pt} (and likewise \tkcode{.trained_on.json} and \tkcode{.trained_model.json}) are replaced by sequential \tkcode{os.replace()} calls, so each file is individually crash-atomic whereas the cross-file pair is not transactionally atomic on POSIX filesystems.
+\Cref{tab:invariants} consolidates the remaining seven atomic-persistence, divergence-isolation, and CLI/KL invariants (\texttt{P9}--\texttt{P15}) alongside \cref{tab:ppo_model_invariants} and the six symmetry invariants of \cref{tab:symmetry_invariants}.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{PPO atomic persistence, divergence-isolation, and CLI/KL invariants (\texttt{P9}--\texttt{P15}) verified at commit \texttt{96587d73}. Residual gaps \textbf{G1} and \textbf{G2} from snapshot \texttt{a48b3d02} are closed; only \textbf{G3} remains open.}
+  \label{tab:invariants}
+  \tkwide{\setlength{\tabcolsep}{3.5pt}\begin{tabularx}{\tkwidewidth}{@{}l>{\raggedright\arraybackslash}p{1.62in}>{\raggedright\arraybackslash}p{0.84in}>{\raggedright\arraybackslash}p{1.06in}>{\raggedright\arraybackslash}Xl@{}}
+    \toprule
+    \tklabel{ID} & \tklabel{Invariant} & \tklabel{Enforced in} & \tklabel{Failure blocked} & \tklabel{Test tail} & \tklabel{Status} \\
+    \midrule
+    \textbf{\texttt{P9}} & \textbf{Each of \texttt{learner.pt}, \texttt{model.pt}, ONNX, JSONs staged via tmp $\to$ \texttt{fsync} $\to$ \texttt{os.replace}} & \texttt{train.py}, \texttt{model.py} & Torn single-file checkpoint on crash & \tkcode{atomic_checkpoints_and_full_save_resume_validation} & \textsc{partial (g3)} \\
+    \texttt{P10} & Resume validated before \texttt{WalkEnv} or \tkpath{logs/train/<run>} created & \texttt{train.py} & Orphaned run directory on bad resume & \tkcode{atomic_checkpoints_and_full_save_resume_validation} & \textsc{enforced} \\
+    \texttt{P11} & Provenance written atomically once per checkpoint & \texttt{train.py}, \texttt{model.py} & Sidecars out of sync with weights & \tkcode{train_main_writes_trained_on_once_per_checkpoint} & \textsc{enforced} \\
+    \texttt{P12} & 10-col \texttt{progress.csv}; 8-to-10 atomic migration; corrupt rotation & \texttt{train.py} & Misaligned or corrupted metric logs & \tkcode{resume_migrates_legacy_8col_progress_csv} & \textsc{enforced} \\
+    \texttt{P13} & Diverged env truncated, reward \num{0}, finite obs, excluded from \texttt{fall\_share} & \texttt{env.py}, \texttt{train.py} & Solver blow-up deflating fall metrics & \tkcode{diverged_rollout_truncates}; \tkcode{diverged_episodes_logged} & \textsc{enforced} \\
+    \texttt{P14} & CLI bounds (\texttt{seed}, \texttt{run}, \texttt{std}, \texttt{symmetry}, \texttt{reward}); early non-finite abort & \texttt{train.py} & Path traversal; silent float32 overflow & \tkcode{train_cli_validates_seed_and_run}; \tkcode{cli_bounds_env} & \textsc{enforced} \\
+    \texttt{P15} & Post-step KL-adaptive LR (\texttt{updates > 0}) and grad-norm clip & \texttt{ppo.py} & Pre-step LR jump; reverted stability logic & \tkcode{ppo_kl_and_grad_norm_revert_killers} & \textsc{enforced} \\
+    \bottomrule
+  \end{tabularx}}
+  \begin{tktablenotes}
+    \emph{Residual gap status at commit \texttt{96587d73}:} \textbf{G1} (pre-load exact-dtype check, buffer-vs-buffer aliasing, stride-0 broadcast rejection) and \textbf{G2} (\texttt{ActorCritic.\_\_init\_\_} and \texttt{distribution()} routing through \texttt{is\_valid\_log\_std}) are closed and regression-tested. \textbf{G3 (open):} \texttt{learner.pt}/\texttt{model.pt} and \texttt{.trained\_on.json}/\texttt{.trained\_model.json} use sequential \texttt{os.replace()} calls rather than a cross-file POSIX transaction.
+  \end{tktablenotes}
+\end{table}
+
+\subsection{System identification bench and training-envelope gate}
+\label{sec:method-sysid}
+
+To link physical actuator commissioning directly back to the policy's domain-randomization envelope~\cite{swevers1997excitation,armstrong1994friction,ljung1999sysid}, \tkpath{sysid/fit.py} (\num{311} lines) models an unloaded actuator output on test plate \texttt{X01} as a linear-in-parameters rigid body with viscous and Coulomb friction:
+\begin{equation}
+  J\,\ddot{q}(t) + b\,\dot{q}(t) + \tau_c\,\operatorname{sign}\!\big(\dot{q}(t)\big) = \tau(t),
+  \label{eq:sysid-ols}
+\end{equation}
+where $J$ is reflected rotor inertia (minus optional \texttt{--extra-inertia} for any bolted lever), $b$ is viscous damping, and $\tau_c$ is Coulomb friction (full bench protocol and threshold catalog in \cref{app:sysid}).
+
+\paragraph{Signal processing, OLS fit, and verdict ladder}
+To eliminate burst-timestamp zero-$\Delta t$ spikes, \texttt{fit()} retains distinct timestamps separated by $\Delta t > 10^{-4}\,\tkunit{\second}$ (requiring at least \num{9} samples).
+Both velocity and reported torque are convolved with the same 9-sample boxcar smoother (\tkqty{18}{\milli\second} at \tkqty{500}{\hertz}) so step transitions align symmetrically between torque and acceleration $\ddot{q} = \nabla \dot{q}_{\text{smooth}} / \max(\nabla t, 10^{-6})$.
+Ordinary least squares (\texttt{np.linalg.lstsq}) fits \cref{eq:sysid-ols} over active-motion samples satisfying $|\dot{q}_{\text{smooth}}| > \tkqty{0.05}{\radian\per\second}$ after trimming \num{8} boundary samples at each end (requiring $\ge 50$ moving samples).
+Because an unloaded step test observes only drive-reported torque and velocity, an error in torque constant $K_t$ scales $(J, b, \tau_c)$ proportionally without changing the residual; commissioning stage \texttt{C4} therefore verifies $K_t$ independently via a hanging-weight \texttt{hold} check ($\pm\tkqty{10}{\percent}$ tolerance).
+
+Any non-physical estimate ($J \le 0$, $b < 0$, or $\tau_c < 0$) yields an immediate \texttt{FAIL}.
+Otherwise, the fit is judged by its residual-to-signal RMS ratio $r/s$ (normalized against the log's own torque RMS rather than rated torque, preventing vacuous passes on low-torque step logs): $r/s \le 0.20$ yields \texttt{PASS}, $0.20 < r/s \le 0.40$ yields \texttt{PASS WITH NOTE} (accommodating \tkqtyrange{2}{3}{\percent}-of-rated cogging ripple), and $r/s > 0.40$ yields \texttt{FAIL}.
+
+\paragraph{Training-envelope gate and bench protocol}
+Every physically valid fit is checked against the policy's recorded \texttt{walk.trained\_on.json} values using acceptance bands pinned by unit test directly to \tkpath{sim/train/env.py:Ranges}:
+\begin{equation}
+  \frac{J}{J_{\text{trained}}} \in [0.7, 1.5], \qquad
+  \frac{\tau_c}{\tau_{c,\text{trained}}} \in [0.5, 2.0], \qquad
+  |b - b_{\text{trained}}| \le 0.15\,k_d.
+  \label{eq:sysid-bands}
+\end{equation}
+Using each class's default controller derivative gain $k_d$ (\num{3.0}, \num{2.0}, \num{1.5}, \num{1.0}, and \tkqty{0.5}{\newton\meter\second\per\radian} from \cref{tab:actuator_classes}), the allowed passive-damping drift $0.15\,k_d$ in \cref{eq:sysid-bands} (matching the $\pm 15\%$ gain randomization in \texttt{Ranges.gain}) evaluates to \num{0.45}, \num{0.30}, \num{0.225}, \num{0.15}, and \tkqty{0.075}{\newton\meter\second\per\radian} across \texttt{RS03}, \texttt{RS06}, \texttt{RS02}, \texttt{RS00}, and \texttt{EL05}.
+An out-of-band parameter triggers a hard \texttt{FAIL} for leg-only classes (\texttt{RS03}, \texttt{RS06}) and \texttt{PASS WITH NOTE} for arm-shared classes (\texttt{RS02}, \texttt{RS00}, \texttt{EL05}).
+Estimated loop delay (median step half-rise time plus one \tkqty{4}{\milli\second} control period) is compared against the trained \tkqtyrange{0}{8}{\milli\second} action-delay range.
+Explained fits are written only to a dated file \tkpath{assets/actuator_models_<YYYY-MM-DD>.json}; the simulator reads \tkpath{assets/actuator_models.json}, requiring an explicit human copy and policy retrain before production physics change.
+
+The bench runner \tkpath{sysid/bench.py} (\num{1467} lines, \num{22} CLI subcommands at commit \texttt{96587d73}) executes at \tkqty{500}{\hertz} under exclusive \texttt{fcntl.flock} actuator locking and single-node \texttt{alone\_on\_bus()} verification, bypassing the full-robot supervisor while enforcing bench-local safety guards (torque capped at rated, \tkqty{10}{\percent} hold tolerance, \tkqty{15}{\minute} linear thermal projection against \tkqty{110}{\celsius}, clamped stop at $1.2\times$ asked torque, and \tkqty{0.1}{\second} CAN watchdog).
+Excitation profiles include rising torque steps at $(0.05, 0.1, 0.2, 0.3)\times\tau_{\text{rated}}$ on a \tkqty{2}{\second} cycle, a \tkqtyrange{0.2}{8.0}{\hertz} exponential chirp at \tkqty{0.3}{\radian} ($0.04\,k_p/k_d$), and a \tkqty{0.5}{\hertz} loaded/clamped soak (\cref{fig:fig_sysid_training_envelope_gate}).
+As reported in \cref{sec:exp-sysid}, this suite has been exercised strictly against the synthetic \tkqty{2}{\kilo\hertz} software rig (\tkpath{tests/test_bench.py}, \num{59} test functions); zero physical bench logs exist.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_sysid_training_envelope_gate.pdf}
+  \caption{Synthetic-rig fits recover true-plant inertia and friction inside the training bands while rejecting off-envelope plants and high-ripple logs (\tkqty{2}{\kilo\hertz} software \texttt{Rig}, no physical bench log). (a)~Bench-to-envelope pipeline requiring manual promotion. (b)~\texttt{RS03} step torque, OLS fit, and speed ($r/s = 0.058$). (c)~Residual share $r/s$ across true plants (\textsc{pass}), \tkqty{2}{\percent} ripple (\texttt{RS03} \textsc{note}), and \tkqty{15}{\percent} ripple (\textsc{fail}). (d)~True-plant fits (circles) versus off-envelope plants and \tkqty{14}{\milli\second} late drives (diamonds), yielding \textsc{fail} on leg-only classes (\texttt{RS03}, \texttt{RS06}) and \textsc{note} on arm-shared classes.}
+  \label{fig:fig_sysid_training_envelope_gate}
+\end{figure}
+
+\subsection{Evaluation harness}
+\label{sec:method-eval}
+
+The \tkpath{tools/walk_eval.py} harness (\num{1078} lines) executes an exported ONNX policy through the unmodified stack (\texttt{OnnxPolicy} on single-threaded CPU $\to$ \texttt{ControlLoop} at \tkqty{250}{\hertz} with \tkqty{50}{\hertz} policy stepping $\to$ \texttt{SafeRobot} and \texttt{Supervisor} $\to$ \texttt{LocalBus} $\to$ \texttt{SimRobot} on the \tkqty{500}{\hertz} evaluation MJCF), preventing drift between evaluation scripts and deployment code (complete schedule specification in \cref{app:walk_eval}).
+
+\paragraph{Per-physics-step torque gating and tracking odometer}
+A \texttt{Torques} context manager intercepts \texttt{SimRobot.step()} to record \texttt{applied\_torque} on every \tkqty{500}{\hertz} physics step strictly while $\texttt{behaviour} = \texttt{Behaviour.WALK}$, preventing stand-hold ticks from diluting RMS duty and capturing first-substep command spikes invisible at \tkqty{250}{\hertz} CAN feedback boundaries.
+Every leg joint (and every arm joint during carry tests) must satisfy
+\begin{equation}
+  1.3\,\tau_{\text{RMS},j} \le \tau_{\text{rated},j}, \qquad 1.2\,\tau_{\text{peak},j} \le \tau_{\text{peak\_spec},j},
+  \label{eq:torque-gates}
+\end{equation}
+failing closed unconditionally on any non-finite torque.
+
+Velocity tracking executes a \tkqty{40}{\second} six-segment schedule (forward \tkqty{0.3}{\meter\per\second} [\tkqty{30}{\percent}], stand [\tkqty{10}{\percent}], turn \tkqty{0.5}{\radian\per\second} [\tkqty{20}{\percent}], lateral \tkqty{0.15}{\meter\per\second} [\tkqty{15}{\percent}], combined $(0.25, 0, -0.4)$ [\tkqty{15}{\percent}], and backward \tkqty{-0.2}{\meter\per\second} [\tkqty{10}{\percent}]).
+After discarding up to \tkqty{1.5}{\second} of segment settling, a body-frame \texttt{Odometer} integrates midpoint-heading displacement per tick without $\pm\pi$ yaw wrap:
+\begin{equation}
+  \begin{aligned}
+    \Delta\psi_k &= \big((\psi_k - \psi_{k-1} + \pi) \bmod 2\pi\big) - \pi, \qquad \bar{\psi}_k = \psi_{k-1} + \tfrac{1}{2}\Delta\psi_k, \\
+    \Delta\symbf{d}_k &= \big(\cos\bar{\psi}_k\,\Delta x_k + \sin\bar{\psi}_k\,\Delta y_k,\; -\sin\bar{\psi}_k\,\Delta x_k + \cos\bar{\psi}_k\,\Delta y_k,\; \Delta\psi_k\big),
+  \end{aligned}
+  \label{eq:odometer}
+\end{equation}
+returning $\bar{\symbf{v}} = (\sum_k \Delta\symbf{d}_k) / (t_{\text{end}} - t_{\text{start}})$ (or all-\texttt{NaN} on non-positive duration).
+Each segment passes if every commanded axis with $|v_{\text{cmd}}| > 0.05$ tracks within \tkqty{35}{\percent} ($\texttt{TRACKING\_TOLERANCE} = 0.35$) and every zero/small axis ($|v_{\text{cmd}}| \le 0.05$) stays within \num{0.08} absolute.
+Three additional gates run unconditionally: \num{10} rest-start commands (\texttt{START\_GRID}), requiring $\ge 60\%$ of commanded speed over \tkqty{4}{\second} after a \tkqty{1.5}{\second} start; asymmetric carrying (\texttt{carry()}) with \tkqty{0.5}{\kilogram} in the left and right hands separately judging all \num{22} joints under \cref{eq:torque-gates}; and exact B-Rep CAD clash replay (\texttt{gait\_clashes()}) sampling all \num{22} joint angles every \tkqty{0.5}{\second} of walking.
+
+\paragraph{Endurance schedules and closed-form thermal rest}
+With \texttt{--long}, the harness records \texttt{Endurance} summaries (elapsed seconds, trip reason, walk-refusal flag, end-of-run per-joint overload $u_j$, peak allowance over all \num{22} supervised joints, longest stand wait, hottest winding temperature, and RMS torques) using explicit \texttt{NaN}-propagating reductions, reporting per-joint slope $u_j / T$ and projected time to trip $0.8 / \text{slope}_j$.
+Given overload $u_j$ accrued over one \tkqty{5}{\meter} lap and simulated stand-hold RMS torque $\tau_{\text{stand},j}$, the minimum rest time required by \cref{eq:overload-integrator} to drain the lap's overload while standing is
+\begin{equation}
+  t_{\text{rest}} = \left\lceil \max_{j : u_j > 0} \frac{u_j \cdot \tkqty{600.0}{\second}}{1 - \big(|\tau_{\text{stand},j}| / \tau_{\text{stall},j}\big)^2} \right\rceil,
+  \label{eq:thermal-rest}
+\end{equation}
+failing closed to $+\infty$ if any value is non-finite, $u_j \ge 0.8$, or $|\tau_{\text{stand},j}| \ge \tau_{\text{stall},j}$.
+Three clock-paced runs (\tkqty{600}{\second} continuous at \tkqty{0.3}{\meter\per\second}, $4 \times (\tkqty{60}{\second}\text{ walk} + \tkqty{30}{\second}\text{ stand})$, and $10 \times \tkqty{5}{\meter}$ laps with \tkqty{30}{\second} rests) are reported without gating exit status, whereas two gate runs---the legs gate (\num{10} laps plus \num{10} alternating \tkqty{0.5}{\kilogram} bottle-fetch tries, waiting whenever walking is refused) and \num{10} laps paced by \cref{eq:thermal-rest}---must finish with zero trips and zero unhandled refusals.
+Five disturbance stress cases (\texttt{--stress}) are likewise reported without altering the pass/fail exit code, which aggregates tracking via \cref{eq:odometer}, torque gates, rest starts, CAD clashes, carry, and (when enabled) endurance gate runs.

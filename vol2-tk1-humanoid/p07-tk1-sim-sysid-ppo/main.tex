@@ -1,0 +1,157 @@
+% =============================================================================
+% Total Kinematics Technical Series -- Volume II, Paper 07 of 16
+% Build: tectonic --print --keep-logs --keep-intermediates main.tex
+% =============================================================================
+\documentclass[11pt,letterpaper]{article}
+
+\PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
+\usepackage{tk_series}
+
+% Paper-local typography and layout helpers (strictly outside _design_system/)
+\IfFontExistsTF{Inconsolatazi4-Regular.otf}{%
+  \setmonofont{Inconsolatazi4}[
+    Extension=.otf,
+    UprightFont=*-Regular,
+    ItalicFont=*-Regular,
+    BoldFont=*-Bold,
+    BoldItalicFont=*-Bold,
+    HyphenChar=None,
+    WordSpace={1,0,0},
+    PunctuationSpace=WordSpace,
+    Scale=MatchLowercase]}{}
+
+\sisetup{
+  group-digits=integer,
+  group-minimum-digits=5,
+  group-separator={,},
+  inter-unit-product=\ensuremath{\mkern1mu\mathord{\cdot}\mkern1mu},
+  exponent-product=\ensuremath{\mkern1.5mu\mathord{\times}\mkern1.5mu},
+  range-phrase=\nobreakdash--,
+  range-units=single
+}
+\makeatletter
+\@ifundefined{qtyrange}%
+  {\newcommand\tkqtyrange{\SIrange}}%
+  {\newcommand\tkqtyrange{\qtyrange}}
+\g@addto@macro\UrlOrds{\do\:}
+\def\UrlBreaks{\do\/\do\-}
+\def\UrlBigBreaks{}
+% Keep wide 6.5 in figures at exact native width on the wide tier while preserving
+% sections/*.tex compatibility with figures/audit_figures.py and gen_figures.py.
+\let\tk@orig@includegraphics\includegraphics
+\renewenvironment{figure*}[1][tbp]{%
+  \begin{figure}[#1]%
+  \renewcommand{\includegraphics}[2][]{\tkwide{\tk@orig@includegraphics[width=\tkwidewidth]{##2}}}%
+}{%
+  \end{figure}%
+}
+\pretocmd{\bibitem}{\clubpenalty=10000\@clubpenalty=10000\widowpenalty=10000}{}{}
+\makeatother
+
+% Always set \texttt upright (avoiding italic/small-caps font substitution) and
+% allow clean line breaks after underscores so long identifiers never create loose lines.
+\newcommand\tkbrk{\penalty50\hspace{0pt}}
+\DeclareRobustCommand{\texttt}[1]{%
+  \ifmmode\text{\upshape\ttfamily #1}\else{%
+    \upshape\ttfamily
+    \hyphenpenalty=10000\exhyphenpenalty=10000
+    \def\_{\textunderscore\tkbrk}%
+    #1}\fi%
+}
+
+% Breakable file paths and code identifiers (pure text mode, never url.sty math boxes)
+\ExplSyntaxOn
+\tl_new:N \l_tkcode_tl
+\cs_new_protected:Npn \tkcode_typeset:n #1
+  {
+    \begingroup
+    \upshape\ttfamily
+    \hyphenpenalty=10000\exhyphenpenalty=10000
+    \spaceskip=\fontdimen2\font plus 0.12em minus 0.05em\relax
+    \tl_set:Nx \l_tkcode_tl { \tl_to_str:n {#1} }
+    \regex_replace_all:nnN { ([A-Za-z0-9])_ } { \1\cO\_\c{tkbrk} } \l_tkcode_tl
+    \regex_replace_all:nnN { ([A-Za-z0-9])- } { \1-\c{tkbrk} } \l_tkcode_tl
+    \regex_replace_all:nnN { ([A-Za-z0-9])\.([A-Za-z_]) } { \1.\c{tkbrk}\2 } \l_tkcode_tl
+    \regex_replace_all:nnN { ([/=,(\[<:])([^\s\)]) } { \1\c{tkbrk}\2 } \l_tkcode_tl
+    \tl_use:N \l_tkcode_tl
+    \endgroup
+  }
+\NewDocumentCommand{\tkcode}{m}
+  {
+    \mode_if_math:TF
+      { \text { \tkcode_typeset:n {#1} } }
+      { \tkcode_typeset:n {#1} }
+  }
+\RenewDocumentCommand{\tkpath}{m}
+  {
+    \mode_if_math:TF
+      { \text { \tkcode_typeset:n {#1} } }
+      { \tkcode_typeset:n {#1} }
+  }
+\ExplSyntaxOff
+\pdfstringdefDisableCommands{\def\tkpath#1{#1}\def\tkcode#1{#1}\def\texttt#1{#1}}
+
+% Wide table footnotes (9/12 footnotesize, aligned cleanly to the 6.5 in wide tier)
+\newenvironment{tktablenotes}[1][\tkwidewidth]{%
+  \par\addvspace{5pt}\begin{tkwidebox}\begin{minipage}{#1}\footnotesize\setlength{\parindent}{0pt}\setlength{\parskip}{2pt}\ignorespaces
+}{%
+  \end{minipage}\end{tkwidebox}\par}
+
+% Deterministic cold/warm font pre-instantiation and strict [72, 540] pt ink bounds
+\AtBeginDocument{%
+  \microtypesetup{protrusion=false}%
+  \sbox0{\normalsize x\textit{x}\textbf{x}\textbf{\textit{x}}\textsc{x}\texttt{x}\textsf{x}\small x\textit{x}\textbf{x}\textsc{x}\texttt{x}\textsf{x}\footnotesize x\textit{x}\textbf{x}\textsc{x}\texttt{x}\textsf{x}$x$}%
+  \medmuskip=4mu plus 1.5mu minus 1mu%
+  \thickmuskip=5mu plus 1.5mu minus 1mu%
+}
+
+\relpenalty=500
+\binoppenalty=700
+\doublehyphendemerits=10000
+\finalhyphendemerits=5000
+\brokenpenalty=5000
+\newcommand{\creflastconjunction}{, and\nobreakspace}
+\hyphenation{MuJoCo RobStride CadQuery OpenCASCADE SocketCAN KineBench PyTorch NumPy Tectonic XeTeX RealSense Figure Figures Table Tables Section Sections Appendix Appendices Equation Equations standstill cryp-to-graph-ic mor-pho-log-i-cal su-per-vi-sion dis-tur-bance en-dur-ance sim-u-la-tion di-ver-gence nor-mal-iz-er}
+
+\tkpdfmeta{tk1 Simulation, System Identification, and Hardened PPO Locomotion}{Total Kinematics Technical Series Contributors}
+\hypersetup{%
+  pdfsubject={Dual-fidelity MuJoCo simulation, thermal-overload supervision, exact sagittal symmetry, storage-safe PPO checkpointing, and training-envelope system identification for the tk1 humanoid},%
+  pdfkeywords={humanoid locomotion, MuJoCo simulation, dual-fidelity verification, Proximal Policy Optimization, numerical divergence latching, morphological symmetry, thermal-overload supervision, system identification, checkpoint integrity}%
+}
+\tkseriesheader{Vol.~II}{Paper 07}{tk1 simulation, sysid, and hardened PPO}
+
+\begin{document}
+
+\tktitleblock
+  {\texttt{tk1} simulation, system identification,\\and hardened PPO locomotion}
+  {Dual-fidelity MuJoCo physics, thermal-overload supervision, exact sagittal symmetry, and storage-safe policy checkpointing}
+  {Total Kinematics Technical Series Contributors}
+  {December 2026}
+  {https://github.com/totalkinematics/papers}
+  {Vol.~II, Paper~07 of~16}
+
+\input{sections/00_meta_and_abstract}
+
+\begin{tkhonesty}
+\tkhardwarestatement[monograph]
+\end{tkhonesty}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_methodology}
+\input{sections/04_experiments}
+\input{sections/05_conclusion}
+
+\FloatBarrier
+\bibliographystyle{unsrtnat}
+{\def\UrlBreaks{\do\/\do\-}\bibliography{../../_design_system/master_references}}
+
+\FloatBarrier
+\appendix
+\input{sections/06_appendix}
+
+\FloatBarrier
+\section*{Colophon and font audit}
+\noindent This monograph was compiled deterministically with Tectonic using the Total Kinematics series design system (\tkpath{tk_series.sty}); all figures embed vector Inter typography or opaque \tkqty{600}{dpi} sRGB plates with zero Type~3 fonts and zero PDF transparency masks.\par\nopagebreak\medskip\nopagebreak\noindent\tkfontreport
+
+\end{document}

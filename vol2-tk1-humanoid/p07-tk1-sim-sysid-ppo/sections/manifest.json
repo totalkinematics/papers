@@ -1,0 +1,462 @@
+{
+  "paper_id": "p07-tk1-sim-sysid-ppo",
+  "volume": "vol2-tk1-humanoid",
+  "title": "tk1 Simulation, System Identification, and Hardened PPO Locomotion",
+  "subtitle": "Dual-Fidelity MuJoCo Physics, Thermal-Overload Supervision, Exact Sagittal Symmetry, and Storage-Safe Policy Checkpointing",
+  "anchor_branch": "audit20261207/tk1-sim-kinebench-ios-r21",
+  "anchor_commit": "96587d73015638c4521bfad0fd30270375505a1e",
+  "base_commit": "167fc7ea797dfa9ff0da4bd24c9c9eb73943a87b",
+  "hardware_honesty_status": "pre-fabrication; zero physical tk1 hardware ordered, printed, fabricated, assembled, or bench-tested; simulation and software verification only",
+  "bibliography_source": "_design_system/master_references.bib",
+  "section_files": [
+    "00_meta_and_abstract.tex",
+    "01_introduction.tex",
+    "02_related_work.tex",
+    "03_methodology.tex",
+    "04_experiments.tex",
+    "05_conclusion.tex",
+    "06_appendix.tex"
+  ],
+  "sections": [
+    {
+      "file": "00_meta_and_abstract.tex",
+      "word_count": 407,
+      "line_count": 15,
+      "citations": [],
+      "figures": [],
+      "tables": []
+    },
+    {
+      "file": "01_introduction.tex",
+      "word_count": 824,
+      "line_count": 34,
+      "citations": [
+        "afzal2020challenges",
+        "andrychowicz2021what",
+        "chi2025berkeleyhumanoidlite",
+        "engstrom2020implementation",
+        "garcia2020robotics",
+        "hwangbo2019legged",
+        "liao2025berkeleyhumanoid",
+        "peng2018sim2real",
+        "radosavovic2024humanoid",
+        "rudin2022learning",
+        "schulman2016gae",
+        "schulman2017ppo",
+        "shi2025toddlerbot",
+        "siekmann2021periodic",
+        "tk2026p04",
+        "tk2026p05",
+        "tk2026p06",
+        "tk2026p08",
+        "tobin2017domain",
+        "todorov2012mujoco",
+        "tola2024urdf"
+      ],
+      "figures": [],
+      "tables": []
+    },
+    {
+      "file": "02_related_work.tex",
+      "word_count": 1057,
+      "line_count": 61,
+      "citations": [
+        "afzal2020challenges",
+        "andrychowicz2021what",
+        "armstrong1994friction",
+        "avizienis2004dependable",
+        "bledt2018contact",
+        "chan1983variance",
+        "chi2025berkeleyhumanoidlite",
+        "claessen2000quickcheck",
+        "engstrom2020implementation",
+        "goldberg1991floating",
+        "grimminger2020solo",
+        "gu2024humanoidgym",
+        "higham2002accuracy",
+        "hwangbo2019legged",
+        "iec60204_1_2016",
+        "iso11898_1_2015",
+        "iso13849_1_2023",
+        "jia2011mutation",
+        "katz2019minicheetah",
+        "kenneally2016minitaur",
+        "koopman2010better",
+        "leveson2012safer",
+        "liao2025berkeleyhumanoid",
+        "ljung1999sysid",
+        "luckcuck2019formal",
+        "lynch2017modernrobotics",
+        "mckeeman1998differential",
+        "mittal2024symmetry",
+        "monniaux2008pitfalls",
+        "ore2017dimensional",
+        "pardo2018timelimits",
+        "peng2018sim2real",
+        "petrovic2022practical",
+        "pinto2018asymmetric",
+        "radosavovic2024humanoid",
+        "rudin2022learning",
+        "schulman2016gae",
+        "schulman2017ppo",
+        "seok2015cheetah",
+        "shi2025toddlerbot",
+        "siekmann2021periodic",
+        "swevers1997excitation",
+        "tao2025maniskill3",
+        "timperley2018crashing",
+        "tobin2017domain",
+        "todorov2012mujoco",
+        "tola2024urdf",
+        "welford1962note",
+        "wensing2017proprioceptive",
+        "yu2018symmetric"
+      ],
+      "figures": [],
+      "tables": []
+    },
+    {
+      "file": "03_methodology.tex",
+      "word_count": 6963,
+      "line_count": 517,
+      "citations": [
+        "andrychowicz2021what",
+        "armstrong1994friction",
+        "avizienis2004dependable",
+        "chan1983variance",
+        "engstrom2020implementation",
+        "goldberg1991floating",
+        "higham2002accuracy",
+        "iec60204_1_2016",
+        "iso11898_1_2015",
+        "iso13849_1_2023",
+        "koopman2010better",
+        "leveson2012safer",
+        "ljung1999sysid",
+        "lynch2017modernrobotics",
+        "mittal2024symmetry",
+        "monniaux2008pitfalls",
+        "pardo2018timelimits",
+        "peng2018sim2real",
+        "pinto2018asymmetric",
+        "rudin2022learning",
+        "schulman2016gae",
+        "schulman2017ppo",
+        "siekmann2021periodic",
+        "swevers1997excitation",
+        "tk2026p05",
+        "tk2026p06",
+        "tobin2017domain",
+        "todorov2012mujoco",
+        "welford1962note",
+        "yu2018symmetric"
+      ],
+      "figures": [
+        "fig:fig_tk1_mujoco_multiview_render",
+        "fig:fig_sim_to_policy_pipeline_overview",
+        "fig:fig_actuator_thermal_divergence_model",
+        "fig:fig_thermal_overload_law_curves",
+        "fig:fig_symmetry_involution_operator",
+        "fig:fig_sysid_training_envelope_gate"
+      ],
+      "tables": [
+        "tab:actuator_classes",
+        "tab:dual_mjcf",
+        "tab:supervisor_limits",
+        "tab:symmetry_invariants",
+        "tab:ppo_model_invariants",
+        "tab:invariants"
+      ]
+    },
+    {
+      "file": "04_experiments.tex",
+      "word_count": 3029,
+      "line_count": 198,
+      "citations": [
+        "claessen2000quickcheck",
+        "jia2011mutation",
+        "ljung1999sysid",
+        "petrovic2022practical",
+        "tk2026p05",
+        "tk2026p06"
+      ],
+      "figures": [
+        "fig:fig_walk_eval_torque_gate_margins",
+        "fig:fig_walk_eval_endurance_allowance"
+      ],
+      "tables": [
+        "tab:tracking_gates",
+        "tab:walk_eval_results"
+      ]
+    },
+    {
+      "file": "05_conclusion.tex",
+      "word_count": 921,
+      "line_count": 56,
+      "citations": [
+        "tk2026p05",
+        "tk2026p06",
+        "tk2026p08"
+      ],
+      "figures": [],
+      "tables": []
+    },
+    {
+      "file": "06_appendix.tex",
+      "word_count": 2613,
+      "line_count": 265,
+      "citations": [],
+      "figures": [],
+      "tables": [
+        "tab:app_randomization",
+        "tab:app_ppo_constants",
+        "tab:app_symmetry_joints",
+        "tab:app_symmetry_obs",
+        "tab:app_walk_eval",
+        "tab:app_sysid",
+        "tab:app_rewards",
+        "tab:app_repro"
+      ]
+    }
+  ],
+  "total_word_count": 15814,
+  "citations": [
+    "afzal2020challenges",
+    "andrychowicz2021what",
+    "armstrong1994friction",
+    "avizienis2004dependable",
+    "bledt2018contact",
+    "chan1983variance",
+    "chi2025berkeleyhumanoidlite",
+    "claessen2000quickcheck",
+    "engstrom2020implementation",
+    "garcia2020robotics",
+    "goldberg1991floating",
+    "grimminger2020solo",
+    "gu2024humanoidgym",
+    "higham2002accuracy",
+    "hwangbo2019legged",
+    "iec60204_1_2016",
+    "iso11898_1_2015",
+    "iso13849_1_2023",
+    "jia2011mutation",
+    "katz2019minicheetah",
+    "kenneally2016minitaur",
+    "koopman2010better",
+    "leveson2012safer",
+    "liao2025berkeleyhumanoid",
+    "ljung1999sysid",
+    "luckcuck2019formal",
+    "lynch2017modernrobotics",
+    "mckeeman1998differential",
+    "mittal2024symmetry",
+    "monniaux2008pitfalls",
+    "ore2017dimensional",
+    "pardo2018timelimits",
+    "peng2018sim2real",
+    "petrovic2022practical",
+    "pinto2018asymmetric",
+    "radosavovic2024humanoid",
+    "rudin2022learning",
+    "schulman2016gae",
+    "schulman2017ppo",
+    "seok2015cheetah",
+    "shi2025toddlerbot",
+    "siekmann2021periodic",
+    "swevers1997excitation",
+    "tao2025maniskill3",
+    "timperley2018crashing",
+    "tk2026p04",
+    "tk2026p05",
+    "tk2026p06",
+    "tk2026p08",
+    "tobin2017domain",
+    "todorov2012mujoco",
+    "tola2024urdf",
+    "welford1962note",
+    "wensing2017proprioceptive",
+    "yu2018symmetric"
+  ],
+  "citation_count_unique": 55,
+  "missing_citations": [],
+  "deprecated_alias_citations": [],
+  "figures": [
+    {
+      "figure_id": "fig_tk1_mujoco_multiview_render",
+      "label": "fig:fig_tk1_mujoco_multiview_render",
+      "file": "figures/fig_tk1_mujoco_multiview_render.pdf",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "figure_id": "fig_sim_to_policy_pipeline_overview",
+      "label": "fig:fig_sim_to_policy_pipeline_overview",
+      "file": "figures/fig_sim_to_policy_pipeline_overview.pdf",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "figure_id": "fig_actuator_thermal_divergence_model",
+      "label": "fig:fig_actuator_thermal_divergence_model",
+      "file": "figures/fig_actuator_thermal_divergence_model.pdf",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "figure_id": "fig_thermal_overload_law_curves",
+      "label": "fig:fig_thermal_overload_law_curves",
+      "file": "figures/fig_thermal_overload_law_curves.pdf",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "figure_id": "fig_symmetry_involution_operator",
+      "label": "fig:fig_symmetry_involution_operator",
+      "file": "figures/fig_symmetry_involution_operator.pdf",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "figure_id": "fig_sysid_training_envelope_gate",
+      "label": "fig:fig_sysid_training_envelope_gate",
+      "file": "figures/fig_sysid_training_envelope_gate.pdf",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "figure_id": "fig_walk_eval_torque_gate_margins",
+      "label": "fig:fig_walk_eval_torque_gate_margins",
+      "file": "figures/fig_walk_eval_torque_gate_margins.pdf",
+      "section_file": "04_experiments.tex"
+    },
+    {
+      "figure_id": "fig_walk_eval_endurance_allowance",
+      "label": "fig:fig_walk_eval_endurance_allowance",
+      "file": "figures/fig_walk_eval_endurance_allowance.pdf",
+      "section_file": "04_experiments.tex"
+    }
+  ],
+  "omitted_conditional_figures": [
+    {
+      "figure_id": "fig_ppo_training_curves",
+      "reason": "No logs/train/<run>/progress.csv exists for shipped assets/policies/walk.onnx in the audited snapshot; omitted per outline_opus.json and design_plan.md rather than reconstructed."
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "actuator_classes",
+      "label": "tab:actuator_classes",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "table_id": "dual_mjcf",
+      "label": "tab:dual_mjcf",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "table_id": "supervisor_limits",
+      "label": "tab:supervisor_limits",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "table_id": "symmetry_invariants",
+      "label": "tab:symmetry_invariants",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "table_id": "ppo_model_invariants",
+      "label": "tab:ppo_model_invariants",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "table_id": "invariants",
+      "label": "tab:invariants",
+      "section_file": "03_methodology.tex"
+    },
+    {
+      "table_id": "tracking_gates",
+      "label": "tab:tracking_gates",
+      "section_file": "04_experiments.tex"
+    },
+    {
+      "table_id": "walk_eval_results",
+      "label": "tab:walk_eval_results",
+      "section_file": "04_experiments.tex"
+    },
+    {
+      "table_id": "app_randomization",
+      "label": "tab:app_randomization",
+      "section_file": "06_appendix.tex"
+    },
+    {
+      "table_id": "app_ppo_constants",
+      "label": "tab:app_ppo_constants",
+      "section_file": "06_appendix.tex"
+    },
+    {
+      "table_id": "app_symmetry_joints",
+      "label": "tab:app_symmetry_joints",
+      "section_file": "06_appendix.tex"
+    },
+    {
+      "table_id": "app_symmetry_obs",
+      "label": "tab:app_symmetry_obs",
+      "section_file": "06_appendix.tex"
+    },
+    {
+      "table_id": "app_walk_eval",
+      "label": "tab:app_walk_eval",
+      "section_file": "06_appendix.tex"
+    },
+    {
+      "table_id": "app_sysid",
+      "label": "tab:app_sysid",
+      "section_file": "06_appendix.tex"
+    },
+    {
+      "table_id": "app_rewards",
+      "label": "tab:app_rewards",
+      "section_file": "06_appendix.tex"
+    },
+    {
+      "table_id": "app_repro",
+      "label": "tab:app_repro",
+      "section_file": "06_appendix.tex"
+    }
+  ],
+  "labels_total": 75,
+  "broken_refs": [],
+  "wave3b_build": {
+    "pdf": "main.pdf",
+    "pages": 56,
+    "bytes": 960971,
+    "sha256": "3f7ae2ff97e9735cbb44ab5e8699681abc157495e1df14a0b65997dff7f4298d",
+    "cold_warm_canonical_pixel_diffs_150dpi": 0,
+    "pre_gates_G1_G10": "PASS",
+    "figures_count": 8,
+    "tables_count": 16,
+    "floats_outside_delta_0_or_1": 0,
+    "t1_sidecars_reconciled": [
+      "raw_materials/walk_eval_T1.json",
+      "raw_materials/torque_check_T1.json",
+      "raw_materials/sysid_synthetic_rig.json"
+    ]
+  },
+  "forensic_audit_checklist": {
+    "P07-D01_fresh_commit_96587d73_and_G1_G2_closed": "Applied: anchored at commit 96587d73 (sim/train/ppo.py 738 lines, train.py 418 lines, tests/test_train_env.py 2631 lines / 26 tests); validate_model_state_dict and _check_model_storage included; G1 and G2 documented as closed, leaving only G3 open.",
+    "P07-D02_right_hip_roll_stance_attribution": "Applied: static torque_check exceedance (13.28 N m cyclic vs 13.00 N m RS03 standstill) accurately attributed to stance right_hip_roll (RL2) during right-leg single support with 0.5 kg in left hand (noting bilateral pair aggregation under row key left_hip_roll and preserving strict xfail).",
+    "P07-D03_damping_delta_0p15_kd_distinction": "Applied: distinguished default GAINS[model].kd = (3.0, 2.0, 1.5, 1.0, 0.5) N m s/rad from allowed passive-damping drift 0.15*kd = (0.45, 0.30, 0.225, 0.15, 0.075) N m s/rad across (RS03, RS06, RS02, RS00, EL05).",
+    "P07-D04_complete_five_category_model_drift": "Applied: documented all five trained_model_drift categories on shipped walk.onnx (body/total mass 21.754 -> 21.763 kg, inertials_sha256, evaluation_options.noslip_iterations unset -> 10, training_physics_sha256, and evaluation_physics_sha256 from commit 95317e77).",
+    "P07-D05_exact_two_stage_nested_actuator_clip": "Applied: Eq. (1) matches sim/actuator.py:250-262 verbatim with inner min(peak_torque, max(0, torque_limit)), strength scaling, and outer +-peak_torque clamp (no unimplemented back-EMF taper).",
+    "P07-D06_vendor_over_temperature_trip_included": "Applied: included SimActuator.heat() hardware over_temperature trip (145 C on RS03/RS00, 135 C on RS06/RS02/EL05 -> 'overtemperature' fault + Mode.RESET) alongside the 110 C supervisor threshold.",
+    "P07-D07_four_region_piecewise_allowed_seconds": "Applied: Eq. (3) explicitly states all four regions of lowlevel/safety.py:261-284 including the flat 3600 s plateau on (tau_stall, 1.02*tau_stall], log-log interpolation, RS06 flat 1 s segment, and constant clamp at curve[-1].seconds for >= tau_n or non-finite input.",
+    "P07-D08_branch_anchor_for_bench_and_safety_counts": "Applied: stated exact branch anchor audit20261207/tk1-sim-kinebench-ios-r21 (96587d73) whenever quoting sysid/bench.py (1467 lines, 22 subcommands) and lowlevel/safety.py (1006 lines).",
+    "P07-D09_updated_96587d73_line_citations": "Applied: verified and updated ppo.py/train.py line numbers and artifact SHA-256 digests directly against commit 96587d73 (walk.onnx 218705 bytes SHA-256 e12e5417..., inertials.json 62892c33..., tk1.xml 200 lines 6046ddf8...).",
+    "hardware_honesty_and_companion_holds": "Applied: zero physical hardware disclosure in Abstract, Introduction, Setup, and Conclusion; open holds preserved (right_hip_roll 13.28 N m, G3 checkpoint pair atomicity, plus companion holds L08/L09 countersinks, P04 strap slots, KLKD005 fuse, VOLTS_ORDER C2 check, untested physical iOS hardware)."
+  },
+  "automated_self_check": {
+    "status": "PASS",
+    "missing_bib_keys": 0,
+    "deprecated_alias_keys": 0,
+    "broken_refs": 0,
+    "unbalanced_braces_or_envs": 0,
+    "raw_unescaped_underscores_or_percents": 0,
+    "non_ascii_chars": 0,
+    "path_or_username_leaks": 0,
+    "reviewer_codename_leaks": 0
+  }
+}

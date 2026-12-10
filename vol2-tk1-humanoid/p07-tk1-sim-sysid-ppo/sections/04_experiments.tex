@@ -1,0 +1,198 @@
+% =============================================================================
+% Paper 07 (Volume II): tk1 Simulation, System Identification, and Hardened PPO
+% File: sections/04_experiments.tex
+% =============================================================================
+
+\section{Experiments and verification}
+\label{sec:experiments}
+
+This section reports pre-hardware simulation, static-CAD, and software verification results for the shipped \texttt{tk1} walking policy and training infrastructure, tagging every quantitative claim with its provenance tier and keeping all unresolved static-check and commissioning boundaries visible.
+
+\subsection{Setup, evidence tiers, and verification boundary}
+\label{sec:exp-setup}
+
+\paragraph{Evidence-tier taxonomy}
+To separate freshly re-executed measurements from repository-documented baselines and independent audit transcripts, every quantitative figure in this section carries one of three explicit tier tags:
+\begin{itemize}
+  \item \textbf{T1 (re-executed with sidecar):} directly re-executed against anchor commit \texttt{96587d73} with logged JSON sidecars in \tkpath{raw_materials/} pinning the commit SHA, \tkcode{walk.onnx} digest, and runtime library versions (covering \texttt{walk\_eval} \tkcode{run()}, \tkcode{carry()}, \tkcode{clock_runs()}, \tkcode{gate_runs()}, \tkcode{trained_model_drift()}, static \tkpath{tools/torque_check.py}, and synthetic \tkpath{sysid/fit.py} fits).
+  \item \textbf{T2 (repository-documented):} recorded verbatim in repository specifications (\tkpath{docs/plan.md}, \tkpath{docs/build.md}) and pinned by regression tests (\tkpath{tests/test_settle.py}, \tkpath{tests/test_walk_eval.py}, and \tkpath{tests/test_review_r4_guide.py}), which cover prior-policy baselines, \tkcode{START_GRID}, \tkcode{gait_clashes()}, walk-to-stand settling, post-carry stand holds, and \texttt{--stress}.
+  \item \textbf{T3 (independent audit run):} recorded during independent blind cross-family verification rounds at pre-release snapshots and not re-executed in this pass.
+\end{itemize}
+No \textbf{T2} or \textbf{T3} figure is silently promoted to \textbf{T1}, and any discrepancy between \textbf{T1} reruns and earlier \textbf{T2} prose is reported explicitly.
+
+\paragraph{Artifacts under test and compute}
+All code and artifact references pin commit \texttt{96587d73} on branch \tkcode{audit20261207/tk1-sim-kinebench-ios-r21} (full digests and commands in \cref{app:repro}):
+\begin{itemize}
+  \item \tkpath{assets/policies/walk.onnx}: \num{218705}~bytes (\num{214}~KiB), SHA-256 prefix \texttt{e12e5417} (suffix \texttt{c60a}), trained on CAD inertials prefix \texttt{bca4f595} (\tkqty{21.754276}{\kilogram}).
+  \item \tkpath{assets/inertials.json}: CAD inertia table (\tkqty{21.762872}{\kilogram} legged total), SHA-256 prefix \texttt{62892c33}.
+  \item \tkpath{assets/tk1.xml}: generated evaluation MJCF (\num{200} lines), SHA-256 prefix \texttt{6046ddf8}, byte-identical to \tkcode{build_mjcf(default_bodies())}.
+\end{itemize}
+\textbf{T1} simulation reruns and \textbf{T3} independent verification suites executed on Python~\texttt{3.12.13}, NumPy~\texttt{2.5.5}, MuJoCo~\texttt{4.0.1}, ONNX Runtime~\texttt{1.32.0} (\textbf{T1}), and PyTorch~\texttt{2.15.0} (\textbf{T3}) on macOS~\texttt{arm64}.
+Repository records (\textbf{T2}) report CPU-only training cost of approximately \tkqty{1}{\hour} ($\approx \tkqty{1.3}{\second}$ per iteration at \num{2048} environments, \num{613}~MB peak RAM on an Apple~M5~Pro workstation; $\approx \tkqty{2}{\hour}$ on an 8~GB Apple~M1).
+
+\paragraph{Hardware-honesty statement}
+Every metric reported below originates exclusively from MuJoCo rigid-body simulation, static B-Rep CAD checks, synthetic-rig system identification, or host software test suites; hardware bring-up stages \texttt{C1}--\texttt{C9} have not started, and no physical hardware exists.
+
+\subsection{Velocity tracking, rest starts, carry, and clash replay}
+\label{sec:exp-tracking}
+
+\Cref{tab:tracking_gates} reports the \textbf{T1} per-segment tracking achieved by shipped \tkcode{walk.onnx} during the \tkqty{40}{\second} schedule (\tkpath{raw_materials/walk_eval_T1.json}) alongside asymmetric carrying (\textbf{T1}) and functional rest-start, CAD clash, and settling gates (\textbf{T2}).
+All six tracking segments pass well inside the \tkqty{35}{\percent} relative tolerance (\num{0.08} absolute floor on zero axes): relative speed error peaks at \tkqty{13.3}{\percent} on the combined forward-and-turn segment (\tkqty{0.283}{\meter\per\second} vs \tkqty{0.25}{\meter\per\second} and \tkqty{-0.411}{\radian\per\second} vs \tkqty{-0.40}{\radian\per\second}), while forward (\tkqty{0.327}{\meter\per\second} vs \tkqty{0.30}{\meter\per\second}, $+9.1\%$), turn (\tkqty{0.536}{\radian\per\second} vs \tkqty{0.50}{\radian\per\second}, $+7.2\%$), sideways (\tkqty{0.146}{\meter\per\second} vs \tkqty{0.15}{\meter\per\second}, $-3.0\%$), backward (\tkqty{-0.179}{\meter\per\second} vs \tkqty{-0.20}{\meter\per\second}, $-10.6\%$), and stand (\tkqty{-0.016}{\meter\per\second} drift vs \num{0.08}) maintain wide margins.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Functional velocity-tracking (\textbf{T1} rerun, \texttt{raw\_materials/walk\_eval\_T1.json}), asymmetric carrying (\textbf{T1}), and rest-start, CAD clash, and settling verification (\textbf{T2}) of shipped \texttt{walk.onnx} (MuJoCo simulation only).}
+  \label{tab:tracking_gates}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.65in}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.68in}cl@{}}
+    \toprule
+    \tklabel{Gate / segment} & \tklabel{Command / scope} & \tklabel{Achieved / outcome} & \tklabel{Status} & \tklabel{Tier} \\
+    \midrule
+    Forward (\tkqty{30}{\percent} of \tkqty{40}{\second}) & $(0.30,\, 0.00,\, 0.00)$ & $(0.327,\, 0.003,\, 0.000)$ & \textsc{pass} & \textbf{T1} \\
+    Stand (\tkqty{10}{\percent}) & $(0.00,\, 0.00,\, 0.00)$ & $(-0.016,\, 0.000,\, 0.000)$ & \textsc{pass} & \textbf{T1} \\
+    Turn (\tkqty{20}{\percent}) & $(0.00,\, 0.00,\, 0.50)$ & $(0.009,\, 0.000,\, 0.536)$ & \textsc{pass} & \textbf{T1} \\
+    Sideways (\tkqty{15}{\percent}) & $(0.00,\, 0.15,\, 0.00)$ & $(0.002,\, 0.146,\, -0.012)$ & \textsc{pass} & \textbf{T1} \\
+    Forward + turn (\tkqty{15}{\percent}) & $(0.25,\, 0.00,\, -0.40)$ & $(0.283,\, 0.003,\, -0.411)$ & \textsc{pass} & \textbf{T1} \\
+    Backward (\tkqty{10}{\percent}) & $(-0.20,\, 0.00,\, 0.00)$ & $(-0.179,\, 0.000,\, -0.007)$ & \textsc{pass} & \textbf{T1} \\
+    \midrule
+    Asymmetric carry (\tkqty{0.5}{\kilogram}) & Left \& right hand, \tkqty{20}{\second}, \num{22} joints & \num{0} torque failures; elbow \tkqty{2.19}{\newton\meter} RMS & \textsc{pass} & \textbf{T1} \\
+    Rest starts (\texttt{START\_GRID}) & \num{10} commands, $\ge\tkqty{60}{\percent}$ target & \num{10}/\num{10} reach target & \textsc{pass} & \textbf{T2} \\
+    CAD gait-clash replay & Every \tkqty{0.5}{\second} of walk, \num{22} DOFs & \num{0} clashes & \textsc{pass} & \textbf{T2} \\
+    Walk-to-stand settling & \num{7} command types, $< \tkqty{3.0}{\second}$ limit & \tkqtyrange{1.00}{1.78}{\second} (tilt $< \tkqty{10}{\degree}$) & \textsc{pass} & \textbf{T2} \\
+    \bottomrule
+  \end{tabularx}}
+  \begin{tktablenotes}
+    Velocity triples are $(v_x\,\tkunit{\meter\per\second},\, v_y\,\tkunit{\meter\per\second},\, \omega_z\,\tkunit{\radian\per\second})$; tolerance is \tkqty{35}{\percent} on commanded axes ($|v_{\text{cmd}}| > 0.05$) and \num{0.08} absolute on zero axes.
+  \end{tktablenotes}
+\end{table}
+
+Across all seven command-to-stand transition types evaluated in \tkpath{tests/test_settle.py} (\textbf{T2}), the shipped policy settles into the stiff stand hold in \tkqtyrange{1.00}{1.78}{\second} with worst-case torso tilt remaining below \tkqty{10}{\degree}, leaving at least \tkqty{1.22}{\second} of margin beneath \texttt{LIMITS.still\_timeout}~$= \tkqty{3.0}{\second}$.
+Replaying every \tkqty{0.5}{\second} walking pose across all \num{22} CAN joints through exact B-Rep CAD interference checks (\texttt{gait\_clashes()}, \textbf{T2}) produces zero mechanical clashes.
+
+\subsection{Torque-margin gating against actuator ratings}
+\label{sec:exp-torque}
+
+\tkkeyfinding{Per-substep \tkqty{500}{\hertz} sampling exposed a \tkqty{20}{\percent} peak-torque aliasing error (\tkqty{51.9}{\newton\meter} vs \tkqty{41.5}{\newton\meter}) that retraining cut to \tkqty{27.99}{\newton\meter}.}{Sampling torque at \tkqty{250}{\hertz} CAN boundaries hid first-substep PD target jumps; exact 5-substep accounting and carry-pose randomization bring all \num{12} leg joints below \num{0.60} gate utilization in \textbf{T1} simulation.}
+
+\Cref{fig:fig_walk_eval_torque_gate_margins} summarizes the dynamic torque-margin evaluations comparing the shipped policy against the prior policy trained before carry-pose randomization and substep torque penalties.
+
+\begin{figure*}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_walk_eval_torque_gate_margins.pdf}
+  \caption{Shipped \texttt{walk.onnx} clears every dynamic \tkqty{500}{\hertz} RMS and peak torque gate below \num{0.60} utilization, whereas the separate static CAD check retains one open hip-roll exceedance. (a)~RMS utilization ($1.3\,\tau_{\text{RMS}}/\tau_{\text{rated}}$) and (b)~peak utilization ($1.2\,\tau_{\text{peak}}/\tau_{\text{peak,spec}}$) from the \textbf{T1} rerun at commit \texttt{96587d7} across the \tkqty{40}{\second} walk (blue circles) and \tkqty{0.5}{\kilogram} left/right carries (amber diamonds), compared against prior-policy \textbf{T2} exceedances (open squares: ankle-roll carrying RMS \tkqty{3.91}{\newton\meter}, knee peak \tkqtyrange{50.4}{51.9}{\newton\meter}). (c)~Separate \textbf{T1} static solve (\texttt{tools/torque\_check.py}, outside \texttt{walk\_eval}) showing stance \texttt{right\_hip\_roll} (\texttt{RL2}) reaching \tkqty{13.28}{\newton\meter} cyclic (\textsc{fail}) at \tkqty{0.5}{\kilogram} contralateral load and \tkqty{12.91}{\newton\meter} (\textsc{pass}) at \tkqty{0.3}{\kilogram} against the \tkqty{13.00}{\newton\meter} \texttt{RS03} standstill rating.}
+  \label{fig:fig_walk_eval_torque_gate_margins}
+\end{figure*}
+
+\paragraph{Substep PD torque aliasing and dynamic gate reductions}
+Instrumenting \texttt{SimRobot.step()} uncovered a \tkqty{20}{\percent} peak-torque aliasing error under once-per-control-period telemetry.
+Because the \tkqty{50}{\hertz} policy updates joint targets every \tkqty{20}{\milli\second} (\num{10} evaluation physics substeps), the first \tkqty{2}{\milli\second} substep after a target jump exposes the PD controller to the full instantaneous error $(q^* - q)$ before rotor motion relaxes it.
+On the prior policy (\textbf{T2}), reading torque only at \tkqty{250}{\hertz} CAN feedback ticks reported a knee peak of \tkqty{41.5}{\newton\meter} (appearing to pass the \tkqty{50.0}{\newton\meter} gate), whereas sampling every \tkqty{500}{\hertz} physics step revealed true knee peaks of \tkqtyrange{50.4}{51.9}{\newton\meter} (\tkqty{86}{\percent} of \texttt{RS03}'s \tkqty{60}{\newton\meter} limit, failing the $1.2\times$ margin gate).
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Consolidated evaluation results for shipped \texttt{walk.onnx} (\tkqtyrange{21.75}{21.76}{\kilogram}) versus the prior pre-carry-retrain policy (simulation and static CAD only---no physical hardware exists). The unresolved \textbf{T1} static \texttt{torque\_check} failure and carry-forward \texttt{C4b} bench thermal targets appear in separate blocks outside the \texttt{walk\_eval} gates.}
+  \label{tab:walk_eval_results}
+  \tkwide{\setlength{\tabcolsep}{3.0pt}\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.22in}>{\raggedright\arraybackslash}p{1.62in}>{\raggedright\arraybackslash}p{0.76in}>{\raggedright\arraybackslash}Xc>{\raggedright\arraybackslash}p{1.34in}@{}}
+    \toprule
+    \tklabel{Metric} & \tklabel{Shipped policy} & \tklabel{Prior} & \tklabel{Gate / reference} & \tklabel{Tier} & \tklabel{Source} \\
+    \midrule
+    Knee peak (\tkqty{500}{\hertz}) & \num{27.99} (R); \tkqty{27.21}{\newton\meter} (L) & \tkqty{51.9}{\newton\meter} (\num{41.5} @ \tkqty{250}{\hertz}) & $\le\tkqty{50.0}{\newton\meter}$ ($60/1.2$) & \textbf{T1} & \tkcode{walk_eval_T1.json} \\
+    Carry ankle-roll RMS & \tkqty{1.47}{\newton\meter}$^{*}$ (R, left carry) & \tkqty{3.91}{\newton\meter} (\textsc{fail}) & $\le\tkqty{3.85}{\newton\meter}$ ($5/1.3$) & \textbf{T1} & \tkcode{walk_eval_T1.json} \\
+    Max dynamic leg util. & Ankle pitch \tkqty{17.86}{\newton\meter} pk (\tkqty{59.5}{\percent}); \tkqty{4.53}{\newton\meter} RMS (\tkqty{53.6}{\percent}) & --- & $\le\tkqty{30.0}{\newton\meter}$ pk; $\le\tkqty{8.46}{\newton\meter}$ RMS & \textbf{T1} & \tkcode{walk_eval_T1.json} \\
+    Post-carry stand hold & \tkqty{5.28}{\newton\meter} (\texttt{ankle\_pitch}) & --- & $<\tkqty{6.15}{\newton\meter}$ ($8/1.3$) & \textbf{T2} & \tkcode{plan.md}, \tkcode{test_settle.py} \\
+    \tkqty{600}{\second} ankle-pitch RMS & \num{4.14} (L); \tkqty{3.45}{\newton\meter} (R) & Tripped $< \tkqty{600}{\second}$ & \tkqty{8.0}{\newton\meter} stall & \textbf{T1} & \tkcode{walk_eval_T1.json} \\
+    Endurance peak $u$ (\num{5}) & \numrange{0.0008}{0.0039} (\num{0} trips/refusals, max \tkqty{49.3}{\celsius}) & Tripped / refused & $< 0.50$ walk; $< 0.80$ trip; $< \tkqty{110}{\celsius}$ & \textbf{T1} & \tkcode{walk_eval_T1.json} \\
+    Lap rest ($10\times\tkqty{5}{\meter}$) & \tkqty{1}{\second} (end $u_j \le 0.00045$) & --- & Finite, $< \tkqty{86400}{\second}$ & \textbf{T1} & \tkcode{walk_eval_T1.json} \\
+    Walk-to-stand settle & \tkqtyrange{1.00}{1.78}{\second} (\num{7} cmds, tilt $< \tkqty{10}{\degree}$) & --- & $< \tkqty{3.0}{\second}$ (\texttt{still\_timeout}) & \textbf{T2} & \tkcode{test_settle.py}, \tkcode{safety.py} \\
+    Disturbance stress & \num{5}/\num{5} pass ($\approx\tkqty{5}{\meter}$ in \tkqty{20}{\second}) & --- & Survive, $\ge\tkqty{1.6}{\meter}$ (non-gated) & \textbf{T2} & \tkcode{plan.md}, \tkcode{test_walk_eval.py} \\
+    CAD gait-clash replay & \num{0} clashes & --- & \num{0} clashes & \textbf{T2} & \tkcode{plan.md}, \tkcode{test_walk_eval.py} \\
+    \midrule
+    \multicolumn{6}{@{}l}{\emph{Separate static kinematic check (\texttt{tools/torque\_check.py}; outside \texttt{walk\_eval}, open owner-decision hold)}} \\
+    Stance \texttt{right\_hip\_roll}$^{\dagger}$ & \tkqty{13.28}{\newton\meter} cyclic (\tkqty{18.78}{\newton\meter} static; \tkqty{12.91}{\newton\meter} at \tkqty{0.3}{\kilogram}) & --- & \tkqty{13.00}{\newton\meter} \texttt{RS03} stall (\textsc{open fail}) & \textbf{T1} & \tkcode{torque_check_T1.json}, \tkcode{test_arm_poses.py} \\
+    \midrule
+    \multicolumn{6}{@{}l}{\emph{Hardware thermal-soak targets carried forward (commissioning stage \texttt{C4b}; not physical measurements)}} \\
+    \texttt{C4b} targets (\texttt{L03}/\texttt{L08}) & Knee \num{9.5} (\numrange{9.25}{9.53})\,\tkunit{\newton\meter}; ankle pitch \num{7.7} (\numrange{7.42}{7.71})\,\tkunit{\newton\meter} & --- & Pending physical hardware & \textbf{T2} & \tkcode{docs/build.md} \\
+    \bottomrule
+  \end{tabularx}}
+  \begin{tktablenotes}
+    $^{*}$\textbf{T1} carrying RMS is \tkqty{1.466}{\newton\meter} (\tkqty{38.1}{\percent}) on \texttt{right\_ankle\_roll} with \tkqty{0.5}{\kilogram} in the left hand (vs \tkqty{1.44}{\newton\meter} pre-\texttt{noslip\_iterations=10} in \tkpath{docs/plan.md}).
+    $^{\dagger}$Right-leg single support (knee \tkqty{0.4}{\radian}) with \tkqty{0.5}{\kilogram} in the left hand (mirror passes at \tkqty{0.3}{\kilogram}, \tkqty{12.91}{\newton\meter}); swing leg carries \tkqty{0}{\newton\meter}, and \tkpath{tools/torque_check.py}:274--275 reports bilateral pairs under key \texttt{left\_hip\_roll}. Kept as a strict \texttt{xfail} pending \texttt{C4b}.
+  \end{tktablenotes}
+\end{table}
+
+After adding exact 5-substep torque accounting (\tkcode{torque_over_budget}) and \tkcode{carry_pose} randomization to \texttt{WalkEnv}, the \textbf{T1} rerun on \tkcode{walk.onnx} (\cref{tab:walk_eval_results}) records a \tkqty{500}{\hertz} knee peak of \tkqty{27.99}{\newton\meter} on \texttt{right\_knee} (\tkqty{27.21}{\newton\meter} on \texttt{left\_knee}, \tkqty{56.0}{\percent} of the \tkqty{50.0}{\newton\meter} gate, matching the \textbf{T2} \tkqty{28.0}{\newton\meter} figure).
+Across all \num{12} leg joints in the \textbf{T1} \tkqty{40}{\second} walk and \tkqty{0.5}{\kilogram} carries, the highest dynamic utilization occurs at ankle pitch: \texttt{right\_ankle\_pitch} peaks at \tkqty{17.86}{\newton\meter} (\tkqty{59.5}{\percent} of its \tkqty{30.0}{\newton\meter} gate) during walking, and \texttt{left\_ankle\_pitch} reaches \tkqty{4.53}{\newton\meter} RMS (\tkqty{53.6}{\percent} of its \tkqty{8.46}{\newton\meter} gate) while carrying \tkqty{0.5}{\kilogram} in the left hand.
+Under asymmetric \tkqty{0.5}{\kilogram} carrying, worst ankle-roll RMS drops from \tkqty{3.91}{\newton\meter} (\textbf{T2} prior policy, failing the \tkqty{3.85}{\newton\meter} gate) to \tkqty{1.47}{\newton\meter} (\tkqty{1.466}{\newton\meter} on \texttt{right\_ankle\_roll} carrying left, \tkqty{38.1}{\percent} utilization) in the \textbf{T1} rerun; the \tkqty{0.026}{\newton\meter} increase above earlier \textbf{T2} prose ($\le \tkqty{1.44}{\newton\meter}$ in \tkpath{docs/plan.md}) reflects the five documented provenance drifts on \texttt{walk.onnx} (principally \texttt{noslip\_iterations=10} and $+0.040\%$ mass).
+In the post-carry stand hold (\textbf{T2}), the worst leg joint is ankle pitch at \tkqty{5.28}{\newton\meter} against its \tkqty{6.15}{\newton\meter} limit ($8.0 / 1.3$).
+
+\paragraph{Open static-check failure (\texttt{right\_hip\_roll} cyclic load)}
+Kept separate from the dynamic \texttt{walk\_eval} gates, the \textbf{T1} static CAD inverse-statics check (\tkpath{tools/torque_check.py}; sidecar \tkpath{raw_materials/torque_check_T1.json}, exit code \num{1}) prints one unresolved failure that we report without softening.
+During right-leg single support (knee flexion \tkqty{0.4}{\radian}) carrying a \tkqty{0.5}{\kilogram} payload folded in the contralateral left hand, the left leg is the airborne swing leg (\tkqty{0}{\newton\meter}, explicitly skipped in \tkpath{tools/torque_check.py}:256--257), while the \emph{stance} hip roll (\texttt{right\_hip\_roll}, \texttt{RL2}) carries the full \tkqty{21.76}{\kilogram} body plus \tkqty{0.5}{\kilogram} payload moment: \tkqty{18.78}{\newton\meter} static, corresponding to a $50\%$-duty cyclic RMS load of $18.78\sqrt{0.5} = \tkqty{13.28}{\newton\meter}$ against \texttt{RS03}'s \tkqty{13.00}{\newton\meter} uncooled standstill rating ($+2.2\%$; symmetrically \texttt{left\_hip\_roll} during left-leg single support carrying \tkqty{0.5}{\kilogram} in the right hand, while a \tkqty{0.3}{\kilogram} payload passes at \tkqty{12.91}{\newton\meter}).
+(Parenthetically, \tkpath{tools/torque_check.py}:238--240, 274--275 folds each bilateral \texttt{(left\_*, right\_*)} pair into a single console summary row keyed \texttt{left\_hip\_roll}.)
+Whereas dynamic \texttt{walk\_eval} carry tests pass because finite stance intervals and torso lateral sway move the dynamic center of mass closer to the stance foot than the quasi-static single-support model assumes, this static boundary remains an explicit owner-decision hold enforced as a \texttt{strict=True} \texttt{xfail} (\tkpath{tests/test_arm_poses.py}:68, aligned with Paper~06~\cite{tk2026p06}) pending physical \texttt{C4b} thermal soak testing.
+
+\paragraph{Simulated bearing moment loads}
+As mechanical design inputs to Paper~05~\cite{tk2026p05} (not policy gates), simulated walking produces (\textbf{T2}) hip-roll bearing overturning moments of \tkqtyrange{24}{31}{\newton\meter} (99th percentile \tkqty{22}{\newton\meter}), hip-yaw moments of \tkqty{18}{\newton\meter} (99th percentile \tkqty{16}{\newton\meter}), and peak overturning moments of \tkqty{62}{\newton\meter} under the \tkqty{60}{\newton} lateral shove; because RobStride publishes no bearing moment rating, physical proof-load validation is deferred to stage \texttt{C4a}.
+
+\subsection{Thermal endurance and overload allowance}
+\label{sec:exp-endurance}
+
+\begin{figure*}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_walk_eval_endurance_allowance.pdf}
+  \caption{All five \texttt{walk\_eval --long} schedules finish with zero trips, zero refusals, peak overload allowance at most \num{0.0039}, and hottest winding at \tkqty{49.3}{\celsius}. Compiled exclusively from \textbf{T1} \texttt{Endurance} records at commit \texttt{96587d7} (\texttt{walk.onnx} \texttt{e12e5417}; simulation only, no synthetic per-tick traces). (a)~Peak overload allowance $u$ over all \num{22} supervised joints (\numrange{0.0008}{0.0039}, well below the \num{0.5} walk-refusal and \num{0.8} trip gates; all \num{60} end-of-run leg allowances are $\le 0.00045$). (b)~Leg-joint RMS ratio $\tau_{\text{RMS}}/\tau_{\text{stall}}$ (highest on \texttt{left\_ankle\_pitch} at \numrange{0.52}{0.56}). (c)~Projected time to trip versus run length, showing infinite (``never'') projections for \num{55}/\num{60} leg-joint entries and $> \tkqty{3.35e5}{\second}$ for the remaining five. (d)~Hottest winding temperature (\tkqtyrange{43.0}{49.3}{\celsius} from \tkqty{25}{\celsius} ambient) against the \tkqty{110}{\celsius} supervisor threshold.}
+  \label{fig:fig_walk_eval_endurance_allowance}
+\end{figure*}
+
+\Cref{fig:fig_walk_eval_endurance_allowance} organizes all five \texttt{--long} endurance schedules strictly from the \textbf{T1} \texttt{Endurance} summary records returned by \tkpath{tools/walk_eval.py} (\tkpath{raw_materials/walk_eval_T1.json}; because the harness logs no per-tick $u(t)$ or $T(t)$ series, no synthetic time series or post-run extrapolations are drawn).
+Interpreted alongside the analytic overload laws in \cref{fig:fig_thermal_overload_law_curves}, allowance $u_j$ accrues strictly when instantaneous torque exceeds $\tau_{\text{stall}}$; when a policy maintains sub-stall RMS torque with bounded transient excursions, end-of-run overload stays near zero and projected time to trip is infinite or spans days.
+
+In the \textbf{T1} rerun, shipped \texttt{walk.onnx} completes all three clock runs and both gate runs with zero supervisor trips and zero walk refusals:
+\begin{itemize}
+  \item \emph{\tkqty{600}{\second} continuous walk at \tkqty{0.3}{\meter\per\second}:} peak allowance \num{0.00081}, hottest winding \tkqty{47.8}{\celsius} (\texttt{left\_ankle\_pitch}), ankle-pitch RMS \tkqty{4.14}{\newton\meter} (left, \tkqty{51.8}{\percent} of stall) and \tkqty{3.45}{\newton\meter} (right, matching \textbf{T2}'s \tkqty{3.5}{\newton\meter} within \tkqty{3.4}{\newton\meter}--\tkqty{4.4}{\newton\meter}), with \num{9}/\num{12} leg joints at \num{0.0} end-of-run allowance and the remaining three (\texttt{left\_ankle\_pitch} \num{0.00018}, \texttt{right\_ankle\_pitch} \num{0.00017}, \texttt{right\_knee} \num{0.000085}) projecting \tkqtyrange{2.73e6}{5.67e6}{\second} ($> 31$~days) to trip.
+  \item \emph{Four cycles of \tkqty{60}{\second} walk + \tkqty{30}{\second} stand (\tkqty{360}{\second}) and \num{10} laps of \tkqty{5}{\meter} with \tkqty{30}{\second} rests (\tkqty{467}{\second}):} peak allowance \num{0.00217} and \num{0.00180}, hottest winding \tkqty{47.1}{\celsius} (\texttt{right\_ankle\_pitch}) and \tkqty{49.3}{\celsius} (\texttt{left\_ankle\_pitch}), with all \num{12}/\num{12} leg joints draining back to exact \num{0.0} end-of-run allowance.
+  \item \emph{Legs gate + \num{10} alternating \tkqty{0.5}{\kilogram} bottle tries (\tkqty{897}{\second}, \num{50} walks, longest stand wait \tkqty{1.01}{\second}):} peak allowance \num{0.00389}, hottest winding \tkqty{44.1}{\celsius}, top RMS ratio \num{0.56} (\texttt{left\_ankle\_pitch} \tkqty{4.49}{\newton\meter}), and \num{12}/\num{12} leg joints draining to \num{0.0} at end of run.
+  \item \emph{\num{10} laps paced by \cref{eq:thermal-rest} (\tkqty{1}{\second} rests, \tkqty{187}{\second}):} peak allowance \num{0.00180}, hottest winding \tkqty{43.0}{\celsius}, \num{10}/\num{12} leg joints at \num{0.0}, and max end-of-run allowance \num{0.000445} (\texttt{left\_ankle\_pitch}, projecting \tkqty{3.35e5}{\second} $= 93$~h to trip).
+\end{itemize}
+All five peak allowances ($\le 0.0039$) round to \num{0.00} at two decimals, matching the repository \textbf{T2} summary (\tkpath{docs/build.md}:826--828, \tkpath{tests/test_review_r4_guide.py}:174--180).
+
+\paragraph{Resolution of stale docstring tension}
+The \textbf{T1} rerun definitively resolves an internal repository textual discrepancy: the module and function docstrings for \texttt{clock\_runs} in \tkpath{tools/walk_eval.py}:15--17, 865 still state that each clock run ``ends in a trip or in a walk the supervisor refuses''---language written for the pre-carry-retrain policy---whereas \textbf{T1} execution confirms every clock run finishes its full schedule with zero trips and zero refusals.
+Hardware thermal-soak targets carried forward to stage \texttt{C4b}---not simulated pass results---are \tkqty{9.5}{\newton\meter} (\tkqtyrange{9.25}{9.53}{\newton\meter}) for the knee \texttt{RS03} on plate \texttt{L03} and \tkqty{7.7}{\newton\meter} (\tkqtyrange{7.42}{7.71}{\newton\meter} carrying \tkqty{0.5}{\kilogram}, with dynamic peaks to \tkqty{20.8}{\newton\meter}) for the ankle-pitch \texttt{RS06} on plate \texttt{L08} (\tkqty{74}{\centi\meter\squared} heatsink area versus the vendor's \tkqty{202}{\centi\meter\squared} test plate).
+
+\subsection{Disturbance stress suite}
+\label{sec:exp-stress}
+
+The non-gated disturbance suite (\tkcode{tools/walk_eval.py --stress}) commands \tkqty{20}{\second} of walking at \tkqty{0.25}{\meter\per\second} under five perturbations: (1)~$+\tkqty{1.5}{\kilogram}$ torso mass, (2)~floor sliding friction reduced to \num{0.5}, (3)~actuator torque strength scaled to $0.85\times$, (4)~\tkqty{40}{\newton} sideways torso shoves lasting \tkqty{0.1}{\second} every \tkqty{4}{\second}, and (5)~\tkqty{60}{\newton} sideways shoves on the same cadence.
+Passing requires surviving all \tkqty{20}{\second} without a supervisor trip or physics divergence while travelling at least \tkqty{1.6}{\meter} ($0.08 \times \tkqty{20}{\second}$).
+Repository records (\textbf{T2}, \tkpath{docs/plan.md} and \tkpath{tests/test_walk_eval.py}) confirm \num{5}/\num{5} cases pass, travelling approximately \tkqty{5}{\meter} over \tkqty{20}{\second}.
+Because \texttt{--stress} is diagnostic rather than gating, its outcome is reported alongside the main gates without affecting exit status.
+
+\subsection{Training-pipeline integrity}
+\label{sec:exp-integrity}
+
+All \num{21} symmetry and PPO checkpoint/storage invariants in \cref{tab:symmetry_invariants,tab:ppo_model_invariants,tab:invariants} are pinned by automated regression tests across \tkpath{tests/test_train_env.py} (\num{26} test functions, \num{2631} lines at commit \texttt{96587d73}) and \tkpath{tests/test_symmetry.py} (\num{5} test functions, \num{56} lines), exercising boundary values, malformed Adam checkpoints, complex/boolean dtype coercion, stride-0 broadcast buffers, buffer-to-buffer and optimizer-to-model storage aliasing, diverged rollouts, and corrupt CSV rotation~\cite{claessen2000quickcheck}.
+
+Three quantitative verification measurements substantiate these defenses:
+\begin{enumerate}
+  \item \emph{On-policy ratio and symmetry restoration (\textbf{T2}):} Freezing \texttt{RunningNorm} during rollout collection and \tkcode{Learner.update()} removes pre-update ratio drift (previously spanning $[0.70, 1.53]$ with \tkqty{6}{\percent} of samples clipped before gradient step~1), restoring $\rho_0(\theta_{\text{old}}) \equiv 1.0$ within $10^{-4}$, while mirrored normalizer updates on $[o;\, M_o o]$ bound sagittal mean asymmetry below $10^{-5}$.
+  \item \emph{Adam moment-bound headroom (\textbf{T3}):} Across a \num{25}-update live PPO probe, worst-case observed values reached $|\text{exp\_avg}| = \num{0.312}$ (vs bound \num{100}), $\text{exp\_avg\_sq} = \num{0.038}$ (vs $10^4$), and implied carry step $\Delta_{\text{carry}} = \num{0.0229}$ (vs \num{1.0}), demonstrating $44\times$ to $2.6 \times 10^5\times$ headroom with zero false positives.
+  \item \emph{Independent cross-family verification and mutation killing (\textbf{T3}):} Across three independent pre-release verification runs executed in isolated single-threaded BLAS/OMP environments, slice test suites recorded \textbf{\num{613} passed / \num{2} skipped}, \textbf{\num{484} passed / \num{1} skipped}, and \textbf{\num{507} passed / \num{1} skipped} with zero failures, and targeted mutation testing~\cite{jia2011mutation,petrovic2022practical} killed \textbf{\num{8}/\num{8}} injected regressions covering \texttt{PARAM\_MAX}, \texttt{ADAM\_STEP\_MAX}, pre-\texttt{WalkEnv} resume ordering, non-positive policy scale checks, and zero-observation forward probes.
+\end{enumerate}
+
+Commit \texttt{96587d73} closed and regression-tested residual gaps \textbf{G1} and \textbf{G2} from snapshot \texttt{a48b3d02}, leaving only \textbf{G3} (sequential two-file \texttt{os.replace()} across \texttt{learner.pt}/\texttt{model.pt} and provenance sidecars) as an open limitation.
+Finally, we intentionally omit the conditional PPO training-curve figure because the audited repository snapshot contains no \tkpath{logs/train/<run>/progress.csv} file for shipped \texttt{walk.onnx}, and we refuse to fabricate or reconstruct training trajectories from prose.
+
+\subsection{System identification on a synthetic rig}
+\label{sec:exp-sysid}
+
+The bench excitation and least-squares identification stack (\tkpath{sysid/bench.py}, \tkpath{sysid/fit.py}) is verified by \num{59} test functions in \tkpath{tests/test_bench.py} (\num{1148} lines) and by a \textbf{T1} simulation rerun across all five actuator classes on the deterministic \tkqty{2}{\kilo\hertz} software \texttt{Rig} (\tkpath{raw_materials/sysid_synthetic_rig.json}, plotted in \cref{fig:fig_sysid_training_envelope_gate}).
+The unit tests exercise exclusive \texttt{flock} bus locking, single-node \texttt{alone\_on\_bus()} safety guards, zero-offset flash readback verification, excitation profile boundaries (\texttt{step}, \texttt{sweep}, \texttt{hold}, \texttt{nudge}), duplicate-timestamp filtering, symmetric 9-sample smoothing and OLS estimation~\cite{ljung1999sysid}, exact equality between \tkpath{sysid/fit.py} acceptance bands and \tkpath{sim/train/env.py:Ranges}, loop-delay calculation, 15-minute thermal asymptote projection, \tkqty{200}{\hertz} IMU bridge qualification, and dated JSON output generation.
+
+Across the \textbf{T1} \tkqty{16}{\second} \tkqty{500}{\hertz} step-profile sweeps on the synthetic \texttt{Rig} (\num{5} actuator classes):
+\begin{itemize}
+  \item \emph{True-plant recovery (\num{5}/\num{5} pass):} Fitted inertia ratios lie in $[0.962, 0.981]$ ($J / J_{\text{trained}}$, \tkqtyrange{1.9}{3.8}{\percent} boxcar attenuation), Coulomb friction recovers $\tau_c / \tau_{c,\text{trained}} \in [0.937, 0.953]$, damping offset stays within $|b - b_{\text{trained}}| \le \tkqty{0.0056}{\newton\meter\second\per\radian}$, residual share stays in $r/s \in [0.039, 0.058]$ ($\le 0.20$), and estimated loop delay equals \tkqty{6.0}{\milli\second} ($\le \tkqty{8.0}{\milli\second}$).
+  \item \emph{Ripple sensitivity and off-envelope gating:} Injecting \tkqty{2}{\percent} cogging ripple shifts $r/s$ to \numrange{0.117}{0.238} (triggering \textsc{pass with note} on \texttt{RS03} at $r/s = 0.238$ and \textsc{pass} on the other four classes), whereas \tkqty{15}{\percent} ripple raises $r/s$ to \numrange{0.517}{0.809} (\num{5}/\num{5} \textsc{fail}). Perturbing plant inertia to $0.5\times$ or $3.0\times$ or friction to $4.0\times$ triggers \textsc{fail} on leg-only classes (\texttt{RS03}, \texttt{RS06}) and \textsc{note} on arm-shared classes (\texttt{RS02}, \texttt{RS00}, \texttt{EL05}); adding \tkqty{8}{\milli\second} drive latency yields \tkqty{14.0}{\milli\second} loop delay (\textsc{note}).
+\end{itemize}
+Active simulator dynamics remain equal to the \cref{tab:actuator_classes} placeholders, and zero physical bench logs exist.

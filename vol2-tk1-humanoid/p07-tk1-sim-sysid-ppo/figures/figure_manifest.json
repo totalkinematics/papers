@@ -1,0 +1,443 @@
+{
+ "paper": "tk2026p07",
+ "anchor": {
+  "commit": "96587d73015638c4521bfad0fd30270375505a1e",
+  "pinned_sha256": {
+   "assets/policies/walk.onnx": "e12e541790bb5103cbfa3b382fed4d111372ab10f7d6688021a210cc0ab8c60a",
+   "assets/tk1.xml": "6046ddf8d31a244f400a893806c680950d2abe4c940d79a883297f8b27623405",
+   "assets/inertials.json": "62892c33a94fb6fbcc3a124b8ce16397200cd200a822321d59e334ce433893f3"
+  }
+ },
+ "house_style": {
+  "module": "../../_design_system/tk_plot_style.py",
+  "sha256": "4c72a6ba674114642667e663bc465a6c9e20aa9d0be706f7516d1955ee37d209",
+  "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+  "rubric": "../../_design_system/visual_rubric.md",
+  "rubric_sha256": "7cb2832a95284b6207067a0323a649fd4958018f83c510698efb79f54a21479a"
+ },
+ "environment": {
+  "python": "3.12.13",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2",
+  "pillow": "13.0.0",
+  "mujoco": "4.0.1"
+ },
+ "command": "PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 <venv python> -B figures/gen_figures.py",
+ "rules": {
+  "dpi": 600,
+  "width_in": {
+   "figure*": 6.5,
+   "figure": 4.6
+  },
+  "png_mode": "RGB",
+  "provenance": "simulation, analytical model, code or digital render of the anchor; no hardware"
+ },
+ "shared": [
+  {
+   "file": "figures/_common.py",
+   "sha256": "58c98d666aa4e25505f38892d2982f478ba72beb44e81a910f11a88b79028a75",
+   "bytes": 11425
+  },
+  {
+   "file": "figures/_diagram.py",
+   "sha256": "6f9df6e065f5c094dc4d13bf9f19337e87bb8020857403ed842f993d69c8e7bb",
+   "bytes": 10941
+  },
+  {
+   "file": "figures/gen_figures.py",
+   "sha256": "81f7f7f24e3807d536c765553f7b99112f6504577347a2551e3025a01d304046",
+   "bytes": 11537
+  },
+  {
+   "file": "figures/audit_figures.py",
+   "sha256": "3639353233d50935cd1020f42d4a8ddb6afd535f0fe25c739671bc5749c95040",
+   "bytes": 26414
+  },
+  {
+   "file": "figures/dump_walk_eval_t1.py",
+   "sha256": "b8366aaec28e36d5e812984f696f93e0b397194ae3ad82f419a53d7d8f8f8da9",
+   "bytes": 11095
+  }
+ ],
+ "inputs": [
+  {
+   "file": "raw_materials/walk_eval_T1.json",
+   "sha256": "3d416b7028a742454ef2b61d932ebc1c24114cc3150acb14cc6e2865740bc7ed",
+   "bytes": 18983,
+   "written_by": "figures/dump_walk_eval_t1.py"
+  },
+  {
+   "file": "raw_materials/torque_check_T1.json",
+   "sha256": "8b9104099fa312a89df0d7dc38d7f383b566a34507a3266107ea64a1d37dacca",
+   "bytes": 5282,
+   "written_by": "figures/dump_walk_eval_t1.py"
+  }
+ ],
+ "figures": [
+  {
+   "stem": "fig_tk1_mujoco_multiview_render",
+   "tex": "sections/03_methodology.tex:17",
+   "float": "figure*",
+   "tex_options": "width=\\textwidth",
+   "label": "fig:fig_tk1_mujoco_multiview_render",
+   "width_in": 6.5,
+   "height_in": 4.0,
+   "pdf": {
+    "file": "figures/fig_tk1_mujoco_multiview_render.pdf",
+    "sha256": "8430a5f5e82ce7fe663d1197461789e48818200b50e9bad7bf5e88a0ef532c99",
+    "bytes": 217648,
+    "page_pt": [
+     468.0,
+     288.0
+    ]
+   },
+   "png": {
+    "file": "figures/fig_tk1_mujoco_multiview_render.png",
+    "sha256": "c1da9e0c9745f9b79ca6a9c494fd4d7e181d48b79b2fd2c2d2fcd60fd12f6960",
+    "bytes": 500591,
+    "px": [
+     3900,
+     2400
+    ],
+    "dpi": 600,
+    "mode": "RGB"
+   },
+   "script": {
+    "file": "figures/fig_tk1_mujoco_multiview_render.py",
+    "sha256": "4dc755f3c299994aeec7a0399fc24cea829ddbe8ac0f257b6e7ab5d6827c95ca",
+    "bytes": 68650
+   },
+   "writes": [
+    {
+     "file": "raw_materials/mujoco_render_geometry.json",
+     "sha256": "98537a4876964b1c3e3163127c19d92f836c3d595d9d894260f59ac14457b29f",
+     "bytes": 23975
+    },
+    {
+     "file": "figures/fig_tk1_mujoco_multiview_render.plate.json",
+     "sha256": "48a0b5b65e7936b3dbe92e77ff0470bc8f337f8ea33050da7fe6a8a820d1847e",
+     "bytes": 4347
+    }
+   ],
+   "reads": []
+  },
+  {
+   "stem": "fig_sim_to_policy_pipeline_overview",
+   "tex": "sections/03_methodology.tex:67",
+   "float": "figure*",
+   "tex_options": "width=\\textwidth",
+   "label": "fig:fig_sim_to_policy_pipeline_overview",
+   "width_in": 6.5,
+   "height_in": 4.04,
+   "pdf": {
+    "file": "figures/fig_sim_to_policy_pipeline_overview.pdf",
+    "sha256": "d8aed1b14d75e3a974c56c88e6f04670676e68d74657313c28a687c72e0219fe",
+    "bytes": 37321,
+    "page_pt": [
+     468.0,
+     290.88
+    ]
+   },
+   "png": {
+    "file": "figures/fig_sim_to_policy_pipeline_overview.png",
+    "sha256": "99ebb5f777d29b7e94db94ddde3503d1516ce9ce46b7f83c1835d43f3dfb2796",
+    "bytes": 846819,
+    "px": [
+     3900,
+     2424
+    ],
+    "dpi": 600,
+    "mode": "RGB"
+   },
+   "script": {
+    "file": "figures/fig_sim_to_policy_pipeline_overview.py",
+    "sha256": "c0fc6b5b667080f9c5406df1127e8c3bf49e08bfce7dc4a9b6b820c6a57d6197",
+    "bytes": 24292
+   },
+   "writes": [
+    {
+     "file": "raw_materials/pipeline_sources.json",
+     "sha256": "910f8be6ef2d7329c06390cbf01bd783fad4d974ad4b4279673a5868778de982",
+     "bytes": 2025
+    }
+   ],
+   "reads": [
+    {
+     "file": "raw_materials/walk_eval_T1.json",
+     "sha256": "3d416b7028a742454ef2b61d932ebc1c24114cc3150acb14cc6e2865740bc7ed",
+     "bytes": 18983
+    }
+   ]
+  },
+  {
+   "stem": "fig_actuator_thermal_divergence_model",
+   "tex": "sections/03_methodology.tex:134",
+   "float": "figure*",
+   "tex_options": "width=\\textwidth",
+   "label": "fig:fig_actuator_thermal_divergence_model",
+   "width_in": 6.5,
+   "height_in": 4.4,
+   "pdf": {
+    "file": "figures/fig_actuator_thermal_divergence_model.pdf",
+    "sha256": "015047706ed29fb2c9aaca0fe160470518a2a378dae8c0d450d14a2230968b03",
+    "bytes": 71762,
+    "page_pt": [
+     468.0,
+     316.8
+    ]
+   },
+   "png": {
+    "file": "figures/fig_actuator_thermal_divergence_model.png",
+    "sha256": "ef1bdfc7b5cf08ccd41b9680338514bf7763aa3c39ecf12e35d63c1826c913bc",
+    "bytes": 1004306,
+    "px": [
+     3900,
+     2640
+    ],
+    "dpi": 600,
+    "mode": "RGB"
+   },
+   "script": {
+    "file": "figures/fig_actuator_thermal_divergence_model.py",
+    "sha256": "7fb625603c58ddd7f30ee4ae10fcd9f3bffee0d650ad6835bb2f62bbf3669771",
+    "bytes": 36295
+   },
+   "writes": [
+    {
+     "file": "raw_materials/actuator_divergence_traces.json",
+     "sha256": "f12e0472a521238eef4181afc3c2779efdcbacbf6448e6dd032b2546e4aaef41",
+     "bytes": 105948
+    }
+   ],
+   "reads": []
+  },
+  {
+   "stem": "fig_thermal_overload_law_curves",
+   "tex": "sections/03_methodology.tex:228",
+   "float": "figure",
+   "tex_options": "width=\\linewidth",
+   "label": "fig:fig_thermal_overload_law_curves",
+   "width_in": 4.6,
+   "height_in": 3.95,
+   "pdf": {
+    "file": "figures/fig_thermal_overload_law_curves.pdf",
+    "sha256": "097bb5f8dc5751e80c07f1415d2de408685a96d8ec93f4c3983f1147816dabc8",
+    "bytes": 102324,
+    "page_pt": [
+     331.2,
+     284.4
+    ]
+   },
+   "png": {
+    "file": "figures/fig_thermal_overload_law_curves.png",
+    "sha256": "e695d48ca067de1c278308e595ff0d2dac08be3413071070b55c56d57efac130",
+    "bytes": 553404,
+    "px": [
+     2760,
+     2370
+    ],
+    "dpi": 600,
+    "mode": "RGB"
+   },
+   "script": {
+    "file": "figures/fig_thermal_overload_law_curves.py",
+    "sha256": "e68bf83d59572eebac0d5f2803d79fb3d1ef8f4acd16730eb6854fb6cf71f743",
+    "bytes": 12070
+   },
+   "writes": [
+    {
+     "file": "raw_materials/thermal_overload_law_curves.json",
+     "sha256": "5e0612cca86f7d21376fdf11b9e6691309c25e4f5296af8dcb9be3d25561241a",
+     "bytes": 280160
+    }
+   ],
+   "reads": []
+  },
+  {
+   "stem": "fig_symmetry_involution_operator",
+   "tex": "sections/03_methodology.tex:299",
+   "float": "figure",
+   "tex_options": "width=\\linewidth",
+   "label": "fig:fig_symmetry_involution_operator",
+   "width_in": 4.6,
+   "height_in": 4.7,
+   "pdf": {
+    "file": "figures/fig_symmetry_involution_operator.pdf",
+    "sha256": "3d1ceb3f63d1a1b3835d1b15dd43e0d02aef91674a8bdf9530ee22b8955493b3",
+    "bytes": 55749,
+    "page_pt": [
+     331.2,
+     338.4
+    ]
+   },
+   "png": {
+    "file": "figures/fig_symmetry_involution_operator.png",
+    "sha256": "65f65f0b350df00ed5a62dbf0e62a7af39b5136bfc5da2e35f64b97b2740c1db",
+    "bytes": 613287,
+    "px": [
+     2760,
+     2820
+    ],
+    "dpi": 600,
+    "mode": "RGB"
+   },
+   "script": {
+    "file": "figures/fig_symmetry_involution_operator.py",
+    "sha256": "f86ad6a232d549e22c7b348de72db9323d63c38ab47a40b3d3c4ee2bbf4f4ffc",
+    "bytes": 17976
+   },
+   "writes": [
+    {
+     "file": "raw_materials/symmetry_involution_map.json",
+     "sha256": "14bfdedadb7d740f7f5ebc9e67a08b70c40ce80fc19e59df044d0a301b081e6f",
+     "bytes": 1302
+    }
+   ],
+   "reads": []
+  },
+  {
+   "stem": "fig_sysid_training_envelope_gate",
+   "tex": "sections/03_methodology.tex:476",
+   "float": "figure",
+   "tex_options": "width=\\linewidth",
+   "label": "fig:fig_sysid_training_envelope_gate",
+   "width_in": 4.6,
+   "height_in": 4.95,
+   "pdf": {
+    "file": "figures/fig_sysid_training_envelope_gate.pdf",
+    "sha256": "a8fe3156e3188c23c8a30727ce8cb1b0e8259401c396f6c97edafb1579741356",
+    "bytes": 110631,
+    "page_pt": [
+     331.2,
+     356.4
+    ]
+   },
+   "png": {
+    "file": "figures/fig_sysid_training_envelope_gate.png",
+    "sha256": "c9b1c30836f02916413804b2c1dc417097beaaf20a966e8b361aabe36f6c198e",
+    "bytes": 597335,
+    "px": [
+     2760,
+     2970
+    ],
+    "dpi": 600,
+    "mode": "RGB"
+   },
+   "script": {
+    "file": "figures/fig_sysid_training_envelope_gate.py",
+    "sha256": "c91eab0ca563eebbdb2015947c4fde64c62c7accc6655399817bfe869c038bfc",
+    "bytes": 25948
+   },
+   "writes": [
+    {
+     "file": "raw_materials/sysid_synthetic_rig.json",
+     "sha256": "2f17d5a0b43500ffc1db72a5a240ff5c77dcd8f15806206b39f13d726f57b53d",
+     "bytes": 410266
+    }
+   ],
+   "reads": []
+  },
+  {
+   "stem": "fig_walk_eval_torque_gate_margins",
+   "tex": "sections/04_experiments.tex:81",
+   "float": "figure*",
+   "tex_options": "width=\\textwidth",
+   "label": "fig:fig_walk_eval_torque_gate_margins",
+   "width_in": 6.5,
+   "height_in": 3.125,
+   "pdf": {
+    "file": "figures/fig_walk_eval_torque_gate_margins.pdf",
+    "sha256": "02cc1987f89cb7967e92efbd023a33c4daae64c4dfe5ee973071383d9d9128b5",
+    "bytes": 42701,
+    "page_pt": [
+     468.0,
+     225.0
+    ]
+   },
+   "png": {
+    "file": "figures/fig_walk_eval_torque_gate_margins.png",
+    "sha256": "907c6bb50f5f4a4b0d2ab322a42a4c4a177405fa50d101b95a257aaab0d93a2e",
+    "bytes": 458834,
+    "px": [
+     3900,
+     1875
+    ],
+    "dpi": 600,
+    "mode": "RGB"
+   },
+   "script": {
+    "file": "figures/fig_walk_eval_torque_gate_margins.py",
+    "sha256": "94e074f3f27abb179bc7dc947cf29c96be76c78644473be530e039078ec9675a",
+    "bytes": 19298
+   },
+   "writes": [
+    {
+     "file": "raw_materials/walk_eval_torque_gate_margins.json",
+     "sha256": "86d448421bfb5137c48f75e7866acb03ce07c19d99ba842a80b425398b455324",
+     "bytes": 10829
+    }
+   ],
+   "reads": [
+    {
+     "file": "raw_materials/walk_eval_T1.json",
+     "sha256": "3d416b7028a742454ef2b61d932ebc1c24114cc3150acb14cc6e2865740bc7ed",
+     "bytes": 18983
+    },
+    {
+     "file": "raw_materials/torque_check_T1.json",
+     "sha256": "8b9104099fa312a89df0d7dc38d7f383b566a34507a3266107ea64a1d37dacca",
+     "bytes": 5282
+    }
+   ]
+  },
+  {
+   "stem": "fig_walk_eval_endurance_allowance",
+   "tex": "sections/04_experiments.tex:143",
+   "float": "figure*",
+   "tex_options": "width=\\textwidth",
+   "label": "fig:fig_walk_eval_endurance_allowance",
+   "width_in": 6.5,
+   "height_in": 3.125,
+   "pdf": {
+    "file": "figures/fig_walk_eval_endurance_allowance.pdf",
+    "sha256": "862687f0cf01ac3fe2b7937c043fa7ff6d8301d2f2bbf7745a294d93348f5ebd",
+    "bytes": 43613,
+    "page_pt": [
+     468.0,
+     225.0
+    ]
+   },
+   "png": {
+    "file": "figures/fig_walk_eval_endurance_allowance.png",
+    "sha256": "03d13b4647a903154f1a9765a3ba394262f2835f81ded53668b0d285a8f52abe",
+    "bytes": 645900,
+    "px": [
+     3900,
+     1875
+    ],
+    "dpi": 600,
+    "mode": "RGB"
+   },
+   "script": {
+    "file": "figures/fig_walk_eval_endurance_allowance.py",
+    "sha256": "b0a96853e509f9634dcc03f973dc6b2d8b2b9fe674432806131642f52fb94f7d",
+    "bytes": 21087
+   },
+   "writes": [
+    {
+     "file": "raw_materials/walk_eval_endurance_allowance.json",
+     "sha256": "512bd5606246571dd8699f4eb7415532471a894c330a7e26fcb985026d593963",
+     "bytes": 13342
+    }
+   ],
+   "reads": [
+    {
+     "file": "raw_materials/walk_eval_T1.json",
+     "sha256": "3d416b7028a742454ef2b61d932ebc1c24114cc3150acb14cc6e2865740bc7ed",
+     "bytes": 18983
+    }
+   ]
+  }
+ ]
+}

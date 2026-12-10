@@ -1,0 +1,61 @@
+% =============================================================================
+% Paper 07 (Volume II): tk1 Simulation, System Identification, and Hardened PPO
+% File: sections/02_related_work.tex
+% =============================================================================
+
+\section{Related work}
+\label{sec:related-work}
+
+This section positions the \texttt{tk1} locomotion stack across four research threads that precede or inform our design: simulation-first legged and humanoid locomotion pipelines, morphological symmetry and gait priors, implementation reliability of on-policy reinforcement learning, and actuator identification with thermal-aware control.
+In each area we examine what existing pipelines verify prior to hardware fabrication and what they leave unchecked, motivating our engineering mechanisms.
+
+\subsection{Sim-to-real legged and humanoid locomotion}
+\label{sec:rw-sim2real}
+
+On-policy reinforcement learning in rigid-body simulators~\cite{todorov2012mujoco}, paired with massively parallel rollouts~\cite{rudin2022learning,tao2025maniskill3}, domain and dynamics randomization~\cite{tobin2017domain,peng2018sim2real}, and asymmetric actor--critic architectures~\cite{pinto2018asymmetric}, has enabled dynamic locomotion across quadrupeds~\cite{hwangbo2019legged,katz2019minicheetah,grimminger2020solo,bledt2018contact} and bipeds or humanoids~\cite{siekmann2021periodic,radosavovic2024humanoid,gu2024humanoidgym}.
+Open-source humanoid platforms such as Berkeley Humanoid~\cite{liao2025berkeleyhumanoid}, Berkeley Humanoid Lite~\cite{chi2025berkeleyhumanoidlite}, and ToddlerBot~\cite{shi2025toddlerbot} demonstrate that accessible quasi-direct-drive (QDD) or servo-driven humanoids can learn walking policies from simulation.
+Similarly, Humanoid-Gym~\cite{gu2024humanoidgym} introduces a sim-to-sim transfer stage from Isaac Gym to MuJoCo before hardware commissioning, recognizing that policy transfer across physics engines exposes contact and actuator-model sensitivities hidden inside a single training simulator.
+
+Despite these advances, pre-hardware validation in standard locomotion pipelines exhibits three persistent gaps.
+First, policies are typically evaluated by reward return or velocity-tracking error inside the training environment, where actuator limits enter only through soft quadratic penalties or action clipping rather than pass/fail gates enforced on the exported binary through the deployment supervisor stack.
+Second, while URDF/MJCF model fragility and dimensional mismatches are well documented in robotics software engineering~\cite{ore2017dimensional,tola2024urdf,afzal2020challenges,timperley2018crashing}, few RL locomotion repositories cryptographically bind an exported policy binary to the exact inertia table, canonicalized physics XML, and solver options on which it was trained.
+Third, solver divergence during evaluation is rarely coupled into the robot's safety fault state machine.
+Our pipeline bridges these gaps by evaluating the exported ONNX artifact through the identical \texttt{ControlLoop} $\to$ \texttt{SafeRobot} $\to$ \texttt{LocalBus} $\to$ \texttt{SimRobot} stack on a stiffer \tkqty{500}{\hertz} elliptic-cone, no-slip model, gating every policy on per-physics-step torque margins and overload allowance, and auditing model provenance automatically on every evaluation run.
+
+\subsection{Symmetry and gait priors}
+\label{sec:rw-symmetry}
+
+Exploiting morphological left--right symmetry improves sample efficiency and suppresses limping in bipedal and quadrupedal locomotion.
+Prior work incorporates symmetry through data augmentation, auxiliary mirror losses~\cite{yu2018symmetric}, or equivariant policy architectures; Mittal et al.~\cite{mittal2024symmetry} systematically compare mirror-loss and data-augmentation formulations across legged tasks, showing that carefully handled symmetry constraints accelerate convergence without sacrificing tracking accuracy.
+In parallel, periodic phase or clock inputs with phase-locked contact rewards~\cite{siekmann2021periodic} provide clean bipedal gait priors that unify walking, running, and standing behaviors under a single parametric schedule.
+
+In practice, however, mirror operators are almost universally hand-coded index permutations and sign vectors.
+A single sign error between polar vectors (gravity, linear velocity) and axial pseudovectors (angular velocity, yaw rate), or an omission in shifting the periodic gait clock by half a stride so that left and right swing windows exchange roles, silently introduces a directional bias that the policy must fight throughout training.
+Updating online observation normalizers solely on unmirrored rollouts also leaks residual left--right mean asymmetry directly into the policy input layer.
+We address both defects by deriving the action and observation mirror operators $M_a, M_o$ directly from the canonical joint specification, unit-testing five algebraic and kinematic properties---including exact involution ($M_a^2 = I_{12}$, $M_o^2 = I_{47}$), roll/pitch parity, lateral command inversion, clock parity with deployment, and swing-foot phase swap---and feeding the concatenated batch $[o;\, M_o o]$ into the actor's float64 running normalizer alongside a stop-gradient mirror loss.
+
+\subsection{Implementation reliability of on-policy RL}
+\label{sec:rw-rl-robustness}
+
+Deep policy-gradient methods such as PPO~\cite{schulman2017ppo} with Generalized Advantage Estimation (GAE)~\cite{schulman2016gae} are highly sensitive to code-level implementation details.
+Engstrom et al.~\cite{engstrom2020implementation} showed that auxiliary choices---including observation normalization, value-function clipping, reward scaling, and orthogonal initialization---frequently dominate the clipped surrogate objective itself.
+Andrychowicz et al.~\cite{andrychowicz2021what} conducted a large-scale ablation of on-policy actor--critic choices, while Pardo et al.~\cite{pardo2018timelimits} demonstrated that failing to bootstrap value estimates at finite time-limit truncations introduces severe bias into episodic value functions.
+Numerical-analysis literature likewise warns that naive single-pass variance updates suffer catastrophic cancellation and float32 overflow at large sample counts~\cite{welford1962note,chan1983variance,goldberg1991floating,higham2002accuracy,monniaux2008pitfalls}.
+
+What these empirical and numerical studies leave largely outside scope is \emph{checkpoint, optimizer-state, and memory-layout integrity} during multi-chunk training and policy export.
+Resuming an interrupted run from an external checkpoint file can silently ingest non-finite or coerced dtypes (such as complex tensors whose imaginary \texttt{NaN} component is stripped by in-place \texttt{copy\_()}), mismatched Adam hyperparameters or inverted update flags, inconsistent first and second moments that trigger an explosive carry step before gradient clipping executes, or aliased storage spans where an in-place optimizer update overwrites another moment tensor or model buffer.
+In addition, updating online normalizers mid-rollout or reading KL divergence prior to the first minibatch step corrupts initial importance ratios and triggers spurious learning-rate jumps.
+Drawing on software dependability, property-based testing, differential testing, and mutation testing practices~\cite{avizienis2004dependable,claessen2000quickcheck,mckeeman1998differential,jia2011mutation,petrovic2022practical,luckcuck2019formal}, our PPO trainer validates raw checkpoint schemas and exact dtypes prior to \texttt{load\_state\_dict}, checks virtual byte-span non-aliasing across all optimizer tensors, parameters, and buffers, bounds implied float64 Adam carry steps, isolates solver divergence as a zero-reward truncation excluded from fall statistics, and writes \texttt{fsync}'d atomic checkpoints.
+
+\subsection{Actuator identification and thermal/overload-aware control}
+\label{sec:rw-sysid-thermal}
+
+High-transparency proprioceptive and quasi-direct-drive (QDD) actuators~\cite{seok2015cheetah,kenneally2016minitaur,wensing2017proprioceptive,katz2019minicheetah} rely on low gear ratios to deliver impact mitigation and current-based torque control, yet residual reflected rotor inertia, viscous damping, Coulomb friction, and communication latency remain primary drivers of the sim-to-real gap.
+Prior legged-locomotion systems model actuators either analytically or via learned actuator networks trained on hardware dynamometer logs~\cite{hwangbo2019legged}.
+Classical robot system identification formalizes excitation trajectory design and linear-in-parameters regression for inertia and friction estimation~\cite{swevers1997excitation,armstrong1994friction,ljung1999sysid,lynch2017modernrobotics}.
+On the safety side, machinery and embedded control standards emphasize fail-closed supervision, bounded watchdog timeouts, and hazard-driven state transitions~\cite{leveson2012safer,koopman2010better,iec60204_1_2016,iso13849_1_2023,iso11898_1_2015}.
+
+Two operational links, however, are rarely closed in pre-hardware RL stacks.
+First, system-identification outputs are seldom gated quantitatively against the exact randomization ranges used to train the policy, leaving it ambiguous whether an identified motor requires retraining or already falls inside the policy's operational envelope.
+Second, while copper-loss winding heating ($I^2 R \propto \tau^2$) and manufacturer standstill overload curves limit real-world humanoid endurance, thermal and overload models are rarely integrated directly into simulated policy acceptance gates.
+In \texttt{tk1}, \tkpath{sysid/fit.py} imports the training randomization bands directly from \tkpath{sim/train/env.py} and checks fitted parameters against each policy's recorded \texttt{.trained\_on.json} sidecar, while \tkpath{tools/walk_eval.py} enforces both the \tkqty{120}{\second} winding thermal model and the supervisor's piecewise log--log overload integrator across continuous and paced endurance runs.

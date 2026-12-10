@@ -1,0 +1,265 @@
+% =============================================================================
+% Paper 07 (Volume II): tk1 Simulation, System Identification, and Hardened PPO
+% File: sections/06_appendix.tex
+% =============================================================================
+
+\section{Supplementary specifications and reproduction artifacts}
+\label{sec:appendix}
+
+All constants, schedules, and digests below come from commit \texttt{96587d73} on the audit branch \tkcode{audit20261207/tk1-sim-kinebench-ios-r21}, whose full SHA-1 appears in \cref{sec:introduction}.
+
+\subsection{Randomization and observation noise}
+\label{app:randomization}
+
+\Cref{tab:app_randomization} lists all command, physics, actuator, payload, disturbance, and sensor-noise randomization ranges from \tkpath{sim/train/env.py:Ranges}.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Domain randomization and observation-\hspace{0pt}noise distributions in \texttt{WalkEnv} (\tkcode{sim/train/env.py}). Armature, friction-\hspace{0pt}loss, gain, and delay ranges are unit-test pinned equal to \tkcode{sysid/fit.py}'s acceptance bands.}
+  \label{tab:app_randomization}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.58in}>{\raggedright\arraybackslash}p{2.05in}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{Parameter} & \tklabel{Distribution / range} & \tklabel{Scope and notes} \\
+    \midrule
+    Forward command $v_x^{\text{cmd}}$ & $\mathcal{U}(-0.3, +0.6)\,\tkunit{\meter\per\second}$ & Resampled every \tkqty{4}{\second}; $|v| < 0.1$ zeroed; standing share \num{0.25} \\
+    Lateral command $v_y^{\text{cmd}}$ & $\mathcal{U}(-0.2, +0.2)\,\tkunit{\meter\per\second}$ & Same \\
+    Yaw-rate command $\omega_z^{\text{cmd}}$ & $\mathcal{U}(-0.8, +0.8)\,\tkunit{\radian\per\second}$ & Same \\
+    Geom sliding friction & $\mathcal{U}(0.5, 1.2)$ & Per model variant (\num{64} variants) \\
+    Torso \texttt{base} mass delta & $\mathcal{U}(-1.0, +2.0)\,\tkunit{\kilogram}$ & Per variant, followed by \texttt{mj\_setConst} \\
+    Actuator gains $(k_p, k_d)$ scale & $\mathcal{U}(0.85, 1.15)$ independently & Per joint per variant \\
+    Joint \texttt{armature} scale & $\mathcal{U}(0.7, 1.5)$ & Per joint per variant ($=$ \tkcode{sysid.fit.ARMATURE_BAND}) \\
+    Joint \texttt{frictionloss} scale & $\mathcal{U}(0.5, 2.0)$ & Per joint per variant ($=$ \tkcode{sysid.fit.FRICTION_BAND}) \\
+    Single-hand payload mass & $\mathcal{U}(0.0, 0.6)\,\tkunit{\kilogram}$ at \texttt{GRIP} & \texttt{carry\_share}~$= 0.5$ episodes, arm folded to \texttt{carry\_pose} \\
+    Encoder offset & $\mathcal{U}(-0.02, +0.02)\,\tkunit{\radian}$ & Per leg joint per episode; added to $q$, subtracted from target \\
+    Action delay & Discrete $\mathcal{U}\{0, 1, 2\}$ substeps (\num{0}, \num{4}, or \tkqty{8}{\milli\second}) & Per episode ($=$ \tkcode{sysid.fit.DELAY_SUBSTEPS}) \\
+    Horizontal velocity push & $\mathcal{U}(-0.4, +0.4)\,\tkunit{\meter\per\second}$ on $(v_x, v_y)$ & Every \tkqty{6}{\second} (\num{300} policy steps) when \texttt{noise=True} \\
+    Observation noise (uniform) & Gyro $\pm\tkqty{0.2}{\radian\per\second}$, grav $\pm 0.05$, $q \pm\tkqty{0.01}{\radian}$, $\dot{q} \pm\tkqty{1.0}{\radian\per\second}$ & Added per policy step when \texttt{noise=True} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\FloatBarrier
+\subsection{PPO hyperparameters and guard constants}
+\label{app:ppo_constants}
+
+\Cref{tab:app_ppo_constants} lists the PPO algorithm defaults, CLI defaults, and all \num{17} numerical hardening guard constants enforced in \tkpath{sim/train/ppo.py}, \tkpath{sim/train/env.py}, and \tkpath{sim/train/train.py}.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{PPO algorithm defaults (\texttt{Config} and CLI) and hardening guard constants at commit \texttt{96587d73}.}
+  \label{tab:app_ppo_constants}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{2.05in}>{\raggedright\arraybackslash}p{1.40in}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{Symbol / flag} & \tklabel{Value} & \tklabel{Meaning / guarded invariant} \\
+    \midrule
+    \texttt{--iterations} / \texttt{--envs} / \texttt{--seed} & \num{2000} / \num{2048} / \num{0} & Default CLI training budget, parallel environments, RNG seed \\
+    \tkcode{steps_per_env} / \texttt{epochs} / \texttt{minibatches} & \num{24} / \num{5} / \num{4} & On-policy rollout horizon and minibatch schedule \\
+    $\gamma$ / $\lambda$ / \texttt{clip} / \texttt{entropy} / \tkcode{value_weight} & \num{0.99} / \num{0.95} / \num{0.2} / \num{0.005} / \num{1.0} & Discount, GAE trace decay, PPO/value clip, loss weights \\
+    \tkcode{learning_rate} / \tkcode{target_kl} / \tkcode{max_grad_norm} & $10^{-3}$ / \num{0.01} / \num{1.0} & Initial Adam LR, adaptive-KL target, gradient-norm clip \\
+    \tkcode{initial_std} / \texttt{--symmetry} & \num{0.8} / \num{1.0} (\texttt{Config}: \num{0.0}) & Initial policy stddev; mirror-loss coefficient \\
+    \midrule
+    \tkcode{STD_MIN} / \tkcode{STD_MAX} & $10^{-6}$ / $10^6$ & Safe normal float32 bounds on $\sigma, \sigma^2, 2\sigma^2, \sigma^{-2}, (2\sigma^2)^{-1}$ \\
+    \tkcode{PARAM_MAX} & $10^6$ & Elementwise $|w| \le 10^6$ on all \texttt{actor.*} and \texttt{critic.*} tensors \\
+    \tkcode{MAX_SYMMETRY} / \tkcode{MAX_REWARD_WEIGHT} & $10^6$ / $10^6$ & CLI bounds on \texttt{--symmetry} and \texttt{--reward} magnitudes \\
+    \tkcode{MAX_SEED} / \tkcode{_RUN_NAME_RE} & $2^{63}-1$ / \texttt{\textasciicircum[A-Za-z0-9.\_-]+\$} & Non-negative 64-bit seed; rejects path traversal (\texttt{.}, \texttt{..}) \\
+    \tkcode{LR_MIN} / \tkcode{LR_MAX} & $10^{-5}$ / $10^{-2}$ & Adaptive LR clamp and resumed optimizer LR interval \\
+    \tkcode{BETA_MAX} / \tkcode{EPS_MIN} / \tkcode{EPS_MAX} & \num{0.9999} / $10^{-12}$ / $10^{-3}$ & Resumed Adam $\beta_{1,2} \in [0, 0.9999]$ and $\varepsilon \in [10^{-12}, 10^{-3}]$ \\
+    \tkcode{NORM_MEAN_MAX} / \tkcode{NORM_VAR_MAX} & $10^{15}$ / $10^{30}$ & \texttt{RunningNorm} bounds ($|\mu| \le 10^{15}$, $0 \le v \le 10^{30}$, $0 < c \le 10^{30}$) \\
+    \tkcode{MOMENT_MAX} / \tkcode{MOMENT_SQ_MAX} & $10^2$ / $10^4$ & Adam $|m| \le 10^2$ and $0 \le v \le 10^4$ moment bounds \\
+    \tkcode{ADAM_STEP_MAX} / \tkcode{STEP_MAX} & \num{1.0} / $10^{30}$ & Float64 bias-corrected carry step $\Delta_{\text{carry}} \le 1.0$; step counter cap \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\FloatBarrier
+\subsection{Mirror permutation and sign tables}
+\label{app:symmetry}
+
+\Cref{tab:app_symmetry_joints,tab:app_symmetry_obs} give the exact index-by-index specification of $M_a$ (\num{12} leg joints) and $M_o$ (\num{47} actor observation dimensions, plus \num{5} unmirrored critic-only dimensions) from \tkpath{sim/train/symmetry.py} and \tkpath{spec/robot.py}.
+The five property tests in \tkpath{tests/test_symmetry.py} assert: (1)~$M_a^2 = I_{12}$ and $M_o^2 = I_{47}$ with exact \num{0.0} error; (2)~mirroring flips $X$-axis roll and preserves $Y$-axis pitch; (3)~lateral/turn command $(0.2, 0.1, 0.4)$ maps to $(0.2, -0.1, -0.4)$; (4)~deployment clock equals training clock; and (5)~negating the clock shifts phase by $+0.5 \pmod 1$, swapping left-swing $(0.05, 0.45)$ and right-swing $(0.55, 0.95)$ windows identically.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Action mirror $M_a$ index by index over \tkcode{spec/robot.py:LEG_JOINTS} (\num{12} leg DOFs).}
+  \label{tab:app_symmetry_joints}
+  \tkwide{\setlength{\tabcolsep}{4.2pt}\begin{tabular}{@{}rllclrrr@{}}
+    \toprule
+    \tklabel{Idx} & \tklabel{Joint name} & \tklabel{Code} & \tklabel{Axis} & \tklabel{Target idx} & \tklabel{Sign $s_i$} & \tklabel{Default (\tkunit{\radian})} & \tklabel{Range (\tkunit{\radian})} \\
+    \midrule
+     0 & \texttt{left\_hip\_yaw}      & \texttt{LL1} & $Z$ &  6 (\texttt{right\_hip\_yaw})      & $-1$ &  0.0 & $[-0.30, +0.20]$ \\
+     1 & \texttt{left\_hip\_roll}     & \texttt{LL2} & $X$ &  7 (\texttt{right\_hip\_roll})     & $-1$ &  0.0 & $[-0.15, +0.44]$ \\
+     2 & \texttt{left\_hip\_pitch}    & \texttt{LL3} & $Y$ &  8 (\texttt{right\_hip\_pitch})    & $+1$ & $-0.2$ & $[-1.75, +0.35]$ \\
+     3 & \texttt{left\_knee}          & \texttt{LL4} & $Y$ &  9 (\texttt{right\_knee})          & $+1$ & $+0.4$ & $[0.00, +2.10]$ \\
+     4 & \texttt{left\_ankle\_pitch}  & \texttt{LL5} & $Y$ & 10 (\texttt{right\_ankle\_pitch})  & $+1$ & $-0.2$ & $[-0.70, +0.60]$ \\
+     5 & \texttt{left\_ankle\_roll}   & \texttt{LL6} & $X$ & 11 (\texttt{right\_ankle\_roll})   & $-1$ &  0.0 & $[-0.35, +0.35]$ \\
+     6 & \texttt{right\_hip\_yaw}     & \texttt{RL1} & $Z$ &  0 (\texttt{left\_hip\_yaw})       & $-1$ &  0.0 & $[-0.20, +0.30]$ \\
+     7 & \texttt{right\_hip\_roll}    & \texttt{RL2} & $X$ &  1 (\texttt{left\_hip\_roll})      & $-1$ &  0.0 & $[-0.44, +0.15]$ \\
+     8 & \texttt{right\_hip\_pitch}   & \texttt{RL3} & $Y$ &  2 (\texttt{left\_hip\_pitch})     & $+1$ & $-0.2$ & $[-1.75, +0.35]$ \\
+     9 & \texttt{right\_knee}         & \texttt{RL4} & $Y$ &  3 (\texttt{left\_knee})           & $+1$ & $+0.4$ & $[0.00, +2.10]$ \\
+    10 & \texttt{right\_ankle\_pitch} & \texttt{RL5} & $Y$ &  4 (\texttt{left\_ankle\_pitch})   & $+1$ & $-0.2$ & $[-0.70, +0.60]$ \\
+    11 & \texttt{right\_ankle\_roll}  & \texttt{RL6} & $X$ &  5 (\texttt{left\_ankle\_roll})    & $-1$ &  0.0 & $[-0.35, +0.35]$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Block structure of the \num{47}-D observation mirror $M_o$ and the \num{5} unmirrored privileged critic channels.}
+  \label{tab:app_symmetry_obs}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}lr>{\raggedright\arraybackslash}p{1.62in}>{\raggedright\arraybackslash}p{1.42in}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{Slice} & \tklabel{Dim} & \tklabel{Quantity} & \tklabel{Mirror map} & \tklabel{Transformation type} \\
+    \midrule
+    \texttt{[0:3]}   &  3 & Command $(v_x, v_y, \omega_z)$ & $\odot\,[+1, -1, -1]$ & Polar $(v_x, v_y)$ + axial $\omega_z$ \\
+    \texttt{[3:6]}   &  3 & Base gyro $(\omega_x, \omega_y, \omega_z)$ & $\odot\,[-1, +1, -1]$ & Axial pseudovector \\
+    \texttt{[6:9]}   &  3 & Projected gravity $(g_x, g_y, g_z)$ & $\odot\,[+1, -1, +1]$ & Polar vector \\
+    \texttt{[9:21]}  & 12 & Leg joint offsets $q - q_{\text{def}}$ & $M_a$ (\cref{tab:app_symmetry_joints}) & L/R swap + $X/Z$ sign flip \\
+    \texttt{[21:33]} & 12 & Leg joint velocities $\dot{q}$ & $M_a$ (\cref{tab:app_symmetry_joints}) & L/R swap + $X/Z$ sign flip \\
+    \texttt{[33:45]} & 12 & Previous action $a_{t-1}$ & $M_a$ (\cref{tab:app_symmetry_joints}) & L/R swap + $X/Z$ sign flip \\
+    \texttt{[45:47]} &  2 & Gait clock $(\sin 2\pi\phi, \cos 2\pi\phi)$ & $\odot\,[-1, -1]$ & Half-period shift $\phi + \tfrac{1}{2} \pmod 1$ \\
+    \midrule
+    \texttt{[47:50]} &  3 & Critic-only body linear velocity $v$ & Unmirrored & Privileged critic input \\
+    \texttt{[50:52]} &  2 & Critic-only foot contacts $(c_L, c_R)$ & Unmirrored & Privileged critic input \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\FloatBarrier
+\subsection{\texorpdfstring{\texttt{walk\_eval}}{walk\_eval} schedules and gate composition}
+\label{app:walk_eval}
+
+\Cref{tab:app_walk_eval} details every evaluation schedule in \tkpath{tools/walk_eval.py}.
+The CLI exit code is zero if and only if \texttt{Result.walks}, \texttt{Result.torque\_failures == []}, all \num{10} \texttt{START\_GRID} starts pass, \texttt{gait\_clashes() == 0}, both left- and right-hand \texttt{carry()} passes succeed across all \num{22} joints, and (when \texttt{--long} is supplied) both \texttt{gate\_runs()} finish with \texttt{Endurance.ok == True}.
+The five \texttt{--stress} cases and three \texttt{clock\_runs()} are logged as diagnostic reports without affecting exit status.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Evaluation schedules and gating status in \texttt{tools/walk\_eval.py}.}
+  \label{tab:app_walk_eval}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.42in}>{\raggedright\arraybackslash}p{0.96in}>{\raggedright\arraybackslash}Xl@{}}
+    \toprule
+    \tklabel{Suite} & \tklabel{Duration / count} & \tklabel{Specification} & \tklabel{Gated?} \\
+    \midrule
+    Tracking (\texttt{SEGMENTS}) & \tkqty{40}{\second} (\num{6} segs) & \tkqty{0.3}{\meter\per\second} fwd (\tkqty{30}{\percent}), stand (\tkqty{10}{\percent}), \tkqty{0.5}{\radian\per\second} turn (\tkqty{20}{\percent}), \tkqty{0.15}{\meter\per\second} lat (\tkqty{15}{\percent}), $(0.25, 0, -0.4)$ (\tkqty{15}{\percent}), \tkqty{-0.2}{\meter\per\second} back (\tkqty{10}{\percent}); \tkqty{35}{\percent} tol. (\num{0.08} floor) & Yes \\
+    Rest starts (\texttt{START\_GRID}) & \num{10} runs & $(\pm 0.15, 0, 0)$, $(0.2, 0, 0)$, $(0.3, 0, 0)$, $(0, \pm 0.15, 0)$, $(0.105, 0.105, 0)$, $(0, 0, \pm 0.3)$, $(0, 0, 0.6)$; $\ge 60\%$ over \tkqty{4}{\second} after \tkqty{1.5}{\second} start & Yes \\
+    Asymmetric carry & \num{2} runs (L, R) & \tkqty{0.5}{\kilogram} at \texttt{GRIP}, arm in \texttt{carry\_pose}, \tkqty{4}{\second} stand + \tkqty{20}{\second} walk at \tkqty{0.3}{\meter\per\second}; all \num{22} joints judged ($1.3\times$ RMS, $1.2\times$ peak) & Yes \\
+    CAD clash replay & Every \tkqty{0.5}{\second} & Replays sampled 22-DOF walking poses through \tkcode{cad.check.clashes}; requires \num{0} clashes & Yes \\
+    Disturbance stress (\texttt{--stress}) & \num{5} cases (\tkqty{20}{\second}) & At \tkqty{0.25}{\meter\per\second}: $+\tkqty{1.5}{\kilogram}$ base mass; $\mu = 0.5$; $0.85\times$ strength; \tkqty{40}{\newton} and \tkqty{60}{\newton} lateral shoves (\tkqty{0.1}{\second} every \tkqty{4}{\second}); survive + $\ge \tkqty{1.6}{\meter}$ & No \\
+    Clock runs (\texttt{--long}) & \num{3} schedules & \tkqty{600}{\second} at \tkqty{0.3}{\meter\per\second}; $4\times(\tkqty{60}{\second}\text{ walk} + \tkqty{30}{\second}\text{ stand})$; $10\times\tkqty{5}{\meter}$ laps with \tkqty{30}{\second} rests & No \\
+    Gate runs (\texttt{--long}) & \num{2} schedules & (1) Legs gate: \num{10} laps + \num{10} alternating \tkqty{0.5}{\kilogram} bottle tries (\texttt{wait=True}); (2) \num{10} laps paced by \texttt{thermal\_rest()} (\cref{eq:thermal-rest}) & Yes \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\FloatBarrier
+\subsection{Bench protocol and fit thresholds}
+\label{app:sysid}
+
+\Cref{tab:app_sysid} summarizes the bench excitation guards, signal-processing parameters, verdict ladder, and per-class training-envelope thresholds from \tkpath{sysid/bench.py} (\num{1467} lines, \num{22} CLI subcommands at commit \texttt{96587d73}) and \tkpath{sysid/fit.py} (\num{311} lines).
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{System-identification bench protocol (\texttt{sysid/bench.py}) and OLS fit/envelope thresholds (\texttt{sysid/fit.py}). Allowed passive-damping drift is $0.15\,k_d$ (\texttt{DAMPING\_SHARE}~$= 0.15$), distinct from the default derivative gain $k_d$ itself.}
+  \label{tab:app_sysid}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.36in}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \tklabel{Category} & \tklabel{Exact specification} \\
+    \midrule
+    Bench guards (\tkqty{500}{\hertz}) & Exclusive \texttt{fcntl.flock} on \texttt{/run/lock/tk1-actuators.lock}; single-node \texttt{alone\_on\_bus()}; \tkqty{0.1}{\second} CAN watchdog and feedback silence abort; torque $\le \tau_{\text{rated}}$; \tkqty{10}{\percent} \texttt{hold} tolerance; \tkqty{15}{\minute} thermal slope projection $< \tkqty{110}{\celsius}$; clamped stop $1.2\times$ asked torque. \\
+    Excitation profiles & \texttt{step}: $(0.05, 0.1, 0.2, 0.3)\times\tau_{\text{rated}}$ on \tkqty{2}{\second} cycle ($\pm$ for \tkqty{0.5}{\second} with \tkqty{0.5}{\second} zeros); free \texttt{sweep}: \tkqtyrange{0.2}{8.0}{\hertz} exponential chirp at \tkqty{0.3}{\radian} ($0.04\,k_p/k_d$); \texttt{C4a}/\texttt{C4b} soaks: \tkqty{0.5}{\hertz} sine or clamped hold for \tkqty{1800}{\second}. \\
+    OLS signal filtering & Deduplicate timestamps ($\Delta t > 10^{-4}\,\tkunit{\second}$, $\ge 9$ distinct times); symmetric 9-sample boxcar on both velocity and torque; keep $|\dot{q}_{\text{smooth}}| > \tkqty{0.05}{\radian\per\second}$ after 8-sample trims at both ends ($\ge 50$ samples). \\
+    Residual verdict ladder & Non-physical ($J \le 0$, $b < 0$, $\tau_c < 0$) $\to$ \textsc{fail}; residual share $r/s \le 0.20 \to$ \textsc{pass}; $0.20 < r/s \le 0.40 \to$ \textsc{pass with note}; $r/s > 0.40 \to$ \textsc{fail} (not saved). \\
+    Envelope bands & $J/J_{\text{trained}} \in [0.7, 1.5]$; $\tau_c/\tau_{c,\text{trained}} \in [0.5, 2.0]$; $|b - b_{\text{trained}}| \le 0.15\,k_d$ where $k_d = (3.0, 2.0, 1.5, 1.0, 0.5)$ yields allowed drift $0.15\,k_d = (0.45, 0.30, 0.225, 0.15, 0.075)\,\tkunit{\newton\meter\second\per\radian}$ for (\texttt{RS03}, \texttt{RS06}, \texttt{RS02}, \texttt{RS00}, \texttt{EL05}). Out-of-band: \textsc{fail} for \texttt{RS03}/\texttt{RS06}, \textsc{note} otherwise. \\
+    Delay \& dated output & Loop delay (median half-step rise + \tkqty{4}{\milli\second} control period) vs trained \tkqtyrange{0}{8}{\milli\second} ($> \tkqty{8}{\milli\second} \to$ \textsc{note}). Explained fits write \tkpath{assets/actuator_models_<YYYY-MM-DD>.json} (\texttt{\{model: \{armature, friction\_loss, damping\}\}}); manual copy + retrain required to update \tkpath{assets/actuator_models.json}. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\FloatBarrier
+\subsection{Reward terms}
+\label{app:rewards}
+
+\Cref{tab:app_rewards} lists all \num{25} reward terms defined in \tkcode{sim/train/env.py} (\texttt{Rewards}).
+Per-step reward is $r_t = \Delta t \sum_{k=1}^{25} w_k \phi_k(s_t, a_t)$ at $\Delta t = \tkqty{0.020}{\second}$; CLI overrides (\tkcode{--reward NAME=WEIGHT}) satisfy $|w_k| \le \texttt{MAX\_REWARD\_WEIGHT} = 10^6$.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Complete 25-term reward specification in \texttt{sim/train/env.py}. Torque budgets import \texttt{RATED\_MARGIN}~$= 1.3$ and \texttt{PEAK\_MARGIN}~$= 1.2$ directly from \texttt{tools/walk\_eval.py}, with $\tau_{\text{rating},j} = \tau_{\text{rated},j}/1.3$ and $\tau_{\text{budget},j} = 0.9\,\tau_{\text{peak},j}/1.2$.}
+  \label{tab:app_rewards}
+  \tkwide{\setlength{\tabcolsep}{3.2pt}\begin{tabularx}{\tkwidewidth}{@{}r>{\raggedright\arraybackslash}p{1.28in}r>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.48in}@{}}
+    \toprule
+    \tklabel{\#} & \tklabel{Term name} & \tklabel{Weight} & \tklabel{Expression $\phi_k(s_t, a_t)$} & \tklabel{Role} \\
+    \midrule
+     1 & \tkcode{track_linear}          & $+2.0$      & $\exp(-\|v_{xy}^{\text{cmd}} - v_{xy}\|_2^2 / 0.03)$ & Linear velocity tracking \\
+     2 & \tkcode{track_angular}         & $+1.0$      & $\exp(-(\omega_z^{\text{cmd}} - \omega_z)^2 / 0.03)$ & Yaw-rate tracking \\
+     3 & \tkcode{vertical_velocity}     & $-0.5$      & $v_z^2$ & Suppress vertical bounce \\
+     4 & \tkcode{roll_pitch_rate}       & $-0.05$     & $\omega_x^2 + \omega_y^2$ & Dampen torso angular rates \\
+     5 & \tkcode{flat_orientation}      & $-2.0$      & $g_x^2 + g_y^2$ & Maintain upright torso \\
+     6 & \tkcode{action_rate}           & $-0.01$     & $\|a_t - a_{t-1}\|_2^2$ & Smooth command deltas \\
+     7 & \tkcode{torque}                & $-4\times 10^{-5}$ & $\sum_j \overline{\tau^2}_{\text{step},j}$ & Raw torque energy cost \\
+     8 & \tkcode{torque_rating}         & $-0.1$      & $\sum_j \overline{\tau^2}_{\text{step},j} / \tau_{\text{rating},j}^2$ & Rating-normalized torque cost \\
+     9 & \tkcode{torque_over_rating}    & $-10.0$     & $\sum_j \max(0, \sqrt{\overline{\tau^2}_j}/\tau_{\text{rating},j} - 0.8)$ & Penalize \tkqty{4}{\second} RMS $> \tkqty{80}{\percent}$ gate \\
+    10 & \tkcode{joint_acceleration}    & $-2.5\times 10^{-7}$ & $\sum_j ((\dot{q}_j - \dot{q}_{j,\text{prev}})/\Delta t)^2$ & Smooth joint accelerations \\
+    11 & \tkcode{joint_limit}           & $-2.0$      & $\sum_j [\max(0, q_{\text{lo}}+0.05 - q_j) + \max(0, q_j - (q_{\text{hi}}-0.05))]$ & \tkqty{0.05}{\radian} soft stop buffer \\
+    12 & \tkcode{target_range}          & $-5.0$      & $\sum_j |q_{\text{asked},j} - \operatorname{clip}(q_{\text{asked},j}, q_{\text{lo}}, q_{\text{hi}})|$ & Restore gradient past stops \\
+    13 & \tkcode{air_time}              & $+1.0$      & $\min(0.35, \min(\text{in\_mode}))\cdot \mathbf{1}[\text{single support} \land \text{moving}]$ & Single-support cadence \\
+    14 & \tkcode{gait_contact}          & $+1.0$      & $2$ if $\neg\text{moving} \land \text{still} \le 35$, else $\sum_{f}\mathbf{1}[c_f = \neg\text{swing}_f]$ & Phase-locked contact + grace \\
+    15 & \tkcode{swing_height}          & $+1.0$      & $\sum_{f}(\operatorname{clip}(z_{\text{sole},f}, 0, 0.05)/0.05)\cdot\text{swing}_f$ & \tkqty{0.05}{\meter} swing clearance \\
+    16 & \tkcode{foot_slide}            & $-0.2$      & $\sum_{f} \|v_{\text{sole},xy,f}\|_2 \cdot c_f$ & Penalize stance foot slip \\
+    17 & \tkcode{hip_deviation}         & $-0.6$      & $\sum_{j\in\{\text{hip\_yaw},\text{hip\_roll}\}} |q_j - q_{\text{def},j}|$ & Suppress splayed hip posture \\
+    18 & \tkcode{ankle_roll_deviation}  & $-0.4$      & $\sum_{j\in\{\text{ankle\_roll}\}} |q_j - q_{\text{def},j}|$ & Keep soles level \\
+    19 & \tkcode{stand_still}           & $-3.0$      & $\mathbf{1}[\neg\text{moving}]\sum_j |q_j - q_{\text{def},j}|$ & Pull stopped walk to default \\
+    20 & \tkcode{stance}                & $-80.0$     & $\mathbf{1}[\neg\text{moving}]\,\|s_{\text{heading}} - s_{\text{default}}\|_1$ & Prevent narrow handover \\
+    21 & \tkcode{base_height}           & $-20.0$     & $(z_{\text{base}} - z_{\text{stand}})^2$ & Maintain standing hip height \\
+    22 & \tkcode{torque_over_budget}    & $-2.0$      & $\sum_j \max(0, \tau_{\text{peak,step},j} - \tau_{\text{budget},j})$ & Penalize 1-substep spikes \\
+    23 & \tkcode{termination}           & $-200.0$    & $\mathbf{1}[\text{fallen}]$ (zeroed when \texttt{diverged}) & Fall penalty \\
+    24 & \tkcode{alive}                 & $+0.5$      & $1.0$ & Survival bonus \\
+    25 & \tkcode{planted}               & $-1.0$      & $\mathbf{1}[c_L \land c_R \land \min(t_{\text{contact}}) > 0.4 \land \text{moving}]$ & Require stepping if moved \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\FloatBarrier
+\subsection{Reproduction commands and artifact hashes}
+\label{app:repro}
+
+All reproduction commands run from the repository root with relative paths only:
+\begin{itemize}\raggedright
+  \item \textbf{Policy training:} \tkcode{uv run --extra train python -m sim.train.train --iterations 2000 --envs 2048 --seed 0 --symmetry 1.0} (with optional \tkcode{--resume <path/to/model.pt>}).
+  \item \textbf{Standard evaluation + disturbances:} \tkcode{uv run python -m tools.walk_eval --policy assets/policies/walk.onnx --seconds 40 --stress}.
+  \item \textbf{Long thermal endurance:} \tkcode{uv run python -m tools.walk_eval --policy assets/policies/walk.onnx --long --rest 30}.
+  \item \textbf{Static CAD torque check:} \tkcode{uv run python -m tools.torque_check}.
+  \item \textbf{Synthetic bench fit:} \tkcode{uv run python -m sysid.fit <log.csv> --model RS03}.
+  \item \textbf{Paper~07 figure and \textbf{T1} sidecar generation:} \tkcode{PYTHONDONTWRITEBYTECODE=1} \tkcode{OMP_NUM_THREADS=1} \tkcode{OPENBLAS_NUM_THREADS=1} \tkcode{VECLIB_MAXIMUM_THREADS=1} \tkcode{NUMEXPR_NUM_THREADS=1} \tkcode{python -B figures/gen_figures.py} (add \tkcode{--dump} to regenerate \tkpath{raw_materials/walk_eval_T1.json} and \tkpath{raw_materials/torque_check_T1.json}).
+\end{itemize}
+
+\Cref{tab:app_repro} records the exact verified cryptographic digests and evidence tiers of all artifacts at commit \texttt{96587d73}.
+
+\begin{table}[tbp]
+  \centering
+  \small
+  \caption{Cryptographic provenance and evidence-tier mapping at repository commit \texttt{96587d73} (branch \texttt{audit20261207/\allowbreak tk1-sim-kinebench-ios-r21}).}
+  \label{tab:app_repro}
+  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.62in}>{\raggedright\arraybackslash}p{1.80in}>{\raggedright\arraybackslash}Xc@{}}
+    \toprule
+    \tklabel{Artifact / claim class} & \tklabel{Verified digest / size} & \tklabel{Scope} & \tklabel{Tier} \\
+    \midrule
+    \tkpath{assets/policies/walk.onnx} & SHA-256 \texttt{e12e5417...c60a}, \num{218705}~bytes & Shipped ONNX policy binary (opset 17) & Source \\
+    \tkpath{assets/inertials.json} & SHA-256 \texttt{62892c33...893f3}, \tkqty{21.762872}{\kilogram} & Current CAD rigid-body inertia table & Source \\
+    \tkcode{walk.trained_model.json} & Trained \tkcode{inertials_sha256} \texttt{bca4f595...}, \tkqty{21.754276}{\kilogram} & Historical training provenance (\texttt{ecdeea8}) & Source \\
+    \tkpath{assets/tk1.xml} & SHA-256 \texttt{6046ddf8...3405}, \num{200} lines & Generated evaluation MJCF & Source \\
+    \tkpath{raw_materials/walk_eval_T1.json} & SHA-256 \texttt{3d416b70...c7ed}, \num{18983}~bytes & Tracking, carry, \texttt{--long}, \texttt{trained\_model\_drift} (\cref{tab:tracking_gates,tab:walk_eval_results}, \cref{fig:fig_walk_eval_torque_gate_margins,fig:fig_walk_eval_endurance_allowance}) & \textbf{T1} \\
+    \tkpath{raw_materials/torque_check_T1.json} & SHA-256 \texttt{8b910409...acca}, \num{5282}~bytes & Static CAD check (\texttt{right\_hip\_roll} \tkqty{13.28}{\newton\meter} \textsc{fail}) & \textbf{T1} \\
+    \tkpath{raw_materials/sysid_synthetic_rig.json} & SHA-256 \texttt{2f17d5a0...b53d}, \num{410266}~bytes & Synthetic \tkqty{2}{\kilo\hertz} rig fits across \num{5} classes (\cref{fig:fig_sysid_training_envelope_gate}, \cref{sec:exp-sysid}) & \textbf{T1} \\
+    Rest starts, settling, clashes, stress, priors & \cref{tab:tracking_gates,tab:walk_eval_results} & Repository docs and regression tests & \textbf{T2} \\
+    Audit pytest runs, 8/8 mutants, Adam probe & \cref{sec:exp-integrity}, \cref{tab:symmetry_invariants,tab:ppo_model_invariants,tab:invariants} & Independent cross-family verification runs & \textbf{T3} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
