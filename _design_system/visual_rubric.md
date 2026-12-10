@@ -1,6 +1,6 @@
 # Visual and editorial rubric
 
-Total Kinematics Technical Series: 16 papers in 4 volumes. Rubric version 1.
+Total Kinematics Technical Series: 16 papers in 4 volumes. Rubric version 2 (ScienceDirect / Elsevier 5p two-column journal design).
 
 This rubric is the gate every paper passes before release. It assumes the house system:
 
@@ -96,7 +96,7 @@ One open blocking defect stops convergence, whatever the scores. A defect stays 
 | D-CITE | A fabricated citation: the work does not exist, or its DOI, ISBN or URL leads to a different work. Also a real work cited for a claim it does not make. Metadata slips (year, pages, venue) lower precision (section 8) but do not block. |
 | D-HONESTY | Text, a figure or a caption that implies series hardware has been ordered, printed, assembled, tested or measured. A plate that breaks section 1 of `cad_plate_spec.md`. A missing or edited `\tkhardwarestatement`. |
 | D-BOX | Any overfull or underfull `\hbox` or `\vbox` in the build log. Neither the sty nor a paper may raise `\hfuzz`, `\hbadness` or `\vbadness` to hide one. |
-| D-OVERLAP | Text or graphics colliding: labels on labels, labels on data or geometry, leaders crossing. Any element beyond the 6.5 in wide tier or into the running head. |
+| D-OVERLAP | Text or graphics colliding: labels on labels, labels on data or geometry, leaders crossing. Any element beyond the 7.40 in text measure (`[39.6, 572.4] pt`), into the 16 pt column gutter, or into the running head/footer. |
 | D-LOG | Any warning in the final log, an undefined or multiply defined reference or citation, a missing character, or a rerun request. |
 | D-GATE | Any pre-gate check failing (section 6). |
 
@@ -109,11 +109,11 @@ The build lane runs these checks before any seat reads. Each one is mechanical a
 | ID | Check | Passes when |
 |---|---|---|
 | G1 | Build | `tectonic --keep-logs <paper>.tex` exits 0, prints no `warning:` or `error:` line, and leaves a log that matches none of the patterns below. |
-| G2 | Figures | Every figure is placed at 4.6 in or 6.5 in wide at its native size (hero 6.5 × 3.25 in, filmstrip 6.5 × 1.3 in). Rasters are at least 300 dpi (hero 600). No JPEG, no alpha, and no `scale=` or `height=` on a plate. |
+| G2 | Figures | Every figure is placed at its native width (`3.59 in` single-column, `4.6 in` centered spanning, or `6.5 in`–`7.40 in` full-width `figure*`; hero 6.5 × 3.25 in, filmstrip 6.5 × 1.3 in). Rasters are at least 300 dpi (hero 600). No JPEG, no alpha, and no `scale=` or `height=` distortion on a plate. |
 | G3 | Paths | No absolute or home-relative path in `.tex`, `.bib`, `.json`, sidecars or PDF metadata (pattern below). `\includegraphics` and `\input` paths are relative to the paper's directory; sidecar paths are repository-relative. |
 | G4 | Lexicon | No banned word or leakage term (section 10) outside quotations, code and the bibliography. |
-| G5 | Palette | The `.tex` uses only the 14 `tk` colour tokens. Every PDF figure's Creator begins `tk_plot_style`, or the figure is a plate with a sidecar. None of `6366F1`, `8B5CF6` or `FBF9F5` appears anywhere. |
-| G6 | Honesty | A `tkhonesty` box containing `\tkhardwarestatement` appears before section 1. Every plate caption contains "digital render" (case-insensitive), and every plate has a complete sidecar (`cad_plate_spec.md`, section 11). |
+| G5 | Palette | The `.tex` uses only the 14 `tk` colour tokens plus the journal chrome tokens in `tk_series.sty` v2.0 (`journalLink`, `journalBand`, `journalCover`, `journalRule`, `journalAmberTint`). Every PDF figure's Creator begins `tk_plot_style`, or the figure is a plate with a sidecar. None of `6366F1`, `8B5CF6` or `FBF9F5` appears anywhere. |
+| G6 | Honesty | Verbatim `\tkhardwarestatement` appears before section 1 (either in the Page-1 frontmatter strip via `\tkhonestytext{\tkhardwarestatement}` or in a `tkhonesty` box). Every plate caption contains "digital render" (case-insensitive), and every plate has a complete sidecar (`cad_plate_spec.md`, section 11). |
 | G7 | Cross-references | Every figure, table, plate and invariant has a `\label` that the text cites at least once, and no `\tkplaceholder` remains. |
 | G8 | Style audit | `python3 tk_plot_style.py --audit` exits 0. |
 | G9 | Bibliography | `python3 validate_bib.py` exits 0, and every `\cite` key is in the master bibliography. |
@@ -159,7 +159,7 @@ Notes:
 ### A1 Typography and typesetting (Opus)
 
 - **Faces.** `\tkfontreport` shows the intended faces (G10). There is no faux bold, faux italic or substituted glyph.
-- **Body size.** The body stays 11/15. The abstract, callouts and tables are set in `\small` (10/13.5) and captions in 9/12, as in the type scale. Never set a role below its size, or use `\fontsize`, to make text fit.
+- **Body size.** ScienceDirect two-column journal scale: body stays 9/11 pt, abstract and callouts in `\small` (8/10 pt), tables and captions in `\footnotesize` (7.5/9.2 pt), bibliography in 7.2/8.8 pt, as in `tk_series.sty` v2.0. Never use `\fontsize` ad hoc to squeeze text.
 - **Dashes.** Ranges take an en dash (`--`), breaks take an em dash (`---`), and maths takes a true minus. A hyphen never stands in for any of them.
 - **Units.**
   - Quantities use `\tkqty` and `\tkunit`, with consistent decimals within each table column.
@@ -178,8 +178,8 @@ Notes:
   - geometry, margin or float-parameter changes
   - `\baselinestretch`
   - `\vspace`, `\vskip`, `\enlargethispage` or `\newpage` used to rescue a page
-- **Float placement.** Floats use `tkplate` or `figure` with `tbp` (never `h`). Each lands on the page of its first reference or the next.
-- **Wide tier.** The 6.5 in tier is used only by figures that need it: the hero, filmstrips, three or more panels, or plates with fine detail.
+- **Float placement.** Floats use `figure`/`table` (single-column, 3.59 in) or `figure*`/`table*`/`tkplate` (full two-column width, 7.40 in) with `tbp` (never `h` or `H`). Each lands on the page of its first reference or the next.
+- **Spanning tier.** Full-width `figure*`/`table*` is used for hero plates, filmstrips, multi-panel figures, and tables with 4+ columns; compact narrow tables sit in a single column.
 - **Callouts are rationed.**
   - At most one `\tkkeyfinding` per section.
   - At most one `tkinvariant` or `tkhonesty` box per page.
@@ -187,7 +187,7 @@ Notes:
   - `tkinvariant` is reserved for formal statements that later sections depend on.
 - **Hierarchy.** At most three heading levels, and never two headings stacked without text between them.
 - **Text flow.** No stretch of two or more pages without running text.
-- **The outer margins stay empty.** They hold only hanging section numbers, running heads and folios. No margin notes and no marginal figures.
+- **Narrow journal margins (`0.55 in` L/R) stay completely clear.** Section numbers sit inline (`1. Introduction`, `1.1. Subsection`). No margin notes and no marginal figures.
 
 ### A3 Figures, plates and data graphics (Opus)
 

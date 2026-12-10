@@ -126,6 +126,8 @@ TK_MARKERS = ("o", "s", "^", "D", "v", "P", "X", "h")
 
 TEXT_WIDTH_IN = 4.6
 WIDE_WIDTH_IN = 6.5
+JOURNAL_COL_WIDTH_IN = 3.589     # v2.0 two-column journal single column (7.40 in - 16 pt) / 2
+JOURNAL_FULL_WIDTH_IN = 7.40     # v2.0 two-column journal full text width (8.50 in - 2*0.55 in)
 GOLDEN = 0.618
 HERO_SIZE_IN = (6.5, 3.25)       # 2:1 hero plate
 FILMSTRIP_SIZE_IN = (6.5, 1.3)   # 5:1 simulation filmstrip
@@ -144,6 +146,12 @@ GRID_DASH = (2.0, 2.0)
 TK_SEQUENTIAL_STOPS = (
     "FFFFFF", "DDE1ED", "BCC4DC", "9BA7CA", "798CB9",
     "5671A7", "2C5896", "1A467D", "043565",
+)
+# tk_neutral: hue-neutral sequential ramp (paper to deep slate) for grids
+# where hue must remain reserved for semantic badges/overlaid markers.
+TK_NEUTRAL_STOPS = (
+    "FFFFFF", "F3F5F8", "E4E8EE", "CED5DF", "B0BAC8",
+    "8B96A7", "6A7282", "495160", "2B313C",
 )
 # tk_diverging / tk_signed_distance: vermilion (negative, interference)
 # through white (zero) to cobalt (positive, clearance); both ends L* ~37.
@@ -656,6 +664,7 @@ def tk_colormaps():
     from matplotlib.colors import ListedColormap
     maps = {}
     specs = (("tk_sequential", TK_SEQUENTIAL_STOPS),
+             ("tk_neutral", TK_NEUTRAL_STOPS),
              ("tk_diverging", TK_DIVERGING_STOPS),
              ("tk_signed_distance", TK_DIVERGING_STOPS))
     for name, stops in specs:
@@ -984,11 +993,20 @@ def _audit_sty(a, sty_text):
             "pgfplots cycle list 'tk' matches TK_CYCLE and TK_DASHES (%d entries)" % len(cycle))
     tw = re.search(r"textwidth=([0-9.]+)in", sty_text)
     outset = re.search(r"\\setlength\\tkoutset\{([0-9.]+)in\}", sty_text)
-    ok = bool(tw and outset) and _near(float(tw.group(1)), TEXT_WIDTH_IN, 3) and \
-        _near(float(tw.group(1)) + 2 * float(outset.group(1)), WIDE_WIDTH_IN, 3)
-    a.check(ok, "geometry: text %s in, wide tier %s in" % (
-        tw.group(1) if tw else "?",
-        ("%.2f" % (float(tw.group(1)) + 2 * float(outset.group(1)))) if (tw and outset) else "?"))
+    lm = re.search(r"left=([0-9.]+)in,right=([0-9.]+)in", sty_text)
+    csep = re.search(r"columnsep=([0-9.]+)pt", sty_text)
+    if lm and csep:
+        full_w = 8.5 - float(lm.group(1)) - float(lm.group(2))
+        col_w = (full_w - float(csep.group(1)) / 72.27) / 2.0
+        ok = _near(full_w, JOURNAL_FULL_WIDTH_IN, 2) and _near(col_w, JOURNAL_COL_WIDTH_IN, 2)
+        a.check(ok, "geometry: two-column journal %.2f in full (%.2f in col, %.2f in margins)" % (
+            full_w, col_w, float(lm.group(1))))
+    else:
+        ok = bool(tw and outset) and _near(float(tw.group(1)), TEXT_WIDTH_IN, 3) and \
+            _near(float(tw.group(1)) + 2 * float(outset.group(1)), WIDE_WIDTH_IN, 3)
+        a.check(ok, "geometry: text %s in, wide tier %s in" % (
+            tw.group(1) if tw else "?",
+            ("%.2f" % (float(tw.group(1)) + 2 * float(outset.group(1)))) if (tw and outset) else "?"))
     pairs = (
         (r"every axis plot/\.append style=\{line width=([0-9.]+)pt\}", "data", "data line"),
         (r"axis line style=\{[^}]*line width=([0-9.]+)pt\}", "axis", "axis line"),
