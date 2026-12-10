@@ -18,13 +18,13 @@ No physical \texttt{tk1} component, actuator, fastener, PCB, battery pack, or fi
 In \tkpath{tools/mass_table.csv}, the \tkpath{weighed_g} column is blank across all 91 data rows (lines~2\nobreakdash--92).
 Every mass, inertia tensor, clearance, clash volume, strip ratio, and friction margin reported here is computed from CAD solids, vendor documents, and analytical mechanics; no bolt preload has been measured via ultrasonic stretch or load cells, and five active strict-\texttt{xfail} gates (\cref{tab:strict_xfails}) block procurement on unresolved holds.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Five strict-\texttt{xfail} test gates hold back procurement and cutting on unresolved vendor-CAD mismatches, geometry trade-offs, and fuse ratings at commit \texttt{744e8cc}.
   A sixth historical \texttt{xfail} (hip-roll over-adduction) was resolved prior to \texttt{744e8cc} by clamping the balancer to \tkqty{\pm 0.15}{\radian}.}
   \label{tab:strict_xfails}
-  \small\renewcommand{\arraystretch}{1.12}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}c >{\raggedright\arraybackslash}p{0.80in} >{\raggedright\arraybackslash}p{1.25in} >{\raggedright\arraybackslash}p{0.84in} >{\raggedright\arraybackslash}X@{}}
+  \footnotesize\renewcommand{\arraystretch}{1.12}
+  \tkwide{\begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}p{0.80in} >{\raggedright\arraybackslash}p{1.25in} >{\raggedright\arraybackslash}p{0.84in} >{\raggedright\arraybackslash}X@{}}
     \toprule
     \# & Gate ID & Test module & Hardware & Holdback and resolution gate \\
     \midrule
@@ -35,7 +35,7 @@ Every mass, inertia tensor, clearance, clash volume, strip ratio, and friction m
     5 & Owner \texttt{C5} & Power-safety test suite & Servo fuse & \texttt{0997005.WXN} \tkqty{5}{\ampere} MINI fuse (\tkqty{1.0}{\kilo\ampere} DC in \tkqty{32}{\volt} holder) underrated for \tkqty{1.857}{\kilo\ampere} 12S short; \tkqty{600}{\volt}~DC / \tkqty{50}{\kilo\ampere}~DC \texttt{KLKD005} upgrade required before \texttt{C7}~\cite{tk2026p06}. \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \paragraph{Unmeasured tribology, uncertified alloys, and analytical scope limits}
 All VDI~2230 checks rely on handbook nut-factor bounds ($K_{\mathrm{sock}} \in [0.14, 0.20]$, $K_{\mathrm{csk}} \in [0.175, 0.28]$), unmeasured dry aluminum faying friction ($\mu_f = 0.15$), and wrought \mbox{6061-T6} shear strength ($\tau_{\mathrm{Al}} = \tkqty{186.0}{\mega\pascal}$).

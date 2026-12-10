@@ -2,7 +2,7 @@
 % Total Kinematics Technical Series — Volume II, Paper 08 of 16
 % Build: tectonic --print --keep-logs --keep-intermediates main.tex
 % =============================================================================
-\documentclass[11pt]{article}
+\documentclass[10pt,letterpaper]{article}
 \PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
 \usepackage{tk_series}
 \AtBeginDocument{%
@@ -58,27 +58,25 @@
 \finalhyphendemerits=30000
 \brokenpenalty=10000
 
-\renewenvironment{figure*}[1][tbp]{\begin{figure}[#1]}{\end{figure}}
-\renewenvironment{table*}[1][tbp]{\begin{table}[#1]}{\end{table}}
 
 \tkpdfmeta{KineBench, Embodied Skills, MCP Control, and the Strict-Concurrency TK1Face iOS Companion}{Total Kinematics Technical Series Contributors}
 \tkseriesheader{Vol.~II}{Paper 08}{KineBench, Skills \& TK1Face iOS}
 
 \begin{document}
 
-\tktitleblock
+\tkarticletype{Research paper}
+\tkrunningauthor{Total Kinematics Technical Series}
+\definecolor{journalCover}{HTML}{1B434B}
+\tkhonestytext{\tkhardwarestatement}
+\tkkeywords{embodied benchmarks, Model Context Protocol, humanoid manipulation and locomotion skills, fail-closed robotics software, adversarial input hardening, RFC~8259 JSON, Swift strict concurrency, simulation verification}
+\tkfrontmatter
   {KineBench, Embodied Skills, MCP Control, and the Strict-Concurrency TK1Face iOS Companion}
   {Pre-Fabrication Benchmark Parity, Fail-Closed Manipulation and Locomotion, Adversarial Data Defenses, and Swift Complete-Concurrency Companion Engineering for the tk1 Humanoid}
   {Total Kinematics Technical Series Contributors}
   {December 2026}
   {https://github.com/totalkinematics/papers}
   {Volume~II, Paper~08 of~16}
-
-\input{sections/00_meta_and_abstract}
-
-\begin{tkhonesty}
-\tkhardwarestatement
-\end{tkhonesty}
+  {When language models control humanoid robots through software tools, two questions precede fabrication: does the benchmark expose the deployed tool surface verbatim, and does every boundary fail closed on hostile inputs? We present the pre-fabrication control, benchmarking, data-hardening, and companion-phone stack of the open-source tk1 humanoid. A 14-tool Model Context Protocol (MCP) server enforces finite-float schemas, unblocked emergency stops, verbatim diagnostics, and quoted speech transcripts. Fail-closed skills add damped least-squares inverse kinematics, standstill thermal-torque gates, link collision grids, daemon-persisted arm parking, and 3-D overhang carving. Within its branch, KineBench serves the same MCP server in-process across seven MuJoCo tasks, billing deliberation latency as robot time and scoring settled contacts. Structured-data guards harden JSONL logs, content-addressed reach caches, single-pass array coercion, and the strict-concurrency TK1Face iOS companion with an allocation-free JSON depth scanner. Every claim carries an explicit tier (T1 re-executed, T2 source/tests, T3 audit-reported). T1 reruns at \tkcode{96587d73} confirm 21/21 oracle/null cells, 3/6 \tkcode{pick-named} scenes solved by a perception-only baseline, and clean Swift~5 and Swift~6 iPhoneOS typechecks across all 12 companion files. An offline T1 cross-branch audit replays \tkcode{96587d73} plans against unmerged skills \tkcode{7197f8e3} (471/1,170 targets reachable; \tkcode{EL05} arm yaw at 98.4\% of its gate), passing 18/21 oracle cells with exact heights (17/21 omitted) and exposing 2/6 \tkcode{seer} width-schema rejections. Across both branches, 30 modules define 478 tests (T2). No hardware, live APIs, or iPhone runs exist; all \tkcode{xfail} holds stay open and branches await merge.}
 
 \input{sections/01_introduction}
 \input{sections/02_related_work}
@@ -86,7 +84,6 @@
 \input{sections/04_experiments}
 \input{sections/05_conclusion}
 
-\clearpage
 \bibliographystyle{unsrtnat}
 \bibliography{../../_design_system/master_references,literature/p08_supplement}
 

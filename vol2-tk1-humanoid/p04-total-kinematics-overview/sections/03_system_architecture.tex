@@ -30,12 +30,12 @@ Byte-identical regeneration requires eliminating non-deterministic serialization
 Crucially, \cref{fig:artifact_graph} distinguishes \emph{verified automated edges} satisfying~\eqref{eq:regen} from \emph{manual or unmerged cross-branch edges} where drift can still occur---for example, \texttt{tk1}'s analytical MuJoCo collision primitives versus exact B-Rep meshes~\cite{tk2026p05}, \texttt{dog1}'s bottom-up CAD mass (\tkqty{8.940}{\kilo\gram}) versus its earlier simulation model (\tkqty{7.53}{\kilo\gram})~\cite{tk2026p13,tk2026p14}, and \texttt{totalkinematics.tech}'s \texttt{public/} asset snapshots pinned to pre-merge robot commits~\cite{tk2026p16}.
 Making those non-automated edges explicit in the graph turns hidden drift into auditable engineering debt.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/artifact_graph.pdf}
   \caption{The portfolio artifact graph separates verified programmatic regeneration edges from explicit cross-repository drift boundaries across all six repositories. Each row reads left to right: upstream source, derived artifact, automated check, and the documented boundary (dashed box) that the check does not cover. Solid arrows indicate deterministic programmatic generation and check edges verified by SHA-256 regeneration checks or unit tests; dashed arrows mark explicitly tracked cross-repository or cross-branch boundaries (including \texttt{glove1}-to-\texttt{hand1} teleoperation, \texttt{tk1} CAD-to-MuJoCo collision simplification, and \texttt{site} snapshot synchronization) whose numerical deltas appear in the drift ledger. Provenance: repository architecture at the pinned commits listed in Appendix~A.}
   \label{fig:artifact_graph}
-\end{figure}
+\end{figure*}
 
 \subsection{Strict expected-failure semantics and four-tier evidence calculus}
 \label{sec:arch_evidence}
@@ -77,14 +77,14 @@ defined as follows:
 \Cref{tab:platforms} summarizes the four custom robot platforms with their actuation, embedded controllers, bottom-up CAD masses, pre-tax BOM estimates, primary verification engines, and quarantine counts (reporting collected \texttt{pytest} strict-\texttt{xfail} test items at the pinned slices, noting parametrized decorators where applicable).
 Although the four platforms span four orders of magnitude in actuator torque---from \tkqty{0.1918}{\newton\meter} micro-servos on \texttt{hand1} to \tkqty{120}{\newton\meter} peak-class QDD modules on \texttt{tk1}---and four distinct embedded targets (Raspberry~Pi~5 + CAN/ESP32-C3 IMU bridge, RP2040, OpenRB-150 ATSAMD21G18, and Teensy~4.1 + Raspberry~Pi~4), all four obey the same single-source graph~\eqref{eq:artifact_dag} and fail-closed supervisory discipline.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Architectural summary of the four custom Total Kinematics robot platforms at pinned pre-fabrication commits. Physical hardware tier $\mathsf{H}$ is empty across all platforms; quarantine counts report collected strict-\texttt{xfail} test items (which expand parametrized decorators) and documented owner holds.}
   \label{tab:platforms}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{3.5pt}
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}P{1.65cm}P{2.30cm}P{2.40cm}P{2.45cm}P{2.00cm}P{2.15cm}L@{}}
+  \begin{tabularx}{\textwidth}{@{}P{1.65cm}P{2.30cm}P{2.40cm}P{2.45cm}P{2.00cm}P{2.15cm}L@{}}
     \toprule
     \tklabel{Platform} & \tklabel{Morphology \& DOF} & \tklabel{Actuation \& drive} & \tklabel{Compute / MCU} & \tklabel{CAD mass \& cap} & \tklabel{BOM snapshot} & \tklabel{Status ($\mathsf{H}$ / $\mathsf{Q}$)} \\
     \midrule
@@ -122,7 +122,7 @@ Although the four platforms span four orders of magnitude in actuator torque---f
     \bottomrule
   \end{tabularx}
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 Two companion repositories complete the ecosystem:
 \begin{itemize}
@@ -136,14 +136,14 @@ Two companion repositories complete the ecosystem:
 Coupling four robots into a single monolithic codebase would create brittle build dependencies across incompatible toolchains (OpenCASCADE/\allowbreak Build123d, MuJoCo, Pico~SDK, Arduino/\allowbreak SAMD21, Teensyduino, Xcode/\allowbreak Swift, and Node/\allowbreak Astro).
 Total Kinematics instead isolates each platform in its own repository and couples them exclusively across four narrow, schema-tested interface contracts (\cref{tab:edges}):
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Key edges in the Total Kinematics artifact graph $G$, distinguishing verified deterministic generation edges from explicitly tracked manual, simplified, or pre-re-export boundaries.}
   \label{tab:edges}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{3.5pt}
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}P{2.15cm}P{2.55cm}P{2.85cm}P{1.85cm}L@{}}
+  \begin{tabularx}{\textwidth}{@{}P{2.15cm}P{2.55cm}P{2.85cm}P{1.85cm}L@{}}
     \toprule
     \tklabel{Repo / boundary} & \tklabel{Upstream source} & \tklabel{Derived artifact} & \tklabel{Edge type} & \tklabel{Verification status \& explicit gap} \\
     \midrule
@@ -185,7 +185,7 @@ Total Kinematics instead isolates each platform in its own repository and couple
     \bottomrule
   \end{tabularx}
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \begin{enumerate}
   \item \textbf{\texttt{glove1} $\to$ \texttt{hand1} teleoperation contract~\cite{tk2026p11,tk2026p12}:} Both repositories adopt an identical anatomical axis convention ($+X$ radial, $+Y$ dorsal, $+Z$ distal, finger flexion toward $-Y$), while deliberately retaining distinct mechanical origins---\texttt{glove1}'s origin lies at the Size~M middle-finger MCP flexion axis, whereas \texttt{hand1}'s origin lies at the Cardan wrist gimbal centre (palm proximal face at $z = +\tkqty{26.0}{\milli\meter}$, middle MCP at $(+\tkqty{10.50}{\milli\meter}, +\tkqty{122.00}{\milli\meter})$). Live cross-repository integration tests (\num{5}/\num{5} passing) map \texttt{glove1}'s \num{13} sensed joint angles onto \texttt{hand1}'s \num{15} hand-side finger and thumb DOFs, hold \texttt{hand1}'s three wrist DOFs (\texttt{J16}--\texttt{J18}) fixed at \tkqty{0}{\degree}, and explicitly zero force-feedback torque commands because \texttt{hand1}'s open-loop hobby servos provide no fingertip force sensing.

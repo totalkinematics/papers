@@ -69,13 +69,13 @@ On the pedestal stand, the \tkqty{610}{\milli\meter} square plywood base ($\pm\t
 \end{equation}
 in arms-down and \tkqty{0.5}{\kilo\gram}-payload reach poses (\tkpath{tests/test_stand_tip.py}; trimming the front edge to \tkqty{205}{\milli\meter} still retains \tkqty{35}{\newton} forward resistance vs.\ \tkqty{55}{\newton} uncut).
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig08_mass_budget.pdf}
   \caption{All ten CAD mass groups stay below cap, totaling \tkqty{21.7745}{\kilo\gram} against the \tkqty{21.88}{\kilo\gram} legged budget (\tkqty{+105.5}{\gram} margin) including \tkqty{0.450}{\kilo\gram} of structural reserve (\texttt{P02} \tkqty{0.130}{\kilo\gram}, \texttt{L01} $2\tkby\tkqty{0.160}{\kilo\gram}$).
   Waist-swap modules total \tkqty{9.690}{\kilo\gram} (top) and \tkqty{12.083}{\kilo\gram} (legs) at commit \texttt{744e8cc}; the \texttt{weighed\_g} column remains blank across all 91 mass-table rows because no hardware has been ordered.}
   \label{fig:fig08_mass_budget}
-\end{figure}
+\end{figure*}
 
 \paragraph{Mass budget and embedded structural reserve}
 Ten mass groups partition the legged robot budget (lines~446\nobreakdash--480 of \tkpath{spec/robot.py}) and are itemized in \cref{fig:fig08_mass_budget}.
@@ -93,11 +93,11 @@ Leg joints carry CAN IDs 11\nobreakdash--16 (left) and 21\nobreakdash--26 (right
 To protect shallow \tkqty{3.0}{\milli\meter} \texttt{EL05} output threads during tabletop collisions, \tkpath{spec/robot.py}:158 caps arm actuator torques in software via \tkpath{ARM_TORQUE_LIMIT} (\texttt{RS02}: \tkqty{9.0}{\newton\meter}, \texttt{RS00}: \tkqty{5.0}{\newton\meter}, \texttt{EL05}: \tkqty{3.0}{\newton\meter}), roughly $2.5\times$ worst-case held skill torques of \tkqty{3.39}{\newton\meter}, \tkqty{2.08}{\newton\meter}, and \tkqty{0.37}{\newton\meter} with a \tkqty{0.5}{\kilo\gram} payload.
 In contrast, leg joints and wheel drives keep full actuator peak torque as their software \tkpath{torque_limit} (\tkpath{spec/robot.py}:214), which directly affects undowelled \texttt{RS00} adapters (\cref{sec:results_margins}).
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Five RobStride quasi-direct-drive models span \tkqty{6}{\newton\meter} to \tkqty{60}{\newton\meter} peak torque across \texttt{tk1}'s leg (L), arm (A), and wheel (W) joints; gear reduction ratios are expressed relative to~1.}
   \label{tab:actuators_spec}
-  \small
+  \footnotesize
   \begin{tabular}{@{}l c S[table-format=1.3] S[table-format=2.0] S[table-format=2.1] S[table-format=2.1] S[table-format=2.2]@{}}
     \toprule
     Model & {L/A/W} & {Mass} & {Peak} & {Rated} & {Stall} & {Gear} \\
@@ -110,14 +110,14 @@ In contrast, leg joints and wheel drives keep full actuator peak torque as their
     \texttt{EL05} & 0 / 4 / 0 & 0.242 &  6 &  1.8 &  1.1 &  9.00 \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Programmatically verified actuator bolt and dowel circles expose two vendor STEP-versus-drawing thread-depth mismatches on \texttt{RS06} and \texttt{RS02} (marked with daggers, tracked by \texttt{TKM-1} strict-\texttt{xfail} gates; all depths in \tkunit{\milli\meter}).}
   \label{tab:actuators_interfaces}
-  \small
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}l >{\raggedright\arraybackslash}p{1.32in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.42in} >{\raggedright\arraybackslash}p{1.05in}@{}}
+  \footnotesize
+  \tkwide{\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{1.32in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.42in} >{\raggedright\arraybackslash}p{1.05in}@{}}
     \toprule
     Model & Body bolts (PCD / depth) & Output bolts (PCD; draw / STEP) & Output pins (PCD / $\varnothing$ / depth) & Rear bolts \\
     \midrule
@@ -128,7 +128,7 @@ In contrast, leg joints and wheel drives keep full actuator peak torque as their
     \texttt{EL05} & 8\tkby M3 (\tkqty{41.5}{\milli\meter} / 5.0) & 6\tkby M4 (\tkqty{24.0}{\milli\meter}; 3.0 / ---) & 3\tkby$\varnothing 4.0$ fixed (\tkqty{17.7}{\milli\meter} / $-2.7$) & 4\tkby M3 (\tkqty{38.5}{\milli\meter} / 8.0) \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 Every actuator mounts through two interfaces:
 (i)~the \emph{housing face}, bolted strictly into aluminum plates (never polymer) using ISO~10642 \tkqty{90}{\degree} countersunk flat heads (class~10.9) so faces sit flush while thigh plate \texttt{L03} and torso plates \texttt{T01}/\texttt{T03} act as thermal spreaders; and
@@ -146,13 +146,13 @@ In parallel, \tkpath{cad/out/components.csv} tracks 45 component rows (92 bought
 Orders~2 and~4 sum to 575 planned pieces (294 plus 281), exceeding the 534 fitted legged fasteners by 41 non-legged items: 32 Order-2 bench-fixture screws for testing \texttt{RS00} and \texttt{RS06} actuators, 4 Order-2 \mbox{$\mathrm{M4}\tkby 14$} pedestal-stand waist screws, and 5 Order-4 removable zeroing pins (\tkpath{cad/out/fasteners.csv}).
 Running \texttt{cad.export --files} generates 195 manufacturing files (85 \texttt{.step}, 40 \texttt{.dxf}, 14 CNC \texttt{.pdf}, 56 \texttt{.png}) alongside CSV manifests, \tkpath{tools/mass_table.csv}, \tkpath{assets/inertials.json}, and \tkpath{assets/tk1.xml}.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig09_fastener_census.pdf}
   \caption{Countersunk flat heads (279 pieces) and socket heads (238 pieces) account for \tkqty{70.8}{\percent} of \texttt{tk1}'s 730 planned fasteners across four procurement orders (O1 bench/stand: 97; O2 top: 294; O3 wheels: 58; O4 legs: 281; 534 fitted on the legged build, \tkqty{792}{\gram}).
   Other (90 pieces) groups 12 small-head sockets, 4 steel pan, 8 self-tapping, 20 nylon pan, 2 hex eye-nut bolts, 24 spacers, 4 brass inserts, and 16 T-nut screws; companion nyloc nuts and DIN~125 washers named inside screw rows appear below the rule.}
   \label{fig:fig09_fastener_census}
-\end{figure}
+\end{figure*}
 
 \paragraph{Bench-reamed IT7 pilots and sheet-metal unfolding}
 Online vendors levy IT7 (\qtyrange{10}{21}{\micro\meter}) surcharges, so \tkpath{undersize_bores()} (lines~1477\nobreakdash--1520 of \tkpath{cad/lib/build.py}) shrinks every full-\tkqty{360}{\degree} concave H7 bearing or zero-pin bore and round F7 dowel bore by \tkpath{REAM_STOCK} (\tkqty{0.2}{\milli\meter}) in exported STEP and DXF geometry ($\varnothing 19\,\mathrm{H7} \to \tkqty{18.8}{\milli\meter}$, $\varnothing 4\,\mathrm{H7/F7} \to \tkqty{3.8}{\milli\meter}$, $\varnothing 3\,\mathrm{F7} \to \tkqty{2.8}{\milli\meter}$) while leaving \tkqty{180}{\degree} locating slots and blind depths unchanged.

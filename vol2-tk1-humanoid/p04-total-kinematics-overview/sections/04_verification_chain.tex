@@ -8,12 +8,12 @@
 Across all six repositories, pre-fabrication verification operates as a six-stage chain ordered by physical causality: geometry precedes mechanics, mechanics precedes firmware and locomotion control, control precedes supervisory fault containment, and software parity precedes embodied benchmarking and public distribution (\cref{fig:verification_chain}).
 This section details the mathematical formulation and concrete engineering mechanics of each stage.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/verification_chain.pdf}
   \caption{The six-stage pre-fabrication verification chain orders deterministic checks from geometric interference through mechanical stress, firmware parity, fail-closed supervision, embodied evaluation, and web distribution. Each stage box names its mathematical kernels and execution harnesses; the panel beside it gives per-repository evidence at the pinned commits across \texttt{tk1}, \texttt{hand1}, \texttt{glove1}, \texttt{dog1}, \texttt{robotics-builds}, and \texttt{totalkinematics.tech}. Provenance: unified gate inventory in Section~4.}
   \label{fig:verification_chain}
-\end{figure}
+\end{figure*}
 
 \subsection{Stage 1: exact collision geometry and convex-hull soundness}
 \label{sec:chain_collision}
@@ -33,14 +33,14 @@ For any sub-mesh vertex cloud $P \subset \mathbb{R}^3$ and positive inflation ma
 \end{equation}
 \Cref{tab:gates} inventories the executable verification kernels and pinned quantitative coverage across all six stages, beginning with these Stage~1 polytopes.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Inventory of executable pre-fabrication verification gates across the six Total Kinematics repositories at pinned commits.}
   \label{tab:gates}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{3.5pt}
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}P{0.84cm}P{2.35cm}P{2.25cm}P{4.36cm}L@{}}
+  \begin{tabularx}{\textwidth}{@{}P{0.84cm}P{2.35cm}P{2.25cm}P{4.36cm}L@{}}
     \toprule
     \tklabel{Stage} & \tklabel{Gate class} & \tklabel{Platforms} & \tklabel{Mathematical / software kernel} & \tklabel{Quantitative coverage at pinned SHAs} \\
     \midrule
@@ -76,7 +76,7 @@ For any sub-mesh vertex cloud $P \subset \mathbb{R}^3$ and positive inflation ma
     \bottomrule
   \end{tabularx}
   \end{tkwidebox}
-\end{table}
+\end{table*}
 Because $\delta > 0$ makes every half-space strictly active over the bounding box of any non-empty bounded mesh, cutting an enclosing cube sequentially by the \num{26} planes via Sutherland--Hodgman clipping~\cite{sutherland1974clipping} yields the combinatorial graph of a truncated rhombicuboctahedron: every vertex is \num{3}-valent ($3V = 2E$), giving $F = 26$, $E = 72$, and by Euler's formula $V = E - F + 2 = 48$ simple vertices per polytope (full proof in \cref{app:proofs}), or $77 \times 48 = \num{3696}$ vertices across the entire hand.
 
 Crucially, checking only mesh vertices against~\eqref{eq:kdop} is \emph{insufficient} whenever a single STL is partitioned across multiple sub-link polytopes.
@@ -87,12 +87,12 @@ Round~14 (\texttt{764b939}/\texttt{1b875b0}) resolved this defect by replacing v
   \label{eq:contain}
 \end{equation}
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/collision_hulls.pdf}
   \caption{Stage~1 exact collision geometry resolves edge protrusions and narrow kinematic pinch zones missed by vertex-only or single-joint checks. (a)~\texttt{hand1}: worst signed distance to the \num{26}-DOP Sutherland--Hodgman polytopes. The Round~13 vertex-only check on \texttt{wrist\_hand\_mount} passed ($-\tkqty{0.0297}{\milli\meter}$) while sampled points on \num{524} straddling faces protruded by up to $+\tkqty{0.6033}{\milli\meter}$; Round~14 exact half-space polygon subtraction bounds the worst continuous signed distance at $-\tkqty{0.029433}{\milli\meter}$, with \num{0} of \num{297018} faces uncovered (tolerance $\le \tkqty{0.002}{\milli\meter}$). (b)~\texttt{glove1}: Size~M and L minimum hub clearances to \texttt{middle\_middle} (\tkqty{0.5618}{\milli\meter}, \tkqty{0.6452}{\milli\meter}, and \tkqty{1.9938}{\milli\meter}) fall below \texttt{PINCH\_CLEARANCE} (\tkqty{2.0}{\milli\meter}); pinch onset at \texttt{thumb\_mcp} $\le \tkqty{61.5}{\degree}$ (M) and $\le \tkqty{61.0}{\degree}$ (L) lies beyond \texttt{HAND\_RANGE} at the \texttt{thumb\_ip} firmware limit. (c)~\texttt{tk1}: the \num{138}-pose B-Rep interference sweep runs offline on the \num{88} OCCT parts; only mass properties (\texttt{inertials.json}, \num{32}/\num{32} links) reach MuJoCo, whose runtime collision shapes are analytical primitives. Provenance: \texttt{hand1} R13/R14, \texttt{glove1} R11/R12, and \texttt{tk1} R12 CAD checks (no hardware exists).}
   \label{fig:collision_hulls}
-\end{figure}
+\end{figure*}
 
 Across all \num{297018} faces on \texttt{hand1}, exact polygon subtraction establishes \num{0} uncovered faces and a continuous-triangle worst signed distance of $-\tkqty{0.029433}{\milli\meter}$, well inside the CI ceiling $\eta_{\mathrm{res}} = \tkqty{0.002}{\milli\meter}$.
 Conditioned on~\eqref{eq:contain}, a Hoffman-constant soundness lemma bounds the collision guard (proof in \cref{app:proofs}):
@@ -176,12 +176,12 @@ Total Kinematics eliminates that gap via hardware abstraction layers (HALs) enab
   \label{eq:parity}
 \end{equation}
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/parity_patterns.pdf}
   \caption{Simulation-to-firmware parity operates through shared-code compilation on \texttt{tk1} and \texttt{dog1} and differential-twin lockstep replay on \texttt{hand1} and \texttt{glove1}. (a)~Shared code, two targets: the same safety and control source drives both MuJoCo and the hardware path (\texttt{tk1} \texttt{SafeRobot} over the \texttt{RobotIO} interface, with \texttt{SimRobot} and \texttt{RealHardware} back ends; \texttt{dog1} firmware C++ compiled as a host library for \tkqty{1}{\kilo\hertz} MuJoCo firmware-in-the-loop and by PlatformIO for the Teensy~4.1). (b)~Differential-twin lockstep replay compares host builds of the embedded C++ firmware under ASan/UBSan and mutation suites against independent Python protocol twins (\texttt{hand1} \num{6696}/\num{6696} lines; \texttt{glove1} \num{421456}/\num{421456} replies). Provenance: \texttt{tk1}, \texttt{hand1}, \texttt{glove1}, and \texttt{dog1} test suites at the pinned commits.}
   \label{fig:parity_patterns}
-\end{figure}
+\end{figure*}
 
 \begin{itemize}
   \item \textbf{Shared-code compilation (\texttt{tk1}, \texttt{dog1}):} On \texttt{tk1}, one command pipeline (\texttt{SafeRobot} to \texttt{RobotIO}) executes identically against both the MuJoCo backend and the CAN/UART hardware driver~\cite{tk2026p06}. On \texttt{dog1}, the production Teensy~4.1 C++20 controller (\num{85624}~B flash, \num{0} warnings under \texttt{-Wall -Wextra -Wdouble-promotion -Werror}) compiles directly into a \tkqty{1}{\kilo\hertz} firmware-in-the-loop (FIL) MuJoCo harness~\cite{tk2026p14}, achieving a \tkqty{0.43}{\meter\per\second} \tkqty{15}{\second} average trot (\tkqty{0.4417}{\meter\per\second} site-clip travel speed at \tkqty{80}{\newton\meter\per\radian} leg stiffness, subject to explicitly logged D48 sim-to-real caveats omitting rope stretch, torque--speed rolloff, supply sag, CAN latency, and sensor noise). Crucially, unlike \texttt{hand1} and \texttt{glove1}, \texttt{dog1} does \emph{not} currently compile its C++ firmware under ASan/UBSan in CI---a concrete gap recorded in our evidence ledger.
@@ -215,12 +215,12 @@ Transition monotonicity enforces
 \end{equation}
 with no automatic fault clearing upon link recovery (\cref{fig:timing_ladders}).
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/timing_ladders.pdf}
   \caption{Every supervised actuator link across the four custom robots enforces a monotonic fail-closed timing ladder on a logarithmic silence axis. Filled diamonds with a trailing bar mark safe states latched until cleared; open circles mark timers or backup layers. \texttt{tk1}: \tkqty{50}{\milli\second} command timeout backed by \tkqty{100}{\milli\second} actuator CAN watchdogs, power-board status query at \tkqty{2.2}{\second} and damping at \tkqty{3.0}{\second}, and a power-board Monitor chaos fuzz (\num{1178000} ticks, \num{0} violations); \texttt{hand1}: OE-high-first boot, \num{224}-tick phase stagger, \tkqty{60}{\milli\second} \texttt{ReplyTx} stall drop, \tkqty{300}{\milli\second} command timeout, and \tkqty{1000}{\milli\second} RP2040 watchdog; \texttt{glove1}: \tkqty{100}{\milli\second} link timeout, $\le \tkqty{120}{\milli\second}$ link-loss release, and \tkqty{155}{\milli\ampere} worn cap, while the host app's \tkqty{3.5}{\second} wait for the Enable reply is a host timeout, not a safety window; and \texttt{dog1}: \tkqty{300}{\milli\second} Holding, \tkqty{200}{\milli\second} Fault, SLIP+CRC-16, causal \num{8}-bit ack, and \texttt{unconfirmedPowerRisk} latch (the last two at \texttt{3471847}). Provenance: \texttt{tk1} R21/R22, \texttt{hand1} R10 and R31/R32, \texttt{glove1} R33, and \texttt{dog1} R31; constants read at \texttt{744e8cc0}, \texttt{764b939}/\texttt{336cc74}, \texttt{3239eae}/\texttt{be72db4}, and \texttt{27fecef}/\texttt{3471847}.}
   \label{fig:timing_ladders}
-\end{figure}
+\end{figure*}
 
 \begin{itemize}
   \item \textbf{\texttt{tk1} thermal overload ODE and power-board chaos monitor~\cite{tk2026p06}:} Every actuator command traverses \texttt{SafeRobot} $\to$ \texttt{RobotIO}, integrating a continuous-torque thermal overload accumulator for each joint $j$ with continuous limit $\tau_{\mathrm{cont},j}$ and cooling time constant $\tau_{\mathrm{cool},j}$:

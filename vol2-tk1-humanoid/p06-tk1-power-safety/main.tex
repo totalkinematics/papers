@@ -2,7 +2,7 @@
 % Total Kinematics Technical Series — Volume II, Paper 06 of 16
 % Build: tectonic --print --keep-logs --keep-intermediates main.tex
 % =============================================================================
-\documentclass[11pt]{article}
+\documentclass[10pt,letterpaper]{article}
 \PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
 \usepackage{tk_series}
 \setmonofont{Inconsolatazi4}[
@@ -89,35 +89,34 @@
 \pdfstringdefDisableCommands{\def\texttt#1{#1}}
 
 \newenvironment{tktablenotes}%
-  {\par\addvspace{5pt}\noindent\begin{minipage}{\textwidth}\small\setlength{\parindent}{0pt}\setlength{\parskip}{2pt}\ignorespaces}%
+  {\par\addvspace{5pt}\noindent\begin{minipage}{\linewidth}\small\setlength{\parindent}{0pt}\setlength{\parskip}{2pt}\ignorespaces}%
   {\end{minipage}\par}
 
-\renewenvironment{figure*}[1][tbp]{\begin{figure}[#1]}{\end{figure}}
-\renewenvironment{table*}[1][tbp]{\begin{table}[#1]}{\end{table}}
 
 \tkpdfmeta{Power, Actuation, and Safety Supervision for the tk1 Humanoid}{Total Kinematics Technical Series Contributors}
 \tkseriesheader{Vol.~II}{Paper 06}{tk1 Power-Board Safety Supervision}
 
 \begin{document}
 
-\tktitleblock
+\tkarticletype{Research paper}
+\tkrunningauthor{Total Kinematics Technical Series}
+\definecolor{journalCover}{HTML}{1B434B}
+\tkhonestytext{\tkhardwarestatement}
+\tkkeywords{humanoid safety supervision, fail-closed design, obligation conservation, Controller Area Network (CAN), fault injection, bounded model checking, test oracles, open-source robotics}
+\tkfrontmatter
   {Power, Actuation, and Safety Supervision for the tk1 Humanoid}
   {Obligation Conservation and Fail-Closed Boundaries Under Sequence-ID-Free Bus Protocols}
   {Total Kinematics Technical Series Contributors}
   {December 2026}
   {https://github.com/totalkinematics/papers}
   {Volume~II, Paper~06 of~16}
-
-\begingroup
-\renewcommand\title[1]{}
-\renewcommand\author[1]{}
-\renewcommand\date[1]{}
-\input{sections/00_meta_and_abstract}
-\endgroup
-
-\begin{tkhonesty}
-\tkhardwarestatement
-\end{tkhonesty}
+  {How can a humanoid safety supervisor enforce software-configured power protection when writes may require a physical key cycle and CAN replies carry no sequence identifier?
+We analyze the \texttt{tk1} power, actuation, and safety supervisor pinned at commit \texttt{14990fa5} (66 commits above \texttt{167fc7ea}).
+The architecture is fail-closed by design across dual-source regenerative clamp confirmation, crash-hardened key-cycle persistence, a six-tier latch hierarchy, and a per-parameter FIFO pre-write read-back queue.
+From static code verification, deterministic host tests, analytical models, timed bounded model checking, and simulated fault injection, the supervisor eliminates earlier blind \tkqty{80}{\ampere}-to-\tkqty{20}{\ampere} overwrites (dropping from 154/1,547 to 0/1,547 differing-write seeds in controlled replay) and passes all deterministic lint, CAD, and regression gates.
+However, commit \texttt{14990fa5} retains one open \tfqueue{} obligation-loss defect: a dropped read reply plus \texttt{ENOBUFS} within \tkqty{1.0}{\second}, or a reordered reply pair with zero drops, silently discharges a written overcurrent obligation without raising \texttt{key\_cycle\_owed} or \texttt{readback\_lost}.
+Exhaustive timed zone-automaton bounded model checking over $|Q_p| \le 4$ shows that monotonic physical time pushes multi-entry flag failures into the post-timeout stray-reply regime ($\mathrm{RTT} > \tkqty{1.0}{\second}$), where strict request serialization ($|Q_p| \le 1$ with unwritten-expiry warning) is uniquely violation-free while shrinking the state space by over an order of magnitude.
+All results come from software analysis and simulation; no physical hardware has been ordered or energized, and both \tfqueue{} and five strict \texttt{xfail} owner holds remain open before commissioning gates \mbox{\texttt{C1}--\texttt{C9a}}.}
 
 \input{sections/01_introduction}
 \input{sections/02_system_overview}
@@ -137,6 +136,7 @@
 \bibliography{../../_design_system/master_references}
 
 \FloatBarrier
+\onecolumn
 \appendix
 \input{sections/13_appendices}
 

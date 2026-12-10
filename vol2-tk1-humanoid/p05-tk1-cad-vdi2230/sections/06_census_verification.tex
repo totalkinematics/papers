@@ -10,12 +10,12 @@ This section describes the five-layer verification stack that ensures every part
 Encoding VDI~2230 helpers in a library fails if an individual bracket bypasses them, overrides a nut factor, or lets assembly instructions diverge from code.
 \Cref{tab:verification_stack} summarizes the five layers, ordered from cheapest construction-time guards at Layer~1 to independent engineering specification review at Layer~5.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Five verification layers guard \texttt{tk1}'s CAD and specification codebase from build-time exceptions to independent engineering review at commit \texttt{744e8cc}, mapping each open finding to the automated layer where its fix belongs.}
   \label{tab:verification_stack}
-  \small
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}c >{\raggedright\arraybackslash}p{0.92in} >{\raggedright\arraybackslash}p{1.45in} >{\raggedright\arraybackslash}p{1.65in} >{\raggedright\arraybackslash}X@{}}
+  \footnotesize
+  \tkwide{\begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}p{0.92in} >{\raggedright\arraybackslash}p{1.45in} >{\raggedright\arraybackslash}p{1.65in} >{\raggedright\arraybackslash}X@{}}
     \toprule
     Layer & Stage (trigger) & Checked artifacts & Verified counts (commit) & Encoded / open targets \\
     \midrule
@@ -30,7 +30,7 @@ Encoding VDI~2230 helpers in a library fails if an individual bracket bypasses t
     5 & Engineering review (per revision) & Three independent seats auditing code, CAD, and docs & 12 CAD rounds (36 seat reviews), 0 unanimous passes; \texttt{744e8cc}: all three seats at 8/10 (0 critical, 1 major each) & Surfaces undowelled \texttt{RS00} slip, \mbox{ISO~2768-1} step, and doc/helper gaps for Layers~1\nobreakdash--4 \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \subsection{Wrapping the generator}
 \label{sec:census_wrapping}

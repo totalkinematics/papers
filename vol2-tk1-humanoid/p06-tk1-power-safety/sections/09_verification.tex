@@ -31,9 +31,9 @@ At commit \texttt{14990fa5}, \tkpath{tests/test_powerboard_clamp.py} (7,930 line
   \caption{Thirteen verification campaigns across \texttt{f493f1b9}, \texttt{eaddb6e1}, and \texttt{14990fa5} separate committed tests from uncommitted probes without substituting estimates for unreported ticks.}
   \label{tab:T3_campaign_ledger}
   \begin{tkwidebox}%
-  \small%
+  \footnotesize%
   \setlength{\tabcolsep}{3.5pt}%
-  \begin{tabularx}{\tkwidewidth}{@{} l >{\raggedright\arraybackslash}p{1.30in} S[table-format=4.0, table-space-text-post=\textsuperscript{b}] S[table-format=7.0, table-space-text-post=\textsuperscript{a}] >{\raggedright\arraybackslash}p{1.38in} >{\raggedright\arraybackslash}X l @{}}
+  \begin{tabularx}{\textwidth}{@{} l >{\raggedright\arraybackslash}p{1.30in} S[table-format=4.0, table-space-text-post=\textsuperscript{b}] S[table-format=7.0, table-space-text-post=\textsuperscript{a}] >{\raggedright\arraybackslash}p{1.38in} >{\raggedright\arraybackslash}X l @{}}
     \toprule
     \tklabel{ID} & \tklabel{Campaign (commit)} & {\tklabel{Cases}} & {\tklabel{Ticks}} & \tklabel{Fault classes} & \tklabel{Outcome} & \tklabel{Tag} \\
     \midrule
@@ -78,13 +78,13 @@ All three slices hit the same three strict owner-decision \texttt{xfail} holds (
 \end{itemize}
 Figure~\ref{fig:fig09_verification_gates} summarizes all five automated gates across the three clones at \texttt{14990fa5}.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig09_verification_gates.pdf}
   \caption{Across five automated gates on three independent clones at \texttt{14990fa5}, all four deterministic gates pass unanimously and two mutation runs reach \tkqty{100}{\percent} kill rate (Run~A kills 19/21 with 2 survivors, hollow diamond), yet every clone reproduces open \tfqueue{} obligation loss.
   Pytest counts span non-comparable test-file slices (43, 46, and 48 test files) and are never summed.}
   \label{fig:fig09_verification_gates}
-\end{figure}
+\end{figure*}
 
 \subsection{What the campaigns reveal about oracles versus exploration}
 \label{sec:verification-oracles}

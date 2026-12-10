@@ -39,12 +39,12 @@ Every metric reported below originates exclusively from MuJoCo rigid-body simula
 \Cref{tab:tracking_gates} reports the \textbf{T1} per-segment tracking achieved by shipped \tkcode{walk.onnx} during the \tkqty{40}{\second} schedule (\tkpath{raw_materials/walk_eval_T1.json}) alongside asymmetric carrying (\textbf{T1}) and functional rest-start, CAD clash, and settling gates (\textbf{T2}).
 All six tracking segments pass well inside the \tkqty{35}{\percent} relative tolerance (\num{0.08} absolute floor on zero axes): relative speed error peaks at \tkqty{13.3}{\percent} on the combined forward-and-turn segment (\tkqty{0.283}{\meter\per\second} vs \tkqty{0.25}{\meter\per\second} and \tkqty{-0.411}{\radian\per\second} vs \tkqty{-0.40}{\radian\per\second}), while forward (\tkqty{0.327}{\meter\per\second} vs \tkqty{0.30}{\meter\per\second}, $+9.1\%$), turn (\tkqty{0.536}{\radian\per\second} vs \tkqty{0.50}{\radian\per\second}, $+7.2\%$), sideways (\tkqty{0.146}{\meter\per\second} vs \tkqty{0.15}{\meter\per\second}, $-3.0\%$), backward (\tkqty{-0.179}{\meter\per\second} vs \tkqty{-0.20}{\meter\per\second}, $-10.6\%$), and stand (\tkqty{-0.016}{\meter\per\second} drift vs \num{0.08}) maintain wide margins.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Functional velocity-tracking (\textbf{T1} rerun, \texttt{raw\_materials/walk\_eval\_T1.json}), asymmetric carrying (\textbf{T1}), and rest-start, CAD clash, and settling verification (\textbf{T2}) of shipped \texttt{walk.onnx} (MuJoCo simulation only).}
   \label{tab:tracking_gates}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.65in}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.68in}cl@{}}
+  \tkwide{\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.65in}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.68in}cl@{}}
     \toprule
     \tklabel{Gate / segment} & \tklabel{Command / scope} & \tklabel{Achieved / outcome} & \tklabel{Status} & \tklabel{Tier} \\
     \midrule
@@ -64,7 +64,7 @@ All six tracking segments pass well inside the \tkqty{35}{\percent} relative tol
   \begin{tktablenotes}
     Velocity triples are $(v_x\,\tkunit{\meter\per\second},\, v_y\,\tkunit{\meter\per\second},\, \omega_z\,\tkunit{\radian\per\second})$; tolerance is \tkqty{35}{\percent} on commanded axes ($|v_{\text{cmd}}| > 0.05$) and \num{0.08} absolute on zero axes.
   \end{tktablenotes}
-\end{table}
+\end{table*}
 
 Across all seven command-to-stand transition types evaluated in \tkpath{tests/test_settle.py} (\textbf{T2}), the shipped policy settles into the stiff stand hold in \tkqtyrange{1.00}{1.78}{\second} with worst-case torso tilt remaining below \tkqty{10}{\degree}, leaving at least \tkqty{1.22}{\second} of margin beneath \texttt{LIMITS.still\_timeout}~$= \tkqty{3.0}{\second}$.
 Replaying every \tkqty{0.5}{\second} walking pose across all \num{22} CAN joints through exact B-Rep CAD interference checks (\texttt{gait\_clashes()}, \textbf{T2}) produces zero mechanical clashes.
@@ -88,12 +88,12 @@ Instrumenting \texttt{SimRobot.step()} uncovered a \tkqty{20}{\percent} peak-tor
 Because the \tkqty{50}{\hertz} policy updates joint targets every \tkqty{20}{\milli\second} (\num{10} evaluation physics substeps), the first \tkqty{2}{\milli\second} substep after a target jump exposes the PD controller to the full instantaneous error $(q^* - q)$ before rotor motion relaxes it.
 On the prior policy (\textbf{T2}), reading torque only at \tkqty{250}{\hertz} CAN feedback ticks reported a knee peak of \tkqty{41.5}{\newton\meter} (appearing to pass the \tkqty{50.0}{\newton\meter} gate), whereas sampling every \tkqty{500}{\hertz} physics step revealed true knee peaks of \tkqtyrange{50.4}{51.9}{\newton\meter} (\tkqty{86}{\percent} of \texttt{RS03}'s \tkqty{60}{\newton\meter} limit, failing the $1.2\times$ margin gate).
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Consolidated evaluation results for shipped \texttt{walk.onnx} (\tkqtyrange{21.75}{21.76}{\kilogram}) versus the prior pre-carry-retrain policy (simulation and static CAD only---no physical hardware exists). The unresolved \textbf{T1} static \texttt{torque\_check} failure and carry-forward \texttt{C4b} bench thermal targets appear in separate blocks outside the \texttt{walk\_eval} gates.}
   \label{tab:walk_eval_results}
-  \tkwide{\setlength{\tabcolsep}{3.0pt}\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.22in}>{\raggedright\arraybackslash}p{1.62in}>{\raggedright\arraybackslash}p{0.76in}>{\raggedright\arraybackslash}Xc>{\raggedright\arraybackslash}p{1.34in}@{}}
+  \tkwide{\setlength{\tabcolsep}{3.0pt}\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.22in}>{\raggedright\arraybackslash}p{1.62in}>{\raggedright\arraybackslash}p{0.76in}>{\raggedright\arraybackslash}Xc>{\raggedright\arraybackslash}p{1.34in}@{}}
     \toprule
     \tklabel{Metric} & \tklabel{Shipped policy} & \tklabel{Prior} & \tklabel{Gate / reference} & \tklabel{Tier} & \tklabel{Source} \\
     \midrule
@@ -119,7 +119,7 @@ On the prior policy (\textbf{T2}), reading torque only at \tkqty{250}{\hertz} CA
     $^{*}$\textbf{T1} carrying RMS is \tkqty{1.466}{\newton\meter} (\tkqty{38.1}{\percent}) on \texttt{right\_ankle\_roll} with \tkqty{0.5}{\kilogram} in the left hand (vs \tkqty{1.44}{\newton\meter} pre-\texttt{noslip\_iterations=10} in \tkpath{docs/plan.md}).
     $^{\dagger}$Right-leg single support (knee \tkqty{0.4}{\radian}) with \tkqty{0.5}{\kilogram} in the left hand (mirror passes at \tkqty{0.3}{\kilogram}, \tkqty{12.91}{\newton\meter}); swing leg carries \tkqty{0}{\newton\meter}, and \tkpath{tools/torque_check.py}:274--275 reports bilateral pairs under key \texttt{left\_hip\_roll}. Kept as a strict \texttt{xfail} pending \texttt{C4b}.
   \end{tktablenotes}
-\end{table}
+\end{table*}
 
 After adding exact 5-substep torque accounting (\tkcode{torque_over_budget}) and \tkcode{carry_pose} randomization to \texttt{WalkEnv}, the \textbf{T1} rerun on \tkcode{walk.onnx} (\cref{tab:walk_eval_results}) records a \tkqty{500}{\hertz} knee peak of \tkqty{27.99}{\newton\meter} on \texttt{right\_knee} (\tkqty{27.21}{\newton\meter} on \texttt{left\_knee}, \tkqty{56.0}{\percent} of the \tkqty{50.0}{\newton\meter} gate, matching the \textbf{T2} \tkqty{28.0}{\newton\meter} figure).
 Across all \num{12} leg joints in the \textbf{T1} \tkqty{40}{\second} walk and \tkqty{0.5}{\kilogram} carries, the highest dynamic utilization occurs at ankle pitch: \texttt{right\_ankle\_pitch} peaks at \tkqty{17.86}{\newton\meter} (\tkqty{59.5}{\percent} of its \tkqty{30.0}{\newton\meter} gate) during walking, and \texttt{left\_ankle\_pitch} reaches \tkqty{4.53}{\newton\meter} RMS (\tkqty{53.6}{\percent} of its \tkqty{8.46}{\newton\meter} gate) while carrying \tkqty{0.5}{\kilogram} in the left hand.

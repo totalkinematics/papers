@@ -17,24 +17,24 @@ As analyzed in Volume~I~\cite{tk2026p01,tk2026p02}, strict reviewer blinding and
 \Cref{fig:tier_matrix} summarizes the distribution of our four-tier evidence calculus ($\mathsf{H} > \mathsf{Q} > \mathsf{M} > \mathsf{V}$) across all six repositories and all six verification stages.
 Tier~$\mathsf{H}$ is visibly empty across every cell, Tier~$\mathsf{M}$ and Tier~$\mathsf{V}$ cover geometric, structural, firmware, simulation, and web checks, and Tier~$\mathsf{Q}$ flags every active strict-\texttt{xfail} or owner hold blocking fabrication.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/tier_matrix.pdf}
   \caption{The portfolio evidence-tier matrix verifies computational coverage across all six stages while keeping the physical-hardware row uniformly empty ($\mathsf{H} = \emptyset$). Every repository-by-stage cell shows its highest active computational tier ($\mathsf{M}$ or $\mathsf{V}$) and any active quarantine holds ($\mathsf{Q}$), under the ordering $\mathsf{H} > \mathsf{Q} > \mathsf{M} > \mathsf{V}$. A dash marks a stage with no kernel in that repository; the right-hand column counts blind review seats per repository (\num{606} in total). Provenance: pinned repository ledgers and \num{606} blind review seats in Appendix~A.}
   \label{fig:tier_matrix}
-\end{figure}
+\end{figure*}
 \FloatBarrier
 
 To coordinate this multi-repository verification effort without duplicating subsystem derivations, \cref{tab:series_map} maps the architecture onto all \num{16} monographs of the Total Kinematics Technical Series (Volumes~I--IV), showing how every companion paper drills into a dedicated verification kernel summarized at the umbrella level here.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Complete architectural map of the \num{16}-paper Total Kinematics Technical Series (Volumes~I--IV), linking every companion monograph to its repository scope, verification kernel, and active evidence tiers.}
   \label{tab:series_map}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{3.5pt}
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}P{1.45cm}P{2.55cm}P{4.60cm}L P{1.60cm}@{}}
+  \begin{tabularx}{\textwidth}{@{}P{1.45cm}P{2.55cm}P{4.60cm}L P{1.60cm}@{}}
     \toprule
     \tklabel{Paper} & \tklabel{Volume / scope} & \tklabel{Core technical subject} & \tklabel{Primary verification kernel} & \tklabel{Tiers} \\
     \midrule
@@ -60,7 +60,7 @@ To coordinate this multi-repository verification effort without duplicating subs
     \bottomrule
   \end{tabularx}
   \end{tkwidebox}
-\end{table}
+\end{table*}
 \FloatBarrier
 
 \subsection{High-impact defects quarantined before fabrication}
@@ -68,12 +68,12 @@ To coordinate this multi-repository verification effort without duplicating subs
 
 \Cref{fig:margin_forest} plots the normalized demand-to-capacity ratio (log scale, threshold at \num{1.0}) for the highest-impact mechanical, geometric, electrical, and kinematic defects uncovered prior to fabrication across the four custom robots, contrasting defects resolved in code against those still held in quarantine.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/margin_forest.pdf}
   \caption{Pre-fabrication verification isolates demand-to-capacity violations up to \num{10.65}$\times$ while confirming remediated joints and washer seats below unity. Normalized demand-to-capacity ratios (log scale; dashed line at \num{1.0}) across \texttt{tk1}, \texttt{hand1}, \texttt{glove1}, and \texttt{dog1}: open circles mark pre-remediation or held excursions (\texttt{glove1} neck \num{4.18}--\num{10.65}$\times$, \tkqtyrange{187.92}{479.37}{\mega\pascal} vs.\ \tkqty{45}{\mega\pascal} PETG; \texttt{tk1} undowelled \texttt{L14}/\texttt{W03} slip \num{1.73}$\times$; \texttt{dog1} front \texttt{6801} bearing \num{1.16}--\num{1.60}$\times$ SKF $C_0$; pre-clamp \texttt{tk1} \texttt{right\_hip\_roll} \num{1.022}$\times$); filled dots mark passing checks (clamped hip roll \num{0.960}$\times$; \texttt{hand1} stacked-washer wrist \num{0.632}$\times$). \texttt{hand1} R14 exact polygon subtraction ($-\tkqty{0.029433}{\milli\meter}$) is a distance and appears below the axis. Provenance: repository audits in Section~5.}
   \label{fig:margin_forest}
-\end{figure}
+\end{figure*}
 \FloatBarrier
 
 Two forensic lessons stand out from the quarantine ledger (\cref{tab:quarantine_ledger}; full strict-\texttt{xfail} catalogue in \cref{app:xfails}).
@@ -82,14 +82,14 @@ A prime case is \texttt{tk1}'s stance hip-roll load: in the pre-audit \texttt{tk
 Clamping \tkpath{_balance()} to the mechanical stop ($\pm\tkqty{0.15}{\radian}$) on \tkpath{tk1-cad-spec-r12} (\texttt{744e8cc0}) reduced single-support \tkqty{0.5}{\kilo\gram}-carried hip-roll torque to \tkqtyrange{12.47}{12.48}{\newton\meter} (\tkqty{96}{\percent} of the \tkqty{13.00}{\newton\meter} standstill limit)---an analytical pass that still stays flagged for bench thermal soak at Gate~C9 because a \tkqty{4}{\percent} standstill margin leaves minimal room for unmodeled friction or ambient heating.
 By contrast, \tkpath{shoulder_pitch} sits at \tkqty{2.57}{\newton\meter} versus \tkqty{6.00}{\newton\meter} cyclic (an earlier draft conflated the two joints, which forensic cross-checking corrected prior to manuscript assembly).
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Cross-platform forensic quarantine ledger summarizing resolved pre-fabrication catches and active strict-\texttt{xfail} / owner holds across all six repositories.}
   \label{tab:quarantine_ledger}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{3.5pt}
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}P{1.85cm}P{2.35cm}P{3.80cm}L P{2.65cm}@{}}
+  \begin{tabularx}{\textwidth}{@{}P{1.85cm}P{2.35cm}P{3.80cm}L P{2.65cm}@{}}
     \toprule
     \tklabel{Repo} & \tklabel{Defect / gate ID} & \tklabel{Violation vs.\ limit} & \tklabel{Root cause isolated} & \tklabel{Status} \\
     \midrule
@@ -149,7 +149,7 @@ By contrast, \tkpath{shoulder_pitch} sits at \tkqty{2.57}{\newton\meter} versus 
     \bottomrule
   \end{tabularx}
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 Second, quarantine transparency prevents premature fabrication on wearable hardware.
 Although \texttt{glove1}'s OpenRB-150 firmware achieved \num{10}/\num{10}/\num{8} at Round~33 (\texttt{be72db4}, \num{216}/\num{216} pytest, \num{421456}/\num{421456} differential fuzz replies), its mechanical repository (\texttt{3239eae}, R11 \num{9}/\num{7}/\num{8}, \num{249} passed + \num{10} strict \texttt{xfail} items from \num{8} decorators) carries an active fabrication and powered-wear hold because FEA and dual-solver collision checks proved that the current PETG carriage neck reaches \tkqtyrange{187.92}{479.37}{\mega\pascal} von~Mises stress, the stud wall drops to \tkqty{0.40}{\milli\meter}, \num{11}/\num{13} pockets lack cable exits, and collateral-ligament clearance plateaus at \tkqty{0.5618}{\milli\meter} (M \tkpath{ring_link1}).
@@ -161,14 +161,14 @@ Separating firmware readiness from mechanical readiness via strict-\texttt{xfail
 A core finding of our umbrella audit is that single-source discipline works strictly \emph{within} automated CI edges (\cref{eq:regen}) and degrades immediately across unmerged worktree branches or manually refreshed snapshots.
 \Cref{tab:drift_across_refs} compiles every cross-slice numerical delta surfaced across the six repositories during forensic auditing.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Forensic ledger of cross-branch and cross-repository numerical deltas observed across pinned worktree slices prior to release consolidation.}
   \label{tab:drift_across_refs}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{3.5pt}
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}P{1.55cm}P{2.75cm}P{3.60cm}P{3.65cm}L@{}}
+  \begin{tabularx}{\textwidth}{@{}P{1.55cm}P{2.75cm}P{3.60cm}P{3.65cm}L@{}}
     \toprule
     \tklabel{Repo} & \tklabel{Quantity} & \tklabel{Authoritative slice} & \tklabel{Divergent slice / artifact} & \tklabel{Mechanism driving drift} \\
     \midrule
@@ -210,7 +210,7 @@ A core finding of our umbrella audit is that single-source discipline works stri
     \bottomrule
   \end{tabularx}
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 These deltas span five recurring patterns: (i)~parallel worktree divergence on \texttt{tk1} (BOM \$\num{9815.71} on \tkpath{cad-spec-r12} versus \$\num{9648.42} on \tkpath{power-bom-docs-r21}; MJCF \tkpath{assets/tk1.xml} \num{17107}~B on \texttt{744e8cc0} versus \num{17118}~B on \texttt{a48b3d02} and \num{17084}~B on \texttt{7197f8e3}/\texttt{eaddb6e1}; \tkpath{hip_roll} \tkqty{12.48}{\newton\meter} versus \tkqty{13.28}{\newton\meter}; \texttt{KineBench} \num{7} tasks versus \num{6} tasks); (ii)~CAD-versus-simulation mass lag on \texttt{dog1} (\tkqty{8.940}{\kilo\gram} bottom-up CAD versus \tkqty{7.53}{\kilo\gram} earlier MuJoCo XML); (iii)~BOM price refreshes and uncommitted work-in-progress on \texttt{hand1} (\$\num{541.48} R14 versus \$\num{529.48} pre-R14) and \texttt{glove1} (\$\num{676.77} R11 versus \$\num{668.78} earlier estimate; committed \num{26}~STLs / \tkqty{557.2}{\gram} on \texttt{3239eae} versus uncommitted pre-council WIP \num{30}~STLs / \tkqty{557.3}{\gram}; worn/system mass \tkqty{324}{\gram}/\tkqty{463}{\gram} versus \tkqty{356}{\gram}/\tkqty{509}{\gram}); (iv)~comment and docstring decay (\texttt{dog1} stale PGS docstring referencing the superseded solver; \texttt{glove1} stale \tkqty{2.0}{\second} versus actual \tkqty{3.5}{\second} enable timeout); and (v)~cross-repository publication lag (\tkpath{totalkinematics.tech}'s \tkpath{public/} binaries with pre-normalization \texttt{OS=0x13} headers and \tkpath{src/data/kinebench.json} waiting on post-audit robot branch merges, plus \tkpath{robotics-builds}'s frozen study ledger).
 Eliminating these deltas requires a single post-audit merge-and-re-export pass prior to freezing hardware release tags.
@@ -223,14 +223,14 @@ Across all \num{7} tasks (five tabletop upper-body manipulation and counting tas
 The deterministic vision-scripted reference agent \texttt{seer} achieves \num{3}/\num{6} on the six-task validation split, corresponding to a wide two-sided \tkqty{95}{\percent} Wilson interval of $[0.188, 0.812]$ via~\eqref{eq:wilson}.
 This width underscores why \texttt{KineBench} forbids single-number leaderboards at small seed counts and publishes reference-agent validation ahead of any paid frontier-LLM evaluation.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{\texttt{KineBench} task inventory and pre-model validity verification at pinned commit \texttt{a48b3d02}. No paid frontier-LLM runs are reported; all \num{7} tasks pass \texttt{validate --seeds 3} (\num{21}/\num{21}).}
   \label{tab:kinebench}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{4pt}
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}P{2.50cm}P{1.25cm}L P{1.65cm}P{1.90cm}P{1.35cm}P{1.85cm}@{}}
+  \begin{tabularx}{\textwidth}{@{}P{2.50cm}P{1.25cm}L P{1.65cm}P{1.90cm}P{1.35cm}P{1.85cm}@{}}
     \toprule
     \tklabel{Task ID} & \tklabel{Module} & \tklabel{Ground-truth predicate} & \tklabel{Chance} & \tklabel{Oracle (3)} & \tklabel{Null (3)} & \tklabel{Verdict} \\
     \midrule
@@ -242,8 +242,8 @@ This width underscores why \texttt{KineBench} forbids single-number leaderboards
     \texttt{walk-to-ball} & \texttt{LEGS} & Base within reach, ball undisturbed, standing, no fall & \num{0.00} & \num{3}/\num{3} (\num{0} err) & \num{0}/\num{3} & $\mathsf{PASS}$ \\
     \texttt{walk-and-pick} & \texttt{LEGS} & Bipedal approach followed by verified object pickup & \num{0.00} & \num{3}/\num{3} (\num{0} err) & \num{0}/\num{3} & $\mathsf{PASS}$ \\
     \midrule
-    \multicolumn{7}{@{}p{\tkwidewidth}@{}}{\raggedright\textbf{Reference summary:} \texttt{validate --seeds 3} = \num{21}/\num{21}; scripted \texttt{seer} = \num{3}/\num{6} (Wilson \tkqty{95}{\percent} CI $[0.188, 0.812]$). \textbf{Frontier LLM runs reported:} \num{0}.} \\
+    \multicolumn{7}{@{}p{\textwidth}@{}}{\raggedright\textbf{Reference summary:} \texttt{validate --seeds 3} = \num{21}/\num{21}; scripted \texttt{seer} = \num{3}/\num{6} (Wilson \tkqty{95}{\percent} CI $[0.188, 0.812]$). \textbf{Frontier LLM runs reported:} \num{0}.} \\
     \bottomrule
   \end{tabularx}
   \end{tkwidebox}
-\end{table}
+\end{table*}

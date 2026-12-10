@@ -2,7 +2,7 @@
 % Total Kinematics Technical Series — Volume II, Paper 05 of 16
 % Build: tectonic --print --keep-logs --keep-intermediates main.tex
 % =============================================================================
-\documentclass[11pt]{article}
+\documentclass[10pt,letterpaper]{article}
 \PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
 \usepackage{tk_series}
 % Paper-local typography overrides (shared _design_system/tk_series.sty left untouched):
@@ -28,25 +28,31 @@
 
 \begin{document}
 
-\tktitleblock
-  {\texttt{tk1} mechanical architecture\\and VDI~2230 fastener\\preload verification}
+\tkarticletype{Research paper}
+\tkrunningauthor{Total Kinematics Technical Series}
+\definecolor{journalCover}{HTML}{1B434B}
+\tkhonestytext{\tkhardwarestatement}
+\tkkeywords{humanoid mechanical design, parametric CAD, VDI~2230 bolted-joint verification, conical countersunk nut factor, tolerance-stack analysis, CAD-to-MJCF parity}
+\tkfrontmatter
+  {\texttt{tk1} mechanical architecture and VDI~2230 fastener preload verification}
   {Executable bolted-joint auditing, geometric sweeps, and exact-text CAD-to-MJCF parity for a modular humanoid}
   {Total Kinematics Technical Series Contributors}
   {December 2026}
   {https://github.com/totalkinematics/papers}
   {Vol.~II, Paper~05 of~16}
+  {Compact joints in dynamic humanoids often fail not at the actuator gearbox, but at small screws tightened to generic chart torques without modeling head bearing geometry, tapped aluminum shear capacity, or worst-case tolerance stacks.
+We present the parametric mechanical architecture and executable verification pipeline of \texttt{tk1}, a 26-DOF, \tkqty{21.773}{\kilo\gram} modular humanoid whose \tkqty{9.690}{\kilo\gram} top module bolts across one planar four-tab waist interface to bipedal legs, a wheeled chassis, or a tabletop pedestal stand.
+Our CadQuery generator embeds VDI~2230 Part~1 and \mbox{ECSS-E-HB-32-23A} bolted-joint mechanics directly into fail-loud sizing code.
+Each threaded site is audited at opposing friction bounds with head-geometry-aware nut factors: flat-collar ISO~4762 sockets use $K_{\mathrm{strip,sock}} = 0.14$ (wet threadlocker against modeled \tkqty{186.0}{\mega\pascal} \mbox{6061-T6} thread shear) and $K_{\mathrm{clamp,sock}} = 0.20$ (dry clamping), whereas \tkqty{90}{\degree} ISO~10642 countersunk flat heads apply the conical normal-force amplification $\csc(\tkqty{45}{\degree}) = \sqrt{2}$, enforcing $K_{\mathrm{strip,csk}} = 0.175$ and $K_{\mathrm{clamp,csk}} = 0.28$.
+Computational checks at commit \texttt{744e8cc} combine analytical mechanics, exact OpenCASCADE \mbox{B-Rep} clash sweeps across 138 poses (zero clashes), static torque checks across 11/11 joint pairs, exact-text CAD-to-MJCF parity, and automated test and mutation suites.
+This pipeline caught a \tkqty{26.2}{\percent} dry slip deficit on the undowelled \texttt{A01} shoulder-pitch bracket and raised its tightening torque from \tkqty{1.3}{\newton\meter} to \tkqty{1.8}{\newton\meter}.
+All results are computational; no hardware has been ordered, printed, or assembled, and open pre-procurement blockers---undowelled \texttt{L14}/\texttt{W03}\nobreakdash--\texttt{W07} friction joints, an \mbox{ISO~2768-1} class~m \tkqty{\pm 0.20}{\milli\meter} tolerance step, eight undocumented manual rows, and five strict-\texttt{xfail} gates---remain open.}
 
 \tkteaser[fig:hero]{figures/plates/tk1-assembly-hero.png}{\tkwidewidth}{%
   The \texttt{tk1} humanoid pairs a \tkqty{9.690}{\kilo\gram} top module with legged, wheeled, or stand bases.
   Digital render of the \texttt{tk1} assembly from repository geometry (\texttt{robot/cad/\allowbreak assembly.py}, commit \texttt{744e8cc}); perspective three-quarter view.
   RobStride actuator geometry \textcopyright~RobStride (vendor STEP, not redistributed); SO-101 gripper \textcopyright~TheRobotStudio (\mbox{SO-ARM100}, \mbox{Apache-2.0}).
   Not a photograph; no hardware has been ordered, printed or assembled.}
-
-\input{sections/00_meta_and_abstract}
-
-\begin{tkhonesty}
-\tkhardwarestatement
-\end{tkhonesty}
 
 \input{sections/01_introduction}
 \input{sections/02_related_work}

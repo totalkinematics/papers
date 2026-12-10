@@ -21,9 +21,9 @@ Our T1 verification runs against clean git archives of commit \tkcode{96587d73} 
   \centering
   \caption{Software simulation, unit-test, and iPhoneOS typecheck coverage spans all seven subsystems, whereas signed \tkcode{.ipa} builds, physical iPhone runs, physical robot hardware execution, and live frontier-model APIs remain unexecuted (\emph{no}) across every subsystem. Columns: \emph{Sim} = MuJoCo simulation; \emph{Unit} = host unit/harness tests; \emph{iOS tc} = \tkcode{iphoneos} SDK \tkcode{swiftc -typecheck}.}
   \label{tab:verification_boundary}
-  \small
+  \footnotesize
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.05in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.15in} @{}}
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.05in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.15in} @{}}
     \toprule
     Subsystem & Sim (MuJoCo) & Unit / host harness & iOS typecheck \\
     \midrule
@@ -35,7 +35,7 @@ Our T1 verification runs against clean git archives of commit \tkcode{96587d73} 
     TK1Face app & no & no & yes, T1 (Swift 5 \& 6) \\
     LLM adapters$^\dagger$ & yes, T2 (stand-ins only) & yes, T2 (\tkcode{FakeClaude}/\tkcode{FakeChat}) & no \\
     \midrule
-    \multicolumn{4}{@{} >{\raggedright\arraybackslash}p{\tkwidewidth} @{}}{$^\dagger$LLM adapters run exclusively against scripted stand-in clients; signed \tkcode{.ipa}, physical iPhone, physical hardware, and live APIs are \emph{no} for all seven rows.} \\
+    \multicolumn{4}{@{} >{\raggedright\arraybackslash}p{\textwidth} @{}}{$^\dagger$LLM adapters run exclusively against scripted stand-in clients; signed \tkcode{.ipa}, physical iPhone, physical hardware, and live APIs are \emph{no} for all seven rows.} \\
     \bottomrule
   \end{tabularx}
   \end{tkwidebox}
@@ -90,9 +90,9 @@ Four contract properties are pinned by automated test definitions (T2):
   \centering
   \caption{Thirty Paper~08-scoped automated test modules define 478 \tkcode{def test_*} functions across the two unmerged branches (static source counts, \emph{not} execution pass counts; neutral aliases used for audit suites). The 20 additional skills-branch modules comprise nine named suites (\tkcode{test_check.py}, \tkcode{test_grasp.py}, \tkcode{test_uvc.py}, \tkcode{test_abort.py}, \tkcode{test_arm_poses.py}, \tkcode{test_carry.py}, \tkcode{test_look.py}, \tkcode{test_safety_boundary.py}, and \tkcode{test_walk.py}; 61 functions) plus 11 anonymized skill regression suites (113 functions).}
   \label{tab:test_inventory}
-  \small
+  \footnotesize
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.70in} l S[table-format=3.0] S[table-format=3.0] >{\raggedright\arraybackslash}X @{}}
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.70in} l S[table-format=3.0] S[table-format=3.0] >{\raggedright\arraybackslash}X @{}}
     \toprule
     Test module (or alias) & Branch & {\tkcode{a48b}/\tkcode{edfd}} & {\tkcode{9658}/\tkcode{7197}} & Scope and verified properties (T2 definitions) \\
     \midrule

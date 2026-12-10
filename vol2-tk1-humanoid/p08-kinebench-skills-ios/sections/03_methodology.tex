@@ -40,9 +40,9 @@ Independent audits of both pinned commits logged 3 open major findings at \tkcod
   \centering
   \caption{Unmerged code branches diverge across tool schemas, skill planners, vision guards, and reach caches, so integrating them mandates a new comparability epoch and full \tkcode{kinebench validate} rerun. Every row contrasts the KineBench/iOS branch (\tkcode{a48b3d02} $\to$ \tkcode{96587d73}) with the skills/MCP branch (\tkcode{edfd7ab4} $\to$ \tkcode{7197f8e3}).}
   \label{tab:branch_provenance}
-  \small
+  \footnotesize
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.00in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.00in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
     \toprule
     Item & KineBench/iOS branch (\tkcode{a48b3d02} $\to$ \tkcode{96587d73}) & Skills/MCP branch (\tkcode{edfd7ab4} $\to$ \tkcode{7197f8e3}) & Merge hazard and required action \\
     \midrule
@@ -69,9 +69,9 @@ On both branches, \tkcode{mcp_server/server.py} (526~LOC on \tkcode{7197f8e3}, 4
   \centering
   \caption{All 14 deployed MCP tools share identical Pydantic schemas across branches except tighter \tkcode{pick} and \tkcode{walk_to} bounds on the skills branch ($\Delta$, bold), while KineBench hides audio tools and adds \tkcode{finish}. Full return contracts appear in Appendix~\ref{app:tool_schemas}.}
   \label{tab:mcp_tools_by_branch}
-  \small
+  \footnotesize
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{} l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X c @{}}
+  \begin{tabularx}{\textwidth}{@{} l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X c @{}}
     \toprule
     Tool & Group & KineBench branch (\tkcode{a48b3d02}/\tkcode{96587d73}) & Skills branch (\tkcode{edfd7ab4}/\tkcode{7197f8e3}, diffs \textbf{bold}) & In KB \\
     \midrule
@@ -200,9 +200,9 @@ KineBench (\tkcode{kinebench/tasks.py}, 884~LOC at commit \tkcode{96587d73}) def
   \centering
   \caption{KineBench pairs reachability-filtered scenes with settled physics scoring and analytical chance floors (\tkcode{kinebench/tasks.py}, commits \tkcode{a48b3d02} and \tkcode{96587d73}). Partial credit of $0.5$ records near misses with \tkcode{success = False}; verbatim prompts, numeric thresholds, and oracle sequences appear in Appendix~\ref{app:tasks}.}
   \label{tab:kinebench_tasks}
-  \small
+  \footnotesize
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{} l l S[table-format=3.0] S[table-format=2.0] c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+  \begin{tabularx}{\textwidth}{@{} l l S[table-format=3.0] S[table-format=2.0] c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
     \toprule
     Task & Body & {Budget (s)} & {Calls} & Chance & Scene sampling (\tkcode{_graspable}/\tkcode{_placeable} filtered) & Settled ground-truth scoring summary \\
     \midrule
@@ -259,12 +259,12 @@ Two subtleties govern \tkcode{finish} in \tkcode{episode.py} (lines~428\nobreakd
 \paragraph{Ground-truth contact scoring and two-stage count parsing}
 As shown in Figure~\ref{fig:kinebench_scoring_decision_flow}, every physical scorer checks MuJoCo's \tkcode{data.contact} geom pairs against the robot body tree (\tkcode{body_rootid} matching \tkcode{body(BASE).id}), body rotation matrices (upright when $R_{33} > \cos\tkqty{15}{\degree}$), and linear velocities ($< \tkqty{0.02}{\meter\per\second}$), never trusting the daemon's \tkcode{held} flag. On \tkcode{count}, commit \tkcode{a48b3d02} matches \texttt{r"-?\textbackslash d+"} for one integer of at most six digits equal to ground truth. Commit \tkcode{96587d73} upgrades this to a two-stage parser (\tkcode{kinebench/tasks.py}, lines~575\nobreakdash--583). First, lexical extraction requires one token with 1\nobreakdash--6 whole digits and an optional all-zero fractional part of 1\nobreakdash--6 digits, accepting \tkcode{"2.0"} and trailing periods (e.g., \tkcode{"The answer is 2."}) while rejecting \tkcode{"2.5"}, \tkcode{".2"}, \tkcode{".0"}, and hedged lists. Second, signed equality compares $\mathrm{sign}\cdot\mathrm{int}(\text{whole})$ against $w \in \{1, 2, 3\}$, rejecting ASCII or Unicode negatives because $w > 0$.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig_kinebench_scoring_decision_flow.pdf}
   \caption{Physical KineBench tasks score settled MuJoCo contacts and body kinematics directly rather than robot belief, whereas \tkcode{count} skips settling and applies two-stage numeric parsing (\tkcode{kinebench/tasks.py}, T2). Checks marked \tkcode{[GT]} inspect simulator state directly; non-finite or diverged states score~0. Grasp tasks require lift $> \tkqty{3}{\centi\meter}$, robot-only contact, undisturbed distractors ($\le \tkqty{5}{\centi\meter}$, tilt $< \tkqty{15}{\degree}$), and running supervisor (1.0, else 0.5). Placement requires pad alignment ($\pm \tkqty{3.5}{\centi\meter}$ XY, $\pm \tkqty{1}{\centi\meter}$ Z), stillness ($< \tkqty{0.02}{\meter\per\second}$), uprightness, and release. Walking gates falls ($> \tkqty{40}{\degree}$ tilt or $< \tkqty{0.28}{\meter}$ base height), ball kicks ($> \tkqty{5}{\centi\meter}$), gap ($< \tkqty{0.56}{\meter}$), and post-settle stillness. Dash-dot callout shows the \tkcode{96587d73} \tkcode{count} decimal normalization.}
   \label{fig:kinebench_scoring_decision_flow}
-\end{figure}
+\end{figure*}
 
 \subsection{Agents and comparability}
 \label{sec:agents_comparability}
@@ -289,9 +289,9 @@ Every structured byte stream crossing a trust boundary---tool arguments, run log
   \centering
   \caption{Strict RFC~8259 JSONL parsing and content-addressed reach-cache guards contain 11 adversarial file and argument classes in \tkcode{kinebench/} (all 11 T2 test assertions landed at commit \tkcode{a48b3d02} and are retained in \tkcode{96587d73}). Outcomes are \emph{refused} ($\blacksquare$), \emph{contained} ($\boxdot$), or \emph{accepted as valid} ($\circ$).}
   \label{tab:adversarial_defenses_kb}
-  \small
+  \footnotesize
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.08in} >{\raggedright\arraybackslash}p{1.28in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.05in} l @{}}
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.08in} >{\raggedright\arraybackslash}p{1.28in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.05in} l @{}}
     \toprule
     Attack class & Example input & Guard mechanism & Source file & Outcome \\
     \midrule
@@ -326,9 +326,9 @@ Table~\ref{tab:adversarial_defenses_phone} catalogs the 13 runtime and network d
   \centering
   \caption{Single-pass array coercion, allowlisted phone wire decoding, and an allocation-free Swift depth scanner contain 13 adversarial runtime and network classes across \tkcode{skills/phone.py} and \tkcode{ios/TK1Face/} (T2 test assertions at \tkcode{a48b3d02} and \tkcode{96587d73}).}
   \label{tab:adversarial_defenses_phone}
-  \small
+  \footnotesize
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.05in} >{\raggedright\arraybackslash}p{1.18in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.85in} l l @{}}
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.05in} >{\raggedright\arraybackslash}p{1.18in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.85in} l l @{}}
     \toprule
     Attack class & Example input & Guard mechanism & Source file & Outcome & Commit \\
     \midrule
@@ -389,9 +389,9 @@ Figure~\ref{fig:tk1face_concurrency_protocol_depth_guard}(a) and Table~\ref{tab:
   \centering
   \caption{All 12 Swift files in \tkcode{ios/TK1Face/} (1,079~LOC across 11 files at \tkcode{a48b3d02}; 1,240~LOC across 12 files at \tkcode{96587d73}) isolate mutable state behind serial queues, value semantics, \tkcode{NSLock}, or \tkcode{@MainActor} hops and pass T1 iPhoneOS Swift~5 and Swift~6 typechecks (never built into an \tkcode{.ipa} or run on an iPhone).}
   \label{tab:tk1face_ownership}
-  \small
+  \footnotesize
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{} l S[table-format=3.0] S[table-format=3.0] >{\raggedright\arraybackslash}p{1.22in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.84in} @{}}
+  \begin{tabularx}{\textwidth}{@{} l S[table-format=3.0] S[table-format=3.0] >{\raggedright\arraybackslash}p{1.22in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.84in} @{}}
     \toprule
     Swift file & {\tkcode{a48b}} & {\tkcode{9658}} & Isolation annotation & Key transport, sensor, or UI invariants & Verification \\
     \midrule

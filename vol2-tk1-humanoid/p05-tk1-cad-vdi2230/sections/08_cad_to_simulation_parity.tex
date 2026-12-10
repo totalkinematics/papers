@@ -10,7 +10,7 @@ This section describes how \texttt{tk1} builds its MuJoCo XML model directly fro
 A frequent sim-to-real failure mode in robotics is silent divergence between evolving CAD assemblies and the XML description read by physics engines such as MuJoCo~\cite{todorov2012mujoco,tola2024urdf}.
 When an engineer thickens a bracket or adds washers, hand-maintained URDF or MJCF files keep stale masses and inertias while previously trained policies stay paired with outdated dynamics.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   {\renewcommand{\arraystretch}{1.0}%
   \begin{tikzpicture}[x=1mm,y=1mm,>=Latex,
@@ -66,7 +66,7 @@ When an engineer thickens a bracket or adds washers, hand-maintained URDF or MJC
   Slate arrows trace forward artifact generation; solid green arrows mark exact-text XML regeneration parity (Gate~A); dashed cobalt arrows mark canonical \mbox{SHA-256} physics-hash drift checks (Gate~B).
   Parity covers software artifacts only; joint damping and friction remain uncalibrated placeholders.}
   \label{fig:fig06_mjcf_parity_pipeline}
-\end{figure}
+\end{figure*}
 
 \subsection{Exact \mbox{B-Rep} inertial roll-up and collision-scope boundary}
 \label{sec:sim_inertials}

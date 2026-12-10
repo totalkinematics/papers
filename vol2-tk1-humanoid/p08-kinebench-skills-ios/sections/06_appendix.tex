@@ -12,7 +12,7 @@ Table~\ref{tab:app_tasks} expands Table~\ref{tab:kinebench_tasks} with verbatim 
   \label{tab:app_tasks}
   \footnotesize
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{} l l S[table-format=3.0] S[table-format=2.0] >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.28in} @{}}
+  \begin{tabularx}{\textwidth}{@{} l l S[table-format=3.0] S[table-format=2.0] >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.28in} @{}}
     \toprule
     Task ID & Body & {Time (s)} & {Calls} & Verbatim prompt template & Exact scorer thresholds & Oracle sequence \\
     \midrule
@@ -39,7 +39,7 @@ Table~\ref{tab:app_tool_schemas} documents every parameter, execution mode, lock
   \label{tab:app_tool_schemas}
   \footnotesize
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{} l c c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+  \begin{tabularx}{\textwidth}{@{} l c c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
     \toprule
     Tool & Async & Lock & KineBench branch (\tkcode{96587d73}) & Skills branch (\tkcode{7197f8e3}) & Return / contract \\
     \midrule
@@ -77,9 +77,9 @@ The cache file \tkcode{kinebench-reach-<digest16>.json} hashes the raw bytes of 
   \centering
   \caption{Ten RFC~8259 JSONL and SHA-256 reach-cache invariants harden every persisted benchmark log and cache file (\tkcode{kinebench/}, commits \tkcode{a48b3d02} and \tkcode{96587d73}).}
   \label{tab:app_json_cache}
-  \small
+  \footnotesize
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.05in} >{\raggedright\arraybackslash}p{1.45in} >{\raggedright\arraybackslash}p{1.02in} >{\raggedright\arraybackslash}X @{}}
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.05in} >{\raggedright\arraybackslash}p{1.45in} >{\raggedright\arraybackslash}p{1.02in} >{\raggedright\arraybackslash}X @{}}
     \toprule
     Guard & Constant / symbol & Source file & Enforced invariant \\
     \midrule
@@ -107,9 +107,9 @@ Table~\ref{tab:app_wire_protocol} specifies all five newline-delimited JSON oper
   \centering
   \caption{All five TCP~8766 JSON-lines replies emit fixed key sets (\tkcode{Sensors.swift} and \tkcode{RobotProtocol.swift} at \tkcode{96587d73}) paired with a seven-string client refusal allowlist (\tkcode{skills/phone.py} \tkcode{REASONS}). Requests are capped at \tkqty{64}{\KiB} and nesting depth~8.}
   \label{tab:app_wire_protocol}
-  \small
+  \footnotesize
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{} l >{\raggedright\arraybackslash}p{1.45in} >{\raggedright\arraybackslash}X @{}}
+  \begin{tabularx}{\textwidth}{@{} l >{\raggedright\arraybackslash}p{1.45in} >{\raggedright\arraybackslash}X @{}}
     \toprule
     Op & Request keys & Exact success reply keys (\tkcode{"ok": true}) and behavioural notes \\
     \midrule
@@ -119,7 +119,7 @@ Table~\ref{tab:app_wire_protocol} specifies all five newline-delimited JSON oper
     \tkcode{pose} & \tkcode{op}, \tkcode{id} & \tkcode{id}, \tkcode{ok}, \tkcode{transform}, \tkcode{tracking}, \tkcode{session}, \tkcode{age}; client pins to first \tkcode{session} UUID after \mbox{\tkcode{new_origin()}} \\
     \tkcode{status} & \tkcode{op}, \tkcode{id} & \tkcode{id}, \tkcode{ok}, \tkcode{mount} (\tkcode{"head"}), \tkcode{battery}, \tkcode{thermal}, \tkcode{faces}; battery read via short \mbox{\tkcode{@MainActor}} hop \\
     \midrule
-    \multicolumn{3}{@{} >{\raggedright\arraybackslash}p{\tkwidewidth} @{}}{Verbatim allowlisted refusal reasons (\tkcode{skills/phone.py} \tkcode{REASONS} $\equiv$ \tkcode{ios/TK1Face}): (1)~\tkcode{"the camera session is interrupted"}; (2)~\tkcode{"no camera frame yet"}; (3)~\tkcode{"no LiDAR depth yet"}; (4)~\tkcode{"the phone's reply held a number that is not finite"}; (5)~\tkcode{"the phone could not encode its reply"}; (6)~\tkcode{"the request is not a JSON object"}; (7)~\tkcode{"the app has no such expression"}; plus \tkcode{"unknown op <op>"}.} \\
+    \multicolumn{3}{@{} >{\raggedright\arraybackslash}p{\textwidth} @{}}{Verbatim allowlisted refusal reasons (\tkcode{skills/phone.py} \tkcode{REASONS} $\equiv$ \tkcode{ios/TK1Face}): (1)~\tkcode{"the camera session is interrupted"}; (2)~\tkcode{"no camera frame yet"}; (3)~\tkcode{"no LiDAR depth yet"}; (4)~\tkcode{"the phone's reply held a number that is not finite"}; (5)~\tkcode{"the phone could not encode its reply"}; (6)~\tkcode{"the request is not a JSON object"}; (7)~\tkcode{"the app has no such expression"}; plus \tkcode{"unknown op <op>"}.} \\
     \bottomrule
   \end{tabularx}
   \end{tkwidebox}
@@ -130,12 +130,12 @@ Table~\ref{tab:app_wire_protocol} specifies all five newline-delimited JSON oper
 
 \mbox{Figure}~\ref{fig:arkit_sensor_lifecycle_state_machine} depicts the ARKit sensor lifecycle state machine in \tkcode{ios/TK1Face/SensorsState.swift}. It includes the lock-guarded \tkcode{SensorsController<Frame>} wrapper added at commit \tkcode{96587d73}. Complete concurrency annotations and LOC counts across all 12 companion Swift files appear in Table~\ref{tab:tk1face_ownership} (\S\ref{sec:tk1face}); pure-logic transition tests execute directly on macOS (T2), while all 12 source files pass T1 iPhoneOS SDK typechecking.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig_arkit_sensor_lifecycle_state_machine.pdf}
   \caption{ARKit lifecycle transitions in \tkcode{SensorsState.swift} discard pre-reset frames (\tkqty{0.25}{\second}), apply exponential retry backoff ($\min(10, 2^{n-1})\,\tkunit{\second}$), mint a fresh world UUID after \tkqty{10}{\second} of relocalizing, and gate stale frames outside $[-0.02, 0.2]\,\tkunit{\second}$ (macOS pure-logic tests [T2], iPhoneOS Swift~5/6 typechecked [T1], never run on an iPhone).}
   \label{fig:arkit_sensor_lifecycle_state_machine}
-\end{figure}
+\end{figure*}
 
 \section{Reproduction commands and pinned commit matrix}
 \label{app:repro}
@@ -146,9 +146,9 @@ Table~\ref{tab:app_repro_commands} summarizes the verification targets, pinned c
   \centering
   \caption{Pinned commits and verification status across all ten deterministic reproduction targets (T1 sidecars stored in \tkcode{figures/data/t1_validation_96587d73.json} and \tkcode{figures/data/t1_cross_branch_audit.json}; exact shell invocations appear in the listing below).}
   \label{tab:app_repro_commands}
-  \small
+  \footnotesize
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.65in} >{\raggedright\arraybackslash}p{1.28in} >{\raggedright\arraybackslash}X @{}}
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.65in} >{\raggedright\arraybackslash}p{1.28in} >{\raggedright\arraybackslash}X @{}}
     \toprule
     Verification target & Pinned commit(s) & Recorded status and evidence tier \\
     \midrule
@@ -207,9 +207,9 @@ Table~\ref{tab:r9_r10_findings} records the four \tkcode{edfd7ab4} (Round~9) fin
   \centering
   \caption{All four Round-9 findings at commit \tkcode{edfd7ab4} (T3) received committed fixes and regression tests at commit \tkcode{7197f8e3} (10 files, $+1{,}867/{-}521$ lines), whose subsequent blind review logged 8 open major findings (scores 7, 7, 7; Table~\ref{tab:open_majors_freeze}).}
   \label{tab:r9_r10_findings}
-  \small
+  \footnotesize
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{} l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.28in} @{}}
+  \begin{tabularx}{\textwidth}{@{} l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.28in} @{}}
     \toprule
     ID & Sev. & \tkcode{edfd7ab4} behaviour (T3) & Committed \tkcode{7197f8e3} fix & Regression test tail \\
     \midrule
@@ -226,9 +226,9 @@ Table~\ref{tab:r9_r10_findings} records the four \tkcode{edfd7ab4} (Round~9) fin
   \centering
   \caption{All 11 open major findings logged at the two paper code-freeze commits (\tkcode{96587d73}: 3 majors; \tkcode{7197f8e3}: 8 majors; T3) were subsequently targeted in post-freeze repository commits \tkcode{930a3d4} and \tkcode{ae0c1314} (disclosed below).}
   \label{tab:open_majors_freeze}
-  \small
+  \footnotesize
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{} l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.82in} @{}}
+  \begin{tabularx}{\textwidth}{@{} l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.82in} @{}}
     \toprule
     Freeze commit & Count & Open major findings logged at code freeze (T3) & Follow-up \\
     \midrule

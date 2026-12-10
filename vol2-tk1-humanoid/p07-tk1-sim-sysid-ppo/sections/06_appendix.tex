@@ -13,12 +13,12 @@ All constants, schedules, and digests below come from commit \texttt{96587d73} o
 
 \Cref{tab:app_randomization} lists all command, physics, actuator, payload, disturbance, and sensor-noise randomization ranges from \tkpath{sim/train/env.py:Ranges}.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Domain randomization and observation-\hspace{0pt}noise distributions in \texttt{WalkEnv} (\tkcode{sim/train/env.py}). Armature, friction-\hspace{0pt}loss, gain, and delay ranges are unit-test pinned equal to \tkcode{sysid/fit.py}'s acceptance bands.}
   \label{tab:app_randomization}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.58in}>{\raggedright\arraybackslash}p{2.05in}>{\raggedright\arraybackslash}X@{}}
+  \tkwide{\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.58in}>{\raggedright\arraybackslash}p{2.05in}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \tklabel{Parameter} & \tklabel{Distribution / range} & \tklabel{Scope and notes} \\
     \midrule
@@ -37,7 +37,7 @@ All constants, schedules, and digests below come from commit \texttt{96587d73} o
     Observation noise (uniform) & Gyro $\pm\tkqty{0.2}{\radian\per\second}$, grav $\pm 0.05$, $q \pm\tkqty{0.01}{\radian}$, $\dot{q} \pm\tkqty{1.0}{\radian\per\second}$ & Added per policy step when \texttt{noise=True} \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \FloatBarrier
 \subsection{PPO hyperparameters and guard constants}
@@ -45,12 +45,12 @@ All constants, schedules, and digests below come from commit \texttt{96587d73} o
 
 \Cref{tab:app_ppo_constants} lists the PPO algorithm defaults, CLI defaults, and all \num{17} numerical hardening guard constants enforced in \tkpath{sim/train/ppo.py}, \tkpath{sim/train/env.py}, and \tkpath{sim/train/train.py}.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{PPO algorithm defaults (\texttt{Config} and CLI) and hardening guard constants at commit \texttt{96587d73}.}
   \label{tab:app_ppo_constants}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{2.05in}>{\raggedright\arraybackslash}p{1.40in}>{\raggedright\arraybackslash}X@{}}
+  \tkwide{\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.05in}>{\raggedright\arraybackslash}p{1.40in}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \tklabel{Symbol / flag} & \tklabel{Value} & \tklabel{Meaning / guarded invariant} \\
     \midrule
@@ -71,7 +71,7 @@ All constants, schedules, and digests below come from commit \texttt{96587d73} o
     \tkcode{ADAM_STEP_MAX} / \tkcode{STEP_MAX} & \num{1.0} / $10^{30}$ & Float64 bias-corrected carry step $\Delta_{\text{carry}} \le 1.0$; step counter cap \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \FloatBarrier
 \subsection{Mirror permutation and sign tables}
@@ -80,9 +80,9 @@ All constants, schedules, and digests below come from commit \texttt{96587d73} o
 \Cref{tab:app_symmetry_joints,tab:app_symmetry_obs} give the exact index-by-index specification of $M_a$ (\num{12} leg joints) and $M_o$ (\num{47} actor observation dimensions, plus \num{5} unmirrored critic-only dimensions) from \tkpath{sim/train/symmetry.py} and \tkpath{spec/robot.py}.
 The five property tests in \tkpath{tests/test_symmetry.py} assert: (1)~$M_a^2 = I_{12}$ and $M_o^2 = I_{47}$ with exact \num{0.0} error; (2)~mirroring flips $X$-axis roll and preserves $Y$-axis pitch; (3)~lateral/turn command $(0.2, 0.1, 0.4)$ maps to $(0.2, -0.1, -0.4)$; (4)~deployment clock equals training clock; and (5)~negating the clock shifts phase by $+0.5 \pmod 1$, swapping left-swing $(0.05, 0.45)$ and right-swing $(0.55, 0.95)$ windows identically.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Action mirror $M_a$ index by index over \tkcode{spec/robot.py:LEG_JOINTS} (\num{12} leg DOFs).}
   \label{tab:app_symmetry_joints}
   \tkwide{\setlength{\tabcolsep}{4.2pt}\begin{tabular}{@{}rllclrrr@{}}
@@ -103,14 +103,14 @@ The five property tests in \tkpath{tests/test_symmetry.py} assert: (1)~$M_a^2 = 
     11 & \texttt{right\_ankle\_roll}  & \texttt{RL6} & $X$ &  5 (\texttt{left\_ankle\_roll})    & $-1$ &  0.0 & $[-0.35, +0.35]$ \\
     \bottomrule
   \end{tabular}}
-\end{table}
+\end{table*}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Block structure of the \num{47}-D observation mirror $M_o$ and the \num{5} unmirrored privileged critic channels.}
   \label{tab:app_symmetry_obs}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}lr>{\raggedright\arraybackslash}p{1.62in}>{\raggedright\arraybackslash}p{1.42in}>{\raggedright\arraybackslash}X@{}}
+  \tkwide{\begin{tabularx}{\textwidth}{@{}lr>{\raggedright\arraybackslash}p{1.62in}>{\raggedright\arraybackslash}p{1.42in}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \tklabel{Slice} & \tklabel{Dim} & \tklabel{Quantity} & \tklabel{Mirror map} & \tklabel{Transformation type} \\
     \midrule
@@ -126,7 +126,7 @@ The five property tests in \tkpath{tests/test_symmetry.py} assert: (1)~$M_a^2 = 
     \texttt{[50:52]} &  2 & Critic-only foot contacts $(c_L, c_R)$ & Unmirrored & Privileged critic input \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \FloatBarrier
 \subsection{\texorpdfstring{\texttt{walk\_eval}}{walk\_eval} schedules and gate composition}
@@ -136,12 +136,12 @@ The five property tests in \tkpath{tests/test_symmetry.py} assert: (1)~$M_a^2 = 
 The CLI exit code is zero if and only if \texttt{Result.walks}, \texttt{Result.torque\_failures == []}, all \num{10} \texttt{START\_GRID} starts pass, \texttt{gait\_clashes() == 0}, both left- and right-hand \texttt{carry()} passes succeed across all \num{22} joints, and (when \texttt{--long} is supplied) both \texttt{gate\_runs()} finish with \texttt{Endurance.ok == True}.
 The five \texttt{--stress} cases and three \texttt{clock\_runs()} are logged as diagnostic reports without affecting exit status.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Evaluation schedules and gating status in \texttt{tools/walk\_eval.py}.}
   \label{tab:app_walk_eval}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.42in}>{\raggedright\arraybackslash}p{0.96in}>{\raggedright\arraybackslash}Xl@{}}
+  \tkwide{\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.42in}>{\raggedright\arraybackslash}p{0.96in}>{\raggedright\arraybackslash}Xl@{}}
     \toprule
     \tklabel{Suite} & \tklabel{Duration / count} & \tklabel{Specification} & \tklabel{Gated?} \\
     \midrule
@@ -154,7 +154,7 @@ The five \texttt{--stress} cases and three \texttt{clock\_runs()} are logged as 
     Gate runs (\texttt{--long}) & \num{2} schedules & (1) Legs gate: \num{10} laps + \num{10} alternating \tkqty{0.5}{\kilogram} bottle tries (\texttt{wait=True}); (2) \num{10} laps paced by \texttt{thermal\_rest()} (\cref{eq:thermal-rest}) & Yes \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \FloatBarrier
 \subsection{Bench protocol and fit thresholds}
@@ -162,12 +162,12 @@ The five \texttt{--stress} cases and three \texttt{clock\_runs()} are logged as 
 
 \Cref{tab:app_sysid} summarizes the bench excitation guards, signal-processing parameters, verdict ladder, and per-class training-envelope thresholds from \tkpath{sysid/bench.py} (\num{1467} lines, \num{22} CLI subcommands at commit \texttt{96587d73}) and \tkpath{sysid/fit.py} (\num{311} lines).
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{System-identification bench protocol (\texttt{sysid/bench.py}) and OLS fit/envelope thresholds (\texttt{sysid/fit.py}). Allowed passive-damping drift is $0.15\,k_d$ (\texttt{DAMPING\_SHARE}~$= 0.15$), distinct from the default derivative gain $k_d$ itself.}
   \label{tab:app_sysid}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.36in}>{\raggedright\arraybackslash}X@{}}
+  \tkwide{\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.36in}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \tklabel{Category} & \tklabel{Exact specification} \\
     \midrule
@@ -179,7 +179,7 @@ The five \texttt{--stress} cases and three \texttt{clock\_runs()} are logged as 
     Delay \& dated output & Loop delay (median half-step rise + \tkqty{4}{\milli\second} control period) vs trained \tkqtyrange{0}{8}{\milli\second} ($> \tkqty{8}{\milli\second} \to$ \textsc{note}). Explained fits write \tkpath{assets/actuator_models_<YYYY-MM-DD>.json} (\texttt{\{model: \{armature, friction\_loss, damping\}\}}); manual copy + retrain required to update \tkpath{assets/actuator_models.json}. \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \FloatBarrier
 \subsection{Reward terms}
@@ -188,12 +188,12 @@ The five \texttt{--stress} cases and three \texttt{clock\_runs()} are logged as 
 \Cref{tab:app_rewards} lists all \num{25} reward terms defined in \tkcode{sim/train/env.py} (\texttt{Rewards}).
 Per-step reward is $r_t = \Delta t \sum_{k=1}^{25} w_k \phi_k(s_t, a_t)$ at $\Delta t = \tkqty{0.020}{\second}$; CLI overrides (\tkcode{--reward NAME=WEIGHT}) satisfy $|w_k| \le \texttt{MAX\_REWARD\_WEIGHT} = 10^6$.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Complete 25-term reward specification in \texttt{sim/train/env.py}. Torque budgets import \texttt{RATED\_MARGIN}~$= 1.3$ and \texttt{PEAK\_MARGIN}~$= 1.2$ directly from \texttt{tools/walk\_eval.py}, with $\tau_{\text{rating},j} = \tau_{\text{rated},j}/1.3$ and $\tau_{\text{budget},j} = 0.9\,\tau_{\text{peak},j}/1.2$.}
   \label{tab:app_rewards}
-  \tkwide{\setlength{\tabcolsep}{3.2pt}\begin{tabularx}{\tkwidewidth}{@{}r>{\raggedright\arraybackslash}p{1.28in}r>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.48in}@{}}
+  \tkwide{\setlength{\tabcolsep}{3.2pt}\begin{tabularx}{\textwidth}{@{}r>{\raggedright\arraybackslash}p{1.28in}r>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.48in}@{}}
     \toprule
     \tklabel{\#} & \tklabel{Term name} & \tklabel{Weight} & \tklabel{Expression $\phi_k(s_t, a_t)$} & \tklabel{Role} \\
     \midrule
@@ -224,7 +224,7 @@ Per-step reward is $r_t = \Delta t \sum_{k=1}^{25} w_k \phi_k(s_t, a_t)$ at $\De
     25 & \tkcode{planted}               & $-1.0$      & $\mathbf{1}[c_L \land c_R \land \min(t_{\text{contact}}) > 0.4 \land \text{moving}]$ & Require stepping if moved \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \FloatBarrier
 \subsection{Reproduction commands and artifact hashes}
@@ -242,12 +242,12 @@ All reproduction commands run from the repository root with relative paths only:
 
 \Cref{tab:app_repro} records the exact verified cryptographic digests and evidence tiers of all artifacts at commit \texttt{96587d73}.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Cryptographic provenance and evidence-tier mapping at repository commit \texttt{96587d73} (branch \texttt{audit20261207/\allowbreak tk1-sim-kinebench-ios-r21}).}
   \label{tab:app_repro}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.62in}>{\raggedright\arraybackslash}p{1.80in}>{\raggedright\arraybackslash}Xc@{}}
+  \tkwide{\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.62in}>{\raggedright\arraybackslash}p{1.80in}>{\raggedright\arraybackslash}Xc@{}}
     \toprule
     \tklabel{Artifact / claim class} & \tklabel{Verified digest / size} & \tklabel{Scope} & \tklabel{Tier} \\
     \midrule
@@ -262,4 +262,4 @@ All reproduction commands run from the repository root with relative paths only:
     Audit pytest runs, 8/8 mutants, Adam probe & \cref{sec:exp-integrity}, \cref{tab:symmetry_invariants,tab:ppo_model_invariants,tab:invariants} & Independent cross-family verification runs & \textbf{T3} \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
