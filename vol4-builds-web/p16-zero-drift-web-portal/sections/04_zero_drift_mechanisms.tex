@@ -115,10 +115,10 @@ To avoid conflating compressed size fraction, space savings, and compression rat
 \centering
 \caption{All nine committed binary archives compress \tkqty{11391764}{\byte} raw to \tkqty{3714057}{\byte} gzipped (\tkqty{67.4}{\percent} saved; \tkqty{75.9}{\percent} across the four geometry archives), yet every file carries pre-normalization header byte \texttt{OS=0x13}. Complete pre-re-export asset inventory under \texttt{public/} at commit \texttt{65bfe3f}; adding \tkqty{119739}{\byte} of JSON manifests yields \tkqty{3833796}{\byte} (\tkqty{3.83}{\mega\byte} decimal, \tkqty{3.66}{\mebi\byte} binary).}
 \label{tab:asset_inventory}
-\small
+\footnotesize
 \setlength{\tabcolsep}{3.5pt}%
 \tkwide{%
-\begin{tabular*}{\tkwidewidth}{@{\extracolsep{\fill}}l S[table-format=6.0] S[table-format=8.0] S[table-format=7.0] S[table-format=2.1] S[table-format=2.1] S[table-format=1.2] S[table-format=6.0] S[table-format=5.0] l@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l S[table-format=6.0] S[table-format=8.0] S[table-format=7.0] S[table-format=2.1] S[table-format=2.1] S[table-format=1.2] S[table-format=6.0] S[table-format=5.0] l@{}}
 \toprule
 Archive & {JSON} & {$B_{\mathrm{raw}}$} & {$B_{\mathrm{gz}}$} & {$f_{\mathrm{gz}}$} & {$S_{\mathrm{gz}}$} & {$R_{\mathrm{gz}}$} & {Tris} & {Segs} & Pin \\
  & {(\tkunit{\byte})} & {(\tkunit{\byte})} & {(\tkunit{\byte})} & {(\tkunit{\percent})} & {(\tkunit{\percent})} & {($\times$)} & \multicolumn{2}{c}{(or frames / rate)} & \\
@@ -141,7 +141,7 @@ Archive & {JSON} & {$B_{\mathrm{raw}}$} & {$B_{\mathrm{gz}}$} & {$f_{\mathrm{gz}
 \midrule
 Total (9) & 119739 & 11391764 & 3714057 & 32.6 & 67.4 & 3.07 & \multicolumn{2}{l}{\num{1325}~f; \tkqty{3833796}{\byte} total} & \texttt{OS=0x13} \\
 \bottomrule
-\multicolumn{10}{@{}p{\tkwidewidth}@{}}{\small \textsuperscript{a}7-char SHA under legacy label \texttt{robot}. \textsuperscript{b}154~commits older than \texttt{167fc7e}. Mesh counts (own/shared/wide; 118~total): \texttt{tk1} 32~(27/5/0), \texttt{hand1} 27~(23/4/1), \texttt{glove1} 42~(0/42/0), \texttt{dog1} 17~(1/16/0). L/I = links/instances.}
+\multicolumn{10}{@{}p{\textwidth}@{}}{\footnotesize \textsuperscript{a}7-char SHA under legacy label \texttt{robot}. \textsuperscript{b}154~commits older than \texttt{167fc7e}. Mesh counts (own/shared/wide; 118~total): \texttt{tk1} 32~(27/5/0), \texttt{hand1} 27~(23/4/1), \texttt{glove1} 42~(0/42/0), \texttt{dog1} 17~(1/16/0). L/I = links/instances.}
 \end{tabular*}}
 \end{table*}
 
@@ -154,12 +154,12 @@ The four \texttt{Float32} motion tensors ($S_{\mathrm{gz}}$ from \qtyrange{13.2}
 Ten identity and edge files under \tkpath{public/} complete the 28-file inventory at \tkqty{4075063}{\byte}: \texttt{og.png} (\tkqty{217633}{\byte}), \texttt{apple-touch-icon.png} (\tkqty{5593}{\byte}), \texttt{favicon.svg} (\tkqty{439}{\byte}), \texttt{\_headers} (\tkqty{767}{\byte}), and six brand SVGs (\tkqty{16835}{\byte}).
 \Cref{fig:fig_asset_bytes_and_budgets} plots raw versus gzipped archive sizes alongside exporter ceilings; we report no head-to-head size benchmark against glTF~2.0 or Draco and claim none.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig_asset_bytes_and_budgets.pdf}
   \caption{Every budgeted archive sits well below its exporter ceiling, while the two largest robot models (\texttt{tk1} and \texttt{hand1}) carry no exporter byte cap. Committed gzipped payloads drop from \tkqty{11391764}{\byte} raw to \tkqty{3714057}{\byte} across all nine archives (\tkqty{67.4}{\percent} saved; \tkqty{75.9}{\percent} across the four geometry archives), paired with triangle and B-Rep segment counts against the \num{150000}-triangle and \tkqty{1500000}{\byte} caps on \texttt{glove1} and \texttt{dog1} and the \tkqty{3000000}{\byte} cap on \texttt{scene}.}
   \label{fig:fig_asset_bytes_and_budgets}
-\end{figure}
+\end{figure*}
 
 \subsection{Provenance pins, cross-artifact commit lock, and quaternion continuity}\label{sec:provenance}
 
@@ -207,9 +207,9 @@ Each offline exporter enforces clause~M3 of \cref{inv:zero_drift}, verifying geo
 \centering
 \caption{All exporter fidelity checks and triangle or byte budgets are export-time guarantees, not CI checks over committed archives: they execute inside each robot repository's Python environment when its exporter runs. Per-exporter pipelines and built-in self-checks at commit \texttt{65bfe3f}.}
 \label{tab:exporter_gates}
-\small
+\footnotesize
 \tkwide{%
-\begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.42in} L L@{}}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.42in} L L@{}}
 \toprule
 Exporter (LOC) and output & Tessellation and physics pipeline & Built-in self-checks and pre-export hardening \\
 \midrule

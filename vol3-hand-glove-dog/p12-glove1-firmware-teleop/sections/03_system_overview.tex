@@ -14,7 +14,7 @@ Thirteen \texttt{XL330-M077-T} servos (\tkrange{\texttt{G01}}{\texttt{G13}}) fro
 Three-servo arms actuate the index (\tkrange{\texttt{G01}}{\texttt{G03}}: abduction, MCP, PIP), middle (\tkrange{\texttt{G04}}{\texttt{G06}}), and ring (\tkrange{\texttt{G07}}{\texttt{G09}}) fingers, while a four-servo arm drives the thumb (\tkrange{\texttt{G10}}{\texttt{G13}}: yaw, shoulder, elbow, IP).
 The embedded controller is a ROBOTIS OpenRB-150 board housing a Microchip \mbox{ATSAMD21G18A} ARM Cortex-M0+ processor (\tkqty{262144}{\byte} flash, \tkqty{32768}{\byte} SRAM, USB-C CDC at 115,200~baud, and hardware \texttt{Serial1} half-duplex TTL DYNAMIXEL bus at \tkqty{1}{\mega\bit\per\second}).
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \begin{tikzpicture}[
     x=1cm, y=1cm,
@@ -177,7 +177,7 @@ The embedded controller is a ROBOTIS OpenRB-150 board housing a Microchip \mbox{
   \end{tikzpicture}
   \caption{Three actuation bounds act below the untrusted Python host: the boot-latched firmware clamp (1), each servo's EEPROM \texttt{CURRENT\_LIMIT} (2), and stall torque (3). Architecture and build evidence only; dashed devices are unbuilt and the compiled image (\tkqty{28896}{\byte} flash, \tkqty{7604}{\byte} SRAM) has never been flashed. The Servo bus lane splits 13~\texttt{XL330} units into radial (7) and ulnar (6) chains behind a \tkqty{3}{\ampere} fuse, and the Build strip tracks single-source header generation.}
   \label{fig:fig_glove1_firmware_and_host_architecture_openrb150}
-\end{figure}
+\end{figure*}
 
 Servo power is kept physically off the OpenRB-150 PCB.
 An external \tkqty{5}{\volt}, \tkqty{10}{\ampere} desktop supply feeds a U2D2 Power Hub through a \tkqty{3}{\ampere} inline ATC blade fuse protecting the hub's \tkqty{3}{\ampere}-rated JST~EH sockets and X3P harnesses.
@@ -209,9 +209,9 @@ To prevent parameter divergence across CAD models, Python host code, and C++ fir
 Every safety-critical constant flows through this generator (Table~\ref{tab:generated_constants}), including the 13 per-servo angle boxes (nominal operator range padded by a \tkqty{3}{\degree} margin).
 Running \texttt{python firmware/gen\_config.py --check} serves as Release Gate~1 and fails immediately on any single-byte drift.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{All 15 safety-critical constants are generated from one file so firmware and host parameters cannot drift. Values appear verbatim as C++ preprocessor literals emitted by \texttt{firmware/gen\_config.py} into \texttt{firmware/config.h}; the generator also emits the 13 per-servo angle boxes.}
   \label{tab:generated_constants}
   \begin{tabularx}{\linewidth}{@{}l r >{\raggedright\arraybackslash}X@{}}
@@ -235,7 +235,7 @@ Running \texttt{python firmware/gen\_config.py --check} serves as Release Gate~1
     \texttt{MODE\_PIN} & \texttt{2} & mode-select pin \\
     \bottomrule
   \end{tabularx}
-\end{table}
+\end{table*}
 
 Cross-compiling with \texttt{arduino-cli} for OpenRB-150 SAMD core~0.2.1 (command in Appendix~\ref{app:repro}, Table~\ref{tab:appendix_reproducibility}) produces \tkqty{28896}{\byte} of flash (11\% of \tkqty{262144}{\byte}) and \tkqty{7604}{\byte} of static RAM (23\% of \tkqty{32768}{\byte}).
 The build emits zero warnings and links zero third-party libraries.
@@ -251,12 +251,12 @@ The firmware core totals 1,505~lines, the host stack totals 3,472~lines, and the
 At the later commits \texttt{c674d2f} and \texttt{5939fb4}, firmware and C++ harness line counts remain byte-identical, while disk-writer additions grow \tkpath{app/recorder.py} ($569 \to 592$~lines) and \tkpath{app/main.py} ($451 \to 478$~lines), bringing the host package to 3,522~lines.
 Table~\ref{tab:code_inventory} covers runtime and C++ harness sources; the five non-CAD Python \texttt{pytest} suites are tracked under Release Gate~4 (\cref{sec:ver_gates}).
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Firmware and C++ harness sources are byte-identical across all five evidence commits, so results from any of them apply to \texttt{be72db4}. Source-line inventory at commit \texttt{be72db4} (branch \texttt{audit20261207/glove1-firmware-app-r33}, 25~modified files above fork base \texttt{eeb437d}).}
   \label{tab:code_inventory}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}l l S[table-format=4.0] >{\raggedright\arraybackslash}X@{}}
+  \tkwide{\begin{tabularx}{\textwidth}{@{}l l S[table-format=4.0] >{\raggedright\arraybackslash}X@{}}
     \toprule
     Subsystem & File & {Lines} & Primary responsibility \\
     \midrule
@@ -280,7 +280,7 @@ Table~\ref{tab:code_inventory} covers runtime and C++ harness sources; the five 
                      & \texttt{tests/firmware\_replay.cpp} & 47 & Stdin/stdout differential replay driver \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \subsection{Host software stack, wire protocol, and persistence semantics}\label{sec:sys_host}
 
@@ -293,9 +293,9 @@ Communication over USB CDC (115,200~baud via \texttt{pySerial}) uses a line-orie
 Any inbound line reaching \tkqty{512}{\byte} of non-NUL data returns \texttt{ERR line too long}, executes nothing, and leaves the link timer untouched.
 A babbling host therefore cannot reset the link timeout; any embedded NUL byte returns \texttt{ERR bad byte in line}.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Only accepted commands refresh the \tkqty{100}{\milli\second} link timer; every rejected command leaves it running. Summary of the \texttt{glove1} USB CDC ASCII wire protocol (115,200~baud); commands \texttt{E}, \texttt{H}, \texttt{T}, and \texttt{P} return a state line \texttt{S <u32 ms> <en> <fresh> <13 angles .2f>} \mbox{\texttt{<13 mA ints>}} on success.}
   \label{tab:wire_protocol_summary}
   \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
@@ -321,7 +321,7 @@ A babbling host therefore cannot reset the link timeout; any embedded NUL byte r
     \texttt{Z [?|13 cnt]} & Capture home (disabled), query (\texttt{Z ?}), or restore & \texttt{OK <13 ints>} (counts $\in \num{2048} \pm 569$) \\
     \bottomrule
   \end{tabularx}
-\end{table}
+\end{table*}
 
 \paragraph{Tagged resynchronization and fail-closed link handling}
 Inside \texttt{app/link.py}, each \texttt{SerialLink} opens in a dirty-transmit state (\texttt{\_dirty\_tx=True}) and allocates monotonic session-unique tags \mbox{$\mathtt{seq} = (\mathtt{session} \ll 40) \mid (\mathtt{rand}_{39} + 1)$} drawn from cryptographic randomness.

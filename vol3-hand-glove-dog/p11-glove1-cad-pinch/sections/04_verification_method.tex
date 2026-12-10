@@ -33,13 +33,13 @@ Standard polygonal meshes of curved primitives inscribe vertices on the true cir
     Within \tkpath{cad/check.py}, these five solvers are invoked \emph{exclusively} by \texttt{Scene.inter\_finger\_rod\_gaps()} (lines~1196--1265; unit tests also call them directly). Each cylinder solver chains four stages: (i)~primal-dual alternating projections certified to duality gap $\text{ub} - \text{lb} \le 10^{-9}$, (ii)~multi-start L-BFGS-B~\cite{byrd1995lbfgsb} bound-constrained optimization with dual checks, (iii)~FISTA~\cite{beck2009fista} with adaptive restart~\cite{odonoghue2015restart} minimizing $\frac{1}{2}\|x - \operatorname{proj}_C(x)\|^2$, and (iv)~dual separating-axis maximization over $S^2$ seeded from a 32-point Fibonacci hemisphere plus analytical feature axes and refined by the Nelder--Mead simplex method.
 \end{enumerate}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
 \centering
 \caption{Geometric body classes in the \texttt{glove1} collision scene (\texttt{cad/check.py}). All unstrapped bodies are checked simultaneously against all hand obstacles without single-part masking.}
 \label{tab:body_classes}
-\small\setlength{\tabcolsep}{5pt}%
+\footnotesize\setlength{\tabcolsep}{5pt}%
 \begin{tkwidebox}
-\begin{tabularx}{\tkwidewidth}{@{}l>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
 \tklabel{Scene class} & \tklabel{Role in predicates} & \tklabel{Exact included bodies (per hand size)} \\
 \midrule
@@ -49,7 +49,7 @@ Hand obstacles ($\mathcal{H}$) & Protected skin envelope & 15 circumscribed phal
 \bottomrule
 \end{tabularx}
 \end{tkwidebox}
-\end{table}
+\end{table*}
 Keeping these two engines distinct avoids conflating exact cylinder certification with polyhedral mesh queries. For headline pinch witnesses located by Engine~1, we additionally perform differential cross-checking~\cite{mckeeman1998differential} against independent exact capsule-to-mesh distance solvers to quantify the polyhedral conservatism margin---for example, on the R10 ring-corner witness, \texttt{python-fcl} reports \tkqty{1.5669}{\milli\meter} versus \tkqty{1.5944}{\milli\meter} exact (a conservative underestimation of \tkqty{0.0275}{\milli\meter} attributable to capsule and proxy circumscription).
 
 \subsection{Admissible pose set and pinch predicate}
@@ -91,12 +91,12 @@ The clash suite \tkpath{tests/test_clash.py} evaluates seven complementary oracl
 \paragraph{Why axis-seeded search failed: the zero-gradient plateau trap}
 \Cref{fig:fig_admissible_domain_abduction_taper_and_boundary_witnesses} explains geometrically why R11's own continuous optimizer missed sub-millimetre pinches. In R11 (\texttt{3239eae}; \tkpath{tests/test_clash.py}, lines~372--492), the initial grid held the flexing finger's abduction at $\theta_{\text{abd}} = \ang{0}$ across $(\theta_{\text{mcp}}, \theta_{\text{pip}}) \in \{(\ang{90},\ang{100}), \allowbreak (\ang{90},\ang{0}), \allowbreak (\ang{0},\ang{100}), \allowbreak (\ang{45},\ang{50})\}$ and launched a single-start $(1+1)$-ES ($\sigma_0 = \ang{2.5}$, 120 iterations) from the best grid posture at $\theta_{\text{mcp}} = \ang{90}$. Because~\eqref{eq:abduction_taper} clamps $k(\theta_{\text{mcp}}) \equiv 0$ identically across the entire \ang{20}-wide interval $\theta_{\text{mcp}} \in [\ang{70}, \ang{90}]$, any local mutation remaining in $[\ang{70}, \ang{90}]$ projects back to $\theta_{\text{abd}} = \ang{0}$:
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
     \centering
     \includegraphics[width=\textwidth]{figures/fig_admissible_domain_abduction_taper_and_boundary_witnesses.pdf}
     \caption{Every recorded pinch witness lies directly on the coupled abduction-taper boundary or the fully flexed corner, outside the axis-only seeds that trapped single-start search. (a)~Admissible slice for an outer finger (index or ring) in the $(\theta_{\text{mcp}},\, |\theta_{\text{abd,inward}}|)$ plane bounded by the collateral-ligament taper $|\theta_{\text{abd}}| \le \ang{15}\,k(\theta_{\text{mcp}})$ with $k = \operatorname{clip}((\ang{70} - \theta_{\text{mcp}})/\ang{50},\, 0,\, 1)$ (shaded admissible; hatched excluded). Grey ticks along the horizontal axis mark R11-era axis-only grid seeds ($\theta_{\text{abd}} = \ang{0}$); the shaded vertical band at $\theta_{\text{mcp}} \in [\ang{70}, \ang{90}]$ marks the zero-abduction plateau that trapped single-start $(1+1)$-ES initialized at \ang{90} ($\sigma_0 = \ang{2.5}$); open circles mark R12 boundary-seeded family-sweep points along both $\theta_{\text{abd}} = \ang{0}$ and the inward taper face. (b)~Boxed region of~(a) showing witness clearances at R11. Stars mark recorded witnesses (filled: index family; open: ring family; \texttt{python-fcl} check distances): R10 corners at $(\ang{90},\ang{0})$ (\tkqty{1.567}{\milli\meter} ring and \tkqty{1.801}{\milli\meter} index, single half-filled star); \texttt{M\_F4\_simple} $(\ang{50},\ang{6.0})$ at \tkqty{1.24}{\milli\meter}; \texttt{M\_F4\_min} $(\ang{45.5},\ang{7.35})$ at \tkqty{0.5618}{\milli\meter}; \texttt{M\_F1\_min} $(\ang{46.5},\ang{7.05})$ printed as recorded \tkqty{0.6452}{\milli\meter} (recomputation at recorded $q$ gives \tkqty{0.6453}{\milli\meter} \texttt{python-fcl}, \tkqty{0.6570}{\milli\meter} exact); \texttt{L\_F1\_min} $(\ang{43},\ang{8.1})$ at \tkqty{1.9938}{\milli\meter}; and the R12-development untilted ring-barrel witness $(\ang{20},\ang{15})$ at \tkqty{1.81}{\milli\meter} (evaluated at middle MCP \ang{0}, PIP \ang{20}, prior to the R12 \ang{+8.0} tip tilt). Boundary location is an empirical observation, not a theorem.}
     \label{fig:fig_admissible_domain_abduction_taper_and_boundary_witnesses}
-\end{figure}
+\end{figure*}
 \begin{itemize}
     \item Escaping from $\theta_{\text{mcp}} = \ang{90}$ into the active-abduction region $\theta_{\text{mcp}} < \ang{70}$ in a single isotropic Gaussian step requires $|\Delta\theta_{\text{mcp}}| > \ang{20} = 8\sigma_0$, an event of probability $P(Z > 8) \approx \num{6.2e-16}$.
     \item Drifting progressively downward across $[\ang{70}, \ang{90}]$ via multi-step random walk is blocked by elitist $(1+1)$ selection: while $\theta_{\text{abd}}$ remains clamped at \ang{0}, decreasing $\theta_{\text{mcp}}$ lifts the flexed arm \emph{away} from the adjacent finger, strictly increasing clearance $c(q)$ so every intermediate step is deterministically rejected.

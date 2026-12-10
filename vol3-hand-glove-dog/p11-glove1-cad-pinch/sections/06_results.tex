@@ -11,11 +11,11 @@ We evaluate the verification pipeline and the R11 $\to$ R12 outboard elbow-stack
 \subsection{Clearance landscapes before and after the outboard step}
 \label{sec:results_landscapes}
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
     \tkwidegraphic{figures/fig_outer_finger_flexed_abducted_pinch_clearance_heatmap_before_after_outboard_elbow_step.pdf}
     \caption{The asymmetric outboard elbow-stack step eliminates all sub-\tkqty{2.0}{\milli\meter} flexed-and-abducted pinch pockets on both outer fingers across Size~M and Size~L. Minimum clearance ($d_{\text{links}}$, \tkunit{\milli\meter}) between an outer finger's links and barrels and the three middle-finger capsules over a flexed-and-abducted 2D slice of $\mathcal{Q}_{\text{adm}}$, before (R11, commit \texttt{3239eae}) and after (provisional R12, commit \texttt{9564dd1}) the outboard step. Rows: F1 (index arm vs.\ middle finger) and F4 (ring arm vs.\ middle finger). Columns: Size~M before/after and Size~L before/after. Horizontal axis: flexing finger MCP flexion (\ang{-10} to \ang{90}, \ang{1} grid); vertical axis: inward abduction toward the middle finger (\ang{0} to \ang{15}, \ang{0.25} grid). Held joints follow the witness recipe: flexing PIP \ang{100}; middle MCP \ang{-10}, PIP \ang{0}, with middle abduction bisected toward the flexing finger to $\texttt{hand\_gap} \to 0^+$ (tolerance \tkqty{1e-4}{\degree}); far outer finger splayed away ($\pm\ang{15}$); thumb at \texttt{HAND\_HOME}. Contours every \tkqty{0.5}{\milli\meter}; bold solid black contour at the \tkqty{2.0}{\milli\meter} pinch margin; dashed black contour at the pinned links floor (\tkqty{2.50}{\milli\meter} M, \tkqty{3.50}{\milli\meter} L). Colour map is piecewise-linear diverging (\num{0}--\tkqty{2.0}{\milli\meter} fills the lower half; \num{2.0}--\tkqty{6.0}{\milli\meter} fills the upper half; values above \tkqty{6.0}{\milli\meter} take the top colour). Hatched region exceeds the abduction taper; light grey cells admit no feasible middle placement (M~F1: 84, M~F4: 73, L~F1: 114, L~F4: 99 cells, identical at R11 and R12); dark grey cells are infeasible because a strapped rider passes through a digit (15 cells in Size~M~F4). Stars mark recorded R11 witnesses at their exact $q$ (R12 columns print the recomputed R12 \texttt{python-fcl} value at the same $q$; \texttt{M\_F4\_simple} lies off this slice because it holds the index finger at \texttt{HAND\_HOME} and middle abduction at \ang{-0.5}). Triangles mark refined panel minima (projected Nelder--Mead from the five lowest cells, \texttt{python-fcl} value printed in each panel), re-certified by the exact solver (in R11 panels, slightly below the recorded witnesses due to mesh faceting: M~F1 \tkqty{0.6440}{\milli\meter} vs.\ \tkqty{0.6452}{\milli\meter}; M~F4 \tkqty{0.5593}{\milli\meter} vs.\ \tkqty{0.5618}{\milli\meter}). This figure shows a fixed-PIP 2D slice; full-domain 13-DoF minima appear in the floor summary table. Geometry-only simulation on capsule hand models; R12 panels are provisional; no \texttt{glove1} hardware has been ordered, printed, or assembled.}
     \label{fig:fig_outer_finger_flexed_abducted_pinch_clearance_heatmap_before_after_outboard_elbow_step}
-\end{figure}
+\end{figure*}
 
 \Cref{fig:fig_outer_finger_flexed_abducted_pinch_clearance_heatmap_before_after_outboard_elbow_step} maps the flexing-arm links-and-barrels clearance $d_{\text{links}}$---evaluated uniformly across both revisions by one \texttt{python-fcl}~\cite{pan2012fcl} implementation covering \texttt{carriage}, \texttt{idler}, \texttt{link1}, \texttt{coupler}, \texttt{link2}, the \texttt{link2} stem barrel (using \texttt{finger\_link2\_barrel\_local("ring")} with the \ang{+8.0} tilt at R12 and identity at R11), and pushrod B/C arm balls and barrels against the three middle-finger capsules---over a $101 \times 61$ grid ($\ang{1} \times \ang{0.25}$) following the witness-pose recipe (flexing PIP \ang{100}, middle MCP \ang{-10} and PIP \ang{0} with middle abduction bisected to $\texttt{hand\_gap} \to 0^+$, far outer finger splayed away at $\pm\ang{15}$, thumb at \texttt{HAND\_HOME}).
 
@@ -46,22 +46,22 @@ A second, subtly different search-coverage pathology appeared when auditing how 
 
 Beyond fixed-PIP witness slices, evaluating all four ordered neighbour-finger families over the full 13-DoF admissible domain quantifies both the severity of axis-seeding bias and the margin restored by the outboard elbow step. Two structural takeaways stand out across R10, R11, and provisional R12. First, moving from axis-seeded search to boundary-seeded search on the \emph{exact same} R11 geometry (\texttt{3239eae}) dropped computed Size~M clearances by \tkqty{72.7}{\percent} in F1 (\tkqty{2.3598}{\milli\meter} $\to$ \tkqty{0.6452}{\milli\meter}) and \tkqty{78.9}{\percent} in F4 (\tkqty{2.6646}{\milli\meter} $\to$ \tkqty{0.5618}{\milli\meter}), and dropped Size~L F1 from $\ge \tkqty{4.6869}{\milli\meter}$ down to \tkqty{1.9938}{\milli\meter}---illustrating how severely box-corner seeding overstates safety under coupled constraints (\cref{fig:fig_neighbor_clearance_minima_by_revision_family_and_size}).
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
     \centering
     \includegraphics[width=\textwidth]{figures/fig_neighbor_clearance_minima_by_revision_family_and_size.pdf}
     \caption{Boundary-seeded search exposes a \tkqty{73}{\percent}--\tkqty{79}{\percent} clearance drop on R11, whereas provisional R12 lifts every links-and-barrels and all-arm minimum above its pinned floor. Minimum neighbour-finger clearance (\tkunit{\milli\meter}) across the four ordered neighbour families---F1 (index flexed, middle approaching), F2 (middle flexed, index approaching), F3 (middle flexed, ring approaching), and F4 (ring flexed, middle approaching)---split by hand size (M, L) and revision state. Circles (grey): R10 (\texttt{f1538f1}). Squares (grey): R11 (\texttt{3239eae}) under axis-seeded $(1+1)$-ES. Diamonds (vermilion): R11 under boundary-seeded search. Open green markers: provisional R12 (\texttt{9564dd1}; open circle = links and barrels, open triangle = all-arm including fixed saddle ball). Eight of the 32 family--size--revision cells have no stated value and are left empty without interpolation. Reference lines: \tkqty{2.0}{\milli\meter} pinch margin (solid), links floors (\tkqty{2.50}{\milli\meter} M / \tkqty{3.50}{\milli\meter} L, dashed), and all-arm floors (\tkqty{2.10}{\milli\meter} M / \tkqty{2.50}{\milli\meter} L, dotted).}
     \label{fig:fig_neighbor_clearance_minima_by_revision_family_and_size}
-\end{figure}
+\end{figure*}
 
 Second, under the provisional R12 asymmetric outboard step at commit \texttt{9564dd1}, the governing bottleneck shifts cleanly away from moving link hubs to the fixed kinematic saddle ball (\cref{tab:floors_and_r12_minima}).
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
 \centering
 \caption{Full-domain hand-to-mechanism pinch-clearance floors across revisions, hand sizes, and subsystems. All distances are conservative \texttt{python-fcl} minima unless marked exact (ex.) or witness-point evaluations. Provisional R12 (\texttt{9564dd1}) rows are marked ($\dagger$) pending review convergence.}
 \label{tab:floors_and_r12_minima}
-\small\setlength{\tabcolsep}{3.5pt}%
+\footnotesize\setlength{\tabcolsep}{3.5pt}%
 \begin{tkwidebox}
-\begin{tabularx}{\tkwidewidth}{@{}llrrl>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}llrrl>{\raggedright\arraybackslash}X@{}}
 \toprule
 \tklabel{Subsystem / family} & \tklabel{Revision} & \tklabel{Size M} & \tklabel{Size L} & \tklabel{Pinned floor} & \tklabel{Governing pair \& notes} \\
  & & (\tkunit{\milli\meter}) & (\tkunit{\milli\meter}) & (M / L, \tkunit{\milli\meter}) & \\
@@ -84,22 +84,22 @@ Opposed thumb ridge & R11 \& R12 & 2.4188--2.4200 & 2.6223--2.6228 & \textbf{2.4
 \end{tabularx}
 \end{tkwidebox}
 \begin{tkwidebox}
-\parbox{\tkwidewidth}{\small\raggedright\smallskip \textsuperscript{*}Posture-slice refined minima at middle MCP \ang{0} with middle PIP \ang{20} (\tkqty{3.042}{\milli\meter}) and PIP \ang{30} (\tkqty{2.944}{\milli\meter}), sitting \tkqty{0.206}{\milli\meter} and \tkqty{0.043}{\milli\meter} below the recorded witness points (\tkqty{3.2489}{\milli\meter} and \tkqty{2.9874}{\milli\meter} \texttt{python-fcl}); middle MCP \ang{20}, PIP \ang{20} gives \tkqty{3.647}{\milli\meter}. All remain above the \tkqty{2.50}{\milli\meter} Size~M links floor.}
+\parbox{\textwidth}{\footnotesize\raggedright\smallskip \textsuperscript{*}Posture-slice refined minima at middle MCP \ang{0} with middle PIP \ang{20} (\tkqty{3.042}{\milli\meter}) and PIP \ang{30} (\tkqty{2.944}{\milli\meter}), sitting \tkqty{0.206}{\milli\meter} and \tkqty{0.043}{\milli\meter} below the recorded witness points (\tkqty{3.2489}{\milli\meter} and \tkqty{2.9874}{\milli\meter} \texttt{python-fcl}); middle MCP \ang{20}, PIP \ang{20} gives \tkqty{3.647}{\milli\meter}. All remain above the \tkqty{2.50}{\milli\meter} Size~M links floor.}
 \end{tkwidebox}
-\end{table}
+\end{table*}
 
 Across the moving links and barrels, minima rise to \tkqty{2.621}{\milli\meter} on Size~M (\texttt{ring\_link1}, F4), \tkqty{2.679}{\milli\meter} on Size~M (\texttt{middle\_link2}, F2/F3), and \tkqty{4.014}{\milli\meter} on Size~L (\texttt{middle\_link2})---all clearing their pinned floors of \tkqty{2.50}{\milli\meter} (M) and \tkqty{3.50}{\milli\meter} (L). When the fixed $\varnothing\tkqty{7.0}{\milli\meter}$ saddle ball is also included, all-arm minima reach \tkqty{2.165}{\milli\meter} at \texttt{index\_saddle\_ball} on Size~M (F1) and \tkqty{2.589}{\milli\meter} at \texttt{ring\_saddle\_ball} on Size~L (F4), clearing their \tkqty{2.10}{\milli\meter} and \tkqty{2.50}{\milli\meter} floors. Across the opposed-thumb workspace (extending $\theta_{\text{thumb,ip}}$ across its $[\ang{-3}, \ang{+83}]$ firmware span), the thumb IP servo clears \texttt{index\_distal} by \num{2.4188}--\tkqty{2.4200}{\milli\meter} (M) and \num{2.6223}--\tkqty{2.6228}{\milli\meter} (L) against pinned ridge floors of \tkqty{2.40}{\milli\meter} and \tkqty{2.60}{\milli\meter}, while \texttt{thumb\_swivel} clears all hand capsules by $\ge \tkqty{2.36}{\milli\meter}$ across its 61-sample unactuated $\phi$-band.
 
 \paragraph{Inter-part running clearances (distinct from finger-pinch clearances)}
 Mechanism running fits must be kept strictly separate from human skin clearance: the former govern pushrod barrels, crank screws, pin-joint folds, and swivel collars against neighbouring hardware under the clash and exact-rod-gap predicates, whereas the latter govern unstrapped bodies against protected skin capsules (\cref{tab:floors_and_r12_minima}). The tightest verified rack clearance---the $\varnothing\tkqty{5.0}{\milli\meter}$ barrel of \texttt{ring\_rod\_B} past the middle MCP servo (\tkqty{1.0215}{\milli\meter} on Size~M admissible poses and \tkqty{1.1086}{\milli\meter} on Size~L, pinned at \tkqty{1.01}{\milli\meter})---is certified by Engine~2's exact primal-dual cylinder-to-OBB solver inside \texttt{inter\_finger\_rod\_gaps()}; even outside \texttt{HAND\_RANGE} (hyper-extended \texttt{ring\_mcp} past \ang{-10.3} on M and \ang{-11.7} on L), this gap tapers to \tkqty{0.70}{\milli\meter} and \tkqty{0.92}{\milli\meter} at the firmware box edge without contact. \Cref{tab:interpart_running_clearances} compiles all nine verified inter-part running clearance families at the R11 baseline.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
 \centering
 \caption{Verified inter-part running clearances (R11 \texttt{3239eae}, confirmed by all three independent reviewers). These are clash-predicate and exact-rod-gap mechanism clearances, not human finger-pinch clearances.}
 \label{tab:interpart_running_clearances}
-\small\setlength{\tabcolsep}{4pt}%
+\footnotesize\setlength{\tabcolsep}{4pt}%
 \begin{tkwidebox}
-\begin{tabularx}{\tkwidewidth}{@{}lrrr>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}lrrr>{\raggedright\arraybackslash}X@{}}
 \toprule
 \tklabel{Inter-part pair (engine)} & \tklabel{Pinned} & \tklabel{Size M} & \tklabel{Size L} & \tklabel{Operating domain / notes} \\
  & (\tkunit{\milli\meter}) & (\tkunit{\milli\meter}) & (\tkunit{\milli\meter}) & \\
@@ -117,6 +117,6 @@ Finger \texttt{link2} $\varnothing\tkqty{5}{\milli\meter}$ barrel $\leftrightarr
 \end{tabularx}
 \end{tkwidebox}
 \begin{tkwidebox}
-\parbox{\tkwidewidth}{\small\raggedright\smallskip \textsuperscript{*}\tkqty{1.0215}{\milli\meter} on $\mathcal{Q}_{\text{adm}}$ (\tkqty{1.0132}{\milli\meter} on unconstrained \texttt{HAND\_RANGE}). Additionally, all 15 fixed M2 ball-link studs remain within their $\pm\ang{22}$ cone (\ang{10.3} M / \ang{10.5} L at home; $\le \ang{11.8}$ on R12 tilted \texttt{link2\_ring}).}
+\parbox{\textwidth}{\footnotesize\raggedright\smallskip \textsuperscript{*}\tkqty{1.0215}{\milli\meter} on $\mathcal{Q}_{\text{adm}}$ (\tkqty{1.0132}{\milli\meter} on unconstrained \texttt{HAND\_RANGE}). Additionally, all 15 fixed M2 ball-link studs remain within their $\pm\ang{22}$ cone (\ang{10.3} M / \ang{10.5} L at home; $\le \ang{11.8}$ on R12 tilted \texttt{link2\_ring}).}
 \end{tkwidebox}
-\end{table}
+\end{table*}

@@ -2,7 +2,7 @@
 % Total Kinematics Technical Series -- Volume III, Paper 14 of 16
 % Build: tectonic --keep-logs main.tex
 % =============================================================================
-\documentclass[11pt]{article}
+\documentclass[10pt,letterpaper]{article}
 % Suppress benign load-order warnings emitted when tk_series loads mathtools before unicode-math.
 \PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
 \usepackage{tk_series}
@@ -40,26 +40,25 @@
 
 \begin{document}
 
-\tktitleblock
+\tkarticletype{Research paper}
+\tkrunningauthor{Total Kinematics Technical Series}
+\definecolor{journalCover}{HTML}{2B2A4C}
+\tkhonestytext{\tkhardwarestatement}
+\tkkeywords{quadruped robotics, causal acknowledgement protocols, embedded safety supervision, WebSocket teleoperation, SLIP framing, software-in-the-loop simulation, MuJoCo, adversarial verification, hardware honesty}
+\tkfrontmatter
   {\texttt{dog1} Causal Embedded/Pi Control, WebSocket Safety Latches, and MuJoCo Locomotion}
   {End-to-End Causal Acknowledgements, Deterministic \tkqty{1}{\kilo\hertz} Supervision, and Host-Compiled Firmware Simulation Across Four Control Tiers}
   {Total Kinematics Technical Series Contributors}
   {December 2026}
   {https://github.com/totalkinematics/papers}
   {Volume~III, Paper~14 of~16; evidence pin \texttt{3b88c5e}}
+  {Delayed pre-arm \texttt{Idle} telemetry across asynchronous teleoperation links can clear powered-state warnings or trigger background \texttt{enable:false} keepalives that drop an energized legged robot limp. We present the end-to-end causal control architecture of \texttt{dog1}, a design-stage twelve-joint capstan-drive quadruped spanning a \tkqty{20}{\hertz} (\tkqty{50}{\milli\second}) zero-build browser console, a sandboxed Raspberry Pi~4 WebSocket bridge, Teensy~4.1 (i.MX~RT1062) C++20 firmware running a \tkqty{1}{\kilo\hertz} supervision and locomotion loop, and twelve ODrive-compatible drives on a \tkqty{1}{\mega\bit\per\second} CAN bus. Five coupled mechanisms maintain happened-before safety confirmations: (i)~a four-mode microcontroller supervisor with re-latching outage freshness, strict single-mailbox FIFO CAN transmission, and a permanent \texttt{TurnLost} fault; (ii)~three-tier causal acknowledgements mapping 53\nobreakdash-bit client sequences into non-zero 8\nobreakdash-bit wire identifiers (\mbox{$u \in \{1,\dots,255\}$}) with microcontroller arm-pending holdback, a side-effect-free \texttt{Sync} (\texttt{0x02}) barrier, observation-gated \tkqty{2.0}{\second} stale-byte quarantine, and FIFO tail reuse; (iii)~browser power-risk latches across reconnects and viewer demotion; (iv)~SLIP and CRC-16/CCITT-FALSE framing with proved 3\nobreakdash-byte partial-write annulment (\texttt{ESC~0x00~END}); and (v)~a parametric MuJoCo model linked to the host-compiled production C++ firmware (\num{66}~C~ABI symbols) behind the unmodified bridge and browser console.
+
+At pinned commit~\texttt{3b88c5e}, deterministic build and test gates establish zero compiler warnings under \texttt{-Werror} (\tkqty{85624}{\byte} flash code), clean parameter and limit drift checks, \num{136}/\num{137} passing Python tests plus one strict expected failure on full-balance stride reach, \num{62} standalone (\num{64}/\num{64} live-server) Node.js tests, zero violations across a committed \num{160}\nobreakdash-seed (\num{35200}\nobreakdash-step) causal-ack fuzzer, and \num{120}/\num{120} passing co-simulation cells. Fresh \tkqty{15}{\second} headless MuJoCo runs cover \tkqty{6.48}{\meter} at \tkqty{7.11}{\newton\meter} peak torque (\tkqty{7.53}{\kilo\gram} committed model) and \tkqty{6.40}{\meter} at \tkqty{7.88}{\newton\meter} (\tkqty{8.94}{\kilo\gram} mass override; \tkqty{8.27}{\newton\meter} under \tkqty{200}{\hertz} zero-order hold). Across \num{32}~blind three-reviewer rounds, independent probes replayed \num{3763795} wire frames with zero causal violations and verified annulment across all \num{152}~byte split offsets.
+
+Three open browser causal boundaries (two exposed by R32 fuzzing plus a third \texttt{sync\_ack}-ignoring brownout check) and a \num{32}\nobreakdash-entry bridge backpressure eviction bound remain open at commit~\texttt{3b88c5e}. All evidence comes from compilation, automated tests, analysis, and rigid-gear simulation; no physical \texttt{dog1} hardware has been ordered, printed, wired, flashed, or assembled.}
 
 \tkteaser[fig:fig_hero_dog1_stance]{figures/plates/dog1-stance-hero.png}{\tkwidewidth}{Four-tier causal control enclosure (blue) mounted atop the twelve-joint capstan-drive \texttt{dog1} chassis at neutral stance. Digital render of all \num{28} committed STEP assemblies (\texttt{dog1/stl/step/}, commit \texttt{3b88c5e}, \num{53} placed instances, perspective three-quarter view; motors, bearings, shafts, foot balls, rope, fasteners, boards, and battery pack omitted). Not a photograph; no hardware has been ordered, printed, or assembled.}
-
-\begingroup
-\renewcommand\title[1]{}
-\renewcommand\author[1]{}
-\renewcommand\date[1]{}
-\input{sections/00_meta_and_abstract}
-\endgroup
-
-\begin{tkhonesty}
-\tkhardwarestatement
-\end{tkhonesty}
 
 \input{sections/01_introduction}
 \input{sections/02_related_work}

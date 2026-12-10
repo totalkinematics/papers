@@ -10,8 +10,8 @@
   \centering
   \caption{All \num{48} BOM lines sum to \$\num{541.48} pre-tax (\$\num{58.52} below the \$\num{600} cap; \$\num{220.17} or \tkqty{40.7}{\percent} estimated, Part~A), while six electrical and firmware stop layers bound shutdown (Part~B). Estimated lines include \num{24} full-estimate rows (\$\num{205.18}) plus one MG996R 2-pack (\$\num{14.99}); forearm stripboard (\$\num{7.99}) and headers (\$\num{4.95}) are unspecified.}
   \label{tab:tab08_appendix_bom_power}
-  \tkwide{\small\setlength{\tabcolsep}{4pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}lS[table-format=2.0]S[table-format=3.2]S[table-format=3.1]>{\raggedright\arraybackslash}X@{}}
+  \tkwide{\footnotesize\setlength{\tabcolsep}{4pt}%
+  \begin{tabularx}{\textwidth}{@{}lS[table-format=2.0]S[table-format=3.2]S[table-format=3.1]>{\raggedright\arraybackslash}X@{}}
     \toprule
     \multicolumn{5}{@{}l}{\emph{Part A: Pre-tax bill of materials (\$\num[mode=text]{541.48} USD across \num[mode=text]{48} lines; \$\num[mode=text]{58.52} below \$\num[mode=text]{600} cap)}} \\
     \midrule
@@ -62,8 +62,8 @@ Before energizing any servo, \tkpath{docs/wiring.md} requires \num{10} multimete
   \centering
   \caption{All \num{13} host C++17 test functions in \texttt{firmware\_host\_test.cpp} (\num{929}~LOC, Part~A) pass \num{930}/\num{930} checks under ASan+UBSan, while all \num{35} cross-track conditional \texttt{pytest.skip} sites (\num{36} at \texttt{ab2f52f}) trigger \num{0} skips on standard hosts (Part~B).}
   \label{tab:tab09_appendix_host_checks}
-  \tkwide{\small\setlength{\tabcolsep}{4.2pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}r>{\raggedright\arraybackslash}p{2.48in}>{\raggedright\arraybackslash}X@{}}
+  \tkwide{\footnotesize\setlength{\tabcolsep}{4.2pt}%
+  \begin{tabularx}{\textwidth}{@{}r>{\raggedright\arraybackslash}p{2.48in}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \multicolumn{3}{@{}l}{\emph{Part A: Host C++17 ASan+UBSan suite \textup{(\tkpath{tests/firmware_host_test.cpp}: \num[mode=text]{930} checks, \num[mode=text]{0} failures)}}} \\
     \midrule
@@ -138,12 +138,12 @@ python -B figures/make\_all.py
 \end{tkcode}
 \noindent As \cref{sec:lim_coverage} notes, these standalone \texttt{clang++} commands verify clean sanitizer exits on both the \num{930}\nobreakdash-check unit suite and the \num{8}\nobreakdash-seed (\num{6696}\nobreakdash-line) replay. Committed \texttt{pytest} wrappers instead run single-seed (\texttt{seed=3}) replay without sanitizers and enable ASan+UBSan only on the stubbed \tkpath{pca9685.cpp} harness. Combined, these commands confirm header parity, sanitizer clean exit, \num{0}/\num{73} page overflows, \num{1}:\num{1} bar geometry, and zero path leaks with zero physical hardware telemetry.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig08_council_ledger.pdf}
   \caption{Archival seat scores hold between \num{8} and \num{10} across most pre-merge rounds (except two Seat~A score-\num{3} \texttt{pytest} failures at \texttt{R7} and \texttt{R26}), while stacked findings converge to \num{10} \texttt{app/main.py} items across \texttt{R32}\nobreakdash--\texttt{R33} and \num{2} minor CAD/guide items at \texttt{R15}. Small vertical offsets separate tied integer scores, and panel~(a) directly labels the stacked severity tiers shared by both strips. \textbf{(a)}~Firmware-app track (\texttt{R1}\nobreakdash--\texttt{R33}), with the byte-identical \texttt{firmware/} span (\texttt{R20}\nobreakdash--\texttt{R33}, \texttt{067574b}\nobreakdash--\texttt{ab2f52f}) shaded directly. \textbf{(b)}~CAD-guide track (\texttt{R1}\nobreakdash--\texttt{R15}). Reviewer judgments, not physical measurements.}
   \label{fig:fig08_council_ledger}
-\end{figure}
+\end{figure*}
 
 \paragraph{Archival defect-convergence record}
 \Cref{fig:fig08_council_ledger} archives round-by-round finding counts and evaluation trajectories from pre-merge hardening across both tracks. It illustrates that \tkpath{firmware/} remained byte-identical from commit \texttt{067574b} through \texttt{ab2f52f} while residual items isolated strictly to \tkpath{app/main.py} and two minor CAD/guide items.
@@ -153,10 +153,10 @@ python -B figures/make\_all.py
 
 This monograph was compiled with Tectonic (XeTeX) under the Total Kinematics Technical Series stylesheet (\tkpath{tk_series.sty}). \Cref{tab:tab10_font_report} records the five OpenType and TrueType font families resolved automatically during this build via \texttt{\textbackslash tkfontreport}. All eight figures were generated at native width (\tkqty{4.6}{\inch} text tier or \tkqty{6.5}{\inch} wide tier, with \cref{fig:fig05_guide_pipeline} using the wide tier so its three-column comparative layout stays at \num{7}--\tkqty{8}{\pt}) via \tkpath{figures/make_all.py} with \tkpath{tk_plot_style.py}. Every numeric figure and line anchor corresponds to the pinned repository commits (\texttt{dc9dab3}, \texttt{336cc74}, \texttt{ab2f52f}, \texttt{764b939}, and \texttt{031f657}) archived alongside the build manifest.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{All five house faces resolve with no fallback.}
   \label{tab:tab10_font_report}
-  \small
+  \footnotesize
   \tkfontreport
-\end{table}
+\end{table*}

@@ -2,18 +2,11 @@
 % Total Kinematics Technical Series -- Volume III, Paper 09 of 16
 % Build: tectonic --print --keep-logs --keep-intermediates main.tex
 % =============================================================================
-\documentclass[11pt]{article}
+\documentclass[10pt,letterpaper]{article}
 \PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
 \usepackage{tk_series}
 
-% Paper-local typography and layout overrides (strictly outside _design_system/):
-% 1. Restrict URL/\tkpath breaks to slashes, underscores, and hyphens (never before extensions or after : or =).
-\makeatletter
-\def\UrlBreaks{\do\/\do\_\do\-}
-\def\UrlBigBreaks{}
-\def\UrlNoBreaks{\do\(\do\[\do\{\do\<\do\.\do\:\do\=}
-\def\UrlOrds{\do\*\do\~\do\'\do\"\do\:\do\=\do\.}
-\makeatother
+% URL/\tkpath break rules inherited cleanly from tk_series.sty v2.0.
 
 % 2. Upright-only, non-hyphenating, fixed-space Inconsolata (zi4) for code and path tokens.
 \IfFontExistsTF{Inconsolatazi4-Regular.otf}{%
@@ -49,28 +42,36 @@
   propagate-math-font=true
 }
 \hyphenation{OpenCASCADE Sutherland Hodgman Gilbert Johnson Keerthi poly-tope poly-topes Section Sections Figure Figures Table Tables Equation Equations Invariant Invariants Appendix CadQuery MediaPipe Raspberry}
-\newcommand\pnotenote[1]{\begin{tkwidebox}\parbox{\tkwidewidth}{\small\raggedright\smallskip#1}\end{tkwidebox}}
+\newcommand\pnotenote[1]{\begin{tkwidebox}\parbox{\linewidth}{\small\raggedright\smallskip#1}\end{tkwidebox}}
 
 \tkpdfmeta{hand1: 18-DOF Printable Anthropomorphic Hand with Certified Outer Collision Hulls}{Total Kinematics Technical Series Contributors}
 \tkseriesheader{Vol.~III}{Paper 09}{hand1 18-DOF CAD \& Exact Hulls}
 
 \begin{document}
 
-\tktitleblock
+\tkarticletype{Research paper}
+\tkrunningauthor{Total Kinematics Technical Series}
+\definecolor{journalCover}{HTML}{2B2A4C}
+\tkhonestytext{\tkhardwarestatement}
+\tkkeywords{anthropomorphic robotic hand, parametric CAD, certified outer collision hulls, wrist-bay cable routing, 3D-printable mechanisms, OpenCASCADE}
+\tkfrontmatter
   {\texttt{hand1}: 18-DOF Printable Anthropomorphic Hand with Certified Outer Collision Hulls}
   {Parametric CAD, Wrist-Bay Routing Synthesis, and Surface-Containment Proofs}
   {Total Kinematics Technical Series Contributors}
   {December 2026}
   {https://github.com/totalkinematics/papers}
   {Volume~III, Paper~09 of~16; evidence pin \texttt{764b939}}
+  {Can an open-source, 3D-printable anthropomorphic hand under US\$\num{600} certify that its runtime self-collision guard encloses every printable mesh triangle without relying on C++ geometry engines?
+We address this question with \texttt{hand1}, an \num{18}-DOF tendon-driven hand, two-axis Cardan wrist, and roll forearm comprising \num{23} articulated joints, \num{30} rigid links, and \num{55} watertight STL files (\num{70} printable instances; US\$\num{541.48} pre-tax BOM across \num{48} lines, of which US\$\num{220.17} or \tkqty{40.7}{\percent} is estimated).
+A single parameter module (\texttt{cad/parameters.py}) drives all nine CAD build modules, microcontroller configuration tables, build-guide geometry, and automated test checks, while the \num{27} hand-side rigid links (\num{35} locked STL instances, \num{297018} triangular faces) are enclosed by \num{77} precomputed \num{26}-direction half-space polytopes padded outward by $\delta = \tkqty{+0.03}{\milli\metre}$ and quantized to \texttt{int32} micrometres (\tkqty{44951}{B} raw).
+
+We prove that $\delta > 0$ renders all \num{26} facets irredundant ($V \le 48$, $E \le 72$, with equality if and only if simple) and identify both the \num{24} primary axial--corner discriminants and the secondary axial--edge-bevel concurrency governing Pachner 2--2 edge flips; all \num{77} stored polytopes verify as simple ($V = 48$, \num{51} truncated-cuboctahedron type, \num{26} primary edge-flipped, and \num{0} secondary-flipped).
+Using automated three-pass half-space polygon subtraction against all \num{92} simplicial facets of each quantized convex hull, repository tests certify zero uncovered surface area across all \num{297018} faces with worst continuous depth \tkqty{-0.029433}{\milli\metre} (bracketed in $[\tkqty{-0.029433}{\milli\metre}, \allowbreak \tkqty{-0.0290}{\milli\metre}]$).
+Paired with a pure-NumPy 3D Gilbert--Johnson--Keerthi (GJK) guard over \num{161} contact-zone link pairs, simulation checks against the Flexible Collision Library (FCL) record \num{0} false negatives across \num{10392} poses plus \num{9} presets (\tkqty{93.41}{\percent}--\tkqty{95.79}{\percent} clear-pose acceptance), and HiGHS linear-programming checks show \num{0} discrepancies across \num{23093} pairs.
+A revision case study shows how polygon subtraction closes a \num{524}-triangle (\tkqty{+0.6100}{\milli\metre} exact, \tkqty{+0.6033}{\milli\metre} sampled) escape masked by vertex-only tests.
+All results are strictly computational at commit \texttt{764b939}; the offline hull generator is not yet committed, the guard is not yet wired into live firmware, and no physical hardware has been ordered, fabricated, or bench-tested.}
 
 \tkteaser[fig:hero]{figures/plates/hand1-home-hero.png}{\tkwidewidth}{Full \texttt{hand1} CAD assembly (\num{18} servo axes, two-axis Cardan wrist, bench roll base; \num{55} watertight STLs, \num{70} printable instances). Digital render in the recorded \texttt{spread} preset at a verified wrist corner (\tkqty{-45}{\degree} pitch, \tkqty{+25}{\degree} yaw; commit \texttt{764b939}), palmar-radial perspective view. Not a photograph; no hardware has been ordered, printed, or assembled.}
-
-\input{sections/00_meta_and_abstract}
-
-\begin{tkhonesty}
-\tkhardwarestatement
-\end{tkhonesty}
 
 \input{sections/01_introduction}
 \input{sections/02_related_work}
@@ -82,7 +83,6 @@
 \input{sections/08_limitations_and_hardware_honesty}
 \input{sections/09_conclusion}
 
-\clearpage
 \bibliographystyle{unsrtnat}
 \bibliography{../../_design_system/master_references}
 

@@ -64,11 +64,11 @@ We explicitly do \emph{not} claim formal ReDoS-freedom or worst-case linear-time
 
 \begin{table*}
   \centering
-  \small
+  \footnotesize
   \caption{Longitudinal growth of \texttt{verify\_servos.py} and \texttt{test\_so101.py} across twelve hardening milestones from initial commit \texttt{2c78dc5} to pinned \texttt{HEAD} \texttt{177f532} (evidence class \textsc{sv} for LOC and commits, \textsc{rr} for audit milestones).}
   \label{tab:verify_servos_evolution}
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}l S[table-format=4.0] S[table-format=4.0] >{\raggedright\arraybackslash}X@{}}
+  \begin{tabularx}{\textwidth}{@{}l S[table-format=4.0] S[table-format=4.0] >{\raggedright\arraybackslash}X@{}}
     \toprule
     \tklabel{Commit} & {\tklabel{Tool LOC}} & {\tklabel{Test LOC}} & \tklabel{Key pre-procurement verification milestone} \\
     \midrule
@@ -109,12 +109,12 @@ Seats had zero access to sibling reviews or prior transcripts and reported a 10-
 
 \begin{table*}
   \centering
-  \small
+  \footnotesize
   \caption{Blind three-seat audit trajectory across Rounds~R3--R12 on \texttt{robotics-builds} (\textsc{rr}; anonymized reviewer seats A, B, and C from distinct model families). Each cell reports score and \texttt{(C/M/m/I)} counts (Critical, Major, Minor, Improvement); at R12 (\texttt{177f532}), Seat~A remained incomplete and completed seats returned \texttt{7/10} (\texttt{NEEDS\_WORK}) without itemized \texttt{C/M/m/I} counts (marked ``---'').}
   \label{tab:council_trajectory}
   \setlength{\tabcolsep}{4.5pt}%
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}l l c c c >{\raggedright\arraybackslash}X@{}}
+  \begin{tabularx}{\textwidth}{@{}l l c c c >{\raggedright\arraybackslash}X@{}}
     \toprule
     \tklabel{Round} & \tklabel{Commit} & \tklabel{Seat A} & \tklabel{Seat B} & \tklabel{Seat C} & \tklabel{Disjoint high-impact catches and dynamics} \\
     \midrule
@@ -142,19 +142,19 @@ Two empirical patterns recur across this repository's audit trajectory (\cref{ta
 
 Closing these blind-review findings across Rounds~R2--R11 grew the regression suites to \num{351} test functions (\num{989} cases; \cref{fig:fig05_test_growth_timeline}).
 
-\begin{figure}
+\begin{figure*}
   \centering
   \includegraphics[width=\linewidth]{figures/fig05_test_growth_timeline.pdf}
   \caption{Static test functions grew to \num{351} (\num{989} parametrized cases) across blind review rounds R2--R11 (\textsc{sv} + \textsc{rr}). The stacked profile tracks \texttt{def test\_*} counts by suite and marks the early merge of the \texttt{so-101} leader \texttt{J1}/\texttt{J2} fix (\texttt{562df17}); test counts measure regression accumulation, not branch coverage or correctness.}
   \label{fig:fig05_test_growth_timeline}
-\end{figure}
+\end{figure*}
 
-\begin{figure}
+\begin{figure*}
   \centering
   \includegraphics[width=\linewidth]{figures/fig06_hazard_rounds_matrix.pdf}
   \caption{Structural invariants stayed closed through Round~R12, whereas free-text regex patches in \texttt{H2}, \texttt{H3}, and \texttt{H6} oscillated across R4--R12 (R1--R3 recorded no \texttt{H}-family event; \textsc{rr}). Each cell marks when a hazard family (\texttt{H1}--\texttt{H8}) opened, closed structurally or via local patch, or reopened.}
   \label{fig:fig06_hazard_rounds_matrix}
-\end{figure}
+\end{figure*}
 
 \subsection{Four residual Round-12 counterexamples at commit \texttt{177f532}}
 \label{sec:r12_residuals}
@@ -213,12 +213,12 @@ The same gap recurs under custom bounds pairing a wider joint box ($q_F \in [-\t
 Round~12 also flagged unreachable dead helpers \tkpath{_is_point_closer} (lines \mbox{376--406}) and \tkpath{_project_pose_to_polygon} (lines \mbox{454--468}) left behind after \texttt{177f532} migrated to \tkpath{_project_pose_exact}.
 \emph{Design lesson:} project directly onto the full intersection polytope $\mathcal{P}$ in one step rather than composing sequential box-then-diamond clamps.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \input{figures/tikz/fig07_polytope_projection}%
   \caption{Sequential box-then-diamond clamping misses the closest feasible pose by \tkqty{5.08}{\degree} on the AmazingHand differential polytope (\textsc{tv}). Under default right-hand bounds (\mbox{$|q_F \pm q_A| \le \tkqty{105}{\degree}$}), target $\symbfit{q} = (\tkqty{130}{\degree}, \tkqty{25}{\degree})$ clamps to box $\mathcal{A}$ at $(\tkqty{95}{\degree}, \tkqty{25}{\degree})$ and projects to $(\tkqty{87.5}{\degree}, \tkqty{17.5}{\degree})$ ($d = \tkqty{43.16}{\degree}$), outside the $d^\star = \tkqty{38.08}{\degree}$ arc through optimal corner $(\tkqty{95}{\degree}, \tkqty{10}{\degree})$.}
   \label{fig:fig07_polytope_projection}
-\end{figure}
+\end{figure*}
 
 \subsection{Complete evidence-class claim ledger (C1--C15)}
 \label{sec:eval_ledger}
@@ -227,13 +227,13 @@ Round~12 also flagged unreachable dead helpers \tkpath{_is_point_closer} (lines 
 
 \begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Evidence-class claim ledger (\texttt{C1}--\texttt{C15}) at commit \texttt{177f532}, pairing each claim with its class and explicit non-claims.}
   \label{tab:claim_ledger}
   \setlength{\tabcolsep}{3.5pt}%
   \renewcommand{\arraystretch}{0.94}%
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}l
+  \begin{tabularx}{\textwidth}{@{}l
       >{\raggedright\arraybackslash}X
       l
       >{\raggedright\arraybackslash}p{1.38in}

@@ -85,12 +85,12 @@ We validated \tkpath{self_collision_free(q)} empirically against FCL (\texttt{tr
   \item \emph{Repository test sweep (\tkpath{tests/test_clash.py:218-240}):} \num{500} deterministic seeded poses (\texttt{seed=20261207}) asserting \num{0} false negatives, $\ge \tkqty{90}{\percent}$ clear-pose acceptance, and $\ge \num{100}$ colliding poses.
 \end{itemize}
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig07_guard_acceptance.pdf}
   \caption{The pure-NumPy GJK guard accepts 93.41\,\%--95.79\,\% of FCL-clear poses and all nine gesture presets while recording zero false negatives across 10,392 sampled poses. Left: clear-pose acceptance rates with 95\,\% Wilson score intervals against the 90\,\% continuous-integration floor (dashed) and 92\,\% design target (dotted). Right: one-sided 95\,\% zero-failure false-negative upper bounds across colliding poses, kept unpooled by sampling distribution.}
   \label{fig:fig07_guard_acceptance}
-\end{figure}
+\end{figure*}
 
 Across all \num{10392} sampled FCL poses plus \num{9} presets (\num{10401} total checks), the guard recorded \num{0} false negatives and \tkqty{93.41}{\percent}--\tkqty{95.79}{\percent} clear-pose acceptance (above the \tkqty{92}{\percent} design target in \tkpath{cad/_collision_hulls.py:10} and \tkpath{docs/spec.md:122}).
 Statistical testing bounds failure rates empirically; soundness rests on \cref{inv:containment} and conservative convex intersection.
@@ -104,13 +104,13 @@ Across \num{22083} pairs (\num{12000} random-rotation placements spanning gaps f
 \Cref{tab:tab04_verification_gates} summarizes the automated verification suite at commit \texttt{764b939}.
 At that commit, the \num{13} CAD, BOM, and guide pytest suites pass \num{512}/\num{512} tests (\num{0} skips, \num{0} strict \texttt{xfail}s; \tkqty{2696.6}{\second}--\tkqty{2698.5}{\second} full run time), and running bare \texttt{pytest} across all \num{16} repository suites passes \num{605}/\num{605} tests (adding \num{93} tests across \tkpath{test_app.py}, \tkpath{test_firmware.py}, and \tkpath{test_audit_20261207_fw_app.py}).
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{All six automated verification checks and geometric oracle sweeps pass at commit \texttt{764b939} (code commit \texttt{1b875b0}) with zero physical hardware tests.}
   \label{tab:tab04_verification_gates}
   \begin{tkwidebox}
-  \small
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X@{}}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \tklabel{Check} & \tklabel{Command / instrument} & \tklabel{Computed result (commit 764b939)} \\
     \midrule
@@ -123,7 +123,7 @@ At that commit, the \num{13} CAD, BOM, and guide pytest suites pass \num{512}/\n
     \bottomrule
   \end{tabularx}
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \subsection{Documented zones as decision boundaries}
 \label{sec:verif_zones}
@@ -134,21 +134,21 @@ In Zone~2 (\tkpath{finger_adjacent}), adjacent finger convergence above \tkqty{1
 In Zone~3 (\tkpath{thumb_palm}), \tkpath{thumb_distal} contacts the palm starting at \tkqty{9.82}{\degree} (\tkqty{9.8185}{\degree}) rotation at $\text{abd}=\tkqty{0}{\degree}, \text{MCP}=\tkqty{80}{\degree}$ and contacts at $\text{rot}=\tkqty{60}{\degree}, \text{abd}=\tkqty{16}{\degree}, \text{MCP}=\tkqty{80}{\degree}$, whereas \tkpath{thumb_cmc_abd} $\ge \tkqty{18}{\degree}$ clears full \tkqty{80}{\degree} flexion across all rotations.
 In Zone~4 (\tkpath{thumb_finger}), thumb--index opposition penetrates up to \tkqty{10.07}{\milli\metre} (\cref{tab:tab11_zones}).
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/fig06_zone_slices.pdf}
   \caption{Across \num{82684} gridded poses on all four contact zones, the GJK guard produces zero false negatives and adds only a thin refusal band outside the FCL contact contour. Computed on \tkqty{0.5}{\degree} uniform grids at commit \texttt{764b939}: (a) pinky MCP versus PIP, (b) index versus middle abduction, (c) thumb rotation versus abduction at \tkqty{80}{\degree} MCP, and (d) thumb abduction versus index MCP at \tkqty{90}{\degree} rotation and \tkqty{80}{\degree} MCP. Global acceptance bounds appear in the preceding figure.}
   \label{fig:fig06_zone_slices}
-\end{figure}
+\end{figure*}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Four coupled contact zones cover all \num{161} documented non-adjacent link pairs in \texttt{\_ZONE\_PAIRS} with bisected FCL contact onsets.}
   \label{tab:tab11_zones}
   \begin{tkwidebox}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{4pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{3.05cm}c>{\raggedright\arraybackslash}p{3.25cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.25cm}@{}}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.05cm}c>{\raggedright\arraybackslash}p{3.25cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.25cm}@{}}
     \toprule
     \tklabel{Zone} & \tklabel{Pairs} & \tklabel{Link pairs covered} & \tklabel{FCL contact boundary} & \tklabel{Clear envelope} \\
     \midrule
@@ -159,7 +159,7 @@ In Zone~4 (\tkpath{thumb_finger}), thumb--index opposition penetrates up to \tkq
     \bottomrule
   \end{tabularx}
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 Auditing claim-chain link~(iv) uncovered a test-helper hazard.
 At commit \texttt{764b939}, the helper \tkpath{pair_in_documented_zones} (\tkpath{cad/kinematics.py}, lines~440--466) classifies STL filenames by substring match: \texttt{"palm"} hits \texttt{"palmar"} inside \tkpath{forearm_shell_palmar_*} and \tkpath{wrist_fork_palmar}, \texttt{"ring"} hits \tkpath{wrist_ring}, and \texttt{"thumb"} hits \tkpath{thumb_pinion} and \tkpath{thumb_rotor}.
@@ -180,14 +180,14 @@ Both \texttt{ring} (carrying the two \texttt{J16} pitch-sector lugs $s = \pm 1$)
   \label{fig:fig08_j16_yaw_sweep}
 \end{tkplate}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{OpenCASCADE B-Rep minimum clearances for \texttt{J16} pitch crimps exceed the \tkqty{0.30}{\milli\metre} rule by at least \num{2.71} times when stubs are trimmed to \tkqty{1.0}{\milli\metre}, while untrimmed \tkqty{3.0}{\milli\metre}--\tkqty{3.5}{\milli\metre} stubs violate clearance or interfere.}
   \label{tab:tab07_j16_sweep}
   \begin{tkwidebox}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{4pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}XS[table-format=1.4]S[table-format=1.4,table-space-text-post=\textsuperscript{$\ddagger$}]cc@{}}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}XS[table-format=1.4]S[table-format=1.4,table-space-text-post=\textsuperscript{$\ddagger$}]cc@{}}
     \toprule
     \tklabel{Modeled crimp envelope (+ 1.0\,\tkunit{\milli\metre} stub)} & {\tklabel{1.00\,\tkunit{\milli\metre}}} & {\tklabel{1.15\,\tkunit{\milli\metre}}} & \tklabel{Pinned test} & \tklabel{Margin vs.} \\
      & {\tklabel{stack [\tkunit{\milli\metre}]}} & {\tklabel{stack [\tkunit{\milli\metre}]}} & \tklabel{bracket [\tkunit{\milli\metre}]} & \tklabel{0.30\,\tkunit{\milli\metre}} \\
@@ -205,7 +205,7 @@ Both \texttt{ring} (carrying the two \texttt{J16} pitch-sector lugs $s = \pm 1$)
   \end{tabularx}
   \end{tkwidebox}
   \pnotenote{Minimum over $\text{yaw} \in [\tkqty{-25}{\degree}, \tkqty{+25}{\degree}]$ across lugs $s = \pm 1$. \textsuperscript{$\dagger$}Round $\varnothing\tkqty{2.2}{\milli\metre}$ tube gives identical stub-limited \tkqty{1.3675}{\milli\metre}. \textsuperscript{$\ddagger$}Tied minimum at $\text{rot}=\tkqty{60}{\degree}, s=+1$ and $\text{rot}=\tkqty{120}{\degree}, s=-1$ by $X$-reflection symmetry. \textsuperscript{$\S$}Discrete \tkqty{150}{\degree} test sample, not a continuous rotational infimum.}
-\end{table}
+\end{table*}
 
 Two geometric findings govern rotational testing of this sweep.
 First, because each tilted pitch lug (\tkqty{-48}{\degree}/\tkqty{+46}{\degree}) sweeps obliquely against \tkpath{wrist_hand_mount.stl}, a \emph{single} lug exhibits chiral \tkqty{180}{\degree} rotation period rather than \tkqty{90}{\degree} reflection symmetry; because \tkpath{wrist_hand_mount.stl} itself is $X$-symmetric across lugs, $s = +1$ at \tkqty{60}{\degree} mirrors $s = -1$ at \tkqty{120}{\degree} (both reaching \tkqty{1.0816}{\milli\metre}, $3.61\times$ \texttt{CLEARANCE}, for the \qtyproduct{3.0 x 0.8}{\milli\metre} stadium on \tkqty{1.15}{\milli\metre} washers).

@@ -20,14 +20,14 @@ The initial flush expands its deadline to $\max(\text{budget}, \tkqty{3.5}{\seco
 
 Inbound command parsing inside \texttt{Controller::feed()} reads at most \tkqty{256}{\byte} per loop pass and applies three ordered framing checks before argument or state handling.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig_line_protocol_robustness_tx_poison_and_tagged_resync.pdf}
   \caption{Non-blocking transmission and \texttt{\textbackslash 0\textbackslash r\textbackslash n} poison framing keep a stalled USB host from breaching the \tkqty{120}{\milli\second} release budget or splicing truncated replies. Analytical bounds and host fuzzing at \texttt{be72db4}; silicon USB stall behavior remains a physical bench gate.}
   \label{fig:fig_line_protocol_robustness_tx_poison_and_tagged_resync}
-\end{figure}
+\end{figure*}
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \begin{tikzpicture}[
     x=1cm, y=1cm,
@@ -85,7 +85,7 @@ Inbound command parsing inside \texttt{Controller::feed()} reads at most \tkqty{
   \end{tikzpicture}
   \caption{Tagged resynchronization clears stale or partial serial state by poisoning any half-received command before matching a session-unique \texttt{V <seq>} reply. Software protocol verified by host unit tests and differential replay at \texttt{be72db4}.}
   \label{fig:tagged_resync_sequence}
-\end{figure}
+\end{figure*}
 
 First, any line accumulating at least \tkqty{512}{\byte} of non-NUL data immediately yields \texttt{ERR line too long} (taking precedence even if a NUL byte appears later).
 Second, any embedded NUL byte (\texttt{0x00}) yields \texttt{ERR bad byte in line}.
@@ -93,12 +93,12 @@ Third, any unrecognized verb or \texttt{V} tag exceeding 64~characters yields \t
 Every \texttt{ERR} reply leaves actuators untouched and never updates \texttt{last\_cmd\_ms\_}, so a babbling host still exhausts the \tkqty{100}{\milli\second} link timer.
 Table~\ref{tab:appendix_protocol_full} compiles the complete error-string catalog and all five release reasons emitted by \texttt{firmware/src/}\allowbreak\texttt{controller.cpp}.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Every \texttt{ERR} reply leaves actuators untouched and never advances the \tkqty{100}{\milli\second} link timer. Exhaustive error strings and \texttt{Q} release reasons in \texttt{controller.cpp}.}
   \label{tab:appendix_protocol_full}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}l >{\raggedright\arraybackslash}p{2.3in} >{\raggedright\arraybackslash}X@{}}
+  \tkwide{\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{2.3in} >{\raggedright\arraybackslash}X@{}}
     \toprule
     Category & Wire token or prefix & Trigger condition \\
     \midrule
@@ -118,7 +118,7 @@ Table~\ref{tab:appendix_protocol_full} compiles the complete error-string catalo
     Release     & \texttt{boot}, \texttt{stop}, \texttt{link}, \texttt{bus}, \texttt{fault} & Five exhaustive \texttt{Q} status \texttt{reason=} states (\texttt{none} if enabled) \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \subsection{Complete 18-joint \texttt{glove1}-to-\texttt{hand1} map and speed table}\label{app:jointmap}
 
@@ -128,12 +128,12 @@ Thumb opposition and abduction map $1{:}1$, while \tkpath{thumb_mcp_flex} (\text
 The final column records exact per-joint unslewed \texttt{E} startup speeds computed from \texttt{hand1}'s servo ratings and linkage ratios, spanning \tkqrange{458.3}{1284.6}{\degree\per\second} across the 15 finger and thumb joints, \tkqrange{114.1}{364.9}{\degree\per\second} on the wrist and forearm, and \tkqrange{114.1}{1284.6}{\degree\per\second} overall.
 During Phase~I of \texttt{Bridge.start()}, \texttt{hand1.limits()} verifies all 18 joint names, ordering, and bounds against this exact table before any motion command is staged, failing closed on any single-joint drift.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Fifteen of the 18 \texttt{hand1} joints follow an operator joint; the pinky copies the ring finger with zero feedback weight, and the wrist holds home. Forward map $\symbf{M}$, feedback weights $\symbf{F}$ ($1.333 = 4/3$, $0.533 = 8/15$), limits, and unslewed \texttt{E} speeds at \texttt{hand1@336cc74}.}
   \label{tab:appendix_hand1_joints}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}l c >{\raggedright\arraybackslash}X S[table-format=1.3] >{\raggedright\arraybackslash}p{1.08in} l@{}}
+  \tkwide{\begin{tabularx}{\textwidth}{@{}l c >{\raggedright\arraybackslash}X S[table-format=1.3] >{\raggedright\arraybackslash}p{1.08in} l@{}}
     \toprule
     \texttt{hand1} joint group & $n$ & Operator ($\symbf{M}$ gain) & {$\symbf{F}$ wt.} & \texttt{hand1} range & Speed (\tkunit{\degree\per\second}) \\
     \midrule
@@ -154,7 +154,7 @@ During Phase~I of \texttt{Bridge.start()}, \texttt{hand1.limits()} verifies all 
     Wrist pitch / yaw / roll & 3 & None (hold home \tkqty{0.0}{\degree}) & 0.000 & $\pm\tkqty{45}{\degree}$; $\pm\tkqty{25}{\degree}$; $\pm\tkqty{90}{\degree}$ & \num{205.6}; \num{114.1}; \num{364.9} \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \subsection{Servo-bus power and end-of-chain voltage budget}\label{app:power}
 
@@ -165,16 +165,16 @@ In worn mode (\tkqty{155}{\milli\ampere} active plus \tkqty{17}{\milli\ampere} s
 Under simultaneous seven-servo execution (\tkqty{318}{\milli\ampere} plus \tkqty{17}{\milli\ampere}), total draw reaches \tkqty{4.36}{\ampere} (exceeding the \tkqty{3}{\ampere} fuse) and \texttt{G13} sags to \tkqrange{3.1}{3.7}{\volt}---at or below the \texttt{XL330} \tkqty{3.7}{\volt} datasheet floor.
 Additionally, the equal-hop model is optimistic if the first hub-to-\texttt{G03} lead exceeds \tkqty{180}{\milli\meter}, so full-load execution remains gated by physical bench wiring check \texttt{W4} prior to bring-up.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig_servo_bus_power_budget_worn_vs_execution.pdf}
   \caption{Modeled terminal voltage at end-of-chain servo \texttt{G13} stays at or above \tkqty{4.0}{\volt} in worn mode on \mbox{26--28}~AWG wire, whereas full execution sags to or below the \tkqty{3.7}{\volt} \texttt{XL330} floor. Analytical values only; no harness has been built.}
   \label{fig:fig_servo_bus_power_budget_worn_vs_execution}
-\end{figure}
+\end{figure*}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Worn mode draws 75\% of the \tkqty{3}{\ampere} fuse and holds \texttt{G13} above \tkqty{4.0}{\volt}, whereas execution draws \tkqty{4.36}{\ampere} and sags to or below \tkqty{3.7}{\volt}. Analytical power budget (equal \tkqty{180}{\milli\meter} hops, \mbox{26--28}~AWG; gated by check \texttt{W4}).}
   \label{tab:appendix_power_budget}
   \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X S[table-format=1.2] r r r@{}}
@@ -187,7 +187,7 @@ Additionally, the equal-hop model is optimistic if the first hub-to-\texttt{G03}
     Execution (\num{318} + \tkqty{17}{\milli\ampere}) & 4.36 & 2.35 / 2.01 & \tkrange{3.5}{3.7} & \tkrange{3.1}{3.4} \\
     \bottomrule
   \end{tabularx}
-\end{table}
+\end{table*}
 
 \subsection{Replay grammar and reply-class coverage}\label{app:fuzz}
 
@@ -196,12 +196,12 @@ In the five-tier grammar campaign (\texttt{-O0} through \texttt{-Os}, 1,500 scri
 In the bus-fault injection campaign (600 scripts, 95,684 input lines, and 8,432 fault directives at \texttt{-O2}), 36,112 replies span 19 itemized classes covering normal state streaming, zero-trim bounds, tag-length rejections, all five release paths, and malformed inputs; panel~(b) plots the top 14 classes plus the remaining five itemized classes.
 Across both campaigns, \texttt{bus\_refusals} stays strictly zero and every servo goal stays within its latched current cap across all 1,500 grammar truth dumps and 3,584 bus-fault truth dumps.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig_fuzz_reply_class_coverage_seeds_0_299.pdf}
   \caption{Neither vendored differential campaign diverged, and every reply is itemized with zero unrecorded classes. Host-compiled C++17 versus \texttt{SimController} at \texttt{be72db4} (green circles: accepted replies; vermilion squares: refusals; hollow diamonds: remaining itemized classes): \textbf{(a)}~five-tier grammar (115,531 replies/tier, 22 classes); \textbf{(b)}~bus-fault injection (36,112 replies, 19 classes).}
   \label{fig:fig_fuzz_reply_class_coverage_seeds_0_299}
-\end{figure}
+\end{figure*}
 
 \subsection{Simulated blocked-finger teleoperation scenario}\label{app:simtrace}
 
@@ -226,12 +226,12 @@ Table~\ref{tab:appendix_reproducibility} collects every pinned commit hash, tool
 Running \texttt{scripts/}\allowbreak\texttt{run\_p12\_verification.py} requires a Python environment providing \texttt{pytest}, \texttt{numpy}, and \texttt{trimesh} (needed for pre-\texttt{5939fb4} test collection); the runner checks that every unmutated baseline test exits with \mbox{\texttt{rc = 0}} before applying each Python safety mutant so environment faults can never masquerade as kills.
 Exporting \texttt{SOURCE\_DATE\_EPOCH=1796774277} and running \texttt{tectonic --keep-logs main.tex} from a clean checkout is idempotent: repeated runs produce a byte-identical PDF whose SHA-256 matches \texttt{paper\_meta.json}, with zero cold-versus-warm pixel differences across all pages.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{All five release gates, vendored verification sweeps, figure scripts, and deterministic paper builds run cleanly in isolated checkouts without hardware. Software reproducibility manifest for Paper~12.}
   \label{tab:appendix_reproducibility}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.68in} >{\raggedright\arraybackslash}X@{}}
+  \tkwide{\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.68in} >{\raggedright\arraybackslash}X@{}}
     \toprule
     Artifact or parameter & Verified value \\
     \midrule
@@ -264,7 +264,7 @@ Exporting \texttt{SOURCE\_DATE\_EPOCH=1796774277} and running \texttt{tectonic -
     Paper build (byte-identical)  & Export \texttt{SOURCE\_DATE\_EPOCH=1796774277} (\texttt{be72db4}); run \texttt{tectonic --keep-logs main.tex} from a clean tree (idempotent; SHA-256 in \tkpath{paper_meta.json}) \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \paragraph{Colophon}
 This monograph is set in Libertinus Serif (11/15 body), Libertinus Serif Display (titles), Inter (figure labels and inline TikZ schematics), Inconsolata (monospaced identifiers), and Libertinus Math via the Total Kinematics stylesheet (\tkpath{tk_series.sty}), built with Tectonic under \mbox{\texttt{SOURCE\_DATE\_EPOCH=1796774277}}.

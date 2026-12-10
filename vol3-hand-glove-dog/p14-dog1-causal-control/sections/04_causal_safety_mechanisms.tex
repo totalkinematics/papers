@@ -14,12 +14,12 @@ Safety in \texttt{dog1} is structured as a causal chain spanning four independen
 
 The microcontroller supervisor (\cref{fig:fig_teensy_supervisor_state_machine}), implemented across \tkpath{safety.h} and \tkpath{safety.cpp} in the \tkpath{firmware/} tree, governs four mutually exclusive modes: \texttt{Idle~(0)} leaves all drives limp, \texttt{Active~(1)} tracks incoming commands in closed loop, \texttt{Holding~(2)} holds the last legal pose indefinitely in closed loop, and \texttt{Fault~(3)} latches an all-drive emergency stop. Nine enumerated fault codes classify failures across boot, arming, and runtime: \texttt{None~(0)}, \texttt{DriverSilent~(1)}, \texttt{DriverError~(2)}, \texttt{Pose~(3)}, \texttt{Tilt~(4)}, \texttt{Following~(5)}, \texttt{TurnLost~(6)}, \texttt{DriverIdle~(7)}, and \texttt{ImuStale~(8)}.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/fig04_supervisor_statechart.pdf}
   \caption{The Teensy~4.1 supervisor enforces four mutually exclusive modes, outage re-latching, and permanent \texttt{TurnLost} isolation before advancing the applied acknowledgement echo. Panels show (a)~the statechart across \texttt{Idle~(0)}, \texttt{Active~(1)}, \texttt{Holding~(2)}, and \texttt{Fault~(3)} with level-triggered disarming on \texttt{!enable}, (b)~single-pass \tkqty{1}{\kilo\hertz} loop order marking the sky-blue loop tick where the applied acknowledgement echo advances strictly after supervisor update and mode synchronization only while no arm request is pending, and (c)~the re-latching outage freshness inset after a \tkqty{300}{\milli\second} command outage. Compiled and tested on a host and in simulation; never run on Teensy~4.1 silicon.}
   \label{fig:fig_teensy_supervisor_state_machine}
-\end{figure}
+\end{figure*}
 
 \paragraph{Re-latching freshness and internal latches}
 A \tkqty{300}{\milli\second} command watchdog monitors incoming UART command packets. On controller boot or after any command outage of ${\ge}\,\tkqty{300}{\milli\second}$, the supervisor re-latches its stored \texttt{enable\_} and \texttt{resume\_} edge memory to \texttt{true} (\tkpath{safety.cpp}:21\nobreakdash--25, 222\nobreakdash--226, 302\nobreakdash--306). Consequently, neither boot nor the initial packet returning after an outage can produce a rising edge to auto-arm or auto-resume; the operator tier must explicitly cycle \texttt{enable} low before rising.
@@ -31,13 +31,13 @@ To neutralize burst-arrival races within a single \tkqty{1}{\kilo\hertz} tick, t
 \end{enumerate}
 \Cref{tab:supervisor_latches} summarizes the set and clear conditions of all eight supervisor latches.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Eight internal Teensy~4.1 supervisor latches eliminate burst-arrival races, enforce rising-edge arming and direct \texttt{Holding} resumes, and permanently isolate single-turn restart loss in \texttt{turn\_lost\_} (\texttt{C} provenance; \texttt{safety.h} and \texttt{safety.cpp} under \texttt{firmware/}). Entering \texttt{Fault} clears every tabulated latch except \texttt{turn\_lost\_} and \texttt{closed\_loop\_seen\_}, while retaining edge and monitor state (\texttt{enable\_}, \texttt{resume\_}, \texttt{not\_level\_}, \texttt{beat\_after\_clear\_}, \texttt{follow\_over\_ms\_}).}
   \label{tab:supervisor_latches}
   \begin{tkwidebox}%
-  \small
-  \begin{tabularx}{\tkwidewidth}{@{}l >{\raggedright\arraybackslash}p{2.55in} >{\raggedright\arraybackslash}X@{}}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{2.55in} >{\raggedright\arraybackslash}X@{}}
     \toprule
     Latch & Set when & Cleared when \\
     \midrule
@@ -59,7 +59,7 @@ To neutralize burst-arrival races within a single \tkqty{1}{\kilo\hertz} tick, t
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \paragraph{Arming guards, holdback, and settling ramp}
 Arming on a rising \texttt{enable} edge transitions from \texttt{Idle} to \texttt{Active} through \tkpath{safety.cpp} (lines~228\nobreakdash--249) and the entry handoff in \tkpath{main.cpp} (lines~433\nobreakdash--443 and~628\nobreakdash--633). After a \texttt{Fault}$\to$\texttt{Idle} clear, if all drives report no fault yet not every drive has delivered an error-free heartbeat past the \tkqty{15}{\milli\second} \texttt{awaiting\_clear\_} CAN drain window (\texttt{!heardSinceClear()}, \tkpath{safety.cpp}:232), the supervisor \emph{remains in \textup{\texttt{Idle}} without faulting} and holds the pending \texttt{arm\_request\_} latch until every drive delivers a post-clear heartbeat or times out as silent. One timing gap arises during \texttt{Fault}-to-\texttt{Idle} clears: \texttt{DriverJoint::\allowbreak mayClear()} expects a CAN frame within \tkqty{100}{\milli\second} at \tkpath{joints.cpp}:116, whereas \texttt{Supervisor::\allowbreak checkDrivers()} tolerates \tkqty{200}{\milli\second} (\tkpath{safety.cpp}:327); if a drive carries a latched non-watchdog, non-estop error while its most recent CAN frame is \num{100}\nobreakdash--\tkqty{199}{\milli\second} old during \texttt{Clear~fault}, \texttt{clearAll()} silently skips that node, \texttt{idleClearAll()} preserves non-\texttt{0x4800} faults, and the subsequent \texttt{Arm} immediately re-faults \texttt{DriverError} on that node. Once ready to evaluate, violating any of three safety guards faults immediately into \texttt{Fault}:
@@ -97,12 +97,12 @@ Following Lamport's happened-before relation~\cite{lamport1978time}, let $E_{\te
 \end{equation}
 Without a satisfying echo (\mbox{$\operatorname{ack}(T) = \bot$} or \mbox{$\operatorname{ack}(T) < c$}), a telemetry frame reflects strictly the past, never command $c$'s effect. \Cref{fig:fig_causal_ack_sequence_across_tiers} shows how \texttt{dog1} maintains \cref{eq:causal_predicate} across three sequence spaces while narrowing 53\nobreakdash-bit browser counters to an 8\nobreakdash-bit serial field.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/fig05_causal_ack_sequence.pdf}
   \caption{End-to-end causal acknowledgement preserves happened-before order across four lifelines (browser app, Pi~4 bridge, Teensy~4.1, and twelve CAN drives) across three sequence spaces: client command and sync counters $c, s$ (solid), wire-allocated 8-bit sequence $u \in [1,255]$ (dashed), and microcontroller applied echo in telemetry bytes~37--39 (dash-dot). Panels show (a)~command confirmation requiring $\operatorname{ack} \ge c$ with microcontroller holdback during pending arm requests and \tkqty{2.0}{\second} telemetry-observation-gated stale-byte quarantine, (b)~side-effect-free \texttt{Sync} (\texttt{0x02}) barrier retried every \tkqty{250}{\milli\second} after an unconfirmed \texttt{Arm}, and (c)~link reset annulling a partially written UART frame with \texttt{ESC~0x00~END}.}
   \label{fig:fig_causal_ack_sequence_across_tiers}
-\end{figure}
+\end{figure*}
 
 \paragraph{Microcontroller holdback and side-effect-free \textup{\texttt{Sync}}}
 The Teensy stamps wire sequence~$u$ upon UART decode (\tkpath{firmware/src/main.cpp}:278\nobreakdash--288), advancing its applied echo \texttt{gAppliedCmdSeq} strictly \emph{after} \texttt{gSupervisor.update()} and \texttt{syncMode()} finish and \emph{only while} \texttt{!gSupervisor.armPending()} holds (\tkpath{main.cpp}:606\nobreakdash--617). Consequently, an \texttt{Idle} telemetry frame can never echo an acknowledgement for a deferred arm command that has not yet transitioned the supervisor.
@@ -130,12 +130,12 @@ On any driver change, takeover, disconnect, or link reopen, \texttt{\_reset\_ack
 
 \Cref{fig:fig_app_power_risk_latch_state_machine} maps the browser's arm sequencer and safety latches (\tkpath{app/src/main.js}, \tkpath{app/src/protocol.js}). From \texttt{Idle}, arming transmits two low ticks (\tkqty{100}{\milli\second}) before asserting \texttt{enable} on tick~3. From \texttt{Holding} (or when adopting an already-armed robot upon connection), \texttt{ArmSequencer} enters \texttt{resuming}, sending two ticks with \texttt{\{enable:true,~resume:false\}} followed by two ticks with \texttt{\{enable:true,~resume:true\}} while keeping \texttt{enable} asserted. Ticks~1\nobreakdash--2 latch \texttt{armStartSeq} immediately so lagging pre-resume \texttt{Idle} packets cannot wipe the armed state.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/fig06_app_power_risk_latches.pdf}
   \caption{Browser safety latches keep unconfirmed power risk active across disconnects, reconnects, and viewer demotion while exposing three open boundaries at commit~\texttt{3b88c5e}. Panel~(a) plots the arm statechart (\texttt{off}, \texttt{arming}, \texttt{resuming}, \texttt{on}) and waveforms; panel~(b) tabulates the four latches (\texttt{unconfirmedPowerRisk}, \texttt{localDisarmPending}, \texttt{awaitingSync}, and \texttt{backgroundDisarmBlocked}) plus \texttt{viewerIdleSafe} (\texttt{app/src/main.js}, lines~356--357). Hollow mauve triangles mark three open boundaries: (1)~reconnect after unconfirmed \texttt{Arm} from \texttt{Idle}; (2)~viewer \texttt{Disarm} during lagging \texttt{Idle}; (3)~\texttt{isRebootIdleFromArmed} omitting \texttt{syncAck~===~null}.}
   \label{fig:fig_app_power_risk_latch_state_machine}
-\end{figure}
+\end{figure*}
 
 Every arm transition must receive a causal confirmation (\texttt{ack}~$\ge c_{\text{arm}}$) with fresh telemetry (${<}\,\tkqty{500}{\milli\second}$ old) within \texttt{arm\_confirm\_ms}~$= \tkqty{500}{\milli\second}$ (the sum of the \tkqty{300}{\milli\second} command timeout and \tkqty{200}{\milli\second} feedback timeout). If the deadline expires, \texttt{pauseForCausalSync()} disarms locally \emph{without} emitting \texttt{enable:false}, locks the \texttt{\#arm} button, sets \texttt{awaitingSync}, and dispatches side-effect-free \texttt{Sync} probes every \tkqty{250}{\milli\second} until either \texttt{ack}~$\ge c_{\text{arm}}$ or \texttt{sync\_ack}~$\ge s_{\text{sync}}$ resolves the causal barrier.
 
@@ -157,12 +157,12 @@ Three browser causal boundaries remain open in \tkpath{main.js} at commit~\textt
 
 The UART3 serial channel uses RFC~1055 SLIP framing~\cite{romkey1988rfc1055} (\texttt{END~=~0xC0}, \texttt{ESC~=~0xDB}, \texttt{ESC\_END~=~0xDC}, \texttt{ESC\_ESC~=~0xDD}, bounded by both leading and trailing \texttt{END}) with a \num{64}\nobreakdash-byte maximum unframed payload and a trailing little-endian CRC-16/CCITT-FALSE checksum (polynomial \texttt{0x1021}, initial value \texttt{0xFFFF}, verified check value \texttt{0x29B1} for ASCII \texttt{"123456789"}). Unframed payload-plus-CRC lengths are \tkqty{36}{\byte} for \texttt{Command} (\texttt{0x01}, ${\le}\,\tkqty{74}{\byte}$ framed), \tkqty{4}{\byte} for \texttt{Sync} (\texttt{0x02}, ${\le}\,\tkqty{10}{\byte}$ framed), and \tkqty{42}{\byte} for \texttt{Telemetry} (\texttt{0x81}, ${\le}\,\tkqty{86}{\byte}$ framed), whose final three bytes carry \texttt{ack\_flags}, \texttt{cmd\_ack}, and \texttt{sync\_ack} (\cref{fig:fig_wire_frame_byte_layouts}; WebSocket JSON schemas appear in \cref{app:wire_formats}). Missing or untrusted joint angles encode as sentinel \texttt{INT16\_MIN} (\num{-32768}), and unseen or stale ToF readings encode as \num{0}, ensuring silent sensors never impersonate valid zero values.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/fig07_wire_frame_layouts.pdf}
   \caption{Three little-endian UART3 binary frames share one SLIP framing envelope, a \num{64}-byte unframed cap, and a 3-byte partial-write annulment trailer (\texttt{ESC~0x00~END}) across C++ and Python codecs. Panels show (a)~\texttt{Command} (\texttt{0x01}, \tkqty{34}{\byte}~$+$~\tkqty{2}{\byte} CRC, ${\le}\,\tkqty{74}{\byte}$ framed) with CRC-16/CCITT-FALSE parameters (poly \texttt{0x1021}, init \texttt{0xFFFF}, check \texttt{0x29B1} for \texttt{"123456789"}), (b)~\texttt{Sync} (\texttt{0x02}, \tkqty{2}{\byte}~$+$~\tkqty{2}{\byte} CRC, ${\le}\,\tkqty{10}{\byte}$ framed) and SLIP escapes (\texttt{END~=~0xC0}, \texttt{ESC~=~0xDB}), (c)~\texttt{Telemetry} (\texttt{0x81}, \tkqty{40}{\byte}~$+$~\tkqty{2}{\byte} CRC, ${\le}\,\tkqty{86}{\byte}$ framed; ack bytes~37--39 framed in sky blue), (d)~partial-write annulment, and (e)~the \mbox{\num{64}-byte} packet cap. The wire sequence byte $u$ framed in amber marks Pi-allocated sequences in panels~(a), (b), and~(d); joint arrays are drawn compressed, and multi-byte fields are little-endian \texttt{int16} unless marked.}
   \label{fig:fig_wire_frame_byte_layouts}
-\end{figure}
+\end{figure*}
 
 A committed cross-language differential test~\cite{mckeeman1998differential} encodes four representative packets containing embedded SLIP special bytes in both C++ and Python, asserts byte-for-byte wire identity, and confirms rejection of a single CRC bit flip. This committed test is deterministic rather than randomized; randomized SLIP resynchronization and exhaustive byte-split probes were executed independently by blind reviewers (\cref{sec:campaigns}).
 

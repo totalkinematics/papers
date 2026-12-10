@@ -27,13 +27,13 @@ Nine servos reside on a rigid dorsal deck ($138.50 \times 94.25\,\tkunit{\milli\
 \paragraph{Four-servo thumb arm and recessed IP guard}
 The thumb carries four direct-drive \texttt{XL330-M077-T} servos: thumb yaw (\texttt{G10}) mounts along the radial deck edge at $(72.0,\, 28.0,\, -13.5)\,\tkunit{\milli\meter}$ (\texttt{THUMB\_HORN}), thumb shoulder (\texttt{G11}) rides on \texttt{thumb\_carriage}, and thumb elbow (\texttt{G12}) rides on \texttt{thumb\_link1} (\tkqty{66.0}{\milli\meter}). The distal link (\texttt{thumb\_link2}, \tkqty{64.0}{\milli\meter}) drives \texttt{thumb\_saddle} through a concurrent spherical wrist (\texttt{thumb\_swivel}) riding on smooth $\varnothing\num{3.0} \times \varnothing\tkqty{2.2}{\milli\meter}$ 304 stainless bearing sleeves (\tkqty{8.7}{\milli\meter} Axis~1 sleeve pressed into the thumb saddle and \tkqty{5.7}{\milli\meter} Axis~3 axial collar with \tkqty{0.20}{\milli\meter} locked play), keeping ball-link misalignment inside its $\pm\ang{22}$ cone across both hand sizes~\cite{cempini2013selfalignment}. The fourth actuator (\texttt{G13}, \texttt{servo\_thumb\_ip}) mounts on the outer ($+Y$) saddle bed with its short end distal ($+Z$) and its body recessed by \tkqty{-4.5}{\milli\meter} (\texttt{THUMB\_IP\_SERVO\_X\_SHIFT}) behind flush anti-pinch guard lips (\tkqty{2.0}{\milli\meter} in $X$, \tkqty{10.0}{\milli\meter} in $Z$), driving \texttt{thumb\_ip\_link} 1:1 through a dorsal parallelogram (\texttt{crank\_ip} and \texttt{thumb\_ip\_coupler}). \Cref{tab:mechanism_inventory} summarizes the complete mechanical architecture, printable inventory, and BOM.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
 \centering
 \caption{Mechanism architecture, printable inventory, and BOM summary for \texttt{glove1} (independently reviewed R11 baseline \texttt{3239eae} and provisional R12 \texttt{9564dd1}). All masses are computed solid volumes (\tkqty{1.27e-3}{\gram\per\cubic\milli\meter} PETG, \tkqty{1.21e-3}{\gram\per\cubic\milli\meter} TPU); no parts have been fabricated or weighed.}
 \label{tab:mechanism_inventory}
-\small\setlength{\tabcolsep}{5pt}%
+\footnotesize\setlength{\tabcolsep}{5pt}%
 \begin{tkwidebox}
-\begin{tabularx}{\tkwidewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
 \toprule
 \tklabel{Subsystem / metric} & \tklabel{Verified specification (source commit)} \\
 \midrule
@@ -49,7 +49,7 @@ Core BOM (\texttt{3239eae}) & \$\num{676.77}~USD across 28 lines (\$\num{123.23}
 \bottomrule
 \end{tabularx}
 \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \paragraph{Operating modes and computed force safety envelope}
 At boot, a hardware jumper on the OpenRB-150 controller selects between two actuator current ceilings~\cite{tk2026p12}: \emph{worn mode} (\tkqty{155}{\milli\ampere}, \tkqty{0.07}{\newton\meter}) whenever a human hand occupies the exoskeleton, and \emph{execution mode} (\tkqty{318}{\milli\ampere}, \tkqty{0.10}{\newton\meter}) only when unworn on a robot arm. Because the \texttt{XL330} senses current on its \tkqty{5.0}{\volt} DC supply bus rather than inside the motor winding, stalled PWM operation at duty cycle $D \in [0,1]$ yields output torque $\tau = D\,\tau_{\text{stall}}$ while drawing supply current $I = D^2\,I_{\text{stall}}$. Eliminating $D$ gives the conservative square-root supply-current torque upper bound:
@@ -59,13 +59,13 @@ At boot, a hardware jumper on the OpenRB-150 controller selects between two actu
 \end{equation}
 which strictly dominates the naive linear stall approximation (\tkqty{0.146}{\newton\meter\per\ampere}) everywhere below stall. Propagating~\eqref{eq:sqrt_torque_law} through the exact linkage Jacobians across the entire Size~M and Size~L workspaces yields the computed worst-case force, torque, and contact-pressure envelope in \cref{tab:computed_force_envelope}, benchmarked against ISO/TS~15066:2016 quasi-static hand/finger limits~\cite{isots15066_2016}. Every figure in \cref{tab:computed_force_envelope} is computed analytically from current caps and nominal gearbox parameters, never evaluated on physical hardware; notably, a superseded first-generation linear current cap (\tkqty{478}{\milli\ampere}) would have delivered \tkqty{19.1}{\newton} under~\eqref{eq:sqrt_torque_law}, exceeding the \tkqty{14.0}{\newton} design target and motivating the \tkqty{155}{\milli\ampere} worn cap.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
 \centering
 \caption{Computed worst-case finger-cap force, joint torque, and contact-pressure envelope across Size~M and Size~L against ISO/TS~15066:2016 quasi-static hand and finger limits (\tkqty{140}{\newton}, \tkqty{190}{\newton\per\centi\meter\squared}). Every row is analytically computed from the square-root torque bound and linkage Jacobians, not bench-tested.}
 \label{tab:computed_force_envelope}
-\small\setlength{\tabcolsep}{3.5pt}%
+\footnotesize\setlength{\tabcolsep}{3.5pt}%
 \begin{tkwidebox}
-\begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}Xrrrrrr@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrrrr@{}}
 \toprule
 \tklabel{Operating regime (status)} & \tklabel{Torque cap} & \tklabel{Current cap} & \tklabel{Worst force} & \tklabel{\% of 140\,N} & \tklabel{Cap pressure} & \tklabel{\% of 190} \\
  & (\tkunit{\newton\meter}) & (\tkunit{\milli\ampere}) & (\tkunit{\newton}) & \tklabel{ISO limit} & (\tkunit{\newton\per\centi\meter\squared}) & \tklabel{ISO limit} \\
@@ -79,9 +79,9 @@ Firmware bypassed, stalled (computed) & 0.215 & 1470 & 34.2 & 24\% & --- & --- \
 \end{tabularx}
 \end{tkwidebox}
 \begin{tkwidebox}
-\parbox{\tkwidewidth}{\small\raggedright\smallskip Note: Worst computed single-joint operator torques at the \tkqty{155}{\milli\ampere} worn cap are $\le \tkqty{0.17}{\newton\meter}$ (abduction), $\le \tkqty{0.13}{\newton\meter}$ (MCP and PIP), and $\le \tkqty{0.14}{\newton\meter}$ (thumb); cap pressure assumes a \tkqty{2}{\centi\meter\squared} saddle contact area. Future bench pull-scale gates on \texttt{crank\_c} = \tkqty{22.0}{\milli\meter} require $\le \tkqty{324}{\gram}$ at \tkqty{155}{\milli\ampere} and $\le \tkqty{463}{\gram}$ at \tkqty{318}{\milli\ampere}.}
+\parbox{\textwidth}{\footnotesize\raggedright\smallskip Note: Worst computed single-joint operator torques at the \tkqty{155}{\milli\ampere} worn cap are $\le \tkqty{0.17}{\newton\meter}$ (abduction), $\le \tkqty{0.13}{\newton\meter}$ (MCP and PIP), and $\le \tkqty{0.14}{\newton\meter}$ (thumb); cap pressure assumes a \tkqty{2}{\centi\meter\squared} saddle contact area. Future bench pull-scale gates on \texttt{crank\_c} = \tkqty{22.0}{\milli\meter} require $\le \tkqty{324}{\gram}$ at \tkqty{155}{\milli\ampere} and $\le \tkqty{463}{\gram}$ at \tkqty{318}{\milli\ampere}.}
 \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \subsection{Size-parameterized hand models and operator ranges}
 \label{sec:hand_models}
@@ -96,13 +96,13 @@ Each finger and the thumb are modelled as chains of rigid capsules attached to a
 
 To minimize fabrication overhead across users, only \emph{four} skin-contact part families vary by hand size: \texttt{saddle\_\{M,L\}} ($\times 3$), \texttt{thumb\_saddle\_\{M,L\}} ($\times 1$), \texttt{thumb\_ip\_link\_\{M,L\}} ($\times 1$), and \texttt{thumb\_ip\_coupler\_\{M,L\}} ($\times 1$). The deck, rack, servos, pushrods, and all finger and thumb linkage arms are shared identically between Size~M and Size~L.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
 \centering
 \caption{Size-parameterized capsule hand models (\texttt{HANDS["M"]}, \texttt{HANDS["L"]}) and anatomical operator ranges (\texttt{HAND\_RANGE}). Dimensions are designer-chosen parametric envelopes with no anthropometric source in the repository.}
 \label{tab:hand_models_ranges}
-\small\setlength{\tabcolsep}{3.5pt}%
+\footnotesize\setlength{\tabcolsep}{3.5pt}%
 \begin{tkwidebox}
-\begin{tabularx}{\tkwidewidth}{@{}lrr>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}lrr>{\raggedright\arraybackslash}X@{}}
 \toprule
 \tklabel{Parameter / digit} & \tklabel{Size M} & \tklabel{Size L} & \tklabel{Units / convention} \\
 \midrule
@@ -127,7 +127,7 @@ Firmware box (\texttt{P.JOINTS}) & \multicolumn{2}{c}{Per-servo image of \texttt
 \bottomrule
 \end{tabularx}
 \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \paragraph{Collateral-ligament abduction taper and firmware box}
 In human hand anatomy, the metacarpophalangeal collateral ligaments lie eccentrically dorsal to the flexion axis, slackening in extension and tightening tautly as the knuckle flexes~\cite{xu2016biomimetic}. \texttt{glove1} encodes this biomechanical coupling explicitly via the piecewise-linear taper factor (\texttt{cad/kinematics.py:142--146}):
@@ -145,11 +145,11 @@ All 13 servo zero angles (\ang{0}, \num{2048}~counts) are calibrated to Size~M a
 \subsection{Single-source parametric pipeline and closed-form kinematics}
 \label{sec:pipeline_kinematics}
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
     \tkwidegraphic{figures/fig_cad_verification_pipeline_and_oracles.pdf}
     \caption{A single parameter module drives printable STLs, firmware limits, and two disjoint proximity engines, isolating every verification oracle and open hold. Single-source parametric CAD pipeline and pinch-verification architecture of \texttt{glove1}: \texttt{cad/parameters.py} drives CadQuery B-Rep solid generation (\texttt{cad/parts.py}), geometric-tolerance STL manifest gating against \texttt{stl/manifest.csv} (matching fresh exports to \tkqty{0.01}{\milli\meter} bounding box, \tkqty{1}{\cubic\milli\meter} volume, and \tkqty{0.1}{\gram} mass; 26 STLs at R11, 30 at provisional R12; 44 prints), closed-form kinematics (\texttt{cad/kinematics.py}), firmware joint-box synthesis (\texttt{firmware/gen\_config.py} $\to$ \texttt{firmware/config.h}), and the conservative 3D scene. Two disjoint proximity engines evaluate the scene (both also using closed-form segment and point gaps): \texttt{python-fcl} BVHs over committed printed-part STLs plus outward-circumscribed proxies for servos, pushrods, ball links, and hand capsules in \texttt{pinch(q)} and \texttt{clashes(q)}, and certified exact primal-dual, L-BFGS-B, adaptive-restart FISTA, and separating-axis (SAT) cylinder solvers called within \texttt{cad/check.py} exclusively inside \texttt{inter\_finger\_rod\_gaps()} (unit tests also invoke them directly). Parallel search oracles---including the boundary-seeded neighbour sweeps and 3-start-per-family constrained $(1+1)$-ES codified in the provisional R12 test suite (\texttt{9564dd1}; R11 used 1 start per family) after independent adversarial review uncovered the R11 boundary minima---feed exact witness re-certification, pinned regression assertions, and mutant-killing revert tests, while ten open holds (10 strict-\texttt{xfail} items from 8 decorated tests) sit beside the gate.}
     \label{fig:fig_cad_verification_pipeline_and_oracles}
-\end{figure}
+\end{figure*}
 
 \Cref{fig:fig_cad_verification_pipeline_and_oracles} maps the single-source build and verification pipeline~\cite{mehta2014cogeneration,tola2024urdf}. All geometric dimensions, hand models, joint ranges, and fabrication tolerances (chord tolerance \tkqty{0.02}{\milli\meter}, minimum wall \tkqty{1.2}{\milli\meter}, \tkqty{3.0}{\milli\meter} dowel pins, \tkqty{3.15}{\milli\meter} running bores, and \tkqty{2.95}{\milli\meter} press bores) are defined once in \tkpath{cad/parameters.py}. Building the CadQuery (OpenCASCADE) solids through \tkpath{cad/parts.py} exports watertight single-body STLs whose bounding boxes (to \tkqty{0.01}{\milli\meter}), volumes (to \tkqty{1}{\cubic\milli\meter}), and computed solid masses (to \tkqty{0.1}{\gram}) are checked against \tkpath{stl/manifest.csv} in \tkpath{tests/test_cad.py} (26~STLs at R11 \texttt{3239eae}, 30~STLs at provisional R12 \texttt{9564dd1}; 44~prints fitting a $220 \times 220 \times 250\,\tkunit{\milli\meter}$ bed; geometric-row tolerance gating rather than raw STL byte hashes).
 

@@ -2,7 +2,7 @@
 % Total Kinematics Technical Series -- Volume IV, Paper 16 of 16
 % Build: tectonic --print --keep-logs --keep-intermediates main.tex
 % =============================================================================
-\documentclass[11pt]{article}
+\documentclass[10pt,letterpaper]{article}
 
 \ExplSyntaxOn
 \msg_redirect_name:nnn {unicode-math} {mathtools-overbracket} {none}
@@ -20,7 +20,7 @@
 \g@addto@macro\url@ttstyle{%
   \def\UrlBigBreaks{\do\/}%
   \def\UrlBreaks{\do\_}%
-  \def\UrlOrds{\do\.\do\-\do\*\do\~\do\'\do\"\do\:\do\@\do\\\do\!\do\|\do\;\do\>\do\]\do\)\do\,\do\?\do\+\do\=\do\#}%
+  \def\UrlOrds{\do\.\do\-\do\*\do\~\do\'\do\"\do\:\do\@\do\\\do\!\do\|\do\;\do\]\do\)\do\,\do\?\do\+\do\=\do\#}%
   \binoppenalty=150\relax
   \relpenalty=100\relax
   \Urlmuskip=0mu\relax
@@ -41,34 +41,36 @@
 \newcommand{\doi}{doi:\nobreak\ \begingroup \urlstyle{rm}\Url}
 \hyphenation{CadQuery Open-CASCADE Cloudflare Astro Playwright Type-Script Java-Script MuJoCo WebGL Web-Assem-bly Swift-Shader Chromium Section Sections Equation Equations Table Tables Figure Figures Appendix Appendices Invariant Invariants}
 
-\renewenvironment{figure*}[1][tbp]{\begin{figure}[#1]}{\end{figure}}
-\renewenvironment{table*}[1][tbp]{\begin{table}[#1]}{\end{table}}
 
 \tkpdfmeta{Zero-Drift Multi-Robot Web Distribution and Deterministic UI-Smell Auditing}{Total Kinematics Technical Series Contributors}
 \tkseriesheader{Vol.~IV}{Paper 16}{Zero-Drift Web Portal \& UI-Smell Gate}
 
 \begin{document}
 
-\tktitleblock
+\tkarticletype{Research paper}
+\tkrunningauthor{Total Kinematics Technical Series}
+\definecolor{journalCover}{HTML}{1E3D34}
+\tkhonestytext{\tkhardwarestatement[monograph]}
+\tkkeywords{zero-drift web distribution, multi-repository CAD publishing, 16-bit mesh quantization, hidden-line WebGL2 rendering, Content Security Policy hashing, deterministic UI-smell linting, Playwright browser verification, hardware-honest robotics documentation}
+\tkfrontmatter
   {Zero-Drift Multi-Robot Web Distribution and Deterministic UI-Smell Auditing}
   {Commit-Pinned Quantized CAD Streaming, Hash-Strict Static Security, Measured Provenance Drift, and Two-Tier Interface Verification}
   {Total Kinematics Technical Series Contributors}
   {December 2026}
   {https://github.com/totalkinematics/papers}
   {Volume~IV, Paper~16 of~16}
+  {When a robotics group publishes interactive CAD models, gait previews, and benchmarks from multiple Git repositories through one portal, published assets silently drift without automated provenance checks.
+Machine-assisted front-end edits add a second hazard: visual and copy anti-patterns that pass type checkers and HTML validators.
+We analyze both hazards in the static, zero-backend portal \texttt{totalkinematics.tech}, which distributes four design-stage robots (\texttt{tk1}, \texttt{hand1}, \texttt{glove1}, and \texttt{dog1}; \cref{fig:hero}).
+The portal combines four layers: the \texttt{tkmodel} quantized B-Rep format, eight zero-drift mechanisms, a two-tier UI-smell audit, and 23~Playwright checks over local edge emulation.
+At pinned commit \texttt{65bfe3f}, nine binary archives compress \tkqty{11391764}{\byte} raw to \tkqty{3714057}{\byte} gzipped (\tkqty{67.4}{\percent} saved).
+The four geometry archives achieve $4.16\times$ compression over quantized \texttt{Uint16}, $5.88\times$ to~$7.57\times$ over uncompressed \texttt{Float32} coordinates plus triangle indices, and $2.17\times$ (\tkqty{53.9}{\percent} net wire reduction) over an apples-to-apples \texttt{Float32} \texttt{gzip -9} baseline, bounding per-axis error to $L_{\max}/\num{131070}$ (\mbox{$\le$\,\tkqty{3.82}{\micro\meter}} on a \tkqty{0.5}{\meter} link).
+Analytical checks verify opaque tokens and translucent scrims at \tkratio{4.70}{1} and \tkratio{4.64}{1} under Web Content Accessibility Guidelines (WCAG)~2.1, while the lexical linter reports zero findings across 14~UI files.
+A read-only forensic audit exposes eleven drift gaps, including a latent Python-to-TypeScript \texttt{'sphere'} schema bug, and specifies pre-release guards \texttt{C1} and \texttt{C2}.
+No physical hardware has been ordered, printed, or assembled.
+The \texttt{glove1} platform remains under a \tkqty{479}{\mega\pascal} structural hold, four portal phrases over-claim hardware status, and two-host re-export verification remains pending (\cref{sec:hardware_honesty}).}
 
 \tkteaser[fig:hero]{figures/plates/tk1-portal-hero.png}{\tkwidewidth}{All four design-stage robots decoded at a common scale (\texttt{tk1}, \texttt{dog1}, \texttt{hand1} with its \texttt{wide: true} forearm-and-palm mesh highlighted in blue, and \texttt{glove1} on a ghost human-hand reference mesh). Digital render from \texttt{public/*/model.bin.gz} (\texttt{65bfe3f}; vendor RobStride/\mbox{SO-101} geometry). Not a photograph; no hardware has been ordered, printed, or assembled.}
-
-\begingroup
-\renewcommand\title[1]{}
-\renewcommand\author[1]{}
-\renewcommand\date[1]{}
-\input{sections/00_meta_and_abstract}
-\endgroup
-
-\begin{tkhonesty}
-\tkhardwarestatement[monograph]
-\end{tkhonesty}
 
 \input{sections/01_introduction}
 \input{sections/02_related_work}

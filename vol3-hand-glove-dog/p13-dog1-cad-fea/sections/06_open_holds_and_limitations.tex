@@ -11,20 +11,20 @@ No physical hardware has been ordered, printed, machined, or assembled; every fa
 \subsection{Thirteen strict expected failures}
 \label{sec:open_xfails}
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \tkwidegraphic{figures/fig09_open_holds.pdf}
   \caption{Every open numeric pre-fabrication hold exceeds its unity capacity threshold by \tkqtyrange{1.0}{59.7}{\percent}, led by front \texttt{6801} bearing static overload at \num{1.597}$\times$ SKF $C_0$. Demand-to-capacity ratios for the numeric strict expected failures (\texttt{@pytest.mark.xfail(strict=True)}) relative to unity (vermilion dashed): front \texttt{6801} static load (\tkqty{1461.2}{\newton} vs.\ SKF \tkqty{915}{\newton}, NSK \tkqty{1040}{\newton}, Enduro \tkqty{1272}{\newton}; ratios \num{1.597}, \num{1.405}, \num{1.149}), central M4 splice bolt tension (\tkqtyrange{663.0}{708.5}{\newton} vs.\ \tkqty{625}{\newton}; \numrange{1.061}{1.134}), Shigley DE-Goodman working fatigue ($1.5/\mathrm{SF}$ for $\mathrm{SF} = 1.173$ and $1.485$; \num{1.279}, \num{1.010}), fuse lead length (\num{173.5} vs.\ \tkqty{150}{\milli\meter}; \num{1.157}), washer-pads-only elastic core (\num{0.858} and \num{0.882} vs.\ \tkqty{0.800}{\milli\meter}; \num{1.073}, \num{1.103}), and BOM totals (\$\num{2506.45} and \$\num{2561.45} vs.\ \$\num{2200}; \num{1.139}, \num{1.164}). Six non-numeric geometric and static-equilibrium holds (three D47 rope-travel cases, assembly catch-22, path-(a) overload, and D55 rim-corner crossing of \tkqty{0.195}{\milli\meter}) appear in the side column; the redundant BOM-script wrapper (\texttt{tests/test\_bom.py:59}) and one firmware balance-shift hold (\texttt{tests/test\_firmware.py:1335}) fall outside this panel. All holds are computational pre-fabrication checks, not physical hardware failures.}
   \label{fig:fig09_open_holds}
-\end{figure}
+\end{figure*}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Register of all \num{13} strict expected-failure items (\num{11} tests marked \texttt{@pytest.\allowbreak mark.\allowbreak xfail} with \texttt{strict=True}) in the eight-file CAD, BOM, and clash pytest suite at commit \texttt{27fecef} (\num{95} passed, \num{1} skipped for network check, \num{13} strict \texttt{xfail}s, and \num{0} unexpected failures; one extra firmware strict \texttt{xfail} at \texttt{tests/\allowbreak test\_\allowbreak firmware.py:1335} brings the repository total to \num{14} items across \num{12} decorators). All rows carry provenance \textbf{T} (committed test) and open-finding dagger $\dagger$.}
   \label{tab:t4_hold_register}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{4pt}%
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}l P{0.25\tkwidewidth} l L l l@{}}
+  \begin{tabularx}{\textwidth}{@{}l P{0.25\textwidth} l L l l@{}}
     \toprule
     \tklabel{\#} & \tklabel{Test file \& anchor} & \tklabel{Dec.} & \tklabel{Demand vs.\ capacity / defect summary} & \tklabel{Ratio} & \tklabel{Status} \\
     \midrule
@@ -41,7 +41,7 @@ No physical hardware has been ordered, printed, machined, or assembled; every fa
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 At commit \texttt{27fecef}, the eight-file CAD, BOM, and kinematic-clash pytest suite reports \emph{\num{95} passed, \num{1} skipped (network BOM link check), \num{13} strict \texttt{xfail}s, and \num{0} unexpected failures}.
 Those \num{13} collected items arise from \num{11} decorated test functions (since \tkpath{tests/test_rope_travel.py:26} parametrizes across three joints), and one additional strict \texttt{xfail} in the firmware test suite (\tkpath{tests/test_firmware.py:1335}, balance-shift stride clearance) gives \num{14} collected strict-\texttt{xfail} items across \num{12} decorators repository-wide.

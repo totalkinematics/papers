@@ -52,8 +52,8 @@ Rather than expanding a blind template, \tkpath{gen_config.py} runs compile-time
   \centering
   \caption{Over \num{20} compile-time structural, electrical, numerical, and stack guards in \texttt{gen\_config.py} (\num{441}~LOC at \texttt{dc9dab3} and \texttt{336cc74}) pass before writing \texttt{firmware/config.h}. All line anchors are verified against the pinned firmware-app tree.}
   \label{tab:tab01_gen_config_guards}
-  \tkwide{\small\setlength{\tabcolsep}{5pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.22in}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.52in}@{}}
+  \tkwide{\footnotesize\setlength{\tabcolsep}{5pt}%
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.22in}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.52in}@{}}
     \toprule
     Guard category & Enforced compile-time invariant & Verified source lines \\
     \midrule
@@ -87,9 +87,9 @@ stays inside physical \tkqty{180}{\degree} servo travel before trimming. For exa
   \centering
   \caption{All \num{18} active \texttt{hand1} joints stay within \tkqty{180}{\degree} worst-case servo travel and balance polarities (\num{9} negative, \num{9} positive) in \texttt{firmware/config.h:60-79} (commits \texttt{dc9dab3} and \texttt{336cc74}). Passive four-bar ratios are \texttt{PIP\_DIP\_RATIO}~$= 0.7$ (\texttt{Cpl}~$= 1$) and \texttt{THUMB\_IP\_RATIO}~$= 0.875$ (\texttt{Cpl}~$= 2$); all home angles are \tkqty{0}{\degree}.}
   \label{tab:tab02_joint_table}
-  \tkwide{\small\setlength{\tabcolsep}{4pt}%
+  \tkwide{\footnotesize\setlength{\tabcolsep}{4pt}%
   \begin{threeparttable}
-  \begin{tabularx}{\tkwidewidth}{@{}ll>{\centering\arraybackslash}p{0.72in}S[table-format=1.4,table-space-text-post=\textsuperscript{$\dagger$}]rS[table-format=3.1]ccS[table-format=+1.4]>{\raggedright\arraybackslash}X@{}}
+  \begin{tabularx}{\textwidth}{@{}ll>{\centering\arraybackslash}p{0.72in}S[table-format=1.4,table-space-text-post=\textsuperscript{$\dagger$}]rS[table-format=3.1]ccS[table-format=+1.4]>{\raggedright\arraybackslash}X@{}}
     \toprule
     Code & Joint name & {Range (\tkunit{\degree})} & {Ratio} & Sign & {Speed (\tkunit{\degree\per\second})} & Bd/Ch\textsuperscript{$\ddagger$} & Cpl & {Cross} & Source \\
     \midrule

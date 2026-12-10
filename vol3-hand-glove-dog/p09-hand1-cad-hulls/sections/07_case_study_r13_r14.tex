@@ -46,14 +46,14 @@ First, every hand-side triangle was clipped against its link's slab and grid pla
 That rebuild pruned two redundant hand cells (\num{28} $\to$ \num{26}), consolidated the table to \num{77} verified simple \num{48}-vertex polytopes (\tkqty{44951}{B} raw), and reduced straddling faces on \tkpath{wrist_hand_mount.stl} from \num{1402} to \num{996} with \num{0} protruding faces.
 Second, \tkpath{tests/test_clash.py:243-366} replaced vertex-only checking with three-pass half-space polygon subtraction (\cref{inv:containment}) guarded by the synthetic straddling-box self-test asserting ${>}\,\tkqty{0.5}{\milli\metre}$ detection.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Revision~14 slab clipping and polygon-subtraction certification eliminate all \num{524} protruding triangles on \texttt{wrist\_hand\_mount.stl} while shrinking the binary hull table.}
   \label{tab:tab14_r13_r14}
   \begin{tkwidebox}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{4pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
     \toprule
     \tklabel{Metric / attribute} & \tklabel{Revision 13 (f5c417b / cdde4fa)} & \tklabel{Revision 14 (764b939 / 1b875b0)} \\
     \midrule
@@ -69,7 +69,7 @@ Second, \tkpath{tests/test_clash.py:243-366} replaced vertex-only checking with 
     \bottomrule
   \end{tabularx}
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 Across the full revision sequence leading to commit \texttt{764b939}, iterative geometric testing also resolved the \tkqty{10.07}{\milli\metre} thumb--index opposition zone and \tkqty{51.7}{\percent} box-guard false positives, introduced pure-NumPy GJK and stacked ASME No.~0 washers to prevent \tkqty{206}{\mega\pascal}--\tkqty{354}{\mega\pascal} wrist-crimp crushing, added YZ-mirrored spools and 3D Knipex jaw clearances, and pinned \texttt{J16} yaw-sweep brackets.
 At commit \texttt{764b939}, all \num{512}/\num{512} CAD, BOM, and guide tests (\num{605}/\num{605} across all \num{16} repository suites) pass, leaving only the open helper, documentation, and tolerance items documented in \cref{sec:limitations}.

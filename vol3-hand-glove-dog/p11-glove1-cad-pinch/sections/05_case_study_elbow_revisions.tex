@@ -8,11 +8,11 @@
 
 To demonstrate how coupled boundary geometry defeats intuitive single-axis fixes, we trace the three-revision evolution of the \texttt{glove1} finger-arm elbow stack across revisions R10 (commit \texttt{f1538f1}), R11 (independently reviewed baseline, commit \texttt{3239eae}), and provisional R12 (commit \texttt{9564dd1}, under active review). \Cref{fig:fig_elbow_stack_lane_cross_sections_r10_r11_r12} compares the exact arm-local $X$-lane geometry across all three digits and revisions, with the commit-pinned revision ledger summarized at the end of this section.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
     \tkwidegraphic{figures/fig_elbow_stack_lane_cross_sections_r10_r11_r12.pdf}
     \caption{Stepping the shared R11 elbow stack uniformly in $-X$ moved the ring arm outboard but pushed the index arm toward the middle finger, whereas provisional R12 steps both outer arms outboard away from the middle finger. Arm-local $X$ intervals (\tkunit{\milli\meter}) of the elbow- and coupler-stack plates across three revisions (rows: R10 \texttt{f1538f1}, R11 \texttt{3239eae}, provisional R12 \texttt{9564dd1}) and three actuated fingers (columns: index, middle, ring); vertical position separates parts in schematic lanes and is not the $Y$ coordinate. Horizontal bars show planar-section $X$ intervals from each revision's STLs for \texttt{link1} distal, \texttt{link2} proximal blade, \texttt{coupler}, and \texttt{link2} coupler arm; metal-tone bars show the $\varnothing\tkqty{3}{\milli\meter}$ stainless dowels centred in each stack, and vertical lines mark the stack faces. Arrows indicate the direction toward the middle finger ($-X$ for index, $+X$ for ring). R10 uses unstepped shared links (\texttt{link1} distal $[+1.75, +4.25]\,\tkunit{\milli\meter}$; elbow stack \tkqty{8.5}{\milli\meter} with a \tkqty{9}{\milli\meter} dowel specified in \texttt{docs/assembly.md}; coupler stack \tkqty{5.5}{\milli\meter} with a \tkqty{5}{\milli\meter} dowel). R11 applies a common \tkqty{-1.5}{\milli\meter} step (\texttt{link1} $[+0.25, +2.75]$, \texttt{link2} blade $[-2.75, -0.25]$, \tkqty{2.0}{\milli\meter} coupler arm $[-3.75, -1.75]$, \tkqty{6.5}{\milli\meter} stack / \tkqty{6}{\milli\meter} dowel), stepping \emph{outboard} for the ring finger but \emph{inboard} toward the middle finger for the index finger. Provisional R12 steps both outer fingers asymmetrically \emph{outboard} (green outlines): index \texttt{link1} $[+4.75, +7.25]$ and \texttt{link2} $[+1.75, +4.25]$ (\tkqty{5.5}{\milli\meter} stacks / \tkqty{5}{\milli\meter} dowels); middle unchanged from R11; ring \texttt{link1} $[-2.75, -0.25]$ and \texttt{link2} $[-5.75, -3.25]$ with a \ang{+8.0} distal tip tilt (\tkqty{5.5}{\milli\meter} elbow stack / \tkqty{5}{\milli\meter} dowel; \tkqty{7.0}{\milli\meter} coupler stack / \tkqty{7}{\milli\meter} dowel). CAD lane schematic computed from repository STLs; no \texttt{glove1} hardware has been ordered, printed, or assembled.}
     \label{fig:fig_elbow_stack_lane_cross_sections_r10_r11_r12}
-\end{figure}
+\end{figure*}
 
 \subsection{The R10 corner witness and the R11 symmetric step}
 \label{sec:r10_r11}
@@ -30,13 +30,13 @@ However, stepping \texttt{link1} and \texttt{link2} with a single shared $-X$ ge
 
 During blind three-reviewer audit of R11 (\texttt{3239eae}), probing the active abduction region $\theta_{\text{mcp}} < \ang{70}$ immediately exposed severe pinch violations across both outer fingers and both hand sizes. \Cref{tab:witness_poses} lists every recorded witness across R10, R11, and R12 development (with full 13-DoF joint vectors tabulated in \cref{app:witnesses}).
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
 \centering
 \caption{Recorded pinch-clearance witnesses across R10 (\texttt{f1538f1}), R11 (\texttt{3239eae}), and R12 development (untilted barrel). Every witness lies on the domain boundary ($|\theta_{\text{abd}}| = \ang{15}\,k(\theta_{\text{mcp}})$ or the $\theta_{\text{mcp}} = \ang{90}$ corner). Local contact points are in the listed link's body frame; both \texttt{python-fcl} check distances and independent exact capsule-to-mesh distances are shown.}
 \label{tab:witness_poses}
-\small\setlength{\tabcolsep}{3pt}%
+\footnotesize\setlength{\tabcolsep}{3pt}%
 \begin{tkwidebox}
-\begin{tabularx}{\tkwidewidth}{@{}lllrrr>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}lllrrr>{\raggedright\arraybackslash}X@{}}
 \toprule
 \tklabel{Witness ID} & \tklabel{Sz (rev)} & \tklabel{Flexing (abd, mcp, pip)} & $k$ & \texttt{hand\_gap} & \tklabel{FCL / exact} & \tklabel{Closest pair \& local point} \\
  & & (deg) & & (\tkunit{\milli\meter}) & (\tkunit{\milli\meter}) & (\tkunit{\milli\meter}) \\
@@ -54,9 +54,9 @@ During blind three-reviewer audit of R11 (\texttt{3239eae}), probing the active 
 \end{tabularx}
 \end{tkwidebox}
 \begin{tkwidebox}
-\parbox{\tkwidewidth}{\small\raggedright\smallskip \textsuperscript{*}Recorded R11 \texttt{python-fcl} witness value (\tkqty{0.6452}{\milli\meter}); recomputation at the recorded $q$ yields \tkqty{0.6453}{\milli\meter} (\texttt{0.645304}~\tkunit{\milli\meter}) \texttt{python-fcl} and \tkqty{0.6570}{\milli\meter} exact. \textsuperscript{$\dagger$}\texttt{R12\_F4\_barrel} uses a different neighbour posture (middle MCP \ang{0}, PIP \ang{20}, abd \ang{8.515625}, index abd \ang{+15}) with an untilted (\ang{0}) ring barrel; the \ang{+8.0} tip tilt in provisional R12 (\texttt{9564dd1}) lifts this witness to \tkqty{3.2489}{\milli\meter} FCL / \tkqty{3.2781}{\milli\meter} exact (and \tkqty{2.9874}{\milli\meter} FCL / \tkqty{3.0123}{\milli\meter} exact at middle PIP \ang{30.0}). At \texttt{M\_F4\_min}, \texttt{M\_F1\_min}, and \texttt{L\_F1\_min}, middle is at MCP \ang{-10}, PIP \ang{0} with middle abd \ang{0.44033}, \ang{-0.78344}, and \ang{-2.0628}, respectively, and the far outer finger is splayed to $\pm\ang{15}$; full contact coordinates are $[2.75,-4.49,72.28]\,\tkunit{\milli\meter}$ (\texttt{M\_F4\_min}) and $[-3.75,-1.41,4.27]\,\tkunit{\milli\meter}$ (\texttt{M\_F1\_min}, \texttt{L\_F1\_min}). Secondary clearances to \texttt{middle\_distal} at R11 are \tkqty{1.60}{\milli\meter} (\texttt{M\_F4\_simple}), \tkqty{0.83}{\milli\meter} (\texttt{M\_F4\_min}), and \tkqty{0.77}{\milli\meter} (\texttt{M\_F1\_min}).}
+\parbox{\textwidth}{\footnotesize\raggedright\smallskip \textsuperscript{*}Recorded R11 \texttt{python-fcl} witness value (\tkqty{0.6452}{\milli\meter}); recomputation at the recorded $q$ yields \tkqty{0.6453}{\milli\meter} (\texttt{0.645304}~\tkunit{\milli\meter}) \texttt{python-fcl} and \tkqty{0.6570}{\milli\meter} exact. \textsuperscript{$\dagger$}\texttt{R12\_F4\_barrel} uses a different neighbour posture (middle MCP \ang{0}, PIP \ang{20}, abd \ang{8.515625}, index abd \ang{+15}) with an untilted (\ang{0}) ring barrel; the \ang{+8.0} tip tilt in provisional R12 (\texttt{9564dd1}) lifts this witness to \tkqty{3.2489}{\milli\meter} FCL / \tkqty{3.2781}{\milli\meter} exact (and \tkqty{2.9874}{\milli\meter} FCL / \tkqty{3.0123}{\milli\meter} exact at middle PIP \ang{30.0}). At \texttt{M\_F4\_min}, \texttt{M\_F1\_min}, and \texttt{L\_F1\_min}, middle is at MCP \ang{-10}, PIP \ang{0} with middle abd \ang{0.44033}, \ang{-0.78344}, and \ang{-2.0628}, respectively, and the far outer finger is splayed to $\pm\ang{15}$; full contact coordinates are $[2.75,-4.49,72.28]\,\tkunit{\milli\meter}$ (\texttt{M\_F4\_min}) and $[-3.75,-1.41,4.27]\,\tkunit{\milli\meter}$ (\texttt{M\_F1\_min}, \texttt{L\_F1\_min}). Secondary clearances to \texttt{middle\_distal} at R11 are \tkqty{1.60}{\milli\meter} (\texttt{M\_F4\_simple}), \tkqty{0.83}{\milli\meter} (\texttt{M\_F4\_min}), and \tkqty{0.77}{\milli\meter} (\texttt{M\_F1\_min}).}
 \end{tkwidebox}
-\end{table}
+\end{table*}
 
 The physical mechanism is straightforward once visualized in 3D. When an outer finger flexes to mid-MCP ($\theta_{\text{mcp}} \in [\ang{43.0}, \ang{50.0}]$) with full PIP curl ($\theta_{\text{pip}} = \ang{100.0}$), \eqref{eq:abduction_taper} yields $k \in \{0.54, 0.49, 0.47, 0.40\}$, permitting exact inward abductions of \ang{-8.10}, \ang{+7.35}, \ang{-7.05}, and \ang{+6.00}---every single witness sitting precisely on the taper face $|\theta_{\text{abd}}| = \ang{15}\,k(\theta_{\text{mcp}})$. Because the flexing finger's middle and distal phalanges curl palmarly ($-Y$) beneath the plane of the extended middle finger ($\theta_{\text{mcp}} = \ang{-10}$, $\theta_{\text{pip}} = \ang{0}$), the human digits clear one another cleanly ($\texttt{hand\_gap} = \num{1.5e-5}$, \num{2e-6}, and \num{9e-6}\,\tkunit{\milli\meter} at the three deep minima, and \tkqty{0.206931}{\milli\meter} at the interior-friendly \texttt{M\_F4\_simple}), so \texttt{Scene.admissible(q)} evaluates to \texttt{True}. Above the hand, however, the rigid overhead arm yaws \ang{7}--\ang{8} about its dorsal abduction pivot over an $\approx \tkqty{80}{\milli\meter}$ lever arm from \texttt{LANE\_Z}, sweeping the elbow hub laterally by $\approx$~\num{3.5}--\tkqty{4.0}{\milli\meter} directly toward the middle finger's dorsal surface. On Size~M, \texttt{python-fcl} clearance collapses to \tkqty{0.5618}{\milli\meter} (exact \tkqty{0.5683}{\milli\meter}; \texttt{ring\_link1} $+X$ elbow hub to \texttt{middle\_middle}) and \tkqty{0.6452}{\milli\meter} (recomputed \tkqty{0.6453}{\milli\meter}, exact \tkqty{0.6570}{\milli\meter}; \texttt{index\_link2} elbow/coupler hub to \texttt{middle\_middle}); on Size~L, the wider \tkqty{23}{\milli\meter} knuckle spacing still cannot prevent \texttt{index\_link2} from dipping just under the margin at \tkqty{1.9938}{\milli\meter} (\texttt{python-fcl}; exact \tkqty{2.0238}{\milli\meter}).
 
@@ -74,13 +74,13 @@ Because the index finger borders open radial air on $+X$ and the ring finger hol
 
 \Cref{tab:revision_ledger} compiles the commit-pinned revision ledger across R10, R11, and provisional R12.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
 \centering
 \caption{Commit-pinned revision ledger for the \texttt{glove1} \texttt{cad-docs} elbow-stack evolution. R11 (\texttt{3239eae}) is the converged independently reviewed baseline; R12 (\texttt{9564dd1}) is provisional and under active review.}
 \label{tab:revision_ledger}
-\small\setlength{\tabcolsep}{4pt}%
+\footnotesize\setlength{\tabcolsep}{4pt}%
 \begin{tkwidebox}
-\begin{tabularx}{\tkwidewidth}{@{}ll>{\raggedright\arraybackslash}p{3.9cm}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}p{3.9cm}l>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
 \tklabel{Rev} & \tklabel{Commit} & \tklabel{Elbow geometry change} & \tklabel{STLs / mass} & \tklabel{Automated suite} & \tklabel{Independent review status} \\
 \midrule
@@ -91,9 +91,9 @@ R12 & \texttt{9564dd1}\textsuperscript{$\dagger$} & Outboard outer links (idx \t
 \end{tabularx}
 \end{tkwidebox}
 \begin{tkwidebox}
-\parbox{\tkwidewidth}{\small\raggedright\smallskip \textsuperscript{$\dagger$}All R12 clearance floors (\tkqty{2.621}{\milli\meter} M / \tkqty{4.014}{\milli\meter} L links) remain provisional pending resolution of Reviewer~A's per-servo-box ring-elbow fold-collision finding ($\alpha-\beta \le \ang{42.163}$) and completion of Reviewers~B and~C.}
+\parbox{\textwidth}{\footnotesize\raggedright\smallskip \textsuperscript{$\dagger$}All R12 clearance floors (\tkqty{2.621}{\milli\meter} M / \tkqty{4.014}{\milli\meter} L links) remain provisional pending resolution of Reviewer~A's per-servo-box ring-elbow fold-collision finding ($\alpha-\beta \le \ang{42.163}$) and completion of Reviewers~B and~C.}
 \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \paragraph{Provisional status and open R12 findings}
 Every R12 result from commit \texttt{9564dd1} is explicitly \emph{provisional}. At snapshot time, one independent reviewer (Reviewer~A) scored \texttt{9564dd1} at $8/10$ (\texttt{NEEDS\_WORK}) while Reviewers~B and~C remained in progress. Reviewer~A identified one major issue---\texttt{ring\_link1} and \texttt{ring\_link2} collide (\tkqty{0.000}{\milli\meter}) when the elbow folds far enough that $\alpha - \beta \le \ang{42.1630}$ (fold $\ge \ang{137.837}$), a fold excluded by \texttt{HAND\_RANGE} ($\alpha - \beta \ge \ang{54.67}$) but admitted by the independent per-servo box \texttt{P.JOINTS}, and missed by the R12 fold regression test because that test swept the opposite elbow sign branch---plus two minor issues: an admissible Size~M posture with middle PIP at \ang{30.0} reduces ring-barrel clearance to \tkqty{2.9874}{\milli\meter} (\texttt{python-fcl}; exact \tkqty{3.0123}{\milli\meter}, still above the \tkqty{2.50}{\milli\meter} links floor, while refuting the draft documentation claim ``$\ge \tkqty{3.24}{\milli\meter}$''), alongside minor rounding slips. Because resolving the fold collision may modify \texttt{link1\_ring} or \texttt{link2\_ring}, all R12 figures and minima remain provisional and must be re-rendered at the converged commit (\cref{sec:open_holds}).

@@ -17,14 +17,14 @@ Per-group masses apply full \tkqty{100}{\percent} infill polymer densities (\tkq
 Every part fits inside a standard \qtyproduct{220 x 220 x 250}{\milli\metre} desktop FDM build envelope, with the split forearm clamshells and diagonally oriented spine accounting for \tkqty{61.0}{\percent} of total printed polymer mass.
 Across three clean rebuilds of \tkpath{cad/build_all.py}, all \num{55} exported STL binaries and \tkpath{stl/manifest.csv} remained byte-identical, while \num{24} unmodified parts retained identical digests relative to the repository \texttt{main} baseline.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{All \num{55} watertight STL files (\num{70} printable instances) total \tkqty{534493}{\milli\metre\cubed} and \tkqty{678.76}{\gram} solid polymer upper bound across eight functional groups at commit \texttt{764b939}.}
   \label{tab:tab09_manifest_groups}
   \begin{tkwidebox}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{3.4pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}lccccS[table-format=6.0]S[table-format=3.2]>{\raggedright\arraybackslash}X@{}}
+  \begin{tabularx}{\textwidth}{@{}lccccS[table-format=6.0]S[table-format=3.2]>{\raggedright\arraybackslash}X@{}}
     \toprule
     \tklabel{Group} & \tklabel{Files} & \tklabel{Qty} & \tklabel{PETG/TPU} & \tklabel{Upd/Lck} & {\tklabel{Vol. [\tkunit{\milli\metre\cubed}]}} & {\tklabel{Mass [\tkunit{\gram}]}} & \tklabel{Representative parts} \\
     \midrule
@@ -42,7 +42,7 @@ Across three clean rebuilds of \tkpath{cad/build_all.py}, all \num{55} exported 
   \end{tabularx}
   \end{tkwidebox}
   \pnotenote{Aggregated from \tkpath{stl/manifest.csv} at commit \texttt{764b939}. Upd/Lck counts files updated versus byte-identical relative to \texttt{main}. Group masses round individually from an exact unrounded total of \tkqty{678.759}{\gram} (\tkqty{678.76}{\gram}).}
-\end{table}
+\end{table*}
 
 \subsection{Programmatic structural fastener stack}
 \label{sec:app_fasteners}
@@ -54,14 +54,14 @@ During assembly, tightening torque on \texttt{M3} brass heat-set inserts is capp
 All \num{11} fastener counts feed directly into \tkpath{bom/bom.csv} and the step-by-step hardware trays checked by \tkpath{tests/test_guide.py} so CAD boss geometry, BOM quantities, and assembly instructions cannot drift apart.
 Changing any flange thickness or insert depth in \tkpath{cad/parameters.py} updates the selected ISO~4762 screw length and triggers an immediate BOM parity failure until \tkpath{bom/bom.csv} is updated to match.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{All \num{11} programmatically derived structural screw stacks enforce \tkqty{0.5}{\milli\metre} blind-hole bottom clearance and at least $1.0d$ thread engagement in inserts or nuts.}
   \label{tab:tab10_fasteners}
   \begin{tkwidebox}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{4pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}llc>{\raggedright\arraybackslash}p{3.65cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.15cm}@{}}
+  \begin{tabularx}{\textwidth}{@{}llc>{\raggedright\arraybackslash}p{3.65cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.15cm}@{}}
     \toprule
     \tklabel{Key} & \tklabel{Screw} & \tklabel{Qty} & \tklabel{Joint location} & \tklabel{Stack derivation} & \tklabel{Engagement} \\
     \midrule
@@ -80,7 +80,7 @@ Changing any flange thickness or insert depth in \tkpath{cad/parameters.py} upda
   \end{tabularx}
   \end{tkwidebox}
   \pnotenote{Excludes the \num{15} installed \texttt{M2} and \num{3} installed \texttt{M3} servo horn center screws (\cref{sec:sys_bom}).}
-\end{table}
+\end{table*}
 
 \FloatBarrier
 \subsection{Reproducibility commands}
@@ -91,15 +91,15 @@ Before running any \texttt{papers} row, export \tkpath{HAND1_REPO} pointing to t
 Each figure script resolves the pinned render commit \texttt{f8315ea} automatically through \tkpath{figures/_p09_common.py}: if \tkpath{HAND1_REPO} is checked out at \texttt{f8315ea}, the working tree is read directly; if \tkpath{HAND1_REPO} is checked out at \texttt{764b939} or any branch whose object database contains \texttt{f8315ea}, \tkpath{_p09_common.py} extracts \texttt{f8315ea} into a temporary read-only snapshot removed on exit and verifies every STL and hull blob digest against both \texttt{f8315ea} and \texttt{764b939} (where all \num{55} STLs and \tkpath{cad/_collision_hulls.py} are byte-identical).
 Every command runs under \texttt{python3 -B} with single-threaded BLAS (\texttt{OMP}, \texttt{OPENBLAS}, \texttt{VECLIB}, and \texttt{NUMEXPR} thread caps set to~\num{1}), headless rendering (\texttt{MPLBACKEND=Agg}), and bytecode caching disabled (\texttt{-B}).
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Every verification check, rendered plate, and data graphic in this paper reproduces from repository-relative scripts pinned to committed geometry.}
   \label{tab:tab13_repro_commands}
   \begin{tkwidebox}
-  \small
+  \footnotesize
   \renewcommand{\arraystretch}{0.94}%
   \setlength{\tabcolsep}{3.0pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{2.20cm}>{\raggedright\arraybackslash}p{1.08cm}>{\raggedright\arraybackslash}X@{}}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.20cm}>{\raggedright\arraybackslash}p{1.08cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \tklabel{Artifact} & \tklabel{Repo} & \tklabel{Repository-relative script or command (from repo root)} \\
     \midrule
@@ -122,7 +122,7 @@ Every command runs under \texttt{python3 -B} with single-threaded BLAS (\texttt{
   \end{tabularx}
   \end{tkwidebox}
   \pnotenote{Invoke each Python script as \texttt{python3 -B <script>} from the listed repository root. Run \texttt{tkhand} rows at commit \texttt{764b939}. For \texttt{papers} rows, first run \texttt{export HAND1\_REPO=<tkhand>} pointing to \texttt{764b939}, \texttt{f8315ea}, or any checkout containing \texttt{f8315ea}; \tkpath{figures/_p09_common.py} reads \texttt{f8315ea} deterministically without modifying \texttt{HAND1\_REPO}.}
-\end{table}
+\end{table*}
 
 Re-executing the figure scripts under these single-threaded environment caps reproduces every PDF, PNG, and JSON manifest byte-for-byte.
 Running \texttt{python3 -B} on \tkpath{_design_system/tk_plot_style.py} with \texttt{--audit} verifies palette contrast, colour-vision separation, and LaTeX token parity across the full figure suite.

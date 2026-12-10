@@ -13,12 +13,12 @@ All campaign, sweep, mutation, and cross-repository totals reported below are re
 Every candidate commit on the \tkpath{firmware-app} slice must clear five release gates executed in isolated temporary clones.
 Table~\ref{tab:release_gates} summarizes the results at evidence pin \texttt{be72db4} and adjacent commits \texttt{5f38a93}, \texttt{c674d2f}, and \texttt{5939fb4}.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{All five release gates pass at \texttt{be72db4} with zero skipped tests, zero compiler warnings, and empty sanitizer diagnostics. Mandatory release-gate outcomes across commits (primary evidence pin \texttt{be72db4}).}
   \label{tab:release_gates}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.34in}@{}}
+  \tkwide{\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.34in}@{}}
     \toprule
     Gate & Verification command or target & Observed outcome \\
     \midrule
@@ -33,7 +33,7 @@ Table~\ref{tab:release_gates} summarizes the results at evidence pin \texttt{be7
     5. Hygiene      & Path-leak grep and diff provenance from \texttt{eeb437d} & PASS: 0 path leaks; 25 files, 0 CAD files \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 Host builds compile the embedded C++ core (\tkpath{controller.cpp}, \tkpath{dxl2.h}, and \tkpath{serial_tx.hpp}) across \texttt{-O0}, \texttt{-O1}, \texttt{-O2}, \texttt{-O3}, and \texttt{-Os} under ASan \citep{serebryany2012asan} and UBSan \citep{dietz2015integer} for two reasons.
 First, sanitizers catch memory-safety errors, signed overflow, null dereferences, and shift UB during the 3,311-line host suite (\tkpath{firmware_host_test.cpp}, covering 2,000 random and boundary commands per mode) and all replay campaigns.
@@ -58,7 +58,7 @@ A 47-line replay driver (\texttt{tests/firmware\_replay.cpp}) and our vendored v
 The fake bus enforces \texttt{XL330} register semantics: EEPROM writes fail unless torque is off, writing \texttt{OPERATING\_MODE} copies \texttt{CURRENT\_LIMIT} into \texttt{GOAL\_CURRENT}, goals above \texttt{CURRENT\_LIMIT} trigger bus refusal, and the \tkqty{100}{\milli\second} bus watchdog drops torque when unpetted.
 Defaults start at \texttt{CURRENT\_LIMIT}~$=$ \tkqty{1750}{\milli\ampere} and \texttt{RETURN\_DELAY}~$=$ \tkqty{500}{\micro\second}, and the plant is static (positions move only via script directives).
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \begin{tikzpicture}[
     x=1cm, y=1cm,
@@ -117,7 +117,7 @@ Defaults start at \texttt{CURRENT\_LIMIT}~$=$ \tkqty{1750}{\milli\ampere} and \t
   \includegraphics[width=\linewidth]{figures/fig_differential_replay_fuzz_architecture_421456_replies.pdf}
   \caption{The host-compiled C++ core and Python \texttt{SimController} returned byte-identical replies across all four vendored differential campaigns at \texttt{be72db4}; parity proves mutual agreement, not conformance to an external specification. Software verification only. \textbf{(a)}~Replay harness linking unmodified firmware sources under ASan and UBSan against \texttt{fake\_bus.hpp}. \textbf{(b)}~Verified reply counts per build tier with zero divergences.}
   \label{fig:fig_differential_replay_fuzz_architecture_421456_replies}
-\end{figure}
+\end{figure*}
 
 Each replay script combines wire commands with test-harness directives.
 Control directives set the 32-bit clock via \mbox{\texttt{\# start <ms>}} (including near-wrap values $2^{32}-1$ and \num{4294967000} to \num{4294967295}), switch modes with \mbox{\texttt{\# execution}} and \mbox{\texttt{\# begin}}, and step time via \mbox{\texttt{@ <ms>}}.
@@ -130,12 +130,12 @@ Both the C++ binary and \texttt{SimController} consume the same script, and the 
 Table~\ref{tab:differential_campaigns} lists all seven vendored differential and framing campaigns at commit \texttt{be72db4}.
 Because \texttt{firmware/}, \texttt{app/sim.py}, \texttt{tests/fake\_bus.hpp}, and the replay driver (\texttt{tests/}\allowbreak\texttt{firmware\_replay.cpp}) stay byte-identical across \texttt{56488ba}, \texttt{5f38a93}, \texttt{be72db4}, \texttt{c674d2f}, and \texttt{5939fb4}, every result holds across all five revisions.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{No campaign produced a reply divergence, bus refusal, or sanitizer diagnostic; every count is reproduced from \texttt{be72db4} by \texttt{scripts/run\_p12\_verification.py}. Host-compiled C++17 (ASan and UBSan) versus Python \texttt{SimController} differential replay and framing campaigns.}
   \label{tab:differential_campaigns}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}l >{\raggedright\arraybackslash}X S[table-format=4.0] S[table-format=6.0] >{\raggedright\arraybackslash}X@{}}
+  \tkwide{\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X S[table-format=4.0] S[table-format=6.0] >{\raggedright\arraybackslash}X@{}}
     \toprule
     Suite & Campaign scope (\texttt{be72db4}) & {Scripts} & {Replies} & Verified invariants and totals \\
     \midrule
@@ -154,7 +154,7 @@ Because \texttt{firmware/}, \texttt{app/sim.py}, \texttt{tests/fake\_bus.hpp}, a
     Framing fuzz & \texttt{ReplyTx} + \texttt{dxl2.h} (\texttt{-O2}, ASan+UBSan) & \multicolumn{1}{r}{---} & \multicolumn{1}{r}{---} & 10,000 \texttt{ReplyTx} ops (3,011 lines: 224 delivered, 2,285 clean drops, 502 poisoned drops, 0 forged/spliced) + 5,000 \texttt{dxl2} packets (986 valid, 4,014 rejected, 992 \texttt{0x80} alerts, 0 false accepts) \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 Two methodological notes accompany Table~\ref{tab:differential_campaigns}.
 First, every reply in both the 1,500-script grammar campaign (115,531 replies per tier across 22 classes) and the 600-script bus-fault campaign (36,112 replies across 19 classes) is itemized completely with zero unrecorded classes (Appendix~\ref{app:fuzz}, Figure~\ref{fig:fig_fuzz_reply_class_coverage_seeds_0_299}).

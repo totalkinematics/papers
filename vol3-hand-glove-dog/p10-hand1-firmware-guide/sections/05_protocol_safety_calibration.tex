@@ -17,8 +17,8 @@ The serial link (\tksrc{controller.h}{1-23} and \tksrc{controller.cpp}{212-421} 
   \centering
   \caption{All \num{12} \texttt{hand1} ASCII command forms enforce fail-closed refusals, and only \texttt{H}, \texttt{E}, \texttt{S}, and \texttt{P} refresh the \tkqty{300}{\milli\second} watchdog timer (\texttt{firmware/src/controller.cpp:212-421}). Empty \num{0}\nobreakdash-byte lines produce no reply (\texttt{LineReader::NONE}, \texttt{:121-128}), whereas whitespace-only lines return \texttt{ERR empty command} (\texttt{:230-233}).}
   \label{tab:tab03_command_protocol}
-  \tkwide{\small\setlength{\tabcolsep}{5pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{0.88in}>{\raggedright\arraybackslash}p{1.94in}c>{\raggedright\arraybackslash}X@{}}
+  \tkwide{\footnotesize\setlength{\tabcolsep}{5pt}%
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.88in}>{\raggedright\arraybackslash}p{1.94in}c>{\raggedright\arraybackslash}X@{}}
     \toprule
     Command & Accepted reply grammar & Refresh & Fail-closed refusal conditions \\
     \midrule

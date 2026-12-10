@@ -8,15 +8,15 @@
 This appendix lists every numerical constant, tolerance, and gate parameter in the committed \texttt{dog1} mechanics pipeline (\cref{tab:t1_solver_anchors}), anchored to repository-relative file-and-line locations at commit \texttt{27fecef} (full SHA \texttt{27fe\allowbreak cefc\allowbreak 9ec7\allowbreak 8ef7\allowbreak d4d3\allowbreak 71b7\allowbreak d75d\allowbreak ec09\allowbreak 0f9f\allowbreak c4c5}) and following the smoothed-aggregation AMG~\cite{vanek1996saamg} and L-BFGS-B~\cite{byrd1995lbfgsb} formulations in \cref{sec:fe_pipeline}.
 Every row in \cref{tab:t1_solver_anchors} maps directly to pure Python, NumPy, and SciPy source code committed inside \tkpath{cad/} with zero external finite-element binaries, ensuring that every mesh tolerance, aggregate size, relaxation weight, and stopping residual can be audited directly against the repository tree.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Solver parameters, numerical constants, and repository-relative code anchors at commit \texttt{27fecef}. Every row carries provenance \textbf{C} (committed code).}
   \label{tab:t1_solver_anchors}
-  \small
+  \footnotesize
   \renewcommand{\arraystretch}{0.92}%
   \setlength{\tabcolsep}{4pt}%
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}P{0.20\tkwidewidth} L P{0.31\tkwidewidth} c@{}}
+  \begin{tabularx}{\textwidth}{@{}P{0.20\textwidth} L P{0.31\textwidth} c@{}}
     \toprule
     \tklabel{Stage / parameter} & \tklabel{Committed value} & \tklabel{Repo-relative anchor} & \tklabel{Prov.} \\
     \midrule
@@ -41,7 +41,7 @@ Every row in \cref{tab:t1_solver_anchors} maps directly to pure Python, NumPy, a
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \section{Full refinement, composite-drum, and print-set tables}
 \label{sec:app_refinement}
@@ -53,14 +53,14 @@ Provenance codes denote committed code (\textbf{C}), committed tests (\textbf{T}
 \Cref{tab:t3_carrier_refinement} compiles all gated and unconstrained front-left ($h = \tkqty{2.0}{\milli\meter}$ and $h = 4/3\,\tkunit{\milli\meter}$) and mirrored front-right ($h = \tkqty{2.0}{\milli\meter}$) pitch-carrier metrics under $0.75\times$ FFF-derated PETG.
 Reported entries cover voxel volume conservation, motor-plate rotational stiffness, pad-fixed stiffness floors, bore-slip sensitivities, and monolithic moment-equilibrium residuals.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Complete pitch-carrier refinement table for $0.75\times$ FFF-derated PETG ($E_{\mathrm{eff}} = \tkqty{1575}{\mega\pascal}$, mandatory \texttt{A+} outboard winding unless noted). FR $h = \tkqty{2.0}{\milli\meter}$ is the committed mirror-side gate run, not an independent refinement level.}
   \label{tab:t3_carrier_refinement}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{4pt}%
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}L P{0.18\tkwidewidth} P{0.12\tkwidewidth} P{0.18\tkwidewidth} P{0.17\tkwidewidth}@{}}
+  \begin{tabularx}{\textwidth}{@{}L P{0.18\textwidth} P{0.12\textwidth} P{0.18\textwidth} P{0.17\textwidth}@{}}
     \toprule
     \tklabel{Metric (FL carrier unless noted)} & \tklabel{FL $h = 2.0$} & \tklabel{FL $h = 4/3$} & \tklabel{FR $h = 2.0$} & \tklabel{Prov. / notes} \\
     \midrule
@@ -82,19 +82,19 @@ Reported entries cover voxel volume conservation, motor-plate rotational stiffne
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \paragraph{Hip-block refinement and multi-material elastic core}
 \Cref{tab:t3_hip_refinement} records the three-level front hip-block mesh sequence ($h = 2.0$, $1.5$, and \tkqty{1.25}{\milli\meter}), contrasting gated upper-inboard runs against unconstrained \texttt{all4} and unpinned-cantilever sensitivities, followed by the two-mesh bonded versus washer-pad elastic-core comparison.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Complete front hip-block three-level refinement ($h = 2.0$, $1.5$, and \tkqty{1.25}{\milli\meter}) and multi-material elastic-core coupling ($h = 2.0$ and \tkqty{2.5}{\milli\meter}). Bare \tkqty{12}{\milli\meter} steel shaft flex ($+\tkqty{0.074}{\milli\meter}$ preload / $+\tkqty{0.140}{\milli\meter}$ landing) is added in series. Dagger $\dagger$ marks open findings.}
   \label{tab:t3_hip_refinement}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{4pt}%
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}L P{0.13\tkwidewidth} P{0.12\tkwidewidth} P{0.11\tkwidewidth} P{0.19\tkwidewidth}@{}}
+  \begin{tabularx}{\textwidth}{@{}L P{0.13\textwidth} P{0.12\textwidth} P{0.11\textwidth} P{0.19\textwidth}@{}}
     \toprule
     \tklabel{Metric (front hip block, $0.75\times$ PETG)} & \tklabel{$h = 2.0$} & \tklabel{$h = 1.5$} & \tklabel{$h = 1.25$} & \tklabel{Prov. / notes} \\
     \midrule
@@ -117,19 +117,19 @@ Reported entries cover voxel volume conservation, motor-plate rotational stiffne
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \paragraph{Composite small-drum modulus sweep and ab/ad bearing loads}
 \Cref{tab:a2_small_drum_6801} tabulates the dual-modulus PET-CF composite-drum stress sweep ($E_{\mathrm{petcf}} = 3500$ and \tkqty{5000}{\mega\pascal}) alongside exact 2D $(Y,Z)$ vector loads on the front \texttt{6801} ab/ad bearing across preload, working stance, and landing states.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Composite small-drum $E_{\mathrm{petcf}}$ modulus sweeps (\texttt{cad/\allowbreak build\_\allowbreak capstan.py}) and front \texttt{6801} exact 2D $(Y,Z)$ vector bearing loads (\texttt{cad/\allowbreak build\_\allowbreak hip.py}, \tkqty{57.0}{\milli\meter} span). Dagger $\dagger$ marks open holds.}
   \label{tab:a2_small_drum_6801}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{4pt}%
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}L P{0.17\tkwidewidth} P{0.17\tkwidewidth} P{0.26\tkwidewidth}@{}}
+  \begin{tabularx}{\textwidth}{@{}L P{0.17\textwidth} P{0.17\textwidth} P{0.26\textwidth}@{}}
     \toprule
     \tklabel{Component / load case} & \tklabel{Nominal 3500 MPa} & \tklabel{Upper 5000 MPa} & \tklabel{Limit / status (prov.)} \\
     \midrule
@@ -146,7 +146,7 @@ Reported entries cover voxel volume conservation, motor-plate rotational stiffne
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \paragraph{Complete 28-STL print set}
 \Cref{fig:fig10_print_set} renders all \num{28} committed STLs at a uniform 1:10 scale, visually separating the \num{6} non-structural parts cleared to print from the \num{22} load-bearing and capstan components held pending pre-fabrication redraw.
@@ -165,20 +165,20 @@ Between Rounds~1 and~10, blind three-reviewer auditing triggered major structura
 At pinned commit \texttt{27fecef}, Round~10 reached zero critical and zero major findings across all three blind seats: Reviewer~1 scored \num{8} provisional with \num{5} minor items, Reviewer~2 scored \num{9} provisional with \num{2} minor items plus the 2D circular-bore ADMM verification, and Reviewer~3 scored \num{9} provisional with \num{4} minor items.
 Round~10 remains provisional pending closure of those minor findings, and all review scores are qualitative engineering judgments rather than physical measurements.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \tkwidegraphic{figures/fig11_review_rounds.pdf}
   \caption{Blind three-reviewer CAD audit scores rise from \numrange{6}{9} in early rounds to zero critical and zero major findings in provisional Round~10 across all three seats. Score trajectory from R2 to R10 (score axis \num{6}--\num{10}, with total major and critical finding counts beneath; distinct markers and dash patterns per anonymized reviewer seat). Round~10 plots three hollow provisional markers at scores \num{8}, \num{9}, and \num{9} for Reviewers~1, 2, and~3 (\num{0} critical, \num{0} major, and \num{5}/\num{2}/\num{4} minor items). Scores represent qualitative engineering review judgments, not physical measurements.}
   \label{fig:fig11_review_rounds}
-\end{figure}
+\end{figure*}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Blind three-reviewer audit record across CAD rounds R2--R10 (scores out of 10 are qualitative review judgments, not physical measurements; R10 is provisional).}
   \label{tab:t6_review_record}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{4pt}%
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}c l r r r L@{}}
+  \begin{tabularx}{\textwidth}{@{}c l r r r L@{}}
     \toprule
     \tklabel{Round} & \tklabel{Commit} & \tklabel{Rev.~1} & \tklabel{Rev.~2} & \tklabel{Rev.~3} & \tklabel{Methodological changes triggered} \\
     \midrule
@@ -194,7 +194,7 @@ Round~10 remains provisional pending closure of those minor findings, and all re
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \section{Reproducibility and evidence ledger}
 \label{sec:app_repro}
@@ -222,14 +222,14 @@ OMP\_NUM\_THREADS=1 OPENBLAS\_NUM\_THREADS=1 VECLIB\_MAXIMUM\_THREADS=1 NUMEXPR\
   \item \emph{Deterministic monograph compilation:} run \texttt{tectonic --keep-logs main.tex} using the local relative symlink \tkpath{tk_series.sty}.
 \end{enumerate}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Consolidated evidence ledger anchoring headline quantitative claims to pinned commit \texttt{27fecef} and provenance codes (\textbf{C} committed code, \textbf{T} committed test, \textbf{G} automated gate, \textbf{R} independent probe, \textbf{A} author arithmetic).}
   \label{tab:t5_evidence_ledger}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{4pt}%
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}L P{0.30\tkwidewidth} P{0.31\tkwidewidth} c@{}}
+  \begin{tabularx}{\textwidth}{@{}L P{0.30\textwidth} P{0.31\textwidth} c@{}}
     \toprule
     \tklabel{Headline claim / metric} & \tklabel{Value at 27fecef} & \tklabel{Source anchor} & \tklabel{Prov.} \\
     \midrule
@@ -250,4 +250,4 @@ OMP\_NUM\_THREADS=1 OPENBLAS\_NUM\_THREADS=1 VECLIB\_MAXIMUM\_THREADS=1 NUMEXPR\
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
-\end{table}
+\end{table*}

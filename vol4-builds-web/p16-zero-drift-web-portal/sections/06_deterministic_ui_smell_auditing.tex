@@ -32,9 +32,9 @@ All eight rules span twelve detector branches---nine \texttt{error} and three \t
 \centering
 \caption{Every lexical detector pairs narrow syntactic triggers with explicit false-positive safeguards, delegating cross-file styling and domain over-claims to Tier~2 review. Eight-rule, twelve-branch taxonomy of \texttt{bin/lint-ui-smells.mjs} (559~lines, zero dependencies).}
 \label{tab:ui_smells}
-\small
+\footnotesize
 \tkwide{%
-\begin{tabularx}{\tkwidewidth}{@{}r >{\raggedright\arraybackslash}p{1.34in} >{\raggedright\arraybackslash}p{0.78in} L >{\raggedright\arraybackslash}p{1.42in}@{}}
+\begin{tabularx}{\textwidth}{@{}r >{\raggedright\arraybackslash}p{1.34in} >{\raggedright\arraybackslash}p{0.78in} L >{\raggedright\arraybackslash}p{1.42in}@{}}
 \toprule
 \# & Rule ID (branches) & Scope / sev. & Deterministic trigger logic & Safeguard and Tier~2 complement \\
 \midrule
@@ -69,12 +69,12 @@ Five automated harness tests cover the linter and hook (automated test evidence)
 
 \Cref{fig:fig_two_tier_lint_architecture} shows how the lexical linter pairs with interactive editing and semantic review.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \input{figures/tikz/fig_two_tier_lint_architecture}
   \caption{Pairing a sub-50-ms lexical linter (Tier~1) with independent semantic review (Tier~2) closes stylesheet blind spots that syntactic markup rules cannot see. Tier~1 combines a blocking CLI gate (exit codes 0, 1, 2) and an advisory post-edit hook (at most 6 findings, \tkqty{5}{\second} subprocess timeout inside \tkqty{10}{\second}), while Tier~2 inspects custom CSS classes like \texttt{.mono} and hardware-honesty phrasing; neither tier currently runs inside portal CI.}
   \label{fig:fig_two_tier_lint_architecture}
-\end{figure}
+\end{figure*}
 
 Tier~1a invokes \texttt{lint-ui-smells.mjs} as a blocking CLI gate for developers and CI pipelines.
 In Tier~1b, a 256-line post-edit hook (\texttt{hooks/\allowbreak ui-smell-\allowbreak guard.py}) fires on \texttt{Edit}, \texttt{Write}, and \texttt{MultiEdit}.

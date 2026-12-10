@@ -13,12 +13,12 @@
 
 \Cref{fig:fig_four_tier_control_stack} summarizes the four tiers, their message rates, the three sequence spaces, and the parallel simulation path linking the Arduino-free production firmware sources.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig02_control_stack.pdf}
   \caption{Four asynchronous tiers thread three sequence spaces---client counter $c$ (solid blue), wire byte $u$ (dashed amber), and applied echo $a$ (dash-dot sky)---from browser commands to twelve CAN drives, mirrored by a software-in-the-loop lane linking the compiled C++ firmware (\num{66}~C~ABI entry points) and generated MuJoCo model behind the unmodified Pi~4 bridge and browser app. Hardware lane (left) has never been flashed or wired.}
   \label{fig:fig_four_tier_control_stack}
-\end{figure}
+\end{figure*}
 
 \paragraph{Tier~1: zero-build browser operator application}
 The operator console is implemented as zero-build ES modules served without a package manager or bundler (\tkpath{app/serve.mjs} on Node~22+, zero npm dependencies). All DOM updates use \texttt{textContent} rather than \texttt{innerHTML}, authentication query tokens (\texttt{?token=}) are scrubbed from the browser address bar via \texttt{history.replaceState}, and deterministic UI-smell linting~\cite{tk2026p16} reports zero findings. While holding the active driver lease, the application transmits JSON~\cite{bray2017rfc8259} command frames every \tkqty{50}{\milli\second} (\tkqty{20}{\hertz}---six frames per \tkqty{300}{\milli\second} microcontroller watchdog window). Driving uses physical key codes (\tkpath{KeyW/A/S/D/Q/E}) rather than layout-sensitive characters, clears held drive keys on any modifier key, locks out driving and arming whenever the browser tab is hidden or unfocused, and filters gamepads with a \num{0.12} stick deadzone plus a release-before-press button latch carried across focus changes and reconnects. Pressing \texttt{Escape} triggers an immediate disarm from any DOM focus or modifier state.
@@ -58,20 +58,20 @@ Because ODrive \texttt{v0.5.1} does not broadcast encoder estimates spontaneousl
 \end{align}
 for a combined steady-state rate of $R_{\text{tot}} = \tkqty{5524}{\frame\per\second}$ (\cref{eq:can_tx,eq:can_rx}), plotted by message class in \cref{fig:fig_can_bus_frame_budget} and itemized by CANSimple arbitration identifier in \cref{tab:T5_can_identifiers}. Under ISO~11898-1~\cite{iso11898_1_2015} standard 11\nobreakdash-bit framing, a worst-case 8\nobreakdash-byte data frame spans \num{108}~unstuffed frame bits plus up to $\lfloor(98-1)/4\rfloor = 24$ stuff bits (\num{132}~wire bits) plus \num{3}~inter-frame-space bits, or \tkqty{135}{\micro\second} at \tkqty{1}{\mega\bit\per\second}. Using worst-case stuffing allowances of roughly \num{130}~bits per data frame and \num{50}~bits per remote frame, the design log estimates a steady-state bus load of approximately \tkqty{600}{\kilo\bit\per\second} (\tkqty{60}{\percent} of \tkqty{1}{\mega\bit\per\second}). Because no physical CAN bus capture has been recorded, this figure is strictly a design estimate rather than measured utilization.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig03_can_frame_budget.pdf}
   \caption{Twelve ODrive nodes generate \tkqty{5524}{\frame\per\second} at \tkqty{1}{\mega\bit\per\second} (\num{3902} transmitted plus \num{1622} received), leaving an estimated \tkqty{40}{\percent} bus-load margin before safety traffic. The annotated \tkqty{600}{\kilo\bit\per\second} (\tkqty{60}{\percent}) load is the design log's worst-case bit-stuffing estimate; no physical bus capture exists, and event-driven \texttt{Fault} e-stops (\tkqty{100}{\milli\second}) and \texttt{Idle} clears (\tkqty{50}{\milli\second}) are excluded from the totals.}
   \label{fig:fig_can_bus_frame_budget}
-\end{figure}
+\end{figure*}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Eight CANSimple arbitration classes carry \tkqty{5524}{\frame\per\second} across twelve ODrive nodes (\num{3902}~TX plus \num{1622}~RX, leaving an estimated \tkqty{40}{\percent} margin at \tkqty{1}{\mega\bit\per\second}). Arbitration identifiers follow $\text{ID} = (\text{node} \ll 5) \mid \text{cmd}$ for the \mbox{12-drive} budget (\texttt{C}/\texttt{A} provenance; bit-load estimate carries \texttt{P} provenance from \texttt{docs/decisions.md}, lines~1911--1916), with nodes mapped FL~1--3, FR~4--6, BL~7--9, and BR~10--12 in order ab/ad, motor~A, motor~B.}
   \label{tab:T5_can_identifiers}
   \begin{tkwidebox}%
-  \small
-  \begin{tabularx}{\tkwidewidth}{@{}l l >{\raggedright\arraybackslash}X c l S[table-format=4.0] S[table-format=4.0] c@{}}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X c l S[table-format=4.0] S[table-format=4.0] c@{}}
     \toprule
     Message class & Cmd ID & Direction & Nodes & Rate/node & {\shortstack[c]{TX\\(\tkunit{\frame\per\second})}} & {\shortstack[c]{RX\\(\tkunit{\frame\per\second})}} & Prov. \\
     \midrule
@@ -88,7 +88,7 @@ for a combined steady-state rate of $R_{\text{tot}} = \tkqty{5524}{\frame\per\se
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \paragraph{Transmit pacing and strict single-mailbox FIFO}
 Multi-mailbox CAN peripherals arbitrate pending transmissions by lowest arbitration ID unless configured otherwise, letting a lower-ID \texttt{Set\_Axis\_State} (\texttt{0x07}) frame overtake an earlier \texttt{Set\_Input\_Pos} (\texttt{0x0C}) frame and arm a drive onto a stale setpoint (\cref{tab:T5_can_identifiers}). To guarantee FIFO wire ordering, \texttt{dog1}'s FlexCAN3 driver in \tkpath{firmware/lib/can_hw/src/can_hw.cpp} routes every transmitted frame through a software \texttt{TxPacer} (\num{40}~frames held, \num{28}~reserved for the 24\nobreakdash-frame \texttt{Fault} $\to$ \texttt{Idle} clear-and-idle burst, draining at no less than \tkqty{5000}{\frame\per\second}, or \tkqty{5.0}{\frame\per\milli\second}, well above the \tkqty{3902}{\frame\per\second} periodic load), into a 64\nobreakdash-entry software outbox, and finally into a \emph{single} hardware transmit mailbox (\texttt{MB9}) backed by a 63\nobreakdash-slot software ring (\num{64}~total queued slots $\ge 40$). Periodic telemetry and setpoint polling pauses whenever safety or mode frames occupy the outbox or an arm awaits confirmation. On receive, FlexCAN3's hardware RX FIFO (\texttt{MB0}\nobreakdash--\texttt{MB7}) pushes frames via an interrupt into a 256\nobreakdash-slot single-producer/single-consumer ring stamped with ISR millisecond timestamps clamped wrap-safely against loop jitter.

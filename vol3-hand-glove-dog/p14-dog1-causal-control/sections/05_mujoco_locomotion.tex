@@ -27,12 +27,12 @@ The total simulated mass at commit~\texttt{3b88c5e} is \tkqty{7.53}{\kilo\gram},
 
 The compiled gait generator couples a diagonal trot schedule with balance-coupled half-step clamping (\cref{fig:fig_mujoco_trot_gait_diagram}), pitch-compensated ToF obstacle stopping, and dual-path foot-contact detection.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig08_trot_gait_analytic.pdf}
   \caption{The committed diagonal trot keeps commanded foot paths inside a \tkqty{100}{\milli\meter} half-step envelope that tightens linearly to \tkqty{70}{\milli\meter} under a \tkqty{30}{\milli\meter} CoM balance shift. Panel~(a): footfall phase schedule over two \tkqty{0.5}{\second} cycles (duty factor \num{0.5}; FL+BR at phase \num{0}, FR+BL at phase \num{0.5}). Panel~(b): side-view trajectory about $(\pm 230, \pm 182.5, -280)\,\tkunit{\milli\meter}$ (\tkqty{40}{\milli\meter} peak lift at \tkqty{500}{\milli\meter\per\second} and \tkqty{600}{\milli\meter\per\second}, giving \tkqty{62.5}{\milli\meter} and \tkqty{75.0}{\milli\meter} half-steps) with the \tkqty{100}{\milli\meter} limit (vermilion) and \tkqty{70}{\milli\meter} balance clamp (grey). Computed analytically; not a simulated or hardware path.}
   \label{fig:fig_mujoco_trot_gait_diagram}
-\end{figure}
+\end{figure*}
 
 \paragraph{Diagonal trot generator}
 The gait module in \tkpath{firmware/src/gait.cpp}:12, 20\nobreakdash--26, 95\nobreakdash--109 runs a symmetric diagonal trot ($T = \tkqty{0.5}{\second}$, \tkqty{2}{\hertz}, duty factor $\beta = 0.5$) with phase offsets \mbox{$\phi_{\text{FL}} = \phi_{\text{BR}} = 0$} and \mbox{$\phi_{\text{FR}} = \phi_{\text{BL}} = 0.5$} around neutral foot coordinates $(\pm 230, \pm 182.5, -280)\,\tkunit{\milli\meter}$. Velocity commands are NaN-scrubbed and clamped proportionally to \mbox{$\|(v_x, v_y)\|_2 \le \tkqty{600}{\milli\meter\per\second}$} and \mbox{$|\omega_z| \le \tkqty{1.0}{\radian\per\second}$} (preventing diagonal commands from overshooting the five-bar spread limit), then smoothed with a \tkqty{0.25}{\second} first-order filter.
@@ -74,12 +74,12 @@ The committed headless locomotion check (\tkpath{sim/dog1_sim.py}:37\nobreakdash
 
 \Cref{fig:fig_mujoco_locomotion_check_trace} plots fresh executions at commit~\texttt{3b88c5e} for both the committed \tkqty{7.53}{\kilo\gram} model (\tkqty{6.48}{\meter} distance, \tkqty{432.18}{\milli\meter\per\second} mean speed, \tkqty{2.45}{\degree} per-axis tilt, \tkqty{189.6}{\milli\meter} minimum torso clearance sampled every \num{10}~steps at \tkqty{100}{\hertz} in \tkpath{dog1_sim.py}:189 vs.\ \tkqty{189.45}{\milli\meter} true \tkqty{1}{\kilo\hertz} minimum, \tkqty{7.11}{\newton\meter} peak torque) and the uncommitted \tkqty{8.94}{\kilo\gram} CAD mass override (\tkqty{6.40}{\meter}, \tkqty{426.56}{\milli\meter\per\second}, \tkqty{7.88}{\newton\meter} peak torque).
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig09_locomotion_check_trace.pdf}
   \caption{Fresh \tkqty{15}{\second} (\mbox{\num{15000}-step}) MuJoCo checks linked to compiled C++ firmware at commit~\texttt{3b88c5e} pass every gate at both \tkqty{7.53}{\kilo\gram} (\tkqty{6.48}{\meter}, \tkqty{7.11}{\newton\meter} peak, solid blue) and the \tkqty{8.94}{\kilo\gram} override (\tkqty{6.40}{\meter}, \tkqty{7.88}{\newton\meter} peak, dashed grey). Per-cycle aggregates over \tkqty{0.5}{\second} gait cycles stay well below the \tkqty{9.4176}{\newton\meter} limit across both masses, with identical four-leg diagonal contact timing. Rigid-gear, noiseless simulation only.}
   \label{fig:fig_mujoco_locomotion_check_trace}
-\end{figure}
+\end{figure*}
 
 Five explicit simulation idealizations keep every MuJoCo locomotion result strictly provisional~\cite{peng2018sim2real,hwangbo2019legged}:
 (i)~actuators model a rigid $9.6{:}1$ gear rather than a compliant Dyneema capstan transmission exhibiting rope stretch, creep, and slip~\cite{townsend1988cable,werkmeister2007capstan};
@@ -89,13 +89,13 @@ Five explicit simulation idealizations keep every MuJoCo locomotion result stric
 (v)~locomotion performance is tuned specifically to $K_{\mathrm{p}} = \tkqty{80}{\newton\meter\per\radian}$, with $K_{\mathrm{p}} = \tkqty{320}{\newton\meter\per\radian}$ failing the \tkqty{0.4}{\meter\per\second} speed criterion.
 For provenance completeness, \cref{tab:T7_historical_locomotion} preserves historical locomotion outputs logged during earlier design milestones (\texttt{P} provenance only), quarantined separately from the fresh pinned-commit runs above.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Historical design-log locomotion runs recorded in \texttt{docs/decisions.md} (\texttt{P} provenance) clear all speed, tilt, clearance, and following-error gates across prior \tkqty{7.53}{\kilo\gram} and \tkqty{8.37}{\kilo\gram} models. Values stay quarantined from fresh runs at commit~\texttt{3b88c5e} (\tkqty{6.48}{\meter} and \tkqty{7.11}{\newton\meter} peak at \tkqty{7.53}{\kilo\gram}; \tkqty{6.40}{\meter} and \tkqty{7.88}{\newton\meter} peak at \tkqty{8.94}{\kilo\gram}) shown in the accompanying figure.}
   \label{tab:T7_historical_locomotion}
   \begin{tkwidebox}%
-  \small
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.68in} >{\raggedright\arraybackslash}p{1.05in} r r >{\raggedright\arraybackslash}X @{}}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.68in} >{\raggedright\arraybackslash}p{1.05in} r r >{\raggedright\arraybackslash}X @{}}
     \toprule
     Design-log configuration & Metric & Value & Limit & Anchor \\
     \midrule
@@ -111,7 +111,7 @@ For provenance completeness, \cref{tab:T7_historical_locomotion} preserves histo
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \paragraph{The stride-reach hold (sole strict expected failure)}
 Exactly one test out of \num{137} in the committed software test suite (\tkpath{tests/test_firmware.py}:1429) is marked as a strict expected failure (\texttt{@pytest.mark.xfail(strict=True)}). It documents an intentional workspace reachability trade-off distinct from the \tkqty{70}{\milli\meter} gait half-step clamp of \cref{eq:half_step_clamp}: at the maximum \tkqty{30}{\milli\meter} CoM balance shift, the inscribed convex joint polytope leaves only approximately \tkqty{10.6}{\milli\meter} of legal half-stride, causing \num{28} of \num{48} combined balance-plus-trot test cases to step outside the joint workspace. Rather than shrinking nominal level-ground stride or admitting illegal poses, the firmware's joint guard rejects out-of-workspace targets and holds the last legal pose, so the operational cost is uneven or shortened steps on steep slopes rather than a mechanical self-collision or singularity.

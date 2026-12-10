@@ -105,21 +105,21 @@ Worst-case times stay bounded at $T_{\mathrm{SR}} \le \tkqty{3.52}{\milli\second
 As shown in Figure~\ref{fig:fig_firmware_tick_timing_and_release_budget_ladder}(a) and~\eqref{eq:bus_wire_time}, factory \texttt{XL330} units ship with \texttt{RETURN\_DELAY\_TIME(9)=250} ($t_{\mathrm{ret}} = \tkqty{500}{\micro\second}$), injecting \tkqty{6.50}{\milli\second} of idle turnaround dead time so $T_{\mathrm{SR}} = \tkqty{9.50}{\milli\second}$ and $T_{\mathrm{bus}} = \tkqty{10.03}{\milli\second}$ overrun the \tkqty{10.0}{\milli\second} tick.
 Writing \texttt{RETURN\_DELAY\_2US=5} ($t_{\mathrm{ret}} = \tkqty{10}{\micro\second}$) compresses turnaround dead time to \tkqty{0.13}{\milli\second}, reducing nominal $T_{\mathrm{SR}}$ to \tkqty{3.13}{\milli\second} and $T_{\mathrm{bus}}$ to \tkqty{3.66}{\milli\second} (\tkqty{6.34}{\milli\second}, or 63.4\%, CPU and USB headroom per tick; bench gate \mbox{\texttt{read\_us} $\le \num{5000}$}).
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig_firmware_tick_timing_and_release_budget_ladder.pdf}
   \caption{With a configured \tkqty{10}{\micro\second} return delay, one control tick occupies \tkqty{3.66}{\milli\second} of its \tkqty{10}{\milli\second} period; the factory \tkqty{500}{\micro\second} delay overruns it at \tkqty{10.03}{\milli\second}. Analytical model; nothing measured on hardware. \textbf{(a)}~Nominal unstuffed \tkqty{1}{\mega\bit\per\second} wire occupancy against the \tkqty{5000}{\micro\second} \texttt{read\_us} gate (missing servo adds \tkqty{3}{\milli\second}). \textbf{(b)}~Factory-fresh \texttt{glove1} \texttt{E} duration versus \texttt{ENABLE\_TIMEOUT\_S} (\tkqty{3.5}{\second}).}
   \label{fig:fig_firmware_tick_timing_and_release_budget_ladder}
-\end{figure}
+\end{figure*}
 
 For worst-case \texttt{E} duration on a factory-fresh bus (four EEPROM writes per servo), we report both the source comment and a derived upper bound (Figure~\ref{fig:fig_firmware_tick_timing_and_release_budget_ladder}(b) and Table~\ref{tab:timing_budget_ladder}).
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{A silent host releases the glove within \tkqty{120}{\milli\second}; if the firmware itself stalls, the nominal \tkqty{500}{\milli\second} hardware watchdog resets it into the released boot state. Complete timer and latency ladder across servo, firmware, and host layers (design constants and analytical bounds; no hardware measurements).}
   \label{tab:timing_budget_ladder}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}l l r >{\raggedright\arraybackslash}X@{}}
+  \tkwide{\begin{tabularx}{\textwidth}{@{}l l r >{\raggedright\arraybackslash}X@{}}
     \toprule
     Owner & Timer or budget & Value & Basis and safety role \\
     \midrule
@@ -144,7 +144,7 @@ For worst-case \texttt{E} duration on a factory-fresh bus (four EEPROM writes pe
               & \texttt{glove1} \texttt{E} source / derived & \tkqrange{2.14}{2.79}{\second} / \tkqty{3.7}{\second} & Against \texttt{ENABLE\_TIMEOUT\_S}~$=$ \tkqty{3.5}{\second} \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 Timeout constants in Table~\ref{tab:timing_budget_ladder} allow \tkqty{50}{\milli\second} per EEPROM write, \tkqty{5}{\milli\second} per RAM transaction, and \tkqty{3}{\milli\second} per Sync Read packet:
 \begin{itemize}

@@ -54,9 +54,9 @@ Those high linear estimates motivated the revised \tkqty{155}{\milli\ampere} and
 Omitting \tkqty{17}{\milli\ampere} of standby logic draw ($I_{\mathrm{idle}}$) inside the \tkqty{155}{\milli\ampere} cap adds a minor offset: if logic draw bypasses the motor coils, $|I| \le \tkqty{17}{\milli\ampere}$ leaves a zero-torque deadzone and $\tau(\tkqty{138}{\milli\ampere})$ equals \tkqty{0.0659}{\newton\meter}.
 Conversely, if internal \texttt{XL330} sensing instead tracks phase current linearly, $\tau_{\mathrm{lin}}(\tkqty{155}{\milli\ampere}) = \tkqty{0.0227}{\newton\meter}$, placing true stalled output inside the analytical bracket $[\tkqty{0.0227}{\newton\meter},\, \tkqty{0.0698}{\newton\meter}]$ ahead of bench dynamometry (\cref{sec:limitations}).
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Under the square-root model, the \tkqty{155}{\milli\ampere} worn cap gives \tkqty{0.0698}{\newton\meter}, about three times the \tkqty{0.0227}{\newton\meter} predicted by the linear stall slope. Analytical operating caps ($\tau_{\mathrm{stall}} = \tkqty{0.215}{\newton\meter}$, $I_{\mathrm{stall}} = \tkqty{1.47}{\ampere}$); Scale is the equivalent mass at the \tkqty{22.0}{\milli\meter} crank and $F_{\max}$ is the computed worst compressive finger force from \texttt{cad-docs-r11} (\texttt{3239eae}; earlier \texttt{be72db4} notes rounded \tkqty{15.9}{\newton} and \tkqty{34.2}{\newton} to \tkqty{15.8}{\newton} and \tkqty{34.0}{\newton}), all awaiting bench calibration.}
   \label{tab:torque_law_caps}
   \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
@@ -73,7 +73,7 @@ Conversely, if internal \texttt{XL330} sensing instead tracks phase current line
     Stall backstop (unclamped)         & 1470 & 0.2150 & 0.2150 & \multicolumn{1}{r}{---} & 34.2 \\
     \bottomrule
   \end{tabularx}
-\end{table}
+\end{table*}
 
 \paragraph{Virtual-work reflection and pre-squaring capping}
 Given a reflected load vector $\symbfit{L}_{\mathrm{h1}} \in \mathbb{R}^{18}$ and scalar feedback gain $g \ge 0$, \tkpath{feedback_torques()} computes operator joint torques $\symbfit{\tau}_{\mathrm{op}} = -g\,\symbf{F}^{\top}\symbfit{L}_{\mathrm{h1}}$ (raising \texttt{ValueError} on any non-finite entry).
@@ -130,12 +130,12 @@ The teleoperation bridge in \tkpath{app/teleop.py} (499~lines at \texttt{be72db4
 Table~\ref{tab:cross_repo_contract} summarizes the cross-repository contract verified against \texttt{hand1} commit \texttt{336cc74} (branch \tkpath{hand1-firmware-app-r32} and prior commit \texttt{dc9dab3}).
 Both devices share 115,200~baud ASCII framing, 64-byte \texttt{V} tags, and IEEE-754 float32 parsing, while differing sharply in link timers (\tkqty{100}{\milli\second} versus \tkqty{300}{\milli\second}) and enable latencies (up to $\approx$\tkqty{3.7}{\second} versus $\approx$\tkqty{7}{\milli\second}), which dictates the asymmetric startup and disarm ordering below.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{\texttt{glove1} and \texttt{hand1} share framing, joint order, and float encoding exactly; their link timers differ, so \texttt{glove1} is armed first and disarmed first. Cross-repository contract between \texttt{glove1} (\texttt{be72db4}) and \texttt{hand1} (\texttt{336cc74} / \texttt{dc9dab3}), pinned by \texttt{tests/test\_mapping.py} and compiled \texttt{hand1::Controller} checks.}
   \label{tab:cross_repo_contract}
-  \tkwide{\begin{tabularx}{\tkwidewidth}{@{}l >{\hsize=0.98\hsize\raggedright\arraybackslash}X >{\hsize=0.98\hsize\raggedright\arraybackslash}X >{\hsize=1.04\hsize\raggedright\arraybackslash}X@{}}
+  \tkwide{\begin{tabularx}{\textwidth}{@{}l >{\hsize=0.98\hsize\raggedright\arraybackslash}X >{\hsize=0.98\hsize\raggedright\arraybackslash}X >{\hsize=1.04\hsize\raggedright\arraybackslash}X@{}}
     \toprule
     Contract element & \texttt{glove1} (\texttt{app/teleop.py}) & \texttt{hand1} (\texttt{cad/parameters.py}) & Safety or integration role \\
     \midrule
@@ -154,12 +154,12 @@ Both devices share 115,200~baud ASCII framing, 64-byte \texttt{V} tags, and IEEE
     Reflected load   & \tkqty{0.01}{\newton\meter\per\degree} post-settling lag & Open-loop PWM (no sensors) & \tkqty{0.0}{\newton\meter} real; \texttt{SimHand1} only \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \paragraph{Four-phase handshake and asymmetric ordering}
 Figure~\ref{fig:fig_bridge_start_rollback_sequence_glove1_hand1} traces the 13 wire requests that \texttt{Bridge.start()} (\tkpath{app/teleop.py}, \mbox{lines~390--470}) issues across four phases, along with \texttt{\_rollback()}, one \texttt{step()}, and \texttt{stop()}:
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \begin{tikzpicture}[
     x=1cm, y=1cm,
@@ -351,7 +351,7 @@ Figure~\ref{fig:fig_bridge_start_rollback_sequence_glove1_hand1} traces the 13 w
   \end{tikzpicture}
   \caption{\texttt{Bridge.start()} arms \texttt{glove1} before \texttt{hand1}, whereas \texttt{\_rollback()} and \texttt{stop()} disarm \texttt{glove1} first so a stalled \texttt{hand1} link cannot delay torque removal. Software code path at \texttt{be72db4}; neither device is built. Timers governing this order appear in Table~\ref{tab:timing_budget_ladder} and Table~\ref{tab:cross_repo_contract}.}
   \label{fig:fig_bridge_start_rollback_sequence_glove1_hand1}
-\end{figure}
+\end{figure*}
 
 \begin{enumerate}
   \item \emph{Phase~I---Verify (7 requests: glove \texttt{Q,\,L,\,Q}; hand1 \texttt{Q,\,L}; glove \texttt{Q,\,H}):} calls \texttt{glove.check()} (\tkpath{refuse_enabled=True}) to disarm an enabled glove and verify worn mode (\tkqty{155}{\milli\ampere}), joint table, and home latch.

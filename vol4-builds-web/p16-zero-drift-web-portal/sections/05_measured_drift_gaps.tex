@@ -20,12 +20,12 @@ That experiment remains a queued post-integration release gate rather than a com
 
 Four measured gaps fall into the provenance class (\cref{fig:fig_pin_staleness_snapshot}):
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig_pin_staleness_snapshot.pdf}
   \caption{Committed portal pins lag upstream heads by \mbox{22--30}~commits across three robots, while the recorded scene sits 154~commits behind the \texttt{tk1} model rendered beside it. Axis break spans 35 to 150~commits; fill encodes commit-format compliance (filled 40-char SHA, half-filled 7-char \texttt{tk1} pin, hollow \texttt{kinebench.json} with no source block).}
   \label{fig:fig_pin_staleness_snapshot}
-\end{figure}
+\end{figure*}
 
 \begin{enumerate}
   \item \emph{Abbreviated \textup{\texttt{tk1}} commit and legacy label (Gap~G1):} Both \tkpath{public/tk1/model.json} and \texttt{motion.json} record the 7-character string \texttt{"167fc7e"} under the legacy label \texttt{"robot"} rather than a 40-character SHA.
@@ -49,9 +49,9 @@ That freeze keeps displayed BOM and mass cards aligned with frozen meshes until 
 \centering
 \caption{Three of four upstream robot repositories have advanced \mbox{22--30}~commits past the frozen portal snapshot, while \texttt{glove1} remains blocked from printable release by its \tkqty{479}{\mega\pascal} carriage-stress hold. Cross-volume reconciliation between frozen pins at portal commit \texttt{65bfe3f} and verified \mbox{December~8, 2026} upstream states across \mbox{Volumes~II--III}.}
 \label{tab:upstream_sync}
-\small
+\footnotesize
 \tkwide{%
-\begin{tabularx}{\tkwidewidth}{@{}l >{\raggedright\arraybackslash}p{1.24in} >{\raggedright\arraybackslash}p{0.96in} >{\raggedright\arraybackslash}p{1.34in} L@{}}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{1.24in} >{\raggedright\arraybackslash}p{0.96in} >{\raggedright\arraybackslash}p{1.34in} L@{}}
 \toprule
 Platform & Frozen pin at \texttt{65bfe3f} & Displayed in \texttt{site.ts} & Latest upstream commit & Verified upstream state and re-export gate \\
 \midrule
@@ -133,9 +133,9 @@ By contrast, every committed-data invariant wired into CI (such as \texttt{kineb
 \centering
 \caption{Four of eleven measured drift gaps share one cause---committed data predates active export-time code guards---while seven sit outside automated reach. Complete drift catalog at commit \texttt{65bfe3f} paired with scheduled pre-release remediations including Guards \texttt{C1} and \texttt{C2}.}
 \label{tab:drift_catalog}
-\small
+\footnotesize
 \tkwide{%
-\begin{tabularx}{\tkwidewidth}{@{}l l >{\hsize=1.00\hsize}L >{\hsize=0.65\hsize}L >{\hsize=1.35\hsize}L@{}}
+\begin{tabularx}{\textwidth}{@{}l l >{\hsize=1.00\hsize}L >{\hsize=0.65\hsize}L >{\hsize=1.35\hsize}L@{}}
 \toprule
 ID & Class & Measured gap at \texttt{65bfe3f} & Root cause & Scheduled pre-release remediation \\
 \midrule

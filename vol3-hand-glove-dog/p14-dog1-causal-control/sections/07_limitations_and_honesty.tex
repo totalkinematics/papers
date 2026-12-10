@@ -34,13 +34,13 @@ Three minor items remain at commit~\texttt{3b88c5e}:
 
 Software verification establishes protocol and logic soundness within the host and simulation envelope, but leaves twelve hardware, calibration, and build-assurance boundaries unmeasured on physical silicon or mechanics. We summarize these boundaries in \cref{tab:T9_unverified_hardware} and separate them from our methodological software bounds below.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Twelve unverified hardware, calibration, and sanitizer boundaries separate software verification at commit~\texttt{3b88c5e} from physical bench readiness. Provenance codes distinguish committed code (\texttt{C}), repository documentation (\texttt{D}), design-log entries (\texttt{P}), and tests (\texttt{T}); every physical boundary requires bench verification before untethered operation.}
   \label{tab:T9_unverified_hardware}
   \begin{tkwidebox}%
-  \small
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.38in} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}p{1.48in} @{}}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.38in} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}p{1.48in} @{}}
     \toprule
     Boundary or item & Risk and verification requirement & Prov. & Repo anchor \\
     \midrule
@@ -70,7 +70,7 @@ Software verification establishes protocol and logic soundness within the host a
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \paragraph{Zero physical hardware built or tested}
 We reiterate unambiguously that \emph{the \textup{\texttt{dog1}} firmware has never been flashed or wired onto a Teensy~4.1, and no \textup{\texttt{dog1}} mechanical part, motor drive, battery, cable, or sensor has been ordered, 3D-printed, machined, or assembled}. \Cref{tab:T9_unverified_hardware} itemizes the twelve physical hardware and build-assurance gaps that remain unverified at commit~\texttt{3b88c5e}, together with their repository documentation anchors.

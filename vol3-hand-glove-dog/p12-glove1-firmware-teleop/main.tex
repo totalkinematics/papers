@@ -4,7 +4,7 @@
 %   SOURCE_DATE_EPOCH=1796774277 tectonic --keep-logs main.tex
 %   (idempotent: repeated clean-checkout runs emit byte-identical main.pdf)
 % =============================================================================
-\documentclass[11pt]{article}
+\documentclass[10pt,letterpaper]{article}
 \PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
 \usepackage{tk_series}
 
@@ -45,8 +45,6 @@
   Scale=MatchLowercase]
 \AtBeginDocument{\microtypesetup{protrusion=false}}
 
-\renewenvironment{figure*}[1][tbp]{\begin{figure}[#1]}{\end{figure}}
-\renewenvironment{table*}[1][tbp]{\begin{table}[#1]}{\end{table}}
 
 \tkpdfmeta{glove1 OpenRB-150 (SAMD21) Firmware, Dual-Watchdog Current Control, and Torque-Bounded Cross-Repository Teleoperation}{Total Kinematics Technical Series Contributors}
 \hypersetup{%
@@ -57,24 +55,25 @@
 
 \begin{document}
 
-\tktitleblock
+\tkarticletype{Research paper}
+\tkrunningauthor{Total Kinematics Technical Series}
+\definecolor{journalCover}{HTML}{2B2A4C}
+\tkhonestytext{\tkhardwarestatement[monograph]}
+\tkkeywords{wearable force-feedback exoskeleton, OpenRB-150, \mbox{ATSAMD21G18A}, DYNAMIXEL Protocol~2.0, fail-closed embedded firmware, dual-watchdog current control, torque-space current capping, differential replay fuzzing, cross-repository teleoperation}
+\tkfrontmatter
   {\texttt{glove1} OpenRB-150 (SAMD21) Firmware, Dual-Watchdog Current Control, and Torque-Bounded Cross-Repository Teleoperation}
   {Custom Protocol 2.0 Transport, Non-Blocking USB Buffering, Differential Replay Verification, and Cross-Repository Hand Retargeting}
   {Total Kinematics Technical Series Contributors}
   {December 2026}
   {https://github.com/totalkinematics/papers}
   {Volume~III, Paper~12 of~16; evidence pin \texttt{be72db4}}
-
-\begingroup
-\renewcommand\title[1]{}
-\renewcommand\author[1]{}
-\renewcommand\date[1]{}
-\input{sections/00_meta_and_abstract}
-\endgroup
-
-\begin{tkhonesty}
-\tkhardwarestatement[monograph]
-\end{tkhonesty}
+  {Active force-feedback hand exoskeletons put electric actuators in series with human fingers, so the host cannot be the safety boundary.
+We present the firmware, host stack, teleoperation bridge, and off-target verification of \texttt{glove1}, a 13-servo OpenRB-150 exoskeleton teleoperating the 18-DOF \texttt{hand1} hand.
+Three bounds act below the host: a boot-latched firmware clamp, per-servo EEPROM current limits, and physical stall torque.
+Five release paths meet a \tkqty{120}{\milli\second} release budget, backed by servo bus watchdogs and a hardware watchdog.
+On the host, a torque-space cap preserves reflected load direction, and a four-phase handshake arms and disarms \texttt{glove1} before \texttt{hand1}.
+In automated tests reproduced by a vendored script, sanitized host builds matched a Python model across 115,531 grammar replies per tier across five optimization tiers (577,655 build-replies) and 36,112 bus-fault replies, with zero divergences.
+All evidence comes from analysis, simulation, and automated tests; no hardware has been built, so forces, latencies, and thermal limits remain unmeasured.}
 
 \input{sections/01_introduction}
 \input{sections/02_related_work}
@@ -85,7 +84,6 @@
 \input{sections/07_limitations_and_honesty}
 \input{sections/08_conclusion}
 
-\clearpage
 \bibliographystyle{unsrtnat}
 \bibliography{../../_design_system/master_references}
 

@@ -92,9 +92,9 @@ Evaluating WCAG~2.1 relative luminance~\citep{w3c2018wcag21} with the exact \tex
 \centering
 \caption{Every opaque dark-surface token and both worst-case translucent WebGL scrims clear WCAG~2.1 AA contrast floors under the exact \texttt{0.04045} sRGB linearization cutoff. Analytic contrast ratios (to~1) across tokens in \texttt{src/styles/global.css}, the desktop card scrim (\texttt{Design.astro}:35, $\alpha = 0.92$), and the console scrim (\texttt{Intelligence.astro}:71, $\alpha = 0.94$) over solid bright \texttt{\#edebe5} wireframes.}
 \label{tab:contrast_tokens}
-\small
+\footnotesize
 \tkwide{%
-\begin{tabularx}{\tkwidewidth}{@{}>{\hsize=1.35\hsize}L l S[table-format=2.2] S[table-format=2.2] S[table-format=2.2] >{\hsize=0.65\hsize}L@{}}
+\begin{tabularx}{\textwidth}{@{}>{\hsize=1.35\hsize}L l S[table-format=2.2] S[table-format=2.2] S[table-format=2.2] >{\hsize=0.65\hsize}L@{}}
 \toprule
 Token or UI element & Hex or alpha & {On \texttt{--bg}} & {On \texttt{--bg-2}} & {On \texttt{--bg-3}} & WCAG gate \\
  & & {(\texttt{\#0b0b0c})} & {(\texttt{\#111113})} & {(\texttt{\#17171a})} & (ratio to 1) \\
@@ -138,12 +138,12 @@ Inside CI, Layer~2 runs 28~Python cases from 17~functions in \tkpath{scripts/tes
 Layer~4 runs strict Astro/TypeScript checking across 30~files, Layer~5 runs the static build with SHA-256 CSP injection, and Layer~6 executes all 23~Playwright checks against \texttt{wrangler dev}.
 Beside the pyramid sit the external UI-smell linter and its 5~harness tests.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \input{figures/tikz/fig_verification_layers}
   \caption{Continuous integration executes five verification layers across 11~workflow steps, while offline exporter checks and the external UI-smell linter sit outside its bracket. Layered test-definition counts at \texttt{65bfe3f} (28~Python cases, 22~Node tests, 30-file strict typecheck, build-coupled CSP hashing, and 23~Playwright checks); mutable action tags (G9) and external linter wiring (G11) remain open workflow gaps.}
   \label{fig:fig_verification_layers}
-\end{figure}
+\end{figure*}
 
 For strict evidence hygiene, we separate \emph{test-definition counts verified statically at \textup{\texttt{65bfe3f}}} from \emph{committed CI run logs}.
 Local execution at \texttt{65bfe3f} confirms \mbox{\texttt{astro check}} (0~errors across 30~files), \mbox{\texttt{npm test}} (22/22), \texttt{pytest} (27~passed, 1~skipped), and \texttt{lint-ui-smells} (0~findings across 14~files).

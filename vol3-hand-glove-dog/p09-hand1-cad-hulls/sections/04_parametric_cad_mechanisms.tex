@@ -55,12 +55,12 @@ Using four-bar function-generation synthesis~\cite{freudenstein1955fourbar} solv
 All five chains stay inside the \tkqty{3.0}{\degree} ceiling (\cref{fig:fig10_coupler_tracking}).
 The pinky sets the thin-feature floor: minimum dorsal skin outside its coupler slot is \tkqty{0.73}{\milli\metre} (above the \tkqty{0.70}{\milli\metre} floor), and its straight-finger coupler moment arm is \tkqty{0.73}{\milli\metre}, with the swept slot opening into the PIP bearing pocket so the flanged \texttt{MF63ZZ} seats on the tongue face.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig10_coupler_tracking.pdf}
   \caption{All five printable crossed four-bar couplers track their linear target laws within \tkqty{2.69}{\degree}, staying under the \tkqty{3.0}{\degree} design budget. Evaluated from \texttt{cad/coupler.py} across full driving ranges at commit \texttt{764b939}. (a) Coupled distal angle against linear \num{0.70} finger and \num{0.875} thumb targets. (b) Residual tracking error; worst case is \tkqty{2.69}{\degree} on the pinky chain. Computed ideal-pin kinematics; printed pin clearance and wear remain unmeasured.}
   \label{fig:fig10_coupler_tracking}
-\end{figure}
+\end{figure*}
 
 \subsection{Tendons, spools, thumb opposition gear, and load margins}
 \label{sec:cad_loads}
@@ -96,13 +96,13 @@ As shown in \cref{tab:tab08_crimp_bearing}, at \tkqty{27.40}{\newton} ($1\times$
 Applying the \tkqty{82}{\newton} ($3\times$ stall) wire-slip proof test directly to bare PETG would impose \tkqty{100}{\mega\pascal}--\tkqty{131}{\mega\pascal} ($2.2\text{--}2.9\times$ yield) and crush the seat.
 Stage-0 therefore splits finger testing into an \tkqty{82}{\newton}, \tkqty{60}{\second} wire-slip proof on an external steel washer fixture and a \tkqty{27.4}{\newton}, \tkqty{60}{\second} creep proof on bare PETG.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Flattening a \texttt{\#1} copper crimp reduces its bearing area on bare PETG monotonically, requiring external steel fixtures for \tkqty{82}{\newton} wire-slip proof tests.}
   \label{tab:tab08_crimp_bearing}
   \begin{tkwidebox}
-  \small
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}XS[table-format=1.3]S[table-format=1.3]S[table-format=2.1]S[table-format=2.1]>{\raggedright\arraybackslash}p{3.1cm}@{}}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}XS[table-format=1.3]S[table-format=1.3]S[table-format=2.1]S[table-format=2.1]>{\raggedright\arraybackslash}p{3.1cm}@{}}
     \toprule
     \tklabel{\#1 crimp geometry (27.40\,\tkunit{\newton} stall)} & {\tklabel{Outer area}} & {\tklabel{Solid area}} & {\tklabel{Outer}} & {\tklabel{Solid}} & \tklabel{vs.\ 45\,\tkunit{\mega\pascal} floor} \\
      & {\tklabel{[\tkunit{\milli\metre\squared}]}} & {\tklabel{[\tkunit{\milli\metre\squared}]}} & {\tklabel{[\tkunit{\mega\pascal}]}} & {\tklabel{[\tkunit{\mega\pascal}]}} &  \\
@@ -116,7 +116,7 @@ Stage-0 therefore splits finger testing into an \tkqty{82}{\newton}, \tkqty{60}{
   \end{tabularx}
   \end{tkwidebox}
   \pnotenote{Beadalon \texttt{\#1} copper tube ($\varnothing\tkqty{1.30}{\milli\metre}$ OD $\times$ $\varnothing\tkqty{0.80}{\milli\metre}$ ID) over \tkqty{0.80}{\milli\metre} PETG bore (\tkpath{cad/parameters.py:397-406}); area follows \cref{eq:crimp_area}. Outer and solid columns give stadium minus bore and copper-plus-wire cross-section minus bore.}
-\end{table}
+\end{table*}
 
 \subsection{Wrist gimbal, wrist-bay routing gate, and J16 crimp stack}
 \label{sec:cad_wrist}
@@ -134,13 +134,13 @@ The forearm adopts a four-sheave longitudinal wrist bay with split shells becaus
 Global differential evolution~\cite{storn1997differential} over 2-RSS pushrod wrists in \tkpath{tools/wrist_gate.py} peaks at $\text{SF}_{\text{cont}} = 0.74 < 1.0$ under the \tkqty{40}{\degree} transmission-angle rule ($0.89 < 1.0$ even at \tkqty{30}{\degree}), exceeds the \tkqty{30.0}{\degree} rod-end tilt cap (\tkqty{30.6}{\degree}), and sweeps rods into distal MG90S rows.
 Routing \tkqty{86.2}{\newton}--\tkqty{98.4}{\newton} wrist ropes through $2 \times \tkqty{3}{\milli\metre}$ PTFE liners ($A = \tkqty{3.927}{\milli\metre\squared}$) would impose \tkqty{22.0}{\mega\pascal}--\tkqty{25.1}{\mega\pascal} unrated axial strut compression, more than double the \tkqty{11.6}{\mega\pascal} on $1 \times \tkqty{2}{\milli\metre}$ finger liners.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Option (C) is the only evaluated wrist-bay architecture satisfying all 11 geometric, bearing, fleet-angle, and 220\,mm print-bed rules inside the 76\,mm forearm.}
   \label{tab:tab06_wrist_gate}
   \begin{tkwidebox}
-  \small
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X@{}}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \tklabel{Candidate architecture} & \tklabel{Gate} & \tklabel{Computed failure or pass evidence} \\
     \midrule
@@ -151,7 +151,7 @@ Routing \tkqty{86.2}{\newton}--\tkqty{98.4}{\newton} wrist ropes through $2 \tim
     \bottomrule
   \end{tabularx}
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 Option~(C) passes all \num{11} rules in \tkpath{tools/wrist_gate.py} using four PETG idler sheaves ($\varnothing\tkqty{12.8}{\milli\metre}$ root $= 16\times d_{\text{rope}}$, $\varnothing\tkqty{15.6}{\milli\metre}$ rim) on \texttt{MF63ZZ} bearings (ISO~76 static load rating $C_{0r} = \tkqty{74}{\newton}$ per bearing~\cite{iso76_2006}): palmar crossover fork \texttt{P-1} (\tkqty{88.6}{\degree} wrap, $2\times$ bearings, SF \num{1.23}), dorsal fork \texttt{P-2} (\tkqty{93.6}{\degree}, $2\times$ bearings, SF \num{1.18}), radial yaw bracket \texttt{Y+} (\tkqty{31.6}{\degree}, $1\times$ bearing, SF \num{1.38}), and ulnar bracket \texttt{Y-} (\tkqty{21.7}{\degree}, $1\times$ bearing, SF \num{2.00}).
 All fleet angles stay at or below \tkqty{3.7}{\degree} ($\le \tkqty{5.0}{\degree}$; dorsal \texttt{P+} leaves its ring sector \tkqty{3.7}{\degree} out of plane; yaw ropes enter grooves at \tkqty{1.6}{\degree} and \tkqty{2.8}{\degree}).
@@ -169,14 +169,14 @@ On the pitch lugs, \tkpath{WRIST_PITCH_STUB_MAX_MM} $= \tkqty{1.0}{\milli\metre}
 All load, bearing, electrical, and moving-gimbal safety margins are consolidated in \cref{tab:tab03_safety_margins}.
 Three moving gimbal clearances bound wrist articulation: \tkqty{0.3470}{\milli\metre} between the \tkpath{wrist_ring} \tkqty{-48}{\degree} sector corner and the \tkpath{forearm_spine} throat at $\pm\tkqty{42.0}{\degree}$ pitch (STL mesh check), \tkqty{0.5175}{\milli\metre} between \tkpath{wrist_base} and \tkpath{wrist_hand_mount} on a \num{4641}-pose grid (versus \tkqty{0.5182}{\milli\metre} at \num{9} corners), and \tkqty{1.00004}{\milli\metre} between bare \tkpath{wrist_ring} and \tkpath{wrist_hand_mount} at \tkqty{-25}{\degree} yaw.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{All \num{12} structural, bearing, electrical, and moving-gimbal checks clear their computational rules at commit \texttt{764b939}, with Stage-0 bench proof tests still required.}
   \label{tab:tab03_safety_margins}
   \begin{tkwidebox}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{4pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{3.45cm}>{\raggedright\arraybackslash}p{2.95cm}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}X@{}}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.45cm}>{\raggedright\arraybackslash}p{2.95cm}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \tklabel{Subsystem / check} & \tklabel{Computed value} & \tklabel{Rule / limit} & \tklabel{Method} & \tklabel{Anchor and notes} \\
     \midrule
@@ -196,4 +196,4 @@ Three moving gimbal clearances bound wrist articulation: \tkqty{0.3470}{\milli\m
   \end{tabularx}
   \end{tkwidebox}
   \pnotenote{\textsuperscript{$\dagger$}Discrete \tkqty{150}{\degree} sampled rotation of the \qtyproduct{3.0 x 2.2}{\milli\metre} box envelope; full chiral $[\tkqty{0}{\degree}, \tkqty{180}{\degree})$ sweep is analyzed in \cref{sec:verif_j16}.}
-\end{table}
+\end{table*}

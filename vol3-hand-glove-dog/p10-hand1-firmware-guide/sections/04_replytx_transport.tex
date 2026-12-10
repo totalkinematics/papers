@@ -88,12 +88,12 @@ To prevent a stale \texttt{V} echo from an earlier flush or session from satisfy
 \end{equation}
 \Cref{eq:sync_nonce} packs a monotonic session counter into the upper \num{24}~bits and a non-zero \num{40}-bit CSPRNG nonce into the lower bits. Each flush increments \texttt{seq} by \num{1} (\tkline{308}) and drains up to \num{1024} incoming lines within \tkpath{timeout_s} until matching the exact four-field \texttt{V} echo.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig03_stall_timeline.pdf}
   \caption{Strict separation across the \tkqty{10}{\milli\second} to \tkqty{1000}{\milli\second} timeout ladder isolates a stalled USB host at \tkqty{60}{\milli\second} without starving control ticks or triggering a watchdog reset. \textbf{(a)}~Log-scale ladder of committed constants (filled) and stack comment bounds (hollow). \textbf{(b)}~Schematic stalled-host episode showing continuous \tkqty{10}{\milli\second} ticking, \tkqty{60}{\milli\second} queue drop with \texttt{\textbackslash 0\textbackslash r\textbackslash n} poisoning, independent \tkqty{300}{\milli\second} servo shutdown, and host resynchronization. Design schematic, not an oscilloscope trace.}
   \label{fig:fig03_stall_timeline}
-\end{figure}
+\end{figure*}
 
 \paragraph{USB CDC session edges}
 Each pass of the main loop polls USB DTR state via \tkpath{poll_serial_session()} (\tksrc{serial_tx.hpp}{175-192}), testing \texttt{Serial} as a boolean (\texttt{!static\_cast<bool>(Serial)}). When DTR drops, \tkpath{loop()} pauses reply pumping (\tksrc{firmware.ino}{85}), resets \texttt{LineReader}, drains up to \tkqty{258}{\byte} of stale RX, and calls \tkpath{drop_pending()} (\tksrc{serial_tx.hpp}{40-44}) while retaining any owed \texttt{sep\_pending\_ = 3}. On reconnect (\tkline{187-190}), \texttt{LineReader} resets \emph{without} draining hardware RX so byte~\num{0} of the next host session is never silently dropped.

@@ -28,13 +28,13 @@ On \texttt{"command"} frames, \texttt{"seq"} is an optional positive safe intege
 
 \Cref{tab:T2_parameters_anchors} indexes every timing, buffer, threshold, and kinematic parameter from \cref{sec:system_architecture,sec:causal_safety,sec:mujoco_locomotion} against its source anchor at commit~\texttt{3b88c5e} in \tkpath{cad/parameters.py} rather than the generated header.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{All sixteen timing, threshold, gait, transport, and browser safety constants trace directly to single-source code definitions at commit~\texttt{3b88c5e} (\texttt{C} provenance).}
   \label{tab:T2_parameters_anchors}
   \begin{tkwidebox}%
-  \small
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{0.96in} >{\raggedright\arraybackslash}p{1.62in} >{\raggedright\arraybackslash}p{1.72in} >{\raggedright\arraybackslash}X @{}}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{0.96in} >{\raggedright\arraybackslash}p{1.62in} >{\raggedright\arraybackslash}p{1.72in} >{\raggedright\arraybackslash}X @{}}
     \toprule
     Subsystem & Parameter or constant & Committed value & Repository anchor \\
     \midrule
@@ -64,17 +64,17 @@ On \texttt{"command"} frames, \texttt{"seq"} is an optional positive safe intege
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \Cref{tab:T6_evidence_ledger} consolidates the primary quantitative verification figures referenced across the manuscript with their provenance classifications and exact repository-relative anchors at commit~\texttt{3b88c5e}.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Thirteen headline verification metrics---from \tkqty{85624}{\byte} flash code and \tkqty{0.0003}{\milli\meter} FK parity to \num{3.76}\,M fuzz frames and \num{120}/\num{120} passing co-sim cells---trace to pinned artifacts at commit~\texttt{3b88c5e}. Provenance codes distinguish code (\texttt{C}), tests (\texttt{T}), design log (\texttt{P}), gates (\texttt{G}), reviewer probes (\texttt{R}), and analysis (\texttt{A}).}
   \label{tab:T6_evidence_ledger}
   \begin{tkwidebox}%
-  \small
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.48in} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}p{1.98in} @{}}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.48in} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}p{1.98in} @{}}
     \toprule
     Quantitative claim & Verified value & Prov. & Repository or artifact anchor \\
     \midrule
@@ -106,7 +106,7 @@ On \texttt{"command"} frames, \texttt{"seq"} is an optional positive safe intege
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \section{Independent review record}
 \label{app:review_record}
@@ -118,22 +118,22 @@ On \texttt{"command"} frames, \texttt{"seq"} is an optional positive safe intege
 (4)~introducing byte-exact \texttt{ESC~0x00~END} partial-write annulment in \texttt{tx\_buf} upon discovering that backpressured serial writes leaked energizing commands after driver disconnect (R31$\to$R32); and
 (5)~replacing stale-dictionary victim eviction under \texttt{free\_count~==~0} saturation with direct FIFO tail reuse (\texttt{tail\_u~=~queue[-1][0]}) after a probe showed causal inversion across driver epochs (R31$\to$R32).
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/fig13_review_rounds.pdf}
   \caption{Across \num{32} completed control-stack rounds, blind three-reviewer scores dip from \num{8}--\num{10} to \num{7}/\num{6}/\num{7} when causal acknowledgements enter at Round~27 and recover to \num{9}/\num{10}/\num{8} at pinned commit~\texttt{3b88c5e} (R32). In round~1 all three seats were dispatched, but only Reviewer~C recorded a numeric score (\num{5}) before closure; Round~27 marks the initial round reviewing end-to-end causal acknowledgements, and R33 is shown as an unscored pending strip labelled \emph{in progress}. Scores are reviewer judgements out of \num{10}, not physical data.}
   \label{fig:fig_review_round_trajectory_r1_r32}
-\end{figure}
+\end{figure*}
 
 \Cref{tab:T8_review_record} summarizes the round-by-round scores and engineering milestones across Rounds R1\nobreakdash--R32 together with the pending R33 scope.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Thirty-two blind three-reviewer rounds close firmware, errata, bus-recovery, and causal-ack defects, advancing from a single \num{5}/\num{10} baseline in R1 to \num{9}/\num{10}/\num{8} at pinned commit~\texttt{3b88c5e} (R32). Scores follow fixed seat order (A, B, and C; engineering judgements out of \num{10}, not physical measurements), with Round~R33 in progress for open R32 browser findings.}
   \label{tab:T8_review_record}
   \begin{tkwidebox}%
-  \small
-  \begin{tabularx}{\tkwidewidth}{@{}l c >{\raggedright\arraybackslash}X @{\hspace{1.2em}} l c >{\raggedright\arraybackslash}X@{}}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}l c >{\raggedright\arraybackslash}X @{\hspace{1.2em}} l c >{\raggedright\arraybackslash}X@{}}
     \toprule
     Rnd & A/B/C & Milestone summary & Rnd & A/B/C & Milestone summary \\
     \midrule
@@ -157,7 +157,7 @@ On \texttt{"command"} frames, \texttt{"seq"} is an optional positive safe intege
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \paragraph{Behavioral summary of the six surviving R31 bridge mutants}
 \Cref{tab:T3_mutation_analysis} lists six semantic mutants injected into \tkpath{server.py} during R31 that survived the R31 committed test suite:

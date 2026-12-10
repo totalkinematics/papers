@@ -25,12 +25,12 @@ Placing $1/345$ on \texttt{J1} raises reflected rotor inertia by $(345/191)^2 \a
 Placing $1/191$ on \texttt{J2} leaves just $191/345 \approx \tkqty{55.4}{\percent}$ of canonical reduction ($\approx\tkqty{10.8}{\kgf\centi\metre}$ versus $\approx\tkqty{19.5}{\kgf\centi\metre}$ stall torque at \tkqty{7.4}{\volt}), risking gravitational sag whenever the leader arm is released.
 Because the inverted assignment keeps the exact $7/2/3$ aggregate counts (\cref{fig:fig01_teaser_count_blind_spot}), \emph{every} count-only BOM check passes it.
 
-\begin{figure}
+\begin{figure*}
   \centering
   \includegraphics[width=\linewidth]{figures/fig01_teaser_count_blind_spot.pdf}
   \caption{Count-level BOM checks accept joint-slot permutations that joint-level invariants reject (\textsc{tv}). Canonical \texttt{so-101} follower slots \mbox{\texttt{F1}--\texttt{F6}} and leader slots \mbox{\texttt{L1}--\texttt{L6}} (top) share exact $7/2/3$ totals with our initial draft \texttt{2c78dc5} (bottom), whose leader \texttt{J1}/\texttt{J2} inversion fails four slot checks. Among \num{7920} count-equivalent layouts, only~\num{1} passes.}
   \label{fig:fig01_teaser_count_blind_spot}
-\end{figure}
+\end{figure*}
 Any permutation of the twelve slots leaves the count vector unchanged, creating $12!/(7!\,2!\,3!) = \num{7920}$ count-equivalent assignments of which only one is canonical.
 Auditing our initial guide and validator against primary-source \tkpath{so101.mdx} during Round~1 blind review caught and fixed our swap in commit \texttt{6a45460} (merged in \texttt{562df17}) before ordering any parts.
 

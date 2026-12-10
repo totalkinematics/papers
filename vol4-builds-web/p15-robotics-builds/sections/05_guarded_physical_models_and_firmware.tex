@@ -14,11 +14,11 @@ Every model validates its configuration and inputs fail-closed, rejects non-fini
 
 \begin{table*}
   \centering
-  \small
+  \footnotesize
   \caption{Summary of all nine verification check families in \texttt{robotics-builds} at commit \texttt{177f532}, mapping each to its verdicts, fail-closed guards, governing equations, and primary evidence class.}
   \label{tab:check_families}
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.05in}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.05in}
       >{\raggedright\arraybackslash}p{1.65in}
       >{\raggedright\arraybackslash}X
       >{\raggedright\arraybackslash}p{0.78in}
@@ -172,12 +172,12 @@ Eighteen \texttt{MG996R} servos can draw $\approx\tkqty{45}{\ampere}$ under simu
 The pre-flight checker \tkpath{preflight} (in \tkpath{hexapod_sim.py}, lines~\mbox{3098--3365}) therefore implements \num{21} distinct electrical and mechanical check families covering rail coverage, voltages, standing/continuous/burst/startup/all-stall currents, wire drop and ampacity, logic isolation, battery C-rating/headroom/runtime, main fuse and ampacity, and ATmega328P GPIO pin and package limits.
 Total emitted findings differ from \num{21}---yielding \num{20} findings (\texttt{10 FAIL, 5 WARN, 5 PASS}) on \tkpath{naive_design} and \num{33} findings (\texttt{0 FAIL, 2 WARN, 31 PASS}) on \tkpath{recommended_design} (\cref{fig:fig04_preflight_matrix})---because of deterministic instantiation multiplicity (\cref{app:preflight_21}):
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig04_preflight_matrix.pdf}
   \caption{The recommended hexapod power design clears pre-flight with \num{0} \texttt{FAIL} and \num{2} \texttt{WARN}, against \num{10} \texttt{FAIL} and \num{5} \texttt{WARN} for the naive single-rail design (\textsc{mo}). All \num{21} check families are grouped by subsystem across one shared rail (\num{20} findings) versus three rails (\num{33} findings).}
   \label{fig:fig04_preflight_matrix}
-\end{figure}
+\end{figure*}
 
 \begin{itemize}
   \item \emph{11 per-rail families} execute inside the rail loop (\num{8} servo/wire families plus \num{3} conditional checks---\tkpath{logic.voltage}, \tkpath{rail.input_voltage}, and \tkpath{logic.isolation}), iterating over \num{1} shared rail in \tkpath{naive_design} versus \num{2} side servo rails plus \num{1} dedicated logic rail in \tkpath{recommended_design};
@@ -229,11 +229,11 @@ The firmware targets an \tkpath{ESP32-S3-DevKitC-1} \texttt{N16R8} whose GPIO ma
 
 \begin{table*}
   \centering
-  \small
+  \footnotesize
   \caption{Verified \emph{semantic contract parity} between C++17 firmware (\texttt{rocky\_eyes.h}) and Python host (\texttt{rocky\_brain.py}) at \texttt{177f532} (\textsc{tv} on host; \emph{not} bit-exact FFI parity and never flashed to ESP32-S3). The first six surfaces match semantically (mock-safe in Python); the last row marks the unimplemented transport boundary.}
   \label{tab:rocky_contract_parity}
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{1.22in}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.22in}
       >{\raggedright\arraybackslash}X
       >{\raggedright\arraybackslash}X@{}}
     \toprule

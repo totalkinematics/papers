@@ -30,13 +30,13 @@ Seven concrete limitations bound the validity of our computational results:
 
 Even prior to physical procurement, printing of \texttt{deck}, \texttt{rack\_cover}, and \texttt{thumb\_carriage}, powered human wear, and execution-mode operation on \texttt{standin\_hand\_M} are explicitly placed on owner hold. Rather than silently weakening assertions, \texttt{glove1} encodes every unresolved structural, packaging, and integration blocker as a \texttt{@pytest.mark.xfail(strict=True, raises=AssertionError)} regression test (10 collected strict-\texttt{xfail} items from 8 decorated tests across 7 hold families inside the five CAD/docs test modules, which collect 259 of the 302 repository tests at R11; the R11 review record logs 249 passed and 10 xfailed on that subset), ensuring that any accidental pass or unverified workaround surfaces immediately. \Cref{tab:open_holds} discloses every open hold and its verified quantitative blocker verbatim.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
 \centering
 \caption{Complete inventory of all 10 strict expected-failure (\texttt{xfail}) open design holds (from 8 decorated tests) on independently reviewed R11 (\texttt{3239eae}; five CAD/docs test files collect 259 of 302 repository tests, logged as 249 passed and 10 xfailed in the R11 review record). These holds explicitly block fabrication of structural assemblies, powered wear, and execution-mode builds until resolved.}
 \label{tab:open_holds}
-\small\setlength{\tabcolsep}{4pt}%
+\footnotesize\setlength{\tabcolsep}{4pt}%
 \begin{tkwidebox}
-\begin{tabularx}{\tkwidewidth}{@{}llc>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}llc>{\raggedright\arraybackslash}X@{}}
 \toprule
 \tklabel{Hold ID} & \tklabel{Test module \& line} & \tklabel{Items} & \tklabel{Verified quantitative blocker and build gate impact} \\
 \midrule
@@ -50,7 +50,7 @@ Even prior to physical procurement, printing of \texttt{deck}, \texttt{rack\_cov
 \bottomrule
 \end{tabularx}
 \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \paragraph{Provisional status of revision R12 (\texttt{9564dd1})}
 Finally, while R11 (\texttt{3239eae}) completed all three independent blind reviews, revision R12 (\texttt{9564dd1}) had \emph{not} converged at snapshot time. Reviewer~A returned $8/10$ (\texttt{NEEDS\_WORK}) with one major finding---a \tkqty{0.000}{\milli\meter} collision between \texttt{ring\_link1} and \texttt{ring\_link2} when elbow folding reaches $\alpha - \beta \le \ang{42.1630}$ (fold $\ge \ang{137.837}$), a regime excluded by \texttt{HAND\_RANGE} ($\alpha - \beta \ge \ang{54.67}$) but reachable inside the independent per-servo firmware box \texttt{P.JOINTS}, missed because the R12 fold test swept the opposite elbow sign branch---and two minor findings (the \tkqty{2.9874}{\milli\meter} \texttt{python-fcl} / \tkqty{3.0123}{\milli\meter} exact admissible Size~M ring-barrel posture at middle PIP \ang{30.0} refuting the broader ``$\ge \tkqty{3.24}{\milli\meter}$'' document wording, plus rounding slips), while Reviewers~B and~C were still underway. Because resolving the fold collision may alter the ring-arm geometry, every R12 figure and clearance floor in this paper carries provisional status and must be regenerated at the converged commit. All branch-dependent quantities (BOM totals, part masses, and firmware timeouts) are reported strictly with their source commits.

@@ -51,14 +51,14 @@ Several mechanical design boundaries remain open prior to fabrication (\tkpath{d
 As stated in the Hardware Honesty notice at the front of this paper (\tkpath{README.md:122}, \tkpath{docs/safety.md:58}, \tkpath{docs/assembly.md:287}), all figures and margins reported here are computational outputs on digital CAD artifacts.
 Because Beadalon \texttt{\#1}/\texttt{\#2} jewelry crimps and generic \tkqty{0.5}{\milli\metre} wire rope lack certified supplier holding ratings---and FDM PETG interlayer creep varies with filament lot and slicing~\cite{kastner2023inserts,xie2020preloadcreep}---assembly and power-up remain gated by four mandatory \tkqty{60}{\second} Stage-0 and Stage-4 bench tests (\cref{tab:tab12_proof_gates}): (1)~\tkqty{295.2}{\newton} ($3\times$ yaw stall) washer-backed pull and creep proof on \texttt{wrist\_yaw\_spool} and \texttt{wrist\_hand\_mount}; (2)~\tkqty{82}{\newton} ($3\times$ MG90S stall) \texttt{\#1} wire-slip proof on an external steel washer fixture; (3)~\tkqty{27.4}{\newton} ($1\times$ MG90S stall) bare-PETG creep proof on flat-printed \texttt{servo\_spool\_cw} and side-printed hand-end throats; and (4)~Stage-0 clone servo characterization covering \tkqty{500}{\micro\second}--\tkqty{2500}{\micro\second} stops, case-dimension caliper checks against the \tkqty{+0.32}{\milli\metre} wrist-bay interference threshold, spline screw fit, loss-of-PWM behavior, and \texttt{SERVO\_PULSE\_TURN} winding polarity.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Four mandatory Stage-0 and Stage-4 bench proof gates must pass before assembling or energizing physical \texttt{hand1} hardware; zero gates have been executed.}
   \label{tab:tab12_proof_gates}
   \begin{tkwidebox}
-  \small
+  \footnotesize
   \setlength{\tabcolsep}{4pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.45cm}>{\raggedright\arraybackslash}p{4.35cm}>{\raggedright\arraybackslash}X@{}}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.45cm}>{\raggedright\arraybackslash}p{4.35cm}>{\raggedright\arraybackslash}X@{}}
     \toprule
     \tklabel{Proof gate} & \tklabel{Load / criterion} & \tklabel{Test article / fixture} & \tklabel{Failure mode gated} \\
     \midrule
@@ -69,4 +69,4 @@ Because Beadalon \texttt{\#1}/\texttt{\#2} jewelry crimps and generic \tkqty{0.5
     \bottomrule
   \end{tabularx}
   \end{tkwidebox}
-\end{table}
+\end{table*}

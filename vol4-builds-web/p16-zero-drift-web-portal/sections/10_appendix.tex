@@ -40,7 +40,7 @@ All six brand SVGs under \tkpath{public/brand/} (\tkqty{16835}{\byte}) match \tk
 \centering
 \caption{All six brand SVG files are pinned by exact SHA-256 digest in \texttt{test\_tkmodel.py} against upstream \texttt{robot} commit \texttt{167fc7e}, locking lowercase \texttt{tk1.svg} viewBox bounds; digests show an 8-hex prefix and 8-hex suffix.}
 \label{tab:brand_svgs}
-\small
+\footnotesize
 \begin{tabularx}{\linewidth}{@{}L l@{}}
 \toprule
 Brand SVG file & Pinned SHA-256 (8+8 hex) \\
@@ -52,7 +52,7 @@ Brand SVG file & Pinned SHA-256 (8+8 hex) \\
 \texttt{total-kinematics-\allowbreak horizontal.svg} & \texttt{af88209b\ldots 138a5436} \\
 \texttt{total-kinematics-\allowbreak stacked.svg} & \texttt{0f2e521e\ldots ced476d7} \\
 \bottomrule
-\multicolumn{2}{@{}l}{\small Full upstream SHA: \texttt{167fc7ea797dfa9ff0da4bd24c9c9eb73943a87b}.}
+\multicolumn{2}{@{}l}{\footnotesize Full upstream SHA: \texttt{167fc7ea797dfa9ff0da4bd24c9c9eb73943a87b}.}
 \end{tabularx}
 \end{table}
 
@@ -65,9 +65,9 @@ Tests~\mbox{9--14} lock quaternion continuity, loop-seam closure, RFC~1952 heade
 \centering
 \caption{Twenty-seven of twenty-eight Python format, provenance, determinism, and AST exporter tests execute unconditionally in standalone CI without CadQuery or MuJoCo; only the sibling-repo brand comparison skips when isolated. Complete test inventory of \texttt{scripts/test\_tkmodel.py} (407~lines, 17~functions, zero \texttt{xfail}).}
 \label{tab:python_tests}
-\small
+\footnotesize
 \tkwide{%
-\begin{tabularx}{\tkwidewidth}{@{}r >{\raggedright\arraybackslash}p{2.52in} S[table-format=2.0] L@{}}
+\begin{tabularx}{\textwidth}{@{}r >{\raggedright\arraybackslash}p{2.52in} S[table-format=2.0] L@{}}
 \toprule
 \# & Test function & {Cases} & Invariant verified \\
 \midrule
@@ -105,7 +105,7 @@ Tests~\mbox{9--14} lock quaternion continuity, loop-seam closure, RFC~1952 heade
 \addlinespace[2pt]
 17 & \texttt{test\_lowercase\_tk\_naming\_and\_\allowbreak no\_legacy\_names} & 1 & Scans \texttt{README.md}, \tkpath{src/}, \tkpath{scripts/} for retired names \\
 \bottomrule
-\multicolumn{4}{@{}l}{\small \textsuperscript{\dag}Conditional \texttt{pytest.skip} in isolated CI checkouts lacking a sibling robot clone.}
+\multicolumn{4}{@{}l}{\footnotesize \textsuperscript{\dag}Conditional \texttt{pytest.skip} in isolated CI checkouts lacking a sibling robot clone.}
 \end{tabularx}}
 \end{table*}
 
@@ -133,9 +133,9 @@ Companion runners \texttt{shots.mjs} (15~desktop and 12~mobile views) and \textt
 \centering
 \caption{All 23~Playwright checks span HTTP security headers, WebGL and network fault injection, responsive breakpoints, motion controls, and WAI-ARIA accessibility in one deterministic harness. Complete check inventory of \texttt{scripts/checks.mjs} (\num{1645}~lines) at commit \texttt{65bfe3f} with source line numbers.}
 \label{tab:checks_23}
-\small
+\footnotesize
 \tkwide{%
-\begin{tabularx}{\tkwidewidth}{@{}r l S[table-format=4.0] >{\raggedright\arraybackslash}p{1.34in} L@{}}
+\begin{tabularx}{\textwidth}{@{}r l S[table-format=4.0] >{\raggedright\arraybackslash}p{1.34in} L@{}}
 \toprule
 \# & Check name & {Line} & Mode or fault & Primary verified invariant \\
 \midrule
@@ -196,9 +196,9 @@ Companion runners \texttt{shots.mjs} (15~desktop and 12~mobile views) and \textt
 \centering
 \caption{Each of the twelve lexical UI-smell branches distinguishes a specific machine-drafted anti-pattern from functional engineering markup or styling, verified 12/12 programmatically through \texttt{scanContent()}. Complete branch reference for \texttt{bin/lint-ui-smells.mjs} using 7-bit ASCII synthetic triggers and clean negatives.}
 \label{tab:ui_smell_reference}
-\small
+\footnotesize
 \tkwide{%
-\begin{tabularx}{\tkwidewidth}{@{}r >{\raggedright\arraybackslash}p{1.34in} >{\raggedright\arraybackslash}p{0.78in} L L@{}}
+\begin{tabularx}{\textwidth}{@{}r >{\raggedright\arraybackslash}p{1.34in} >{\raggedright\arraybackslash}p{0.78in} L L@{}}
 \toprule
 \# & Rule and branch & Scope (sev.) & Synthetic positive trigger & Synthetic clean negative \\
 \midrule
@@ -247,9 +247,9 @@ Earlier intermediate commits (\texttt{c1ad63d}, \texttt{d8993cd}, and \texttt{21
 \centering
 \caption{Six adversarial hardening phases closed defects across WebGL indexing, reverse-scroll draw-in, live motion controls, HTML5 CSP parsing, font weight, and exporter geometry parity. Commit trajectory from production \texttt{main} (\texttt{44df4e4}) to pre-export commit \texttt{65bfe3f} (+35~commits).}
 \label{tab:hardening_phases}
-\small
+\footnotesize
 \tkwide{%
-\begin{tabularx}{\tkwidewidth}{@{}l l l L@{}}
+\begin{tabularx}{\textwidth}{@{}l l l L@{}}
 \toprule
 Phase & Commit span & Audit scope & Key defects caught and resolved \\
 \midrule
@@ -265,7 +265,7 @@ Seven-domain audit & \texttt{f5e4138}\textsuperscript{a} (+0) & 7~domain audits 
 \addlinespace[2.5pt]
 Pre-export red-team & \texttt{f5e4138} $\to$ \texttt{65bfe3f} (+4) & Cross-repo audit & 7th task \texttt{walk-and-pick}; \texttt{export\_scene.py} \texttt{log\_path} and \texttt{STANDOFF}; \texttt{glove1} barrels; \texttt{export\_dog1.py} seam (\mbox{\texttt{checks}~$\to 23$}, \mbox{\texttt{pytest}~$\to 28$}). \\
 \bottomrule
-\multicolumn{4}{@{}l}{\small \textsuperscript{a}Read-only audit of \texttt{f5e4138}; its fixes landed in the four commits \texttt{e4da95b}--\texttt{65bfe3f}.}
+\multicolumn{4}{@{}l}{\footnotesize \textsuperscript{a}Read-only audit of \texttt{f5e4138}; its fixes landed in the four commits \texttt{e4da95b}--\texttt{65bfe3f}.}
 \end{tabularx}}
 \end{table*}
 

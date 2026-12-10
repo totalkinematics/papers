@@ -9,11 +9,11 @@ This section specifies the self-contained computational-mechanics stack embedded
 Written in pure Python, NumPy, and SciPy with zero external finite-element packages, the pipeline couples directly to CadQuery B-Rep solids inside automated structural gates.
 Every solver constant and repository-relative \texttt{file:line} anchor at commit \texttt{27fecef} is tabulated in \cref{tab:t1_solver_anchors}.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \tkwidegraphic{figures/fig03_solver_pipeline.pdf}
   \caption{The seven-stage gate-wired mechanics stack maps parametric CadQuery B-Rep solids directly to pass/fail verdicts without external finite-element suites. Stages cover: (1)~exact-volume ray-parity voxelizer (\texttt{\_voxelize\_solid\_exact}); (2)~incompatible-mode Q6/QM6 hexahedron (\texttt{\_hex8\_q6\_element}) with eight-point Gauss stress recovery; (3)~two-level 6-DOF rigid-body SA-AMG-PCG solver (\texttt{\_SAPCGSolver}); (4)~\num{14} work-conjugate basis loads forming the symmetric $12\times 12$ interface compliance; (5)~static Schur condensation of four 1D two-body stepped Euler--Bernoulli Hermite small-drum beams; (6)~two-stage unilateral bore-contact solver (\texttt{\_solve\_monolithic\_4beam\_unilateral}, PDAS with deterministic L-BFGS-B dual-QP fallback; a legacy flag and docstring still refer to ``PGS''); and (7)~automated structural gates. Side diamonds mark the independent direct sparse-LU probe on the production carrier and the committed \num{32}-case PDAS-versus-L-BFGS-B parity test.}
   \label{fig:fig03_solver_pipeline}
-\end{figure}
+\end{figure*}
 
 \subsection{Exact-volume voxelization and Q6/QM6 hexahedra}
 \label{sec:fe_vox_q6}

@@ -11,13 +11,13 @@ Every result below derives from deterministic software execution---\allowbreak f
 \subsection{Solver cross-checks}
 \label{sec:ver_crosschecks}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Solver cross-validation and equilibrium verification checks at commit \texttt{27fecef}. Provenance codes: \textbf{R} independent reviewer probe, \textbf{T} committed unit or integration test, \textbf{G} automated production gate. Wall-clock timings are machine-dependent and reflect the probe host only.}
   \label{tab:t2_solver_crosschecks}
-  \small
+  \footnotesize
   \begin{tkwidebox}%
-  \begin{tabularx}{\tkwidewidth}{@{}P{0.34\tkwidewidth}L c@{}}
+  \begin{tabularx}{\textwidth}{@{}P{0.34\textwidth}L c@{}}
     \toprule
     \tklabel{Verification check} & \tklabel{Quantitative result} & \tklabel{Prov.} \\
     \midrule
@@ -31,7 +31,7 @@ Every result below derives from deterministic software execution---\allowbreak f
     \bottomrule
   \end{tabularx}%
   \end{tkwidebox}
-\end{table}
+\end{table*}
 
 \Cref{tab:t2_solver_crosschecks} summarizes all solver cross-validation checks at commit \texttt{27fecef}.
 On the production front-left carrier Joint~B mesh ($h = \tkqty{2.0}{\milli\meter}$, \num{34369} hexahedra, \num{130083} total DOFs prior to Dirichlet constraints), an independent direct-solve probe comparing \texttt{\_SAPCGSolver} against \tkpath{scipy.sparse.linalg.splu} recorded \num{7.2e-12} relative $L_2$ solution error on \tkpath{boss_fixed} (\num{127707} free DOFs; relative max error \num{5.0e-11}, load-node mean relative error \num{3.5e-12}) and \num{1.1e-11} on \tkpath{padB_fixed} (\num{129534} free DOFs)~\cite{higham2002accuracy}.
@@ -39,12 +39,12 @@ Wall-clock solve time dropped from \tkqty{249.4}{\second} (\texttt{splu}) to \tk
 Because memory RSS was not logged in the probe output, we omit docstring memory-reduction claims.
 An instrumented out-of-tree run at commit \texttt{27fecef} matching the committed solver bitwise (\texttt{parity\_max\_abs} $= 0.0$) captured all four SA-PCG calls (\num{34} right-hand sides total), confirming monotone geometric convergence to final relative residuals of \num{8.0e-10}--\num{9.8e-10} in \numrange{87}{99} iterations (\cref{fig:fig04_sapcg_residuals}).
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig04_sapcg_residuals.pdf}
   \caption{All \num{34} right-hand sides across four \texttt{\_SAPCGSolver} calls converge below $\mathrm{rtol} = 10^{-9}$ in \numrange{87}{99} iterations on the $h = \tkqty{2.0}{\milli\meter}$ carrier mesh. Traces come from an instrumented run at commit \texttt{27fecef} matching the committed solution bitwise (\num{127707} boss-fixed and \num{129534} pad-fixed free DOFs out of \num{130083} total DOFs; final relative residuals \num{8.0e-10}--\num{9.8e-10}, two orders of magnitude below the $10^{-7}$ runtime-failure threshold).}
   \label{fig:fig04_sapcg_residuals}
-\end{figure}
+\end{figure*}
 
 For unilateral bore contact, the committed parity test (\tkpath{tests/test_audit_20261207_cad.py}, lines \num{2307}--\num{2334}) compares Stage~1 (PDAS) against Stage~2 (L-BFGS-B dual QP, invoked via \texttt{force\_pgs=True}) across \num{2} load cases $\times$ \num{4} motor rotational BCs $\times$ \num{4} gap/sign modes $= \num{32}$ combinations on a synthetic $12\times 12$ compliance matrix.
 The test asserts convergence, KKT violation $\le \tkqty{1e-9}{\milli\meter}$, and agreement $|\Delta g| < \tkqty{1e-10}{\milli\meter}$ (an inline comment calling this ``bit-for-bit'' overstates the \tkqty{1e-10}{\milli\meter} numerical tolerance).
@@ -53,11 +53,11 @@ Every production solve converged on Stage~1 (PDAS) in at most \num{7} iterations
 To exercise Stage~2 on production compliance matrices, the instrumented harness ran two forced L-BFGS-B re-solves (\texttt{force\_pgs=True}) on the governing gated \texttt{A+} back-wall \texttt{static\_pinned} solves: solve~\num{3957} ($c = \tkqty{0.05}{\milli\meter}$, Drum~B gap loss \tkqty{0.7981}{\milli\meter}) and solve~\num{3751} ($c = \tkqty{0.025}{\milli\meter}$, \tkqty{0.7930}{\milli\meter}).
 Both forced re-solves reproduced their PDAS source solves identically in gap loss and contact reactions (for completeness, the largest overall unconstrained \texttt{all4} production solve is solve~\num{3696} at \tkqty{0.8811}{\milli\meter}).
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \tkwidegraphic{figures/fig05_pdas_contact.pdf}
   \caption{Every production unilateral bore-contact solve converges on Stage~1 (PDAS) in at most \num{7} iterations, and clearance focuses bore contact at the $z = \tkqty{7.0}{\milli\meter}$ shaft tip. Instrumented carrier run at commit \texttt{27fecef} ($h = \tkqty{2.0}{\milli\meter}$): (a)~maximum KKT residual versus iteration across all \num{4224} production solves ($c = \tkqty{0.025}{\milli\meter}$ and \tkqty{0.05}{\milli\meter}; zero fallbacks; $c = 0$ returns the direct bonded state without iterating) overlaid with forced L-BFGS-B and active-set polish re-solves (\texttt{force\_pgs=True}) of governing gated \texttt{A+} solves~\num{3957} ($c = \tkqty{0.05}{\milli\meter}$, \tkqty{0.7981}{\milli\meter}) and~\num{3751} ($c = \tkqty{0.025}{\milli\meter}$, \tkqty{0.7930}{\milli\meter}); (b)~converged contact reactions along the \num{16} bore-overlap stations for governing solve~\num{3957} ($c = \tkqty{0.05}{\milli\meter}$, filled, contacting only at $z = \tkqty{7.0}{\milli\meter}$) versus its bonded $c = 0$ state, solve~\num{4226} (hollow, distributed across all \num{16} stations).}
   \label{fig:fig05_pdas_contact}
-\end{figure}
+\end{figure*}
 
 To verify the physical modeling assumption itself, an independent Round~10 probe formulated and solved the exact coupled 2D circular-bore non-penetration problem via alternating direction method of multipliers (ADMM) with Euclidean disk projection $\Pi_{\mathcal{B}(0,c)}$ at six axial stations ($z \in \{0.0, 2.0, 4.75, 19.0, 33.25, 38.0\}\,\tkunit{\milli\meter}$) across $24\times 12$ M3 set-screw clocking azimuths ($\mathrm{rtol} = 10^{-11}$).
 Under every \texttt{A+} boundary model, the committed 1D box-sign solver conservatively bounded the worst-azimuth 2D circular-bore deflection: \num{0.73939} vs.\ \tkqty{0.73592}{\milli\meter} ($+\tkqty{3.47}{\micro\meter}$) under \tkpath{static_pinned}, \num{0.72894} vs.\ \tkqty{0.72638}{\milli\meter} ($+\tkqty{2.56}{\micro\meter}$) under \tkpath{backwall_series}, and \num{0.62564} vs.\ \tkqty{0.62528}{\milli\meter} ($+\tkqty{0.36}{\micro\meter}$) under \tkpath{static_clamped}.
@@ -66,11 +66,11 @@ On production FE interfaces, direct 3D moment-equilibrium residuals evaluated on
 \subsection{Carrier refinement at \texorpdfstring{$h = 2.0$ and $4/3\,\mathrm{mm}$}{h = 2.0 and 4/3 mm}}
 \label{sec:ver_carrier}
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \tkwidegraphic{figures/fig06_refinement.pdf}
   \caption{Refining the carrier lowers capstan gap loss by \tkqtyrange{16}{21}{\percent} so all series clear the \tkqty{0.800}{\milli\meter} gate, whereas hip gap loss rises with refinement within the $1.05\times$ factor and confirms that unconstrained \texttt{all4} hip winding breaches \tkqty{0.800}{\milli\meter}. Capstan gap loss versus element size $h$ (refinement runs left to right; vermilion dashed line at \tkqty{0.800}{\milli\meter}): (a)~front-left carrier at $h = \tkqty{2.0}{\milli\meter}$ (\num{34369} hex, \num{130083} total DOF) and $h = 4/3\,\tkunit{\milli\meter}$ (\num{118953} hex), where gated \texttt{A+} and unconstrained \texttt{all4} hollow series all fall below \tkqty{0.800}{\milli\meter} at $h = 4/3\,\tkunit{\milli\meter}$; (b)~front hip block at $h = 2.0$, $1.5$, and \tkqty{1.25}{\milli\meter} (\num{58681}, \num{136367}, and \num{235760} hex), where five of seven series rise monotonically and two (\texttt{static\_pinned}) are non-monotonic, every gated series stays within the $1.05\times$ factor at $h = \tkqty{2.0}{\milli\meter}$ (open diamonds), and unconstrained \texttt{all4} \texttt{coupled\_clamped} (\tkqty{0.832}{\milli\meter}) and \texttt{coupled\_elast20k} (\tkqtyrange{0.804}{0.807}{\milli\meter}) rise above \tkqty{0.800}{\milli\meter} at $h = 1.5$ and \tkqty{1.25}{\milli\meter}. The carrier has two mesh levels only (a refinement check, not a convergence proof); all outputs are CAD/FEA simulation only.}
   \label{fig:fig06_refinement}
-\end{figure}
+\end{figure*}
 
 Aligning grid $Y$-faces to \tkqty{98.75}{\milli\meter} enables an exact-plate refinement check on the front-left pitch carrier from $h = \tkqty{2.0}{\milli\meter}$ (\num{2} elements across the \tkqty{4.0}{\milli\meter} motor plate; \num{34369} hexahedra, \num{130083} total DOF, $V_{\mathrm{vox}}/V_{\mathrm{cad}} = 0.985$) to $h = 4/3\,\tkunit{\milli\meter}$ (\num{3} elements across the plate; \num{118953} hexahedra, $V_{\mathrm{vox}}/V_{\mathrm{cad}} = 1.01048$, reproduced independently in \tkqty{571}{\second} on the probe host; complete rows in \cref{tab:t3_carrier_refinement}).
 As shown in \cref{fig:fig06_refinement}a, every gated \texttt{A+} Drum~B gap loss drops steeply under refinement as the finer mesh captures \tkqty{110.2}{\centi\meter\cubed} versus \tkqty{103.5}{\centi\meter\cubed} of outboard cheek volume and motor-plate rotational stiffness rises from $k_{\theta,B1}/k_{\theta,A1} = \num{354.8}/\tkqty{221.8}{\kilo\newton\milli\meter\per\radian}$ to \num{412.8}/\tkqty{250.6}{\kilo\newton\milli\meter\per\radian}:
@@ -100,11 +100,11 @@ Every hip solve enforces strictly ungrounded ab/ad bosses ($\max|y|_{\mathrm{BC}
   \item \emph{Upper-inboard rule necessity and midplane-root sensitivity.} Unlike the carrier, unconstrained \texttt{all4} hip configurations sit below \tkqty{0.800}{\milli\meter} at $h = \tkqty{2.0}{\milli\meter}$ (\tkpath{coupled_clamped} \tkqty{0.794}{\milli\meter}, \tkpath{coupled_elast20k} \tkqty{0.770}{\milli\meter}, and \tkpath{static_pinned} \tkqty{0.783}{\milli\meter}) and exceed \tkqty{0.800}{\milli\meter} at $h = 1.5$ and \tkqty{1.25}{\milli\meter}, reaching \tkqty{0.832}{\milli\meter} for \tkpath{coupled_clamped}, \tkqtyrange{0.804}{0.807}{\milli\meter} for \tkpath{coupled_elast20k}, and \tkqty{0.817}{\milli\meter} at $h = \tkqty{1.5}{\milli\meter}$ (\tkqty{0.7997}{\milli\meter} at $h = \tkqty{1.25}{\milli\meter}$) for \tkpath{static_pinned}. The hip upper-inboard winding rule is therefore a mesh-convergent physical necessity rather than a coarse-grid artifact. Matched-$X$ monolithic hip totals at the committed mid-plane root ($z_0 = -\tkqty{3.0}{\milli\meter}$) reach \num{0.723} / \tkqty{0.738}{\milli\meter} (\texttt{series} \texttt{slip05}) and \num{0.733} / \tkqty{0.765}{\milli\meter} (\texttt{pinned} \texttt{slip05}) at $h = 2.0$ / \tkqty{1.5}{\milli\meter}; shifting the monolithic shaft root to the physical outer motor mounting face ($z_0 = -\tkqty{5.0}{\milli\meter}$) adds $+\tkqty{12.0}{\micro\meter}$ (\num{0.7331} $\to$ \tkqty{0.7451}{\milli\meter}, $1.05\times$ factored \tkqty{0.7824}{\milli\meter} $\le \tkqty{0.800}{\milli\meter}$).
 \end{enumerate}
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \tkwidegraphic{figures/fig08_gp_stress.pdf}
   \caption{Refining the unbonded \texttt{bolt\_only} hip mesh raises bulk \texttt{p99.5} stress by only \tkqty{+7}{\percent} but drives raw interlayer tension $+\sigma_{xx}$ past the original \tkqty{15}{\mega\pascal} gate to \tkqty{16.2}{\mega\pascal} (\tkqty{+26}{\percent}). Gauss-point stress statistics at $h = \tkqty{2.0}{\milli\meter}$ (open circles) and $h = \tkqty{1.5}{\milli\meter}$ (filled circles) for the $12\times\mathrm{M4}$ unbonded \texttt{bolt\_only} diagnostic case (von~Mises peak \num{13.4} $\to$ \tkqty{16.5}{\mega\pascal}, \texttt{p99.5} \num{5.6} $\to$ \tkqty{6.0}{\mega\pascal}, $+\sigma_{xx}$ max \num{12.9} $\to$ \tkqty{16.2}{\mega\pascal}) versus the ungrounded core-footprint bonded model (von~Mises peak \num{8.7} $\to$ \tkqty{9.5}{\mega\pascal}). Vermilion dashed lines mark active gates (\tkqty{30}{\mega\pascal} peak, \tkqty{15}{\mega\pascal} \texttt{p99.5}, \tkqty{18}{\mega\pascal} $+\sigma_{xx}$); the slate dotted line marks the superseded \tkqty{15}{\mega\pascal} $+\sigma_{xx}$ gate raised to \tkqty{18}{\mega\pascal} after this refinement finding, which must be read as a moved threshold rather than a passed original gate. Gauss-point element stresses only; no surface contact-pressure field is logged.}
   \label{fig:fig08_gp_stress}
-\end{figure}
+\end{figure*}
 
 \paragraph{Moved stress threshold under mesh refinement}
 \Cref{fig:fig08_gp_stress} exposes an important numerical warning on Gauss-point stress convergence in the diagnostic unbonded $12\times\mathrm{M4}$ \texttt{bolt\_only} hip model.
@@ -118,11 +118,11 @@ Without a mesh-independent regularization radius or physical fillet meshing, raw
 \subsection{Bore slip, bearing support, composite drums, and bolted joints}
 \label{sec:ver_slip_core}
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \tkwidegraphic{figures/fig07_bore_slip.pdf}
   \caption{Modeled bore clearance adds exactly \tkqty{10}{\micro\meter} to back-wall pinned Drum~B capstan gap loss at both mesh levels, leaving a \tkqty{2}{\micro\meter} margin at $h = \tkqty{2.0}{\milli\meter}$ that widens to \tkqty{170}{\micro\meter} at $h = 4/3\,\tkunit{\milli\meter}$. Drum~B capstan gap loss across modeled bore clearance $c \in \{0, 0.025, 0.05\}\,\tkunit{\milli\meter}$ relative to the vermilion dashed \tkqty{0.800}{\milli\meter} gate: (a)~$h = \tkqty{2.0}{\milli\meter}$ (\num{34369} hex), where back-wall \texttt{static\_pinned} rises \num{0.788}/\num{0.793}/\tkqty{0.798}{\milli\meter} while bearing-seat \texttt{coupled\_series} stays flat at \tkqty{0.693}{\milli\meter}; (b)~$h = 4/3\,\tkunit{\milli\meter}$ (\num{118953} hex), where back-wall \texttt{static\_pinned} rises \num{0.620}/\num{0.625}/\tkqty{0.630}{\milli\meter}. Endpoints only are plotted where $c = \tkqty{0.025}{\milli\meter}$ was not logged in the decision record (the recomputed $h = \tkqty{2.0}{\milli\meter}$ bearing-seat \texttt{static\_pinned} midpoint of \tkqty{0.734}{\milli\meter} is archived in the figure data table without connecting interpolation).}
   \label{fig:fig07_bore_slip}
-\end{figure}
+\end{figure*}
 
 \paragraph{Bore slip and outboard bearing necessity}
 \Cref{fig:fig07_bore_slip} plots Drum~B capstan gap loss against modeled bore clearance ($c \in \{0, 0.025, 0.05\}\,\tkunit{\milli\meter}$).
