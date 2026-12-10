@@ -17,15 +17,15 @@ A paired Friedman test finds no detectable shift in overall score location ($\ch
 Sensitivity cohorts reproduce this near-parity: 8.25, 8.18, and 8.24 on strict all-three-blind $\mathcal{T}_{S}$ ($n = 174$), and 8.29, 8.25, and 8.23 on $\mathcal{T}_{\mathrm{all}}$ ($n = 193$, Friedman $\chi^{2}_{F} = 1.75$, $p = 0.417$).
 Across all 590 logged reviews, seat means remain 8.27, 8.25, and 8.24.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption[Seat calibration profiles across cohorts]{Seat mean scores span only 0.07 points in $\mathcal{T}_{B}$ ($n = 176$), whereas \texttt{PASS\_10} rates, Critical/Major flag incidence, and Major counts diverge sharply ($p_{\mathrm{Holm}} \le 9.29 \times 10^{-6}$).
   Sub-rows give raw counts and Wilson 95\% intervals for 10/10 rates; full omnibus statistics appear in \cref{sec:calibration-means} and \cref{app:stats}.}
   \label{tab:p01_seat_profiles}
   \tkwide{%
   \setlength{\tabcolsep}{4pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}X
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X
       S[table-format=1.2] S[table-format=1.2] c c
       S[table-format=2.1, table-number-alignment=right]
       S[table-format=2.1, table-number-alignment=right]
@@ -61,7 +61,7 @@ Across all 590 logged reviews, seat means remain 8.27, 8.25, and 8.24.
     \quad count / CI & & & & & \multicolumn{1}{r}{2; [0.3, 3.7]} & \multicolumn{1}{r}{(63)} & & \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 Beneath those closely aligned means lie sharply opposing distributional tails.
 In $\mathcal{T}_{B}$, Opus reaches a mean of 8.22 by placing 102/176 scores (58.0\%) at 9/10 (median 9.0 vs.\ 8.0 for both Gemini seats) and withholding 10/10 in 175/176 rounds.
@@ -87,7 +87,7 @@ Taken together, average rubric scores hide the exact tail behaviors that govern 
 \subsection{Intra-family vs.\ cross-family disagreement and tail structure}
 \label{sec:calibration-family}
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/fig_p01_agreement_family.pdf}
   \caption{Cross-family pairs agree less than the intra-family Gemini pair on ordinal scores ($\Delta\kappa_{\mathrm{QW}} = +0.168$, round-level $p_{\mathrm{Holm}} = 0.0304$, slice-cluster bootstrap $p = 0.0320$), while \texttt{PASS\_10} $\kappa$ is capped by Opus's 1/176 pass rate ($n = 176$ blind triplets).
@@ -96,7 +96,7 @@ Taken together, average rubric scores hide the exact tail behaviors that govern 
   \textbf{c},~Binary \texttt{PASS\_10} raw agreement (open rings), Cohen's $\kappa$ (filled), and Byrt's $\kappa_{\max}$ ceiling ticks.
   \textbf{d},~Non-degenerate binary Critical/Major $\kappa$ against $\kappa_{\max}$ and Jaccard overlap $J$ (open).}
   \label{fig:p01_agreement_family}
-\end{figure}
+\end{figure*}
 
 Within each blind triplet, the three seats achieve exact three-way score unanimity in only 28/176 rounds (15.9\%).
 Mean within-round score spread is $\bar{\Delta} = 1.31$ (SD 1.08, median 1.0, IQR 1.0, range \mbox{0--6}), with counts of 28 zeros, 95 ones, 37 twos, 10 threes, 2 fours, and 4 sixes.
@@ -112,15 +112,15 @@ Under the dependence-robust $2^{13}$ slice-cluster bar ($K = 13$ slices), none o
 Carbon\tknd Opus yields $p = 0.112$ (cluster CI $0.000$ to $+0.399$), pooled cross minus intra yields $p = 0.147$ ($-0.029$ to $+0.386$), and Neon\tknd Opus yields $p = 0.328$ ($-0.095$ to $+0.411$).
 Excess cross-family MAE concentrates in complex slices rather than mature repositories: the largest gaps reach $+1.06$ on \texttt{tk1/control\allowbreak -skills}, $+0.90$ on \texttt{tk1/cad\allowbreak -spec}, $+0.38$ on \texttt{dog1/firmware\allowbreak -pi\allowbreak -sim\allowbreak -app}, and $+0.37$ on \texttt{hand1/firmware\allowbreak -app} (\cref{app:stats}).
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Intra-family Neon\tknd Carbon achieves the lowest MAE, lowest RMSE, and highest quadratic-weighted $\kappa_{\mathrm{QW}}$ across all three cohorts, whereas rank correlation $\rho$ is nearly equal for Neon\tknd Carbon and Neon\tknd Opus.
   Sub-rows report paired BCa 95\% bootstrap intervals ($B = 10{,}000$, seed \texttt{20261208}) and cohort-level slice-cluster 95\% MAE intervals ($K = 13$ slices).}
   \label{tab:p01_pairwise_irr}
   \tkwide{%
   \setlength{\tabcolsep}{4pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}X
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X
       S[table-format=1.3] S[table-format=1.3] S[table-format=2.1]
       S[table-format=2.1] S[table-format=1.3] S[table-format=1.3]
       S[table-format=1.3]@{}}
@@ -157,7 +157,7 @@ Excess cross-family MAE concentrates in complex slices rather than mature reposi
     \quad MAE clust.\ 95\% & \multicolumn{7}{l@{}}{N\tknd C (0.669, 0.858);\quad N\tknd O (0.672, 1.159);\quad C\tknd O (0.799, 1.116)} \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 By contrast, quadratic-weighted ordinal $\kappa_{\mathrm{QW}}$ separates cross-family from intra-family pairs cleanly.
 Intra-family Neon\tknd Carbon (0.508) exceeds Carbon\tknd Opus (0.306) by $+0.203$ (BCa $+0.066$ to $+0.369$, $p_{\mathrm{Holm}} = 0.0168$).
@@ -192,15 +192,15 @@ Across all three seats in $\mathcal{T}_{B}$, overall chance-corrected agreement 
 On \texttt{PASS\_10}, Fleiss' $\kappa_{F}$ is 0.150 (BCa 95\% $[0.057,\allowbreak 0.247]$, $z = 3.44$, \mbox{$p = 5.79 \times 10^{-4}$}) and Krippendorff's $\alpha_{K}$ is 0.151.
 On Critical\slash Major flags, $\kappa_{F}$ is 0.235 (BCa $[0.143,\allowbreak 0.340]$, $z = 5.39$, \mbox{$p = 6.89 \times 10^{-8}$}; $\alpha_{K} = 0.236$), and interval $\alpha_{K}$ on \mbox{0--10} scores reaches 0.392 (BCa $[0.286,\allowbreak 0.514]$).
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Cross-family \texttt{PASS\_10} $\kappa = -0.0110$ is trapped inside Byrt's narrow marginal ceiling ($\kappa_{\max} \le 0.0809$, Fisher $p = 1.000$), whereas non-degenerate binary Critical/Major flags show low Carbon\tknd Opus overlap ($\kappa/\kappa_{\max} = 30.8\%$, Fisher $p = 0.0594$) on the canonical blind cohort ($n = 176$).
   Sub-rows list each pair's $2 \times 2$ cell tuple $(n_{11}, n_{10}, n_{01}, n_{00})$ and exact bounds $[\kappa_{\min}, \kappa_{\max}]$; dashes (---) in $\kappa/\kappa_{\max}$ omit the positive-ceiling ratio where observed $\kappa < 0$, and $p$-values use scientific notation below $10^{-3}$, four decimals on $[0.001, 0.1)$, and three decimals for $p \ge 0.1$.}
   \label{tab:p01_byrt_kappa}
   \tkwide{%
   \setlength{\tabcolsep}{4pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}X
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X
       S[table-format=2.2] S[table-format=1.3]
       S[table-format=+1.4, retain-explicit-plus]
       S[table-format=2.1]
@@ -228,7 +228,7 @@ On Critical\slash Major flags, $\kappa_{F}$ is 0.235 (BCa $[0.143,\allowbreak 0.
     \quad $(44, 74, 13, 45)$ & & & {$[-0.7754, +0.3811]$} & & & & \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 Reading pairwise \texttt{PASS\_10} Cohen's $\kappa$ without marginal bounds invites a flawed conclusion.
 Neon\tknd Carbon yields $\kappa = +0.3768$, whereas both cross-family pairs yield $\kappa = -0.0110$ (and two-rater Fleiss' $\kappa$, equivalent to Scott's $\pi$, drops to $-0.0732$ for Neon\tknd Opus and $-0.0667$ for Carbon\tknd Opus).

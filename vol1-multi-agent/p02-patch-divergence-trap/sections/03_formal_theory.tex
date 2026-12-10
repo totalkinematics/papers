@@ -121,7 +121,7 @@ Ordered from lowest to highest soundness, \emph{Tier~4} comprises prose, docstri
 Above them, \emph{Tier~2} comprises \emph{static types, strict schemas, lints, and exact (non-sampling) checks}, including compiler checks, Sutherland--Hodgman polygon clipping~\citep{sutherland1974clipping}, and \tkcode{strict=True} \tkcode{xfail} holds.
 Finally, \emph{Tier~1} redesigns the data model or API contract so $\Phi$ holds by construction in $O(1)$ or exact algebraic form (\cref{fig:trust_hierarchy_mechanism}).
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \begin{tikzpicture}[
     x=1mm, y=1mm,
@@ -195,7 +195,7 @@ Finally, \emph{Tier~1} redesigns the data model or API contract so $\Phi$ holds 
   \end{tikzpicture}
   \caption{Enforcing safety invariants at Tier~3/4 traps iterative repair in horizontal patch accretion, whereas climbing to Tier~1/2 collapses complexity ($\Delta\ell_P < 0$). Left column: the four-tier Trust Hierarchy. Center: unresolved representational mismatch drives an open-world witness loop expanding $\ell(r)$, $\ell_{\mathrm{test}}(r)$, and $\mathcal{E}_{\mathrm{FP}} \cup \mathcal{E}_{\mathrm{int}}$ under green CI ($G_{\mathrm{CI}}(r) = 1$). Right: Tier~1/2 contracts restrict $\mathcal{I}$ to a decidable domain and demote Tier~3 tooling back to discovery.}
   \label{fig:trust_hierarchy_mechanism}
-\end{figure}
+\end{figure*}
 
 \subsection{Escape criteria and the architectural-reset protocol}
 \label{sec:escape_criteria}
@@ -214,12 +214,12 @@ With those fields, all four become deterministic predicates in \cref{app:escape_
 
 Across our six-repository campaign, each Trust-Hierarchy tier maps onto concrete divergence anti-patterns and the structural escape contracts catalogued in \cref{tab:trust_hierarchy}.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Climbing from \mbox{Tier-3/4} runtime heuristics to \mbox{Tier-1/2} structural contracts eliminates recurring campaign failure classes and drives net-negative line counts across all four Trust-Hierarchy tiers.}
   \label{tab:trust_hierarchy}
-  \tkwide{\small%
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.04in} >{\raggedright\arraybackslash}p{1.18in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+  \tkwide{\footnotesize%
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.04in} >{\raggedright\arraybackslash}p{1.18in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
     \toprule
     \tklabel{Trust tier} & \tklabel{Mechanism} & \tklabel{Divergence anti-pattern} & \tklabel{Structural escape contract} \\
     \midrule
@@ -232,7 +232,7 @@ Across our six-repository campaign, each Trust-Hierarchy tier maps onto concrete
     \emph{Tier~4:} Prose \& prompts & Docstrings, build-guide notes, prompts, internal spec summaries & ``Zero user hooks'' (\tkcode{OPUS-R31-4}); ``never clobber'' (\tkcode{powerboard.py}); inverted internal J1/J2 leader notes (\tkcode{a008eb6}) & Neutral blind prompts; docstrings state mechanisms rather than unproven claims; primary-source grounding against upstream specs \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 When any trigger \mbox{T1--T4} fires, the orchestrator halts local patching and executes a five-step \emph{Architectural-Reset Protocol} (\cref{app:escape_pseudocode}):
 \begin{enumerate}

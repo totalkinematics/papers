@@ -454,7 +454,7 @@
 %% Vector Masthead Emblem & Volume Cover Thumbnail (pure TikZ, zero raster)
 %% ---------------------------------------------------------------------
 \newcommand\tk@emblem{%
-  \begin{tikzpicture}[x=1pt,y=1pt]
+  \begin{tikzpicture}[x=1pt,y=1pt,baseline=(current bounding box.center)]
     % Clean geometric kinematics mark (exact 64pt height matching center band & cover card)
     \draw[tkink, line width=0.55pt] (0,0) rectangle (64,64);
     \draw[journalLink, line width=1.15pt, line cap=round, line join=round]
@@ -472,7 +472,7 @@
   \end{tikzpicture}}
 
 \newcommand\tk@volcovercard{%
-  \begin{tikzpicture}[x=1pt,y=1pt]
+  \begin{tikzpicture}[x=1pt,y=1pt,baseline=(current bounding box.center)]
     \fill[journalCover] (0,0) rectangle (54,64);
     \fill[journalLink] (0,55) rectangle (54,64);
     \draw[white, opacity=0.22, line width=0.45pt]
@@ -511,32 +511,33 @@
   {\centering\fontsize{7.5}{9}\selectfont\color{journalLink}%
     Total Kinematics Technical Series\ifx\tk@vol\@empty\else\ \tk@vol\fi\ (2026)\ifx\tk@paper\@empty\else\ \tk@paper\fi\par}%
   \vspace{5pt}%
-  % 2. Three-column journal masthead band (strictly equal 64pt height across all 3 blocks)
+  % 2. Three-column journal masthead band (strictly equal 64pt height & symmetric 8pt gaps)
   {\color{tkhair}\hrule\@height0.5\p@\@depth\z@}%
   \vspace{4pt}%
   {\setlength{\fboxsep}{0pt}%
-  \noindent\begin{tabular}{@{}m{65pt}@{\hspace{8pt}}m{\dimexpr\textwidth-136pt\relax}@{\hspace{8pt}}m{55pt}@{}}
-    \centering\tk@emblem &
+  \noindent\makebox[\textwidth][s]{%
+    \tk@emblem\hspace{8pt}%
     \colorbox{journalBand}{%
-      \begin{minipage}[c][64pt][c]{\dimexpr\textwidth-136pt\relax}
+      \begin{minipage}[c][64pt][c]{\dimexpr\textwidth-134.55pt\relax}
         \centering
         {\fontsize{7.5}{9}\selectfont\color{tkslatedeep}Series archive available at \href{https://totalkinematics.tech}{\color{journalLink}totalkinematics.tech}}\par
         \vspace{5.5pt}%
         {\fontsize{14.5}{17}\selectfont\color{tkink}Total Kinematics Technical Series}\par
         \vspace{5.5pt}%
         {\fontsize{7.2}{8.8}\selectfont\color{tkslatedeep}series homepage: \href{#5}{\color{journalLink}\nolinkurl{#5}}}%
-      \end{minipage}} &
-    \centering\tk@volcovercard
-  \end{tabular}}\par
+      \end{minipage}}\hspace{8pt}%
+    \tk@volcovercard}}\par
   \vspace{4pt}%
   {\color{tkink}\hrule\@height2.2\p@\@depth\z@}%
   \vspace{9pt}%
   % 3. Article type kicker
   {\fontsize{8.8}{10.5}\selectfont\color{tkink}\tk@articletype\par}%
   \vspace{4pt}%
-  % 4. Title (regular serif, crisp tight leading, exact ScienceDirect weight)
-  {\fontsize{14.5}{17.8}\selectfont\raggedright\hyphenpenalty\@M\exhyphenpenalty\@M\color{tkink}#1%
-    \tk@ifblank{#2}{}{: {\fontsize{12.5}{16}\selectfont\color{tkslatedeep}#2}}\par}%
+  % 4. Title (regular serif, crisp tight leading) + optional clean subtitle line
+  {\fontsize{14.5}{17.8}\selectfont\raggedright\hyphenpenalty\@M\exhyphenpenalty\@M\color{tkink}#1\par}%
+  \tk@ifblank{#2}{}{%
+    \vspace{2.5pt}%
+    {\fontsize{10.5}{13.2}\selectfont\raggedright\itshape\color{tkslatedeep}#2\par}}%
   \vspace{7pt}%
   % 5. Authors + superscript affiliation mark
   {\fontsize{10.2}{12.5}\selectfont\color{tkink}#3\textsuperscript{a,*}\par}%
@@ -747,12 +748,12 @@
 \@clubpenalty\clubpenalty
 \widowpenalty=10000
 \displaywidowpenalty=10000
-\brokenpenalty=10000
-\doublehyphendemerits=100000
-\finalhyphendemerits=100000
-\pretolerance=150
+\brokenpenalty=5000
+\doublehyphendemerits=10000
+\finalhyphendemerits=5000
+\pretolerance=100
 \tolerance=900
-\emergencystretch=1.6em
+\emergencystretch=1.0em
 \tracinglostchars=2
 
 %% ---------------------------------------------------------------------

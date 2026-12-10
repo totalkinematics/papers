@@ -20,8 +20,8 @@ On macOS, \texttt{ps -eo rss} reports resident set size (RSS) in binary \tkunit{
 Every memory and swap figure here uses IEC binary units (\mbox{\tkqty{1}{GiB} $= 1024\,\tkunit{MiB} = 2^{30}$~bytes}).
 With this convention, $N_{\mathrm{procs}} \times m_R / 1024$ reconciles total agent resident memory to within ${<}0.2\,\%$ across every snapshot (\cref{app:unit_reconciliation}).
 
-\begin{table}[tbp]
-  \centering\small
+\begin{table*}[tbp]
+  \centering\footnotesize
   \caption{Verification Lane compute workers use \tkrange{$18.6\times$--$39.7\times$} more memory and ${>}28.7\times$ more CPU than Reasoning Lane agents on the 15-core, \tkqty{24.0}{GiB} Apple Silicon host. Workstation telemetry, harmonized to IEC binary units.}
   \label{tab:host_asymmetry}
   \begin{tabularx}{\linewidth}{@{}P{0.27\linewidth} L L@{}}
@@ -40,7 +40,7 @@ With this convention, $N_{\mathrm{procs}} \times m_R / 1024$ reconciles total ag
     Asymmetry ($\mathcal{L}_V$ vs.\ $\mathcal{L}_R$, peak worker) & $18.6\times$ vs.\ $P_2$ (\tkqty{130.6}{MiB}); \tkrange{$24.2\times$--$28.5\times$} vs.\ $S_1, S_2$; $39.7\times$ vs.\ $P_5$; ${>}28.7\times$ CPU & One flat pool either starves cores at ${\le}20$ agents or wastes upstream RPM budget \\
     \bottomrule
   \end{tabularx}
-\end{table}
+\end{table*}
 
 Table~\ref{tab:host_asymmetry} contrasts the two empirical workload classes observed during the six-repository campaign:
 \begin{itemize}
@@ -153,8 +153,8 @@ In practice, staggering cold-start launches across one $W_{\mathrm{turn}}$ windo
 
 Proposition~\ref{prop:queue_dominance} yields a simple operational law: \emph{scale the task queue to 1000+ items, never the live process count}.
 
-\begin{table}[tbp]
-  \centering\small
+\begin{table*}[tbp]
+  \centering\footnotesize
   \caption{Tool batching with deep reasoning yields an analytical $50\times$ token-throughput gain and $6\times$ concurrency headroom at constant RPM. Evaluated at a \tkqty{100}{RPM} public reference (panel~a) and three ceilings on the \tkqty{24.0}{GiB} host (panel~b).}
   \label{tab:rpm_batching_grid}
   \begin{threeparttable}
@@ -185,7 +185,7 @@ Proposition~\ref{prop:queue_dominance} yields a simple operational law: \emph{sc
     \item[b] At \tkqty{120}{RPM} and $W_{\mathrm{turn}} = \tkqty{60}{\second}$, $\lfloor 0.80\,L^{\star}\rfloor = 96$ ties the \tkqty{24.0}{GiB} Reasoning Lane RAM ceiling $\lfloor 0.40 \times 24.0 / 0.10 \rfloor = 96$.
   \end{tablenotes}
   \end{threeparttable}
-\end{table}
+\end{table*}
 
 Table~\ref{tab:rpm_batching_grid} evaluates Eq.~\eqref{eq:rpm_little} over four interaction patterns and three public \tkunit{RPM} ceilings (private institutional overrides remain unobservable).
 Moving from serial shell chatter (300~tok/req, $W_{\mathrm{turn}}\nobreak=\nobreak\tkqty{10}{\second}$) to batched parallel tools with deep reasoning (15\,000~tok/req, $W_{\mathrm{turn}}\nobreak=\nobreak\tkqty{60}{\second}$) yields an analytical $50\times$ effective TPS gain (500 to 25\,000~TPS) at constant \tkunit{RPM}.
@@ -199,11 +199,11 @@ That mega-swarm also requires roughly \tkqty{60}{GiB} of working set (\tkqty{59.
 Holding live agents inside the \tkrange{55--75} operating envelope keeps resident memory inside the \tkqty{9.60}{GiB} Reasoning Lane budget at full upstream utilization.
 Figure~\ref{fig:rpm_littles_law_surface} visualizes this trade-off across turn duration and live agent count.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/fig_rpm_littles_law_surface.pdf}
   \caption{Beyond equilibrium $L^{\star}$, adding live agents yields zero extra throughput while multiplying turnaround by $N/L^{\star}$ and exhausting host RAM.
   Panels plot $L^{\star}$ and safe caps $\lfloor 0.80\,L^{\star}\rfloor$ against the 96-agent RAM limit with the $f_L \in [0.65, 0.85]$ wedge at \tkqty{100}{RPM}~(a), normalized turnaround and throughput over $L^{\star} \in [75, 100]$ with the \tkrange{55--75} envelope~(b), and working set $N\,m_R$ with harmonized \tkrange{$P_1$--$P_5$} totals~(c).
   Analytical model, public documentation, and workstation telemetry.}
   \label{fig:rpm_littles_law_surface}
-\end{figure}
+\end{figure*}

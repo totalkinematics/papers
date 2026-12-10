@@ -9,12 +9,12 @@
 To maintain numerical reproducibility across Volume~I~\citep{tk2026p01,tk2026p03} and every sibling robotics monograph~\citep{tk2026p05,tk2026p06,tk2026p07,tk2026p08,tk2026p09,tk2026p10,tk2026p11,tk2026p12,tk2026p13,tk2026p14,tk2026p15,tk2026p16}, \cref{tab:app_reconciliation,tab:app_reconciliation_episodes} log every raw-ledger anomaly, snapshot boundary, and audit check applied in this paper.
 Audit identifier \tkcode{D-05} was reserved for Companion Paper~01's multi-seat calibration audit and is intentionally omitted from Paper~02's audit ledger.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Primary-source corpus and git-history checks reconcile eight ledger, bibliography, and baseline discrepancies in six rows (\textup{\texttt{D-01}}--\textup{\texttt{D-04}}, \textup{\texttt{D-06}}--\textup{\texttt{D-09}}) before computing Paper~02 statistics.}
   \label{tab:app_reconciliation}
-  \tkwide{\small%
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{0.68in} >{\raggedright\arraybackslash}p{1.20in} >{\raggedright\arraybackslash}p{1.36in} >{\raggedright\arraybackslash}X @{}}
+  \tkwide{\footnotesize%
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{0.68in} >{\raggedright\arraybackslash}p{1.20in} >{\raggedright\arraybackslash}p{1.36in} >{\raggedright\arraybackslash}X @{}}
     \toprule
     \tklabel{Audit ID} & \tklabel{Subject} & \tklabel{Unaudited discrepancy} & \tklabel{Verified ground truth applied} \\
     \midrule
@@ -31,14 +31,14 @@ Audit identifier \tkcode{D-05} was reserved for Companion Paper~01's multi-seat 
     \tkid{D-09} & Campaign slice count & Undercounting active slice keys across six repositories & Exact ledger count: \num{13} slice keys (\num{12} multi-round slices + \num{1} single-round blind control \tkcode{tk1/power-bom-docs-blind}) across six repositories. \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Episode-level forensic audits reconcile cross-repository verification, terminology, and post-snapshot records (\textup{\texttt{D-10}}--\textup{\texttt{D-17}}, \textup{\texttt{P15-D2/7}}) against live repository commits.}
   \label{tab:app_reconciliation_episodes}
-  \tkwide{\small%
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{0.68in} >{\raggedright\arraybackslash}p{1.20in} >{\raggedright\arraybackslash}p{1.36in} >{\raggedright\arraybackslash}X @{}}
+  \tkwide{\footnotesize%
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{0.68in} >{\raggedright\arraybackslash}p{1.20in} >{\raggedright\arraybackslash}p{1.36in} >{\raggedright\arraybackslash}X @{}}
     \toprule
     \tklabel{Audit ID} & \tklabel{Subject} & \tklabel{Unaudited discrepancy} & \tklabel{Verified ground truth applied} \\
     \midrule
@@ -57,7 +57,7 @@ Audit identifier \tkcode{D-05} was reserved for Companion Paper~01's multi-seat 
     \tkid{P15-D2/7} & \tkcode{robotics-builds} R12 sync & Citing \num{36} codes at \tkcode{569a0af} or stale \num{122} BOM rows & Live \tkcode{177f532}: \num{39} \tkcode{ValidationIssue} codes, \num{106} BOM rows (\num{93} primary, \$\num{2313.30} cash-out), \num{13337} tool LOC, \num{12728} test LOC (\num{989}/\num{989} \tkcode{pytest}), Neon/Carbon \tkid{7/7} (Opus stub at 19:40~EST freeze excluded; later \num{7}/10). \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \section{Orchestrator reset-gate procedure}
 \label{app:escape_pseudocode}
@@ -73,7 +73,7 @@ When $\mathcal{T} \neq \emptyset$, the orchestrator logs $\mathcal{T}$ alongside
   \caption{Orchestrator reset gate (\textup{\texttt{EvaluateResetGate}}) halts horizontal \mbox{Tier-3} patching whenever Triggers~\mbox{T1--T4} fire from automated telemetry or structured seat tags, routing the slice into a five-step reset.}
   \label{alg:escape_gate}
   \tkwide{\small%
-  \begin{tabularx}{\tkwidewidth}{@{} r >{\raggedright\arraybackslash}X @{}}
+  \begin{tabularx}{\linewidth}{@{} r >{\raggedright\arraybackslash}X @{}}
     \toprule
     \tklabel{Line} & \tklabel{Procedure} \tkcode{EvaluateResetGate}$(s, r, \mathcal{H}_{1\text{--}r}, \mathcal{R}_r, \delta_r, \mathcal{M}_r)$ \\
     \midrule
@@ -115,12 +115,12 @@ When $\mathcal{T} \neq \emptyset$, the orchestrator logs $\mathcal{T}$ alongside
 In strict compliance with our series hardware-honesty policy, \cref{tab:app_xfail_inventory} lists pre-fabrication status and every preserved strict \tkcode{xfail} hold across all six repositories, keeping each \tkcode{pytest.mark.xfail(strict=True)} marker unmasked.
 Zero physical robot hardware has been ordered, fabricated, 3-D printed, wired, flashed, or bench-tested in any repository catalogued in \cref{tab:app_xfail_inventory} below.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{All six campaign repositories remain strictly pre-fabrication with zero hardware ordered or built, preserving every documented \textup{\texttt{strict=True}} \textup{\texttt{xfail}} owner hold unmasked.}
   \label{tab:app_xfail_inventory}
-  \tkwide{\small%
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.28in} >{\raggedright\arraybackslash}p{1.04in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.02in} @{}}
+  \tkwide{\footnotesize%
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.28in} >{\raggedright\arraybackslash}p{1.04in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.02in} @{}}
     \toprule
     \tklabel{Repository \& slices} & \tklabel{Strict xfails} & \tklabel{Preserved owner holds} & \tklabel{Hardware status} \\
     \midrule
@@ -137,7 +137,7 @@ Zero physical robot hardware has been ordered, fabricated, 3-D printed, wired, f
     \tkcode{site} (web portal): \tkcode{site-full} & \num{0} & Pure static web documentation and build-guide portal; no physical hardware artifact. & Software/web portal only. \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \section{Reproducibility and typography colophon}
 \label{app:colophon}

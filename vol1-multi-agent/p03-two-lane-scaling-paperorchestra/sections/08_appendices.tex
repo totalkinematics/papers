@@ -9,8 +9,8 @@ Table~\ref{tab:notation_provenance} defines every mathematical symbol and the fi
 Each quantitative claim in \crefrange{sec:intro}{sec:limitations_conclusion} states its evidence class explicitly (workstation telemetry, campaign log audit, analytical model, public documentation, or unobservable quota) so readers separate measurements from analytical models.
 Memory quantities use IEC binary units (\tkunit{GiB}, \tkunit{MiB}, \tkunit{KiB}) uniformly across text, tables, and figures, keeping four-digit values ungrouped and grouping five or more digits by thin spaces.
 
-\begin{table}[tbp]
-  \centering\small
+\begin{table*}[tbp]
+  \centering\footnotesize
   \caption{Consistent IEC binary symbols and five explicit prose evidence classes prevent cross-section unit drift and untraceable claims across the monograph.}
   \label{tab:notation_provenance}
   \renewcommand{\arraystretch}{1.12}
@@ -42,7 +42,7 @@ Memory quantities use IEC binary units (\tkunit{GiB}, \tkunit{MiB}, \tkunit{KiB}
     Unobservable quota & Private enterprise quota overrides & Sec.~\ref{sec:intro} \\
     \bottomrule
   \end{tabularx}
-\end{table}
+\end{table*}
 
 \section{IEC binary-unit harmonization and reconciliation}\label{app:unit_reconciliation}
 
@@ -55,8 +55,8 @@ Only logged telemetry is reported across all 13~slice keys (12~multi-round engin
 Because $m_R$ is computed as $\mathrm{KiB}/(1024\,n)$, Table~\ref{tab:unit_reconciliation} serves as a binary-unit and rounding consistency check on the printed table figures rather than an independent measurement.
 It also documents $P_1$'s 3.9\,\% gap between the rounded \tkqty{2.10}{GiB} operator summary and the \tkqty{2.021}{GiB} binary product.
 
-\begin{table}[tbp]
-  \centering\small
+\begin{table*}[tbp]
+  \centering\footnotesize
   \caption{Binary-unit and rounding consistency check across all seven live macOS snapshots: printed $N_{\mathrm{procs}} \times m_R / 1024$ matches the rounded \tkunit{GiB} totals within \tkrange{0.02\,\%--0.16\,\%} (IEC binary units).}
   \label{tab:unit_reconciliation}
   \begin{threeparttable}
@@ -78,21 +78,21 @@ It also documents $P_1$'s 3.9\,\% gap between the rounded \tkqty{2.10}{GiB} oper
     \item[a] Retains the exact logged $m_R = \tkqty{115.0}{MiB}$ reading ($18 \times 115.0 / 1024 = \tkqty{2.021}{GiB}$, rounded to \tkqty{2.02}{GiB} with 0.07\,\% rounding residual). The raw operator summary rounded total RSS to \tkqty{2.10}{GiB} (+3.9\,\% gap; $\tkqty{2.10}{GiB}/18 = \tkqty{119.5}{MiB}$/agent binary or \tkqty{125.3}{MB}/agent decimal, whereas $\tkqty{2.10}{GB}/18 = \tkqty{116.7}{MB}$/agent decimal).
   \end{tablenotes}
   \end{threeparttable}
-\end{table}
+\end{table*}
 
 \section{Campaign timeline and tail-outlier audit}\label{app:timeline}
 
 Table~\ref{tab:32h_timeline} provides the hour-by-hour dispatch and turnaround record across all 32~consecutive clock-hours of the locked campaign (625~seats, 212~sub-batches, and 584~completed single-attempt reports ${\ge}\tkqty{2500}{B}$).
 Across those 32~hours, hairline rules partition the log into the four chronological windows of Table~\ref{tab:four_phase_natural_experiment}, confirming continuous logging across overnight saturation and daytime contention.
 
-\begin{table}[tbp]
-  \centering\small
+\begin{table*}[tbp]
+  \centering\footnotesize
   \caption{Hourly dispatch volume stayed steady across 32 consecutive hours while tail latency concentrated in Phase~4 afternoon contention (locked at 18:58:26~EST on 8~December 2026; campaign log audit).}
   \label{tab:32h_timeline}
   \tkwide{%
   \begin{threeparttable}
   \setlength{\tabcolsep}{4.5pt}
-  \begin{tabularx}{\dimexpr\tkwidewidth-1pt\relax}{@{}l *{3}{S[table-format=2.0]} S[table-format=2.2] S[table-format=3.2] L@{}}
+  \begin{tabularx}{\dimexpr\textwidth-1pt\relax}{@{}l *{3}{S[table-format=2.0]} S[table-format=2.2] S[table-format=3.2] L@{}}
     \arrayrulecolor{tkink}\toprule
     Hour (EST) & {Seats} & {Batch} & {Done} & {Med.} & {Max} & Key event (---: steady blind convergence) \\
                &         &         &        & {(\tkunit{\minute})} & {(\tkunit{\minute})} & \\
@@ -138,7 +138,7 @@ Across those 32~hours, hairline rules partition the log into the four chronologi
     \item[a] Pri-1 denotes Priority-1 overnight speculative audit reports; hairline rules divide Phases~1--4.
   \end{tablenotes}
   \end{threeparttable}}
-\end{table}
+\end{table*}
 
 Hourly volume stayed steady across all four phases, peaking at 30~seats during \mbox{12-07} 13:00 and \mbox{12-08} 04:00~EST.
 
@@ -153,8 +153,8 @@ All 32~hourly rows sum to 625~seats, 212~sub-batches, and 584~completed reports 
 \paragraph{Tail-outlier audit}
 Table~\ref{tab:tail_outliers} lists all seven ${\ge}\tkqty{2.0}{\hour}$ (${\ge}\tkqty{7200}{\second}$) runs, 6/7 (85.7\,\%) launching during Phase~4 contention (\tkrange{13:48--16:14}~EST).
 
-\begin{table}[tbp]
-  \centering\small
+\begin{table*}[tbp]
+  \centering\footnotesize
   \caption{Six of the seven ${\ge}\tkqty{2.0}{\hour}$ outliers launched during Phase~4 Verification Lane contention (all seven ${\ge}\tkqty{7200}{\second}$ runs in the 584-report log).}
   \label{tab:tail_outliers}
   \setlength{\tabcolsep}{4pt}
@@ -172,7 +172,7 @@ Table~\ref{tab:tail_outliers} lists all seven ${\ge}\tkqty{2.0}{\hour}$ (${\ge}\
     \tkpath{tk1/control-skills} & R3 & Opus & Ph.~1 & 120.92 & 51437 & 12-07 18:42:10 \\
     \bottomrule
   \end{tabular*}
-\end{table}
+\end{table*}
 
 \section{Pre-fabrication strict-\texttt{xfail} inventory}\label{app:xfail_inventory}
 
@@ -182,8 +182,8 @@ All 29~open holds sit inside three robot repositories (\tkpath{tk1}: 5~items via
 The other three repositories pass with zero \texttt{xfail}s: \tkpath{hand1} (512/512 CAD and guide, 321/321 firmware and app), \tkpath{robotics-builds} (989/989 tests at \texttt{177f532}), and \tkpath{site} (HTML5, CSP, Playwright, WCAG, and honesty suites).
 Because strict markers fail immediately on unexpected \texttt{XPASS}, no held geometry or electrical requirement can silently close without explicit human sign-off and marker removal.
 
-\begin{table}[tbp]
-  \centering\small
+\begin{table*}[tbp]
+  \centering\footnotesize
   \caption{Strict-\texttt{xfail} markers record 29 open physical or owner-decision items across three of the six repositories (\texttt{744e8cc}, \texttt{3239eae}, \texttt{27fecef}).}
   \label{tab:xfail_inventory}
   \begin{threeparttable}
@@ -222,18 +222,18 @@ Because strict markers fail immediately on unexpected \texttt{XPASS}, no held ge
     \item[c] Slice branches \texttt{glove1-cad-docs-r11} (\texttt{3239eae}: 10/8) and \texttt{dog1-cad-docs-r10} (\texttt{27fecef}: 14/12; \texttt{dog1} \texttt{main} \texttt{1dbf578} carries 7~decorators prior to R6--R10 merges).
   \end{tablenotes}
   \end{threeparttable}
-\end{table}
+\end{table*}
 
 \section{Typography, build provenance, and figure regeneration}\label{app:repro}
 
 Table~\ref{tab:font_report} lists the five OpenType faces resolved by Tectonic.
 
-\begin{table}[tbp]
-  \centering\small
+\begin{table*}[tbp]
+  \centering\footnotesize
   \caption{All five house font families resolve directly from OpenType binaries without silent fallback substitutions.}
   \label{tab:font_report}
   \tkfontreport
-\end{table}
+\end{table*}
 
 Figures~\ref{fig:rpm_littles_law_surface}--\ref{fig:campaign_latency_regimes} render as \tkqty{6.5}{in}-wide PDFs and 600-dpi PNGs (\cref{inv:blas}), while the helper script reproduces all \cref{sec:natural_experiment} bootstrap CIs (stream \texttt{20261208}), sign tests, and seat- or round-level \mbox{Mann--Whitney} statistics:
 \begin{trivlist}\item\relax

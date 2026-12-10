@@ -14,14 +14,14 @@ Let $\mathcal{M} = \{\mathrm{N}, \mathrm{C}, \mathrm{O}\}$ denote the ordered th
 The panel intentionally spans two distinct vendor lineages---Gemini~4 ($\mathrm{N}, \mathrm{C}$) and Claude ($\mathrm{O}$)---creating one intra-family pair ($\mathrm{N}\text{--}\mathrm{C}$) and two cross-family pairs ($\mathrm{N}\text{--}\mathrm{O}$, $\mathrm{C}\text{--}\mathrm{O}$).
 Every tuple of seat statistics and score triples in this monograph follows the fixed canonical order $\mathrm{N}/\mathrm{C}/\mathrm{O}$.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \input{figures/fig_p01_blind_protocol}
   \caption{Three seats review the same commit in strict isolation, and the council gate opens only on a unanimous 10/10/10 verdict (0 of 176 blind rounds).
   Parallel seats audit ephemeral read-only clones under invariants $I_{1}$--$I_{4}$, returning structured verdicts and seat-scoped finding IDs; when the gate stays closed, the union of findings returns to the fixer for round $t + 1$.
   The bottom strip orders all 625 locked dispatches by launch time across the \mbox{2026-12-07 15:37 EST} cutoff, including 9 transitional launches during \mbox{14:58:45--15:37:00 EST}.}
   \label{fig:p01_blind_protocol}
-\end{figure}
+\end{figure*}
 
 Each audited workstream is a \emph{slice} $s \in \mathcal{S}$ ($|\mathcal{S}| = 13$) pairing a repository with one scoped target, such as \mbox{\tkpath{hand1/cad-guide}} or \mbox{\tkpath{tk1/power-bom-docs}}.
 Throughout the monograph, $t$ indexes corpus triplets and rounds, while $r$ denotes the within-slice round ordinal ($r = 1, 2, \dots, R_{s}$).
@@ -59,15 +59,15 @@ Third, \emph{council-confirmed} means a subsequent blind council round on the re
 Following series synchronization policy, every omnibus table in \cref{sec:calibration,sec:shapley,sec:anchoring} locks to \mbox{2026-12-08 18:58:26 EST} so all denominators reconcile atomically.
 Verified post-snapshot commits and council completions through 19:35 EST---lifting the live ledger from 590 to 601 reviews---appear separately in \cref{sec:cases-epilogue}.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Six repositories and 13 slice keys supply 590 seat reviews and 193 complete triplets, of which 176 are canonical blind and 174 are strictly blind.
   Complete triplets share one commit SHA across all three seats (0 mismatches in 193/193).
   The single-round control slice \texttt{tk1/power-bom-docs-blind} hosts the identical-commit A/B on \texttt{55b916e}.}
   \label{tab:p01_corpus}
   \tkwide{%
-  \begin{tabularx}{\tkwidewidth}{@{}l >{\raggedright\arraybackslash}X
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X
       S[table-format=2.0] S[table-format=3.0] S[table-format=3.0]
       S[table-format=3.0] S[table-format=3.0] S[table-format=3.0]@{}}
     \toprule
@@ -86,7 +86,7 @@ Verified post-snapshot commits and council completions through 19:35 EST---lifti
     Total & 6 repositories (12 multi-round slices + 1 A/B control) & 13 & 590 & 200 & 193 & 176 & 174 \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \paragraph{Cohort definitions and data-hygiene audit}
 Direct byte-level inspection of \texttt{council\allowbreak \_scores\allowbreak .tsv} at the \mbox{2026-12-08 18:58:26 EST} lock reveals 593 raw data lines, excluding the header.
@@ -98,14 +98,14 @@ Second, one column-shifted line (\texttt{tk1/power\allowbreak -bom\allowbreak -d
 To stay fully reproducible against the locked pipeline, we keep the canonical 590-review, 193-triplet, 176-blind-triplet lock across all omnibus tables and disclose this schema-shift exclusion explicitly.
 Restoring that single shifted row would lift totals to 591 reviews, 194 triplets, and 177 blind triplets without altering any statistical conclusion.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/fig_p01_campaign_score_grid.pdf}
   \caption{Every score of 4 or below sits in an Opus row, and the sole unanimous 10/10/10 occurred pre-blind.
   All 590 locked seat reviews span 13 slices and \mbox{R1--R32} (Neon, Carbon, Opus top to bottom).
   The connector links commit \texttt{55b916e} anchored (10/10/10) vs.\ blind (7/7/9); solid brackets mark pre-blind rounds, dashed marks hybrid \texttt{dog1} R4, and the dagger marks \texttt{hand1/cad-guide} R1.}
   \label{fig:p01_campaign_score_grid}
-\end{figure}
+\end{figure*}
 
 Within $\mathcal{T}_{\mathrm{all}}$ ($n = 193$, mapped in \cref{fig:p01_campaign_score_grid}), tagging rounds whose ledger notes contain \texttt{BLIND} (any seat) defines the \emph{canonical blind cohort} $\mathcal{T}_{B}$ ($n = 176$).
 Its complement is the \emph{canonical pre-blind cohort} $\mathcal{T}_{P} = \mathcal{T}_{\mathrm{all}} \setminus \mathcal{T}_{B}$ ($n = 17$, all in early rounds $r \le 4$).

@@ -24,12 +24,12 @@ Across the \tkcode{b6f982c..dc9dab3} range (\num{30} files, \num{+16237}/\num{-6
 Over the same range, \tkcode{tests/test_audit_20261207_fw_app.py} grew by \num{+11565} net lines (\num{2221} $\to$ \num{13786} lines; diff \num{+11695}/\num{-130}, \num{11825} churn).
 As reconciled in \cref{app:reconciliation}, an earlier script hardcoded \num{0} lines for the audit test file at \tkcode{b6f982c}; direct git inspection confirms \num{2221} lines were already present at base.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Seven contiguous patching rounds under green CI expanded \textup{\texttt{app/main.py}} from its Round~24 baseline (\num{917} lines) to \num{2506} lines (\num{2.73}$\times$; six subsequent increments across \mbox{Rounds~25--31} grew \num{1007} to \num{2506} lines, \num{2.49}$\times$) while council floors stalled at \num{7}--\num{8}, until Round~32's $O(1)$ snapshot deleted \num{1753} slice net lines (\num{-1120} in \textup{\texttt{app/main.py}}) and lifted N/C/O scores to \textup{\texttt{8/9/9}}.}
   \label{tab:hand1_milestones}
-  \tkwide{\begin{threeparttable}\small%
-  \begin{tabularx}{\tkwidewidth}{@{} l l S[table-format=4.0] S[table-format=+4.0,retain-explicit-plus] S[table-format=5.0] S[table-format=2.2] c >{\raggedright\arraybackslash}X @{}}
+  \tkwide{\begin{threeparttable}\footnotesize%
+  \begin{tabularx}{\textwidth}{@{} l l S[table-format=4.0] S[table-format=+4.0,retain-explicit-plus] S[table-format=5.0] S[table-format=2.2] c >{\raggedright\arraybackslash}X @{}}
     \toprule
     \tklabel{Round} & \tklabel{SHA} & {\tkcode{main.py}} & {$\Delta\ell_P$} & {\tklabel{Tests}} & {$\vartheta(r)$} & {\tklabel{N/C/O}} & \tklabel{Technical event and audit status} \\
     \midrule
@@ -50,12 +50,12 @@ As reconciled in \cref{app:reconciliation}, an earlier script hardcoded \num{0} 
     R33 & \tkcode{ab2f52f} & 1678 & +292 & {---} & {---} & \tkid{9/8/9} & Closes 4 R32 edge cases; opens nested-\tkcode{run_gui} Major \\
     \bottomrule
   \end{tabularx}
-  \begin{tablenotes}\small
+  \begin{tablenotes}\footnotesize
     \item[a] R26 Opus score \num{3} reflects a stale-rebase artifact (branch not rebased onto \tkcode{ef18ba1}, failing \num{3} stale guide assertions and \num{1} wrist \tkcode{ResourceWarning} under \tktt{-W error}), rather than a scanner failure.
     \item[b] R28 \tkid{10/8/9} is a Neon single-seat contested pass while Carbon logged a Major (\tkid{0C/1M/2m}). For R31 Opus's Minor-count discrepancy (Audit~\tkid{D-12}), see \cref{sec:ep1_r31} and \cref{app:reconciliation}.
   \end{tablenotes}
   \end{threeparttable}}
-\end{table}
+\end{table*}
 
 Across the seven-round divergence window from Round~24 (\num{917} lines) through Round~31 (\num{2506} lines), \tkcode{app/main.py} grew monotonically on every step by \num{+90}, \num{+226}, \num{+96}, \num{+91}, \num{+301}, \num{+311}, and \num{+474} lines.
 That sequence represents a \num{2.73}$\times$ expansion from Round~24, and a \num{2.49}$\times$ expansion across the six increments from Round~25 (\num{1007} lines) to Round~31.
@@ -65,12 +65,12 @@ This sequence satisfies \cref{def:divergence_episode}: scoped to the four-round 
 Under local-branch $G_{\mathrm{CI}} = 1$, whole-file \tkcode{app/main.py} already crossed $g(25, 28) = 1420 / 1007 = 1.41\times \ge 1.25$ one round earlier at Round~28 (\tkcode{b30d88a}), making the Round~29 savings accounting in \cref{sec:operationalizing} conservative.
 Trigger~T2's guard-dominance branch crossed \tkqty{35}{\percent} one round later at Round~30 (\tkcode{f6936a3}, \num{839}/\num{2032} forensic lines, \tkqty{41.3}{\percent}; \cref{fig:hand1_r25_r32_anatomy}).
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/fig_hand1_r25_r32_anatomy.pdf}
   \caption{Tier-3 heap forensics consumed \tkqty{51.4}{\percent} of \textup{\texttt{app/main.py}} at Round~31 yet failed across every error class, whereas Round~32's \num{43}-line Tier-1 snapshot deleted the scanner and lifted scores to \textup{\texttt{8/9/9}}. Panel~(a) contrasts R31 (\textup{\texttt{dc9dab3}}) against R32 (\textup{\texttt{336cc74}}); Panel~(b) aligns audit test growth with seat scores; Panel~(c) partitions all nine R31 findings ($\dagger$ marks \textup{\texttt{OPUS-R31-4}}, logged in Opus's report but omitted from tab-separated-values [TSV] Minor counts).}
   \label{fig:hand1_r25_r32_anatomy}
-\end{figure}
+\end{figure*}
 
 \subsection{Anatomy of the 1288-line forensic subsystem and Round~31 failures}
 \label{sec:ep1_r31}
@@ -89,12 +89,12 @@ The commit passed \num{321}/\num{321} \tkcode{pytest}, \num{930}/\num{930} host 
 It also cleared \num{12}/\num{12} headless \tkcode{--test-mode} checks, clean \tkcode{ruff}, clean \tktt{gen\_config.py --check}, and zero path leaks.
 Yet under isolated three-seat blind review, all three seats broke the scanner across every term of~\eqref{eq:error_decomp}, scoring \tkid{8/8/7} (\cref{tab:hand1_r31_defects}).
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{All nine blind Round~31 findings on \textup{\texttt{hand1/firmware-app}} (\textup{\texttt{dc9dab3}}, scores \textup{\texttt{8/8/7}}, eight green CI gates) span every error class of the heap scanner, while only cross-family Opus prescribed Tier-1 replacement.}
   \label{tab:hand1_r31_defects}
-  \tkwide{\begin{threeparttable}\small%
-  \begin{tabularx}{\tkwidewidth}{@{} l l l c >{\raggedright\arraybackslash}p{1.00in} >{\raggedright\arraybackslash}X @{}}
+  \tkwide{\begin{threeparttable}\footnotesize%
+  \begin{tabularx}{\textwidth}{@{} l l l c >{\raggedright\arraybackslash}p{1.00in} >{\raggedright\arraybackslash}X @{}}
     \toprule
     \tklabel{Finding ID} & \tklabel{Seat} & \tklabel{Sev.} & \tklabel{Class} & \tklabel{Overlap} & \tklabel{Location and reproduced failure mode} \\
     \midrule
@@ -109,11 +109,11 @@ Yet under isolated three-seat blind review, all three seats broke the scanner ac
     \tkcode{OPUS-R31-3} & Opus & \emph{Major} & Tier~1 & Single-seat & \tkcode{app/main.py:171}--\tkcode{1458}, \tkcode{:2205}--\tkcode{2224}. \emph{Architectural rejection:} negative C\nobreakdash-ABI reachability cannot converge; prescribes $O(1)$ \tkcode{pre_last} identity snapshot. \\
     \bottomrule
   \end{tabularx}
-  \begin{tablenotes}\small
+  \begin{tablenotes}\footnotesize
     \item[$\dagger$] Forensic ledger reconciliation (Audit~\tkid{D-12}, \cref{app:reconciliation}): Opus's archived Round~31 report logs \num{3} Major (\mbox{\tkid{OPUS-R31-1}--\tkid{3}}) and \num{1} Minor (\tkid{OPUS-R31-4}), whereas \tkcode{council_scores.tsv} recorded \tkid{0C/3M/0m/0i}.
   \end{tablenotes}
   \end{threeparttable}}
-\end{table}
+\end{table*}
 
 Four details of the Round~31 evidence are consistent with \cref{prop:non_convergence} and Trigger~T3.
 

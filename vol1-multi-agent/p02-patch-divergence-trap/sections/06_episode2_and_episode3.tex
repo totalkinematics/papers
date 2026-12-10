@@ -29,12 +29,12 @@ Opus subsequently completed at 19:52:09~EST with \tkid{7/10} (\tkid{0C/1M/3m/6i}
 
 \Cref{tab:builds_dual_flank} exposes the dual-flank oscillation of \cref{prop:non_convergence} (Case~2) and Escape Trigger~T3 across three consecutive rounds:
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Every local regex and numerical patch across \mbox{Rounds~10--12} of \textup{\texttt{robotics-builds}} kept \tkqty{100}{\percent} of tests green (\num{899} to \num{989} cases) while simultaneously opening fresh false-accept ($\mathcal{E}_{\mathrm{FN}}$), false-reject ($\mathcal{E}_{\mathrm{FP}}$), and internal-hazard ($\mathcal{E}_{\mathrm{int}}$) defects.}
   \label{tab:builds_dual_flank}
-  \tkwide{\begin{threeparttable}\small%
-  \begin{tabularx}{\tkwidewidth}{@{} l >{\raggedright\arraybackslash}p{0.76in} c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.34in} @{}}
+  \tkwide{\begin{threeparttable}\footnotesize%
+  \begin{tabularx}{\textwidth}{@{} l >{\raggedright\arraybackslash}p{0.76in} c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.34in} @{}}
     \toprule
     \tklabel{Rnd} & \tklabel{SHA (tests)} & \tklabel{N/C/O} & \tklabel{Safety bypass} ($\mathcal{E}_{\mathrm{FN}}$) & \tklabel{Valid-input breakage} ($\mathcal{E}_{\mathrm{FP}}$) & \tklabel{Internal hazard} ($\mathcal{E}_{\mathrm{int}}$) \\
     \midrule
@@ -45,11 +45,11 @@ Opus subsequently completed at 19:52:09~EST with \tkid{7/10} (\tkid{0C/1M/3m/6i}
     R12\tnote{a} & \tkcode{177f532} (\num{989}) & \tkid{7/7/?} & \tktt{'5V Power Supply (6A-8A peak)'} and \tktt{'5V Adapter, 5A (DC barrel jack)'} pass with \num{0} cont.\ amps; comma-clause \tkcode{SCS0009-C013} bypass & Rejects \tktt{'5V @ 5A DC Barrel Jack'} and \tktt{'5V 5A Power Supply (1A-2A AC input)'} as \tkcode{MISSING_PSU_CURRENT} & \tktt{'.75 deg left'} $\to$ \tkqty{75.0}{\degree} (\num{100}$\times$ pre-clamp angle inflation); \tkcode{Gait} float/\tkcode{Fraction} split $\to$ $-\infty$ flight \\
     \bottomrule
   \end{tabularx}
-  \begin{tablenotes}\small
+  \begin{tablenotes}\footnotesize
     \item[a] Post-snapshot commit \tkcode{177f532} closed all Round~11 findings (adding \tkcode{FIELD_TOO_LONG=512}, $O(N)$ whitespace collapse cutting \tkqty{50}{\kilo\byte} stalls to $< \tkqty{40}{\milli\second}$, exact \tkcode{Fraction} fallbacks, and \tktt{kMaxUpdateDtSec = 0.05f}), yet immediately opened four Round~12 regressions (\tkcode{NEON-R12-1}--\tkcode{4}, \tkcode{CARBON-R12-1}--\tkcode{3}: BOM suffix/prefix dual flank, bundled-servo comma bypass, \tkcode{rocky_brain} \tkcode{.lstrip} angle inflation, and \tkcode{hexapod_sim} \tkcode{Gait} float/exact split). ``?'' denotes Opus's incomplete stub at the 19:40~EST prose freeze (later \num{7}/10, leaving floor \num{7} unchanged).
   \end{tablenotes}
   \end{threeparttable}}
-\end{table}
+\end{table*}
 
 \paragraph{1.~Non-regular BOM linting (\textup{\texttt{verify\_servos.py}})}
 Because \tkcode{bom.csv} records electrical specs as free text, closing Round~10's decimal-comma bypass (\tktt{'12,5V 5A'} read as \tkqty{5}{\volt}, \tkid{OPUS-R10-1}) and peak-current bypass (\tktt{'5V 4A Peak 6A'}, \tkid{OPUS-R10-2}) in Round~11 broke both flanks at once.
@@ -143,12 +143,12 @@ When Tier-3 heuristics substitute for a missing Tier-1 contract, CI stays \tkqty
 Trigger firing aligns with this progression across episodes: Episode~1 tripped \mbox{T1--T4}, Episode~2 tripped T1, T3, and T4, and Episode~3 tripped T3 and T4 before its \num{-1192}-line collapse (\tkcode{930a3d4}).
 Unlike Episodes~1 and~3, Episode~2 remains open at post-snapshot commit \tkcode{177f532}, where typed BOM columns, normalize-before-split parsing, and Parse-Don't-Validate (King, 2019) \tkcode{Fraction} state supply the prescribed escape.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{All three campaign episodes exhibit green-CI \mbox{Tier-3} accretion under an open-world obstruction; Episodes~1 and~3 collapse by over a thousand slice net lines (\num{-1753} at \textup{\texttt{336cc74}} and \num{-1192} at \textup{\texttt{930a3d4}}) once refactored to \mbox{Tier-1} contracts, whereas Episode~2's escape remains open at \textup{\texttt{177f532}}.}
   \label{tab:three_episodes_synthesis}
-  \tkwide{\small%
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}p{1.02in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+  \tkwide{\footnotesize%
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.02in} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
     \toprule
     \tklabel{Dimension} & \tklabel{Ep.~1:} \tkcode{hand1/firmware-app} & \tklabel{Ep.~2:} \tkcode{robotics-builds/full} & \tklabel{Ep.~3:} \tkcode{tk1/sim-kinebench-ios} \\
     \midrule
@@ -167,16 +167,16 @@ Unlike Episodes~1 and~3, Episode~2 remains open at post-snapshot commit \tkcode{
     Net LOC \& score shift & \num{-1753} slice LOC (\num{-1120} in \tkcode{app/main.py}; \tkid{8/8/7} $\to$ \tkid{8/9/9}) & Escape prescribed (open at \tkcode{177f532}) & \num{-1192} slice LOC (\tkcode{930a3d4}: \num{-243} \tkcode{phone.py}, \num{-48} \tkcode{ppo.py}; \tkid{8/8/9} $\to$ \tkid{9/10/9}) \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \Cref{fig:cross_episode_phase_portrait} maps these trajectories in slice net-growth ($\Sigma\Delta\ell_{\mathrm{slice}}$) versus council-floor coordinates, contrasting rightward \mbox{Tier-3} accretion beneath the floor ceiling $x_{\mathrm{cap}} = 8$ against sharp leftward \mbox{Tier-1} contractions in Episodes~1 and~3.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_cross_episode_phase_portrait.pdf}
   \caption{Local patching drives trajectories rightward beneath the floor ceiling $x_{\mathrm{cap}} = 8$, whereas \mbox{Tier-1} climbs execute sharp leftward contractions ($\Delta\ell_{\mathrm{slice}} < 0$). Integer council floors are drawn as unit-height horizontal bands; within each shared band, tracks are vertically offset (Episode~3 upper, Episode~1 middle, Episode~2 lower) so overlapping markers stay legible, and the dashed boundary rule at $y = 8.5$ between bands~\num{8} and~\num{9} marks the ceiling $x_{\mathrm{cap}} = 8$. Panel~(a) plots cumulative slice net growth ($\Sigma\Delta\ell_{\mathrm{slice}}$, module plus coupled tests) across Episode~1 (\textup{\texttt{hand1}} \mbox{R25--R32}: \num{-1753} slice net lines, \num{-1120} in \textup{\texttt{app/main.py}}, floor \num{7} $\to$ \num{8}, mean \num{7.67} $\to$ \num{8.67}), Episode~2 (\textup{\texttt{robotics-builds}} \mbox{R11} $\to$ \mbox{R12}), and Episode~3 (\textup{\texttt{tk1}} \mbox{R20--R22} \textup{\texttt{930a3d4}}: \num{-1192} slice net lines, floor \num{8} $\to$ \num{9}, \textup{\texttt{9/10/9}}). Panel~(b) tracks floors where full LOC traces are unavailable ($\ddagger$ marks completed Neon/Carbon seats at R12).}
   \label{fig:cross_episode_phase_portrait}
-\end{figure}
+\end{figure*}
 
 \paragraph{Statement-deletion simplification: the beneficial surviving mutant \tktt{M14}}
 Beyond full architectural resets, Escape Trigger~T4 supports a micro-scale simplification operator rooted in mutation testing~\citep{jia2011mutation,petrovic2022practical}.

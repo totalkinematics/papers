@@ -12,15 +12,15 @@ Second, we track how scores and defect counts evolve across consecutive fix comm
 \subsection{Blindness vs.\ anchoring: natural A/B and round-matched evidence}
 \label{sec:anchoring-blind}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{In round-matched early rounds ($r \le 4$), blind triplets show nearly six-fold lower any-seat 10/10 rates (8.3\% vs.\ 47.1\%, Fisher $p = 0.0083$) and more than twice as many strict defects per round (13.92 vs.\ 6.00, Mann\tknd Whitney $p = 1.06 \times 10^{-4}$).
   Panel~A reports primary round-level (triplet) inference respecting within-round clustering ($R = 3$ seats), while Panel~B lists secondary review-level tests; $p$-values use scientific notation below $10^{-3}$, four decimals on $[0.001, 0.1)$, and three decimals for $p \ge 0.1$.}
   \label{tab:p01_blind_vs_preblind}
   \tkwide{%
   \setlength{\tabcolsep}{4pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}X l
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X l
       S[table-format=3.0] S[table-format=1.2] r
       S[table-format=2.1] r S[table-format=2.2] r@{}}
     \toprule
@@ -51,7 +51,7 @@ Second, we track how scores and defect counts evolve across consecutive fix comm
     & Pre-blind & 18 & 8.28 & & 5.6 & & 2.11 & \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 All 60 pre-blind reviews (17 canonical pre-blind triplets $\mathcal{T}_{P}$; 18 clean zero-of-three pre-blind triplets; \cref{tab:p01_blind_vs_preblind}) occurred in early rounds ($r \le 4$) before the \mbox{2026-12-07 15:37 EST} switch.
 Comparing all 176 blind triplets (spanning mature rounds up to R32) against early pre-blind triplets therefore confounds code maturity with protocol rigor.
@@ -66,7 +66,7 @@ Neon logged \texttt{0C/5M/3m/0i}, Carbon logged \texttt{0C/3M/3m/0i}, and Opus l
 Similarly, during the transition on hybrid R4 of \tkpath{dog1/firmware-pi-sim-app} (commit \texttt{1c56657}), anchored Neon and Carbon both awarded 10/10 with 0 findings.
 On that identical commit, blind Opus scored 7/10 with 8 strict defects (2 Major, 6 Minor) plus 2 Improvement findings.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/fig_p01_anchoring_regressions.pdf}
   \caption{Blind review suppressed early-round ceiling inflation without yielding monotonic fix-loop convergence across the December 2026 campaign.
@@ -74,7 +74,7 @@ On that identical commit, blind Opus scored 7/10 with 8 strict defects (2 Major,
   \textbf{b},~Across five normalized progress quintiles ($n = 192$ triplets in 12 multi-round slices), slice-equal means rise from 7.74 to 8.18 ($+0.44$) whereas triplet-weighted means peak mid-campaign (8.33) and dip to 8.27.
   \textbf{c},~Incidence of 10 unconditional ($n = 177$ strict adjacent transitions $r \to r+1$) and 4 conditional regression events with Wilson 95\% intervals, including 59.9\% with higher Major or Minor counts.}
   \label{fig:p01_anchoring_regressions}
-\end{figure}
+\end{figure*}
 
 \paragraph{Primary round-level vs.\ secondary review-level evidence}
 Because three seat reviews of one commit share underlying commit difficulty, review-level tests violate independence and understate standard errors.
@@ -100,15 +100,15 @@ Although the natural A/B is $n = 1$, pre-blind rounds are calendar-confounded, a
 \subsection{Longitudinal convergence across twelve multi-round slices}
 \label{sec:anchoring-longitudinal}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Slice-equal mean scores climb from 7.74 to 8.18 across five normalized progress quintiles, whereas triplet-weighted means peak mid-campaign (8.33) and dip to 8.27 due to late-round divergence in 30-round slices ($n = 192$ complete triplets across 12 multi-round slices).
   Series are descriptive; no formal trend test is claimed.}
   \label{tab:p01_longitudinal_quintiles}
   \tkwide{%
   \setlength{\tabcolsep}{4pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}X
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X
       S[table-format=2.2] S[table-format=2.2] S[table-format=2.2]
       S[table-format=2.2] S[table-format=2.2]@{}}
     \toprule
@@ -137,7 +137,7 @@ Although the natural A/B is $n = 1$, pre-blind rounds are calendar-confounded, a
     Rounds with $\mathrm{Crit} = 0$ (\%) & 85.0 & 78.4 & 86.5 & 89.2 & 90.2 \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 Across the 12 multi-round slices ($n = 192$ triplets over \mbox{3--32} rounds, excluding single-round \texttt{tk1/power\allowbreak -bom\allowbreak -docs\allowbreak -blind}; \cref{tab:p01_longitudinal_quintiles}), we map each within-slice ordinal $k$ (from $0$ to $R_{s}-1$) to normalized progress $\tau = k/(R_{s}-1)$ on $[0, 1]$.
 Aggregating these trajectories into five progress quintiles yields \cref{tab:p01_longitudinal_quintiles} and \cref{fig:p01_anchoring_regressions}b.
@@ -155,15 +155,15 @@ This plateau reflects both pre-blind score inflation in Quintile~1 and late-roun
 \subsection{Adjacent-round fix regressions (59.9\%) and bridge to patch divergence}
 \label{sec:anchoring-regressions}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Nearly 60\% of adjacent fix transitions show higher Major or Minor defect counts (59.9\%, 106/177), and more than half of $\ge 9/9/9$ rounds drop below 9/9/9 on the next commit (52.4\%, 22/42).
   Unconditional rates stay stable across strict adjacent ($n = 177$), both-blind ($n = 160$), and all consecutive ($n = 180$) transitions; each cohort pairs percentage with raw count and Wilson 95\% CI.
   Conditional probabilities are evaluated on strict adjacent transitions ($n = 177$) only; dashes (---) mark omitted columns.}
   \label{tab:p01_adjacent_regressions}
   \tkwide{%
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}X
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X
       S[table-format=2.1]@{\hspace{4pt}}l
       S[table-format=2.1]@{\hspace{4pt}}l
       S[table-format=2.1]@{\hspace{4pt}}l@{}}
@@ -195,7 +195,7 @@ This plateau reflects both pre-blind score inflation in Quintile~1 and late-roun
     $P(\mathrm{Crit}_{r+1} > 0 \mid \mathrm{Crit}_{r} = 0)$ & 7.9 & 12/151; [4.6, 13.4] & {---} & & {---} & \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 Non-monotonic regression incidence explains why multi-round fix loops rarely progress smoothly toward unanimous passes.
 Both \cref{tab:p01_adjacent_regressions} and \cref{fig:p01_anchoring_regressions}c report regression rates across all $n = 177$ strict adjacent complete-triplet transitions ($r \to r+1$), alongside both-blind transitions ($n = 160$) and all consecutive transitions including 3 single-round gaps ($n = 180$).

@@ -12,16 +12,16 @@ Because zero blind rounds achieved unanimous 10/10/10 ($U(t) = 0$ for all $t \in
 \subsection{Subset coverage across four council-relative targets}
 \label{sec:shapley-subsets}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Cross-family pairs eliminate all 10 contested passes left open by the Gemini pair while retaining up to 94.2\% Critical/Major coverage across $\mathcal{T}_{B}$ ($n = 176$).
   Targets are council-relative ($\gamma(\mathcal{M}) \equiv 100.0\%$ by construction): Contested pass complements Target~(A) ($n = 176$); Def.\ gate ($x_{m} < 10$ on strict-defect rounds) and Def.\ expl.\ (Target~B, explicit strict defect) span $n = 174$; C/M cov.\ is Target~(C) ($n = 139$); and Crit.\ cov.\ is Target~(D) ($n = 25$).
   Sub-rows give raw counts and Wilson 95\% intervals, and Critical/Major misses split into contested 10/10 passes plus severity downgrades.}
   \label{tab:p01_subset_coverage}
   \tkwide{%
   \setlength{\tabcolsep}{4pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}>{\raggedright\arraybackslash}X
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X
       S[table-format=2.1] S[table-format=2.0]
       S[table-format=3.1] S[table-format=3.1]
       S[table-format=3.1] r S[table-format=3.1]@{}}
@@ -52,7 +52,7 @@ Because zero blind rounds achieved unanimous 10/10/10 ($U(t) = 0$ for all $t \in
     \quad count / CI & {0; [0.0, 2.1]} & & {(174)} & {(174)} & {139; [97.3, 100.0]} & & {(25)} \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \Cref{tab:p01_subset_coverage} tabulates subset performance across all seven non-empty council configurations $S \subseteq \mathcal{M}$.
 All targets are council-relative ($\gamma(\mathcal{M}) \equiv 100.0\%$ by construction).
@@ -67,14 +67,14 @@ A Carbon-only gate reached the highest single-seat Critical\slash Major breadth 
 Conversely, an Opus-only gate held contested passes to 1/176 (0.6\%, \tkpath{glove1/firmware-app} R15, where both Gemini reviewers logged Majors) and blocked 173/174 strict-defect commits (99.4\%).
 Yet Opus flagged only 57/139 rounds (41.0\%) at the Critical\slash Major tier---downgrading 81 C/M rounds to Minor or Improvement notes, catching only 8/25 (32.0\%) Critical-only rounds.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \includegraphics{figures/fig_p01_breadth_gate_shapley.pdf}
   \caption{Adding Opus to the Gemini pair closes all 10 contested gate openings while adding 6 of 139 Critical/Major catches, and each seat leads at least one Shapley target (canonical blind cohort, $n = 176$).
   \textbf{a},~Council-relative Critical/Major coverage $\gamma_{C}(S)$ with Wilson 95\% whiskers (upper strip) aligned above unanimous \texttt{PASS\_10} gate openings (lower strip); subsets are ordered by increasing C/M coverage within each cardinality.
   \textbf{b},~Exact three-player Shapley shares $\phi_{m}(v)$ across all four council-relative targets.}
   \label{fig:p01_breadth_gate_shapley}
-\end{figure}
+\end{figure*}
 
 Second, \emph{same-family redundancy leaves a persistent contested-pass leak that cross-family pairing closes} (\cref{fig:p01_breadth_gate_shapley}a).
 Pairing both Gemini~4 reviewers ($\{\mathrm{N}, \mathrm{C}\}$) raises Critical/Major coverage to 133/139 (95.7\%, $[90.9\%,\allowbreak 98.0\%]$), showing that C/M breadth grows sharply within one family.
@@ -83,9 +83,9 @@ By contrast, both cross-family pairs---$\{\mathrm{N}, \mathrm{O}\}$ and $\{\math
 Among two-seat options, $\{\mathrm{C}, \mathrm{O}\}$ gives the strongest two-axis balance: 0/176 contested passes alongside 131/139 (94.2\%, $[89.1\%,\allowbreak 97.1\%]$) Critical\slash Major coverage, consistent with Carbon\tknd Opus's low C/M overlap in \cref{sec:calibration-byrt} ($\kappa/\kappa_{\max} = 30.8\%$).
 Even $\{\mathrm{C}, \mathrm{O}\}$, however, misses 9/25 (36.0\%) Critical-only rounds flagged uniquely by Neon (\cref{tab:p01_venn_decompositions}).
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Single-seat catches account for 35.3\% (49/139) of Critical/Major rounds and 76.0\% (19/25) of Critical-only rounds in the canonical blind cohort ($n = 176$).
   Columns give exact $2^{3}$ exclusive seat-signature counts with shares of all 176 blind triplets in parentheses.}
   \label{tab:p01_venn_decompositions}
@@ -108,7 +108,7 @@ Even $\{\mathrm{C}, \mathrm{O}\}$, however, misses 9/25 (36.0\%) Critical-only r
     Total rounds & 176 (100.0\%) & 176 (100.0\%) & 176 (100.0\%) \\
     \bottomrule
   \end{tabularx}
-\end{table}
+\end{table*}
 
 \subsection{Complete three-seat Venn decompositions}
 \label{sec:shapley-venn}
@@ -124,15 +124,15 @@ The fragmentation of high-severity flags across seats is striking:
 \subsection{Exact cooperative Shapley attribution}
 \label{sec:shapley-values}
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Distinct seats hold the dominant Shapley share on each council-relative axis: Opus on Non-pass gate (39.2\%) and Strict-defect explicit (37.3\%), Carbon on Critical/Major flag (50.5\%), and Neon on Critical-only flag (47.3\%).
   Values are exact three-player Shapley shares ($\sum_{m} \phi_{m} = 100\%$) on $\mathcal{T}_{B}$ ($n = 176$); in the rightmost column, $S{+}X$ denotes the coverage gain (pp) from adding seat $X$ to coalition $S$.}
   \label{tab:p01_shapley}
   \tkwide{%
   \setlength{\tabcolsep}{3pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}l
+  \begin{tabularx}{\textwidth}{@{}l
       S[table-format=2.1]
       S[table-format=+2.1, retain-explicit-plus]
       S[table-format=+2.1, retain-explicit-plus]
@@ -154,7 +154,7 @@ The fragmentation of high-severity flags across seats is striking:
       & O+N~$+52.0$; (C,O)+N~$+36.0$; (N,C)+O~$+24.0$ \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 Marginal coverage gains depend heavily on entry order: adding Carbon to Opus lifts C/M coverage by $+53.2$ percentage points (pp), while adding Carbon to $\{\mathrm{N}, \mathrm{O}\}$ still adds $+25.2$ pp.
 \Cref{eq:shapley} removes this ordering bias by averaging marginal gains uniformly across all $3! = 6$ seat permutations.

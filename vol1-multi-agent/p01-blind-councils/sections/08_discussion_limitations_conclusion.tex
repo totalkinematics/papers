@@ -26,15 +26,15 @@ Because the campaign was observational rather than a randomized trial, we state 
 \Cref{tab:p01_claims_ledger} consolidates our six core empirical claims with their cohorts, design strength ratings, and binding caveats.
 No prose statement elsewhere in this monograph should be read as stronger than its corresponding row in \cref{tab:p01_claims_ledger}.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Three core claims rest on full locked descriptive or council-relative corpora (K1, K2, K5), whereas cross-family and anchoring inferences carry explicit confounding caveats (K3, K4) and case studies are illustrative (K6).
   Strength reflects study design rather than effect size.}
   \label{tab:p01_claims_ledger}
   \tkwide{%
   \setlength{\tabcolsep}{4pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}l >{\raggedright\arraybackslash}X
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X
       >{\raggedright\arraybackslash}p{7.8em}
       >{\raggedright\arraybackslash}p{6.8em}
       >{\raggedright\arraybackslash}X@{}}
@@ -54,7 +54,7 @@ No prose statement elsewhere in this monograph should be read as stronger than i
     K6 & Verification proxies miss executable defects under green gates & 6 cases + epilogue & Illustrative & Purposively selected commits, not a probability sample; R32/R22 await council confirmation. \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \paragraph{Design and observational confounds}
 All 590 locked reviews (601 with epilogue) come from a single autonomous engineering campaign across six repositories without randomized assignment of seats, prompts, or protocol timing.
@@ -88,15 +88,15 @@ To prevent autonomous fix loops from silently waiving open physical or budget tr
 Specifically, each CI hold carries a \tkpath{@pytest.mark.xfail(strict=True)} decorator (\cref{tab:p01_xfail_governance}).
 Under \texttt{strict=True} semantics, an unexpected pass (\texttt{XPASS}) fails the CI build immediately, forcing explicit engineering re-verification whenever geometry or parameters drift rather than masking regressions.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
-  \small
+  \footnotesize
   \caption{Twenty-nine \texttt{strict=True} \texttt{xfail} gates across three robot repositories hold unresolved physical and budget decisions open in CI, while three pass with zero xfails.
   Unexpected passes (\texttt{XPASS}) fail the build; on \texttt{tk1}, 3 Power-slice xfails overlap the 5 CAD holds, and on \texttt{dog1}, the 14th landed in epilogue R10 \texttt{27fecef} (13 at R9 snapshot \texttt{2857db4}).}
   \label{tab:p01_xfail_governance}
   \tkwide{%
   \setlength{\tabcolsep}{4pt}%
-  \begin{tabularx}{\tkwidewidth}{@{}l >{\raggedright\arraybackslash}p{8.4em}
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{8.4em}
       >{\raggedright\arraybackslash}X@{}}
     \toprule
     Repository & Strict \texttt{xfail} items & Audited physical / owner-decision boundaries held open \\
@@ -109,7 +109,7 @@ Under \texttt{strict=True} semantics, an unexpected pass (\texttt{XPASS}) fails 
     \tkpath{site} & 0 & Static HTML5, CSP, layout, and copy-honesty suites pass (0~xfails). \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 \paragraph{Ethics and LLM-use disclosure}
 This monograph involves no human subjects and no personal data; every audited file is an engineering artifact produced within the campaign.

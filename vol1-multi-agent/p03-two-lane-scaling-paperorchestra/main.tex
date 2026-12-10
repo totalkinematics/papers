@@ -2,7 +2,7 @@
 % Total Kinematics Technical Series -- Volume I, Paper 03 of 16
 % Build: tectonic --print --keep-logs --keep-intermediates main.tex
 % =============================================================================
-\documentclass[11pt]{article}
+\documentclass[10pt,letterpaper]{article}
 
 \PassOptionsToPackage{warnings-off={mathtools-colon,mathtools-overbracket}}{unicode-math}
 \usepackage{tk_series}
@@ -45,25 +45,27 @@
 
 \begin{document}
 
-\tktitleblock
+\tkarticletype{Research paper}
+\tkrunningauthor{Total Kinematics Technical Series}
+\definecolor{journalCover}{HTML}{1A3A52}
+\tkhonestytext{\tkhardwarestatement[monograph]}
+\tkkeywords{two-lane concurrency, Little's Law, shared RPM caps, macOS BLAS pinning, multi-agent systems, PaperOrchestra, Citation-F1 audit, visual hill-climbing}
+\tkfrontmatter
   {Two-Lane Workstation Scaling and Multi-Family PaperOrchestra}
   {Queueing-Theoretic Capacity Bounds, macOS Compute Isolation, and Role-Specialized Automated Monograph Synthesis}
   {Total Kinematics Technical Series Contributors}
   {December 2026}
   {https://github.com/totalkinematics/papers}
   {Volume~I, Paper~03 of~16 \quad Corpus lock: 2026-12-08 18:58:26 EST}
-
-% Suppress standard \title/\author/\date inside 00_meta_and_abstract.tex so \tktitleblock owns the header
-\begingroup
-\renewcommand\title[1]{}
-\renewcommand\author[1]{}
-\renewcommand\date[1]{}
-\input{sections/00_meta_and_abstract}
-\endgroup
-
-\begin{tkhonesty}
-\tkhardwarestatement[monograph]
-\end{tkhonesty}
+  {Can one developer workstation run dozens of language-model agents beside heavy local verification without either workload starving the other?
+We split live work into two capped pools: a Verification Lane ($\mathcal{L}_V$) for CAD kernels, simulators, sanitizers, and test suites, and a Reasoning Lane ($\mathcal{L}_R$) for network-bound pure-LLM agents.
+Telemetry on a 15-core ($5\mathrm{P}+10\mathrm{E}$), \tkqty{24.0}{GiB} Apple Silicon host shows one unpinned $\mathcal{L}_V$ Python worker using \tkrange{598.6--2426.5}\,\tkunit{MiB} RAM and \tkrange{1.00--2.87}~cores, versus \tkrange{61.1--130.6}\,\tkunit{MiB} and ${<}0.1$~core per $\mathcal{L}_R$ agent (\tkrange{$18.6\times$--$39.7\times$} memory, ${>}28.7\times$ CPU).
+In a five-point live sweep, 90~$\mathcal{L}_R$ agents ran at load 5.74 with zero HTTP errors; at 130~agents, every routed model returned HTTP~429 while 34\,\% of RAM remained free and zero TPM caps tripped.
+Shedding 32~Priority-1 threads lowered load by 48.9\,\% (20.43 to 10.44) with zero critical-path failures.
+Under Little's Law, tool batching and deep reasoning yield an analytical $50\times$ token-throughput gain and prove, within our queueing model, that a bounded worker pool beats over-provisioned swarms.
+Across 584 council reports (\tkqty{31.10}{\hour}, 625~dispatches), overnight $\mathcal{L}_R$ saturation achieved \tkqty{26.66}{\minute} median turnaround (\mbox{$n = 47$}), versus \tkqty{35.51}{\minute} (\mbox{$n = 131$}) under afternoon $\mathcal{L}_V$ contention.
+We extend this separation to multi-family PaperOrchestra monograph authoring (40~initial, 48~post-snapshot $\mathcal{L}_R$ tasks) decoupled from $\mathcal{L}_V$ rendering.
+Because all data come from one host under an unobservable quota and the phase comparison is observational and confounded with slice mix, our lane caps are operating heuristics, not fitted optima.}
 
 \input{sections/01_introduction}
 \input{sections/02_related_work}

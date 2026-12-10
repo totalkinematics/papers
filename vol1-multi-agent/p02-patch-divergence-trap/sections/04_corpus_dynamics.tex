@@ -44,12 +44,12 @@ Within the \num{12} multi-round slices (\num{192} complete triplets), there are 
 If iterative execution-grounded repair converged monotonically under green CI gates, adjacent fix commits would rarely drop scores or inject new Major defects.
 \Cref{tab:nonmonotonic_regressions} demonstrates the opposite.
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Adjacent fix rounds drop triplet mean scores in \tkqty{41.2}{\percent} of updates and reintroduce Major defects after \tkqty{53.3}{\percent} of Major-free commits across the frozen \mbox{2026-12-08} 18:58~EST lock. Proportions list exact counts and Wilson \tkqty{95}{\percent} confidence intervals across strict adjacent ($n = 177$), both-blind ($n = 160$), and gap-inclusive ($n = 180$) transitions; Wilson intervals quantify finite-sample binomial precision treating within-slice transitions as independent.}
   \label{tab:nonmonotonic_regressions}
-  \tkwide{\small%
-  \begin{tabularx}{\tkwidewidth}{@{} >{\raggedright\arraybackslash}X S[table-format=2.1] r S[table-format=2.1]@{--}S[table-format=2.1] S[table-format=2.1] S[table-format=2.1]@{--}S[table-format=2.1] S[table-format=2.1] @{}}
+  \tkwide{\footnotesize%
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}X S[table-format=2.1] r S[table-format=2.1]@{--}S[table-format=2.1] S[table-format=2.1] S[table-format=2.1]@{--}S[table-format=2.1] S[table-format=2.1] @{}}
     \toprule
     \tklabel{Transition event} ($r \to r+1$) & {\shortstack{\tklabel{Strict}\\(\%)}} & {$k/n$} & \multicolumn{2}{c}{\shortstack{\tklabel{95\,\% int.}\\(\%)}} & {\shortstack{\tklabel{Blind}\\(\%)}} & \multicolumn{2}{c}{\shortstack{\tklabel{Blind int.}\\(\%)}} & {\shortstack{\tklabel{+Gaps}\\(\%)}} \\
     \midrule
@@ -71,7 +71,7 @@ If iterative execution-grounded repair converged monotonically under green CI ga
     $P(\text{Crit}_{r+1} > 0 \mid \text{Crit}_r = 0)$ & 7.9 & 12/151 & 4.6 & 13.4 & {---} & \multicolumn{2}{c}{---} & {---} \\
     \bottomrule
   \end{tabularx}}
-\end{table}
+\end{table*}
 
 Across all \num{177} strict adjacent updates, triplet mean score fell in \tkqty{41.2}{\percent} (\num{73}/\num{177}, Wilson \tkqty{95}{\percent} confidence interval \num{34.3}--\tkqty{48.6}{\percent}~\citep{wilson1927probable}; serial dependence across within-slice transitions is addressed in \cref{sec:threats}) and council floor $\underline{x}(r)$ fell in \tkqty{28.2}{\percent} (\num{50}/\num{177}).
 Over the same transitions, Major findings rose in \tkqty{39.0}{\percent} (\num{69}/\num{177}), and Major or Minor findings rose in \tkqty{59.9}{\percent} (\num{106}/\num{177}; \tkqty{60.6}{\percent} on both-blind pairs).
@@ -81,12 +81,12 @@ After reaching $\underline{x}_r \ge 9$, the next commit dropped below $9/9/9$ in
 After clearing Majors ($\text{Maj}_r = 0$), the next commit injected a Major in \tkqty{53.3}{\percent} (\num{24}/\num{45}) of rounds, and after clearing both Criticals and Majors ($\text{C+M}_r = 0$), \tkqty{51.2}{\percent} (\num{22}/\num{43}) re-entered a Critical or Major state.
 Even transitions starting from zero Criticals injected a new Critical in \tkqty{7.9}{\percent} (\num{12}/\num{151}) of adjacent updates.
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwidegraphic{figures/fig_corpus_nonmonotonic_landscape.pdf}
   \caption{Slice-equal scores improve over campaign progress while triplet-weighted scores sag in late rounds due to persistent adjacent regressions. Panels~(a) and~(b) compare slice-equal against triplet-weighted quintile scores and declining $\ge 9/9/9$ shares across $n = 40, 37, 37, 37, 41$ triplets. Panel~(c) displays strict adjacent and both-blind transition rates with Wilson \tkqty{95}{\percent} intervals, and Panel~(d) ranks all \num{12} multi-round slices by whole-slice escalation rate, separating confirmed episodes from the unverified \textup{\texttt{dog1/firmware-pi-sim-app}} candidate (whole slice \num{17}/\num{29}; \mbox{R22--R31} window \num{7}/\num{9}).}
   \label{fig:corpus_nonmonotonic_landscape}
-\end{figure}
+\end{figure*}
 
 Mapping each multi-round slice's triplet ordinal $q \in \{0, \dots, R_s - 1\}$ onto normalized progress $t = q/(R_s - 1) \in [0, 1]$ across five quintiles ($[0, 0.2), [0.2, 0.4), [0.4, 0.6), [0.6, 0.8), [0.8, 1.0]$; $n = 40, 37, 37, 37, 41$ triplets) shows why long runs bifurcate (\cref{fig:corpus_nonmonotonic_landscape}a--b).
 When every slice receives equal weight (preventing \num{30}-round firmware runs from dominating \num{8}--\num{13}-round CAD slices), mean score rises steadily from \num{7.74} to \num{8.18} (\num{+0.44}).
@@ -125,11 +125,11 @@ Because Opus passed only \num{1}/\num{176} blind commits, this collapse is a tex
 Expected joint passes under independence are only $E[n_{11}] = 23 \times 1 / 176 = 0.131$ (Neon--Opus) and $21 \times 1 / 176 = 0.119$ (Carbon--Opus), so observing $n_{11} = 0$ matches independence (Fisher's exact \mbox{$p = 1.000$}, versus Neon--Carbon \mbox{$p = \num{2.90e-5}$}) while $\kappa_{\max}$ drops below \num{0.081}.
 Evaluating the non-degenerate Critical/Major flag indicator instead (three-seat Fleiss' $\kappa = 0.2347$, Krippendorff's $\alpha = 0.2362$) avoids prevalence distortion and isolates sharp Carbon--Opus orthogonality ($\kappa/\kappa_{\max} = 0.308$ versus \num{0.505} intra-family).
 
-\begin{table}[tbp]
+\begin{table*}[tbp]
   \centering
   \caption{Binary \textup{\texttt{PASS\_10}} agreement suffers a kappa prevalence paradox under Opus's \num{1}/\num{176} pass rate ($\kappa_{\max} \le 0.081$), whereas non-degenerate Critical/Major flag agreement isolates Carbon--Opus orthogonality ($\kappa/\kappa_{\max} = 0.308$) across $N = 176$ blind triplets.}
   \label{tab:kappa_summary}
-  {\small%
+  {\footnotesize%
   \begin{tabular}{@{} l S[table-format=+1.4] S[table-format=+1.4] S[table-format=1.3] S[table-format=+1.4] S[table-format=+1.4] S[table-format=1.3] @{}}
     \toprule
     & \multicolumn{3}{c}{\tklabel{Binary} \tkid{PASS_10} \tklabel{agreement}} & \multicolumn{3}{c}{\tklabel{Critical/Major flag ($H = 1$)}} \\
@@ -141,7 +141,7 @@ Evaluating the non-degenerate Critical/Major flag indicator instead (three-seat 
     Carbon--Opus & -0.0110 & +0.0809 & {---} & +0.1174 & +0.3811 & 0.308 \\
     \bottomrule
   \end{tabular}}
-\end{table}
+\end{table*}
 
 Homogeneous $N$-version teams exhibit correlated faults~\citep{knight1986experimental}, and self-evaluating LLMs prefer familiar patterns~\citep{panickssery2024self}.
 Analogously, same-family reviewers often share an architectural prior that favors incremental \mbox{Tier-3} patches over structural reset---a pattern we examine directly in Episode~1 next ($n = 2$ same-family prescriptions at Round~31).

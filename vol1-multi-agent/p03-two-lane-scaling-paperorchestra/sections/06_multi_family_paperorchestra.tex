@@ -14,8 +14,8 @@ Prior automated research systems such as \citet{lu2024aiscientist} (\emph{Nature
 Yet Volume~I Paper~01~\citep{tk2026p01} and LLM-judge studies~\citep{panickssery2024self,goel2025greatmodels,kim2025correlated} show that same-family authors and judges share correlated blind spots and self-preference bias.
 Our architecture exploits the measured specialization of our three frontier seats (Table~\ref{tab:paperorchestra_roles}), assigning each family a disjoint mandate across $\mathcal{L}_R$ and $\mathcal{L}_V$ waves.
 
-\begin{table}[tbp]
-  \centering\small
+\begin{table*}[tbp]
+  \centering\footnotesize
   \caption{Disjoint cross-family role assignment separates design, forensic Citation-F1 verification, prose synthesis, and deterministic rendering across the Reasoning ($\mathcal{L}_R$) and Verification ($\mathcal{L}_V$) lanes.}
   \label{tab:paperorchestra_roles}
   \begin{tabularx}{\linewidth}{@{}P{0.31\linewidth} L@{}}
@@ -39,7 +39,7 @@ Our architecture exploits the measured specialization of our three frontier seat
       \emph{Prevents:} Core/swap thrash ($S_1, S_2$), rescaled fonts, figure--text drift. \\
     \bottomrule
   \end{tabularx}
-\end{table}
+\end{table*}
 
 Empirical profiles from Volume~I~\citep{tk2026p01} motivate each assignment:
 \begin{enumerate}
@@ -61,7 +61,7 @@ Empirical profiles from Volume~I~\citep{tk2026p01} motivate each assignment:
 
 Immediately after Snapshot~$S_2$ (18:44:10~EST on 8~December 2026), when active CAD builds and \texttt{pytest} suites drove \mbox{15-minute} host load to 74.60 at 18~agents, scaling authoring required strict lane isolation (Figure~\ref{fig:paperorchestra_pipeline}).
 
-\begin{figure}[tbp]
+\begin{figure*}[tbp]
   \centering
   \tkwide{%
   \begin{tikzpicture}[x=1in,y=1in,
@@ -163,7 +163,7 @@ Immediately after Snapshot~$S_2$ (18:44:10~EST on 8~December 2026), when active 
   Publication lock sits outside both active lanes as a zero-compute, zero-LLM terminal state after the Wave~3 $\leftrightarrow$ Wave~4 ($\Delta^{(k)}$, $D_{\mathrm{log}}$) loop converges.
   System architecture schematic.}
   \label{fig:paperorchestra_pipeline}
-\end{figure}
+\end{figure*}
 
 Four decoupled waves execute this production pipeline:
 \begin{itemize}
@@ -178,8 +178,8 @@ Four decoupled waves execute this production pipeline:
 Table~\ref{tab:series_portfolio_mapping} maps this workflow across all four volumes and 16~monographs.
 Open owner-decision holds (\tkpath{tk1}: 5~items; \tkpath{glove1}: 10~items; \tkpath{dog1}: 14~items; zero in \tkpath{hand1}, \tkpath{robotics-builds}, and \tkpath{site}; \cref{app:xfail_inventory}) stay enforced via \texttt{@pytest.mark.xfail}\allowbreak\texttt{(strict=True)}, which fails CI on unexpected \texttt{XPASS}.
 
-\begin{table}[tbp]
-  \centering\small
+\begin{table*}[tbp]
+  \centering\footnotesize
   \caption{Two-lane orchestration and strict-\texttt{xfail} pre-fabrication holds unify all 16 monographs across Volumes~I--IV (29 open strict-\texttt{xfail} items confined to \texttt{tk1}, \texttt{glove1}, and \texttt{dog1}; em dash marks meta-series studies without a dedicated repository test suite, and 0 marks verified zero holds).}
   \label{tab:series_portfolio_mapping}
   \setlength{\tabcolsep}{4.5pt}
@@ -196,7 +196,7 @@ Open owner-decision holds (\tkpath{tk1}: 5~items; \tkpath{glove1}: 10~items; \tk
     Vol.~IV & P15--P16 & 6-platform BOM/kinematics, Playwright, CSP/WCAG lints & 0 & \tkpath{robotics-builds} (0), \tkpath{site} (0): 989 printable-build tests (\texttt{177f532}), web portal \\
     \bottomrule
   \end{tabularx}
-\end{table}
+\end{table*}
 
 \subsection{Blind multi-family visual and structural hill-climbing}\label{sec:paperorchestra_hillclimb}
 
