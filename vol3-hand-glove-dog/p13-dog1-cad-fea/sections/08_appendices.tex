@@ -1,0 +1,253 @@
+% =============================================================================
+% File: sections/08_appendices.tex
+% =============================================================================
+
+\section{Solver parameters and code anchors}
+\label{sec:app_anchors}
+
+This appendix lists every numerical constant, tolerance, and gate parameter in the committed \texttt{dog1} mechanics pipeline (\cref{tab:t1_solver_anchors}), anchored to repository-relative file-and-line locations at commit \texttt{27fecef} (full SHA \texttt{27fe\allowbreak cefc\allowbreak 9ec7\allowbreak 8ef7\allowbreak d4d3\allowbreak 71b7\allowbreak d75d\allowbreak ec09\allowbreak 0f9f\allowbreak c4c5}) and following the smoothed-aggregation AMG~\cite{vanek1996saamg} and L-BFGS-B~\cite{byrd1995lbfgsb} formulations in \cref{sec:fe_pipeline}.
+Every row in \cref{tab:t1_solver_anchors} maps directly to pure Python, NumPy, and SciPy source code committed inside \tkpath{cad/} with zero external finite-element binaries, ensuring that every mesh tolerance, aggregate size, relaxation weight, and stopping residual can be audited directly against the repository tree.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Solver parameters, numerical constants, and repository-relative code anchors at commit \texttt{27fecef}. Every row carries provenance \textbf{C} (committed code).}
+  \label{tab:t1_solver_anchors}
+  \small
+  \renewcommand{\arraystretch}{0.92}%
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}P{0.20\tkwidewidth} L P{0.31\tkwidewidth} c@{}}
+    \toprule
+    \tklabel{Stage / parameter} & \tklabel{Committed value} & \tklabel{Repo-relative anchor} & \tklabel{Prov.} \\
+    \midrule
+    Exact ray-parity voxelizer & \tkpath{tessellate(0.15)}, $(\delta x,\delta z)=(1.37,2.71)\times 10^{-4}\,\tkunit{\milli\meter}$, \texttt{odd\_cols == 0} & \tkpath{cad/build_carrier.py:904-978} & C \\
+    Voxel volume conservation gate & $|V_{\mathrm{vox}}/V_{\mathrm{cad}} - 1| \le 0.04$ (gates; $0.05$ internal) & \tkpath{cad/build_carrier.py:904-978} & C \\
+    Motor-face $Y$-grid alignment & \tkpath{PITCH_MOTOR_FACE_Y} $= \tkqty{98.75}{\milli\meter}$ (\num{2} el.\ @ $2.0$; \num{3} @ $4/3$) & \tkpath{cad/parameters.py}, \tkpath{cad/build_carrier.py} & C \\
+    Q6/QM6 element formulation & \num{8} nodes + \num{9} bubble modes, $2\times 2\times 2$ Gauss, 8-GP stress & \tkpath{cad/build_carrier.py:828-895} & C \\
+    FFF-derated polymer moduli ($\nu=0.35$) & $E_{\mathrm{PETG}} = \tkqty{2100}{\mega\pascal}$, $E_{\mathrm{PLA+}} = \tkqty{3000}{\mega\pascal}$, factor $0.75$ ($E_{\mathrm{eff}} = \tkqty{1575}{\mega\pascal}$) & \tkpath{cad/build_carrier.py:828-895} & C \\
+    SA-AMG spectral estimate & \num{12} power iters (\tkpath{default_rng(0)}), $\lambda_{\mathrm{est}} = 1.1\lambda_{\max}$ & \tkpath{cad/build_carrier.py:1071-1204} & C \\
+    SA-AMG damping \& smoother & $\omega_p = 4/(3\lambda_{\mathrm{est}})$, $\omega_s = 1/\lambda_{\mathrm{est}}$, symmetric V-cycle & \tkpath{cad/build_carrier.py:1071-1204} & C \\
+    SA-AMG geometric aggregates & $5\times 5\times 5$ voxels (\texttt{agg=5}), \num{6} rigid-body modes, QR drop $10^{-6}$ & \tkpath{cad/build_carrier.py:1071-1204} & C \\
+    Multi-body SA-PCG (hip/core) & Keyed \texttt{(body\_id, uniq\_ijk // agg)}, $\mathrm{rtol}=10^{-6}$ & \tkpath{cad/build_hip.py:712-834} & C \\
+    Coarse operator \& PCG assert & SuperLU \tkpath{MMD_AT_PLUS_A}, \tkpath{max_iter=500}, $\mathrm{rtol}=10^{-9}$ (carrier), assert $\max(10\,\mathrm{rtol}, 10^{-7})$ & \tkpath{cad/build_carrier.py:1071-1204} & C \\
+    1D two-body Hermite beam & $E_{\mathrm{shaft}}=\tkqty{210}{\giga\pascal}$, $E_{\mathrm{sleeve}}=\tkqty{193}{\giga\pascal}$, $k_{\mathrm{pin}}=10^7$, $k_{\mathrm{cont}}=10^6\,\tkunit{\newton\per\milli\meter}$ & \tkpath{cad/build_carrier.py:1308-1437} & C \\
+    Schur condensation (carrier/hip) & $12\times 12$ interface $C_{3D}$, \num{14} basis loads; hip $z_0 = -\tkqty{3.0}{\milli\meter}$ & \tkpath{cad/build_carrier.py:1440-1495}, \tkpath{cad/build_hip.py:1619-1797} & C \\
+    Unilateral contact (PDAS + QP) & PDAS $\le 50$ steps + hash cycle check; L-BFGS-B (\texttt{ftol=0}, \texttt{gtol=1e-14}, \texttt{maxiter=2000}) + $\le 15$ polish, $\mathrm{KKT} \le \tkqty{1e-9}{\milli\meter}$ & \tkpath{cad/build_carrier.py:1497-1800} & C \\
+    2D M3 cutout \& D-flat torsion & Closed-form $+X$ cutouts; \num{720}-vertex Green's-theorem polygon & \tkpath{cad/build_capstan.py:96-192} & C \\
+    Lam\'e sleeve \& DE-Goodman & Sleeve interference/bond shear; rotating-bending + torsion fatigue & \tkpath{cad/build_capstan.py:195-240}, \tkpath{788-924} & C \\
+    Hex-socket local Q6 FEA & $h = \tkqty{0.5}{\milli\meter}$ direct \texttt{splu}, \tkqty{1.2}{\milli\meter} corner exclusion, $T = \tkqty{0.50}{\newton\meter}$ & \tkpath{cad/build_capstan.py:1380-1529} & C \\
+    6801 vector load \& $x=0$ splice & Exact 2D $(Y,Z)$ vector bearing loads; rigid-flange 6-bolt overturning & \tkpath{cad/build_hip.py:543-709}, \tkpath{cad/build_chassis.py:195-272} & C \\
+    Carrier \& hip gate functions & \tkqty{0.800}{\milli\meter} gap, \num{450}/\tkqty{400}{\newton\per\milli\meter} floors, $1.05\times$ hip factor, \tkqty{18}{\mega\pascal} hip $+\sigma_{xx}$ & \tkpath{cad/build_carrier.py:2096-2180}, \tkpath{cad/build_hip.py:1836-1865} & C \\
+    \bottomrule
+  \end{tabularx}%
+  \end{tkwidebox}
+\end{table}
+
+\section{Full refinement, composite-drum, and print-set tables}
+\label{sec:app_refinement}
+
+This appendix provides the complete mesh-refinement matrices for the pitch carrier (\cref{tab:t3_carrier_refinement}) and front hip block (\cref{tab:t3_hip_refinement}), the composite small-drum modulus sweep and front \texttt{6801} vector bearing loads (\cref{tab:a2_small_drum_6801}), and the complete \num{28}-STL print-set contact sheet (\cref{fig:fig10_print_set}).
+Provenance codes denote committed code (\textbf{C}), committed tests (\textbf{T}), automated gates (\textbf{G}), independent reviewer probes (\textbf{R}), and open findings ($\dagger$).
+
+\paragraph{Pitch-carrier refinement matrix}
+\Cref{tab:t3_carrier_refinement} compiles all gated and unconstrained front-left ($h = \tkqty{2.0}{\milli\meter}$ and $h = 4/3\,\tkunit{\milli\meter}$) and mirrored front-right ($h = \tkqty{2.0}{\milli\meter}$) pitch-carrier metrics under $0.75\times$ FFF-derated PETG.
+Reported entries cover voxel volume conservation, motor-plate rotational stiffness, pad-fixed stiffness floors, bore-slip sensitivities, and monolithic moment-equilibrium residuals.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Complete pitch-carrier refinement table for $0.75\times$ FFF-derated PETG ($E_{\mathrm{eff}} = \tkqty{1575}{\mega\pascal}$, mandatory \texttt{A+} outboard winding unless noted). FR $h = \tkqty{2.0}{\milli\meter}$ is the committed mirror-side gate run, not an independent refinement level.}
+  \label{tab:t3_carrier_refinement}
+  \small
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}L P{0.18\tkwidewidth} P{0.12\tkwidewidth} P{0.18\tkwidewidth} P{0.17\tkwidewidth}@{}}
+    \toprule
+    \tklabel{Metric (FL carrier unless noted)} & \tklabel{FL $h = 2.0$} & \tklabel{FL $h = 4/3$} & \tklabel{FR $h = 2.0$} & \tklabel{Prov. / notes} \\
+    \midrule
+    Mesh size (hex; total DOF) & \num{34369} (\num{130083}) & \num{118953} & \num{34369} & G/R (\tkqty{571}{\second} probe) \\
+    Volume ratio $V_{\mathrm{vox}}/V_{\mathrm{cad}}$ (\texttt{odd=0}) & \num{0.985} & \num{1.01048} & \num{0.985} & G ($\le 0.04$ gate) \\
+    Motor-plate $k_{\theta,B1}/k_{\theta,A1}$ (\tkunit{\kilo\newton\milli\meter\per\radian}) & \num{354.8} / \num{221.8} & \num{412.8} / \num{250.6} & --- & G / R \\
+    Pad-fixed Joint~A $k_{\mathrm{dir,min}}$ (\tkunit{\newton\per\milli\meter}) & \num{532.3} & --- & \num{527.6} (\num{703.5} nom.) & G ($\ge \tkqty{450}{\newton\per\milli\meter}$) \\
+    Pad-fixed Joint~B $k_{\mathrm{dir,min}}$ (\tkunit{\newton\per\milli\meter}) & \num{423.6} & --- & \num{422.8} & G ($\ge \tkqty{400}{\newton\per\milli\meter}$) \\
+    Seat \texttt{A+} Drum~B (\texttt{cl}/\texttt{el}/\texttt{sr}) (\tkunit{\milli\meter}) & \num{0.681} / \num{0.688} / \num{0.693} & \num{0.561}--\num{0.570} & \num{0.682} / \num{0.689} / \num{0.694} & G / R \\
+    Seat \texttt{A+} Drum~B \texttt{sr} (\texttt{025}/\texttt{05}) (\tkunit{\milli\meter}) & \num{0.693} / \num{0.693} & --- & \num{0.695} / \num{0.694} & G (\texttt{viol=0.0}) \\
+    Seat \texttt{A+} Drum~B \texttt{pin} (\texttt{0}/\texttt{05}) (\tkunit{\milli\meter}) & \num{0.729} / \num{0.739} & \num{0.595} / \num{0.605} & \num{0.731} / \num{0.741} & G / R \\
+    Wall \texttt{A+} Drum~B \texttt{sr} (\texttt{0}/\texttt{05}) (\tkunit{\milli\meter}) & \num{0.736} / \num{0.740} & \num{0.590} / --- & \num{0.737} / \num{0.740} & G / R \\
+    Wall \texttt{A+} Drum~B \texttt{pin} (\texttt{0}/\texttt{025}/\texttt{05}) (\tkunit{\milli\meter}) & \num{0.788} / \num{0.793} / \num{0.798} & \num{0.620} / \num{0.625} / \num{0.630} & \num{0.787} / \num{0.793} / \num{0.798} & G/R (\num{2}$\to$\tkqty{170}{\micro\meter}) \\
+    Seat \texttt{A+} Drum~A (\texttt{cl}/\texttt{el}/\texttt{sr}/\texttt{pn}/\texttt{05}) (\tkunit{\milli\meter}) & \num{0.470}/\num{0.487}/\num{0.499}; \num{0.637}/\num{0.654} & --- & \num{0.501} / \num{0.641} / \num{0.659} (sr/pn/05) & G \\
+    Wall \texttt{A+} Drum~A (\texttt{sr}/\texttt{pn}/\texttt{05}) (\tkunit{\milli\meter}) & \num{0.538} / \num{0.702} / \num{0.719} & --- & --- / \num{0.693} / \num{0.710} & G (27/27 $\le\num{0.800}$) \\
+    Unconst.\ \texttt{all4} Drum~B \texttt{pin} (\texttt{0}/\texttt{05}) (\tkunit{\milli\meter}) & \num{0.803} / \num{0.814} & \num{0.652} / \num{0.662} & \num{0.805} / \num{0.816} & G/R (not gated) \\
+    Unconst.\ \texttt{all4} wall \texttt{sr} (\texttt{0}/\texttt{05}) (\tkunit{\milli\meter}) & \num{0.807} / \num{0.829} & \num{0.644} / \num{0.656} & --- & G/R (not gated) \\
+    Moment res.\ / boss GP VM (\tkunit{\newton\milli\meter}; \tkunit{\mega\pascal}) & $\le\num{0.268}$; \num{24.9}/\num{6.9} & --- & $\le\num{0.361}$; \num{24.8}/\num{6.9} & G ($<\tkqty{1.0}{\newton\milli\meter}$) \\
+    \bottomrule
+  \end{tabularx}%
+  \end{tkwidebox}
+\end{table}
+
+\paragraph{Hip-block refinement and multi-material elastic core}
+\Cref{tab:t3_hip_refinement} records the three-level front hip-block mesh sequence ($h = 2.0$, $1.5$, and \tkqty{1.25}{\milli\meter}), contrasting gated upper-inboard runs against unconstrained \texttt{all4} and unpinned-cantilever sensitivities, followed by the two-mesh bonded versus washer-pad elastic-core comparison.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Complete front hip-block three-level refinement ($h = 2.0$, $1.5$, and \tkqty{1.25}{\milli\meter}) and multi-material elastic-core coupling ($h = 2.0$ and \tkqty{2.5}{\milli\meter}). Bare \tkqty{12}{\milli\meter} steel shaft flex ($+\tkqty{0.074}{\milli\meter}$ preload / $+\tkqty{0.140}{\milli\meter}$ landing) is added in series. Dagger $\dagger$ marks open findings.}
+  \label{tab:t3_hip_refinement}
+  \small
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}L P{0.13\tkwidewidth} P{0.12\tkwidewidth} P{0.11\tkwidewidth} P{0.19\tkwidewidth}@{}}
+    \toprule
+    \tklabel{Metric (front hip block, $0.75\times$ PETG)} & \tklabel{$h = 2.0$} & \tklabel{$h = 1.5$} & \tklabel{$h = 1.25$} & \tklabel{Prov. / notes} \\
+    \midrule
+    Mesh size (hex; $V_{\mathrm{vox}}/V_{\mathrm{cad}}$) & \num{58681} (\num{0.999}) & \num{136367} (\num{0.979}) & \num{235760} (\num{0.980}) & G / R \\
+    Core-footprint bonded \texttt{pin} pre/land (\tkunit{\milli\meter}) & \num{0.314} / \num{0.509} & \num{0.323} / \num{0.505} & --- & G (VM \num{8.7}$\to$\tkqty{9.5}{\mega\pascal}) \\
+    $12\times\mathrm{M4}$ \texttt{bolt\_x} pre/land (\tkunit{\milli\meter}) & \num{0.322} / \num{0.514} & \num{0.332} / \num{0.530} & --- & G (VM \num{9.1}, $+\sigma_{xx}=\num{9.0}$) \\
+    $12\times\mathrm{M4}$ \texttt{bolt\_only} mid-groove (\tkunit{\milli\meter}) & \num{0.395} / \num{0.728} & \num{0.405} / \num{0.758} & --- / \num{0.736} & G/R (non-monotonic) \\
+    $12\times\mathrm{M4}$ \texttt{bolt\_only} GP VM \& $+\sigma_{xx}$ (\tkunit{\mega\pascal}) & \num{13.4}/\num{5.6}; \num{12.9} & \num{16.5}/\num{6.0}; \num{16.2}$\dagger$ & --- & G (gate \num{15}$\to$\tkqty{18}{\mega\pascal}) \\
+    Upper-inboard \texttt{static\_pinned} (+slip) (\tkunit{\milli\meter}) & \num{0.740} & \num{0.772} & \num{0.754} & G/R ($\times 1.05=\num{0.777}$) \\
+    Upper-inboard \texttt{coupled\_clamped} (\tkunit{\milli\meter}) & \num{0.738} & \num{0.765} & \num{0.771} & G/R ($\times 1.05=\num{0.7749}$) \\
+    Upper-inboard \texttt{coupled\_elast20k} (\tkunit{\milli\meter}) & \num{0.726} & \num{0.738} & \num{0.746} & G/R ($\times 1.05=\num{0.7623}$) \\
+    Upper-inboard \texttt{coupled\_series} (\tkunit{\milli\meter}) & \num{0.718} & \num{0.723} & \num{0.730} & G/R ($\times 1.05=\num{0.7539}$) \\
+    Monolithic matched-$X$ \texttt{series} (\texttt{0}/\texttt{05}) (\tkunit{\milli\meter}) & \num{0.704} / \num{0.723} & \num{0.738} / \num{0.738} & \num{0.719} / --- & G ($z_0=-\tkqty{3.0}{\milli\meter}$) \\
+    Monolithic matched-$X$ \texttt{pinned} (\texttt{0}/\texttt{05}) (\tkunit{\milli\meter}) & \num{0.719} / \num{0.733} & \num{0.751} / \num{0.765} & --- & G ($+\tkqty{12}{\micro\meter}$ @ $-\num{5.0}$) \\
+    Unconst.\ \texttt{all4} (\texttt{pn}/\texttt{cl}/\texttt{el}) (\tkunit{\milli\meter}) & \num{0.783} / \num{0.794} / \num{0.770} & \num{0.817} / \num{0.832} / \num{0.804} & \num{0.7997} / \num{0.832} / \num{0.807} & G/R (not gated; $>\num{0.800}$) \\
+    Unpinned-cantilever (zero 693 credit) (\tkunit{\milli\meter}) & \num{0.787}--\num{0.934} & \num{0.855}--\num{1.010} & --- & G (693 structural) \\
+    \midrule
+    Elastic core (PLA+ + PETG): bonded (\tkunit{\milli\meter}) & \num{0.706} (\num{99541} hex) & \num{0.717} ($h=\num{2.5}$) & --- & G (\num{0.766} w/ outer+slip) \\
+    Elastic core: $12\times\mathrm{M4}$ washer pads (\tkunit{\milli\meter}) & \num{0.858}$\dagger$ & \num{0.882}$\dagger$ ($h=\num{2.5}$) & --- & T (strict \texttt{xfail}; \num{0.935}) \\
+    \bottomrule
+  \end{tabularx}%
+  \end{tkwidebox}
+\end{table}
+
+\paragraph{Composite small-drum modulus sweep and ab/ad bearing loads}
+\Cref{tab:a2_small_drum_6801} tabulates the dual-modulus PET-CF composite-drum stress sweep ($E_{\mathrm{petcf}} = 3500$ and \tkqty{5000}{\mega\pascal}) alongside exact 2D $(Y,Z)$ vector loads on the front \texttt{6801} ab/ad bearing across preload, working stance, and landing states.
+
+\begin{table}[tbp]
+  \centering
+  \caption{Composite small-drum $E_{\mathrm{petcf}}$ modulus sweeps (\texttt{cad/\allowbreak build\_\allowbreak capstan.py}) and front \texttt{6801} exact 2D $(Y,Z)$ vector bearing loads (\texttt{cad/\allowbreak build\_\allowbreak hip.py}, \tkqty{57.0}{\milli\meter} span). Dagger $\dagger$ marks open holds.}
+  \label{tab:a2_small_drum_6801}
+  \small
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}L P{0.17\tkwidewidth} P{0.17\tkwidewidth} P{0.26\tkwidewidth}@{}}
+    \toprule
+    \tklabel{Component / load case} & \tklabel{Nominal 3500 MPa} & \tklabel{Upper 5000 MPa} & \tklabel{Limit / status (prov.)} \\
+    \midrule
+    Drum~A PET-CF notched $\sigma_{zz}$ ($K_t=2.28$, D50; \tkqty{2.0}{\giga\pascal}: \num{2.66}--\num{3.997}) & \tkqtyrange{0.83}{4.01}{\mega\pascal} & $\le \tkqty{5.390}{\mega\pascal}$ & $\le \tkqty{12.0}{\mega\pascal}$ ($\le \num{5.45}$ gate), pass (G) \\
+    Drum~B PET-CF notched $\sigma_{zz}$ ($K_t=2.28$, D50) & \tkqtyrange{0.68}{6.63}{\mega\pascal} & \num{6.78} / \tkqty{7.092}{\mega\pascal} & $\le \tkqty{12.0}{\mega\pascal}$, pass (G) \\
+    Drum~B 304 SS sleeve M3 tap VM (bonded / unbonded) & \num{198.62} / \tkqty{216.83}{\mega\pascal}$\dagger$ & $\le \num{198.7}$ / \tkqty{217.85}{\mega\pascal}$\dagger$ & $S_y = \tkqty{205}{\mega\pascal}$; unbonded held (T) \\
+    Drum~B \tkqty{5}{\milli\meter} shaft D-flat VM (\num{345}/\tkqty{0}{\newton}, $z=\num{29.85}$, $k=\num{400}$) & \tkqty{638.235}{\mega\pascal} & \tkqty{640.822}{\mega\pascal}$\dagger$ & $\mathrm{SF}=1.253$/$1.248$ @ \num{800}; \num{645} gate (G) \\
+    Motor internal front bearing (Drum~A / Drum~B, \num{345}/\tkqty{0}{\newton}) & \num{706.2} / \tkqty{810.0}{\newton}$\dagger$ & \num{706.4} / \tkqty{813.2}{\newton}$\dagger$ & $>$ \texttt{685ZZ} (\num{281}) / \texttt{695ZZ} (\num{430}), held (T) \\
+    Drum~B outboard \texttt{693ZZ} reaction (el./sr., $k=400\text{--}423.6$) & \tkqtyrange{151.4}{181.2}{\newton}$\dagger$ & --- & $> \tkqty{150}{\newton}$ $C_0$ (\tkqtyrange{194}{280}{\newton} pin.), held (T) \\
+    \midrule
+    Front \texttt{6801} preload (\num{100}/\tkqty{100}{\newton}) / working + \tkqty{75}{\newton} stance & \multicolumn{2}{l}{\num{231}/\tkqty{253}{\newton} \quad;\quad \num{406}/\tkqty{504}{\newton}} & \tkqty{27.7}{\percent} / \tkqty{55.1}{\percent} SKF \tkqty{915}{\newton}, pass (G) \\
+    Front \texttt{6801} self-consistent \tkqty{160}{\newton} landing ($x=\tkqty{330}{\milli\meter}$) & \multicolumn{2}{l}{\tkqty{900.6}{\newton}} & \tkqty{98.4}{\percent} SKF \tkqty{915}{\newton} (owner-cap option, G) \\
+    Front \texttt{6801} self-consistent \tkqty{259.6}{\newton} ($x=\num{230}$ / \tkqty{330}{\milli\meter}) & \multicolumn{2}{l}{\tkqty{1057.7}{\newton}$\dagger$ \quad/\quad \tkqty{1461.2}{\newton}$\dagger$} & \tkqty{159.7}{\percent} SKF, \tkqty{140.5}{\percent} NSK, \tkqty{114.9}{\percent} Enduro, held (T) \\
+    \bottomrule
+  \end{tabularx}%
+  \end{tkwidebox}
+\end{table}
+
+\paragraph{Complete 28-STL print set}
+\Cref{fig:fig10_print_set} renders all \num{28} committed STLs at a uniform 1:10 scale, visually separating the \num{6} non-structural parts cleared to print from the \num{22} load-bearing and capstan components held pending pre-fabrication redraw.
+
+\begin{tkplate}[tbp]
+  \tkwidegraphic{figures/fig10_print_set.pdf}
+  \caption{Only \num{6} of the \num{28} unique \texttt{dog1} STLs are cleared to print at commit \texttt{27fecef}, while \num{22} load-bearing and capstan parts remain held pending structural redraw. Shown as a digital render of all \num{28} committed STLs (\texttt{dog1/stl/}, commit \texttt{27fecef}, \num{53} printable parts, \tkqty{4329.4}{\centi\meter\cubed} total solid volume) in the house orthographic three-quarter view at one uniform scale of 1:10 at native \tkqty{6.5}{in} width (\tkqty{254}{\milli\meter} per inch). Filled bluish-green dots mark the \num{6} parts cleared to print in \texttt{docs/assembly.md} (\texttt{cam\_mount}, \texttt{tof\_mount}, \texttt{ebox}, \texttt{ebox\_lid}, \texttt{leg\_crank}, \texttt{leg\_foot\_cup}); hollow dark-slate dots mark the \num{22} held parts (because \texttt{stl/manifest.csv} lacks a \texttt{PRINT\_STATUS} column, readiness status comes from \texttt{docs/assembly.md}). The \num{28} STLs are byte-identical across export runs, whereas the companion \num{28} STEP files match apart from their ISO-10303-21 header timestamp. Not a photograph; no \texttt{dog1} part has been ordered, printed, machined, or assembled.}
+  \label{fig:fig10_print_set}
+\end{tkplate}
+
+\section{Independent review record}
+\label{sec:app_review}
+
+This appendix summarizes the blind three-reviewer audit trajectory across CAD review rounds R2 through R10 (\cref{fig:fig11_review_rounds} and \cref{tab:t6_review_record})~\cite{tk2026p01}.
+Between Rounds~1 and~10, blind three-reviewer auditing triggered major structural and solver revisions: replacing the volume-inflating mesh voxelizer with exact ray-parity voxelization and Wilson~Q6 eight-point Gauss stress recovery in R2; adding full-length 304 stainless sleeves and exact 2D $(Y,Z)$ \texttt{6801} vector loads in R6; uncovering unkeyed M4 hip shear-slip, $x = 0$ splice separation, and the third hip refinement mesh in R9; and catching the moved hip corner-stress threshold, pinned-scissor post-QP guard, 3D roll torsion on the $x = 0$ splice, hip mid-plane root offset, and 2:1 epoxy dispenser omission in R10.
+At pinned commit \texttt{27fecef}, Round~10 reached zero critical and zero major findings across all three blind seats: Reviewer~1 scored \num{8} provisional with \num{5} minor items, Reviewer~2 scored \num{9} provisional with \num{2} minor items plus the 2D circular-bore ADMM verification, and Reviewer~3 scored \num{9} provisional with \num{4} minor items.
+Round~10 remains provisional pending closure of those minor findings, and all review scores are qualitative engineering judgments rather than physical measurements.
+
+\begin{figure}[tbp]
+  \tkwidegraphic{figures/fig11_review_rounds.pdf}
+  \caption{Blind three-reviewer CAD audit scores rise from \numrange{6}{9} in early rounds to zero critical and zero major findings in provisional Round~10 across all three seats. Score trajectory from R2 to R10 (score axis \num{6}--\num{10}, with total major and critical finding counts beneath; distinct markers and dash patterns per anonymized reviewer seat). Round~10 plots three hollow provisional markers at scores \num{8}, \num{9}, and \num{9} for Reviewers~1, 2, and~3 (\num{0} critical, \num{0} major, and \num{5}/\num{2}/\num{4} minor items). Scores represent qualitative engineering review judgments, not physical measurements.}
+  \label{fig:fig11_review_rounds}
+\end{figure}
+
+\begin{table}[tbp]
+  \centering
+  \caption{Blind three-reviewer audit record across CAD rounds R2--R10 (scores out of 10 are qualitative review judgments, not physical measurements; R10 is provisional).}
+  \label{tab:t6_review_record}
+  \small
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}c l r r r L@{}}
+    \toprule
+    \tklabel{Round} & \tklabel{Commit} & \tklabel{Rev.~1} & \tklabel{Rev.~2} & \tklabel{Rev.~3} & \tklabel{Methodological changes triggered} \\
+    \midrule
+    R2 & \texttt{64779d0} & \num{7} & \num{9} & \num{7} & Replaced $+23\text{--}45\%$ dilating voxelizer \& centroid stress with exact ray-parity + Q6 8-GP FEA \\
+    R3 & \texttt{94e1f3d} & \num{7} & \num{7} & \num{7} & Identified Joint~A unbraced neck (\tkqty{97.6}{\newton\per\milli\meter}), hip 693 struts, Drum~B hex-key access \\
+    R4 & \texttt{5b3ed6c} & \num{7} & \num{6} & \num{6} & Fixed carrier/M4 collision, ungrounded hip bosses, replaced Z-channel with 6-flat hex socket + sleeve \\
+    R5 & \texttt{e8e2d66} & \num{7} & \num{7} & \num{7} & Eliminated 2 sealed \tkqty{15.85}{\centi\meter\cubed} voids, bare-shaft D-flat $8.1\times$ fix, bare \tkqty{12}{\milli\meter} flex, $C_0$ checks \\
+    R6 & \texttt{ad9fd93} & \num{7} & \num{8} & \num{7} & Sleeved all 12 small drums, exact 2D $(Y,Z)$ 6801 vector math, elastic-core FEA, DE-Goodman fatigue \\
+    R7 & \texttt{f37b47d} & \num{8} & \num{9} & \num{8} & Added \tkqty{3.2}{\milli\meter} M3 clearance bore, governing \tkqty{1461}{\newton} 6801 check, outer-groove \& $E=\tkqty{5000}{\mega\pascal}$ sweeps \\
+    R8 & \texttt{c0c8ca6} & \num{8} & \num{8} & \num{8} & Monolithic 3D+4-beam Schur solver, exact 2D M3 bore integral, banned Loctite 638 on PET-CF, M4 torque \\
+    R9 & \texttt{2857db4} & \num{9} & \num{10} & \num{8} & Unkeyed hip shear \& $x=0$ splice separation, 3rd hip mesh $h=\tkqty{1.25}{\milli\meter}$, 27-key gate, PDAS+L-BFGS-B \\
+    R10* & \texttt{27fecef} & \num{8}* & \num{9}* & \num{9}* & *Provisional (\num{0} crit., \num{0} maj., \num{5}/\num{2}/\num{4} minor): \texttt{\_SAPCGSolver} vs.\ \texttt{splu}, $h=4/3\,\tkunit{\milli\meter}$, 2D ADMM proof; flagged moved \tkqty{18}{\mega\pascal} gate, pinned-scissor guard, 3D splice roll torsion, hip $z_0=-\tkqty{3.0}{\milli\meter}$, 2:1 epoxy gun \\
+    \bottomrule
+  \end{tabularx}%
+  \end{tkwidebox}
+\end{table}
+
+\section{Reproducibility and evidence ledger}
+\label{sec:app_repro}
+
+This appendix lists the exact repository-relative commands that reproduce all \texttt{dog1} verification gates, regenerate all eleven monograph figures, compile this PDF deterministically, and anchor every headline quantitative claim (\cref{tab:t5_evidence_ledger}) to commit \texttt{27fecefc\allowbreak 9ec78ef7\allowbreak d4d371b7\allowbreak d75dec09\allowbreak 0f9fc4c5} (\texttt{27fecef}, branch \tkpath{audit20261207/dog1-cad-docs-r10}).
+
+\paragraph{Repository verification commands}
+From the \texttt{dog1} repository root at commit \texttt{27fecef}, five commands reproduce every deterministic gate:
+\begin{enumerate}\raggedright
+  \item \emph{Deterministic STL and STEP export:} run \texttt{python -m cad.export\_all} (verified \tkqty{100}{\percent} byte-identical across consecutive runs for all \num{28} STLs and \tkpath{stl/manifest.csv}; STEP files match apart from their ISO-10303-21 header date stamp).
+  \item \emph{Kinematic and mass parity:} run \texttt{python -m sim.model --check} (\num{21} bodies, \num{21} joints, \num{12} actuators, \num{4} knee loop constraints, \tkqty{8.940}{\kilogram}, FK error \tkqty{0.0003}{\milli\meter}, quiet-stand equilibrium height \tkqty{292.960}{\milli\meter}).
+  \item \emph{Cross-slice parameter synchronization:} run \texttt{python} \tkpath{firmware/gen_params.py} \texttt{--check} and \texttt{python} \tkpath{app/gen_limits.py} \texttt{--check} (exit~0, byte-identical \num{81}-line header including \texttt{TOF\_DISTANCE\_MODE = "short"}).
+  \item \emph{Bill-of-materials audit:} run \texttt{python -m bom.total} (\num{72} rows, \$\num{2506.45} as bought / \$\num{2561.45} replacement, exits~1 solely on D46 budget ceiling).
+  \item \emph{CAD, BOM, and clash verification suite:} run \texttt{pytest -q} on \tkpath{tests/test_bom.py}, \tkpath{tests/test_cad.py}, \tkpath{tests/test_rope_travel.py}, and \tkpath{tests/test_audit_20261207_cad.py} plus companion clash modules, reporting \num{95} passed, \num{1} skipped (network), \num{13} strict \texttt{xfail}s, and \num{0} unexpected failures.
+\end{enumerate}
+
+\paragraph{Figure regeneration and manuscript compilation}
+From this paper directory (\tkpath{vol3-hand-glove-dog/p13-dog1-cad-fea}), export the five single-threaded BLAS and bytecode environment flags below, then run these three steps:
+\begin{quote}\small\raggedright\ttfamily
+OMP\_NUM\_THREADS=1 OPENBLAS\_NUM\_THREADS=1 VECLIB\_MAXIMUM\_THREADS=1 NUMEXPR\_NUM\_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+\end{quote}
+\begin{enumerate}\raggedright
+  \item \emph{Instrumented FEA and data extraction:} run \texttt{python -B} on \tkpath{figures/src/run_instrumented_fea.py} (generating bitwise-verified PCG and contact traces for \cref{fig:fig04_sapcg_residuals,fig:fig05_pdas_contact}), followed by \tkpath{figures/src/probe_carrier_mesh.py} and \tkpath{figures/src/extract_data.py}.
+  \item \emph{Eleven figure and plate scripts:} run \texttt{python -B} on \tkpath{figures/src/fig01_hero_cad_plate.py} through \tkpath{figures/src/fig11_review_rounds.py} in any order, then run \tkpath{../../_design_system/tk_plot_style.py} with \texttt{--audit} and \tkpath{figures/src/build_manifest.py}.
+  \item \emph{Deterministic monograph compilation:} run \texttt{tectonic --keep-logs main.tex} using the local relative symlink \tkpath{tk_series.sty}.
+\end{enumerate}
+
+\begin{table}[tbp]
+  \centering
+  \caption{Consolidated evidence ledger anchoring headline quantitative claims to pinned commit \texttt{27fecef} and provenance codes (\textbf{C} committed code, \textbf{T} committed test, \textbf{G} automated gate, \textbf{R} independent probe, \textbf{A} author arithmetic).}
+  \label{tab:t5_evidence_ledger}
+  \small
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}L P{0.30\tkwidewidth} P{0.31\tkwidewidth} c@{}}
+    \toprule
+    \tklabel{Headline claim / metric} & \tklabel{Value at 27fecef} & \tklabel{Source anchor} & \tklabel{Prov.} \\
+    \midrule
+    Capstan ratio / centre / angle & \num{9.6}:1 / \tkqty{80.95}{\milli\meter} / \tkqty{39.626}{\degree} & \tkpath{cad/parameters.py:129-165} & C \\
+    Modeled torque cap ($T_{\mathrm{joint,max}}$) & \tkqty{9.4176}{\newton\meter} (\tkqty{8.7}{\newton\meter} $K_t$) & \tkpath{cad/parameters.py:91-99} & C \\
+    CAD/MuJoCo mass / stand / FK & \tkqty{8.940}{\kilogram} / \tkqty{292.960}{\milli\meter} / \tkqty{0.0003}{\milli\meter} & \tkpath{sim/model.py} \texttt{--check} & G \\
+    Print set \& STL determinism & \num{28} STLs (\num{53} parts, \tkqty{4329.4}{\centi\meter\cubed}), \num{6} cleared & \tkpath{cad/export_all.py}, \tkpath{stl/manifest.csv} & G \\
+    BOM totals vs.\ ceiling (\num{72} rows) & \$\num{2506.45} / \$\num{2561.45} vs.\ \$\num{2200.00} & \tkpath{bom/bom.csv}, \tkpath{bom/total.py} & G \\
+    SA-PCG vs.\ \texttt{splu} (\num{127707} free DOF) & $L_2 = \num{7.2e-12}$; \num{28.5} vs.\ \tkqty{249.4}{\second} (\num{8.75}$\times$) & Independent R10 probe & R \\
+    1D box vs.\ 2D circular ADMM & 1D conservative by $+$\tkqtyrange{0.36}{3.47}{\micro\meter} & Independent R10 ADMM probe & R \\
+    Carrier back-wall \texttt{slip05} & \num{0.798} $\to$ \tkqty{0.630}{\milli\meter} ($\le \num{0.800}$) & \tkpath{cad/build_carrier.py:2096-2180} & G / R \\
+    Hip upper-inboard ($2.0/1.5/1.25$) & \num{0.740} / \num{0.772} / \tkqty{0.771}{\milli\meter} ($\le \num{0.800}$) & \tkpath{cad/build_hip.py:1619-1865} & G / R \\
+    Hip \texttt{bolt\_only} $+\sigma_{xx}$ ($2.0\to 1.5$) & \num{12.9} $\to$ \tkqty{16.2}{\mega\pascal} (gate \num{15}$\to$\num{18}) & \tkpath{cad/build_hip.py:1861} & G \\
+    Drum~A/B PET-CF $\sigma_{zz}$ (\tkqty{5}{\giga\pascal}) & $\le \num{5.390}$ (A) / \tkqty{7.092}{\mega\pascal} (B) & \tkpath{cad/build_capstan.py:945-1106} & G \\
+    Front \texttt{6801} governing $(Y,Z)$ load & \tkqty{1461.2}{\newton} ($x=\tkqty{330}{\milli\meter}$; \num{1.597}$\times$ SKF) & \tkpath{cad/build_hip.py:543-709} & T / A \\
+    Central $x=0$ splice 2-leg / 3D shear & \tkqtyrange{663.0}{708.5}{\newton} / \tkqty{200.4}{\newton}/bolt ($\mu_{\mathrm{req}}=0.74$) & \tkpath{cad/build_chassis.py:195-272} & T / A \\
+    CAD/BOM/clash pytest verdict & \num{95} passed, \num{1} skipped, \num{13} strict \texttt{xfail}s & \tkpath{tests/test_*.py} & T \\
+    \bottomrule
+  \end{tabularx}%
+  \end{tkwidebox}
+\end{table}

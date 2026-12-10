@@ -1,0 +1,90 @@
+% =============================================================================
+% File: sections/06_open_holds_and_limitations.tex
+% =============================================================================
+
+\section{Open holds, limitations, and hardware honesty}
+\label{sec:open_holds}
+
+This section catalogues every open design hold encoded in the \texttt{dog1} test suite at commit \texttt{27fecef} (\cref{fig:fig09_open_holds} and \cref{tab:t4_hold_register}), summarizes two non-\texttt{xfail}ed architectural conflicts, and defines the boundary between verified software invariants and unverified physical assumptions.
+No physical hardware has been ordered, printed, machined, or assembled; every failure mode reported here was caught computationally before fabrication.
+
+\subsection{Thirteen strict expected failures}
+\label{sec:open_xfails}
+
+\begin{figure}[tbp]
+  \tkwidegraphic{figures/fig09_open_holds.pdf}
+  \caption{Every open numeric pre-fabrication hold exceeds its unity capacity threshold by \tkqtyrange{1.0}{59.7}{\percent}, led by front \texttt{6801} bearing static overload at \num{1.597}$\times$ SKF $C_0$. Demand-to-capacity ratios for the numeric strict expected failures (\texttt{@pytest.mark.xfail(strict=True)}) relative to unity (vermilion dashed): front \texttt{6801} static load (\tkqty{1461.2}{\newton} vs.\ SKF \tkqty{915}{\newton}, NSK \tkqty{1040}{\newton}, Enduro \tkqty{1272}{\newton}; ratios \num{1.597}, \num{1.405}, \num{1.149}), central M4 splice bolt tension (\tkqtyrange{663.0}{708.5}{\newton} vs.\ \tkqty{625}{\newton}; \numrange{1.061}{1.134}), Shigley DE-Goodman working fatigue ($1.5/\mathrm{SF}$ for $\mathrm{SF} = 1.173$ and $1.485$; \num{1.279}, \num{1.010}), fuse lead length (\num{173.5} vs.\ \tkqty{150}{\milli\meter}; \num{1.157}), washer-pads-only elastic core (\num{0.858} and \num{0.882} vs.\ \tkqty{0.800}{\milli\meter}; \num{1.073}, \num{1.103}), and BOM totals (\$\num{2506.45} and \$\num{2561.45} vs.\ \$\num{2200}; \num{1.139}, \num{1.164}). Six non-numeric geometric and static-equilibrium holds (three D47 rope-travel cases, assembly catch-22, path-(a) overload, and D55 rim-corner crossing of \tkqty{0.195}{\milli\meter}) appear in the side column; the redundant BOM-script wrapper (\texttt{tests/test\_bom.py:59}) and one firmware balance-shift hold (\texttt{tests/test\_firmware.py:1335}) fall outside this panel. All holds are computational pre-fabrication checks, not physical hardware failures.}
+  \label{fig:fig09_open_holds}
+\end{figure}
+
+\begin{table}[tbp]
+  \centering
+  \caption{Register of all \num{13} strict expected-failure items (\num{11} tests marked \texttt{@pytest.\allowbreak mark.\allowbreak xfail} with \texttt{strict=True}) in the eight-file CAD, BOM, and clash pytest suite at commit \texttt{27fecef} (\num{95} passed, \num{1} skipped for network check, \num{13} strict \texttt{xfail}s, and \num{0} unexpected failures; one extra firmware strict \texttt{xfail} at \texttt{tests/\allowbreak test\_\allowbreak firmware.py:1335} brings the repository total to \num{14} items across \num{12} decorators). All rows carry provenance \textbf{T} (committed test) and open-finding dagger $\dagger$.}
+  \label{tab:t4_hold_register}
+  \small
+  \setlength{\tabcolsep}{4pt}%
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}l P{0.25\tkwidewidth} l L l l@{}}
+    \toprule
+    \tklabel{\#} & \tklabel{Test file \& anchor} & \tklabel{Dec.} & \tklabel{Demand vs.\ capacity / defect summary} & \tklabel{Ratio} & \tklabel{Status} \\
+    \midrule
+    1--2 & \tkpath{tests/test_bom.py:22}, \texttt{59} (2 items) & D46 & BOM \$\num{2506.45} (as bought) / \$\num{2561.45} (replacement) $> \$\num{2200.00}$ ceiling & \num{1.139} / \num{1.164} & \emph{open}$\dagger$ \\
+    3 & \tkpath{tests/test_cad.py:57} & D53 & Unfused battery positive lead \tkqty{173.5}{\milli\meter} $> \tkqty{150.0}{\milli\meter}$ target ($+\tkqty{23.5}{\milli\meter}$) & \num{1.157} & \emph{open}$\dagger$ \\
+    4 & \tkpath{tests/test_cad.py:194} & D55 & Rim inner-corner rope crossing \tkqty{0.195}{\milli\meter} at full travel; cap line pressure \tkqty{105}{\mega\pascal} & --- & \emph{open}$\dagger$ \\
+    5--7 & \tkpath{tests/test_rope_travel.py:26} (3 params) & D47 & \tkqty{6.5}{\milli\meter} wrap length (5 wraps) unwinds \num{0.9} turn at $\pm\tkqty{60}{\degree}$; needs \num{12.0}/\tkqty{9.9}{\milli\meter} core & --- & \emph{open}$\dagger$ \\
+    8 & \tkpath{test_audit_20261207_cad.py:721} & D36/47 & Small-drum assembly catch-22: monolithic 693 pockets \tkqty{6.5}{\milli\meter} short; flange hits M3 heads & --- & \emph{open}$\dagger$ \\
+    9 & \tkpath{test_audit_20261207_cad.py:1161} & D54/59 & Front \texttt{6801} static load \tkqty{1461.2}{\newton} ($x=\tkqty{330}{\milli\meter}$) $>$ SKF \num{915}, NSK \num{1040}, Enduro \tkqty{1272}{\newton} & \num{1.597}--\num{1.149} & \emph{open}$\dagger$ \\
+    10 & \tkpath{test_audit_20261207_cad.py:1180} & D59 & Elastic-core washer-pads-only prying \tkqty{0.858}{\milli\meter} ($h=\num{2.0}$) / \tkqty{0.882}{\milli\meter} ($h=\num{2.5}$) $> \tkqty{0.800}{\milli\meter}$ & \num{1.073} / \num{1.103} & \emph{open}$\dagger$ \\
+    11 & \tkpath{test_audit_20261207_cad.py:1200} & D59 & Unkeyed hip M4 shear (\tkqtyrange{363}{748}{\newton}, $\mu_{\mathrm{req}}=0.60\text{--}1.60$); $x=0$ splice \tkqtyrange{663.0}{708.5}{\newton} $> \tkqty{625}{\newton}$ (+3D roll torsion \tkqty{200.4}{\newton}/bolt) & \num{1.061}--\num{1.134} & \emph{open}$\dagger$ \\
+    12 & \tkpath{test_audit_20261207_cad.py:1628} & D36 & Path-(a) static equilibrium overloads motor \texttt{685/695} (\tkqtyrange{547}{814}{\newton}) or \texttt{693ZZ} (\tkqtyrange{151.4}{280}{\newton}), M3 pin (\tkqtyrange{1.0}{3.3}{\kilo\newton}), unbonded 304 SS (\tkqty{217.8}{\mega\pascal}) & --- & \emph{open}$\dagger$ \\
+    13 & \tkpath{test_audit_20261207_cad.py:1658} & D36 & Path-(a) Shigley DE-Goodman working fatigue: 304 SS M3 tap $\mathrm{SF}=1.173$ (unbonded $1.072$); 52100 shaft $\mathrm{SF}=1.485 < 1.50$ & \num{1.279} / \num{1.010} & \emph{open}$\dagger$ \\
+    \bottomrule
+  \end{tabularx}%
+  \end{tkwidebox}
+\end{table}
+
+At commit \texttt{27fecef}, the eight-file CAD, BOM, and kinematic-clash pytest suite reports \emph{\num{95} passed, \num{1} skipped (network BOM link check), \num{13} strict \texttt{xfail}s, and \num{0} unexpected failures}.
+Those \num{13} collected items arise from \num{11} decorated test functions (since \tkpath{tests/test_rope_travel.py:26} parametrizes across three joints), and one additional strict \texttt{xfail} in the firmware test suite (\tkpath{tests/test_firmware.py:1335}, balance-shift stride clearance) gives \num{14} collected strict-\texttt{xfail} items across \num{12} decorators repository-wide.
+Every unresolved deficiency is encoded with \texttt{@pytest.mark.xfail(strict=True)} (\cref{fig:fig09_open_holds} and \cref{tab:t4_hold_register}), so continuous integration fails loudly if any hold is silently masked or bypassed.
+Independent execution under \texttt{--runxfail} across \num{11} strict-\texttt{xfail} items, combined with source tracing of the two heavy-FEA holds, confirmed that every hold raises \texttt{AssertionError} cleanly with zero masked \texttt{TypeError}, \texttt{KeyError}, or \texttt{ImportError} faults.
+For the six \tkpath{tests/test_audit_20261207_cad.py} holds, the \tkpath{@pytest.mark.xfail} decorators sit at lines \num{714}, \num{1148}, \num{1172}, \num{1188}, \num{1616}, and \num{1650}, immediately above the \texttt{def test\_...} definitions at lines \num{721}, \num{1161}, \num{1180}, \num{1200}, \num{1628}, and \num{1658}; for \tkpath{tests/test_cad.py}, the fuse-lead decorator sits at line \num{57} (\texttt{def} at line \num{60}) and the rope-clearance decorator sits at line \num{194}.
+
+Three items in \cref{tab:t4_hold_register} merit engineering emphasis:
+\begin{enumerate}
+  \item \emph{Static-equilibrium impossibility of cantilevered path~(a) (Holds~\#12--13).} Rigid-body moment balance across the cantilevered \tkqty{35.5}{\milli\meter} Drum~B assembly ($M_{\mathrm{root}} + 43\,R_{693} = \tkqty{10981}{\newton\milli\meter}$ under D50 landing) creates a no-win load split. Shifting compliance toward the motor shaft overloads the internal \texttt{685ZZ}/\texttt{695ZZ} front bearing (\tkqtyrange{547}{814}{\newton} on Drum~B and \tkqtyrange{630}{707}{\newton} on Drum~A against \num{281}/\tkqty{430}{\newton} $C_0$). Shifting load outboard overloads the \texttt{693ZZ} bearing (\tkqtyrange{151.4}{181.2}{\newton} elastic/series and \tkqtyrange{194}{280}{\newton} pinned/symmetric against \tkqty{150}{\newton} $C_0$), loads the M3 set-screw pin to \tkqtyrange{1.0}{3.3}{\kilo\newton}, and yields unbonded annealed 304 stainless steel at \tkqtyrange{216.8}{217.8}{\mega\pascal}. Working DE-Goodman fatigue~\cite{budynas2019shigley} under one-sided slip ($c = \tkqty{0.025}{\milli\meter}$, $\tau_{\mathrm{nom}} = \tkqty{11.52}{\mega\pascal}$) falls short of the \num{1.5} floor on both the 304 stainless M3 tap ($\mathrm{SF} = 1.173$ bonded, $1.072$ unbonded) and the 52100 shaft ($\mathrm{SF} = 1.485$ elastic; annealed drill rod fails outright at $\mathrm{SF} = 0.54$).
+  \item \emph{Unkeyed bolted joints and 3D roll torsion (Hold~\#11).} Neither the $12\times\mathrm{M4}$ hip-to-core joint nor the $6\times\mathrm{M4}$ $x = 0$ central splice can rely on dry polymer friction ($\mu \le 0.25$). Hip landing shear reaches \tkqtyrange{717.0}{747.6}{\newton} ($\mu_{\mathrm{req}} = 1.56\text{--}1.60$ at \tkqty{625}{\newton} preload, bearing \tkqtyrange{37.4}{39.5}{\mega\pascal} on \tkqty{4.0}{\milli\meter} PLA+ walls), two-leg splice tension separates the flange (\tkqtyrange{663.0}{708.5}{\newton} $> \tkqty{625}{\newton}$), and 3D roll torsion (\cref{eq:roll_torsion,eq:roll_shear}) invalidates even single-leg friction clearance ($V_{\mathrm{comb}} = \tkqty{200.4}{\newton}/\text{bolt}$, $\mu_{\mathrm{req}} = 0.740$).
+  \item \emph{Fuse-lead documentation inconsistency (Hold~\#3).} Function \tkpath{cad/build_battery.py:fuse_lead_mm()} computes \tkqty{173.5}{\milli\meter} ($+\tkqty{23.5}{\milli\meter}$ past the \tkqty{150.0}{\milli\meter} D53 target, pinned at \tkpath{tests/test_cad.py:57}). A Round~10 audit caught stale safety and wiring prose elsewhere in the repository still asserting $\le \tkqty{150}{\milli\meter}$; we report \tkqty{173.5}{\milli\meter} throughout.
+\end{enumerate}
+
+Beyond the \num{13} strict \texttt{xfail}s, decisions D36 and D58 record two non-\texttt{xfail}ed architectural holds.
+First, mounting \texttt{MKS XDrive Mini} boards ($63 \times 58 \times 27.8\,\tkunit{\milli\meter}$) coaxially behind the motors causes solid clashes on \num{10} of \num{12} drives: all \num{8} pitch boards overlap neighboring boards by \tkqtyrange{4.7}{7.4}{\centi\meter\cubed} across the \tkqty{61.96}{\milli\meter} diagonal motor axes and intersect carriers and the ToF mount, while both left ab/ad boards penetrate the chassis core by \tkqty{14.5}{\centi\meter\cubed} and hip blocks by \tkqtyrange{12.3}{12.5}{\centi\meter\cubed}.
+Second, on the distal leg links, the $6\times \tkqty{30}{\milli\meter}$ knee pin induces roughly \tkqty{47}{\mega\pascal} edge bearing stress in the \tkqty{8}{\milli\meter} PETG rear distal link bore, while the \tkqty{34}{\milli\meter} lateral foot offset generates \tkqty{5.44}{\newton\meter} (\tkqty{32}{\mega\pascal}) out-of-plane bending across the inboard \tkqty{1.5}{\milli\meter} force-sensing-resistor wire groove.
+
+Decision D59 therefore recommends a unified pre-fabrication redraw around \emph{D36 path~(b)}: turned 6061 aluminum 7-wrap small drums bolted directly to the motor bells (eliminating the cantilevered \tkqty{5}{\milli\meter} shaft, M3 set-screw pin, assembly catch-22, and rope-travel holds together) paired with bolted outboard \texttt{693} bearing bridges.
+That redraw also specifies upgraded ab/ad bearings (\texttt{6001-2RSH}, $C_0 = \tkqty{2360}{\newton}$, giving $s_0 = 1.62$, or a third outboard bearing), positive steel dowel shear keys and higher-preload lower bolts across the hip and $x = 0$ joints, unilateral-contact core stiffening, remote or re-oriented FOC driver packaging, and steel-pin rope termination caps on all large drums.
+
+\subsection{What is and is not verified}
+\label{sec:limitations_honesty}
+
+Separating verified computational invariants from unverified physical and numerical boundaries is essential for credible open-hardware engineering~\cite{luckcuck2019formal,afzal2020challenges}.
+
+\paragraph{Modeling limitations}
+Every 3D voxel-Q6 solve assumes linear, homogeneous, isotropic elasticity with a single uniform $0.75\times$ FFF-modulus knockdown ($E_{\mathrm{eff,PETG}} = \tkqty{1575}{\mega\pascal}$, $E_{\mathrm{eff,PLA+}} = \tkqty{2250}{\mega\pascal}$).
+Fused-filament parts exhibit raster- and build-direction anisotropy, inter-layer bond variability, viscoelastic creep, moisture absorption, and thermal softening that are absent from 3D FEA.
+Those effects are only bracketed analytically via the dual-bound $E_{\mathrm{petcf}} \in [2.0, 5.0]\,\tkunit{\giga\pascal}$ composite-drum sweep and literature bearing and interlayer caps~\cite{kastner2023inserts,xie2020preloadcreep}.
+No tensile, flexural, interlayer-shear, adhesive lap-shear, or rope-creep coupon tests have been conducted.
+Fastener preloads (\tkqtyrange{625}{875}{\newton}), dry polymer friction ($\mu = 0.25$), and penalty contact stiffness ($k_{\mathrm{cont}} = 10^6\,\tkunit{\newton\per\milli\meter}$) are engineering estimates rather than bench calibrations~\cite{vdi2015vdi2230,bickford2008bolted,iso2768_1_1989}.
+In addition, the diagnostic \texttt{bolt\_only} hip interlayer peak ($+\sigma_{xx} = \num{12.9} \to \tkqty{16.2}{\mega\pascal}$) is an unregularized re-entrant voxel-corner singularity whose gate moved from \num{15} to \tkqty{18}{\mega\pascal} in Round~10 rather than passing its original limit.
+
+\paragraph{Verification and evidence limitations}
+Four software-verification caveats remain open at commit \texttt{27fecef}:
+\begin{enumerate}
+  \item The carrier was refined across two element sizes only ($h = \tkqty{2.0}{\milli\meter}$ and $h = 4/3\,\tkunit{\milli\meter}$), establishing a refinement check rather than a three-level convergence curve.
+  \item The committed solver does not log per-iteration PCG or contact histories by default; \cref{fig:fig04_sapcg_residuals,fig:fig05_pdas_contact} derive from an out-of-tree instrumented harness matching committed outputs bitwise, and the direct-\texttt{splu} timing probe reflects a single machine.
+  \item The committed contact parity test runs on a synthetic $12\times 12$ compliance rather than the production FE matrix, and the post-QP polish check at \tkpath{cad/build_carrier.py:1795} still omits a non-empty active-set guard against the pinned-scissor hyperplane ($T_1/T_2 = 1.638037$; \num{0} hits in production states).
+  \item The hip monolithic coupling places its shaft root at the plate mid-plane ($z_0 = -\tkqty{3.0}{\milli\meter}$) rather than the physical mounting face ($z_0 = -\tkqty{5.0}{\milli\meter}$, $+\tkqty{12}{\micro\meter}$ gap delta), \tkpath{stl/manifest.csv} omits print-hold status for the \num{22} held parts, the BOM omits 2:1 epoxy dispensing tooling, and Round~10 blind review remains provisional pending closure of its minor findings (\cref{sec:app_review}).
+\end{enumerate}
+
+\paragraph{Hardware honesty}
+No physical \texttt{dog1} hardware has been ordered, printed, machined, epoxied, wound, or bench-tested to date.
+All quantitative numbers reported in this monograph---\allowbreak including the \tkqty{8.940}{\kilogram} mass estimate, \tkqty{292.960}{\milli\meter} quiet-stand height, \tkqtyrange{0.561}{0.798}{\milli\meter} gated capstan gap losses, bearing ratios, and \$\num{2506.45} BOM total---\allowbreak are strictly pre-fabrication CAD, finite-element, analytical, or simulation outputs at commit \texttt{27fecef}.

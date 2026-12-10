@@ -1,0 +1,3933 @@
+{
+  "schema": "tk-figure-manifest/1",
+  "paper_id": "tk2026p13",
+  "paper_slug": "p13-dog1-cad-fea",
+  "volume": "vol3-hand-glove-dog",
+  "title": "dog1 Capstan-Drive Quadruped Mechanics and Custom Analytical/FEM Solvers",
+  "checked": "2026-12-09",
+  "hardware_status": "none: no dog1 hardware exists",
+  "how_to_read": {
+    "discrepancies": "points where the sections disagree with a figure, the data, the pinned repository or a house rule, each with a recommendation",
+    "open": "true while the flagged text is unchanged: a tex needle is still found, or a caption still lacks the words it needs; items without needles stay open until an editor closes them. Open does not by itself mean the text is wrong.",
+    "open_basis": "\"tex needles\"; \"computed\" (re-derived from the data on each build, together with any needles); or \"stays open until an editor closes it\"",
+    "severity": {
+      "fix": "the text or a figure disagrees with the data, the repository or a house rule",
+      "check": "an editor should confirm a wording or a reading of the data",
+      "note": "context for a reader"
+    },
+    "tex_stale_needles": "needles no longer found in the sections, or caption words now present; the text was probably edited after this build",
+    "citations": "dog1@<short sha>:<path>:<line> cites the pinned commit, read through git; paths that start with sections/, evidence/ or outlines/ are paper files; _design_system/<file> are series files; <file>#<key> points into a JSON file"
+  },
+  "dog1": {
+    "repo": "dog1",
+    "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+    "short": "27fecef",
+    "pinned_branch": "audit20261207/dog1-cad-docs-r10",
+    "licence": "original work; no licence file at the pinned commit",
+    "tracked_files": 150,
+    "access": "read through git at the pinned commit (git show, git ls-tree, or a temporary git archive copy for the solver run); the working tree is never read; DOG1_REPO points at a clone that has the commit"
+  },
+  "figures": [
+    {
+      "stem": "fig01_hero_cad_plate",
+      "printed_number": 1,
+      "shows": "Hero plate rendered from the committed CAD generator: an orthographic three-quarter view of the full stand-pose assembly at the 300.0 mm stand height (a), the front-left leg module with its carrier and everything it carries in a side view (b), and a section of drum B and small drum B through the rope plane at 1.2 times the scale of (b) (c). Five review tags mark the carrier, the distal front and rear links and drums A and B.",
+      "pdf": {
+        "path": "figures/fig01_hero_cad_plate.pdf",
+        "sha256": "c6ce8d47e6c2fc93cb6daeeaa25c3a5995cd0b8829ec06c4b5be1fd34e717f06",
+        "bytes": 386324,
+        "mediabox_pt": [
+          468.0,
+          234.0
+        ],
+        "size_in": [
+          6.5,
+          3.25
+        ],
+        "pages": 1,
+        "fonts": [
+          "BFCYFV+Inter-Regular",
+          "DIHHVF+Inter-Bold"
+        ],
+        "images": 1,
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "min_text_pt": 7.0,
+        "checks": "one page, one MediaBox at the origin, Inter only, no transparency or Type 3 fonts, no home-directory fragments, text at or above 7 pt"
+      },
+      "png": {
+        "path": "figures/fig01_hero_cad_plate.png",
+        "sha256": "c4f03ca0967536d529e24167a9ae667794a3295a7563b8cb7afc7ff994fc87a3",
+        "bytes": 809681,
+        "px": [
+          3900,
+          1950
+        ],
+        "dpi": 600,
+        "mode": "RGB",
+        "checks": "RGB, pixel size equal to the PDF size at the stated dpi, white corners"
+      },
+      "sidecar": {
+        "path": "figures/fig01_hero_cad_plate.plate.json",
+        "sha256": "06525ba7703f3eb8270d64dad485d000a62ee4cddd8d49fb28dbcbddf119f2f3",
+        "bytes": 22418,
+        "checks": [
+          "28 sources, each sha256 equal to the pinned blob",
+          "honesty names a digital render; hardware_status none",
+          "output size, dpi and pixels equal the measured files",
+          "command equals the recorded command",
+          "6 callouts (cap 6)",
+          "not_drawn lists the 693ZZ bearing",
+          "5 review tags",
+          "scale bars on the principal side views (b) and (c) only",
+          "view (a) direction [1, -1, 0.6]",
+          "stand pose 300.0 mm"
+        ]
+      },
+      "script": {
+        "path": "figures/src/fig01_hero_cad_plate.py",
+        "helpers": [
+          "_assembly.py",
+          "_common.py",
+          "_plate.py"
+        ],
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig01_hero_cad_plate.py",
+        "data_inputs": [
+          "figures/data/extract_summary.json"
+        ],
+        "dog1_sources": [
+          "cad/build_carrier.py",
+          "cad/build_hip.py",
+          "cad/parameters.py",
+          "docs/assembly.md",
+          "docs/decisions.md",
+          "stl/battery_cradle.stl",
+          "stl/cam_mount.stl",
+          "stl/capstan_drum_bl_a.stl",
+          "stl/capstan_drum_bl_b.stl",
+          "stl/capstan_drum_br_a.stl",
+          "stl/capstan_drum_br_b.stl",
+          "stl/capstan_drum_fl_a.stl",
+          "stl/capstan_drum_fl_b.stl",
+          "stl/capstan_drum_fr_a.stl",
+          "stl/capstan_drum_fr_b.stl",
+          "stl/capstan_small_drum_a.stl",
+          "stl/capstan_small_drum_b.stl",
+          "stl/carrier_bl.stl",
+          "stl/carrier_br.stl",
+          "stl/carrier_fl.stl",
+          "stl/carrier_fr.stl",
+          "stl/chassis_core_front.stl",
+          "stl/chassis_core_rear.stl",
+          "stl/ebox.stl",
+          "stl/ebox_lid.stl",
+          "stl/hip_block_front.stl",
+          "stl/hip_block_rear.stl",
+          "stl/leg_crank.stl",
+          "stl/leg_distal_front.stl",
+          "stl/leg_distal_rear_left.stl",
+          "stl/leg_distal_rear_right.stl",
+          "stl/leg_foot_cup.stl",
+          "stl/tof_mount.stl",
+          "tests/test_audit_20261207_cad.py",
+          "tests/test_bom.py",
+          "tests/test_cad.py",
+          "tests/test_firmware.py",
+          "tests/test_rope_travel.py"
+        ]
+      },
+      "tex": {
+        "file": "sections/01_introduction.tex",
+        "float": "sections/01_introduction.tex:8",
+        "environment": "tkplate",
+        "placement": "tbp",
+        "include": "sections/01_introduction.tex:9",
+        "include_markup": "\\tkwidegraphic{figures/fig01_hero_cad_plate.pdf}",
+        "if_file_exists": null,
+        "caption": {
+          "line": "sections/01_introduction.tex:10",
+          "sha256": "115906e92d770dfe4f3771bcf33675e92dd74823ac71161a7ada47956ab8c43d",
+          "characters": 1540,
+          "caption_start": "The \\texttt{dog1} quadruped packages four coaxial five-bar legs and twelve \\num{9.6}:1 capstan stages into a printable polymer chassis, with five review tags ma",
+          "fragile_commands": [],
+          "banned_lexicon_hits": []
+        },
+        "label": "sections/01_introduction.tex:11",
+        "refs": [
+          "sections/01_introduction.tex:14",
+          "sections/01_introduction.tex:29",
+          "sections/03_mechanism_and_cad.tex:14"
+        ],
+        "printed_number": 1
+      },
+      "print": {
+        "native_width_in": 6.5,
+        "include_width_in_now": 6.5,
+        "scale_now": 1.0,
+        "min_text_pt_now": 7.0,
+        "recommended_width_in": 6.5,
+        "recommended_scale": 1.0,
+        "min_text_pt_recommended": 7.0,
+        "recommended_markup": [
+          "\\begin{tkplate}[t]",
+          "\\tkwidegraphic{figures/fig01_hero_cad_plate.pdf}",
+          "\\caption{...}",
+          "\\label{fig:fig01_hero_cad_plate}",
+          "\\end{tkplate}"
+        ]
+      },
+      "discrepancies": [
+        "fig01/1",
+        "fig01/2",
+        "fig01/3",
+        "fig01/4",
+        "fig01/5"
+      ]
+    },
+    {
+      "stem": "fig02_capstan_stage",
+      "printed_number": 2,
+      "shows": "Capstan stage drawn from cad/parameters.py and sections of the committed small-drum STLs: (a) the large and small drums with the rope path, the 39.626 degree tangent-point angle and the 51.6 mm free strand; (b) strand tensions for the preload, working, hard-landing and slack-out states with the net large-drum torque; a side column gives the small-drum lengths.",
+      "pdf": {
+        "path": "figures/fig02_capstan_stage.pdf",
+        "sha256": "a6e8b505d163be3f08952d74a528b94c6be6cd9f7a909c4ca50f7c9721788509",
+        "bytes": 45975,
+        "mediabox_pt": [
+          468.0,
+          237.6
+        ],
+        "size_in": [
+          6.5,
+          3.3
+        ],
+        "pages": 1,
+        "fonts": [
+          "BWXYBW+Inter-Bold",
+          "BZLVYS+Inter-Regular",
+          "EPNSFK+Inter-Regular"
+        ],
+        "images": 0,
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "min_text_pt": 7.0,
+        "checks": "one page, one MediaBox at the origin, Inter only, no transparency or Type 3 fonts, no home-directory fragments, text at or above 7 pt"
+      },
+      "png": {
+        "path": "figures/fig02_capstan_stage.png",
+        "sha256": "bcfaeee4bb3ef42942d07d2c5166bdafc3eec8482a54831fa068928269f633c9",
+        "bytes": 256432,
+        "px": [
+          1950,
+          990
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "checks": "RGB, pixel size equal to the PDF size at the stated dpi, white corners"
+      },
+      "script": {
+        "path": "figures/src/fig02_capstan_stage.py",
+        "helpers": [
+          "_common.py"
+        ],
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig02_capstan_stage.py",
+        "data_inputs": [
+          "figures/data/fig02_capstan.json"
+        ],
+        "dog1_sources": [
+          "cad/build_carrier.py",
+          "cad/parameters.py"
+        ]
+      },
+      "tex": {
+        "file": "sections/03_mechanism_and_cad.tex",
+        "float": "sections/03_mechanism_and_cad.tex:39",
+        "environment": "figure",
+        "placement": "tbp",
+        "include": "sections/03_mechanism_and_cad.tex:40",
+        "include_markup": "\\tkwidegraphic{figures/fig02_capstan_stage.pdf}",
+        "if_file_exists": null,
+        "caption": {
+          "line": "sections/03_mechanism_and_cad.tex:41",
+          "sha256": "10d9ca88c895af3624f7bcbc7e04225fb96408825efa57ebe64392803b830e29",
+          "characters": 1481,
+          "caption_start": "The \\num{9.6}:1 capstan stage maps four deterministic strand-tension states directly onto sub-millimetre drum clearances and sleeved composite small-drum sectio",
+          "fragile_commands": [],
+          "banned_lexicon_hits": []
+        },
+        "label": "sections/03_mechanism_and_cad.tex:42",
+        "refs": [
+          "sections/03_mechanism_and_cad.tex:45",
+          "sections/03_mechanism_and_cad.tex:69"
+        ],
+        "printed_number": 2
+      },
+      "print": {
+        "native_width_in": 6.5,
+        "include_width_in_now": 6.5,
+        "scale_now": 1.0,
+        "min_text_pt_now": 7.0,
+        "recommended_width_in": 6.5,
+        "recommended_scale": 1.0,
+        "min_text_pt_recommended": 7.0,
+        "recommended_markup": [
+          "\\tkwidegraphic{figures/fig02_capstan_stage.pdf}"
+        ]
+      },
+      "discrepancies": [
+        "fig02/1",
+        "fig02/2",
+        "fig02/3",
+        "fig02/4"
+      ]
+    },
+    {
+      "stem": "fig03_solver_pipeline",
+      "printed_number": 3,
+      "shows": "Flow diagram of the gate-wired FE pipeline in dog1 cad/: voxel meshes, SA-PCG solves, the PDAS contact stage with its bounded-QP fallback, and the gate checks. Drawn with matplotlib (dev/3).",
+      "pdf": {
+        "path": "figures/fig03_solver_pipeline.pdf",
+        "sha256": "ba21ca395cc46722912e0dc80709357411b4ac5e575c7add7bfb6e367de243f9",
+        "bytes": 34170,
+        "mediabox_pt": [
+          468.0,
+          216.0
+        ],
+        "size_in": [
+          6.5,
+          3.0
+        ],
+        "pages": 1,
+        "fonts": [
+          "BSJTWI+Inter-Regular",
+          "CLROWN+Inter-Bold",
+          "FEAUJH+Inter-Regular"
+        ],
+        "images": 0,
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "min_text_pt": 7.0,
+        "checks": "one page, one MediaBox at the origin, Inter only, no transparency or Type 3 fonts, no home-directory fragments, text at or above 7 pt"
+      },
+      "png": {
+        "path": "figures/fig03_solver_pipeline.png",
+        "sha256": "7745ceefe05f8a23adb73a659175f56f58cd6ddaa124d7b5c02e90c22bf2c224",
+        "bytes": 309939,
+        "px": [
+          1950,
+          900
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "checks": "RGB, pixel size equal to the PDF size at the stated dpi, white corners"
+      },
+      "script": {
+        "path": "figures/src/fig03_solver_pipeline.py",
+        "helpers": [
+          "_common.py"
+        ],
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig03_solver_pipeline.py",
+        "data_inputs": [],
+        "dog1_sources": []
+      },
+      "tex": {
+        "file": "sections/04_gate_wired_fe_pipeline.tex",
+        "float": "sections/04_gate_wired_fe_pipeline.tex:12",
+        "environment": "figure",
+        "placement": "tbp",
+        "include": "sections/04_gate_wired_fe_pipeline.tex:13",
+        "include_markup": "\\tkwidegraphic{figures/fig03_solver_pipeline.pdf}",
+        "if_file_exists": null,
+        "caption": {
+          "line": "sections/04_gate_wired_fe_pipeline.tex:14",
+          "sha256": "b1bada916bbd9213e9d16502ba67b572ab8c8f2af5156be52ee9a9b383d3d221",
+          "characters": 1010,
+          "caption_start": "The seven-stage gate-wired mechanics stack maps parametric CadQuery B-Rep solids directly to pass/fail verdicts without external finite-element suites. Stages c",
+          "fragile_commands": [],
+          "banned_lexicon_hits": []
+        },
+        "label": "sections/04_gate_wired_fe_pipeline.tex:15",
+        "refs": [
+          "sections/04_gate_wired_fe_pipeline.tex:8"
+        ],
+        "printed_number": 3
+      },
+      "print": {
+        "native_width_in": 6.5,
+        "include_width_in_now": 6.5,
+        "scale_now": 1.0,
+        "min_text_pt_now": 7.0,
+        "recommended_width_in": 6.5,
+        "recommended_scale": 1.0,
+        "min_text_pt_recommended": 7.0,
+        "recommended_markup": [
+          "\\tkwidegraphic{figures/fig03_solver_pipeline.pdf}"
+        ]
+      },
+      "discrepancies": []
+    },
+    {
+      "stem": "fig04_sapcg_residuals",
+      "printed_number": 4,
+      "shows": "True and recursive relative residual against PCG iteration for the four instrumented SA-PCG solves on the carrier mesh (127 707 and 129 534 free DOF), against the 1e-9 tolerance.",
+      "pdf": {
+        "path": "figures/fig04_sapcg_residuals.pdf",
+        "sha256": "e11e8a824e738f8825734d13fe29ae8f1299846d15fd7e71445f60e9595fcd16",
+        "bytes": 43339,
+        "mediabox_pt": [
+          331.2,
+          216.0
+        ],
+        "size_in": [
+          4.6,
+          3.0
+        ],
+        "pages": 1,
+        "fonts": [
+          "DTAQOD+Inter-Regular",
+          "FXCQSP+Inter-Regular"
+        ],
+        "images": 0,
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "min_text_pt": 7.0,
+        "checks": "one page, one MediaBox at the origin, Inter only, no transparency or Type 3 fonts, no home-directory fragments, text at or above 7 pt"
+      },
+      "png": {
+        "path": "figures/fig04_sapcg_residuals.png",
+        "sha256": "7fddf7dd8fa876df493a689bb171bb8b0388b94fcd771a7c7e70ef17e8223e79",
+        "bytes": 235891,
+        "px": [
+          1380,
+          900
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "checks": "RGB, pixel size equal to the PDF size at the stated dpi, white corners"
+      },
+      "script": {
+        "path": "figures/src/fig04_sapcg_residuals.py",
+        "helpers": [
+          "_common.py"
+        ],
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig04_sapcg_residuals.py",
+        "data_inputs": [
+          "figures/data/carrier_mesh.json",
+          "figures/data/fig04_residuals.csv"
+        ],
+        "dog1_sources": [
+          "cad/build_carrier.py"
+        ]
+      },
+      "tex": {
+        "file": "sections/05_verification_studies.tex",
+        "float": "sections/05_verification_studies.tex:42",
+        "environment": "figure",
+        "placement": "tbp",
+        "include": "sections/05_verification_studies.tex:44",
+        "include_markup": "\\includegraphics[width=\\linewidth]{figures/fig04_sapcg_residuals.pdf}",
+        "if_file_exists": null,
+        "caption": {
+          "line": "sections/05_verification_studies.tex:45",
+          "sha256": "7d1ef38fe1491cc9bf606a1de2b8380fb0324bb4957af3bffd54e0dc9271bb7a",
+          "characters": 521,
+          "caption_start": "All \\num{34} right-hand sides across four \\texttt{\\_SAPCGSolver} calls converge below $\\mathrm{rtol} = 10^{-9}$ in \\numrange{87}{99} iterations on the $h = \\tkq",
+          "fragile_commands": [],
+          "banned_lexicon_hits": []
+        },
+        "label": "sections/05_verification_studies.tex:46",
+        "refs": [
+          "sections/05_verification_studies.tex:40",
+          "sections/06_open_holds_and_limitations.tex:83",
+          "sections/08_appendices.tex:220"
+        ],
+        "printed_number": 4
+      },
+      "print": {
+        "native_width_in": 4.6,
+        "include_width_in_now": 4.6,
+        "scale_now": 1.0,
+        "min_text_pt_now": 7.0,
+        "recommended_width_in": 4.6,
+        "recommended_scale": 1.0,
+        "min_text_pt_recommended": 7.0,
+        "recommended_markup": [
+          "unchanged"
+        ]
+      },
+      "discrepancies": [
+        "fig04/1",
+        "fig04/2",
+        "fig04/3"
+      ]
+    },
+    {
+      "stem": "fig05_pdas_contact",
+      "printed_number": 5,
+      "shows": "(a) KKT residual against iteration for the contact solves: PDAS traces of the production solves and the L-BFGS-B and polish segments of the forced-fallback solves 4224 and 4225; (b) contact reaction against axial position for the governing c = 0.05 mm solve 3957 (filled) and the bonded c = 0 state of the same case, solve 4226 (hollow).",
+      "pdf": {
+        "path": "figures/fig05_pdas_contact.pdf",
+        "sha256": "9d307be58c8c1472c5979d2b89fc018947c05ad93d3a8ac0df0eca74de144fa4",
+        "bytes": 75812,
+        "mediabox_pt": [
+          468.0,
+          208.8
+        ],
+        "size_in": [
+          6.5,
+          2.9
+        ],
+        "pages": 1,
+        "fonts": [
+          "BWXYBW+Inter-Bold",
+          "CUKFLS+Inter-Regular",
+          "EBSTWB+Inter-Regular"
+        ],
+        "images": 0,
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "min_text_pt": 7.0,
+        "checks": "one page, one MediaBox at the origin, Inter only, no transparency or Type 3 fonts, no home-directory fragments, text at or above 7 pt"
+      },
+      "png": {
+        "path": "figures/fig05_pdas_contact.png",
+        "sha256": "001df683dbbeeccc7269c2f987cfbab27de9feef8a66bed2847b36506b3e0054",
+        "bytes": 255125,
+        "px": [
+          1950,
+          870
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "checks": "RGB, pixel size equal to the PDF size at the stated dpi, white corners"
+      },
+      "script": {
+        "path": "figures/src/fig05_pdas_contact.py",
+        "helpers": [
+          "_common.py"
+        ],
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig05_pdas_contact.py",
+        "data_inputs": [
+          "figures/data/fig05_kkt.csv",
+          "figures/data/fig05_reactions.csv",
+          "figures/data/fig05_solves.csv"
+        ],
+        "dog1_sources": []
+      },
+      "tex": {
+        "file": "sections/05_verification_studies.tex",
+        "float": "sections/05_verification_studies.tex:56",
+        "environment": "figure",
+        "placement": "tbp",
+        "include": "sections/05_verification_studies.tex:57",
+        "include_markup": "\\tkwidegraphic{figures/fig05_pdas_contact.pdf}",
+        "if_file_exists": null,
+        "caption": {
+          "line": "sections/05_verification_studies.tex:58",
+          "sha256": "17c16eac030a1ffdc67af791af6badc64eaf9056c8cff5bf27f652e24e3ed17b",
+          "characters": 1087,
+          "caption_start": "Every production unilateral bore-contact solve converges on Stage~1 (PDAS) in at most \\num{7} iterations, and clearance focuses bore contact at the $z = \\tkqty{",
+          "fragile_commands": [],
+          "banned_lexicon_hits": []
+        },
+        "label": "sections/05_verification_studies.tex:59",
+        "refs": [
+          "sections/05_verification_studies.tex:51",
+          "sections/06_open_holds_and_limitations.tex:83",
+          "sections/08_appendices.tex:220"
+        ],
+        "printed_number": 5
+      },
+      "print": {
+        "native_width_in": 6.5,
+        "include_width_in_now": 6.5,
+        "scale_now": 1.0,
+        "min_text_pt_now": 7.0,
+        "recommended_width_in": 6.5,
+        "recommended_scale": 1.0,
+        "min_text_pt_recommended": 7.0,
+        "recommended_markup": [
+          "\\tkwidegraphic{figures/fig05_pdas_contact.pdf}"
+        ]
+      },
+      "discrepancies": [
+        "fig05/1",
+        "fig05/2",
+        "fig05/3",
+        "fig05/4",
+        "fig05/5"
+      ]
+    },
+    {
+      "stem": "fig06_refinement",
+      "printed_number": 6,
+      "shows": "Capstan gap loss against element size h for the carrier (a) and the hip (b), with the active 0.8 mm gate (vermilion dashed); open diamonds at h = 2.0 mm carry the 1.05 factor, and five points are transcribed from the evidence dossier.",
+      "pdf": {
+        "path": "figures/fig06_refinement.pdf",
+        "sha256": "723d350c9c59248332b002b556652c07a59bae4a8e9dfa05bb435762786bf463",
+        "bytes": 25808,
+        "mediabox_pt": [
+          468.0,
+          216.0
+        ],
+        "size_in": [
+          6.5,
+          3.0
+        ],
+        "pages": 1,
+        "fonts": [
+          "BWXYBW+Inter-Bold",
+          "KRVGKC+Inter-Regular"
+        ],
+        "images": 0,
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "min_text_pt": 7.0,
+        "checks": "one page, one MediaBox at the origin, Inter only, no transparency or Type 3 fonts, no home-directory fragments, text at or above 7 pt"
+      },
+      "png": {
+        "path": "figures/fig06_refinement.png",
+        "sha256": "f3924c5f22d9a91ab823d3b5b7727d1be07393639db4e6abf7a23ab2caa85db8",
+        "bytes": 218786,
+        "px": [
+          1950,
+          900
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "checks": "RGB, pixel size equal to the PDF size at the stated dpi, white corners"
+      },
+      "script": {
+        "path": "figures/src/fig06_refinement.py",
+        "helpers": [
+          "_common.py"
+        ],
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig06_refinement.py",
+        "data_inputs": [
+          "figures/data/extract_summary.json",
+          "figures/data/fig06_refinement.csv"
+        ],
+        "dog1_sources": [
+          "cad/build_carrier.py",
+          "cad/build_hip.py",
+          "cad/parameters.py",
+          "docs/assembly.md",
+          "docs/decisions.md",
+          "tests/test_audit_20261207_cad.py",
+          "tests/test_bom.py",
+          "tests/test_cad.py",
+          "tests/test_firmware.py",
+          "tests/test_rope_travel.py"
+        ]
+      },
+      "tex": {
+        "file": "sections/05_verification_studies.tex",
+        "float": "sections/05_verification_studies.tex:69",
+        "environment": "figure",
+        "placement": "tbp",
+        "include": "sections/05_verification_studies.tex:70",
+        "include_markup": "\\tkwidegraphic{figures/fig06_refinement.pdf}",
+        "if_file_exists": null,
+        "caption": {
+          "line": "sections/05_verification_studies.tex:71",
+          "sha256": "5c04449008751ad33e435078e95938e66ad84c75580371bcb649dba3d0e065db",
+          "characters": 1440,
+          "caption_start": "Refining the carrier lowers capstan gap loss by \\tkqtyrange{16}{21}{\\percent} so all series clear the \\tkqty{0.800}{\\milli\\meter} gate, whereas hip gap loss ris",
+          "fragile_commands": [],
+          "banned_lexicon_hits": []
+        },
+        "label": "sections/05_verification_studies.tex:72",
+        "refs": [
+          "sections/05_verification_studies.tex:76",
+          "sections/05_verification_studies.tex:87",
+          "sections/05_verification_studies.tex:97"
+        ],
+        "printed_number": 6
+      },
+      "print": {
+        "native_width_in": 6.5,
+        "include_width_in_now": 6.5,
+        "scale_now": 1.0,
+        "min_text_pt_now": 7.0,
+        "recommended_width_in": 6.5,
+        "recommended_scale": 1.0,
+        "min_text_pt_recommended": 7.0,
+        "recommended_markup": [
+          "\\tkwidegraphic{figures/fig06_refinement.pdf}"
+        ]
+      },
+      "discrepancies": [
+        "fig06/1",
+        "fig06/2"
+      ]
+    },
+    {
+      "stem": "fig07_bore_slip",
+      "printed_number": 8,
+      "shows": "Drum B capstan gap loss against modeled bore clearance c, by location and boundary condition, with the 0.8 mm gate.",
+      "pdf": {
+        "path": "figures/fig07_bore_slip.pdf",
+        "sha256": "44b42243ffd663f1e3ef8d488fa9e0f97ee600a8167c5685f606603e3303ebf3",
+        "bytes": 22397,
+        "mediabox_pt": [
+          468.0,
+          187.2
+        ],
+        "size_in": [
+          6.5,
+          2.6
+        ],
+        "pages": 1,
+        "fonts": [
+          "BWXYBW+Inter-Bold",
+          "FFEOZW+Inter-Regular"
+        ],
+        "images": 0,
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "min_text_pt": 7.0,
+        "checks": "one page, one MediaBox at the origin, Inter only, no transparency or Type 3 fonts, no home-directory fragments, text at or above 7 pt"
+      },
+      "png": {
+        "path": "figures/fig07_bore_slip.png",
+        "sha256": "614135d42cbc6c5f44e958fc7952fbf0c7cf950ef7fa649d4b0b9761445a8f38",
+        "bytes": 118859,
+        "px": [
+          1950,
+          780
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "checks": "RGB, pixel size equal to the PDF size at the stated dpi, white corners"
+      },
+      "script": {
+        "path": "figures/src/fig07_bore_slip.py",
+        "helpers": [
+          "_common.py"
+        ],
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig07_bore_slip.py",
+        "data_inputs": [
+          "figures/data/extract_summary.json",
+          "figures/data/fig07_bore_slip.csv"
+        ],
+        "dog1_sources": [
+          "cad/build_carrier.py",
+          "cad/build_hip.py",
+          "cad/parameters.py",
+          "docs/assembly.md",
+          "docs/decisions.md",
+          "tests/test_audit_20261207_cad.py",
+          "tests/test_bom.py",
+          "tests/test_cad.py",
+          "tests/test_firmware.py",
+          "tests/test_rope_travel.py"
+        ]
+      },
+      "tex": {
+        "file": "sections/05_verification_studies.tex",
+        "float": "sections/05_verification_studies.tex:121",
+        "environment": "figure",
+        "placement": "tbp",
+        "include": "sections/05_verification_studies.tex:122",
+        "include_markup": "\\tkwidegraphic{figures/fig07_bore_slip.pdf}",
+        "if_file_exists": null,
+        "caption": {
+          "line": "sections/05_verification_studies.tex:123",
+          "sha256": "ec17cc8fd16d39103758418739febc8406f8494a943fc1021a2b9bcd4866a49a",
+          "characters": 1148,
+          "caption_start": "Modeled bore clearance adds exactly \\tkqty{10}{\\micro\\meter} to back-wall pinned Drum~B capstan gap loss at both mesh levels, leaving a \\tkqty{2}{\\micro\\meter} ",
+          "fragile_commands": [],
+          "banned_lexicon_hits": []
+        },
+        "label": "sections/05_verification_studies.tex:124",
+        "refs": [
+          "sections/05_verification_studies.tex:128",
+          "sections/05_verification_studies.tex:132"
+        ],
+        "printed_number": 8
+      },
+      "print": {
+        "native_width_in": 6.5,
+        "include_width_in_now": 6.5,
+        "scale_now": 1.0,
+        "min_text_pt_now": 7.0,
+        "recommended_width_in": 6.5,
+        "recommended_scale": 1.0,
+        "min_text_pt_recommended": 7.0,
+        "recommended_markup": [
+          "\\tkwidegraphic{figures/fig07_bore_slip.pdf}"
+        ]
+      },
+      "discrepancies": [
+        "fig07/1",
+        "fig07/2"
+      ]
+    },
+    {
+      "stem": "fig08_gp_stress",
+      "printed_number": 7,
+      "shows": "Gauss-point stress values of the hip cases against the active 30 MPa von Mises, 15 MPa p99.5 and 18 MPa sigma_xx gates and the superseded 15 MPa sigma_xx gate (slate dotted).",
+      "pdf": {
+        "path": "figures/fig08_gp_stress.pdf",
+        "sha256": "abb88dfda980a0c46c4e2e9a510e89f506f72e3f41d79fce4a7d2bd0ea1effce",
+        "bytes": 22188,
+        "mediabox_pt": [
+          468.0,
+          187.2
+        ],
+        "size_in": [
+          6.5,
+          2.6
+        ],
+        "pages": 1,
+        "fonts": [
+          "GEZIUL+Inter-Regular",
+          "HJLHTU+Inter-Regular"
+        ],
+        "images": 0,
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "min_text_pt": 7.0,
+        "checks": "one page, one MediaBox at the origin, Inter only, no transparency or Type 3 fonts, no home-directory fragments, text at or above 7 pt"
+      },
+      "png": {
+        "path": "figures/fig08_gp_stress.png",
+        "sha256": "d20d8a04cfae9bb6bc6d77d8555d12e50be717fcfaa3305ee3e438ff50bb27d4",
+        "bytes": 105952,
+        "px": [
+          1950,
+          780
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "checks": "RGB, pixel size equal to the PDF size at the stated dpi, white corners"
+      },
+      "script": {
+        "path": "figures/src/fig08_gp_stress.py",
+        "helpers": [
+          "_common.py"
+        ],
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig08_gp_stress.py",
+        "data_inputs": [
+          "figures/data/fig08_gp_stress.csv"
+        ],
+        "dog1_sources": [
+          "cad/build_hip.py",
+          "docs/decisions.md",
+          "tests/test_audit_20261207_cad.py"
+        ]
+      },
+      "tex": {
+        "file": "sections/05_verification_studies.tex",
+        "float": "sections/05_verification_studies.tex:103",
+        "environment": "figure",
+        "placement": "tbp",
+        "include": "sections/05_verification_studies.tex:104",
+        "include_markup": "\\tkwidegraphic{figures/fig08_gp_stress.pdf}",
+        "if_file_exists": null,
+        "caption": {
+          "line": "sections/05_verification_studies.tex:105",
+          "sha256": "41ac58900cf44cbcc5f6be2dccb272c9254f95769dc5b1a61c2183e10477b9d9",
+          "characters": 1232,
+          "caption_start": "Refining the unbonded \\texttt{bolt\\_only} hip mesh raises bulk \\texttt{p99.5} stress by only \\tkqty{+7}{\\percent} but drives raw interlayer tension $+\\sigma_{xx",
+          "fragile_commands": [],
+          "banned_lexicon_hits": []
+        },
+        "label": "sections/05_verification_studies.tex:106",
+        "refs": [
+          "sections/05_verification_studies.tex:110"
+        ],
+        "printed_number": 7
+      },
+      "print": {
+        "native_width_in": 6.5,
+        "include_width_in_now": 6.5,
+        "scale_now": 1.0,
+        "min_text_pt_now": 7.0,
+        "recommended_width_in": 6.5,
+        "recommended_scale": 1.0,
+        "min_text_pt_recommended": 7.0,
+        "recommended_markup": [
+          "\\tkwidegraphic{figures/fig08_gp_stress.pdf}"
+        ]
+      },
+      "discrepancies": [
+        "fig08/1",
+        "fig08/2"
+      ]
+    },
+    {
+      "stem": "fig09_open_holds",
+      "printed_number": 9,
+      "shows": "Demand-to-capacity ratios of the twelve strict-xfail holds drawn from the eight-file test suite, with a side column of the six holds that have no ratio.",
+      "pdf": {
+        "path": "figures/fig09_open_holds.pdf",
+        "sha256": "4987b088261607f37e205e4c24a953c4f925860a28449ac5f7169eb84538a8a0",
+        "bytes": 24786,
+        "mediabox_pt": [
+          468.0,
+          230.4
+        ],
+        "size_in": [
+          6.5,
+          3.2
+        ],
+        "pages": 1,
+        "fonts": [
+          "BTCDNQ+Inter-Regular",
+          "EVSQEB+Inter-Regular"
+        ],
+        "images": 0,
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "min_text_pt": 7.0,
+        "checks": "one page, one MediaBox at the origin, Inter only, no transparency or Type 3 fonts, no home-directory fragments, text at or above 7 pt"
+      },
+      "png": {
+        "path": "figures/fig09_open_holds.png",
+        "sha256": "0a19b1393d3cac3b40ff26f4c83922acdcb30a850580204bd8b83c72252a1351",
+        "bytes": 246649,
+        "px": [
+          1950,
+          960
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "checks": "RGB, pixel size equal to the PDF size at the stated dpi, white corners"
+      },
+      "script": {
+        "path": "figures/src/fig09_open_holds.py",
+        "helpers": [
+          "_common.py"
+        ],
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig09_open_holds.py",
+        "data_inputs": [
+          "figures/data/fig09_holds.csv",
+          "figures/data/fig09_side.csv"
+        ],
+        "dog1_sources": [
+          "bom/total.py",
+          "cad/build_battery.py",
+          "docs/decisions.md",
+          "tests/test_audit_20261207_cad.py",
+          "tests/test_bom.py",
+          "tests/test_cad.py",
+          "tests/test_rope_travel.py"
+        ]
+      },
+      "tex": {
+        "file": "sections/06_open_holds_and_limitations.tex",
+        "float": "sections/06_open_holds_and_limitations.tex:14",
+        "environment": "figure",
+        "placement": "tbp",
+        "include": "sections/06_open_holds_and_limitations.tex:15",
+        "include_markup": "\\tkwidegraphic{figures/fig09_open_holds.pdf}",
+        "if_file_exists": null,
+        "caption": {
+          "line": "sections/06_open_holds_and_limitations.tex:16",
+          "sha256": "60fc661aa204e52ab25d0bf469a4316cefbeb9570371670a80fc9b7efb151963",
+          "characters": 1533,
+          "caption_start": "Every open numeric pre-fabrication hold exceeds its unity capacity threshold by \\tkqtyrange{1.0}{59.7}{\\percent}, led by front \\texttt{6801} bearing static over",
+          "fragile_commands": [],
+          "banned_lexicon_hits": []
+        },
+        "label": "sections/06_open_holds_and_limitations.tex:17",
+        "refs": [
+          "sections/06_open_holds_and_limitations.tex:8",
+          "sections/06_open_holds_and_limitations.tex:48"
+        ],
+        "printed_number": 9
+      },
+      "print": {
+        "native_width_in": 6.5,
+        "include_width_in_now": 6.5,
+        "scale_now": 1.0,
+        "min_text_pt_now": 7.0,
+        "recommended_width_in": 6.5,
+        "recommended_scale": 1.0,
+        "min_text_pt_recommended": 7.0,
+        "recommended_markup": [
+          "\\tkwidegraphic{figures/fig09_open_holds.pdf}"
+        ]
+      },
+      "discrepancies": [
+        "fig09/1",
+        "fig09/2"
+      ]
+    },
+    {
+      "stem": "fig10_print_set",
+      "printed_number": 10,
+      "shows": "Print set: the 28 parts of stl/manifest.csv rendered from the committed STLs at one scale (1:10 at 6.5 in) in an orthographic three-quarter view; a filled bluish-green dot marks the six parts docs/assembly.md clears to print and a hollow dark-slate dot the 22 held parts.",
+      "pdf": {
+        "path": "figures/fig10_print_set.pdf",
+        "sha256": "622f703d5b09bb0f5eb79ba4400e81cf2f2386eac4ddc8328a728ff5437a3382",
+        "bytes": 251482,
+        "mediabox_pt": [
+          468.0,
+          385.68
+        ],
+        "size_in": [
+          6.5,
+          5.356667
+        ],
+        "pages": 1,
+        "fonts": [
+          "FVCXAX+Inter-Regular"
+        ],
+        "images": 1,
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "min_text_pt": 7.0,
+        "checks": "one page, one MediaBox at the origin, Inter only, no transparency or Type 3 fonts, no home-directory fragments, text at or above 7 pt"
+      },
+      "png": {
+        "path": "figures/fig10_print_set.png",
+        "sha256": "7a10155f3d3ad33f0838aa70eb109c19d84bd0f5a380ae27a0bb8427994473e3",
+        "bytes": 1002056,
+        "px": [
+          3900,
+          3214
+        ],
+        "dpi": 600,
+        "mode": "RGB",
+        "checks": "RGB, pixel size equal to the PDF size at the stated dpi, white corners"
+      },
+      "sidecar": {
+        "path": "figures/fig10_print_set.plate.json",
+        "sha256": "cc94d59656bd55c3525ab82387c4da3ea57d0ef3551cc597b75a060f40c8a5e0",
+        "bytes": 35947,
+        "checks": [
+          "29 sources, each sha256 equal to the pinned blob",
+          "honesty names a digital render; hardware_status none",
+          "output size, dpi and pixels equal the measured files",
+          "command equals the recorded command",
+          "data path and sha256 equal figures/data/fig10_printset.csv",
+          "manifest_sha256 equals the pinned stl/manifest.csv blob and extract_summary.json",
+          "28 parts, each stl_sha256 equal to the CSV row and the pinned blob",
+          "view direction [1, -1, 0.6], ratio 1:10",
+          "6 cleared parts, 22 held"
+        ]
+      },
+      "script": {
+        "path": "figures/src/fig10_print_set.py",
+        "helpers": [
+          "_common.py",
+          "_plate.py"
+        ],
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig10_print_set.py",
+        "data_inputs": [
+          "figures/data/extract_summary.json",
+          "figures/data/fig10_printset.csv"
+        ],
+        "dog1_sources": [
+          "cad/build_carrier.py",
+          "cad/build_hip.py",
+          "cad/parameters.py",
+          "docs/assembly.md",
+          "docs/decisions.md",
+          "stl/battery_cradle.stl",
+          "stl/cam_mount.stl",
+          "stl/capstan_drum_bl_a.stl",
+          "stl/capstan_drum_bl_b.stl",
+          "stl/capstan_drum_br_a.stl",
+          "stl/capstan_drum_br_b.stl",
+          "stl/capstan_drum_fl_a.stl",
+          "stl/capstan_drum_fl_b.stl",
+          "stl/capstan_drum_fr_a.stl",
+          "stl/capstan_drum_fr_b.stl",
+          "stl/capstan_small_drum_a.stl",
+          "stl/capstan_small_drum_b.stl",
+          "stl/carrier_bl.stl",
+          "stl/carrier_br.stl",
+          "stl/carrier_fl.stl",
+          "stl/carrier_fr.stl",
+          "stl/chassis_core_front.stl",
+          "stl/chassis_core_rear.stl",
+          "stl/ebox.stl",
+          "stl/ebox_lid.stl",
+          "stl/hip_block_front.stl",
+          "stl/hip_block_rear.stl",
+          "stl/leg_crank.stl",
+          "stl/leg_distal_front.stl",
+          "stl/leg_distal_rear_left.stl",
+          "stl/leg_distal_rear_right.stl",
+          "stl/leg_foot_cup.stl",
+          "stl/tof_mount.stl",
+          "tests/test_audit_20261207_cad.py",
+          "tests/test_bom.py",
+          "tests/test_cad.py",
+          "tests/test_firmware.py",
+          "tests/test_rope_travel.py"
+        ]
+      },
+      "tex": {
+        "file": "sections/08_appendices.tex",
+        "float": "sections/08_appendices.tex:154",
+        "environment": "tkplate",
+        "placement": "tbp",
+        "include": "sections/08_appendices.tex:155",
+        "include_markup": "\\tkwidegraphic{figures/fig10_print_set.pdf}",
+        "if_file_exists": null,
+        "caption": {
+          "line": "sections/08_appendices.tex:156",
+          "sha256": "eb462f1021bfb997d2a9c1d06322a68eb57abea42896521cec738c38b9b0aca2",
+          "characters": 1161,
+          "caption_start": "Only \\num{6} of the \\num{28} unique \\texttt{dog1} STLs are cleared to print at commit \\texttt{27fecef}, while \\num{22} load-bearing and capstan parts remain hel",
+          "fragile_commands": [],
+          "banned_lexicon_hits": []
+        },
+        "label": "sections/08_appendices.tex:157",
+        "refs": [
+          "sections/03_mechanism_and_cad.tex:88",
+          "sections/08_appendices.tex:49",
+          "sections/08_appendices.tex:152"
+        ],
+        "printed_number": 10
+      },
+      "print": {
+        "native_width_in": 6.5,
+        "include_width_in_now": 6.5,
+        "scale_now": 1.0,
+        "min_text_pt_now": 7.0,
+        "recommended_width_in": 6.5,
+        "recommended_scale": 1.0,
+        "min_text_pt_recommended": 7.0,
+        "recommended_markup": [
+          "\\begin{tkplate}[t]",
+          "\\tkwidegraphic{figures/fig10_print_set.pdf}",
+          "\\caption{...}",
+          "\\label{fig:fig10_print_set}",
+          "\\end{tkplate}"
+        ]
+      },
+      "discrepancies": [
+        "fig10/1",
+        "fig10/2",
+        "fig10/3",
+        "fig10/4"
+      ]
+    },
+    {
+      "stem": "fig11_review_rounds",
+      "printed_number": 11,
+      "shows": "Review scores by round (2 to 10) for Reviewers 1 to 3 of the dog1 cad-docs council slice, with finding counts beneath; the round-10 scores are drawn hollow as provisional.",
+      "pdf": {
+        "path": "figures/fig11_review_rounds.pdf",
+        "sha256": "ee46b9f9683346c4eae9d268ebf02bd2cd84a97496421c81096b9674dc11125e",
+        "bytes": 15957,
+        "mediabox_pt": [
+          468.0,
+          201.6
+        ],
+        "size_in": [
+          6.5,
+          2.8
+        ],
+        "pages": 1,
+        "fonts": [
+          "FUXGTB+Inter-Regular"
+        ],
+        "images": 0,
+        "creator": "tk_plot_style 1.0 (Total Kinematics Technical Series)",
+        "producer": "Matplotlib pdf backend v3.11.2",
+        "min_text_pt": 7.0,
+        "checks": "one page, one MediaBox at the origin, Inter only, no transparency or Type 3 fonts, no home-directory fragments, text at or above 7 pt"
+      },
+      "png": {
+        "path": "figures/fig11_review_rounds.png",
+        "sha256": "346eb15e9a3255d24ff1f933fca813e8697221967ea0221e2a0557414f894b02",
+        "bytes": 131004,
+        "px": [
+          1950,
+          840
+        ],
+        "dpi": 300,
+        "mode": "RGB",
+        "checks": "RGB, pixel size equal to the PDF size at the stated dpi, white corners"
+      },
+      "script": {
+        "path": "figures/src/fig11_review_rounds.py",
+        "helpers": [
+          "_common.py"
+        ],
+        "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig11_review_rounds.py",
+        "data_inputs": [
+          "figures/data/fig11_scores.csv"
+        ],
+        "dog1_sources": []
+      },
+      "tex": {
+        "file": "sections/08_appendices.tex",
+        "float": "sections/08_appendices.tex:168",
+        "environment": "figure",
+        "placement": "tbp",
+        "include": "sections/08_appendices.tex:169",
+        "include_markup": "\\tkwidegraphic{figures/fig11_review_rounds.pdf}",
+        "if_file_exists": null,
+        "caption": {
+          "line": "sections/08_appendices.tex:170",
+          "sha256": "ac2dbd238d5f73471e22ee5adfa674356b0f496375ec3fa9b4a34bbeddcf2f13",
+          "characters": 627,
+          "caption_start": "Blind three-reviewer CAD audit scores rise from \\numrange{6}{9} in early rounds to zero critical and zero major findings in provisional Round~10 across all thre",
+          "fragile_commands": [],
+          "banned_lexicon_hits": []
+        },
+        "label": "sections/08_appendices.tex:171",
+        "refs": [
+          "sections/08_appendices.tex:163"
+        ],
+        "printed_number": 11
+      },
+      "print": {
+        "native_width_in": 6.5,
+        "include_width_in_now": 6.5,
+        "scale_now": 1.0,
+        "min_text_pt_now": 7.0,
+        "recommended_width_in": 6.5,
+        "recommended_scale": 1.0,
+        "min_text_pt_recommended": 7.0,
+        "recommended_markup": [
+          "\\tkwidegraphic{figures/fig11_review_rounds.pdf}"
+        ]
+      },
+      "discrepancies": [
+        "fig11/1",
+        "fig11/2",
+        "fig11/3",
+        "fig11/4",
+        "fig11/5",
+        "fig11/6"
+      ]
+    }
+  ],
+  "discrepancy_counts": {
+    "total": 43,
+    "open": 7,
+    "stale_needles": 39,
+    "by_severity": {
+      "fix": {
+        "total": 21,
+        "open": 0
+      },
+      "check": {
+        "total": 13,
+        "open": 0
+      },
+      "note": {
+        "total": 9,
+        "open": 7
+      }
+    },
+    "by_figure": {
+      "all": 8,
+      "fig01_hero_cad_plate": 5,
+      "fig02_capstan_stage": 4,
+      "fig04_sapcg_residuals": 3,
+      "fig05_pdas_contact": 5,
+      "fig06_refinement": 2,
+      "fig07_bore_slip": 2,
+      "fig08_gp_stress": 2,
+      "fig09_open_holds": 2,
+      "fig10_print_set": 4,
+      "fig11_review_rounds": 6
+    }
+  },
+  "discrepancies": [
+    {
+      "id": "all/1",
+      "figure": "all",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "10 of the 11 figures are drawn 6.5 in wide and the sections include them at \\linewidth (4.6 in), so they print at 70.8 % of their size and their smallest text, 7.0 pt in the files, prints at 4.95 pt, under the 7 pt house minimum for ticks and legends.",
+      "recommendation": "Set each 6.5 in figure with \\tkwidegraphic{figures/<stem>.pdf}, which places it at \\tkwidewidth (6.5 in, \\textwidth plus two \\tkoutset); wrap the two plates in \\begin{tkplate}[t] ... \\end{tkplate}; leave fig04, drawn 4.6 in wide, as it is. Captions stay 4.6 in wide. The print block of each figure gives the markup.",
+      "tex_needles": [
+        {
+          "needle": "\\\\includegraphics\\[width=\\\\linewidth\\]\\{figures/(?!fig04_)fig\\d\\d_",
+          "regex": true,
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "\\\\includegraphics\\[width=\\\\linewidth\\]\\{figures/(?!fig04_)fig\\d\\d_"
+      ],
+      "evidence": [
+        "_design_system/tk_series.sty:366",
+        "_design_system/tk_series.sty:373",
+        "_design_system/tk_series.sty:375",
+        "_design_system/tk_series.sty:681",
+        "_design_system/tk_series.sty:696",
+        "_design_system/tk_series.sty:93",
+        "_design_system/cad_plate_spec.md:498",
+        "_design_system/cad_plate_spec.md:524",
+        "_design_system/tk_plot_style.py:135"
+      ],
+      "includes_at_linewidth": []
+    },
+    {
+      "id": "all/2",
+      "figure": "all",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The sections spell the accent colour \"vermillion\"; the house palette, which the figures use, names it \"vermilion\".",
+      "recommendation": "Write \"vermilion\" wherever the text names the colour.",
+      "tex_needles": [
+        {
+          "needle": "vermillion",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "vermillion"
+      ],
+      "evidence": [
+        "_design_system/tk_plot_style.py:94"
+      ]
+    },
+    {
+      "id": "all/3",
+      "figure": "all",
+      "severity": "check",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "0 figure floats sit inside \\IfFileExists, and the text says figures are omitted unless generated by a dedicated instrumented run. The files are now in figures/ and their scripts are in the run order. \\IfFileExists looks a path up through the TeX input path and the working directory, not through \\graphicspath, so a guard can drop a figure that \\includegraphics would find.",
+      "recommendation": "Drop the guards and the sentence about omission, or make each guard test the path that its include resolves.",
+      "tex_needles": [
+        {
+          "needle": "omitted unless generated by a dedicated instrumented run",
+          "hits": []
+        }
+      ],
+      "locators": [
+        {
+          "needle": "\\IfFileExists",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "omitted unless generated by a dedicated instrumented run"
+      ],
+      "evidence": [
+        "_design_system/tk_series.sty:414"
+      ],
+      "guarded_figures": {}
+    },
+    {
+      "id": "all/4",
+      "figure": "all",
+      "severity": "check",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The sections call the plotted quantity \"landing deflection\"; fig06 and fig07 label it \"Capstan gap loss (mm)\", the name dog1 uses for the quantity it gates at 0.80 times the capstan running gap.",
+      "recommendation": "Use one name in the text and the figures, or define landing deflection as the capstan gap loss where the gate is introduced.",
+      "tex_needles": [
+        {
+          "needle": "landing deflection",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "landing deflection"
+      ],
+      "evidence": [
+        "dog1@27fecef:cad/build_carrier.py:2134",
+        "dog1@27fecef:docs/decisions.md:2553",
+        "dog1@27fecef:docs/decisions.md:2554",
+        "dog1@27fecef:docs/decisions.md:2564",
+        "figures/src/fig06_refinement.py:166",
+        "figures/src/fig07_bore_slip.py:195"
+      ]
+    },
+    {
+      "id": "all/5",
+      "figure": "all",
+      "severity": "note",
+      "open": true,
+      "open_basis": "tex needles",
+      "summary": "The sections mix American and British spellings (\"modeled\", \"centre\"). The figure labels follow the sections word for word: fig02 writes centre distance and fig07 writes modeled bore clearance.",
+      "recommendation": "If the series settles on one spelling, change these two labels in the fig02 and fig07 scripts with the text.",
+      "tex_needles": [
+        {
+          "needle": "modeled",
+          "hits": [
+            "sections/03_mechanism_and_cad.tex:31",
+            "sections/03_mechanism_and_cad.tex:41",
+            "sections/03_mechanism_and_cad.tex:62",
+            "sections/04_gate_wired_fe_pipeline.tex:100",
+            "sections/05_verification_studies.tex:123",
+            "sections/05_verification_studies.tex:128"
+          ]
+        }
+      ],
+      "locators": [
+        {
+          "needle": "centre",
+          "hits": [
+            "sections/03_mechanism_and_cad.tex:27",
+            "sections/03_mechanism_and_cad.tex:28",
+            "sections/03_mechanism_and_cad.tex:41",
+            "sections/03_mechanism_and_cad.tex:47",
+            "sections/03_mechanism_and_cad.tex:53",
+            "sections/04_gate_wired_fe_pipeline.tex:24",
+            "sections/08_appendices.tex:236"
+          ]
+        }
+      ],
+      "tex_stale_needles": [],
+      "evidence": [
+        "figures/src/fig02_capstan_stage.py:5",
+        "figures/src/fig07_bore_slip.py:185"
+      ]
+    },
+    {
+      "id": "all/6",
+      "figure": "all",
+      "severity": "note",
+      "open": true,
+      "open_basis": "stays open until an editor closes it",
+      "summary": "The design plan sizes the figures at 6.875 in and 3.25 in. The plate spec allows exactly 4.6 in or 6.5 in, and the figures follow the spec: fig04 is 4.6 in wide and the other ten 6.5 in.",
+      "recommendation": "Update the width column of the plan if the plan stays with the paper.",
+      "tex_stale_needles": [],
+      "evidence": [
+        "outlines/design_plan.md:65-75",
+        "_design_system/cad_plate_spec.md:498"
+      ]
+    },
+    {
+      "id": "all/7",
+      "figure": "all",
+      "severity": "note",
+      "open": true,
+      "open_basis": "computed",
+      "summary": "fig08 is placed ahead of fig07 in the sections, so for these two figures the file stem and the printed figure number differ. Stems are not printed, so readers see consecutive numbers.",
+      "recommendation": "None needed; the manifest records the printed number of every figure.",
+      "locators": [
+        {
+          "needle": "figures/fig08_gp_stress",
+          "hits": [
+            "sections/05_verification_studies.tex:104"
+          ]
+        },
+        {
+          "needle": "figures/fig07_bore_slip",
+          "hits": [
+            "sections/05_verification_studies.tex:122"
+          ]
+        }
+      ],
+      "tex_stale_needles": [],
+      "printed_numbers": {
+        "fig01_hero_cad_plate": 1,
+        "fig02_capstan_stage": 2,
+        "fig03_solver_pipeline": 3,
+        "fig04_sapcg_residuals": 4,
+        "fig05_pdas_contact": 5,
+        "fig06_refinement": 6,
+        "fig07_bore_slip": 8,
+        "fig08_gp_stress": 7,
+        "fig09_open_holds": 9,
+        "fig10_print_set": 10,
+        "fig11_review_rounds": 11
+      }
+    },
+    {
+      "id": "all/8",
+      "figure": "all",
+      "severity": "check",
+      "open": false,
+      "open_basis": "computed",
+      "summary": "None of the 9 section files opens the tkhonesty box with \\tkhardwarestatement, which the rubric requires before section 1, and the main file (main.tex) carries it.",
+      "recommendation": "Open the main file with \\begin{tkhonesty}\\tkhardwarestatement\\end{tkhonesty} before section 1.",
+      "tex_stale_needles": [],
+      "evidence": [
+        "_design_system/visual_rubric.md:116",
+        "_design_system/cad_plate_spec.md:50",
+        "_design_system/tk_series.sty:664",
+        "_design_system/tk_series.sty:671",
+        "_design_system/tk_series.sty:17"
+      ],
+      "honesty_box_hits": [],
+      "main_tex_files": [
+        "main.tex"
+      ]
+    },
+    {
+      "id": "fig01/1",
+      "figure": "fig01_hero_cad_plate",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The fig01 caption calls the plate a render of the committed CAD generator and says that no part has been ordered, printed, machined or assembled, but it does not contain the words \"digital render\", which every plate caption must carry.",
+      "recommendation": "Change \"This is a render of the committed CAD generator\" to \"Digital render of the committed CAD generator\" and add \"Not a photograph\", as hero captions do. The sidecar honesty field has the wording.",
+      "tex_needles": [
+        {
+          "needle": "This is a render of the committed CAD generator",
+          "hits": []
+        }
+      ],
+      "caption_absent": [
+        {
+          "needle": "digital render",
+          "present": true
+        }
+      ],
+      "tex_stale_needles": [
+        "This is a render of the committed CAD generator",
+        "digital render"
+      ],
+      "evidence": [
+        "_design_system/cad_plate_spec.md:48",
+        "_design_system/cad_plate_spec.md:49",
+        "_design_system/cad_plate_spec.md:489",
+        "_design_system/cad_plate_spec.md:508",
+        "_design_system/visual_rubric.md:116",
+        "figures/fig01_hero_cad_plate.plate.json#honesty"
+      ]
+    },
+    {
+      "id": "fig01/2",
+      "figure": "fig01_hero_cad_plate",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The fig01 caption gives a stand height of 292.960 mm, the value the sections report for the sim.model --check run. The plate is posed at the neutral foot point of the gait, set by STANDING_HEIGHT_NOM = 300.0 mm, and the sections give the nominal standing height as 300.0 mm elsewhere.",
+      "recommendation": "Write 300.0 mm in the caption, or drop the number and refer to the neutral stance of the gait.",
+      "tex_needles": [
+        {
+          "needle": "stand height \\SI{292.960}{\\milli\\meter}",
+          "hits": []
+        }
+      ],
+      "locators": [
+        {
+          "needle": "292.960",
+          "hits": [
+            "sections/01_introduction.tex:38",
+            "sections/03_mechanism_and_cad.tex:33",
+            "sections/06_open_holds_and_limitations.tex:90",
+            "sections/08_appendices.tex:208",
+            "sections/08_appendices.tex:238"
+          ]
+        },
+        {
+          "needle": "nominal standing height of \\SI{300.0}{\\milli\\meter}",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "stand height \\SI{292.960}{\\milli\\meter}"
+      ],
+      "evidence": [
+        "dog1@27fecef:cad/parameters.py:239",
+        "dog1@27fecef:firmware/src/gait.cpp:20-25",
+        "figures/fig01_hero_cad_plate.plate.json#pose"
+      ]
+    },
+    {
+      "id": "fig01/3",
+      "figure": "fig01_hero_cad_plate",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The caption points to the outboard 693ZZ bearing in view (c). Bearings are not modelled solids at the pinned commit, so the plate does not draw it; view (c) is a section of drum B and small drum B through the rope plane.",
+      "recommendation": "Drop the bearing from the caption, or say that bearings, shafts and fasteners are not drawn.",
+      "tex_needles": [
+        {
+          "needle": "outboard \\texttt{693ZZ} bearing (c)",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "outboard \\texttt{693ZZ} bearing (c)"
+      ],
+      "evidence": [
+        "figures/fig01_hero_cad_plate.plate.json#not_drawn"
+      ]
+    },
+    {
+      "id": "fig01/4",
+      "figure": "fig01_hero_cad_plate",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The caption says the tags mark the carrier, the small drums and the motor plate. The 5 tags of the plate sit on the carrier, the distal front and rear links, and drums A and B, the parts of the front-left module that docs/assembly.md holds; the small drums and the motor plate carry no tag.",
+      "recommendation": "List the tagged parts as drawn: carrier, distal front and rear links, and drums A and B.",
+      "tex_needles": [
+        {
+          "needle": "(carrier, small drums, and motor plate)",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "(carrier, small drums, and motor plate)"
+      ],
+      "evidence": [
+        "dog1@27fecef:docs/assembly.md:69",
+        "dog1@27fecef:docs/assembly.md:73",
+        "dog1@27fecef:docs/assembly.md:89",
+        "dog1@27fecef:docs/assembly.md:93",
+        "figures/fig01_hero_cad_plate.plate.json#review_tags"
+      ],
+      "tagged_parts": [
+        "carrier_fl",
+        "leg_distal_front",
+        "leg_distal_rear_left",
+        "capstan_drum_fl_a",
+        "capstan_drum_fl_b"
+      ]
+    },
+    {
+      "id": "fig01/5",
+      "figure": "fig01_hero_cad_plate",
+      "severity": "check",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The caption describes view (b) as the leg module with the 9.6:1 capstan stage and motor carrier, and view (c) as a close-up of one capstan stage. View (c) is a section of drum B and small drum B through the rope plane at 1.2 times the scale of (b) (scale bars 4.8969 and 4.0808 px/mm), so \"close-up\" overstates the enlargement.",
+      "recommendation": "Call (c) a section through the rope plane at 1.2 times the scale of (b).",
+      "tex_needles": [
+        {
+          "needle": "\\num{9.6}:1 capstan stage, and motor carrier (b)",
+          "hits": []
+        },
+        {
+          "needle": "a close-up of one capstan stage",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "\\num{9.6}:1 capstan stage, and motor carrier (b)",
+        "a close-up of one capstan stage"
+      ],
+      "evidence": [
+        "figures/fig01_hero_cad_plate.plate.json#scale_bars"
+      ]
+    },
+    {
+      "id": "fig02/1",
+      "figure": "fig02_capstan_stage",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The sections give the external tangent angle as 39.62 degrees. CAPSTAN_TANGENT_DEG evaluates to 39.625584 degrees, which rounds to 39.63; fig02 labels it 39.626.",
+      "recommendation": "Write 39.63 degrees, or 39.626 to match the figure.",
+      "tex_needles": [
+        {
+          "needle": "\\SI{39.62}{\\degree} external tangent angle",
+          "hits": []
+        }
+      ],
+      "locators": [
+        {
+          "needle": "\\SI{39.62}{\\degree}",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "\\SI{39.62}{\\degree} external tangent angle"
+      ],
+      "evidence": [
+        "dog1@27fecef:cad/parameters.py:165",
+        "figures/data/fig02_capstan.json#params",
+        "figures/src/fig02_capstan_stage.py:6"
+      ]
+    },
+    {
+      "id": "fig02/2",
+      "figure": "fig02_capstan_stage",
+      "severity": "check",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The sections tie the 345 N landing tension to about 24 N m of back-drive. With the slack strand at 32.3 N, the hard-landing state fig02 draws, the large-drum torque is 21.76 N m; 24.01 N m needs the slack strand at zero, the slack-out state.",
+      "recommendation": "Say which state the 24 N m refers to, or give both torques.",
+      "tex_needles": [
+        {
+          "needle": "corresponding to approximately \\SI{24}{\\newton\\meter} back-drive",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "corresponding to approximately \\SI{24}{\\newton\\meter} back-drive"
+      ],
+      "evidence": [
+        "dog1@27fecef:docs/decisions.md:2147",
+        "dog1@27fecef:cad/build_carrier.py:2197",
+        "figures/data/fig02_capstan.json#tension_states"
+      ],
+      "torque_large_nm": {
+        "hard landing (D50)": 21.76392,
+        "slack-out (D50)": 24.012
+      }
+    },
+    {
+      "id": "fig02/3",
+      "figure": "fig02_capstan_stage",
+      "severity": "check",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The sections give a rim width of 9.0 mm. In cad/parameters.py 9.0 mm is LARGE_DRUM_RIM_THICK, the axial rim face width; the radial depth of the rim, which the planar view of fig02 draws, is LARGE_DRUM_RIM_BAND = 8.0 mm.",
+      "recommendation": "Call 9.0 mm the rim face width, or give the radial band (8.0 mm) if the planar view is meant.",
+      "tex_needles": [
+        {
+          "needle": "rim width \\SI{9.0}{\\milli\\meter}",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "rim width \\SI{9.0}{\\milli\\meter}"
+      ],
+      "evidence": [
+        "dog1@27fecef:cad/parameters.py:146",
+        "dog1@27fecef:cad/parameters.py:151",
+        "figures/src/fig02_capstan_stage.py:70"
+      ]
+    },
+    {
+      "id": "fig02/4",
+      "figure": "fig02_capstan_stage",
+      "severity": "check",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The sections call 6.5 mm the core (five wraps at 1.3 mm pitch). 6.5 mm is the wrap length, SMALL_DRUM_WRAPS x ROPE_GROOVE_PITCH = 5 x 1.3 mm, and the test that the small-drum core holds the wraps and the travel is a strict expected failure at the pinned commit.",
+      "recommendation": "Call 6.5 mm the wrap length, and point to the open hold on the core length.",
+      "tex_needles": [
+        {
+          "needle": "across a \\SI{6.5}{\\milli\\meter} core",
+          "hits": []
+        }
+      ],
+      "locators": [
+        {
+          "needle": "\\SI{6.5}{\\milli\\meter} core (5 wraps)",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "across a \\SI{6.5}{\\milli\\meter} core"
+      ],
+      "evidence": [
+        "dog1@27fecef:tests/test_rope_travel.py:26",
+        "dog1@27fecef:tests/test_rope_travel.py:30",
+        "dog1@27fecef:cad/parameters.py:136",
+        "dog1@27fecef:cad/parameters.py:134",
+        "dog1@27fecef:cad/parameters.py:137"
+      ],
+      "in_fig09_inventory": true
+    },
+    {
+      "id": "fig04/1",
+      "figure": "fig04_sapcg_residuals",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The sections say fig04 is annotated with the agreement of the independent direct splu probe. fig04 has no such annotation and the instrumented run behind it records no splu comparison; the agreement value comes from the evidence dossier.",
+      "recommendation": "Drop the clause, and quote the probe agreement in the text with its dossier source.",
+      "tex_needles": [
+        {
+          "needle": "annotated with the independent direct-\\texttt{splu} probe agreement",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "annotated with the independent direct-\\texttt{splu} probe agreement"
+      ],
+      "evidence": [
+        "evidence/dossier.md:90",
+        "figures/data/instrumented_run.json#sapcg"
+      ]
+    },
+    {
+      "id": "fig04/2",
+      "figure": "fig04_sapcg_residuals",
+      "severity": "check",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The sections quote 130 083 DOF for the SA-PCG solves. 130 083 is the total DOF of the h = 2.0 mm carrier mesh; the solves run on 127 707 and 129 534 free DOF, as the fig04 data record.",
+      "recommendation": "Say that 130 083 is the total before constraints, or quote the free DOF.",
+      "tex_needles": [
+        {
+          "needle": "(\\num{130083} DOF)",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "(\\num{130083} DOF)"
+      ],
+      "evidence": [
+        "figures/data/carrier_mesh.json#dof_total",
+        "figures/data/instrumented_run.json#sapcg"
+      ]
+    },
+    {
+      "id": "fig04/3",
+      "figure": "fig04_sapcg_residuals",
+      "severity": "note",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The sections quote a final relative residual of 9.9e-10. The final relative residuals of the 34 right-hand sides run from 8.0e-10 to 9.8e-10, under the 1e-9 tolerance.",
+      "recommendation": "None if 9.9e-10 is meant as an upper bound; otherwise quote the range 8.0e-10 to 9.8e-10.",
+      "tex_needles": [
+        {
+          "needle": "\\num{9.9e-10}",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "\\num{9.9e-10}"
+      ],
+      "evidence": [
+        "dog1@27fecef:cad/build_carrier.py:1084",
+        "figures/data/instrumented_run.json#sapcg"
+      ],
+      "rel_final_range": [
+        8.015083562820264e-10,
+        9.811136649217781e-10
+      ]
+    },
+    {
+      "id": "fig05/1",
+      "figure": "fig05_pdas_contact",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The fig05 caption says panel (a) covers gap modes c in {0, 0.025, 0.05} mm and shows PDAS and L-BFGS-B fallback segments. The production solves use c = 0.025 mm (1024 solves) and 0.05 mm (3200); at c = 0 the solver returns the bonded state before any iteration, so there is no c = 0 trace. No production solve fell back: the L-BFGS-B and polish segments come from two forced re-solves (force_pgs) of solves 3957 and 3751, which the run names as governing for c = 0.05 and 0.025 mm.",
+      "recommendation": "Drop c = 0 from the description of panel (a) and call the L-BFGS-B segments forced re-solves.",
+      "tex_needles": [
+        {
+          "needle": "across gap modes $c \\in \\{0, 0.025, 0.05\\}",
+          "hits": []
+        },
+        {
+          "needle": "showing PDAS and L-BFGS-B fallback segments",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "across gap modes $c \\in \\{0, 0.025, 0.05\\}",
+        "showing PDAS and L-BFGS-B fallback segments"
+      ],
+      "evidence": [
+        "dog1@27fecef:cad/build_carrier.py:1641-1644",
+        "dog1@27fecef:cad/build_carrier.py:1506",
+        "figures/data/fig05_solves.csv",
+        "figures/data/fig05_kkt.csv"
+      ],
+      "production_solves_by_gap_mm": {
+        "0.025": 1024,
+        "0.05": 3200
+      },
+      "kkt_rows_by_phase": {
+        "lbfgsb": 196,
+        "pdas": 15364,
+        "polish": 6
+      }
+    },
+    {
+      "id": "fig05/2",
+      "figure": "fig05_pdas_contact",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The caption describes panel (b) as converged contact reactions across bore-overlap stations. Panel (b) plots contact reaction against axial position for one case: the governing c = 0.05 mm solve 3957 (filled) and its bonded c = 0 state, solve 4226 (hollow).",
+      "recommendation": "Describe (b) as the reactions along the bore for solve 3957 and its bonded state.",
+      "tex_needles": [
+        {
+          "needle": "(b) converged contact reactions across bore-overlap stations",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "(b) converged contact reactions across bore-overlap stations"
+      ],
+      "evidence": [
+        "figures/data/fig05_reactions.csv",
+        "figures/data/instrumented_run.json#extras"
+      ]
+    },
+    {
+      "id": "fig05/3",
+      "figure": "fig05_pdas_contact",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The sections say PDAS falls straight through to Stage 2 on zero-gap or pinned configurations. In the run all 1056 production static_pinned solves converged on the PDAS path, a zero gap returns the bonded state before PDAS starts, and Stage 2 ran only in the two forced re-solves.",
+      "recommendation": "State what the run shows: PDAS converged on every production solve, in at most 7 iterations, and Stage 2 appears only when forced.",
+      "tex_needles": [
+        {
+          "needle": "on zero-gap or pinned configurations where PDAS immediately falls through to Stage~2",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "on zero-gap or pinned configurations where PDAS immediately falls through to Stage~2"
+      ],
+      "evidence": [
+        "dog1@27fecef:cad/build_carrier.py:1657-1658",
+        "dog1@27fecef:tests/test_audit_20261207_cad.py:2307",
+        "figures/data/fig05_solves.csv"
+      ]
+    },
+    {
+      "id": "fig05/4",
+      "figure": "fig05_pdas_contact",
+      "severity": "note",
+      "open": true,
+      "open_basis": "stays open until an editor closes it",
+      "summary": "The two forced L-BFGS-B re-solves give the same gap loss as their PDAS source solves (equal strings in the data) and the same contact reactions; the repository test of the two paths asserts gap-loss agreement within 1e-10 mm.",
+      "recommendation": "None.",
+      "tex_stale_needles": [],
+      "evidence": [
+        "dog1@27fecef:tests/test_audit_20261207_cad.py:2333",
+        "figures/data/fig05_solves.csv",
+        "figures/data/fig05_reactions.csv"
+      ],
+      "forced_fallback": {
+        "forced_fallback_pairs": [
+          [
+            4224,
+            3957
+          ],
+          [
+            4225,
+            3751
+          ]
+        ],
+        "forced_fallback_max_reaction_difference_n": 0.0
+      }
+    },
+    {
+      "id": "fig05/5",
+      "figure": "fig05_pdas_contact",
+      "severity": "note",
+      "open": true,
+      "open_basis": "stays open until an editor closes it",
+      "summary": "The run names solve 3957 (c = 0.05 mm, drum B gap loss 0.7981 mm) as governing, and solve 3751 (0.7930 mm) for c = 0.025 mm; fig05 follows solve 3957. The largest drum B gap loss among the production solves is solve 3696 (all4_top16, back_wall, static_pinned, c = 0.05 mm, 0.8811 mm).",
+      "recommendation": "Where fig05 is introduced, say how the governing solve is chosen.",
+      "tex_stale_needles": [],
+      "evidence": [
+        "figures/data/fig05_solves.csv",
+        "figures/data/instrumented_run.json#governing"
+      ],
+      "largest_production_gap_loss": {
+        "solve_id": 3696,
+        "family": "all4_top16",
+        "og": "back_wall",
+        "bc": "static_pinned",
+        "gap_mm": 0.05,
+        "gap_loss_b_mm": 0.8811449235161746
+      }
+    },
+    {
+      "id": "fig06/1",
+      "figure": "fig06_refinement",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The sections say the unconstrained all4 hip values for the clamped (0.832) and elast20k (0.804 to 0.807) boundary conditions remain above 0.800 mm. In the dossier values that fig06 plots they are 0.794 and 0.770 mm at h = 2.0 mm, below the gate, and rise above it only at h = 1.5 and 1.25 mm.",
+      "recommendation": "Write \"rise above\" or \"exceed at h = 1.5 and 1.25 mm\" instead of \"remain above\".",
+      "tex_needles": [
+        {
+          "needle": "remain above \\SI{0.800}{\\milli\\meter}",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "remain above \\SI{0.800}{\\milli\\meter}"
+      ],
+      "evidence": [
+        "evidence/dossier.md:170",
+        "figures/data/fig06_refinement.csv"
+      ],
+      "hip_all4_mm": {
+        "static_pinned": {
+          "h2": 0.783,
+          "h1.5": 0.817,
+          "h1.25": 0.7997
+        },
+        "coupled_clamped": {
+          "h2": 0.794,
+          "h1.5": 0.832,
+          "h1.25": 0.832
+        },
+        "coupled_elast20k": {
+          "h2": 0.77,
+          "h1.5": 0.804,
+          "h1.25": 0.807
+        }
+      }
+    },
+    {
+      "id": "fig06/2",
+      "figure": "fig06_refinement",
+      "severity": "check",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The sections describe the hip refinement as non-monotonic scatter bounded by the 1.05 factor. Every value at h = 1.5 and 1.25 mm is within 1.05 times its h = 2.0 mm value, but only 2 of the 7 three-level hip series are non-monotonic (A+ static_pinned and all4 static_pinned); the other 5 do not fall as h shrinks.",
+      "recommendation": "Describe the hip values as rising with refinement within the 1.05 factor, with two series not monotonic.",
+      "tex_needles": [
+        {
+          "needle": "showing non-monotonic scatter bounded by the $1.05\\times$ factor",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "showing non-monotonic scatter bounded by the $1.05\\times$ factor"
+      ],
+      "evidence": [
+        "evidence/dossier.md:148",
+        "evidence/dossier.md:149",
+        "evidence/dossier.md:170",
+        "dog1@27fecef:cad/build_hip.py:1836",
+        "dog1@27fecef:tests/test_audit_20261207_cad.py:1020",
+        "figures/data/fig06_refinement.csv"
+      ],
+      "hip_series_not_falling": [
+        "A+ coupled_clamped",
+        "A+ coupled_elast20k",
+        "A+ coupled_series",
+        "all4 coupled_clamped",
+        "all4 coupled_elast20k"
+      ],
+      "hip_series_non_monotonic": [
+        "A+ static_pinned",
+        "all4 static_pinned"
+      ]
+    },
+    {
+      "id": "fig07/1",
+      "figure": "fig07_bore_slip",
+      "severity": "check",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The sections say only endpoints are plotted where c = 0.025 mm is not reported. For the bearing-seat static_pinned series at h = 2.0 mm a c = 0.025 mm value, 0.734 mm, was recomputed at the pinned commit; it is kept in the data but not plotted, so that series is drawn from its endpoints although a value exists.",
+      "recommendation": "Plot the recomputed point and say so, or keep the sentence and add that the recomputed value is in the figure data.",
+      "tex_needles": [
+        {
+          "needle": "Endpoints only are plotted where $c = \\SI{0.025}{\\milli\\meter}$ is not reported",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "Endpoints only are plotted where $c = \\SI{0.025}{\\milli\\meter}$ is not reported"
+      ],
+      "evidence": [
+        "figures/data/fig07_bore_slip.csv"
+      ]
+    },
+    {
+      "id": "fig07/2",
+      "figure": "fig07_bore_slip",
+      "severity": "note",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The sections quote 0.702 -> 0.719 mm next to fig07. Those are the dossier values for the drum A back wall; fig07 plots drum B only, so the two numbers are not in the figure.",
+      "recommendation": "Say that 0.702 -> 0.719 mm refers to drum A.",
+      "tex_needles": [
+        {
+          "needle": "\\num{0.702} $\\to$ \\SI{0.719}{\\milli\\meter}",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "\\num{0.702} $\\to$ \\SI{0.719}{\\milli\\meter}"
+      ],
+      "evidence": [
+        "evidence/dossier.md:147"
+      ]
+    },
+    {
+      "id": "fig08/1",
+      "figure": "fig08_gp_stress",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The sections describe the superseded 15 MPa gate as grey dashed. fig08 draws it as a slate dotted line, the house line style for slate; the active gates are the 30 MPa von Mises, 15 MPa p99.5 and 18 MPa sigma_xx lines.",
+      "recommendation": "Write \"slate dotted\" for the superseded gate.",
+      "tex_needles": [
+        {
+          "needle": "superseded \\SI{15}{\\mega\\pascal} gate (grey dashed)",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "superseded \\SI{15}{\\mega\\pascal} gate (grey dashed)"
+      ],
+      "evidence": [
+        "dog1@27fecef:cad/build_hip.py:1851",
+        "dog1@27fecef:cad/build_hip.py:1858",
+        "dog1@27fecef:cad/build_hip.py:1859",
+        "dog1@27fecef:cad/build_hip.py:1861",
+        "dog1@27fecef:tests/test_audit_20261207_cad.py:1005",
+        "figures/src/fig08_gp_stress.py:124"
+      ],
+      "gates_mpa": [
+        {
+          "kind": "gate",
+          "metric": "sxx_max",
+          "case": "bolt_only_washer_pads",
+          "value": 18.0
+        },
+        {
+          "kind": "gate",
+          "metric": "vm_p995",
+          "case": "bolt_only_washer_pads",
+          "value": 15.0
+        },
+        {
+          "kind": "gate",
+          "metric": "vm_peak",
+          "case": "bolt_only_washer_pads",
+          "value": 30.0
+        },
+        {
+          "kind": "gate_superseded",
+          "metric": "sxx_max",
+          "case": "bolt_only_washer_pads",
+          "value": 15.0
+        }
+      ]
+    },
+    {
+      "id": "fig08/2",
+      "figure": "fig08_gp_stress",
+      "severity": "check",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The sections call one fig08 series the bonded elastic-core von Mises peak. The data and the dog1 decision log name that case the ungrounded core-footprint bonded model (8.7 MPa at h = 2.0 mm, 9.5 MPa at h = 1.5 mm).",
+      "recommendation": "Use the name from the decision log, or say how the elastic-core model relates to it.",
+      "tex_needles": [
+        {
+          "needle": "bonded elastic-core von~Mises peak",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "bonded elastic-core von~Mises peak"
+      ],
+      "evidence": [
+        "dog1@27fecef:docs/decisions.md:2553",
+        "figures/data/fig08_gp_stress.csv"
+      ]
+    },
+    {
+      "id": "fig09/1",
+      "figure": "fig09_open_holds",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The open-holds table gives tests/test_cad.py:194 for the unfused battery positive lead (D53). Line 194 is the expected-failure marker of the rope-surface clearance test; the marker of the fuse test is at line 57 and the test at line 60.",
+      "recommendation": "Change the reference to tests/test_cad.py:57.",
+      "tex_needles": [
+        {
+          "needle": "\\texttt{tests/test\\_cad.py:194} & D53 & Unfused battery positive lead",
+          "hits": []
+        }
+      ],
+      "locators": [
+        {
+          "needle": "\\texttt{tests/test\\_cad.py} (D55) & D55",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "\\texttt{tests/test\\_cad.py:194} & D53 & Unfused battery positive lead"
+      ],
+      "evidence": [
+        "dog1@27fecef:tests/test_cad.py:57",
+        "dog1@27fecef:tests/test_cad.py:60",
+        "dog1@27fecef:tests/test_cad.py:194",
+        "dog1@27fecef:tests/test_cad.py:197"
+      ]
+    },
+    {
+      "id": "fig09/2",
+      "figure": "fig09_open_holds",
+      "severity": "note",
+      "open": true,
+      "open_basis": "stays open until an editor closes it",
+      "summary": "fig09 draws the strict expected failures of the CAD, rope and audit tests. Two more strict expected failures, in tests/test_bom.py and tests/test_firmware.py, fall outside the CAD scope of the figure and are not drawn.",
+      "recommendation": "None, unless the text counts every strict expected failure in the suite; then give both numbers.",
+      "tex_stale_needles": [],
+      "evidence": [
+        "dog1@27fecef:tests/test_bom.py:59",
+        "dog1@27fecef:tests/test_firmware.py:1335"
+      ],
+      "not_shown": [
+        "tests/test_bom.py::test_total_script_passes",
+        "tests/test_firmware.py::test_the_stride_leaves_room_for_the_full_balance_shift"
+      ]
+    },
+    {
+      "id": "fig10/1",
+      "figure": "fig10_print_set",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The fig10 caption calls the sheet CAD renders of the committed STLs but does not contain the words \"digital render\", which every plate caption must carry.",
+      "recommendation": "Change \"These are CAD renders of the committed STLs\" to \"Digital render of the committed STLs\"; the sidecar honesty field has the wording.",
+      "tex_needles": [
+        {
+          "needle": "These are CAD renders of the committed STLs",
+          "hits": []
+        }
+      ],
+      "caption_absent": [
+        {
+          "needle": "digital render",
+          "present": true
+        }
+      ],
+      "tex_stale_needles": [
+        "These are CAD renders of the committed STLs",
+        "digital render"
+      ],
+      "evidence": [
+        "_design_system/cad_plate_spec.md:48",
+        "_design_system/cad_plate_spec.md:508",
+        "_design_system/visual_rubric.md:116",
+        "figures/fig10_print_set.plate.json#honesty"
+      ]
+    },
+    {
+      "id": "fig10/2",
+      "figure": "fig10_print_set",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The caption says bluish-green frames mark the cleared parts and grey hatched frames the held parts, transcribed from the decision log. fig10 marks the 6 cleared parts with a filled bluish-green dot and the 22 held parts with a hollow dark-slate dot, and takes the status from docs/assembly.md.",
+      "recommendation": "Describe the dots as drawn and name docs/assembly.md as the source of the status.",
+      "tex_needles": [
+        {
+          "needle": "Bluish-green frames denote",
+          "hits": []
+        },
+        {
+          "needle": "grey hatched frames denote",
+          "hits": []
+        },
+        {
+          "needle": "transcribed from the decision log",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "Bluish-green frames denote",
+        "grey hatched frames denote",
+        "transcribed from the decision log"
+      ],
+      "evidence": [
+        "dog1@27fecef:docs/assembly.md:69",
+        "dog1@27fecef:docs/assembly.md:73",
+        "figures/fig10_print_set.plate.json#status"
+      ]
+    },
+    {
+      "id": "fig10/3",
+      "figure": "fig10_print_set",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The caption does not state the scale of the sheet. The parts are drawn at one scale, 1:10 at the drawn width of 6.5 in; at the current \\linewidth include the sheet prints at about 1:10.00.",
+      "recommendation": "Set the sheet at 6.5 in (all/1) and state the 1:10 scale in the caption.",
+      "caption_absent": [
+        {
+          "needle": "1:10",
+          "present": true
+        }
+      ],
+      "tex_stale_needles": [
+        "1:10"
+      ],
+      "evidence": [
+        "_design_system/cad_plate_spec.md:231",
+        "figures/fig10_print_set.plate.json#camera"
+      ],
+      "print_ratio_now": "1:10.00"
+    },
+    {
+      "id": "fig10/4",
+      "figure": "fig10_print_set",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The fig10 caption reads as if the 28 STEP files were 100 percent byte-identical across two export runs. The sections say elsewhere that the STLs are byte-identical across runs and that the STEP files match apart from the ISO-10303-21 header timestamp; fig10 renders the STLs, not the STEP files.",
+      "recommendation": "Match the wording the sections use elsewhere: STLs byte-identical across export runs, STEP files identical apart from the header timestamp.",
+      "tex_needles": [
+        {
+          "needle": "\\SI{100}{\\percent} byte-identical across two export runs",
+          "hits": []
+        }
+      ],
+      "locators": [
+        {
+          "needle": "Every STL is \\SI{100}{\\percent} byte-identical across runs",
+          "hits": []
+        },
+        {
+          "needle": "STEP files byte-identical modulo ISO-10303-21 header timestamp",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "\\SI{100}{\\percent} byte-identical across two export runs"
+      ],
+      "evidence": [
+        "dog1@27fecef:cad/export_all.py:171",
+        "dog1@27fecef:cad/export_all.py:175"
+      ]
+    },
+    {
+      "id": "fig11/1",
+      "figure": "fig11_review_rounds",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The fig11 caption says round 10 plots the provisional score of 8. fig11 plots three provisional round-10 scores, 8, 9, 9 for Reviewers 1 to 3, from the score table.",
+      "recommendation": "Say that round 10 shows the provisional scores 8, 9 and 9.",
+      "tex_needles": [
+        {
+          "needle": "Round~10 plots the provisional score of \\num{8}",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "Round~10 plots the provisional score of \\num{8}"
+      ],
+      "evidence": [
+        "figures/data/fig11_scores.csv"
+      ]
+    },
+    {
+      "id": "fig11/2",
+      "figure": "fig11_review_rounds",
+      "severity": "check",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The caption gives the y-axis as 5 to 10. The score axis is ticked and bounded from the lowest score, 6, to 10; the finding-count rows sit below it.",
+      "recommendation": "Write that the score axis runs from 6 to 10, with the finding counts beneath.",
+      "tex_needles": [
+        {
+          "needle": "y-axis 5--10",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "y-axis 5--10"
+      ],
+      "evidence": [
+        "figures/src/fig11_review_rounds.py:33",
+        "figures/src/fig11_review_rounds.py:117",
+        "figures/src/fig11_review_rounds.py:119"
+      ]
+    },
+    {
+      "id": "fig11/3",
+      "figure": "fig11_review_rounds",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "tex needles",
+      "summary": "The caption says Reviewer 1 scored 8 provisional with 8 minor items. The score table records 5 minor items for Reviewer 1 in round 10.",
+      "recommendation": "Change the count to 5.",
+      "tex_needles": [
+        {
+          "needle": "Reviewer~1 scored \\num{8} provisional with \\num{8} minor items",
+          "hits": []
+        }
+      ],
+      "tex_stale_needles": [
+        "Reviewer~1 scored \\num{8} provisional with \\num{8} minor items"
+      ],
+      "evidence": [
+        "figures/data/fig11_scores.csv"
+      ]
+    },
+    {
+      "id": "fig11/4",
+      "figure": "fig11_review_rounds",
+      "severity": "fix",
+      "open": false,
+      "open_basis": "computed",
+      "summary": "The appendix score table disagrees with the score table behind fig11 in 0 cells: .",
+      "recommendation": "Fill the appendix table from figures/data/fig11_scores.csv.",
+      "tex_stale_needles": [],
+      "t6_rows": [
+        "sections/08_appendices.tex:185",
+        "sections/08_appendices.tex:186",
+        "sections/08_appendices.tex:187",
+        "sections/08_appendices.tex:188",
+        "sections/08_appendices.tex:189",
+        "sections/08_appendices.tex:190",
+        "sections/08_appendices.tex:191",
+        "sections/08_appendices.tex:192",
+        "sections/08_appendices.tex:193"
+      ],
+      "t6_mismatches": []
+    },
+    {
+      "id": "fig11/5",
+      "figure": "fig11_review_rounds",
+      "severity": "check",
+      "open": false,
+      "open_basis": "computed",
+      "summary": "The sections call the review a blind three-reviewer audit. figures/data/extract_summary.json carries a seat_map key next to the score-table fields; fig11 does not read it, but the key ships with the figure data.",
+      "recommendation": "Drop the seat_map key in figures/src/extract_data.py if the audit is to stay blind, then re-run that script and this one.",
+      "locators": [
+        {
+          "needle": "Blind three-reviewer audit",
+          "hits": [
+            "sections/08_appendices.tex:176"
+          ]
+        }
+      ],
+      "tex_stale_needles": []
+    },
+    {
+      "id": "fig11/6",
+      "figure": "fig11_review_rounds",
+      "severity": "note",
+      "open": true,
+      "open_basis": "stays open until an editor closes it",
+      "summary": "fig11 reads 27 rows, rounds 2 to 10, from the shared score table, filtered to repo=dog1, slice=cad-docs, round 2-10, so rows from later rounds are not read. The sha256 of the rows read is recorded, so a later reader can confirm the same rows.",
+      "recommendation": "None.",
+      "tex_stale_needles": [],
+      "evidence": [
+        "figures/data/extract_summary.json#fig11",
+        "figures/data/fig11_scores.csv"
+      ]
+    }
+  ],
+  "deviations": [
+    {
+      "id": "dev/1",
+      "figures": [
+        "fig01_hero_cad_plate",
+        "fig10_print_set"
+      ],
+      "rule": "The plate spec renders from STEP when a part exists as both STEP and STL, with its own tessellation settings.",
+      "what": "fig01 and fig10 render the committed STL files.",
+      "why": "cad/export_all.py exports the STL and the STEP of each part from the same CadQuery solid, with an STL chordal tolerance of 0.05 mm and an angular tolerance of 0.2 rad; the STLs are the committed print files, so the plates show the facets a slicer would receive.",
+      "evidence": [
+        "_design_system/cad_plate_spec.md:71",
+        "_design_system/cad_plate_spec.md:207",
+        "_design_system/cad_plate_spec.md:470",
+        "dog1@27fecef:cad/export_all.py:171",
+        "dog1@27fecef:cad/export_all.py:175",
+        "dog1@27fecef:cad/parameters.py:552-553",
+        "figures/fig01_hero_cad_plate.plate.json#stl_vs_step",
+        "figures/fig10_print_set.plate.json#stl_vs_step"
+      ]
+    },
+    {
+      "id": "dev/2",
+      "figures": [
+        "fig01_hero_cad_plate",
+        "fig10_print_set"
+      ],
+      "rule": "The plate spec files plates under figures/plates/ with robot-subject-view names.",
+      "what": "The two plates keep their figNN_ stems in figures/, next to the nine plots.",
+      "why": "The sections include every figure as figures/<stem>.pdf; keeping that path for the plates leaves the tex as it is.",
+      "evidence": [
+        "_design_system/cad_plate_spec.md:330",
+        "sections/01_introduction.tex:9",
+        "sections/08_appendices.tex:155"
+      ]
+    },
+    {
+      "id": "dev/3",
+      "figures": [
+        "fig02_capstan_stage",
+        "fig03_solver_pipeline"
+      ],
+      "rule": "The rubric asks for diagrams in TikZ in the house styles.",
+      "what": "fig03, the solver pipeline, and panel (a) of fig02 are drawn with matplotlib patches in the house palette and fonts.",
+      "why": "The paper's design plan assigns fig02a and fig03 to matplotlib patches, which keeps every figure in one Python build with the house fonts, palette and checks.",
+      "evidence": [
+        "_design_system/visual_rubric.md:213",
+        "outlines/design_plan.md:87",
+        "figures/src/fig02_capstan_stage.py",
+        "figures/src/fig03_solver_pipeline.py"
+      ]
+    },
+    {
+      "id": "dev/4",
+      "figures": [
+        "fig01_hero_cad_plate"
+      ],
+      "rule": "The plate spec draws the hero plate (P1) in perspective; technical plates are orthographic, and scale bars go only on principal orthographic views.",
+      "what": "fig01 uses the hero canvas but draws P2 orthographic line art (panels a and b) with a P4 section panel (c); the 50 mm scale bars sit on panels b and c only.",
+      "why": "Orthographic views keep the plate measurable, so the leg module and the section carry scale bars; a perspective hero view could carry none.",
+      "evidence": [
+        "_design_system/cad_plate_spec.md:221",
+        "_design_system/cad_plate_spec.md:222",
+        "_design_system/cad_plate_spec.md:215",
+        "_design_system/cad_plate_spec.md:264",
+        "figures/fig01_hero_cad_plate.plate.json#type",
+        "figures/fig01_hero_cad_plate.plate.json#scale_bars"
+      ]
+    },
+    {
+      "id": "dev/5",
+      "figures": [
+        "fig10_print_set"
+      ],
+      "rule": "The plate spec's contact sheet (P8) sets out views of a part at one scale in a third-angle arrangement.",
+      "what": "fig10 shows each of the 28 committed STLs once, all in the house three-quarter orthographic view at one scale (1:10, 254 mm per inch at the native width), packed in rows.",
+      "why": "The figure's job is the print set (28 parts, 6 cleared to print), which needs every part once at one scale rather than three views of one part.",
+      "evidence": [
+        "_design_system/cad_plate_spec.md:230",
+        "_design_system/cad_plate_spec.md:231",
+        "_design_system/cad_plate_spec.md:232",
+        "figures/fig10_print_set.plate.json#type",
+        "figures/fig10_print_set.plate.json#camera"
+      ]
+    }
+  ],
+  "honesty": [
+    {
+      "statement": "fig01 and fig10 are digital renders of repository geometry, not photographs.",
+      "basis": [
+        "figures/fig01_hero_cad_plate.plate.json#honesty",
+        "figures/fig10_print_set.plate.json#honesty"
+      ]
+    },
+    {
+      "statement": "Motors are drawn as plain cylinders of the motor diameter and height, and the foot ball as a sphere of its diameter, from the parameters file; they are envelopes, not vendor models.",
+      "basis": [
+        "figures/fig01_hero_cad_plate.plate.json#envelopes",
+        "dog1@27fecef:cad/parameters.py:455-456",
+        "dog1@27fecef:cad/parameters.py:27"
+      ]
+    },
+    {
+      "statement": "Bearings (including the outboard 693ZZ), shafts, pins, fasteners and rope terminations are not drawn; they are not modelled solids at the pinned commit.",
+      "basis": [
+        "figures/fig01_hero_cad_plate.plate.json#not_drawn"
+      ]
+    },
+    {
+      "statement": "No dog1 part has been ordered, printed, machined or assembled, and no dog1 hardware exists; nothing in the figures is a photograph or a measurement of hardware.",
+      "basis": [
+        "sections/manifest.json#hardware_honesty",
+        "figures/fig01_hero_cad_plate.plate.json#hardware_status",
+        "figures/fig10_print_set.plate.json#hardware_status"
+      ]
+    },
+    {
+      "statement": "A BOM row noted \"owned\" is an item the owner already has; bom/total.py prices it at 0.00 as bought and checks the budget again at its replacement price. The note is a costing rule, not a record that any dog1 part has been made or assembled.",
+      "basis": [
+        "dog1@27fecef:bom/total.py:7-10",
+        "dog1@27fecef:bom/bom.csv"
+      ]
+    },
+    {
+      "statement": "Plotted values are solver outputs (fig04, fig05 and the recomputed rows), values read from the pinned repository or derived from them, transcriptions from the paper's evidence files, or review scores from the shared score table (fig11); none is a physical measurement. Where a data file has a source_kind column, it names the source of each row.",
+      "basis": [
+        "figures/data/fig06_refinement.csv",
+        "figures/data/fig07_bore_slip.csv",
+        "figures/data/fig08_gp_stress.csv",
+        "figures/data/fig09_holds.csv"
+      ],
+      "source_kinds": [
+        "derived",
+        "dog1",
+        "paper-evidence",
+        "recomputed"
+      ]
+    }
+  ],
+  "layout": {
+    "textwidth_in": 4.6,
+    "outset_in": 0.95,
+    "wide_in": 6.5,
+    "min_dpi": 300,
+    "png_dpi": {
+      "plates": 600,
+      "plots": 300
+    },
+    "font_sizes_pt": {
+      "label": 8.0,
+      "tick": 7.0,
+      "legend": 7.0,
+      "panel": 8.0
+    },
+    "min_text_pt_in_files": 7.0,
+    "scale_at_linewidth": 0.7077,
+    "min_text_pt_at_linewidth": 4.95,
+    "float_placements": [
+      {
+        "float": "sections/01_introduction.tex:8",
+        "environment": "tkplate",
+        "placement": "tbp"
+      },
+      {
+        "float": "sections/03_mechanism_and_cad.tex:39",
+        "environment": "figure",
+        "placement": "tbp"
+      },
+      {
+        "float": "sections/04_gate_wired_fe_pipeline.tex:12",
+        "environment": "figure",
+        "placement": "tbp"
+      },
+      {
+        "float": "sections/05_verification_studies.tex:42",
+        "environment": "figure",
+        "placement": "tbp"
+      },
+      {
+        "float": "sections/05_verification_studies.tex:56",
+        "environment": "figure",
+        "placement": "tbp"
+      },
+      {
+        "float": "sections/05_verification_studies.tex:69",
+        "environment": "figure",
+        "placement": "tbp"
+      },
+      {
+        "float": "sections/05_verification_studies.tex:103",
+        "environment": "figure",
+        "placement": "tbp"
+      },
+      {
+        "float": "sections/05_verification_studies.tex:121",
+        "environment": "figure",
+        "placement": "tbp"
+      },
+      {
+        "float": "sections/06_open_holds_and_limitations.tex:14",
+        "environment": "figure",
+        "placement": "tbp"
+      },
+      {
+        "float": "sections/08_appendices.tex:154",
+        "environment": "tkplate",
+        "placement": "tbp"
+      },
+      {
+        "float": "sections/08_appendices.tex:168",
+        "environment": "figure",
+        "placement": "tbp"
+      }
+    ],
+    "no_h_floats": true,
+    "section_order": [
+      "sections/00_meta_and_abstract.tex",
+      "sections/01_introduction.tex",
+      "sections/02_related_work.tex",
+      "sections/03_mechanism_and_cad.tex",
+      "sections/04_gate_wired_fe_pipeline.tex",
+      "sections/05_verification_studies.tex",
+      "sections/06_open_holds_and_limitations.tex",
+      "sections/07_conclusion.tex",
+      "sections/08_appendices.tex"
+    ],
+    "printed_order": [
+      "fig01_hero_cad_plate",
+      "fig02_capstan_stage",
+      "fig03_solver_pipeline",
+      "fig04_sapcg_residuals",
+      "fig05_pdas_contact",
+      "fig06_refinement",
+      "fig08_gp_stress",
+      "fig07_bore_slip",
+      "fig09_open_holds",
+      "fig10_print_set",
+      "fig11_review_rounds"
+    ],
+    "evidence": [
+      "_design_system/tk_series.sty:65",
+      "_design_system/tk_plot_style.py:132",
+      "_design_system/cad_plate_spec.md:499"
+    ]
+  },
+  "conventions": {
+    "numbers": {
+      "helper": "num() in figures/src/_common.py; digit groups are separated by a thin space (U+2009)",
+      "examples": {
+        "34369": "34 369",
+        "4329.4": "4329.4"
+      }
+    },
+    "colours": {
+      "green": {
+        "hex": "#1F8A6C",
+        "meaning": "cleared to print (fig10 filled dots)"
+      },
+      "slatedeep": {
+        "hex": "#3A4150",
+        "meaning": "held (fig10 hollow dots)"
+      },
+      "mauve": {
+        "hex": "#B46A94",
+        "meaning": "review tags on the fig01 plate"
+      },
+      "vermilion": {
+        "hex": "#C4572A",
+        "meaning": "gate lines (fig06, fig07, fig08) and the ratio-1 limit (fig09)"
+      },
+      "slate": {
+        "hex": "#6A7282",
+        "meaning": "superseded gate (fig08, dotted)"
+      }
+    },
+    "palette_source": "_design_system/tk_plot_style.py:83",
+    "gates": {
+      "capstan_gap_mm": 0.8,
+      "capstan_gap_rule": "0.80 x CAPSTAN_RUNNING_GAP (1.0 mm), the same limit in the carrier and hip gates",
+      "capstan_gap_citations": [
+        "dog1@27fecef:cad/build_carrier.py:2134",
+        "dog1@27fecef:cad/build_hip.py:1835",
+        "dog1@27fecef:cad/parameters.py:157"
+      ],
+      "hip_stress_mpa": [
+        {
+          "kind": "gate",
+          "metric": "sxx_max",
+          "case": "bolt_only_washer_pads",
+          "value_mpa": 18.0,
+          "citation": "dog1@27fecef:cad/build_hip.py:1861"
+        },
+        {
+          "kind": "gate",
+          "metric": "vm_p995",
+          "case": "bolt_only_washer_pads",
+          "value_mpa": 15.0,
+          "citation": "dog1@27fecef:cad/build_hip.py:1859"
+        },
+        {
+          "kind": "gate",
+          "metric": "vm_peak",
+          "case": "bolt_only_washer_pads",
+          "value_mpa": 30.0,
+          "citation": "dog1@27fecef:cad/build_hip.py:1858"
+        },
+        {
+          "kind": "gate_superseded",
+          "metric": "sxx_max",
+          "case": "bolt_only_washer_pads",
+          "value_mpa": 15.0,
+          "citation": "dog1@27fecef:tests/test_audit_20261207_cad.py:1005"
+        }
+      ]
+    }
+  },
+  "data": [
+    {
+      "path": "figures/data/carrier_mesh.json",
+      "bytes": 517,
+      "sha256": "a32ed854e2b145113cf2f6d78d9b51c8d4cc5d253fd21cc7fb36a01e08f3f597",
+      "producer": "figures/src/probe_carrier_mesh.py",
+      "consumers": [
+        "figures/src/extract_data.py",
+        "figures/src/fig04_sapcg_residuals.py"
+      ],
+      "keys": [
+        "boss_fixed_dof",
+        "boss_nodes",
+        "call",
+        "commit",
+        "dof_total",
+        "elements",
+        "nodes",
+        "odd_cols",
+        "pad_a_nodes",
+        "pad_b_nodes",
+        "sapcg_fixed_dof",
+        "sapcg_free_dof",
+        "source",
+        "vol_ratio",
+        "voxel_mm",
+        "wall_s_this_run"
+      ],
+      "fields_that_vary": [
+        "wall_s_this_run"
+      ]
+    },
+    {
+      "path": "figures/data/extract_summary.json",
+      "bytes": 6221,
+      "sha256": "876b94abcd3372b6c533d466f8634c88b64dc5611570d3635abd4a8b1f46c56a",
+      "producer": "figures/src/extract_data.py",
+      "consumers": [
+        "figures/src/fig01_hero_cad_plate.py",
+        "figures/src/fig06_refinement.py",
+        "figures/src/fig07_bore_slip.py",
+        "figures/src/fig10_print_set.py"
+      ],
+      "keys": [
+        "commit",
+        "counts",
+        "fig06",
+        "fig09",
+        "fig10",
+        "fig11",
+        "tools"
+      ],
+      "fields_that_vary": [
+        "fig06.carrier_dof_h2.0.wall_s_this_run"
+      ]
+    },
+    {
+      "path": "figures/data/fig02_capstan.json",
+      "bytes": 14225,
+      "sha256": "5cc8e61bd378fb785ffc75309660ea3939222b30467cb0986f3ad8a7338b72a7",
+      "producer": "figures/src/extract_data.py",
+      "consumers": [
+        "figures/src/fig02_capstan_stage.py"
+      ],
+      "keys": [
+        "derived",
+        "params",
+        "sections",
+        "sleeve_note",
+        "sources",
+        "tension_citation",
+        "tension_inversion",
+        "tension_states"
+      ],
+      "fields_that_vary": [],
+      "pinned_sha256_checks": 6
+    },
+    {
+      "path": "figures/data/fig04_residuals.csv",
+      "bytes": 208237,
+      "sha256": "618e4853fa66ca88e0b456556924fa18df8dd39ee6a791064766189b1049924f",
+      "producer": "figures/src/run_instrumented_fea.py",
+      "consumers": [
+        "figures/src/fig04_sapcg_residuals.py"
+      ],
+      "rows": 3378,
+      "columns": [
+        "call",
+        "nfr",
+        "nrhs",
+        "column",
+        "iteration",
+        "true_rel_residual",
+        "recursive_rel_residual",
+        "active"
+      ],
+      "fields_that_vary": []
+    },
+    {
+      "path": "figures/data/fig05_kkt.csv",
+      "bytes": 477420,
+      "sha256": "837ce8694056097f0dc0de6a6ac13e553a8bbeb85ca2476a63ef2da57162a4af",
+      "producer": "figures/src/run_instrumented_fea.py",
+      "consumers": [
+        "figures/src/fig05_pdas_contact.py"
+      ],
+      "rows": 15566,
+      "columns": [
+        "solve_id",
+        "phase",
+        "iteration",
+        "kkt_mm",
+        "n_active"
+      ],
+      "fields_that_vary": []
+    },
+    {
+      "path": "figures/data/fig05_reactions.csv",
+      "bytes": 309277,
+      "sha256": "bdddbe58d3e96bd9e49c122eabc99f9f995e748360e2ab0c46c00a48bbe44448",
+      "producer": "figures/src/run_instrumented_fea.py",
+      "consumers": [
+        "figures/src/fig05_pdas_contact.py"
+      ],
+      "rows": 2752,
+      "columns": [
+        "tag",
+        "solve_id",
+        "beam",
+        "i1",
+        "i2",
+        "z1_mm",
+        "z2_mm",
+        "dw_mm",
+        "bound_mm",
+        "active",
+        "reaction_n"
+      ],
+      "fields_that_vary": []
+    },
+    {
+      "path": "figures/data/fig05_solves.csv",
+      "bytes": 509361,
+      "sha256": "9a263f980c0e1e2b7bf4857cbc781b744a2912e0ffaf41a19ffd70329d354aec",
+      "producer": "figures/src/run_instrumented_fea.py",
+      "consumers": [
+        "figures/src/fig05_pdas_contact.py"
+      ],
+      "rows": 4227,
+      "columns": [
+        "solve_id",
+        "og",
+        "bc",
+        "family",
+        "state",
+        "gap_mm",
+        "one_sided_sign",
+        "force_fallback",
+        "path",
+        "n_pdas",
+        "n_lbfgsb",
+        "n_polish",
+        "converged",
+        "max_viol_mm",
+        "gap_loss_b_mm",
+        "gap_loss_a_mm",
+        "n_active_final",
+        "wall_ms",
+        "parity_bitwise"
+      ],
+      "fields_that_vary": [
+        "wall_ms"
+      ]
+    },
+    {
+      "path": "figures/data/fig06_refinement.csv",
+      "bytes": 4828,
+      "sha256": "43bd2ed7152ad81e19d1d054bfdb48acf0f774f4c3826efdf4a6b44236329385",
+      "producer": "figures/src/extract_data.py",
+      "consumers": [
+        "figures/src/fig06_refinement.py"
+      ],
+      "rows": 40,
+      "columns": [
+        "panel",
+        "structure",
+        "family",
+        "location",
+        "bc",
+        "h_mm",
+        "c_mm",
+        "value_mm",
+        "kind",
+        "source_kind",
+        "citation",
+        "rerun_mm"
+      ],
+      "source_kind": {
+        "derived": 4,
+        "dog1": 31,
+        "paper-evidence": 5
+      },
+      "fields_that_vary": []
+    },
+    {
+      "path": "figures/data/fig07_bore_slip.csv",
+      "bytes": 1514,
+      "sha256": "7fafa7a9a0167aed14b04a05dc2ed6dbe4b35c1cb5b553cc2ed1a94e192b8eb1",
+      "producer": "figures/src/extract_data.py",
+      "consumers": [
+        "figures/src/fig07_bore_slip.py"
+      ],
+      "rows": 14,
+      "columns": [
+        "panel",
+        "location",
+        "bc",
+        "drum",
+        "h_mm",
+        "c_mm",
+        "value_mm",
+        "plotted",
+        "source_kind",
+        "citation",
+        "rerun_mm"
+      ],
+      "source_kind": {
+        "dog1": 13,
+        "recomputed": 1
+      },
+      "fields_that_vary": []
+    },
+    {
+      "path": "figures/data/fig08_gp_stress.csv",
+      "bytes": 1088,
+      "sha256": "015608fa86998d28b9d417cf9881da7c67fa917cf23309859d6c908ca433edd0",
+      "producer": "figures/src/extract_data.py",
+      "consumers": [
+        "figures/src/fig08_gp_stress.py"
+      ],
+      "rows": 12,
+      "columns": [
+        "kind",
+        "metric",
+        "case",
+        "h_mm",
+        "value_mpa",
+        "source_kind",
+        "citation"
+      ],
+      "source_kind": {
+        "dog1": 12
+      },
+      "fields_that_vary": []
+    },
+    {
+      "path": "figures/data/fig09_holds.csv",
+      "bytes": 3632,
+      "sha256": "3ab05dca0084857be274179ec0e937332e3a6a76e2bf2589f765c2439130465a",
+      "producer": "figures/src/extract_data.py",
+      "consumers": [
+        "figures/src/fig09_open_holds.py"
+      ],
+      "rows": 12,
+      "columns": [
+        "group",
+        "item",
+        "demand",
+        "capacity",
+        "unit",
+        "ratio",
+        "ratio_label",
+        "test",
+        "decorator",
+        "source_kind",
+        "citation"
+      ],
+      "source_kind": {
+        "dog1": 9,
+        "recomputed": 3
+      },
+      "fields_that_vary": []
+    },
+    {
+      "path": "figures/data/fig09_side.csv",
+      "bytes": 1270,
+      "sha256": "3a190ab89eccee62a16312eb0cb6b47187caa910ffbf6d889b37a59a8765e32c",
+      "producer": "figures/src/extract_data.py",
+      "consumers": [
+        "figures/src/fig09_open_holds.py"
+      ],
+      "rows": 6,
+      "columns": [
+        "hold",
+        "detail",
+        "test",
+        "decorator"
+      ],
+      "fields_that_vary": []
+    },
+    {
+      "path": "figures/data/fig10_printset.csv",
+      "bytes": 8772,
+      "sha256": "b013165ee2bf099c7a1def38f588588a7a0897bd9a2b6a3705dd1e4461c0d413",
+      "producer": "figures/src/extract_data.py",
+      "consumers": [
+        "figures/src/fig10_print_set.py"
+      ],
+      "rows": 28,
+      "columns": [
+        "part",
+        "qty",
+        "material",
+        "volume_cm3",
+        "extents_mm",
+        "watertight",
+        "fits_bed_as",
+        "print_orientation",
+        "stl",
+        "stl_sha256",
+        "step",
+        "step_sha256",
+        "cleared",
+        "cleared_citation"
+      ],
+      "fields_that_vary": [],
+      "pinned_sha256_checks": 56
+    },
+    {
+      "path": "figures/data/fig11_scores.csv",
+      "bytes": 1136,
+      "sha256": "3f9774278aee6e43b5cd402faa5ca3349557f4e781dc189937f1d767202fbe31",
+      "producer": "figures/src/extract_data.py",
+      "consumers": [
+        "figures/src/fig11_review_rounds.py"
+      ],
+      "rows": 27,
+      "columns": [
+        "round",
+        "seat",
+        "score",
+        "verdict",
+        "critical",
+        "major",
+        "minor",
+        "dog1_sha"
+      ],
+      "fields_that_vary": []
+    },
+    {
+      "path": "figures/data/instrumented_run.json",
+      "bytes": 21446,
+      "sha256": "5da99709d71c43f59e788281ffd90c1ab878a6b57a5a933e9a91bd4933ac23ae",
+      "producer": "figures/src/run_instrumented_fea.py",
+      "consumers": [
+        "figures/src/extract_data.py",
+        "figures/src/probe_carrier_mesh.py"
+      ],
+      "keys": [
+        "anomalies",
+        "beams",
+        "call",
+        "commit",
+        "contact",
+        "environment",
+        "extras",
+        "governing",
+        "instrumented_functions",
+        "metrics",
+        "og_results",
+        "penalty_k_cont_n_per_mm",
+        "sapcg",
+        "source",
+        "source_sha256",
+        "timings_s"
+      ],
+      "fields_that_vary": [
+        "timings_s",
+        "sapcg[].t_instrumented_s",
+        "sapcg[].t_committed_s"
+      ]
+    },
+    {
+      "path": "figures/data/instrumented_run.log",
+      "bytes": 1917,
+      "sha256": "0f22573a4f67ce499cf9bb3fd118d9140ce864c1c7bb63edc3238f61220742ce",
+      "producer": "figures/src/run_instrumented_fea.py",
+      "consumers": [],
+      "lines": 29,
+      "fields_that_vary": [
+        "elapsed-time prefix of every line",
+        "committed solve times"
+      ],
+      "note": "standard output of run_instrumented_fea.py, redirected"
+    }
+  ],
+  "data_checks": {
+    "sapcg": {
+      "systems": [
+        {
+          "free_dof": 129534,
+          "right_hand_sides": 2,
+          "iterations": 97
+        },
+        {
+          "free_dof": 127707,
+          "right_hand_sides": 4,
+          "iterations": 98
+        },
+        {
+          "free_dof": 127707,
+          "right_hand_sides": 14,
+          "iterations": 98
+        },
+        {
+          "free_dof": 127707,
+          "right_hand_sides": 14,
+          "iterations": 99
+        }
+      ],
+      "parity_bitwise": true,
+      "max_final_relative_residual": 9.811136649217781e-10
+    },
+    "contact": {
+      "production_solves": 4224,
+      "all_solves": 4227,
+      "paths": {
+        "pdas": 4224,
+        "fallback": 2,
+        "direct": 1
+      },
+      "production_fallbacks": 0,
+      "production_max_pdas_iterations": 7,
+      "production_all_converged": true,
+      "parity": {
+        "calls": 4227,
+        "parity_checked": 267,
+        "parity_fail": 0
+      }
+    },
+    "carrier_mesh": {
+      "elements": 34369,
+      "dof_total": 130083,
+      "sapcg_free_dof": [
+        127707,
+        129534
+      ],
+      "odd_cols": 0
+    },
+    "fig05": {
+      "solves": 4227,
+      "production_static_pinned_solves": 1056,
+      "kkt_rows_by_phase": {
+        "lbfgsb": 196,
+        "pdas": 15364,
+        "polish": 6
+      },
+      "forced_fallback_pairs": [
+        [
+          4224,
+          3957
+        ],
+        [
+          4225,
+          3751
+        ]
+      ],
+      "forced_fallback_gap_loss": "string-equal to the source solve (B and A drums)",
+      "forced_fallback_max_reaction_difference_n": 0.0,
+      "forced_fallback_note": "max |reaction difference| over the forced-fallback pairs (N)",
+      "largest_production_gap_loss": {
+        "solve_id": 3696,
+        "family": "all4_top16",
+        "og": "back_wall",
+        "bc": "static_pinned",
+        "gap_mm": 0.05,
+        "gap_loss_b_mm": 0.8811449235161746
+      },
+      "governing": {
+        "c0.05": 3957,
+        "c0.025": 3751
+      }
+    },
+    "fig06": {
+      "rows": 40,
+      "paper_evidence_rows": 5,
+      "rerun_tolerance_mm": 0.0005,
+      "finer_mesh_bound": "no value on a finer mesh exceeds 1.05 times the h = 2.0 mm value of its series",
+      "hip_three_level_series": 7,
+      "hip_rising_with_refinement": [
+        "A+ coupled_clamped",
+        "A+ coupled_elast20k",
+        "A+ coupled_series",
+        "all4 coupled_clamped",
+        "all4 coupled_elast20k"
+      ],
+      "hip_non_monotonic": [
+        "A+ static_pinned",
+        "all4 static_pinned"
+      ]
+    },
+    "fig07": {
+      "rows": 14,
+      "unplotted_rows": 1,
+      "rerun_tolerance_mm": 0.0005
+    },
+    "fig10": {
+      "parts": 28,
+      "quantity": 53,
+      "volume_cm3": 4329.4,
+      "cleared": 6,
+      "pinned_sha256_checks": 56
+    },
+    "fig11": {
+      "rows": 27,
+      "rounds": [
+        2,
+        10
+      ],
+      "rows_sha256": "1104cebcd2c31085b8f0ec8e760af6b022130142ac5aa9f74edb51bc7be51ab3"
+    },
+    "pinned_blob_checks": {
+      "figures/data/fig02_capstan.json": 6,
+      "figures/data/fig10_printset.csv": 56,
+      "figures/fig01_hero_cad_plate.plate.json": 28,
+      "figures/fig10_print_set.plate.json": 29
+    }
+  },
+  "scripts": [
+    {
+      "path": "figures/src/_assembly.py",
+      "role": "dog1 stand pose assembled from the committed STLs, for the fig01 hero plate.",
+      "sha256": "0c45a96fcf5543642ab404278e65a1b3ad9c271db61a6b429688181c8a79f501",
+      "bytes": 17818,
+      "lines": 364,
+      "imports": [
+        "_common.py",
+        "_plate.py"
+      ],
+      "reads_data": [],
+      "writes": [],
+      "reads_pinned_dog1": true,
+      "command": null
+    },
+    {
+      "path": "figures/src/_common.py",
+      "role": "Shared helpers for the Paper 13 figure scripts.",
+      "sha256": "0485e799a96d9383b2a6319d01791a392cd41cbbe04745b78844ed2863691a30",
+      "bytes": 11451,
+      "lines": 310,
+      "imports": [],
+      "reads_data": [],
+      "writes": [],
+      "reads_pinned_dog1": false,
+      "command": null
+    },
+    {
+      "path": "figures/src/_plate.py",
+      "role": "Posterised line-art renderer for the Paper 13 CAD plates (fig01, fig10).",
+      "sha256": "9ef3596f638e802f0f7d3a08deb4c952ba356eee1b2b3a82781ba75ca1296e07",
+      "bytes": 27163,
+      "lines": 610,
+      "imports": [
+        "_common.py"
+      ],
+      "reads_data": [],
+      "writes": [],
+      "reads_pinned_dog1": true,
+      "command": null
+    },
+    {
+      "path": "figures/src/build_manifest.py",
+      "role": "Build figures/figure_manifest.json for paper 13 (dog1 capstan-drive quadruped CAD and FE solvers).",
+      "sha256": "937ac13f8c4f76dc2ab3be5bba287b577b66dfcd7624868caad8ecc3cef8e4a1",
+      "bytes": 102978,
+      "lines": 1731,
+      "imports": [
+        "_common.py"
+      ],
+      "reads_data": [
+        "figures/data/carrier_mesh.json",
+        "figures/data/extract_summary.json",
+        "figures/data/fig02_capstan.json",
+        "figures/data/fig04_residuals.csv",
+        "figures/data/fig05_kkt.csv",
+        "figures/data/fig05_reactions.csv",
+        "figures/data/fig05_solves.csv",
+        "figures/data/fig06_refinement.csv",
+        "figures/data/fig07_bore_slip.csv",
+        "figures/data/fig08_gp_stress.csv",
+        "figures/data/fig09_holds.csv",
+        "figures/data/fig09_side.csv",
+        "figures/data/fig10_printset.csv",
+        "figures/data/fig11_scores.csv",
+        "figures/data/instrumented_run.json",
+        "figures/data/instrumented_run.log"
+      ],
+      "writes": [
+        "figures/figure_manifest.json"
+      ],
+      "reads_pinned_dog1": true,
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/build_manifest.py"
+    },
+    {
+      "path": "figures/src/extract_data.py",
+      "role": "Extract every number plotted in fig02 and fig06-fig11.",
+      "sha256": "163da1d16e22dc150b381f082fc8d167925c0e18b53038e8398138c638f6c083",
+      "bytes": 34560,
+      "lines": 597,
+      "imports": [
+        "_common.py"
+      ],
+      "reads_data": [
+        "figures/data/carrier_mesh.json",
+        "figures/data/instrumented_run.json"
+      ],
+      "writes": [
+        "figures/data/extract_summary.json",
+        "figures/data/fig02_capstan.json",
+        "figures/data/fig06_refinement.csv",
+        "figures/data/fig07_bore_slip.csv",
+        "figures/data/fig08_gp_stress.csv",
+        "figures/data/fig09_holds.csv",
+        "figures/data/fig09_side.csv",
+        "figures/data/fig10_printset.csv",
+        "figures/data/fig11_scores.csv"
+      ],
+      "reads_pinned_dog1": true,
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/extract_data.py"
+    },
+    {
+      "path": "figures/src/fig01_hero_cad_plate.py",
+      "role": "fig01 hero CAD plate: dog1 at the stand pose (a), the front-left leg module in left elevation (b), and a section through the joint B rope plane of that module (c).",
+      "sha256": "5e74efdfa848325d9401fcfc6e3cd6d3af5bed77a9201a05bee9d523d9f7f2ef",
+      "bytes": 47495,
+      "lines": 992,
+      "imports": [
+        "_assembly.py",
+        "_common.py",
+        "_plate.py"
+      ],
+      "reads_data": [
+        "figures/data/extract_summary.json"
+      ],
+      "writes": [
+        "figures/fig01_hero_cad_plate.pdf",
+        "figures/fig01_hero_cad_plate.png",
+        "figures/fig01_hero_cad_plate.plate.json"
+      ],
+      "reads_pinned_dog1": true,
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig01_hero_cad_plate.py"
+    },
+    {
+      "path": "figures/src/fig02_capstan_stage.py",
+      "role": "Fig. 2: the 9.6:1 capstan stage.",
+      "sha256": "60a203a98c8e7c8422e7c63f02c661c7303cfdfdecaafe41b0deb62a13f193d7",
+      "bytes": 21786,
+      "lines": 429,
+      "imports": [
+        "_common.py"
+      ],
+      "reads_data": [
+        "figures/data/fig02_capstan.json"
+      ],
+      "writes": [
+        "figures/fig02_capstan_stage.pdf",
+        "figures/fig02_capstan_stage.png"
+      ],
+      "reads_pinned_dog1": false,
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig02_capstan_stage.py"
+    },
+    {
+      "path": "figures/src/fig03_solver_pipeline.py",
+      "role": "Fig. 3: the gate-wired finite-element and unilateral-contact pipeline as a flow diagram.",
+      "sha256": "efac9c6442af85ae6f1e44c634bec7ccc769ee5faed9991913e3ed9c5678c773",
+      "bytes": 7735,
+      "lines": 158,
+      "imports": [
+        "_common.py"
+      ],
+      "reads_data": [],
+      "writes": [
+        "figures/fig03_solver_pipeline.pdf",
+        "figures/fig03_solver_pipeline.png"
+      ],
+      "reads_pinned_dog1": false,
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig03_solver_pipeline.py"
+    },
+    {
+      "path": "figures/src/fig04_sapcg_residuals.py",
+      "role": "Fig. 4: SA-AMG-preconditioned CG residual histories on the carrier Joint B system (h = 2.0 mm).",
+      "sha256": "15462bc355d4cc1273742a4ed7884783697cec600b1d4a12281481e5e0e9b400",
+      "bytes": 6197,
+      "lines": 127,
+      "imports": [
+        "_common.py"
+      ],
+      "reads_data": [
+        "figures/data/carrier_mesh.json",
+        "figures/data/fig04_residuals.csv"
+      ],
+      "writes": [
+        "figures/fig04_sapcg_residuals.pdf",
+        "figures/fig04_sapcg_residuals.png"
+      ],
+      "reads_pinned_dog1": false,
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig04_sapcg_residuals.py"
+    },
+    {
+      "path": "figures/src/fig05_pdas_contact.py",
+      "role": "Fig. 5: unilateral bore-contact solves on the carrier (h = 2.0 mm): KKT residual histories (a) and contact reactions along the four small-drum beams (b).",
+      "sha256": "df765b34e3ecaa45a33d905fea4016c14320b0600c9d2ed131cf2115a9b5fe4d",
+      "bytes": 19684,
+      "lines": 389,
+      "imports": [
+        "_common.py"
+      ],
+      "reads_data": [
+        "figures/data/fig05_kkt.csv",
+        "figures/data/fig05_reactions.csv",
+        "figures/data/fig05_solves.csv"
+      ],
+      "writes": [
+        "figures/fig05_pdas_contact.pdf",
+        "figures/fig05_pdas_contact.png"
+      ],
+      "reads_pinned_dog1": false,
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig05_pdas_contact.py"
+    },
+    {
+      "path": "figures/src/fig06_refinement.py",
+      "role": "Fig. 6: mesh refinement of the landing gap loss, front-left carrier (a) and front hip block (b).",
+      "sha256": "56c81e3896b2ee33acef87e87138bd5d4e168275c1adcf95f67ee419668d2242",
+      "bytes": 12145,
+      "lines": 246,
+      "imports": [
+        "_common.py"
+      ],
+      "reads_data": [
+        "figures/data/extract_summary.json",
+        "figures/data/fig06_refinement.csv"
+      ],
+      "writes": [
+        "figures/fig06_refinement.pdf",
+        "figures/fig06_refinement.png"
+      ],
+      "reads_pinned_dog1": false,
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig06_refinement.py"
+    },
+    {
+      "path": "figures/src/fig07_bore_slip.py",
+      "role": "Fig. 7: bore-slip sensitivity of the Drum B capstan gap loss, h = 2.0 mm (a) and h = 4/3 mm (b).",
+      "sha256": "88ad5db185590a0457a132a4f7136e5b49beb54c02cd8cace6202c8188e1e8c4",
+      "bytes": 9884,
+      "lines": 201,
+      "imports": [
+        "_common.py"
+      ],
+      "reads_data": [
+        "figures/data/extract_summary.json",
+        "figures/data/fig07_bore_slip.csv"
+      ],
+      "writes": [
+        "figures/fig07_bore_slip.pdf",
+        "figures/fig07_bore_slip.png"
+      ],
+      "reads_pinned_dog1": false,
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig07_bore_slip.py"
+    },
+    {
+      "path": "figures/src/fig08_gp_stress.py",
+      "role": "Fig. 8: Gauss-point stress at the bolted hip interface under mesh refinement (h = 2.0 -> 1.5 mm).",
+      "sha256": "7acd0e4c11e8f201fb7dd95fb09bd844f7dd9f243720422953da1cc8f69b8c3e",
+      "bytes": 7320,
+      "lines": 149,
+      "imports": [
+        "_common.py"
+      ],
+      "reads_data": [
+        "figures/data/fig08_gp_stress.csv"
+      ],
+      "writes": [
+        "figures/fig08_gp_stress.pdf",
+        "figures/fig08_gp_stress.png"
+      ],
+      "reads_pinned_dog1": false,
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig08_gp_stress.py"
+    },
+    {
+      "path": "figures/src/fig09_open_holds.py",
+      "role": "Fig. 9: the open design holds, encoded as strict expected failures.",
+      "sha256": "9467b5de77343053a0af9808b5cd2fbb9aa6d94e513bf4fc1b582a6e32398f9e",
+      "bytes": 9135,
+      "lines": 196,
+      "imports": [
+        "_common.py"
+      ],
+      "reads_data": [
+        "figures/data/fig09_holds.csv",
+        "figures/data/fig09_side.csv"
+      ],
+      "writes": [
+        "figures/fig09_open_holds.pdf",
+        "figures/fig09_open_holds.png"
+      ],
+      "reads_pinned_dog1": false,
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig09_open_holds.py"
+    },
+    {
+      "path": "figures/src/fig10_print_set.py",
+      "role": "fig10 print-set contact sheet: every committed dog1 STL at one scale in the house iso view (an orthographic three-quarter view), with its print status from docs/assembly.md.",
+      "sha256": "52f412e13d4744aa911a6ce4dad93cd7211c6ab0a800176de8923ea465108677",
+      "bytes": 27314,
+      "lines": 513,
+      "imports": [
+        "_common.py",
+        "_plate.py"
+      ],
+      "reads_data": [
+        "figures/data/extract_summary.json",
+        "figures/data/fig10_printset.csv"
+      ],
+      "writes": [
+        "figures/fig10_print_set.pdf",
+        "figures/fig10_print_set.png",
+        "figures/fig10_print_set.plate.json"
+      ],
+      "reads_pinned_dog1": true,
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig10_print_set.py"
+    },
+    {
+      "path": "figures/src/fig11_review_rounds.py",
+      "role": "Fig. 11: blind three-reviewer score trajectory across CAD review rounds R2 to R10.",
+      "sha256": "2eef6bf4d694623239a9806f5e0fde7667c72497497696edca3b00e07bd0a101",
+      "bytes": 6560,
+      "lines": 137,
+      "imports": [
+        "_common.py"
+      ],
+      "reads_data": [
+        "figures/data/fig11_scores.csv"
+      ],
+      "writes": [
+        "figures/fig11_review_rounds.pdf",
+        "figures/fig11_review_rounds.png"
+      ],
+      "reads_pinned_dog1": false,
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig11_review_rounds.py"
+    },
+    {
+      "path": "figures/src/probe_carrier_mesh.py",
+      "role": "Probe the production FL carrier mesh at h = 2.0 mm (dog1 at the pinned commit).",
+      "sha256": "8e5023f147b5cef1e4195e8a4fdfe7509f66ce6fd882a9f4706662a0ccde412c",
+      "bytes": 1965,
+      "lines": 49,
+      "imports": [
+        "_common.py"
+      ],
+      "reads_data": [
+        "figures/data/instrumented_run.json"
+      ],
+      "writes": [
+        "figures/data/carrier_mesh.json"
+      ],
+      "reads_pinned_dog1": true,
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/probe_carrier_mesh.py"
+    },
+    {
+      "path": "figures/src/run_instrumented_fea.py",
+      "role": "Instrumented re-run of the committed Joint B carrier solver chain (data for fig04 and fig05).",
+      "sha256": "e6a4a403ffdde3a4233cc62b7fa04e6274a6224f8a9d47378870202c3e8e71f8",
+      "bytes": 24352,
+      "lines": 462,
+      "imports": [
+        "_common.py"
+      ],
+      "reads_data": [],
+      "writes": [
+        "figures/data/instrumented_run.json",
+        "figures/data/fig04_residuals.csv",
+        "figures/data/fig05_kkt.csv",
+        "figures/data/fig05_reactions.csv",
+        "figures/data/fig05_solves.csv",
+        "figures/data/instrumented_run.log"
+      ],
+      "reads_pinned_dog1": true,
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/run_instrumented_fea.py > figures/data/instrumented_run.log"
+    }
+  ],
+  "run_order": [
+    {
+      "step": 1,
+      "commands": [
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/run_instrumented_fea.py > figures/data/instrumented_run.log"
+      ],
+      "note": "solver re-run for fig04 and fig05; about 7 minutes on the machine in solver_run_environment"
+    },
+    {
+      "step": 2,
+      "commands": [
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/probe_carrier_mesh.py",
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/extract_data.py"
+      ],
+      "note": "carrier mesh probe, then the extraction of the numbers plotted in fig02 and fig06 to fig11"
+    },
+    {
+      "step": 3,
+      "commands": [
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig01_hero_cad_plate.py",
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig02_capstan_stage.py",
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig03_solver_pipeline.py",
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig04_sapcg_residuals.py",
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig05_pdas_contact.py",
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig06_refinement.py",
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig07_bore_slip.py",
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig08_gp_stress.py",
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig09_open_holds.py",
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig10_print_set.py",
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/fig11_review_rounds.py"
+      ],
+      "note": "the eleven figures, in any order"
+    },
+    {
+      "step": 4,
+      "commands": [
+        "python -B _design_system/tk_plot_style.py --audit"
+      ],
+      "note": "house style audit"
+    },
+    {
+      "step": 5,
+      "commands": [
+        "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -B -W error::UserWarning figures/src/build_manifest.py"
+      ],
+      "note": "this file"
+    }
+  ],
+  "environment_variables": {
+    "DOG1_REPO": "a dog1 clone that has the pinned commit, read through git only; defaults to dog1 next to the papers directory",
+    "TK_FONT_DIR": "directory that holds the house fonts; defaults to the per-user Library/Fonts directory",
+    "TK_COUNCIL_TSV": "the shared score table (scratch/2026-12-07-tk-full-audit/council_scores.tsv); read by extract_data.py"
+  },
+  "tools": {
+    "python": "3.12.13",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2",
+    "tk_plot_style": "1.0",
+    "scipy": "1.18.1",
+    "trimesh": "5.2.1",
+    "cadquery": "2.8.0",
+    "PIL": "13.0.0"
+  },
+  "solver_run_environment": {
+    "python": "3.12.13",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "machine": "arm64",
+    "system": "Darwin",
+    "cpu": "Apple M5 Pro",
+    "blas_threads": "1 (OMP/OPENBLAS/VECLIB/NUMEXPR)"
+  },
+  "inputs": {
+    "design_system": {
+      "files": [
+        {
+          "path": "_design_system/cad_plate_spec.md",
+          "sha256": "ebc72efd33859b881184a0cedcd2cd6995bfeac726d2e6a82acdbaab5f1ae4dc",
+          "bytes": 32157,
+          "lines": 525
+        },
+        {
+          "path": "_design_system/visual_rubric.md",
+          "sha256": "7cb2832a95284b6207067a0323a649fd4958018f83c510698efb79f54a21479a",
+          "bytes": 29580,
+          "lines": 547
+        },
+        {
+          "path": "_design_system/tk_series.sty",
+          "sha256": "0c677a3c05885b8aed73c6731f41892cd7435198d95a15dea10bc975c741e048",
+          "bytes": 36899,
+          "lines": 840
+        },
+        {
+          "path": "_design_system/tk_plot_style.py",
+          "sha256": "4c72a6ba674114642667e663bc465a6c9e20aa9d0be706f7516d1955ee37d209",
+          "bytes": 51008,
+          "lines": 1239
+        }
+      ],
+      "tk_plot_style_version": "1.0"
+    },
+    "paper": [
+      {
+        "path": "evidence/dossier.md",
+        "sha256": "e9bc2b56c45005c20a0b27deefccaeda3e32aa6b5fe957ff85114ed1982f3ed5",
+        "bytes": 54843
+      },
+      {
+        "path": "evidence/carbon_audit.md",
+        "sha256": "9a503367da25604e92816dd39c2b374e5d75e6c9bf81225b6e6e83ad0d97fbc6",
+        "bytes": 38542
+      },
+      {
+        "path": "outlines/design_plan.md",
+        "sha256": "24b4f0b323f480dbdab47f6557ca613bff8f99fa34160ef33fa4e2c36d992b19",
+        "bytes": 28298
+      },
+      {
+        "path": "paper_meta.json",
+        "sha256": "94405358be52e237405bf68b2d62cd19bbce7dc01e68549c6167a02e47c4ee22",
+        "bytes": 162
+      },
+      {
+        "path": "sections/00_meta_and_abstract.tex",
+        "sha256": "dd318447af2206e18d8f0be6353ba99a6b8567880aa03728309cacc7cdd30422",
+        "bytes": 3801
+      },
+      {
+        "path": "sections/01_introduction.tex",
+        "sha256": "df7858433d19b3c66bb7f1d076c2297a9bf513e03c3fc0bedba65671f7577b5a",
+        "bytes": 9475
+      },
+      {
+        "path": "sections/02_related_work.tex",
+        "sha256": "78c63b356c7327feda6efb1c9a2b814f4cbeafe826fff5ccb1f360577ed866b8",
+        "bytes": 8926
+      },
+      {
+        "path": "sections/03_mechanism_and_cad.tex",
+        "sha256": "59a22fb02d0c7d1ce8e0d8925e443e8c1b867e6e91f543baae8f827c696906ae",
+        "bytes": 18585
+      },
+      {
+        "path": "sections/04_gate_wired_fe_pipeline.tex",
+        "sha256": "294a258d2318feabc4caa04f36393034087ac41029d01c66eff8427424ef2f2c",
+        "bytes": 26023
+      },
+      {
+        "path": "sections/05_verification_studies.tex",
+        "sha256": "c9aaf5f7e1b49985c067e598580aa6516f92063a15c454d15775b26c126a8a28",
+        "bytes": 34656
+      },
+      {
+        "path": "sections/06_open_holds_and_limitations.tex",
+        "sha256": "7efb1419d953db2ebbba8db211873b1a5f8bb290df881e59b874212d703dd348",
+        "bytes": 15891
+      },
+      {
+        "path": "sections/07_conclusion.tex",
+        "sha256": "421246d976616fa7f09028bea19d3d62e7dfd644969b5ae765d79e2f09db6e6a",
+        "bytes": 2655
+      },
+      {
+        "path": "sections/08_appendices.tex",
+        "sha256": "748e4050e3d2b1815f3d5021deb422267f0686157298788f20a4c592cbb493c1",
+        "bytes": 29978
+      },
+      {
+        "path": "sections/manifest.json",
+        "sha256": "e66d14f158da69ea110a9f608b3f9f35f028a0c1ff7d59407be9590c22ca8ea5",
+        "bytes": 18777
+      }
+    ],
+    "score_table": {
+      "label": "scratch/2026-12-07-tk-full-audit/council_scores.tsv",
+      "environment_variable": "TK_COUNCIL_TSV",
+      "filter": "repo=dog1, slice=cad-docs, round 2-10",
+      "rows_read": 27,
+      "rows_sha256": "1104cebcd2c31085b8f0ec8e760af6b022130142ac5aa9f74edb51bc7be51ab3",
+      "rows_sha256_definition": "figures/data/extract_summary.json#fig11.rows_sha256_definition",
+      "whole_file_hash": "not recorded: the table is append-only and shared, so its hash changes with every append",
+      "later_rounds": "dog1 cad-docs rows from round 11 on fall outside the filter and are not read",
+      "seat_map_key_present": false
+    }
+  },
+  "dog1_files_cited": {
+    "bom/bom.csv": "d49e13745aa888ea1115e6ec02094f3560125b31d245d5456b7b9aeaebd73c85",
+    "bom/total.py": "ff19cc850486749753b497f34b8bad9869a5eeb41cd134ceef7a4872433a7294",
+    "cad/build_battery.py": "4c1283b433a440b6a206401f8e37db761fc6b2b85d519cfb0cd183de63af7df8",
+    "cad/build_capstan.py": "191dcc431fe3ab4670ebeacdc4959e9673886a8658d50467f20bc4345a4bfaee",
+    "cad/build_carrier.py": "6a647974c4024d274244dcdc9a08676a3586ffaf56d94753866b667a66b34989",
+    "cad/build_hip.py": "42d794f68214af017ac7efb1f4043057aa0ea29bd82607ca61791e062e09646c",
+    "cad/export_all.py": "6f4a4e78362bb5b00acf56d6d05958a5172cb7ee414480fdf43475c0ab844be0",
+    "cad/parameters.py": "6a02715c75f5caa3ac71c9705af8af0f492e2f90dcec873570957212ff992493",
+    "docs/assembly.md": "3bd2932149bf4682f682d37e7214e0ed95617e0d1b0b8cf43288f4b12f3ce199",
+    "docs/decisions.md": "7aa1394808b468a3688ec429b4354b3f05e112771fd36d02a637d3fee3d265cb",
+    "firmware/src/gait.cpp": "24f73564b84ac3d5af0ff4b63733ba399467bfc9e5f85a4eaf53bb0baf65c106",
+    "firmware/src/kinematics.cpp": "705437ef70921ca4a9c9852f6d2741e15cf7d3adf1bb8b2a9bd42e32f6120700",
+    "stl/battery_cradle.stl": "b7aabbff00cf12251bad71520aae83273168f1c107df423a43a972be55e2920a",
+    "stl/cam_mount.stl": "85b7c80e56ad66c0145cf174d14238234acedc9f00b7bbd25d9d5e8db72c8785",
+    "stl/capstan_drum_bl_a.stl": "671cfab44c4ea00ad28e5044f0f42ab11df32603311a01f927054fe0b546be72",
+    "stl/capstan_drum_bl_b.stl": "19c8fa599f0c4975a149c4ddb03094bfe9b779f3376acfd159eb3cddbca76457",
+    "stl/capstan_drum_br_a.stl": "965f0f917b9ce9f3aeb334afe1a0d76f9939281b2ee56df31ff7fd0fca578c1d",
+    "stl/capstan_drum_br_b.stl": "f71d76583bc9e30c6e31527e9981987b353177f19ae34a6d222f1c37690c88f5",
+    "stl/capstan_drum_fl_a.stl": "e52c7b17aaf33eb9277b9182015b6a47fc94128d9c00c172306482e3fa18e9fa",
+    "stl/capstan_drum_fl_b.stl": "dc24ea40445451c7147c634ba685cddd8284dd059968bd3dcb5541f7ac591b6c",
+    "stl/capstan_drum_fr_a.stl": "d056b22c3bd0296441435ac66cd662f46c90977bef45d29bb2cea0e27594cbb0",
+    "stl/capstan_drum_fr_b.stl": "53909b4f6ce8a1d9ab7cf6cdd22e8f9f4a595ab0ca94b2d24cd56d0faef5c3b2",
+    "stl/capstan_small_drum_a.stl": "d399ece8d56db29ce29f8167317a5661cdff902abcd0af98258e669c3aa45a94",
+    "stl/capstan_small_drum_b.stl": "14944dcdcc6e16da5bf1b1493a788cafad820ef1b8005c55d027cce2e6e9e762",
+    "stl/carrier_bl.stl": "954b3ca5550759aa38e02eb7dc8fe28d77a627a4ef7b4661ef5450a1f4ddc191",
+    "stl/carrier_br.stl": "9943f1d9ca5bb2877614a476a32c77fffc4fa439fc6bbd3b75ed8be75fd403cb",
+    "stl/carrier_fl.stl": "d71c9d5baf073e76fa31d5fca561857e8446afb02132bf4c4c8d2f8c3190d763",
+    "stl/carrier_fr.stl": "285df7b83df1a640eccc22c069cc2336e2e248db639ef17ff2072e5f12dbbbc6",
+    "stl/chassis_core_front.stl": "2337c31e1a843b0cf919049554981caf08d75517daffbf7ec79e41fe8b013a64",
+    "stl/chassis_core_rear.stl": "e7a5251175d7d3152635b2571c8729819c63c0765e781952209e0e9ee576bce2",
+    "stl/ebox.stl": "fea2fa758fc969307271be3fbbc3495d90869275b21a3dc9ed17a289b8f79542",
+    "stl/ebox_lid.stl": "955f3b7c145a155583f3673baf3844fc67bbfe4eef8e64d06086a6bc52f5eb51",
+    "stl/hip_block_front.stl": "ab2de858652939b9b96e5e5f86275e087abcaf372e601b69ef259f5b8f6c3a36",
+    "stl/hip_block_rear.stl": "04d542831740ac526bfb85f9ec41a862005cfbb4133d99d784daf73f1c28788a",
+    "stl/leg_crank.stl": "9c875766aa9e0172d1a149f243db30b56ac62b0de4566bccb520c9dd2686e885",
+    "stl/leg_distal_front.stl": "236702b8b6c9c4d23ecc84d7d38c299d399ecfaa9f7a4cdbcf888270308aa541",
+    "stl/leg_distal_rear_left.stl": "344fdde1ddf755c03e2ea3d97acccd509100fe2e9aaeb21c1608836deb5b0d1b",
+    "stl/leg_distal_rear_right.stl": "7e8c3bb18b9d731a9d31ebaef59232cb9a362824cc960395e3cb30e95faf647f",
+    "stl/leg_foot_cup.stl": "1aaaea4ab77c007a0a8cd270d183095059f7cdbe3c705d5452c88d76ac33a609",
+    "stl/step/battery_cradle.step": "7183487575128314f6566118ad173a436cb1d2abf43c10416fa0bd3ef32c31b4",
+    "stl/step/cam_mount.step": "bfd9c261d829d79536200f6ce9834f82d9f0c17960029532c6b00abb72727788",
+    "stl/step/capstan_drum_bl_a.step": "f8adb620b16bb550d1c7f36dd6dfeb7ae8d27bd3726a983a0b47d996078253cd",
+    "stl/step/capstan_drum_bl_b.step": "dfded84288646123b06d0a497291e444a3e6b840bef627d4eb3df590d1b006df",
+    "stl/step/capstan_drum_br_a.step": "7841f10c88e4171b1baad0e4c85848edc61b54bc8a62951ba34c38c583668544",
+    "stl/step/capstan_drum_br_b.step": "441c84973c9ce8728cbe8e1c8945f60af5be2f49dc9f1941ac4dd979cb40f4af",
+    "stl/step/capstan_drum_fl_a.step": "29c66b8b3364ac6c57d378f62464546862381ae67f3ae462deda7446582242ff",
+    "stl/step/capstan_drum_fl_b.step": "56d7f97a5a01df94c4f041d3f0e65898865dff7ad021950208293de09bd92947",
+    "stl/step/capstan_drum_fr_a.step": "9e941267a3b33af235d5995b91bf0f5aeff6735805d15414fb7130a0f2abc98d",
+    "stl/step/capstan_drum_fr_b.step": "14ec99a40ca950e888f838999a560b4b6a3105b9711d6ccce3d1465c7bf8a1d6",
+    "stl/step/capstan_small_drum_a.step": "591d5dcdadc1ac929c1e567d163260ef831dbc092422c4b2c4b37a2b01d2100e",
+    "stl/step/capstan_small_drum_b.step": "88c47b2934c01d2eac176bd3fdf79f05f179317b0dd2dd662b76a0245b6c88b6",
+    "stl/step/carrier_bl.step": "0ad54a9f9f36c6bd153a89bf683953238df7c40b44e9f987ba6e5e4d6b738130",
+    "stl/step/carrier_br.step": "918c8bd49801c8b5ad58528e2e7b332334d65625a2638be94d68d6d0149dd9a7",
+    "stl/step/carrier_fl.step": "cf14889d448d2ca9a6a056f0109f4878d0d79f1922928911560084c50ab68d57",
+    "stl/step/carrier_fr.step": "69a902b13e5050dbfb9221d1b6c218ea4e1dd3e3d388422fa97c9b235b1c8013",
+    "stl/step/chassis_core_front.step": "e7b7d697bff587d88976f666cca06af3d6a0a99204beae78ccc578fd73edbda2",
+    "stl/step/chassis_core_rear.step": "00bcc6b3951ed8bf3033c792a9c96889f301536b2048eb31e2822fcc73f1c103",
+    "stl/step/ebox.step": "501b9aed85f79d0be9617cb3422697fa2b38925cb788a5c7e2e73903bf5e314f",
+    "stl/step/ebox_lid.step": "e76f8b113fe40835d420583c2167c25827c5e5c0a507dcdf44612e69ae5aad74",
+    "stl/step/hip_block_front.step": "4917cc52e13ce0bfaee1bd6c6a5367747e06c476ef287f894d165b8b34208eee",
+    "stl/step/hip_block_rear.step": "997afeec92b68dd187743497b0cc32ade90de1ac0bced0265ee4a6db89734088",
+    "stl/step/leg_crank.step": "aebbc352ce78be8ab7c2e09c97060915c8e0047983785f46a2d887887267dca6",
+    "stl/step/leg_distal_front.step": "a5826784b8315d2343a0024c48e0e636e3eade7d7d129708e87d994fd40c0710",
+    "stl/step/leg_distal_rear_left.step": "b154707ecb107ace8648bedc467c784fb90c15d2fefdf336c65de766f6ba0449",
+    "stl/step/leg_distal_rear_right.step": "46ca406de08b8d925fe0f2e3ab071fc9475cffc4f427ddb248117af7c6bdedc0",
+    "stl/step/leg_foot_cup.step": "77aab3ae28d869ff2b29c08e68f13b0dff0e1b85159eb9f03cd64d4d1700e738",
+    "stl/step/tof_mount.step": "7cd63290c0a374f60377d94ae4b4963772ea1232a0dd00e8980aaab7212dc113",
+    "stl/tof_mount.stl": "27a7247d8d1da2fa43b719bcdd98b2e252a60b943db48a67bf14080e476833bc",
+    "tests/test_audit_20261207_cad.py": "b0fe2ee8f1308a3bc21ff400c353248d32709649973961f991cee56b27c16b60",
+    "tests/test_bom.py": "149b6d00dbca225e652b90566745a3b57fc1ece3df9b84c0d6e7b094a9efec90",
+    "tests/test_cad.py": "93dba9905e7e544f4e3760563eaa5bc06282e208e566311a8649c53d9fd9f2f1",
+    "tests/test_firmware.py": "8b9321566c92f4ffae69a7f0fd6a0621995cd478e58217ceeaf6b9c5a2ec857a",
+    "tests/test_rope_travel.py": "e209461a8a356261ae74388dfba964f6d63057cb1f5981b970609f2221f0caef"
+  },
+  "citation_checks": {
+    "scope": "every file under figures/src and figures/data and both plate sidecars; this file passes the same check before it is written",
+    "references_by_kind": {
+      "design-system file": 1,
+      "dog1 file": 232,
+      "figures file": 55,
+      "paper file": 12
+    },
+    "format_placeholders": [
+      {
+        "file": "figures/src/extract_data.py",
+        "line": 8,
+        "why": "the docstring spells out the citation format"
+      }
+    ]
+  },
+  "audit": {
+    "command": "python -B _design_system/tk_plot_style.py --audit",
+    "run_here_as": "tk_plot_style.run_audit(), in the same process as this build",
+    "exit_status": 0,
+    "result": "73 checks, 0 failed",
+    "tk_plot_style_version": "1.0"
+  },
+  "outputs_digest": {
+    "sha256": "e4ed0e4addee52adb2ca957c37fc8ac37709e8fb80ea0c671716cdd9a4999e20",
+    "files": 22,
+    "definition": "sha256 of UTF-8 text with one line \"<file name> <sha256 of the file>\" per pdf and png output, each line ended by a newline, lines sorted by file name"
+  },
+  "independent_check": {
+    "what": "a separate checker, kept outside figures/, re-read every pdf and png pair with PyMuPDF and Pillow and every text file under figures/, and looked for the banned lexicon, the leak fragments and stray caches",
+    "runs": [
+      "2026-12-09 13:54 EST",
+      "2026-12-09 14:58 EST"
+    ],
+    "problems": 0,
+    "min_text_pt": 7.0,
+    "outputs_digest": "e4ed0e4addee52adb2ca957c37fc8ac37709e8fb80ea0c671716cdd9a4999e20",
+    "matches_current_outputs": true
+  },
+  "determinism": {
+    "environment": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1, python -B",
+    "figure_scripts": "each of the 11 figure scripts was run twice; the pdf and png bytes matched",
+    "extract_data": "extract_data.py was run twice; its outputs matched byte for byte",
+    "plate_sidecars": "the fig10 sidecar matched across runs; a re-run of the fig01 script (14:27 to 14:32 EST) reproduced its outputs byte for byte",
+    "solver_run": "run_instrumented_fea.py was run once for the committed data; fields_that_vary in each data record lists the timing fields that differ from run to run",
+    "manifest": "two runs of build_manifest.py write byte-identical files"
+  },
+  "evidence_notes": [
+    {
+      "source": "evidence/carbon_audit.md:17",
+      "note": "The carbon audit quotes element counts of 19 930 and 55 028. The pinned carrier and hip meshes at h = 2.0 mm have 34 369 and 58 681 hexahedra (figures/data/extract_summary.json#fig06). Check which meshes the audit counts describe before they are quoted next to the figures.",
+      "pinned_citations": [
+        "dog1@27fecef:docs/decisions.md:2562",
+        "dog1@27fecef:docs/decisions.md:2564",
+        "dog1@27fecef:docs/decisions.md:2554"
+      ]
+    }
+  ],
+  "checks": [
+    "pdf and png outputs re-read and checked (figures[].pdf.checks, figures[].png.checks); plate sidecars checked against their outputs",
+    "every discrepancy re-derived from the sections, the data and the pinned commit on each build",
+    "every data file traced to its producer and consumers; solver, mesh and extraction values re-checked (data_checks); sha256 values in the data compared with the pinned blobs",
+    "every dog1, paper, design-system and figures/ reference under figures/ resolves, with line ranges inside the file (citation_checks); this file passes the same check",
+    "house audit: 73 checks, 0 failed (audit)",
+    "pdf and png bytes equal to the checked outputs digest (outputs_digest)",
+    "no banned, leakage or evidence-required words outside the fields that quote the sections (needle, caption_start, include_markup, tex_stale_needles, banned_lexicon_hits); no model names and no home-directory paths anywhere in this file",
+    "figures/ holds the 22 outputs, the 2 plate sidecars, data/ and src/ and nothing else; no bytecode caches"
+  ]
+}

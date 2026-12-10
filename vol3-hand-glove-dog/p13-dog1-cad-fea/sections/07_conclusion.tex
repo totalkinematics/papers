@@ -1,0 +1,19 @@
+% =============================================================================
+% File: sections/07_conclusion.tex
+% =============================================================================
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This monograph demonstrates that coupling parametric CAD directly to a zero-dependency voxel-Q6, SA-AMG-PCG, and unilateral bore-contact verification stack turns sub-millimetre structural compliance into an executable pre-fabrication gate.
+At pinned commit \texttt{27fecef}, the \texttt{dog1} stack resolves housing compliance, shaft-to-bore contact, composite-drum stiffness partitioning, and bolted-joint shear within a single automated test suite, confirming that gated capstan gap losses clear the \tkqty{0.800}{\milli\meter} ceiling across every executed mesh while exposing thirteen strict expected failures before any part is ordered or fabricated.
+
+Four concrete pre-fabrication steps follow directly from this audit:
+\begin{enumerate}
+  \item \emph{Close numerical and manifest hygiene items.} Add a $h = \tkqty{1.5}{\milli\meter}$ carrier refinement level, expose native per-iteration residual and active-set logging inside the committed solver, add the post-QP pinned-scissor non-empty-contact guard at \tkpath{cad/build_carrier.py:1795}, align the hip monolithic shaft root to $z_0 = -\tkqty{5.0}{\milli\meter}$, and add a \tkpath{PRINT_STATUS} column to \tkpath{stl/manifest.csv}.
+  \item \emph{Execute the D59 path-(b) mechanical redraw.} Replace cantilevered path-(a) shafts with bell-mounted 7-wrap turned 6061 aluminum small drums and bolted outboard \texttt{693} bearing bridges, upgrade the front ab/ad bearings, add positive steel dowel shear keys at the hip and $x = 0$ interfaces, resolve FOC driver packaging clashes, and close all thirteen strict \texttt{xfail}s through geometry rather than relaxed gates.
+  \item \emph{Calibrate polymer and joint allowables on bench coupons.} Fabricate and test polymer tensile and interlayer coupons, structural epoxy lap-shear specimens, and a single carrier-and-drum test rig to replace literature modulus knockdowns ($0.75\times$) and friction assumptions ($\mu = 0.25$) with empirical measurements.
+  \item \emph{Proceed to full fabrication and control integration.} Once every pre-fabrication hold closes and coupon calibrations hold, manufacture the full quadruped and integrate it with the companion causal embedded control stack~\cite{tk2026p14}.
+\end{enumerate}
+
+No physical \texttt{dog1} hardware has been ordered, printed, machined, or assembled yet; all results presented here establish a transparent, reproducible pre-fabrication baseline.

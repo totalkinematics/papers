@@ -1,0 +1,95 @@
+% =============================================================================
+% File: sections/03_mechanism_and_cad.tex
+% =============================================================================
+
+\section{\texttt{dog1} mechanism and parametric CAD}
+\label{sec:mechanism_cad}
+
+This section defines the mechanical layout, coaxial five-bar leg kinematics, \num{9.6}:1 synthetic-rope capstan stage, four structural rope load states, and single-source print set and bill of materials of \texttt{dog1} at commit \texttt{27fecef}.
+Every geometric dimension, material estimate, and mass rollup reported here comes strictly from parametric CAD and rigid-body simulation rather than physical hardware.
+
+\subsection{Architecture and coaxial five-bar legs}
+\label{sec:mech_arch}
+
+The \texttt{dog1} quadruped (\cref{fig:fig01_hero_cad_plate}) is a \num{12}-joint articulated robot comprising four symmetric coaxial five-bar legs.
+Each leg is driven by three brushless pancake actuators (abduction/adduction, front crank~A, and rear crank~B) through independent \num{9.6}:1 synthetic-rope capstan stages.
+The body coordinate frame places its origin on the torso horizontal mid-plane (\tkqty{55.0}{\milli\meter} above the chassis floor), with $+X$ forward, $+Y$ left, and $+Z$ upward.
+Hip-to-hip spacing is \tkqty{380.0}{\milli\meter} longitudinally by \tkqty{180.0}{\milli\meter} laterally around a \tkqty{110.0}{\milli\meter}-tall chassis core, giving an overall CAD envelope of \tkqty{579.4}{\milli\meter} in length ($2 \times \tkqty{289.7}{\milli\meter}$) and approximately \tkqty{405}{\milli\meter} in width.
+The central chassis core (\tkqty{320.0}{\milli\meter} long by \tkqty{100.0}{\milli\meter} wide, \tkqty{4.0}{\milli\meter} walls and floor, \tkqty{8.0}{\milli\meter} end walls) splits at $x = 0$ into front and rear \tkqty{160.0}{\milli\meter} halves for \tkqty{220}{\milli\meter}-bed printability.
+Those two halves join across a \tkqty{10.0}{\milli\meter} split flange (\tkqty{5.0}{\milli\meter} per half) via six $\mathrm{M4}\times 20$ fasteners at $y = \pm\tkqty{40.0}{\milli\meter}$ and $z \in \{-40.0, 0.0, +40.0\}\,\tkunit{\milli\meter}$.
+Above the core sits a $200.0 \times 100.0 \times 45.0\,\tkunit{\milli\meter}$ electronics enclosure (\tkqty{2.4}{\milli\meter} walls, \tkqty{3.0}{\milli\meter} floor and lid) sized for a Raspberry~Pi~4 Model~B (\tkqty{4}{\giga\byte}, rev.~1.1) cooled by a \tkqty{30}{\milli\meter} \tkqty{5}{\volt} lid exhaust fan venting into a \tkqty{15.0}{\milli\meter} clearance channel below the battery cradle ($z_{\mathrm{bottom}} = \tkqty{118.0}{\milli\meter}$).
+The cradle accommodates an unverified nominal envelope estimate for a \tkqty{24}{\volt}, \tkqty{4}{\ampere\hour} Kobalt \texttt{KB 424-03} battery pack ($115 \times 130 \times 85\,\tkunit{\milli\meter}$, \tkqty{0.82}{\kilogram} plus \tkqty{0.12}{\kilogram} adapter), with five external $+X$ wall tie pads carrying an \texttt{XT90-S} anti-spark loop key and a \tkqty{40}{\ampere} inline fuse holder.
+
+Each leg implements a planar coaxial five-bar linkage in the sagittal plane with an optimized \num{2}:3 link ratio~\cite{lynch2017modernrobotics}: upper crank links of length $c = \tkqty{120.0}{\milli\meter}$ and distal lower links of length $d = \tkqty{180.0}{\milli\meter}$, mounted at lateral hip offset $e = \tkqty{45.0}{\milli\meter}$ and vertical hip pivot offset $h_{\mathrm{hip}} = \tkqty{35.0}{\milli\meter}$.
+A \tkqty{40.0}{\milli\meter}-diameter squash-ball foot sits at offset $m = \tkqty{25.0}{\milli\meter}$ and angle $\phi = \tkqty{15.0}{\degree}$ beyond the knee pin, with lateral foot offset \tkqty{34.0}{\milli\meter} outboard of the rear distal link mid-plane (\tkqty{92.5}{\milli\meter} outboard of the ab/ad axis; $y_{\mathrm{foot}} = \tkqty{182.5}{\milli\meter}$ from the sagittal mid-plane).
+At the zero pose, leg reach is \tkqty{245.0}{\milli\meter}, yielding a nominal standing height of \tkqty{300.0}{\milli\meter} and torso ground clearance of \tkqty{237.0}{\milli\meter} beneath the lowest hip saddle at $z = -\tkqty{63.0}{\milli\meter}$.
+Individual joint limits are $\pm\tkqty{30.0}{\degree}$ for abduction/adduction and $\pm\tkqty{60.0}{\degree}$ for cranks~A and~B.
+Coupled five-bar workspace guards enforce crank spread $\theta_A - \theta_B \in [\tkqty{20.0}{\degree}, \tkqty{140.0}{\degree}]$, mean leg angle $|(\theta_A + \theta_B)/2| \le \tkqty{45.0}{\degree}$, and a toward-centre limit of \tkqty{20.0}{\degree} so front and rear legs clear the battery cradle and same-side neighbors (gait-neutral foot at $x = \tkqty{230.0}{\milli\meter}$; full forward stride at $x = \tkqty{330.0}{\milli\meter}$).
+Across the stand, trot, and centre-of-mass-shift workspace, contralateral foot clearance remains $\ge \tkqty{68}{\milli\meter}$; simultaneous unguarded inward adduction in manual joint-slider mode crosses the sagittal midline past approximately $-\tkqty{23}{\degree}$ ($-\tkqty{28.9}{\degree}$ at zero pitch).
+
+The bottom-up CAD mass estimate uses \tkqty{75}{\percent} effective infill (\tkqty{1.27}{\gram\per\centi\meter\cubed} PETG, \tkqty{1.24}{\gram\per\centi\meter\cubed} PLA+) and \tkqty{100}{\percent} infill for PET-CF (\tkqty{1.30}{\gram\per\centi\meter\cubed}), synchronized to \tkpath{stl/manifest.csv}.
+Total modeled mass is \tkqty{8.940}{\kilogram} against a \tkqty{9.71}{\kilogram} baseline-motor target formula: four corner leg assemblies (\tkqty{1.155}{\kilogram} each, including \tkqty{0.71}{\kilogram} carrier structure), two hip assemblies (\tkqty{0.800}{\kilogram} each including motors, \tkqty{0.54}{\kilogram} hip block), battery and adapter (\tkqty{0.940}{\kilogram}), electronics box and Pi~4 (\tkqty{0.506}{\kilogram}), and core, cradle, and miscellaneous hardware (\tkqty{1.274}{\kilogram}).
+Running \texttt{python -m sim.model --check} at commit \texttt{27fecef} confirms single-source parity between CAD parameters and the MuJoCo rigid-body simulation~\cite{todorov2012mujoco}: \num{21} bodies, \num{21} joints, \num{12} actuators, \num{4} closed-loop knee constraints, and total model mass \tkqty{8.940}{\kilogram} (\tkqty{4.320}{\kilogram} torso plus \tkqty{1.155}{\kilogram} per leg).
+That simulation check yields \tkqty{0.0003}{\milli\meter} maximum forward-kinematics error, \tkqty{0.0002}{\milli\meter} knee-loop closure residual, and a \tkqty{2}{\second} quiet-stand equilibrium height of \tkqty{292.960}{\milli\meter} (roll \tkqty{0.000}{\degree}, pitch \tkqty{0.048}{\degree}, lateral drift \tkqty{0.624}{\milli\meter}, peak stand torque \tkqty{2.142}{\newton\meter}, \num{4}/\num{4} feet in contact).
+We emphasize that \tkqty{8.940}{\kilogram} is strictly a bottom-up CAD and simulation mass estimate, not a weighed hardware value.
+
+\subsection{The 9.6:1 capstan stage and its load states}
+\label{sec:capstan_stage}
+
+\begin{figure}[tbp]
+  \tkwidegraphic{figures/fig02_capstan_stage.pdf}
+  \caption{The \num{9.6}:1 capstan stage maps four deterministic strand-tension states directly onto sub-millimetre drum clearances and sleeved composite small-drum sections. (a)~To-scale planar geometry drawn from \texttt{cad/parameters.py} showing the small drum (\tkqty{13.5}{\milli\meter} core, \tkqty{20.5}{\milli\meter} flange OD, \tkqty{14.5}{\milli\meter} effective diameter), large sector (\tkqty{69.7}{\milli\meter} rim radius, \tkqty{8.0}{\milli\meter} radial rim band, \tkqty{139.2}{\milli\meter} effective diameter), \tkqty{80.95}{\milli\meter} centre distance (\tkqty{1.0}{\milli\meter} running gap), \tkqty{39.626}{\degree} external tangent angle, \tkqty{51.6}{\milli\meter} free strand, five wraps at \tkqty{1.3}{\milli\meter} pitch, and sector sweeps (\tkqty{229.25}{\degree} pitch, \tkqty{159.25}{\degree} ab/ad); centre inset shows axial cross-sections sliced from committed small-drum STLs ($A = \tkqty{17.5}{\milli\meter}$, $B = \tkqty{35.5}{\milli\meter}$) with the \tkqty{8.00}{\milli\meter}~H7 bore and $8\times \tkqty{5}{\milli\meter}$ 304 stainless steel sleeve. (b)~Paired strand tensions for the four committed structural load states (preload, working, hard landing at \tkqty{21.76}{\newton\meter}, and slack-out at \tkqty{24.01}{\newton\meter}) alongside the modeled joint torque cap $T_{\max} = 1.09 \times 9.6 \times 0.9 = \tkqty{9.4176}{\newton\meter}$. All quantities are design-stage CAD parameters and analytical load cases; no physical rope tensions exist.}
+  \label{fig:fig02_capstan_stage}
+\end{figure}
+
+Every actuated joint uses a single-stage synthetic-rope capstan reduction (\cref{fig:fig02_capstan_stage}a) designed around \tkqty{1.0}{\milli\meter}-diameter Dyneema cord (Robline SK78 in the BOM, substituting for out-of-stock DM20) and \texttt{MAD 5008 EEE V2.0} \num{170}~KV (\num{170}~RPM/\tkunit{\volt}) brushless motors paired with \texttt{Makerbase MKS XDrive Mini} field-oriented control (FOC) drivers.
+Each motor has \tkqty{56.0}{\milli\meter} diameter, \tkqty{30.7}{\milli\meter} height including bell stub, \tkqty{130}{\gram} mass, \tkqty{195}{\milli\ohm} phase resistance, four M3 mounts on a \tkqty{25.0}{\milli\meter} bolt circle, and a \tkqty{5.0}{\milli\meter} internal shaft carried on \texttt{685ZZ}/\texttt{695ZZ} bearings.
+Effective rope-centreline diameters are $D_{\mathrm{small}} = \tkqty{14.5}{\milli\meter}$ ($r_{\mathrm{small}} = \tkqty{7.25}{\milli\meter}$, core root \tkqty{13.5}{\milli\meter}, flange OD \tkqty{20.5}{\milli\meter}, flange thickness \tkqty{2.0}{\milli\meter}, \num{5} wraps at \tkqty{1.3}{\milli\meter} pitch over a \tkqty{6.5}{\milli\meter} wrap length with a \tkqty{1.4}{\milli\meter} cross-hole; note the open D47 core-length hold in \cref{sec:open_xfails}) and $D_{\mathrm{large}} = \tkqty{139.2}{\milli\meter}$ ($r_{\mathrm{large}} = \tkqty{69.6}{\milli\meter}$, rim outer radius \tkqty{69.7}{\milli\meter}, radial rim band \tkqty{8.0}{\milli\meter}, axial rim face width \tkqty{9.0}{\milli\meter}, \tkqty{5.0}{\milli\meter} web).
+Their ratio gives the exact capstan reduction in \cref{eq:capstan_ratio}:
+\begin{equation}
+  G_{\mathrm{cap}} = \frac{D_{\mathrm{large}}}{D_{\mathrm{small}}} = \frac{139.2}{14.5} = 9.6.
+  \label{eq:capstan_ratio}
+\end{equation}
+Enforcing a nominal running gap $g_{\mathrm{run}} = \tkqty{1.0}{\milli\meter}$ between the small-drum flange ($R_{\mathrm{fl}} = \tkqty{10.25}{\milli\meter}$) and the large-drum rim ($R_{\mathrm{rim}} = \tkqty{69.7}{\milli\meter}$) fixes the centre distance at $d_c = 69.7 + 10.25 + 1.0 = \tkqty{80.95}{\milli\meter}$.
+The resulting external tangent angle is $\theta_{\mathrm{tan}} = \arccos\!\bigl((139.2 - 14.5)/(2 \times 80.95)\bigr) = \tkqty{39.626}{\degree}$ (exact value \tkqty{39.625584}{\degree} in \tkpath{cad/parameters.py}), with each free strand spanning \tkqty{51.6}{\milli\meter}.
+Large-drum sector arcs span \tkqty{229.25}{\degree} for pitch joints ($120^\circ + 2\theta_{\mathrm{tan}} + 2\times 15^\circ$) and an asymmetric \tkqty{159.25}{\degree} for ab/ad joints ($60^\circ + 2\theta_{\mathrm{tan}} + 15^\circ + 5^\circ$), trimming the fixed-end land to \tkqty{5.0}{\degree} so all four carriers clear Pitch Motors~A and~B with all six hex-socket anti-rotation walls intact.
+Front pitch motors sit at clock angles \tkqty{125.0}{\degree} (Joint~A) and \tkqty{170.0}{\degree} (Joint~B; rear mirrored at $360^\circ - \psi$), maintaining \tkqty{5.96}{\milli\meter} motor-to-motor clearance ($\ge \tkqty{3.0}{\milli\meter}$), \tkqty{2.03}{\milli\meter} rim-to-body axial clearance ($\ge \tkqty{2.0}{\milli\meter}$), and \tkqty{2.42}{\milli\meter} minimum swept clearance against the time-of-flight sensor bracket.
+Front ab/ad drives are clocked at \tkqty{197.5}{\degree} on staggered axial planes ($x_0 = \tkqty{215.0}{\milli\meter}$ left, motor facing aft; $x_0 = \tkqty{225.0}{\milli\meter}$ right, motor facing forward).
+
+Un-sleeved PET-CF small drums failed earlier inter-layer bending checks (\cref{sec:ver_slip_core}), so both small drums---\allowbreak \tkpath{capstan_small_drum_a} (\tkqty{17.5}{\milli\meter} overall length, 8~units) and \tkpath{capstan_small_drum_b} (\tkqty{35.5}{\milli\meter} overall length, 4~units, adding an \tkqty{18.0}{\milli\meter} stepped hub extension across the dual rope planes)---\allowbreak incorporate a full-length \tkqty{8.00}{\milli\meter}~H7-reamed bore.
+Each bore bonds to a cold-drawn (weld-free) $8\times \tkqty{5}{\milli\meter}$ 304 stainless steel sleeve with structural two-part epoxy, leaving a \tkqty{3.2}{\milli\meter} polymer outer clearance bore over the pre-tapped M3 set-screw hole.
+At the outboard end, a \tkqty{6.5}{\milli\meter}-long $5\times \tkqty{3}{\milli\meter}$ 304 stainless bushing carries a $3\times \tkqty{12}{\milli\meter}$ hardened steel dowel (\tkqty{5.5}{\milli\meter} protrusion) into an outboard \texttt{693ZZ} bearing.
+Using the vendor-tested motor torque of \tkqty{1.09}{\newton\meter} at \tkqty{20.6}{\ampere} and a \num{0.90} transmission efficiency factor, the modeled joint torque cap (decision D39) follows from \cref{eq:torque_cap}:
+\begin{equation}
+  T_{\mathrm{joint,max}} = 1.09 \times 9.6 \times 0.90 = \tkqty{9.4176}{\newton\meter}.
+  \label{eq:torque_cap}
+\end{equation}
+A linear torque-constant estimate ($K_t = 8.27/170 = \tkqty{0.0486}{\newton\meter\per\ampere}$) yields \tkqty{8.7}{\newton\meter}, superseding an earlier \tkqty{12}{\newton\meter} target that required \tkqtyrange{26.2}{28.6}{\ampere}.
+
+To connect transmission mechanics directly to structural sizing, four deterministic rope tension states (\cref{fig:fig02_capstan_stage}b) drive every carrier, hip, drum, and bearing calculation:
+\begin{enumerate}
+  \item \emph{Preload} ($T_1/T_2 = \num{100.0}/\tkqty{100.0}{\newton}$, zero net torque): net radial resultant $F_{\mathrm{rad}} = 200 \sin(\tkqty{39.626}{\degree}) = \tkqty{127.6}{\newton}$.
+  \item \emph{Working torque} ($T_1/T_2 = \num{167.7}/\tkqty{32.3}{\newton}$, \tkqty{135.4}{\newton} differential, \tkqty{9.42}{\newton\meter} large-drum torque): resultant $|F| = \tkqty{164.8}{\newton}$, small-drum torque $t_{\mathrm{wrk}} = \tkqty{981.65}{\newton\milli\meter}$.
+  \item \emph{Hard landing} ($T_1/T_2 = \num{345.0}/\tkqty{32.3}{\newton}$, \tkqty{21.76}{\newton\meter} large-drum torque with \tkqty{32.3}{\newton} residual slack tension): resultant $|F| = \tkqty{340.5}{\newton}$, small-drum torque $t_{32} = \tkqty{2267.1}{\newton\milli\meter}$.
+  \item \emph{Slack-out landing} ($T_1/T_2 = \num{345.0}/\tkqty{0.0}{\newton}$, \tkqty{24.01}{\newton\meter} back-drive torque at complete loss of slack-side preload): resultant $|F| = \tkqty{345.0}{\newton}$, small-drum torque $t_0 = \tkqty{2501.25}{\newton\milli\meter}$.
+\end{enumerate}
+
+\subsection{Single-source build, print set, and bill of materials}
+\label{sec:single_source_bom}
+
+A single parameter module (\tkpath{cad/parameters.py}, \num{926} lines) drives all seven CadQuery B-Rep builders (\tkpath{build_chassis}, \tkpath{build_ebox}, \tkpath{build_battery}, \tkpath{build_hip}, \tkpath{build_carrier}, \tkpath{build_leg}, and \tkpath{build_capstan}) plus the batch exporter (\tkpath{cad/export_all.py}).
+That same source feeds the swept motor-clearance checker, the MuJoCo generator (\tkpath{sim/model.py}), the firmware header generator (\tkpath{firmware/gen\_params.py}), and the control-app limit exporter (\tkpath{app/gen\_limits.py}), preventing parameter drift across mechanical and software subsystems~\cite{ore2017dimensional,tk2026p14}.
+
+Across two independent isolated export runs at commit \texttt{27fecef}, \tkpath{cad/export\_all.py} completed in \tkqtyrange{139.8}{172.1}{\second} under host load (\tkqtyrange{38}{46}{\second} unloaded, within its \tkqty{180}{\second} budget).
+The exporter generated \num{28} unique STL meshes (\num{53} total printable parts, \tkqty{4329.4}{\centi\meter\cubed} total solid volume) alongside \num{28} ISO~10303 STEP solids: \num{6} PLA+ parts at \tkqty{882.84}{\centi\meter\cubed}, \num{19} unique (\num{31} total) PETG parts at \tkqty{3399}{\centi\meter\cubed}, \num{2} unique (\num{12} total) PET-CF parts at \tkqty{36.08}{\centi\meter\cubed}, and \num{1} unique (\num{4} total) TPU~95A part at \tkqty{11.48}{\centi\meter\cubed}.
+Every STL is \tkqty{100}{\percent} byte-identical across runs and against committed \tkpath{stl/}, while STEP files match apart from their ISO-10303-21 header timestamp.
+Every mesh is watertight (\texttt{is\_watertight == True}), single-component with zero internal trapped voids (\texttt{Solids == 1}, \texttt{Shells == 1} upon STEP re-import), volume-matched within \tkqty{2}{\percent} of its B-Rep solid, and verified to fit a $220 \times 220 \times 250\,\tkunit{\milli\meter}$ build plate in its structural \texttt{PRINT\_UP} orientation.
+Design readiness, however, does not equal fabrication readiness.
+As shown in \cref{fig:fig10_print_set}, only \num{6} of the \num{28} unique parts (\texttt{cam\_mount}, \texttt{tof\_mount}, \texttt{ebox}, \texttt{ebox\_lid}, \texttt{leg\_crank}, and \texttt{leg\_foot\_cup}) are cleared to print in \tkpath{docs/assembly.md}, while the remaining \num{22} parts are held pending open structural and packaging decisions.
+In addition, an audit catch noted that \tkpath{stl/manifest.csv} lacks a \texttt{PRINT\_STATUS} column, so fabrication holds currently live in documentation rather than inside the machine-readable manifest.
+
+The validated \num{72}-row bill of materials (\tkpath{bom/bom.csv}, zero schema errors) totals \$\num{2506.45} as bought (assuming an already-owned Raspberry~Pi~4 at \$\num{0.00}) and \$\num{2561.45} at full single-unit replacement (\$\num{55.00} for the Pi~4).
+Both totals exceed the \$\num{2200.00} owner budget ceiling (D34/D46) by \$\num{306.45} (\tkqty{13.9}{\percent}) to \$\num{361.45}, and \tkpath{bom/total.py} exits non-zero solely on those two budget checks.
+Primary cost drivers are the twelve \texttt{MAD 5008} motors (\$\num{912.00}), twelve \texttt{MKS XDrive Mini} FOC drivers (\$\num{491.88}), filament (\$\num{154.92}), bearings (\$\num{138.93}), precision shafts and stainless tubes (\$\num{110.91}), the battery system (\$\num{96.83}), and \texttt{Loctite} \texttt{EA~E-20HP} toughened two-part structural epoxy (\tkqty{50}{\milli\liter}, \$\num{24.99}, row~62, replacing five-minute epoxy and banning anaerobic retaining compounds on PET-CF).
+A Round~10 audit catch noted that \texttt{EA E-20HP} (\tkqty{50}{\milli\liter}) is an industrial 2:1 dual-barrel cartridge sold without a 2:1 manual applicator gun or 2:1 static mixing nozzles, adding roughly \$\num{25}--\$\num{45} of shop dispensing tooling outside the 72-row unit BOM.
+Nothing in the BOM or print set has been ordered, printed, or fabricated.

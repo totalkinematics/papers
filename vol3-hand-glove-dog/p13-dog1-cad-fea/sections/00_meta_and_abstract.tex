@@ -1,0 +1,20 @@
+% =============================================================================
+% Paper 13 (Volume III): dog1 Capstan-Drive Quadruped Mechanics and Custom
+% Analytical/FEM Solvers
+% File: sections/00_meta_and_abstract.tex
+% Pinned snapshot: 27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5
+% =============================================================================
+
+\begin{abstract}
+Capstan cable reductions provide backdrivable, low-backlash quadruped joints without custom planetary gearsets.
+When their drums sit inside fused-filament-fabricated (FFF) polymer housings, however, rope seating and rotor-to-stator clearance depend on sub-mil\-li\-me\-tre structural compliance under rope tension, bore contact, and bearing slip.
+We present the mechanical architecture, parametric CAD, and gate-wired computational mechanics of \texttt{dog1}, a pre-fab\-ri\-ca\-tion 12-joint quadruped with coaxial five-bar legs (\tkqty{120}{\milli\meter} cranks and \tkqty{180}{\milli\meter} distal links) and \num{9.6}:1 Dyneema capstan stages (\tkqty{139.2}{\milli\meter} and \tkqty{14.5}{\milli\meter} effective diameters, \tkqty{1.0}{\milli\meter} rope, \tkqty{1.0}{\milli\meter} running gap).
+The bottom-up CAD and MuJoCo simulation mass estimate is \tkqty{8.940}{\kilogram}.
+Embedded directly inside the parametric build with zero external finite-element packages, the verification pipeline couples exact-volume ray-parity voxelization (\texttt{odd\_cols == 0}, $|V_{\mathrm{vox}}/V_{\mathrm{cad}} - 1| \le 0.04$), incompatible-mode Wilson~Q6 / Taylor--\allowbreak Beresford--\allowbreak Wilson~QM6 hexahedra with full eight-point Gauss stress recovery ($E_{\mathrm{eff}} = \tkqty{1575}{\mega\pascal}$ FFF-derated PETG), and a two-level 6-DOF rigid-body smoothed-ag\-gre\-ga\-tion AMG-PCG solver (\tkpath{_SAPCGSolver}).
+Static Schur condensation couples the 3D interface compliance onto four stepped two-body Euler--\allowbreak Bernoulli small-drum beams solved under unilateral bore contact via primal-dual active set (PDAS) with a strictly convex L-BFGS-B dual quadratic-pro\-gram\-ming fallback.
+Across computational verification, automated tests, and independent probes at pinned commit \texttt{27fecef}, \texttt{\_SAPCGSolver} matches direct sparse~LU to \num{7.2e-12} relative $L_2$ error with an \num{8.75}$\times$ probe speedup on the \num{130083}-DOF carrier mesh ($h = \tkqty{2.0}{\milli\meter}$), while an independent 2D circular-bore ADMM solve confirms the 1D box-sign contact model conservatively bounds circular-bore rocking by \tkqtyrange{0.36}{3.47}{\micro\meter}.
+Every gated capstan gap loss (total structural deflection under landing load closing the \tkqty{1.0}{\milli\meter} running gap) remains below the \tkqty{0.800}{\milli\meter} threshold across all executed meshes (carrier $h = \tkqty{2.0}{\milli\meter}$ and $4/3\,\tkunit{\milli\meter}$; hip $h = 2.0$, $1.5$, and \tkqty{1.25}{\milli\meter}), with worst carrier back-wall margin widening from \tkqty{2}{\micro\meter} to \tkqty{170}{\micro\meter}.
+The principal limitations are physical and architectural: no \texttt{dog1} hardware has been ordered, printed, machined, or assembled, thirteen strict expected-failure (\texttt{xfail}) holds remain open in the eight-file CAD, BOM, and clash suite (\num{95} passed, \num{1} skipped, \num{13} strict \texttt{xfail}s, plus one firmware \texttt{xfail}), and only \num{6} of \num{28} unique STLs are cleared to print.
+\end{abstract}
+
+{\small\raggedright\noindent\llap{\tklabel{Keywords}\hspace{\tkhang}}capstan-drive quadruped, coaxial five-bar leg, parametric CAD verification, exact-volume ray-parity voxelization, Wilson Q6/QM6 hexahedral finite elements, smoothed-aggregation algebraic multigrid, primal-dual active set, unilateral bore contact, pre-fabrication structural gating.\par}

@@ -1,0 +1,183 @@
+{
+  "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+  "tools": {
+    "python": "3.12.13",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2",
+    "tk_plot_style": "1.0",
+    "scipy": "1.18.1",
+    "trimesh": "5.2.1",
+    "cadquery": "2.8.0",
+    "PIL": "13.0.0"
+  },
+  "fig06": {
+    "carrier_hex": {
+      "h2.0": 34369,
+      "h4/3": 118953,
+      "citation": [
+        "dog1@27fecef:docs/decisions.md:2562",
+        "dog1@27fecef:docs/decisions.md:2564"
+      ]
+    },
+    "carrier_dof_h2.0": {
+      "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+      "source": "dog1@27fecef:cad/build_carrier.py:988",
+      "call": "_carrier_fea_setup(carrier_front(1), 2.0, 1)",
+      "voxel_mm": 2.0,
+      "elements": 34369,
+      "nodes": 43361,
+      "dof_total": 130083,
+      "boss_nodes": 792,
+      "pad_a_nodes": 183,
+      "pad_b_nodes": 183,
+      "vol_ratio": 0.9853536719845176,
+      "odd_cols": 0,
+      "sapcg_free_dof": [
+        127707,
+        129534
+      ],
+      "sapcg_fixed_dof": [
+        2376,
+        549
+      ],
+      "boss_fixed_dof": 2376,
+      "wall_s_this_run": 22.0
+    },
+    "hip_hex": {
+      "h2.0": 58681,
+      "h1.5": 136367,
+      "h1.25": 235760,
+      "citation": "dog1@27fecef:docs/decisions.md:2554"
+    },
+    "carrier_drop_pct": {
+      "min": 18.4,
+      "max": 21.3,
+      "documented": "~16-21%",
+      "citation": "dog1@27fecef:docs/decisions.md:2564"
+    },
+    "factor105": {
+      "citation": "dog1@27fecef:cad/build_hip.py:1836",
+      "test": "dog1@27fecef:tests/test_audit_20261207_cad.py:1020"
+    },
+    "gate_mm": 0.8,
+    "gate_rule": "0.80 x CAPSTAN_RUNNING_GAP (1.0 mm), the same limit in the carrier and hip gates",
+    "gate_citation": [
+      "dog1@27fecef:cad/build_carrier.py:2134",
+      "dog1@27fecef:cad/build_hip.py:1835",
+      "dog1@27fecef:cad/parameters.py:157"
+    ]
+  },
+  "fig09": {
+    "strict_xfail_inventory": [
+      {
+        "test": "tests/test_audit_20261207_cad.py::test_motor_and_small_drum_assembly_clearance_no_deadlock",
+        "decorator": "dog1@27fecef:tests/test_audit_20261207_cad.py:714",
+        "shown": true
+      },
+      {
+        "test": "tests/test_audit_20261207_cad.py::test_front_6801_within_branded_c0_under_d50_landing_full_stride_x330",
+        "decorator": "dog1@27fecef:tests/test_audit_20261207_cad.py:1148",
+        "shown": true
+      },
+      {
+        "test": "tests/test_audit_20261207_cad.py::test_hip_block_elastic_core_washer_pads_only_within_80pct_running_gap",
+        "decorator": "dog1@27fecef:tests/test_audit_20261207_cad.py:1172",
+        "shown": true
+      },
+      {
+        "test": "tests/test_audit_20261207_cad.py::test_unkeyed_m4_hip_shear_slip_and_x0_chassis_splice_within_limits",
+        "decorator": "dog1@27fecef:tests/test_audit_20261207_cad.py:1188",
+        "shown": true
+      },
+      {
+        "test": "tests/test_audit_20261207_cad.py::test_small_drum_bearings_and_set_screw_pin_within_static_c0_under_d50_landing",
+        "decorator": "dog1@27fecef:tests/test_audit_20261207_cad.py:1616",
+        "shown": true
+      },
+      {
+        "test": "tests/test_audit_20261207_cad.py::test_small_drum_b_path_a_working_fatigue_sf_reaches_1_5",
+        "decorator": "dog1@27fecef:tests/test_audit_20261207_cad.py:1650",
+        "shown": true
+      },
+      {
+        "test": "tests/test_bom.py::test_check3_both_totals_within_budget",
+        "decorator": "dog1@27fecef:tests/test_bom.py:22",
+        "shown": true
+      },
+      {
+        "test": "tests/test_bom.py::test_total_script_passes",
+        "decorator": "dog1@27fecef:tests/test_bom.py:59",
+        "shown": false
+      },
+      {
+        "test": "tests/test_cad.py::test_the_fuse_sits_within_150_mm_of_the_adapter",
+        "decorator": "dog1@27fecef:tests/test_cad.py:57",
+        "shown": true
+      },
+      {
+        "test": "tests/test_cad.py::test_the_rope_surface_clears_the_drum_off_the_cap",
+        "decorator": "dog1@27fecef:tests/test_cad.py:194",
+        "shown": true
+      },
+      {
+        "test": "tests/test_firmware.py::test_the_stride_leaves_room_for_the_full_balance_shift",
+        "decorator": "dog1@27fecef:tests/test_firmware.py:1335",
+        "shown": false
+      },
+      {
+        "test": "tests/test_rope_travel.py::test_small_drum_core_holds_the_wraps_and_the_travel",
+        "decorator": "dog1@27fecef:tests/test_rope_travel.py:26",
+        "shown": true
+      }
+    ],
+    "not_shown": [
+      {
+        "test": "tests/test_bom.py::test_total_script_passes",
+        "decorator": "dog1@27fecef:tests/test_bom.py:59",
+        "shown": false
+      },
+      {
+        "test": "tests/test_firmware.py::test_the_stride_leaves_room_for_the_full_balance_shift",
+        "decorator": "dog1@27fecef:tests/test_firmware.py:1335",
+        "shown": false
+      }
+    ]
+  },
+  "fig10": {
+    "parts": 28,
+    "qty": 53,
+    "volume_cm3": 4329.4,
+    "cleared": [
+      "cam_mount",
+      "ebox",
+      "ebox_lid",
+      "leg_crank",
+      "leg_foot_cup",
+      "tof_mount"
+    ],
+    "cleared_citation": "dog1@27fecef:docs/assembly.md:69-73",
+    "cleared_proviso": "after regenerating stl/ from this revision and measuring the section 7 parts for cam_mount and ebox_lid (docs/assembly.md)",
+    "manifest_sha256": "de067d2789657f031e4a3d165eb62d663a0b8abd408bb6fd86a62cea837f949a",
+    "stl_tolerance": {
+      "linear_mm": 0.05,
+      "angular_rad": 0.2,
+      "citation": "dog1@27fecef:cad/parameters.py:552-553"
+    }
+  },
+  "fig11": {
+    "tsv": "scratch/2026-12-07-tk-full-audit/council_scores.tsv",
+    "filter": "repo=dog1, slice=cad-docs, round 2-10",
+    "rows_read": 27,
+    "rows_sha256": "1104cebcd2c31085b8f0ec8e760af6b022130142ac5aa9f74edb51bc7be51ab3",
+    "rows_sha256_definition": "sha256 of the matching rows, sorted by (round, seat_model), each written as its fields in table column order joined by tabs and ended by a newline; no header line",
+    "whole_file_hash": "not recorded: the table is append-only and shared, so its hash changes with every append",
+    "later_rounds": "dog1 cad-docs rows from round 11 on fall outside the filter and are not read"
+  },
+  "counts": {
+    "fig06": 40,
+    "fig07": 14,
+    "fig08": 12,
+    "fig09": 12,
+    "fig09_side": 6
+  }
+}

@@ -1,0 +1,174 @@
+% =============================================================================
+% File: sections/05_verification_studies.tex
+% =============================================================================
+
+\section{Verification studies}
+\label{sec:verification}
+
+This section reports the computational verification evidence at commit \texttt{27fecef}: solver cross-checks against direct sparse~LU and 2D circular-bore ADMM, carrier and hip-block mesh-refinement studies, Gauss-point corner-stress trends, bore-slip sensitivity, elastic-core coupling, composite-drum modulus sweeps, and bolted-joint and bearing checks.
+Every result below derives from deterministic software execution---\allowbreak finite-element runs, analytical derivations, automated tests, or independent probes---\allowbreak with zero physical hardware measurements.
+
+\subsection{Solver cross-checks}
+\label{sec:ver_crosschecks}
+
+\begin{table}[tbp]
+  \centering
+  \caption{Solver cross-validation and equilibrium verification checks at commit \texttt{27fecef}. Provenance codes: \textbf{R} independent reviewer probe, \textbf{T} committed unit or integration test, \textbf{G} automated production gate. Wall-clock timings are machine-dependent and reflect the probe host only.}
+  \label{tab:t2_solver_crosschecks}
+  \small
+  \begin{tkwidebox}%
+  \begin{tabularx}{\tkwidewidth}{@{}P{0.34\tkwidewidth}L c@{}}
+    \toprule
+    \tklabel{Verification check} & \tklabel{Quantitative result} & \tklabel{Prov.} \\
+    \midrule
+    SA-PCG vs.\ direct \texttt{splu}, carrier Joint~B ($h = \tkqty{2.0}{\milli\meter}$, \num{130083} total / \num{127707} free DOF, \texttt{boss\_fixed}) & Rel.\ $L_2 = \num{7.2e-12}$, rel.\ $\max = \num{5.0e-11}$, load-node rel.\ $\num{3.5e-12}$, PCG res.\ $\le \num{9.8e-10}$ (34 instrumented RHSs, $< 10^{-9}$ probe); \tkqty{28.5}{\second} vs.\ \tkqty{249.4}{\second} (\num{8.75}$\times$, probe host) & R \\
+    SA-PCG vs.\ direct \texttt{splu}, carrier Joint~B (\texttt{padB\_fixed}, \num{129534} free DOF) & Rel.\ $L_2 = \num{1.1e-11}$ & R \\
+    PDAS vs.\ L-BFGS-B dual QP parity (\tkpath{test_audit_20261207_cad.py:2307-2334}) & \num{32} combinations ($2 \times 4 \times 4$), $\mathrm{KKT} \le \tkqty{1e-9}{\milli\meter}$, $|\Delta g| < \tkqty{1e-10}{\milli\meter}$ on synthetic $12\times 12$ compliance; 4224 production solves 100\% PDAS ($\le 7$ iters) & T \\
+    1D box-sign vs.\ exact 2D circular-bore ADMM ($24\times 12$ azimuths, $\mathrm{rtol}=10^{-11}$) & 1D conservative by $+\tkqty{3.47}{\micro\meter}$ (\texttt{static\_pinned}), $+\tkqty{2.56}{\micro\meter}$ (\texttt{backwall\_series}), $+\tkqty{0.36}{\micro\meter}$ (\texttt{static\_clamped}) & R \\
+    Production monolithic 3D moment equilibrium & Carrier $\le \tkqty{0.268}{\newton\milli\meter}$ (FL) / $\le \tkqty{0.361}{\newton\milli\meter}$ (FR); hip \tkqty{0.144}{\newton\milli\meter} ($h=\tkqty{2.0}{\milli\meter}$) / \tkqty{0.042}{\newton\milli\meter} ($h=\tkqty{1.5}{\milli\meter}$); gate $<\tkqty{1.0}{\newton\milli\meter}$ & G \\
+    Cantilever-box Q6/QM6 element test (Timoshenko reference) & Pass tolerances: \tkqty{10}{\percent} stiffness, \tkqty{3}{\percent} volume, \tkqty{15}{\percent} outer-fiber GP stress (achieved values not logged) & T \\
+    Independent carrier reproduction ($h = \tkqty{2.0}{\milli\meter}$ and $h = 4/3\,\tkunit{\milli\meter}$) & Reproduced independently ($h = 4/3\,\tkunit{\milli\meter}$ in \tkqty{571}{\second}, probe host) & R \\
+    \bottomrule
+  \end{tabularx}%
+  \end{tkwidebox}
+\end{table}
+
+\Cref{tab:t2_solver_crosschecks} summarizes all solver cross-validation checks at commit \texttt{27fecef}.
+On the production front-left carrier Joint~B mesh ($h = \tkqty{2.0}{\milli\meter}$, \num{34369} hexahedra, \num{130083} total DOFs prior to Dirichlet constraints), an independent direct-solve probe comparing \texttt{\_SAPCGSolver} against \tkpath{scipy.sparse.linalg.splu} recorded \num{7.2e-12} relative $L_2$ solution error on \tkpath{boss_fixed} (\num{127707} free DOFs; relative max error \num{5.0e-11}, load-node mean relative error \num{3.5e-12}) and \num{1.1e-11} on \tkpath{padB_fixed} (\num{129534} free DOFs)~\cite{higham2002accuracy}.
+Wall-clock solve time dropped from \tkqty{249.4}{\second} (\texttt{splu}) to \tkqty{28.5}{\second} (\texttt{\_SAPCGSolver}), an \num{8.75}$\times$ speedup on that probe host.
+Because memory RSS was not logged in the probe output, we omit docstring memory-reduction claims.
+An instrumented out-of-tree run at commit \texttt{27fecef} matching the committed solver bitwise (\texttt{parity\_max\_abs} $= 0.0$) captured all four SA-PCG calls (\num{34} right-hand sides total), confirming monotone geometric convergence to final relative residuals of \num{8.0e-10}--\num{9.8e-10} in \numrange{87}{99} iterations (\cref{fig:fig04_sapcg_residuals}).
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig04_sapcg_residuals.pdf}
+  \caption{All \num{34} right-hand sides across four \texttt{\_SAPCGSolver} calls converge below $\mathrm{rtol} = 10^{-9}$ in \numrange{87}{99} iterations on the $h = \tkqty{2.0}{\milli\meter}$ carrier mesh. Traces come from an instrumented run at commit \texttt{27fecef} matching the committed solution bitwise (\num{127707} boss-fixed and \num{129534} pad-fixed free DOFs out of \num{130083} total DOFs; final relative residuals \num{8.0e-10}--\num{9.8e-10}, two orders of magnitude below the $10^{-7}$ runtime-failure threshold).}
+  \label{fig:fig04_sapcg_residuals}
+\end{figure}
+
+For unilateral bore contact, the committed parity test (\tkpath{tests/test_audit_20261207_cad.py}, lines \num{2307}--\num{2334}) compares Stage~1 (PDAS) against Stage~2 (L-BFGS-B dual QP, invoked via \texttt{force\_pgs=True}) across \num{2} load cases $\times$ \num{4} motor rotational BCs $\times$ \num{4} gap/sign modes $= \num{32}$ combinations on a synthetic $12\times 12$ compliance matrix.
+The test asserts convergence, KKT violation $\le \tkqty{1e-9}{\milli\meter}$, and agreement $|\Delta g| < \tkqty{1e-10}{\milli\meter}$ (an inline comment calling this ``bit-for-bit'' overstates the \tkqty{1e-10}{\milli\meter} numerical tolerance).
+On the production $h = \tkqty{2.0}{\milli\meter}$ carrier (\cref{fig:fig05_pdas_contact}), the instrumented run recorded all \num{4224} production solves (\num{1024} at $c = \tkqty{0.025}{\milli\meter}$ and \num{3200} at $c = \tkqty{0.05}{\milli\meter}$, including all \num{1056} production \texttt{static\_pinned} solves).
+Every production solve converged on Stage~1 (PDAS) in at most \num{7} iterations with zero fallbacks and zero KKT violation, while zero-gap cases ($c = 0$) returned the direct bonded state before PDAS started.
+To exercise Stage~2 on production compliance matrices, the instrumented harness ran two forced L-BFGS-B re-solves (\texttt{force\_pgs=True}) on the governing gated \texttt{A+} back-wall \texttt{static\_pinned} solves: solve~\num{3957} ($c = \tkqty{0.05}{\milli\meter}$, Drum~B gap loss \tkqty{0.7981}{\milli\meter}) and solve~\num{3751} ($c = \tkqty{0.025}{\milli\meter}$, \tkqty{0.7930}{\milli\meter}).
+Both forced re-solves reproduced their PDAS source solves identically in gap loss and contact reactions (for completeness, the largest overall unconstrained \texttt{all4} production solve is solve~\num{3696} at \tkqty{0.8811}{\milli\meter}).
+
+\begin{figure}[tbp]
+  \tkwidegraphic{figures/fig05_pdas_contact.pdf}
+  \caption{Every production unilateral bore-contact solve converges on Stage~1 (PDAS) in at most \num{7} iterations, and clearance focuses bore contact at the $z = \tkqty{7.0}{\milli\meter}$ shaft tip. Instrumented carrier run at commit \texttt{27fecef} ($h = \tkqty{2.0}{\milli\meter}$): (a)~maximum KKT residual versus iteration across all \num{4224} production solves ($c = \tkqty{0.025}{\milli\meter}$ and \tkqty{0.05}{\milli\meter}; zero fallbacks; $c = 0$ returns the direct bonded state without iterating) overlaid with forced L-BFGS-B and active-set polish re-solves (\texttt{force\_pgs=True}) of governing gated \texttt{A+} solves~\num{3957} ($c = \tkqty{0.05}{\milli\meter}$, \tkqty{0.7981}{\milli\meter}) and~\num{3751} ($c = \tkqty{0.025}{\milli\meter}$, \tkqty{0.7930}{\milli\meter}); (b)~converged contact reactions along the \num{16} bore-overlap stations for governing solve~\num{3957} ($c = \tkqty{0.05}{\milli\meter}$, filled, contacting only at $z = \tkqty{7.0}{\milli\meter}$) versus its bonded $c = 0$ state, solve~\num{4226} (hollow, distributed across all \num{16} stations).}
+  \label{fig:fig05_pdas_contact}
+\end{figure}
+
+To verify the physical modeling assumption itself, an independent Round~10 probe formulated and solved the exact coupled 2D circular-bore non-penetration problem via alternating direction method of multipliers (ADMM) with Euclidean disk projection $\Pi_{\mathcal{B}(0,c)}$ at six axial stations ($z \in \{0.0, 2.0, 4.75, 19.0, 33.25, 38.0\}\,\tkunit{\milli\meter}$) across $24\times 12$ M3 set-screw clocking azimuths ($\mathrm{rtol} = 10^{-11}$).
+Under every \texttt{A+} boundary model, the committed 1D box-sign solver conservatively bounded the worst-azimuth 2D circular-bore deflection: \num{0.73939} vs.\ \tkqty{0.73592}{\milli\meter} ($+\tkqty{3.47}{\micro\meter}$) under \tkpath{static_pinned}, \num{0.72894} vs.\ \tkqty{0.72638}{\milli\meter} ($+\tkqty{2.56}{\micro\meter}$) under \tkpath{backwall_series}, and \num{0.62564} vs.\ \tkqty{0.62528}{\milli\meter} ($+\tkqty{0.36}{\micro\meter}$) under \tkpath{static_clamped}.
+On production FE interfaces, direct 3D moment-equilibrium residuals evaluated on converged monolithic reactions remain well below the \tkqty{1.0}{\newton\milli\meter} gate ($\le \tkqty{0.268}{\newton\milli\meter}$ FL and $\le \tkqty{0.361}{\newton\milli\meter}$ FR on carriers; \tkqty{0.144}{\newton\milli\meter} at $h = \tkqty{2.0}{\milli\meter}$ and \tkqty{0.042}{\newton\milli\meter} at $h = \tkqty{1.5}{\milli\meter}$ on hip blocks).
+
+\subsection{Carrier refinement at \texorpdfstring{$h = 2.0$ and $4/3\,\mathrm{mm}$}{h = 2.0 and 4/3 mm}}
+\label{sec:ver_carrier}
+
+\begin{figure}[tbp]
+  \tkwidegraphic{figures/fig06_refinement.pdf}
+  \caption{Refining the carrier lowers capstan gap loss by \tkqtyrange{16}{21}{\percent} so all series clear the \tkqty{0.800}{\milli\meter} gate, whereas hip gap loss rises with refinement within the $1.05\times$ factor and confirms that unconstrained \texttt{all4} hip winding breaches \tkqty{0.800}{\milli\meter}. Capstan gap loss versus element size $h$ (refinement runs left to right; vermilion dashed line at \tkqty{0.800}{\milli\meter}): (a)~front-left carrier at $h = \tkqty{2.0}{\milli\meter}$ (\num{34369} hex, \num{130083} total DOF) and $h = 4/3\,\tkunit{\milli\meter}$ (\num{118953} hex), where gated \texttt{A+} and unconstrained \texttt{all4} hollow series all fall below \tkqty{0.800}{\milli\meter} at $h = 4/3\,\tkunit{\milli\meter}$; (b)~front hip block at $h = 2.0$, $1.5$, and \tkqty{1.25}{\milli\meter} (\num{58681}, \num{136367}, and \num{235760} hex), where five of seven series rise monotonically and two (\texttt{static\_pinned}) are non-monotonic, every gated series stays within the $1.05\times$ factor at $h = \tkqty{2.0}{\milli\meter}$ (open diamonds), and unconstrained \texttt{all4} \texttt{coupled\_clamped} (\tkqty{0.832}{\milli\meter}) and \texttt{coupled\_elast20k} (\tkqtyrange{0.804}{0.807}{\milli\meter}) rise above \tkqty{0.800}{\milli\meter} at $h = 1.5$ and \tkqty{1.25}{\milli\meter}. The carrier has two mesh levels only (a refinement check, not a convergence proof); all outputs are CAD/FEA simulation only.}
+  \label{fig:fig06_refinement}
+\end{figure}
+
+Aligning grid $Y$-faces to \tkqty{98.75}{\milli\meter} enables an exact-plate refinement check on the front-left pitch carrier from $h = \tkqty{2.0}{\milli\meter}$ (\num{2} elements across the \tkqty{4.0}{\milli\meter} motor plate; \num{34369} hexahedra, \num{130083} total DOF, $V_{\mathrm{vox}}/V_{\mathrm{cad}} = 0.985$) to $h = 4/3\,\tkunit{\milli\meter}$ (\num{3} elements across the plate; \num{118953} hexahedra, $V_{\mathrm{vox}}/V_{\mathrm{cad}} = 1.01048$, reproduced independently in \tkqty{571}{\second} on the probe host; complete rows in \cref{tab:t3_carrier_refinement}).
+As shown in \cref{fig:fig06_refinement}a, every gated \texttt{A+} Drum~B gap loss drops steeply under refinement as the finer mesh captures \tkqty{110.2}{\centi\meter\cubed} versus \tkqty{103.5}{\centi\meter\cubed} of outboard cheek volume and motor-plate rotational stiffness rises from $k_{\theta,B1}/k_{\theta,A1} = \num{354.8}/\tkqty{221.8}{\kilo\newton\milli\meter\per\radian}$ to \num{412.8}/\tkqty{250.6}{\kilo\newton\milli\meter\per\radian}:
+\begin{itemize}
+  \item Bearing-seat \texttt{A+} Drum~B coupled (\tkpath{clamped} / \tkpath{elast20k} / \tkpath{series}): \num{0.681} / \num{0.688} / \tkqty{0.693}{\milli\meter} $\to$ \tkqtyrange{0.561}{0.570}{\milli\meter}.
+  \item Bearing-seat \texttt{A+} Drum~B \tkpath{static_pinned} (\tkpath{gap0}/\tkpath{slip05}): \num{0.729}/\tkqty{0.739}{\milli\meter} $\to$ \num{0.595}/\tkqty{0.605}{\milli\meter}.
+  \item Back-wall sensitivity \texttt{A+} Drum~B \tkpath{coupled_series} (\tkpath{gap0}): \tkqty{0.736}{\milli\meter} $\to$ \tkqty{0.590}{\milli\meter}.
+  \item Back-wall sensitivity \texttt{A+} Drum~B \tkpath{static_pinned} (\tkpath{gap0}/\tkpath{slip025}/\tkpath{slip05}): \num{0.788}/\num{0.793}/\tkqty{0.798}{\milli\meter} $\to$ \num{0.620}/\num{0.625}/\tkqty{0.630}{\milli\meter}.
+\end{itemize}
+Pad-fixed $0.75\times$ FFF-derated stiffnesses at $h = \tkqty{2.0}{\milli\meter}$ clear both floors (\tkqty{532.3}{\newton\per\milli\meter} $\ge \tkqty{450}{\newton\per\milli\meter}$ on Joint~A; \tkqty{423.6}{\newton\per\milli\meter} FL and \tkqty{422.8}{\newton\per\milli\meter} FR $\ge \tkqty{400}{\newton\per\milli\meter}$ at Joint~B).
+Mirrored FR gap losses agree within \tkqtyrange{1}{9}{\micro\meter} across all \num{27} keys of \tkpath{CARRIER_A_POS_GAP_KEYS}.
+Restricting \texttt{boss\_nodes} strictly inside $[Y_0, Y_1]$ with $r \le \tkqty{10.73}{\milli\meter}$ at $h = 4/3\,\tkunit{\milli\meter}$ yields \num{0.577}/\tkqty{0.602}{\milli\meter} (bearing seat) and \num{0.598}/\tkqty{0.628}{\milli\meter} (back-wall), remaining roughly \tkqty{172}{\micro\meter} below \tkqty{0.800}{\milli\meter}.
+
+A key distinction emerges on the unconstrained \texttt{all4} configurations (hollow markers in \cref{fig:fig06_refinement}a).
+At $h = \tkqty{2.0}{\milli\meter}$, winding Drum~A outboard (\texttt{A-}) breaches \tkqty{0.800}{\milli\meter} (\num{0.803}/\tkqty{0.814}{\milli\meter} \texttt{static\_pinned}; \num{0.807}/\tkqty{0.829}{\milli\meter} back-wall \texttt{coupled\_series}), whereas at $h = 4/3\,\tkunit{\milli\meter}$ those same unconstrained configurations drop to \num{0.652}/\tkqty{0.662}{\milli\meter} and \num{0.644}/\tkqty{0.656}{\milli\meter}.
+Consequently, the coarse-mesh \texttt{all4} breach cannot be presented as evidence of physical stator rub; on the carrier, the mandatory \texttt{A+} winding rule is a \emph{defense-in-depth stiffness optimization} (\tkqty{-64}{\micro\meter} at $h = \tkqty{2.0}{\milli\meter}$, \tkqty{-44}{\micro\meter} at $h = 4/3\,\tkunit{\milli\meter}$) that preserves conservative margin on the fast $h = \tkqty{2.0}{\milli\meter}$ CI mesh.
+Because the carrier was solved at two levels only ($h = \tkqty{2.0}{\milli\meter}$ and $h = 4/3\,\tkunit{\milli\meter}$), these results constitute a refinement check rather than a formal three-level asymptotic convergence proof; adding an intermediate $h = \tkqty{1.5}{\milli\meter}$ carrier level remains future work.
+
+\subsection{Hip-block refinement at \texorpdfstring{$h = 2.0$, $1.5$, and $1.25\,\mathrm{mm}$}{h = 2.0, 1.5, and 1.25 mm}}
+\label{sec:ver_hip}
+
+The front hip block was refined across three element sizes: $h = \tkqty{2.0}{\milli\meter}$ (\num{58681} hex, $V_{\mathrm{vox}}/V_{\mathrm{cad}} = 0.999$), $h = \tkqty{1.5}{\milli\meter}$ (\num{136367} hex, \num{0.979}), and $h = \tkqty{1.25}{\milli\meter}$ (\num{235760} hex, \num{0.980}).
+Every hip solve enforces strictly ungrounded ab/ad bosses ($\max|y|_{\mathrm{BC}} \le \tkqty{50.0}{\milli\meter}$, force residual $< \tkqty{1e-9}{\newton}$) and adds bare \tkqty{12}{\milli\meter} steel shaft flex ($+\tkqty{0.074}{\milli\meter}$ preload / $+\tkqty{0.140}{\milli\meter}$ landing) in series; full rows appear in \cref{tab:t3_hip_refinement}.
+\Cref{fig:fig06_refinement}b reveals two contrasting behaviors relative to the carrier:
+\begin{enumerate}
+  \item \emph{Refinement rise within $1.05\times$, with two non-monotonic series.} Under the mandatory upper-inboard outer-groove rule (\tkpath{hl=-1}, \tkpath{hr=-1}), gated \tkpath{bolt_only} capstan gap losses evolve from $h = 2.0$ through $1.5$ to \tkqty{1.25}{\milli\meter} as follows: \num{0.740} $\to$ \num{0.772} $\to$ \tkqty{0.754}{\milli\meter} for \tkpath{static_pinned} (dropping \tkqty{2.3}{\percent} at \tkqty{1.25}{\milli\meter}), \num{0.738} $\to$ \num{0.765} $\to$ \tkqty{0.771}{\milli\meter} for \tkpath{coupled_clamped}, \num{0.726} $\to$ \num{0.738} $\to$ \tkqty{0.746}{\milli\meter} for \tkpath{coupled_elast20k}, and \num{0.718} $\to$ \num{0.723} $\to$ \tkqty{0.730}{\milli\meter} for \tkpath{coupled_series}. Five of the seven hip series rise as $h$ shrinks, whereas both \tkpath{static_pinned} series vary non-monotonically under $\pm\tkqty{0.02}{\milli\meter}$ voxel aliasing across non-nested grids. Scaling the $h = \tkqty{2.0}{\milli\meter}$ values by the $1.05\times$ CLI discretization factor (open diamonds: \num{0.777}, \num{0.7749}, \num{0.7623}, \tkqty{0.7539}{\milli\meter}) conservatively bounds every finer-mesh value below \tkqty{0.800}{\milli\meter}. One minor CLI caveat flagged in Round~10: invoking the $h = \tkqty{1.5}{\milli\meter}$ routine with \tkpath{run_pad_checks=False} falls back to hard-coded $h = \tkqty{2.0}{\milli\meter}$ pad stiffnesses (\num{514.9}/\tkqty{580.8}{\newton\per\milli\meter}).
+  \item \emph{Upper-inboard rule necessity and midplane-root sensitivity.} Unlike the carrier, unconstrained \texttt{all4} hip configurations sit below \tkqty{0.800}{\milli\meter} at $h = \tkqty{2.0}{\milli\meter}$ (\tkpath{coupled_clamped} \tkqty{0.794}{\milli\meter}, \tkpath{coupled_elast20k} \tkqty{0.770}{\milli\meter}, and \tkpath{static_pinned} \tkqty{0.783}{\milli\meter}) and exceed \tkqty{0.800}{\milli\meter} at $h = 1.5$ and \tkqty{1.25}{\milli\meter}, reaching \tkqty{0.832}{\milli\meter} for \tkpath{coupled_clamped}, \tkqtyrange{0.804}{0.807}{\milli\meter} for \tkpath{coupled_elast20k}, and \tkqty{0.817}{\milli\meter} at $h = \tkqty{1.5}{\milli\meter}$ (\tkqty{0.7997}{\milli\meter} at $h = \tkqty{1.25}{\milli\meter}$) for \tkpath{static_pinned}. The hip upper-inboard winding rule is therefore a mesh-convergent physical necessity rather than a coarse-grid artifact. Matched-$X$ monolithic hip totals at the committed mid-plane root ($z_0 = -\tkqty{3.0}{\milli\meter}$) reach \num{0.723} / \tkqty{0.738}{\milli\meter} (\texttt{series} \texttt{slip05}) and \num{0.733} / \tkqty{0.765}{\milli\meter} (\texttt{pinned} \texttt{slip05}) at $h = 2.0$ / \tkqty{1.5}{\milli\meter}; shifting the monolithic shaft root to the physical outer motor mounting face ($z_0 = -\tkqty{5.0}{\milli\meter}$) adds $+\tkqty{12.0}{\micro\meter}$ (\num{0.7331} $\to$ \tkqty{0.7451}{\milli\meter}, $1.05\times$ factored \tkqty{0.7824}{\milli\meter} $\le \tkqty{0.800}{\milli\meter}$).
+\end{enumerate}
+
+\begin{figure}[tbp]
+  \tkwidegraphic{figures/fig08_gp_stress.pdf}
+  \caption{Refining the unbonded \texttt{bolt\_only} hip mesh raises bulk \texttt{p99.5} stress by only \tkqty{+7}{\percent} but drives raw interlayer tension $+\sigma_{xx}$ past the original \tkqty{15}{\mega\pascal} gate to \tkqty{16.2}{\mega\pascal} (\tkqty{+26}{\percent}). Gauss-point stress statistics at $h = \tkqty{2.0}{\milli\meter}$ (open circles) and $h = \tkqty{1.5}{\milli\meter}$ (filled circles) for the $12\times\mathrm{M4}$ unbonded \texttt{bolt\_only} diagnostic case (von~Mises peak \num{13.4} $\to$ \tkqty{16.5}{\mega\pascal}, \texttt{p99.5} \num{5.6} $\to$ \tkqty{6.0}{\mega\pascal}, $+\sigma_{xx}$ max \num{12.9} $\to$ \tkqty{16.2}{\mega\pascal}) versus the ungrounded core-footprint bonded model (von~Mises peak \num{8.7} $\to$ \tkqty{9.5}{\mega\pascal}). Vermilion dashed lines mark active gates (\tkqty{30}{\mega\pascal} peak, \tkqty{15}{\mega\pascal} \texttt{p99.5}, \tkqty{18}{\mega\pascal} $+\sigma_{xx}$); the slate dotted line marks the superseded \tkqty{15}{\mega\pascal} $+\sigma_{xx}$ gate raised to \tkqty{18}{\mega\pascal} after this refinement finding, which must be read as a moved threshold rather than a passed original gate. Gauss-point element stresses only; no surface contact-pressure field is logged.}
+  \label{fig:fig08_gp_stress}
+\end{figure}
+
+\paragraph{Moved stress threshold under mesh refinement}
+\Cref{fig:fig08_gp_stress} exposes an important numerical warning on Gauss-point stress convergence in the diagnostic unbonded $12\times\mathrm{M4}$ \texttt{bolt\_only} hip model.
+Refining from $h = \tkqty{2.0}{\milli\meter}$ to $h = \tkqty{1.5}{\milli\meter}$ raises the \texttt{p99.5} bulk von~Mises stress modestly from \num{5.6} to \tkqty{6.0}{\mega\pascal} (\tkqty{+7}{\percent}), yet drives the raw Gauss-point von~Mises peak from \num{13.4} to \tkqty{16.5}{\mega\pascal} (\tkqty{+23}{\percent}) and build-axis interlayer tension $+\sigma_{xx}$ from \num{12.9} to \tkqty{16.2}{\mega\pascal} (\tkqty{+26}{\percent}), exceeding the original \tkqty{15.0}{\mega\pascal} gate.
+In Round~10, \tkpath{cad/build_hip.py:1861} raised the gate from \num{15.0} to \tkqty{18.0}{\mega\pascal} (\tkqty{90}{\percent} of the \tkqty{20}{\mega\pascal} interlayer ceiling), while \tkpath{tests/test_audit_20261207_cad.py:1005} retained \tkqty{15.0}{\mega\pascal} at $h = \tkqty{2.0}{\milli\meter}$.
+We report this transparently as a \emph{moved threshold} rather than a passed original requirement.
+Physically, the diverging peak is an unregularized re-entrant voxel-corner stress concentration at the stepped bearing-pocket root inside a hypothetical debonded-epoxy scenario.
+By contrast, the ungrounded core-footprint bonded hip model records \num{8.7} $\to$ \tkqty{9.5}{\mega\pascal} raw von~Mises (\texttt{p99.5} invariant at \tkqty{4.0}{\mega\pascal}, $+\sigma_{xx} = \tkqty{6.9}{\mega\pascal}$), and the fine-mesh hex-socket solver applies an explicit \tkqty{1.2}{\milli\meter} singularity-exclusion radius around sharp corners.
+Without a mesh-independent regularization radius or physical fillet meshing, raw peak $+\sigma_{xx}$ in \texttt{bolt\_only} would likely breach \tkqty{18.0}{\mega\pascal} upon further refinement to $h = \tkqty{1.25}{\milli\meter}$.
+
+\subsection{Bore slip, bearing support, composite drums, and bolted joints}
+\label{sec:ver_slip_core}
+
+\begin{figure}[tbp]
+  \tkwidegraphic{figures/fig07_bore_slip.pdf}
+  \caption{Modeled bore clearance adds exactly \tkqty{10}{\micro\meter} to back-wall pinned Drum~B capstan gap loss at both mesh levels, leaving a \tkqty{2}{\micro\meter} margin at $h = \tkqty{2.0}{\milli\meter}$ that widens to \tkqty{170}{\micro\meter} at $h = 4/3\,\tkunit{\milli\meter}$. Drum~B capstan gap loss across modeled bore clearance $c \in \{0, 0.025, 0.05\}\,\tkunit{\milli\meter}$ relative to the vermilion dashed \tkqty{0.800}{\milli\meter} gate: (a)~$h = \tkqty{2.0}{\milli\meter}$ (\num{34369} hex), where back-wall \texttt{static\_pinned} rises \num{0.788}/\num{0.793}/\tkqty{0.798}{\milli\meter} while bearing-seat \texttt{coupled\_series} stays flat at \tkqty{0.693}{\milli\meter}; (b)~$h = 4/3\,\tkunit{\milli\meter}$ (\num{118953} hex), where back-wall \texttt{static\_pinned} rises \num{0.620}/\num{0.625}/\tkqty{0.630}{\milli\meter}. Endpoints only are plotted where $c = \tkqty{0.025}{\milli\meter}$ was not logged in the decision record (the recomputed $h = \tkqty{2.0}{\milli\meter}$ bearing-seat \texttt{static\_pinned} midpoint of \tkqty{0.734}{\milli\meter} is archived in the figure data table without connecting interpolation).}
+  \label{fig:fig07_bore_slip}
+\end{figure}
+
+\paragraph{Bore slip and outboard bearing necessity}
+\Cref{fig:fig07_bore_slip} plots Drum~B capstan gap loss against modeled bore clearance ($c \in \{0, 0.025, 0.05\}\,\tkunit{\milli\meter}$).
+Under the back-wall \tkpath{static_pinned} sensitivity, Drum~B gap loss increases linearly by $+\tkqty{5}{\micro\meter}$ at $c = \tkqty{0.025}{\milli\meter}$ and $+\tkqty{10}{\micro\meter}$ at $c = \tkqty{0.05}{\milli\meter}$ on both meshes.
+At \texttt{slip05}, the margin below \tkqty{0.800}{\milli\meter} narrows to \tkqty{2}{\micro\meter} at $h = \tkqty{2.0}{\milli\meter}$ (\tkqty{0.798}{\milli\meter}) before widening to \tkqty{170}{\micro\meter} at $h = 4/3\,\tkunit{\milli\meter}$ (\tkqty{0.630}{\milli\meter}).
+Bearing-seat Drum~B \texttt{coupled\_series} is insensitive to bore slip across \num{0.025} and \tkqty{0.05}{\milli\meter} (\num{0.693}/\tkqty{0.693}{\milli\meter}).
+On Drum~A (tabulated in \cref{tab:t3_carrier_refinement}; not plotted in \cref{fig:fig07_bore_slip}, which shows Drum~B only), back-wall \texttt{static\_pinned} increases by \tkqty{17}{\micro\meter} (\num{0.702} $\to$ \tkqty{0.719}{\milli\meter}).
+Removing credit for the outboard \texttt{693ZZ} bearing (unpinned cantilever sensitivity on the hip block) drives capstan gap loss to \tkqtyrange{0.787}{0.934}{\milli\meter} at $h = \tkqty{2.0}{\milli\meter}$ and \tkqtyrange{0.855}{1.010}{\milli\meter} at $h = \tkqty{1.5}{\milli\meter}$, confirming that the outboard \texttt{693ZZ} bearings are structurally load-bearing rather than optional alignment pilots.
+
+\paragraph{Multi-material elastic core}
+Coupling the PLA+ \texttt{chassis\_core\_front} ($E_{\mathrm{eff}} = \tkqty{2250}{\mega\pascal}$) and PETG \texttt{hip\_block\_front} ($E_{\mathrm{eff}} = \tkqty{1575}{\mega\pascal}$) anchored solely at $x = 0$ (\num{99541} hex at $h = \tkqty{2.0}{\milli\meter}$; \num{52569} hex at $h = \tkqty{2.5}{\milli\meter}$) brackets interface performance sharply.
+A fully bonded hip-to-core face passes at \tkqty{0.706}{\milli\meter} ($h = \tkqty{2.0}{\milli\meter}$, \tkqty{0.766}{\milli\meter} with outer-groove and Drum~A slip) and \tkqty{0.717}{\milli\meter} ($h = \tkqty{2.5}{\milli\meter}$).
+Merging nodes strictly over the twelve \tkqty{4.5}{\milli\meter}-radius M4 washer pads (\num{216} merged nodes at $h = \tkqty{2.0}{\milli\meter}$, core von~Mises \tkqty{15.6}{\mega\pascal}), however, fails at \tkqty{0.858}{\milli\meter} ($h = \tkqty{2.0}{\milli\meter}$, \tkqty{0.935}{\milli\meter} with outer-groove and slip) and \tkqty{0.882}{\milli\meter} ($h = \tkqty{2.5}{\milli\meter}$), motivating an open strict-\texttt{xfail} hold on the \texttt{chassis\_core} interface.
+
+\paragraph{Orthotropic FDM stiffness paradox in sleeved small drums}
+Adding the bonded full-length $8\times\tkqty{5}{\milli\meter}$ 304 stainless sleeve lowers PET-CF notched interlayer stress ($K_t = 2.28$) from failing un-sleeved values (\tkqtyrange{13.95}{23.90}{\mega\pascal} on Drum~A; \tkqtyrange{29.4}{31.9}{\mega\pascal} on Drum~B) well below the \tkqty{12.0}{\mega\pascal} design gate (\cref{tab:a2_small_drum_6801}).
+Sweeping the composite PET-CF modulus reveals a hybrid-section stiffness paradox.
+While a \emph{lower} polymer modulus is conservative for deflection in purely polymer parts, bending moment in a composite steel-polymer cross-section ($E_{\mathrm{sleeve}} = \tkqty{193}{\giga\pascal}$) partitions by flexural rigidity ratio $E_i I_i / \sum_j E_j I_j$.
+A \emph{stiffer} carbon-fiber-aligned PET-CF shell ($E_{\mathrm{petcf}} = \tkqty{5000}{\mega\pascal}$, dry filament upper bound) therefore attracts roughly $2\times$ higher polymer stress than a lower-bound flexural modulus ($E_{\mathrm{petcf}} = \tkqty{2000}{\mega\pascal}$).
+Drum~A notched $\sigma_{zz}$ rises from \tkqtyrange{2.66}{3.997}{\mega\pascal} at $E = \tkqty{2.0}{\giga\pascal}$ ($\mathrm{SF} = 5.00$ vs.\ \tkqty{20}{\mega\pascal} interlayer ceiling; \tkqtyrange{0.83}{4.01}{\mega\pascal} at \tkqty{3.5}{\giga\pascal}) to \tkqtyrange{3.74}{5.390}{\mega\pascal} at $E = \tkqty{5.0}{\giga\pascal}$ ($\mathrm{SF} = 3.71$, gated $\le \tkqty{5.45}{\mega\pascal}$).
+Similarly, Drum~B rises from \tkqtyrange{0.68}{6.63}{\mega\pascal} (at \tkqty{3.5}{\giga\pascal}) to \tkqty{6.78}{\mega\pascal} (fixture) and \tkqty{7.092}{\mega\pascal} (in-situ pinned) at \tkqty{5.0}{\giga\pascal}.
+Across the bare \tkqty{5}{\milli\meter} shaft D-flat under \num{345}/\tkqty{0}{\newton} slack-out ($z = \tkqty{29.85}{\milli\meter}$, $k = \tkqty{400}{\newton\per\milli\meter}$), Drum~B peak von~Mises stress climbs from \tkqty{638.235}{\mega\pascal} at $E = \tkqty{3.5}{\giga\pascal}$ ($\mathrm{SF} = 1.253$ at the \tkqty{800}{\mega\pascal} shaft floor) to \tkqty{640.822}{\mega\pascal} at $E = \tkqty{5.0}{\giga\pascal}$ ($\mathrm{SF} = 1.248 < 1.25$, where Round~10 set a literal \tkqty{645.0}{\mega\pascal} gate, flagged as a minor audit catch; hardened 52100 at \tkqty{1200}{\mega\pascal} gives $\mathrm{SF} = 1.873$).
+All \num{24}/\num{24} large-drum 6-flat \tkqty{5.70}{\milli\meter} AF hex anti-rotation sockets pass fine-mesh ($h = \tkqty{0.5}{\milli\meter}$) Q6 FEA at $T = \tkqty{0.50}{\newton\meter}$ with \num{6}/\num{6} intact walls, recording away-from-singularity Gauss-point von~Mises stresses of \tkqtyrange{23.7}{23.9}{\mega\pascal} (nominal ISO~4017 $e = \tkqty{6.35}{\milli\meter}$) and \tkqtyrange{28.5}{28.7}{\mega\pascal} (minimum $e_{\min} = \tkqty{6.01}{\milli\meter}$, below the \tkqty{35}{\mega\pascal} gate and \tkqty{50}{\mega\pascal} PETG yield).
+
+\paragraph{Ab/ad \texttt{6801} vector loads and 3D roll torsion on the \texorpdfstring{$x = 0$}{x = 0} splice}
+Extending the hip bosses \tkqty{46.0}{\milli\meter} aft widened the \texttt{6801} bearing span by $5.2\times$ (from \num{11.0} to \tkqty{57.0}{\milli\meter}), lowering preload (\tkqty{253}{\newton}) and working-stance (\tkqtyrange{406}{504}{\newton}) loads well below catalog ratings.
+Under exact 2D $(Y,Z)$ vector addition---\allowbreak needed because the roll-resisting lower ab/ad strand pulls along $\hat{\symbf{u}}_{yz} = (\mp 0.840, +0.543)$, only \tkqty{57.1}{\degree} from $+Z$---\allowbreak self-consistent \tkqty{259.6}{\newton} landing (\num{345}/\tkqty{0}{\newton} rope) loads the front \texttt{6801} bearing to \tkqty{1057.7}{\newton} at gait-neutral ($x = \tkqty{230}{\milli\meter}$) and \tkqty{1461.2}{\newton} at full forward stride ($x = \tkqty{330}{\milli\meter}$).
+That governing load exceeds SKF (\tkqty{915}{\newton}, \tkqty{159.7}{\percent}), NSK (\tkqty{1040}{\newton}, \tkqty{140.5}{\percent}), and full-complement Enduro MAX (\tkqty{1272}{\newton}, \tkqty{114.9}{\percent}) static ratings $C_0$~\cite{iso76_2006}.
+The \tkqty{12}{\milli\meter} ab/ad shaft reaches \tkqty{53.63}{\newton\meter} (\tkqty{316.1}{\mega\pascal}), mandating pre-hardened 4140~HT or hardened 52100/CF53 ($\mathrm{SF} \ge 2.06$).
+
+For structural M4 joints, tightening to DIN~985 prevailing torque $T_p + \tkqtyrange{0.50}{0.70}{\newton\meter}$ (or DIN~934 nuts with blue threadlocker, $K = 0.20$) yields \tkqtyrange{625}{875}{\newton} clamp preload while holding DIN~125 flat-washer bearing stress over the \tkqty{4.5}{\milli\meter} clearance hole ($A = \tkqty{47.71}{\milli\meter\squared}$) at \tkqty{18.34}{\mega\pascal} $\le \tkqty{20.0}{\mega\pascal}$ polymer creep limit~\cite{xie2020preloadcreep}.
+Peak single-bolt hip-to-core tension (\tkqtyrange{214.2}{225.0}{\newton}) clears preload ($\mathrm{SF} = 2.78\text{--}2.92$), yet unkeyed hip shear reaches \tkqtyrange{363.2}{386.9}{\newton} (rope-only, $\mu_{\mathrm{req}} = 0.60\text{--}0.64$) and \tkqtyrange{717.0}{747.6}{\newton} at \tkqty{259.6}{\newton} landing ($\mu_{\mathrm{req}} = 1.56\text{--}1.60 \gg 0.25$ dry polymer friction).
+On the six-bolt $x = 0$ central chassis splice, two-leg \tkqty{259.6}{\newton} landing at $x = \tkqty{330}{\milli\meter}$ ($M_y = \tkqty{171.3}{\newton\meter}$) drives bottom-bolt tension to \tkqty{663.01}{\newton} (outer-edge $z = +\tkqty{55}{\milli\meter}$ pivot, $\mathrm{SF} = 0.94$) and \tkqty{708.51}{\newton} (lip-centroid $z = +\tkqty{51}{\milli\meter}$ pivot, $\mathrm{SF} = 0.88$), separating the splice at \tkqty{625}{\newton} preload under \tkqty{519.2}{\newton} vertical shear.
+
+Although the planar check in \tkpath{cad/build_chassis.py:225-244} reports that one-leg \tkqty{259.6}{\newton} landing clears friction via uniform vertical shear $V_z/6 = \tkqty{43.3}{\newton}/\text{bolt}$ (tension \tkqtyrange{331.51}{354.26}{\newton}, $\mathrm{SF} = 1.76\text{--}1.89$, planar $\mu_{\mathrm{req}} = 0.147\text{--}0.160$), a Round~10 audit showed that this planar baseline omits 3D eccentric roll torsion across $x = 0$ during single-leg or diagonal-trot landings (\cref{eq:roll_torsion}):
+\begin{equation}
+  M_x = F_z \, y_{\mathrm{foot}} = 259.6 \times 182.5 = \tkqty{47.38}{\newton\meter}.
+  \label{eq:roll_torsion}
+\end{equation}
+Across the six-bolt pattern ($y = \pm\tkqty{40}{\milli\meter}$, $z \in \{-40, 0, +40\}\,\tkunit{\milli\meter}$, polar moment $J_p = 4(40^2 + 40^2) + 2(40^2) = \tkqty{16000}{\milli\meter\squared}$), the loaded bottom corner bolt experiences torsional shears $V_{y,\mathrm{tors}} = V_{z,\mathrm{tors}} = \tkqty{118.44}{\newton}$, giving a combined resultant (\cref{eq:roll_shear}) $4.63\times$ the planar average:
+\begin{equation}
+  V_{\mathrm{comb}} = \sqrt{118.44^2 + (118.44 + 43.27)^2} = \tkqty{200.4}{\newton}/\text{bolt}.
+  \label{eq:roll_shear}
+\end{equation}
+That combined shear demands $\mu_{\mathrm{req}} = 200.4/(625 - 354.3) = 0.740 \gg 0.25$ at \tkqty{625}{\newton} preload ($0.385 > 0.25$ at \tkqty{875}{\newton}; even one-leg \tkqty{160}{\newton} landing hits $V_{\mathrm{comb}} = \tkqty{123.5}{\newton}$, $\mu_{\mathrm{req}} = 0.304 > 0.25$).
+A neutral-axis compression-zone check further noted that the simplified bolt lever-arm ratio in \tkpath{cad/build_chassis.py} understates one-leg bolt tension by roughly \tkqty{10}{\percent} (\tkqty{390}{\newton} vs.\ \tkqty{354}{\newton} lip, $\mathrm{SF} = 1.60$ vs.\ $1.76$).
+Unkeyed polymer friction therefore fails even for single-leg landings, confirming that positive shear keys or steel dowel pins at $x = 0$ are physically mandatory.
+
+\tkkeyfinding{Sub-millimetre housing gates pass, yet bearing, bolted-joint, and cantilevered-drum holds block fabrication}{Across every executed mesh, gated capstan gap loss stays below \tkqty{0.800}{\milli\meter} and \texttt{\_SAPCGSolver} matches sparse~LU to \num{7.2e-12} relative $L_2$ error, while exact 2D \texttt{6801} vector loads (\tkqty{1461.2}{\newton}) and 3D $x = 0$ roll torsion (\tkqty{200.4}{\newton}/bolt) confirm that structural redraw is required before printing.}

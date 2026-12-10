@@ -1,0 +1,181 @@
+% =============================================================================
+% File: sections/04_gate_wired_fe_pipeline.tex
+% =============================================================================
+
+\section{A gate-wired finite-element pipeline}
+\label{sec:fe_pipeline}
+
+This section specifies the self-contained computational-mechanics stack embedded inside the \texttt{dog1} CAD repository (\cref{fig:fig03_solver_pipeline}): exact-volume ray-parity voxelization, Q6/QM6 hexahedra, two-level 6-DOF rigid-body SA-AMG-PCG, work-conjugate interface condensation onto stepped two-body small-drum beams, and two-stage unilateral bore contact.
+Written in pure Python, NumPy, and SciPy with zero external finite-element packages, the pipeline couples directly to CadQuery B-Rep solids inside automated structural gates.
+Every solver constant and repository-relative \texttt{file:line} anchor at commit \texttt{27fecef} is tabulated in \cref{tab:t1_solver_anchors}.
+
+\begin{figure}[tbp]
+  \tkwidegraphic{figures/fig03_solver_pipeline.pdf}
+  \caption{The seven-stage gate-wired mechanics stack maps parametric CadQuery B-Rep solids directly to pass/fail verdicts without external finite-element suites. Stages cover: (1)~exact-volume ray-parity voxelizer (\texttt{\_voxelize\_solid\_exact}); (2)~incompatible-mode Q6/QM6 hexahedron (\texttt{\_hex8\_q6\_element}) with eight-point Gauss stress recovery; (3)~two-level 6-DOF rigid-body SA-AMG-PCG solver (\texttt{\_SAPCGSolver}); (4)~\num{14} work-conjugate basis loads forming the symmetric $12\times 12$ interface compliance; (5)~static Schur condensation of four 1D two-body stepped Euler--Bernoulli Hermite small-drum beams; (6)~two-stage unilateral bore-contact solver (\texttt{\_solve\_monolithic\_4beam\_unilateral}, PDAS with deterministic L-BFGS-B dual-QP fallback; a legacy flag and docstring still refer to ``PGS''); and (7)~automated structural gates. Side diamonds mark the independent direct sparse-LU probe on the production carrier and the committed \num{32}-case PDAS-versus-L-BFGS-B parity test.}
+  \label{fig:fig03_solver_pipeline}
+\end{figure}
+
+\subsection{Exact-volume voxelization and Q6/QM6 hexahedra}
+\label{sec:fe_vox_q6}
+
+\paragraph{Exact-volume ray-parity voxelizer}
+Early CAD revisions discretized B-Rep solids via surface-rasterizing mesh voxelization (\tkpath{trimesh.voxelized().fill()}).
+An independent Round~2 blind audit showed that surface dilation thickened \tkqty{4.0}{\milli\meter} motor plates to \tkqtyrange{5}{6}{\milli\meter} and inflated solid volume by \tkqtyrange{+23}{+44.8}{\percent}, artificially stiffening bent brackets.
+The replacement voxelizer \tkpath{_voxelize_solid_exact} (\tkpath{cad/build_carrier.py:904-978}) tessellates the B-Rep solid (\texttt{solid.tessellate(0.15)}), projects triangles onto the $(X,Z)$ plane, and casts $Y$-rays through cell centres perturbed by irrational sub-micron offsets $(\delta x, \delta z) = (\tkqty{1.37e-4}{\milli\meter}, \tkqty{2.71e-4}{\milli\meter})$ to avoid triangle edge and vertex grazing~\cite{shewchuk1997adaptive}.
+Exact barycentric ray-triangle intersections are sorted along $Y$, enforcing a hard topological parity invariant before retaining the largest 6-connected solid component (\cref{inv:ray_parity}).
+
+\begin{tkinvariant}[Exact-volume ray-parity voxelization]\label{inv:ray_parity}
+Every $(X,Z)$ ray column must exhibit an even number of boundary crossings (\texttt{odd\_cols == 0}), grid $Y$-faces must align to the physical motor mounting face (\texttt{PITCH\_MOTOR\_FACE\_Y} $= \tkqty{98.75}{\milli\meter}$), and retained solid volume must satisfy $|V_{\mathrm{vox}}/V_{\mathrm{cad}} - 1| \le 0.04$ across automated structural gates ($\le 0.05$ internally).
+\end{tkinvariant}
+
+Aligning grid $Y$-faces to \tkqty{98.75}{\milli\meter} resolves the \tkqty{4.0}{\milli\meter} PETG motor plate into exactly \num{2} elements through its thickness at $h = \tkqty{2.0}{\milli\meter}$ and exactly \num{3} elements at $h = 4/3\,\tkunit{\milli\meter}$.
+Under \cref{inv:ray_parity}, volume ratios reach \num{0.985} ($h = \tkqty{2.0}{\milli\meter}$) and \num{1.01048} ($h = 4/3\,\tkunit{\milli\meter}$) on the front-left carrier, and \num{0.999}, \num{0.979}, and \num{0.980} on the front hip block at $h = 2.0$, $1.5$, and \tkqty{1.25}{\milli\meter}.
+
+\paragraph{Incompatible-mode Q6/QM6 elements}
+Trilinear eight-node hexahedra lock severely in thin-plate bending when only two or three elements span the thickness.
+Function \tkpath{_hex8_q6_element} (\tkpath{cad/build_carrier.py:828-895}) enriches the isoparametric displacement field on each cubic voxel of side $h$ with nine incompatible quadratic bubble modes $\phi_1(\xi) = 1 - \xi^2$, $\phi_2(\eta) = 1 - \eta^2$, $\phi_3(\zeta) = 1 - \zeta^2$ (one per Cartesian displacement component)~\cite{wilson1973incompatible}.
+Evaluating the bubble Jacobian $J_0$ at the element centroid $(0,0,0)$ corresponds formally to the Taylor--\allowbreak Beresford--\allowbreak Wilson~QM6 modification that restores patch-test consistency on distorted hexahedra~\cite{taylor1976qm6}.
+On uniform axis-aligned cubic voxels, $J(\xi,\eta,\zeta) \equiv J_0 = \frac{h}{2} I_3$ is constant, so Q6 and QM6 coincide identically with $\partial\phi_k/\partial x_k = -2\xi_k (2/h)$.
+Isotropic linear elasticity ($\nu = 0.35$, nominal $E_{\mathrm{PETG}} = \tkqty{2100}{\mega\pascal}$, $E_{\mathrm{PLA+}} = \tkqty{3000}{\mega\pascal}$, uniformly derated by \tkpath{printed_e_factor} $= 0.75$ to $E_{\mathrm{eff,PETG}} = \tkqty{1575}{\mega\pascal}$ and $E_{\mathrm{eff,PLA+}} = \tkqty{2250}{\mega\pascal}$) uses $2\times 2\times 2$ Gauss quadrature at $\xi_g, \eta_g, \zeta_g = \pm 1/\sqrt{3}$.
+The element sub-matrices (\cref{eq:q6_blocks}) and local static internal-mode condensation (\cref{eq:q6_cond}) are
+\begin{align}
+  K_{uu} &= \sum_{g=1}^{8} B_{u,g}^T D B_{u,g} \det J, &
+  K_{ua} &= \sum_{g=1}^{8} B_{u,g}^T D B_{a,g} \det J, \nonumber \\
+  K_{aa} &= \sum_{g=1}^{8} B_{a,g}^T D B_{a,g} \det J, \label{eq:q6_blocks} \\
+  A_{\mathrm{cond}} &= -K_{aa}^{-1} K_{ua}^T, &
+  K_e &= K_{uu} + K_{ua} A_{\mathrm{cond}} \in \mathbb{R}^{24\times 24}. \label{eq:q6_cond}
+\end{align}
+Stresses are recovered at all eight Gauss points including condensed incompatible bubble strains (\cref{eq:q6_stress}), replacing earlier centroid-only recovery that missed outer-fiber bending peaks:
+\begin{equation}
+  \symbfit{\sigma}_g = D \bigl( B_{u,g} + B_{a,g} A_{\mathrm{cond}} \bigr) \symbf{u}_e, \qquad g = 1, \dots, 8.
+  \label{eq:q6_stress}
+\end{equation}
+For every solve, the pipeline records the raw Gauss-point maximum and the \num{99.5}th-percentile (\texttt{p99.5}) von~Mises stress, plus the build-axis interlayer tensile stress $+\sigma_{xx}$ on hip blocks.
+A committed cantilever-box verification test (\tkpath{tests/test_audit_20261207_cad.py:340-402}) checks the pipeline on a $12 \times 42 \times 12\,\tkunit{\milli\meter}$ CadQuery box at $h = \tkqty{2.0}{\milli\meter}$ against analytical Timoshenko stiffness $k_{\mathrm{Timo}} = \bigl(\frac{L^3}{3EI} + \frac{L}{(5/6)GA}\bigr)^{-1}$.
+The test enforces \tkqty{10}{\percent} stiffness, \tkqty{3}{\percent} volume, and \tkqty{15}{\percent} outer-fiber Gauss-point bending-stress tolerances; because it asserts bounds without logging achieved values, we report those pass tolerances only.
+
+\subsection{Smoothed-aggregation preconditioned conjugate gradients}
+\label{sec:fe_sapcg}
+
+Solving 3D voxel-Q6 systems of \num{130083} to \num{700000}+ degrees of freedom across multiple right-hand sides via direct sparse LU factorization incurs severe 3D separator fill-in.
+To keep structural gates executable in pure NumPy and SciPy without third-party AMG libraries, we implement a reusable two-level 6-DOF rigid-body smoothed-aggregation algebraic multigrid preconditioned conjugate-gradient solver~\cite{vanek1996saamg,saad2003iterative}, \texttt{\_SAPCGSolver} in \tkpath{cad/build_carrier.py:1071-1204} and its multi-body counterpart \texttt{\_solve\_sa\_pcg} in \tkpath{cad/build_hip.py:712-834}:
+
+\begin{enumerate}
+  \item \emph{Spectral-radius estimation.} Given the symmetric positive-definite (SPD) free-DOF stiffness matrix $K_{\mathrm{fr}} \in \mathbb{R}^{n_{\mathrm{fr}}\times n_{\mathrm{fr}}}$ (CSR) and inverse diagonal $D^{-1} = \mathrm{diag}(K_{\mathrm{fr}})^{-1}$, \num{12} deterministic power iterations (\texttt{default\_rng(0)}) on $D^{-1/2} K_{\mathrm{fr}} D^{-1/2}$ estimate $\lambda_{\max}$. Setting $\lambda_{\mathrm{est}} = 1.1\,\lambda_{\max}$ guarantees an SPD Jacobi smoother and sets the prolongator and smoother weights (\cref{eq:sa_weights})~\cite{vanek1996saamg}:
+  \begin{equation}
+    \omega_p = \frac{4}{3\,\lambda_{\mathrm{est}}}, \qquad \omega_s = \frac{1}{\lambda_{\mathrm{est}}}.
+    \label{eq:sa_weights}
+  \end{equation}
+  \item \emph{Geometric aggregation and 6-DOF near-nullspace.} Free nodes partition into $5\times 5\times 5$-voxel cubes (\texttt{agg} $= 5$), keyed by \texttt{(body\_id, uniq\_ijk // agg)} on unmerged multi-body elastic-core interfaces to prevent cross-gap aggregation. On each aggregate, shifted normalized coordinates $\symbf{d}_i = (\symbf{x}_i - \bar{\symbf{x}})/\max(\|\symbf{x} - \bar{\symbf{x}}\|_\infty, 1.0)$ form the local six-column rigid-body basis $B_{\mathrm{loc}} \in \mathbb{R}^{m\times 6}$ spanning translations $(\symbf{e}_x, \symbf{e}_y, \symbf{e}_z)$ and linearized rotations $(0, -d_z, d_y)$, $(d_z, 0, -d_x)$, $(-d_y, d_x, 0)$. Reduced QR factorization $B_{\mathrm{loc}} = Q_{\mathrm{loc}} R_{\mathrm{loc}}$ omits near-dependent columns where $|R_{ii}| \le 10^{-6}\max_j |R_{jj}|$ and populates the block-diagonal tentative prolongator $P_0$.
+  \item \emph{Smoothed prolongator and Galerkin coarse solve.} One damped Jacobi smoothing step forms the smoothed prolongator and Galerkin coarse operator (\cref{eq:sa_prolongator}):
+  \begin{equation}
+    P = \bigl(I - \omega_p D^{-1} K_{\mathrm{fr}}\bigr) P_0, \qquad K_c = P^T K_{\mathrm{fr}} P.
+    \label{eq:sa_prolongator}
+  \end{equation}
+  The coarse matrix $K_c$ (CSC) is factorized once via SuperLU (\tkpath{scipy.sparse.linalg.splu} with \tkpath{permc_spec="MMD_AT_PLUS_A"}) and reused across all right-hand sides.
+  \item \emph{Symmetric V-cycle and vectorized multi-RHS PCG.} For a residual block $V \in \mathbb{R}^{n_{\mathrm{fr}}\times n_{\mathrm{rhs}}}$ ($n_{\mathrm{rhs}} \in [2, 24]$), one symmetric V-cycle $M^{-1} V$ applies pre-smoothing, exact coarse correction, and post-smoothing (\cref{eq:vcycle}):
+  \begin{align}
+    Y_1 &= \omega_s D^{-1} V, \nonumber \\
+    Y_2 &= Y_1 + P K_c^{-1} P^T \bigl(V - K_{\mathrm{fr}} Y_1\bigr), \nonumber \\
+    M^{-1} V &= Y_2 + \omega_s D^{-1} \bigl(V - K_{\mathrm{fr}} Y_2\bigr).
+    \label{eq:vcycle}
+  \end{align}
+  Block-vectorized PCG with per-column active masking iterates up to \num{500} steps to relative tolerance $\mathrm{rtol} = 10^{-9}$ in \tkpath{cad/build_carrier.py} ($10^{-6}$ in \tkpath{cad/build_hip.py}) and raises \texttt{RuntimeError} unless the recomputed true residual satisfies \cref{eq:pcg_assert}:
+  \begin{equation}
+    \frac{\|K_{\mathrm{fr}} X - B\|_2}{\|B\|_2} \le \max(10\,\mathrm{rtol}, 10^{-7}).
+    \label{eq:pcg_assert}
+  \end{equation}
+\end{enumerate}
+
+\subsection{Condensation and the monolithic unilateral bore-contact solve}
+\label{sec:fe_contact}
+
+\paragraph{Work-conjugate interface condensation}
+To couple the 3D polymer carrier or hip block monolithically to four cantilevered small drums without re-solving the 3D mesh inside nonlinear contact iterations, the pipeline applies \num{14} work-conjugate 3D basis loads.
+Twelve basis loads cover the $[L, P, M]$ interface modes (outboard bearing load, motor-pad transverse force, and motor-pad bending moment) along orthogonal axes $(\symbf{e}_1, \symbf{e}_2)$ on both drives, while two extra columns apply motor-stator torque ($M = -r_{\mathrm{small}}/\cos\theta_{\mathrm{tan}}$).
+Nodal forces use positive affine weights (\tkpath{_centroid_matched_weights}) whose centroid matches the bearing and motor-pad planes ($y_{\mathrm{brg}} = 141.750$ and \tkqty{123.750}{\milli\meter}, $y_{\mathrm{pad}} = \tkqty{98.750}{\milli\meter}$), eliminating centroid bias.
+The interface compliance matrix $C_{3D} = B_{12}^T U_{12}/0.75$ ($12\times 12$) is symmetric to under $10^{-11}$, captures the \tkqty{4.0}{\milli\meter} PETG motor-plate rotational stiffness ($k_{\theta,B1} = \tkqty{354.8}{\kilo\newton\milli\meter\per\radian}$ and $k_{\theta,A1} = \tkqty{221.8}{\kilo\newton\milli\meter\per\radian}$ at $h = \tkqty{2.0}{\milli\meter}$), and inverts to $K_{3D} = C_{3D}^{-1}$.
+
+\paragraph{1D two-body stepped Euler--Bernoulli Hermite beams}
+Each small drum is modeled as a 1D two-body stepped Euler--\allowbreak Bernoulli Hermite beam (\tkpath{_build_small_drum_1d_beam}, \tkpath{cad/build_carrier.py:1308-1437}).
+Body~1 models the \tkqty{5.0}{\milli\meter} hardened steel motor shaft ($E_{\mathrm{shaft}} = \tkqty{210}{\giga\pascal}$) over $z \in [z_0, 7.0]\,\tkunit{\milli\meter}$ ($z_0 = -\tkqty{5.0}{\milli\meter}$ at the carrier motor face; $z_0 = \tkqty{0.0}{\milli\meter}$ in the rigid fixture) under four motor-bearing rotational BCs: \tkpath{coupled_clamped} ($k_\theta = \infty$), \tkpath{coupled_elast20k} ($k_r = \tkqty{20000}{\newton\per\milli\meter}$, $k_\theta = k_r s^2/2$ with bearing span $s = \tkqty{12.0}{\milli\meter}$), \tkpath{coupled_series} ($k_{\theta,\mathrm{ser}}^{-1} = (k_r s^2/2)^{-1} + (3 E I_5 / s)^{-1}$, with $k_{r,\mathrm{ser}} = \tkqty{10560}{\newton\per\milli\meter}$), and \tkpath{static_pinned} ($k_\theta = 0$).
+Body~2 models the stepped composite drum: bonded $8\times \tkqty{5}{\milli\meter}$ 304 stainless sleeve ($E_{\mathrm{sleeve}} = \tkqty{193}{\giga\pascal}$), PET-CF shell ($E_{\mathrm{petcf}} \in \{3500, 5000\}\,\tkunit{\mega\pascal}$, plus a \tkqty{2000}{\mega\pascal} lower-bound check), $5\times \tkqty{3}{\milli\meter}$ stainless bushing, and \tkqty{3.0}{\milli\meter} hardened dowel into the outboard \texttt{693ZZ} bearing.
+Closed-form 2D section integrals in \tkpath{_small_drum_m3_section_props} (\tkpath{cad/build_capstan.py:96-152}, verified within \tkqty{0.05}{\percent} on a $1000\times 1000$ grid) subtract both the \tkqty{3.0}{\milli\meter} steel M3 tap and the \tkqty{3.2}{\milli\meter} PET-CF clearance bore, while a \num{720}-vertex Green's-theorem polygon integrator (\tkpath{_dflat_section_props}) evaluates minimum section modulus $S_{\min}$ and Prandtl-calibrated shear factors at \tkqty{0.65}{\milli\meter} shaft D-flat depth.
+Both bodies couple via a radial M3 set-screw pin at $z_{\mathrm{ss}} = \tkqty{2.0}{\milli\meter}$ ($k_{\mathrm{pin}} = 10^7\,\tkunit{\newton\per\milli\meter}$, zero rotational weld at $z = 0$) and unilateral radial bore contact ($k_{\mathrm{cont}} = 10^6\,\tkunit{\newton\per\milli\meter}$) across overlap stations with clearance bounds $[g_{\mathrm{lo}}, g_{\mathrm{hi}}] \in \{[-c, +c], [0, +2c], [-2c, 0]\}$ for $c \in \{0, 0.025, 0.05\}\,\tkunit{\milli\meter}$, spanning symmetric clearance and one-sided set-screw seating.
+
+For any active contact set, static Schur condensation (\cref{eq:schur}) maps each beam onto its three interface DOFs $\symbf{q}_b = [u_L, u_P, \theta_P]^T$,
+\begin{equation}
+  K_{\mathrm{cond}} = K_{bb} - K_{bi} K_{ii}^{-1} K_{ib}, \qquad
+  \symbf{r}_{\mathrm{eff}} = \symbf{r}_b - K_{bi} K_{ii}^{-1} \symbf{f}_i,
+  \label{eq:schur}
+\end{equation}
+yielding the exact $12\times 12$ monolithic coupled system in \cref{eq:monolithic}:
+\begin{equation}
+  \Bigl(K_{3D} + \mathrm{blkdiag}\bigl(K_{\mathrm{cond}}^{(1)}, \dots, K_{\mathrm{cond}}^{(4)}\bigr)\Bigr) \symbf{q} = \symbf{r}_{\mathrm{ext}} + \symbf{r}_{\mathrm{eff}}.
+  \label{eq:monolithic}
+\end{equation}
+Unloaded pinned-pinned beams ($k_\theta = 0$, zero rope load) use the exact rigid-body chord solution ($K_{\mathrm{cond}} = 0$, $\Delta w \equiv 0$).
+One kinematic asymmetry flagged in Round~10 deserves explicit disclosure: whereas the carrier and non-monolithic hip analyses place the shaft root at the physical motor mounting face ($z_0 = -\tkqty{5.0}{\milli\meter}$), the hip monolithic coupling (\tkpath{cad/build_hip.py:1641-1646}) weights motor-pad nodes to the plate mid-plane and passes $z_0 = -\tkqty{3.0}{\milli\meter}$.
+That shorter cantilever is $(5/3)^3 = 4.63\times$ stiffer in bare-shaft bending and captures asymmetric voxel planes at $h = \tkqty{2.0}{\milli\meter}$ (\num{372} nodes left vs.\ \num{558} right); \cref{sec:ver_hip} quantifies the resulting $+\tkqty{12}{\micro\meter}$ shift in capstan gap loss.
+
+\paragraph{Two-stage PDAS + L-BFGS-B bore contact}
+Unilateral bore contact across all four beams is solved simultaneously by \tkpath{_solve_monolithic_4beam_unilateral} in \tkpath{cad/build_carrier.py:1497-1800}:
+\begin{itemize}
+  \item \emph{Stage~1 (PDAS).} For nonzero clearance ($c > 0$; zero clearance returns the direct bonded state immediately), Stage~1 iterates up to \num{50} semismooth-Newton active-set updates~\cite{hintermuller2002pdas} using primal radial gap $\Delta w = u_{2,i_2} - u_{1,i_1}$ and dual compressive sign tests ($\Delta w \ge g_{\mathrm{hi}} - 10^{-11}$ or $\Delta w \le g_{\mathrm{lo}} + 10^{-11}$), detecting active-set cycles via hashed tuples and tracking maximum KKT violation.
+  \item \emph{Stage~2 (Strictly convex L-BFGS-B dual QP fallback).} Whenever PDAS cycles, hits its iteration cap, or is bypassed via the legacy flag \tkpath{force_pgs=True}, Stage~2 forms the strictly SPD condensed contact compliance over all $m_c$ overlap pairs (\cref{eq:contact_compliance}),
+  \begin{equation}
+    G = C K_{\mathrm{free}}^{-1} C^T, \qquad
+    A_c = \tfrac{1}{2}(G + G^T) + \frac{1}{k_{\mathrm{cont}}} I_{m_c},
+    \label{eq:contact_compliance}
+  \end{equation}
+  normalizes by $s_a = \max_j (A_c)_{jj}$, splits the dual multipliers $\symbfit{\lambda} = \symbf{u} - \symbf{v}$ ($\symbf{u}, \symbf{v} \ge \symbf{0}$), and minimizes the strictly convex bound-constrained dual quadratic program (\cref{eq:dual_qp}) via \tkpath{scipy.optimize.minimize} with \texttt{method="L-BFGS-B"}~\cite{byrd1995lbfgsb} (\texttt{ftol=0.0}, \texttt{gtol=1e-14}, \texttt{maxiter=2000}):
+  \begin{equation}
+    \min_{\symbf{u} \ge \symbf{0},\; \symbf{v} \ge \symbf{0}}\;
+    \frac{1}{2}(\symbf{u} - \symbf{v})^T \tilde{A}_c (\symbf{u} - \symbf{v})
+    - \tilde{\symbf{d}}_0^T (\symbf{u} - \symbf{v})
+    + \tilde{g}_{\mathrm{hi}} \symbf{1}^T \symbf{u}
+    - \tilde{g}_{\mathrm{lo}} \symbf{1}^T \symbf{v}.
+    \label{eq:dual_qp}
+  \end{equation}
+  Active contacts ($|\lambda_j| > 10^{-12}$) are polished through up to \num{15} exact coupled linear solves enforcing KKT violation $\le \tkqty{1e-9}{\milli\meter}$.
+  We disclose two points explicitly: L-BFGS-B serves \emph{solely} as this bound-constrained dual-QP fallback (never for shape optimization or calibration), and a legacy docstring and parameter (\texttt{force\_pgs}) in \tkpath{cad/build_carrier.py:1506-1513} still name ``Projected Gauss-Seidel (PGS)'' although lines \texttt{1668--1799} execute L-BFGS-B.
+\end{itemize}
+
+\paragraph{Pinned two-bar scissor singularity and 2D circular-bore bound}
+Two analytical properties govern the scope of \cref{eq:dual_qp}:
+\begin{enumerate}
+  \item \emph{Pinned scissor hyperplane ($T_1/T_2 = 1.638037$).} When $k_{\theta,\mathrm{motor}} = 0$ and no bore wall is active, the shaft and drum linked only by the translational pin at $z_{\mathrm{ss}} = \tkqty{2.0}{\milli\meter}$ possess four planar rigid-body DOFs and three translational constraints, leaving a 1-DOF zero-energy scissor mode $\delta w_{\mathrm{shaft}}(z) = \alpha(z - z_0)$, $\delta w_{\mathrm{drum}}(z) = \alpha(z_{\mathrm{ss}} - z_0) + \beta(z - z_{\mathrm{ss}})$. To invert $K_{\mathrm{free}}$ for \cref{eq:contact_compliance}, \texttt{\_condense\_small\_drum\_1d\_beam} (\tkpath{cad/build_carrier.py:1475-1484}) inserts a temporary \tkqty{1000.0}{\newton\milli\meter\per\radian} hinge regularizer at $z_{\mathrm{ss}}$ when \texttt{active\_dict == \{\}}. While PDAS rejects an empty active set on loaded pinned beams (\texttt{L1657--1660}), the L-BFGS-B fallback builds $\symbf{d}_0$ and $G$ with that spring retained and the post-QP polish check (\texttt{L1795}) omits a non-empty-contact guard. Along the zero-hinge-reaction hyperplane where rope loads at $z_1 = \tkqty{29.85}{\milli\meter}$ and $z_2 = \tkqty{24.65}{\milli\meter}$ balance against $z_{\mathrm{tip}} = \tkqty{38.0}{\milli\meter}$ (\cref{eq:scissor_hyperplane}),
+  \begin{equation}
+    \frac{T_1}{T_2} = \frac{z_{\mathrm{tip}} - z_2}{z_{\mathrm{tip}} - z_1}
+    = \frac{38.0 - 24.65}{38.0 - 29.85} = 1.638037,
+    \label{eq:scissor_hyperplane}
+  \end{equation}
+  or for tiny transverse loads ($<\tkqty{2}{\newton}$ where $|d_0| < \tkqty{0.05}{\milli\meter}$), the fallback can spuriously accept $\symbfit{\lambda} = \symbf{0}$ with artificial hinge moment ($3.7\times$ deflection under-prediction at \tkqty{0.5}{\newton}). Direct audit across all \num{384} carrier and \num{288} hip discrete production states confirmed \num{0} hits on this regime because every production tension pair forces bore contact; closing the guard remains a documented minor code defect.
+  \item \emph{Why 1D $L^\infty$ box bounds bound physical 2D $L^2$ circular-bore contact.} Decoupling orthogonal $(X,Y)$ clearances into componentwise bounds $|\Delta w_x|, |\Delta w_y| \le c$ over \texttt{one\_sided\_sign} $\in \{0, +1, -1\}$ replaces the circular bore $\sqrt{\Delta w_x^2 + \Delta w_y^2} \le c$ with an $L^\infty$ square box. Because the M3 set screw locks the drum to the shaft wall at $z_{\mathrm{ss}} = \tkqty{2.0}{\milli\meter}$ along azimuth normal $\hat{\symbf{n}}(\phi)$, dominant rigid-body motion is planar seesaw rocking ($\Delta w = +c$ at $z = \tkqty{0}{\milli\meter}$ and \tkqty{2.0}{\milli\meter}, $\Delta w = -c$ at $z = \tkqty{38.0}{\milli\meter}$, tilt $\Delta\theta = 0.10/36.0 = \tkqty{2.778}{\milli\radian}$). Along the principal load azimuth the $L^\infty$ and $L^2$ radii coincide, while off-axis components inherit slightly larger $L^\infty$ compliance, making the 1D box formulation strictly conservative (\cref{sec:ver_crosschecks}).
+\end{enumerate}
+
+\subsection{Gates, conservative rules, and companion analytical audits}
+\label{sec:fe_gates}
+
+Structural acceptance is enforced programmatically via three primary FEA gates and three conservative assembly and discretization rules.
+Throughout this monograph, \emph{capstan gap loss} denotes the total structural deflection under landing load closing the nominal \tkqty{1.0}{\milli\meter} running gap between small-drum flange and large-drum rim, matching the refinement and bore-slip curves in \cref{sec:ver_carrier,sec:ver_hip,sec:ver_slip_core} and gated in \cref{inv:gap_gate}.
+
+\begin{tkinvariant}[Capstan running-gap compliance gate]\label{inv:gap_gate}
+Across all \num{27} keys of \texttt{CARRIER\_A\_POS\_GAP\_KEYS} (FL and FR) and every gated hip configuration under mandatory winding rules (\texttt{A+} outboard winding on carriers; upper-inboard \texttt{hl = -1, hr = -1} winding on hips), total capstan gap loss under D50 landing must satisfy $\delta_{\mathrm{gap}} \le 0.80\,g_{\mathrm{run}} = \tkqty{0.800}{\milli\meter}$ (with a $1.05\times$ discretization factor applied to hip meshes at $h \ge \tkqty{1.9}{\milli\meter}$).
+\end{tkinvariant}
+
+Alongside \cref{inv:gap_gate}, two additional FEA gates run automatically:
+\begin{itemize}
+  \item \emph{Pad-fixed stiffness floors.} At $0.75\times$ FFF-derated modulus, minimum directional pad-fixed stiffness must satisfy $k_{\mathrm{dir,min}} \ge \tkqty{450.0}{\newton\per\milli\meter}$ (Joint~A) and $\ge \tkqty{400.0}{\newton\per\milli\meter}$ (Joint~B).
+  \item \emph{Hip interlayer stress gate.} The diagnostic \texttt{bolt\_only} build-axis interlayer tensile gate at \tkpath{cad/build_hip.py:1861} is set to \tkqty{18.0}{\mega\pascal} (raised from \tkqty{15.0}{\mega\pascal} in Round~10, while \tkpath{tests/test_audit_20261207_cad.py:1005} retains \tkqty{15.0}{\mega\pascal} at $h = \tkqty{2.0}{\milli\meter}$; analyzed critically in \cref{sec:ver_hip}).
+\end{itemize}
+
+Five companion analytical and local-FEA modules execute inside the same pytest suite:
+\begin{enumerate}
+  \item \emph{Lam\'e sleeve interference and bond shear.} Function \tkpath{small_drum_sleeve_fit_metrics} verifies that the \tkqty{8.00}{\milli\meter}~H7 slip/transition fit produces \tkqty{0.0}{\mega\pascal} nominal hoop stress ($\le \tkqty{8.3}{\mega\pascal}$ at \tkqty{0.015}{\milli\meter} residual interference vs.\ $\sim\tkqty{55}{\mega\pascal}$ / \tkqty{165}{\mega\pascal} notched splitting for a \tkqty{7.90}{\milli\meter} press fit), with epoxy bond shear of \tkqty{1.46}{\mega\pascal} ($\mathrm{SF} = 6.86$) on Drum~A and \tkqty{0.71}{\mega\pascal} ($\mathrm{SF} = 14.1$) on Drum~B against a \tkqty{10}{\mega\pascal} bond allowable.
+  \item \emph{Shigley DE-Goodman working fatigue.} Rotating-bending plus torsion fatigue~\cite{budynas2019shigley,pilkey2020peterson} is evaluated on both the \tkqty{5}{\milli\meter} steel shaft and the 304 stainless M3 set-screw tap.
+  \item \emph{Hex-socket local Q6 FEA.} Function \tkpath{jackscrew_antirot_fea_metrics} in \tkpath{cad/build_capstan.py:1380-1529} runs direct-\texttt{splu} $h = \tkqty{0.5}{\milli\meter}$ Q6 FEA across all \num{24} large-drum 6-flat \tkqty{5.70}{\milli\meter} AF hex anti-rotation sockets in the capstan drums.
+  \item \emph{Exact 2D $(Y,Z)$ vector \texttt{6801} bearing loads.} Static bearing loads on the front \texttt{6801-2RS1} ab/ad bearings are evaluated against catalog $C_0$ ratings~\cite{iso76_2006}.
+  \item \emph{Bolted-joint and splice checks.} VDI~2230-informed~\cite{vdi2015vdi2230,bickford2008bolted} M4 preload, DIN~125 washer creep~\cite{xie2020preloadcreep}, hip shear-slip, and $x = 0$ central chassis-splice overturning checks flag unkeyed friction deficits.
+\end{enumerate}
+Unmet mechanical and procurement requirements are encoded as \num{13} strict \texttt{@pytest.mark.xfail(strict=True)} gates in the eight-file CAD, BOM, and clash suite (\cref{sec:open_holds}).

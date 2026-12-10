@@ -1,0 +1,47 @@
+% =============================================================================
+% File: sections/01_introduction.tex
+% =============================================================================
+
+\section{Introduction}
+\label{sec:introduction}
+
+\begin{tkplate}[tbp]
+  \tkwidegraphic{figures/fig01_hero_cad_plate.pdf}
+  \caption{The \texttt{dog1} quadruped packages four coaxial five-bar legs and twelve \num{9.6}:1 capstan stages into a printable polymer chassis, with five review tags marking parts still held ahead of fabrication. Shown as a digital render of the committed \texttt{dog1} CAD geometry (\texttt{dog1/stl/}, commit \texttt{27fecef}): (a)~orthographic three-quarter view of the full stand-pose assembly at the gait neutral stance (\tkqty{300.0}{\milli\meter} nominal stand height); (b)~orthographic left elevation of the front-left leg module (\tkqty{120}{\milli\meter} cranks, \tkqty{180}{\milli\meter} distal links, motor carrier, and \num{9.6}:1 capstan drums; \tkqty{50}{\milli\meter} scale bar), where five mauve dots mark held parts listed in \texttt{docs/assembly.md} (carrier, front and rear distal links, and large drums~A and~B; small drums are also held but sit below the dot-clearance threshold); (c)~section of large drum~B and small drum~B through the rope plane ($y = \tkqty{131.00}{\milli\meter}$) at \num{1.2}$\times$ the scale of~(b) (\tkqty{50}{\milli\meter} scale bar), showing the \tkqty{14.5}{\milli\meter} and \tkqty{139.2}{\milli\meter} effective diameters and \tkqty{1.0}{\milli\meter} Dyneema rope tangents. Motors and foot spheres are plain geometric envelopes; bearings (including the outboard \texttt{693ZZ}), shafts, pins, fasteners, and rope terminations are omitted because they are not modelled solids at commit \texttt{27fecef}. Not a photograph; no \texttt{dog1} part has been ordered, printed, machined, or assembled.}
+  \label{fig:fig01_hero_cad_plate}
+\end{tkplate}
+
+This section motivates coupled structural verification for printable capstan-drive quadrupeds, identifies four gaps in existing open-hardware reporting, and summarizes the verified contributions and hardware-honesty scope of \texttt{dog1} (\cref{fig:fig01_hero_cad_plate}).
+Legged robots built around quasi-direct-drive (QDD) brushless motors rely on low-ratio, high-transparency transmissions to absorb landing impacts and preserve proprioceptive torque control~\cite{seok2015cheetah,wensing2017proprioceptive,katz2019minicheetah,kau2019stanforddoggo,grimminger2020solo}.
+Among mechanical reductions achievable without custom hardened planetary gearsets, single-stage synthetic-rope capstan drives offer near-zero backlash, high mechanical efficiency, and low reflected inertia~\cite{townsend1988cable,werkmeister2007capstan}.
+When those capstan stages sit inside fused-filament-fabricated (FFF/FDM) polymer structures rather than CNC-machined aluminum frames, however, the transmission cannot be verified in isolation from its housing.
+Rope preload and dynamic landing tensions apply hundreds of newtons of combined radial force and overturning moment across cantilevered small drums, thin motor mounting plates, outboard bearing brackets, and bolted polymer joints.
+Whether the \tkqty{1.0}{\milli\meter} running gap between small-drum flanges and large-drum rims remains open, whether the rope stays seated in its helical groove, and whether the motor rotor clears its stator depend on sub-millimetre structural compliance under unilateral shaft-to-bore contact and bearing slip.
+
+Existing open-source quadruped designs and computational-mechanics workflows leave four concrete gaps at this design boundary:
+\begin{enumerate}
+  \item \emph{Uncoupled open-quadruped reporting.} Open quadruped platforms document actuators, bills of materials, and locomotion controllers~\cite{kau2019stanforddoggo,katz2019minicheetah,grimminger2020solo,li2018opencat}, yet rarely publish reproducible, whole-part structural verification of their printable load paths under hard-landing and rope-slack load cases.
+  \item \emph{Rigid-support capstan models.} Classical and robotic capstan analyses characterize transmission efficiency, wrap mechanics, and cable stiffness~\cite{townsend1988cable,werkmeister2007capstan}, treating the supporting chassis and drum bearings as rigid rather than solving the coupled compliance of polymer carriers and cantilevered composite small drums.
+  \item \emph{Disconnected FEA workflows.} External finite-element suites are seldom wired directly into a single-source parametric CAD generator as automated, deterministic pass/fail regression gates, allowing geometric edits to silently invalidate prior stress or stiffness studies.
+  \item \emph{Single-mesh, uncross-checked claims.} Design-stage structural audits frequently rely on one coarse voxel or tetrahedral mesh without element-size refinement checks, iterative-versus-direct solver cross-validation, or explicit disclosure of open design failures.
+\end{enumerate}
+
+This monograph presents the mechanical architecture, parametric CAD build, and gate-wired analytical and finite-element verification stack of \texttt{dog1} (\cref{fig:fig01_hero_cad_plate}), a 12-joint capstan-drive quadruped documented alongside companion verification monographs~\cite{tk2026p04,tk2026p14}.
+Every solid part, manufacturing export, MuJoCo simulation model~\cite{todorov2012mujoco}, firmware parameter header, and control-app limit table derives from one parametric module (\tkpath{cad/parameters.py}).
+Rather than invoking external finite-element packages, the CAD codebase embeds a self-contained Python/NumPy/SciPy mechanics stack directly into the automated test suite.
+That stack couples exact-volume ray-parity voxelization, incompatible-mode Wilson~Q6 / Taylor--Beresford--Wilson~QM6 hexahedra~\cite{wilson1973incompatible,taylor1976qm6}, and a two-level smoothed-aggregation algebraic multigrid preconditioned conjugate-gradient solver (\texttt{\_SAPCGSolver})~\cite{vanek1996saamg,saad2003iterative}.
+Static Schur condensation then projects the 3D interface compliance onto stepped two-body Euler--Bernoulli small-drum beams, where a two-stage unilateral bore-contact solver combines primal-dual active set (PDAS)~\cite{hintermuller2002pdas} with a strictly convex bound-constrained dual quadratic-programming fallback solved via L-BFGS-B~\cite{byrd1995lbfgsb}.
+
+\paragraph{Contributions}
+At the pinned pre-fabrication snapshot (commit \texttt{27fecefc\allowbreak 9ec78ef7\allowbreak d4d371b7\allowbreak d75dec09\allowbreak 0f9fc4c5}, short \texttt{27fecef}), this monograph delivers four verifiable engineering contributions:
+\begin{itemize}
+  \item \emph{Single-source parametric capstan quadruped CAD (\cref{sec:mechanism_cad}).} Complete B-Rep geometry for four coaxial five-bar legs (\tkqty{120}{\milli\meter} and \tkqty{180}{\milli\meter} links), twelve \num{9.6}:1 Dyneema capstan stages, and a deterministic \num{28}-STL (\num{53} printable parts, \tkqty{4329.4}{\centi\meter\cubed}) and \num{28}-STEP print set synchronized with an \tkqty{8.940}{\kilogram} MuJoCo model (forward-kinematics error \tkqty{0.0003}{\milli\meter}; quiet-stand equilibrium height \tkqty{292.960}{\milli\meter}).
+  \item \emph{Gate-wired voxel Q6/QM6, SA-AMG-PCG, and contact pipeline (\cref{sec:fe_pipeline}).} A zero-dependency mechanics stack enforcing ray-parity volume conservation, 6-DOF rigid-body smoothed aggregation, work-conjugate $12\times 12$ interface condensation, and PDAS plus L-BFGS-B unilateral bore-contact equilibrium inside automated CAD regression gates.
+  \item \emph{Solver cross-validation, refinement studies, and adversarial edge-case analysis (\cref{sec:verification}).} Direct sparse-LU verification (\num{7.2e-12} relative $L_2$ error, \num{8.75}$\times$ probe speedup on \num{130083} total DOFs), two-level carrier ($h = \tkqty{2.0}{\milli\meter}$ and $4/3\,\tkunit{\milli\meter}$) and three-level hip ($h = 2.0$, $1.5$, and \tkqty{1.25}{\milli\meter}) refinement studies, an independent 2D circular-bore ADMM bounding proof, characterization of the pinned two-bar scissor singularity hyperplane ($T_1/T_2 = 1.638037$), and the dual-bound orthotropic PET-CF stiffness paradox in steel-sleeved composite drums.
+  \item \emph{Programmatic pre-fabrication honesty (\cref{sec:open_holds}).} Complete disclosure of \num{13} strict \texttt{xfail} holds across the eight-file CAD, BOM, and clash pytest suite (\num{95} passed, \num{1} skipped, \num{13} strict \texttt{xfail}s, plus one firmware \texttt{xfail}), including exact 2D $(Y,Z)$ vector \texttt{6801} bearing overload, 3D eccentric roll-torsion shear on the central chassis splice, small-drum bearing and Shigley DE-Goodman fatigue deficits, a moved hip corner-stress gate, and the \num{22} of \num{28} STLs still held from fabrication.
+\end{itemize}
+
+\paragraph{Hardware-honesty scope}
+No physical \texttt{dog1} hardware has been ordered, printed, machined, or assembled yet.
+Every displacement, stress, factor of safety, mass (\tkqty{8.940}{\kilogram}), BOM total (\$\num{2506.45}), and clearance reported here is strictly computational output from parametric CAD, custom analytical and finite-element solvers, and rigid-body simulation.
+All polymer allowables, FFF stiffness knockdown factors ($0.75\times$), dry polymer friction limits ($\mu = 0.25$), and adhesive lap-shear bounds are literature and datasheet engineering estimates awaiting physical coupon and subassembly bench testing prior to fabrication.

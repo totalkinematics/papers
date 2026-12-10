@@ -1,0 +1,59 @@
+% =============================================================================
+% File: sections/02_related_work.tex
+% =============================================================================
+
+\section{Related work}
+\label{sec:related_work}
+
+This section positions \texttt{dog1} across four bodies of literature: cable and capstan transmissions, open-architecture legged platforms with printable polymer structure, voxel finite elements with algebraic multigrid Krylov solvers, and unilateral contact mechanics solved by active-set and bound-constrained quadratic programming.
+Our contribution is not a new iterative solver family, but a verified, gate-wired composition of established computational-mechanics methods inside a parametric CAD build, paired with refinement studies, solver cross-checks, and explicit pre-fabrication holds.
+
+\subsection{Cable and capstan transmissions in robot joints}
+\label{sec:rw_capstan}
+
+Dynamic legged locomotion demands actuators that combine high torque density with low reflected inertia and impact transparency~\cite{seok2015cheetah,wensing2017proprioceptive,kenneally2016minitaur}.
+Proprioceptive quasi-direct-drive (QDD) quadrupeds achieve this via single-stage planetary gearboxes (typically 6:1 to 9:1) or two-stage timing belts~\cite{katz2019minicheetah,grimminger2020solo,kau2019stanforddoggo}.
+Cable and capstan drives provide an alternative single-stage reduction with near-zero backlash and high backdrivability.
+Townsend and Salisbury~\cite{townsend1988cable} derived the fundamental efficiency limits of belt and cable drives from preload, wrap geometry, and bending hysteresis, showing that tensioning governs the trade-off between Coulomb loss and slack avoidance.
+Werkmeister and Slocum~\cite{werkmeister2007capstan} developed analytical and experimental stiffness models capturing axial cable stretch and capstan wrap-zone microslip, while cable-driven mechanism theory formalizes tension distribution and unilateral tautness constraints~\cite{pott2018cable}.
+Across these transmission studies, supporting housings and drum shafts are nonetheless treated as rigid bodies.
+Sub-millimetre compliance of an FFF polymer carrier under asymmetric landing and slack-out tensions is seldom wired into transmission verification.
+In \texttt{dog1}, four explicit rope load states (preload, working torque, hard landing, and slack-out) become mandatory structural load cases gated against a \tkqty{0.800}{\milli\meter} capstan gap-loss ceiling, coupling transmission mechanics directly to housing compliance.
+
+\subsection{Open quadrupeds and polymer load-bearing structure}
+\label{sec:rw_quadrupeds}
+
+Open-source hardware lowers the barrier to reproducible robotics research and education~\cite{pearce2012building,pearce2020economic,oshwa2012bestpractices,dinspec3105_1_2020,bonvoisin2018openometer,bonvoisin2020standardisation}.
+In legged robotics, Stanford Doggo~\cite{kau2019stanforddoggo}, MIT Mini Cheetah~\cite{katz2019minicheetah}, the Open Dynamic Robot Initiative Solo~8~\cite{grimminger2020solo}, Minitaur~\cite{kenneally2016minitaur}, and OpenCat~\cite{li2018opencat} established accessible quadruped baselines.
+Recent 3D-printed bipeds and humanoids---including Open Duck Mini~\cite{pirrone2025duck}, Poppy~\cite{lapeyre2014poppy}, and Berkeley Humanoid Lite~\cite{chi2025berkeleyhumanoidlite}---alongside computational-fabrication frameworks~\cite{megaro2015interactive,mehta2014cogeneration} and open tendon mechanisms~\cite{ma2017yaleopenhand} further broaden printable robot design.
+Yet open-hardware robotics releases rarely attach executable, quantitative structural verification to printable parts.
+Empirical audits of robotics toolchains likewise document pervasive model-to-artifact drift, dimensional inconsistencies, and inadequate pre-deployment testing~\cite{afzal2020challenges,timperley2018crashing,ore2017dimensional,tola2024urdf,garcia2020robotics}.
+
+When load-bearing brackets rely on fused-filament deposition and steel fasteners, bolted-joint and polymer mechanics impose tight limits.
+Classical bolted-joint standards---\allowbreak including VDI~2230~Part~1~\cite{vdi2015vdi2230}, Bickford~\cite{bickford2008bolted}, ECSS fastener handbooks~\cite{ecss2010fasteners}, Motosh~\cite{motosh1976bolts}, and Junker's transverse-slip self-loosening criteria~\cite{junker1969loosening}---\allowbreak govern preload transfer, joint separation, and friction-grip slip, as applied to humanoid joints in companion Paper~05~\cite{tk2026p05}.
+For thermoplastic and composite assemblies, clamp force is additionally bounded by washer bearing creep and preload loss~\cite{xie2020preloadcreep}, threaded-insert pull-out resistance~\cite{kastner2023inserts}, stress concentrations around cross-holes and fillets~\cite{pilkey2020peterson}, rolling-bearing static load ratings~\cite{iso76_2006}, and rotating-bending fatigue~\cite{budynas2019shigley}.
+Rather than leaving coupon-level allowables disconnected from CAD geometry, \texttt{dog1} propagates a uniform $0.75\times$ FFF-modulus derating, exact washer-bearing limits, and explicit bearing, shear-slip, and fatigue gates across its \num{28}-STL print set, publishing every unverified part and \num{13} strict \texttt{xfail} holds alongside the geometry.
+
+\subsection{Voxel finite elements and multigrid-preconditioned Krylov solvers}
+\label{sec:rw_voxel_fe}
+
+Voxel hexahedral finite elements eliminate unstructured tetrahedral meshing failures on complex B-Rep solids and yield identical element stiffness matrices across every voxel, making them well suited to automated CAD verification.
+Standard trilinear eight-node hexahedra (H8), however, suffer severe parasitic shear locking in thin bent plates unless heavily refined.
+Wilson et al.~\cite{wilson1973incompatible} resolved shear locking by enriching the element displacement field with nine incompatible quadratic bubble modes condensed locally at the element level (Q6).
+Taylor, Beresford, and Wilson~\cite{taylor1976qm6} restored patch-test consistency on distorted hexahedra by evaluating the bubble Jacobian at the element centroid (QM6).
+On uniform axis-aligned cubic voxels, the Jacobian is constant ($J(\xi,\eta,\zeta) \equiv J_0 = \frac{h}{2}I_3$), so Q6 and QM6 coincide identically and remove bending locking with only two or three elements across a \tkqty{4.0}{\milli\meter} polymer plate.
+Nevertheless, naive surface-rasterizing voxelizers dilate thin walls and inflate part stiffness, and automated pipelines seldom pair voxelization with volume-conservation invariants, Gauss-point stress recovery, or multi-level mesh refinement checks.
+
+At practical voxel resolutions ($10^5$ to $10^6$ degrees of freedom), direct sparse LU factorization suffers severe 3D fill-in and memory growth.
+Preconditioned conjugate gradients (PCG)~\cite{saad2003iterative} paired with smoothed-aggregation algebraic multigrid (SA-AMG)~\cite{vanek1996saamg} achieve mesh-independent convergence for 3D linear elasticity by preserving the six local rigid-body modes in the coarse near-nullspace and smoothing the tentative prolongator with a damped Jacobi step.
+In \texttt{dog1}, we combine exact ray-parity voxelization (enforcing even column parity and $|V_{\mathrm{vox}}/V_{\mathrm{cad}} - 1| \le 0.04$), Q6/QM6 hexahedra with full eight-point Gauss stress recovery, a compact pure-NumPy/SciPy two-level 6-DOF rigid-body SA-AMG-PCG solver, an independent direct sparse-LU cross-check, and multi-level mesh refinement checks.
+
+\subsection{Unilateral contact by active-set and bound-constrained methods}
+\label{sec:rw_contact}
+
+Clearance fits between cantilevered steel shafts and sleeved drums create unilateral non-pen\-e\-tra\-tion constraints with state-dependent load paths.
+For frictionless linear-elastic unilateral contact, primal-dual active set (PDAS) strategies are equivalent to semismooth Newton iterations and typically achieve finite-step convergence~\cite{hintermuller2002pdas}.
+On degenerate gap configurations or weakly constrained mechanisms, however, active-set iterations can cycle without a deterministic fallback.
+Static Schur condensation onto the interface and contact degrees of freedom reduces the coupled 3D-solid and 1D-beam contact problem to a small strictly convex dual quadratic program (QP) over nonnegative Lagrange multipliers, which can be minimized via limited-memory bound-constrained quasi-Newton optimization (L-BFGS-B)~\cite{byrd1995lbfgsb}.
+Because embedded contact solvers in engineering scripts are rarely certified by explicit Karush--Kuhn--Tucker (KKT) residual checks, \texttt{dog1} executes PDAS with hashed cycle detection and a deterministic L-BFGS-B dual-QP fallback.
+Both stages apply exact coupled linear polish iterations asserting KKT violation $\le \tkqty{1e-9}{\milli\meter}$, pass a \num{32}-case synthetic compliance parity test, and are bounded against an independent 2D circular-bore ADMM solve.

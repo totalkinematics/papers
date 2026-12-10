@@ -1,0 +1,742 @@
+{
+  "params": {
+    "CAPSTAN_SMALL_DRUM_D_EFF": {
+      "value": 14.5,
+      "citation": "dog1@27fecef:cad/parameters.py:129"
+    },
+    "CAPSTAN_LARGE_DRUM_D_EFF": {
+      "value": 139.2,
+      "citation": "dog1@27fecef:cad/parameters.py:130"
+    },
+    "CAPSTAN_RATIO": {
+      "value": 9.6,
+      "citation": "dog1@27fecef:cad/parameters.py:131"
+    },
+    "ROPE_DIAMETER": {
+      "value": 1.0,
+      "citation": "dog1@27fecef:cad/parameters.py:132"
+    },
+    "ROPE_GROOVE_PITCH": {
+      "value": 1.3,
+      "citation": "dog1@27fecef:cad/parameters.py:134"
+    },
+    "SMALL_DRUM_WRAPS": {
+      "value": 5.0,
+      "citation": "dog1@27fecef:cad/parameters.py:136"
+    },
+    "SMALL_DRUM_CORE_D": {
+      "value": 13.5,
+      "citation": "dog1@27fecef:cad/parameters.py:137"
+    },
+    "SMALL_DRUM_FLANGE_D": {
+      "value": 20.5,
+      "citation": "dog1@27fecef:cad/parameters.py:138"
+    },
+    "LARGE_DRUM_RIM_R": {
+      "value": 69.7,
+      "citation": "dog1@27fecef:cad/parameters.py:156"
+    },
+    "LARGE_DRUM_RIM_BAND": {
+      "value": 8.0,
+      "citation": "dog1@27fecef:cad/parameters.py:151"
+    },
+    "LARGE_DRUM_HUB_D": {
+      "value": 56.0,
+      "citation": "dog1@27fecef:cad/parameters.py:149"
+    },
+    "LARGE_DRUM_ANCHOR_LAND_DEG": {
+      "value": 15.0,
+      "citation": "dog1@27fecef:cad/parameters.py:148"
+    },
+    "CAPSTAN_RUNNING_GAP": {
+      "value": 1.0,
+      "citation": "dog1@27fecef:cad/parameters.py:157"
+    },
+    "CAPSTAN_CENTRE_DIST": {
+      "value": 80.95,
+      "citation": "dog1@27fecef:cad/parameters.py:160"
+    },
+    "CAPSTAN_TANGENT_DEG": {
+      "value": 39.625584,
+      "citation": "dog1@27fecef:cad/parameters.py:165"
+    },
+    "PITCH_DRUM_SECTOR_DEG": {
+      "value": 229.251169,
+      "citation": "dog1@27fecef:cad/parameters.py:175"
+    },
+    "ABAD_DRUM_SECTOR_DEG": {
+      "value": 159.251169,
+      "citation": "dog1@27fecef:cad/parameters.py:177"
+    },
+    "SMALL_DRUM_B_SLEEVE_OD": {
+      "value": 8.0,
+      "citation": "dog1@27fecef:cad/parameters.py:663"
+    },
+    "SMALL_DRUM_B_SLEEVE_ID": {
+      "value": 5.0,
+      "citation": "dog1@27fecef:cad/parameters.py:664"
+    },
+    "SMALL_DRUM_B_SLEEVE_BORE_D": {
+      "value": 8.0,
+      "citation": "dog1@27fecef:cad/parameters.py:665"
+    },
+    "SMALL_DRUM_BOSS_D": {
+      "value": 12.0,
+      "citation": "dog1@27fecef:cad/parameters.py:668"
+    },
+    "SMALL_DRUM_B_HUB_EXT": {
+      "value": 18.0,
+      "citation": "dog1@27fecef:cad/parameters.py:656"
+    },
+    "MOTOR_TESTED_TORQUE_NM": {
+      "value": 1.09,
+      "citation": "dog1@27fecef:cad/parameters.py:92"
+    },
+    "CAPSTAN_EFFICIENCY": {
+      "value": 0.9,
+      "citation": "dog1@27fecef:cad/parameters.py:94"
+    },
+    "CRANK_DRUM_CLOCK_DEG": {
+      "value": -90.0,
+      "citation": "dog1@27fecef:cad/parameters.py:154"
+    },
+    "SMALL_DRUM_A_LENGTH": {
+      "value": 17.5,
+      "citation": "dog1@27fecef:cad/parameters.py:684"
+    },
+    "SMALL_DRUM_B_LENGTH": {
+      "value": 35.5,
+      "citation": "dog1@27fecef:cad/parameters.py:684"
+    }
+  },
+  "derived": {
+    "free_strand_mm": 51.6273,
+    "t_max_nm": 9.4176,
+    "t_max_formula": "MOTOR_TESTED_TORQUE_NM x CAPSTAN_RATIO x CAPSTAN_EFFICIENCY",
+    "r_large_eff_mm": 69.6,
+    "r_small_eff_mm": 7.25
+  },
+  "tension_states": [
+    {
+      "state": "pre",
+      "label": "preload",
+      "t1_n": 100.0,
+      "t2_n": 100.0,
+      "torque_large_nm": 0.0
+    },
+    {
+      "state": "work+",
+      "label": "working (D52)",
+      "t1_n": 167.7,
+      "t2_n": 32.3,
+      "torque_large_nm": 9.42384
+    },
+    {
+      "state": "32+",
+      "label": "hard landing (D50)",
+      "t1_n": 345.0,
+      "t2_n": 32.3,
+      "torque_large_nm": 21.76392
+    },
+    {
+      "state": "0+",
+      "label": "slack-out (D50)",
+      "t1_n": 345.0,
+      "t2_n": 0.0,
+      "torque_large_nm": 24.012
+    }
+  ],
+  "tension_citation": "dog1@27fecef:cad/build_carrier.py:2183-2197",
+  "tension_inversion": "T1 = (b1/sin(theta) + b2/cos(theta))/2, T2 = (b1/sin(theta) - b2/cos(theta))/2, b1 radial and b2 tangential components from _carrier_ab_load_vectors()",
+  "sections": {
+    "A": {
+      "stl": "stl/capstan_small_drum_a.stl",
+      "sha256": "d399ece8d56db29ce29f8167317a5661cdff902abcd0af98258e669c3aa45a94",
+      "plane": "y = 0.001 mm (through the drum axis z)",
+      "segments": 59,
+      "faces": 2460,
+      "bounds_mm": [
+        [
+          -10.2373,
+          -10.2468,
+          0.0
+        ],
+        [
+          10.25,
+          10.2468,
+          17.5
+        ]
+      ],
+      "loops_zx_mm": [
+        [
+          [
+            0.0,
+            -5.9925
+          ],
+          [
+            2.0067,
+            -5.9925
+          ],
+          [
+            4.0,
+            -5.9925
+          ],
+          [
+            4.0,
+            -7.5546
+          ],
+          [
+            4.0,
+            -10.2373
+          ],
+          [
+            5.002,
+            -10.2373
+          ],
+          [
+            6.0,
+            -10.2373
+          ],
+          [
+            6.0,
+            -8.1255
+          ],
+          [
+            6.0,
+            -6.7416
+          ],
+          [
+            9.2403,
+            -6.7416
+          ],
+          [
+            12.5,
+            -6.7416
+          ],
+          [
+            12.5,
+            -8.1255
+          ],
+          [
+            12.5,
+            -10.2373
+          ],
+          [
+            13.502,
+            -10.2373
+          ],
+          [
+            14.5,
+            -10.2373
+          ],
+          [
+            14.5,
+            -7.5546
+          ],
+          [
+            14.5,
+            -5.9925
+          ],
+          [
+            16.005,
+            -5.9925
+          ],
+          [
+            17.5,
+            -5.9925
+          ],
+          [
+            17.5,
+            -4.79
+          ],
+          [
+            17.5,
+            -3.995
+          ],
+          [
+            8.7061,
+            -3.995
+          ],
+          [
+            0.0,
+            -3.995
+          ],
+          [
+            0.0,
+            -4.79
+          ]
+        ],
+        [
+          [
+            0.0,
+            4.0
+          ],
+          [
+            0.0029,
+            4.0
+          ],
+          [
+            0.4,
+            4.0
+          ],
+          [
+            0.4,
+            5.9856
+          ],
+          [
+            0.4,
+            6.0
+          ],
+          [
+            0.0029,
+            6.0
+          ],
+          [
+            0.0015,
+            6.0
+          ],
+          [
+            0.0,
+            6.0
+          ],
+          [
+            0.0,
+            4.0033
+          ]
+        ],
+        [
+          [
+            3.6,
+            4.0
+          ],
+          [
+            17.307,
+            4.0
+          ],
+          [
+            17.4032,
+            4.0
+          ],
+          [
+            17.5,
+            4.0
+          ],
+          [
+            17.5,
+            4.0033
+          ],
+          [
+            17.5,
+            6.0
+          ],
+          [
+            17.495,
+            6.0
+          ],
+          [
+            14.5,
+            6.0
+          ],
+          [
+            14.5,
+            6.0041
+          ],
+          [
+            14.5,
+            10.25
+          ],
+          [
+            14.498,
+            10.25
+          ],
+          [
+            12.5,
+            10.25
+          ],
+          [
+            12.5,
+            6.7534
+          ],
+          [
+            12.5,
+            6.75
+          ],
+          [
+            12.4903,
+            6.75
+          ],
+          [
+            6.0,
+            6.75
+          ],
+          [
+            6.0,
+            6.7534
+          ],
+          [
+            6.0,
+            10.25
+          ],
+          [
+            5.998,
+            10.25
+          ],
+          [
+            4.0,
+            10.25
+          ],
+          [
+            4.0,
+            6.0041
+          ],
+          [
+            4.0,
+            6.0
+          ],
+          [
+            3.9983,
+            6.0
+          ],
+          [
+            3.9967,
+            6.0
+          ],
+          [
+            3.6,
+            6.0
+          ],
+          [
+            3.6,
+            5.9722
+          ]
+        ]
+      ]
+    },
+    "B": {
+      "stl": "stl/capstan_small_drum_b.stl",
+      "sha256": "14944dcdcc6e16da5bf1b1493a788cafad820ef1b8005c55d027cce2e6e9e762",
+      "plane": "y = 0.001 mm (through the drum axis z)",
+      "segments": 67,
+      "faces": 2712,
+      "bounds_mm": [
+        [
+          -10.2373,
+          -10.2468,
+          0.0
+        ],
+        [
+          10.25,
+          10.2468,
+          35.5
+        ]
+      ],
+      "loops_zx_mm": [
+        [
+          [
+            0.0,
+            -5.9925
+          ],
+          [
+            2.4916,
+            -5.9925
+          ],
+          [
+            5.0,
+            -5.9925
+          ],
+          [
+            5.0,
+            -6.8458
+          ],
+          [
+            5.0,
+            -7.9901
+          ],
+          [
+            13.4787,
+            -7.9901
+          ],
+          [
+            22.0,
+            -7.9901
+          ],
+          [
+            22.0,
+            -8.9727
+          ],
+          [
+            22.0,
+            -10.2373
+          ],
+          [
+            23.002,
+            -10.2373
+          ],
+          [
+            24.0,
+            -10.2373
+          ],
+          [
+            24.0,
+            -8.1255
+          ],
+          [
+            24.0,
+            -6.7416
+          ],
+          [
+            27.2597,
+            -6.7416
+          ],
+          [
+            30.5,
+            -6.7416
+          ],
+          [
+            30.5,
+            -8.1255
+          ],
+          [
+            30.5,
+            -10.2373
+          ],
+          [
+            31.502,
+            -10.2373
+          ],
+          [
+            32.5,
+            -10.2373
+          ],
+          [
+            32.5,
+            -7.5546
+          ],
+          [
+            32.5,
+            -5.9925
+          ],
+          [
+            34.005,
+            -5.9925
+          ],
+          [
+            35.5,
+            -5.9925
+          ],
+          [
+            35.5,
+            -4.79
+          ],
+          [
+            35.5,
+            -3.995
+          ],
+          [
+            17.661,
+            -3.995
+          ],
+          [
+            0.0,
+            -3.995
+          ],
+          [
+            0.0,
+            -4.79
+          ]
+        ],
+        [
+          [
+            0.0,
+            4.0
+          ],
+          [
+            0.0029,
+            4.0
+          ],
+          [
+            0.4,
+            4.0
+          ],
+          [
+            0.4,
+            5.9856
+          ],
+          [
+            0.4,
+            6.0
+          ],
+          [
+            0.0029,
+            6.0
+          ],
+          [
+            0.0015,
+            6.0
+          ],
+          [
+            0.0,
+            6.0
+          ],
+          [
+            0.0,
+            4.0033
+          ]
+        ],
+        [
+          [
+            3.6,
+            4.0
+          ],
+          [
+            35.0572,
+            4.0
+          ],
+          [
+            35.2779,
+            4.0
+          ],
+          [
+            35.5,
+            4.0
+          ],
+          [
+            35.5,
+            4.0033
+          ],
+          [
+            35.5,
+            6.0
+          ],
+          [
+            35.495,
+            6.0
+          ],
+          [
+            32.5,
+            6.0
+          ],
+          [
+            32.5,
+            6.0041
+          ],
+          [
+            32.5,
+            10.25
+          ],
+          [
+            32.498,
+            10.25
+          ],
+          [
+            30.5,
+            10.25
+          ],
+          [
+            30.5,
+            6.7534
+          ],
+          [
+            30.5,
+            6.75
+          ],
+          [
+            30.4903,
+            6.75
+          ],
+          [
+            24.0,
+            6.75
+          ],
+          [
+            24.0,
+            6.7534
+          ],
+          [
+            24.0,
+            10.25
+          ],
+          [
+            23.998,
+            10.25
+          ],
+          [
+            22.0,
+            10.25
+          ],
+          [
+            22.0,
+            8.0022
+          ],
+          [
+            22.0,
+            8.0
+          ],
+          [
+            5.0213,
+            8.0
+          ],
+          [
+            5.0,
+            8.0
+          ],
+          [
+            5.0,
+            7.9966
+          ],
+          [
+            5.0,
+            6.0
+          ],
+          [
+            4.9941,
+            6.0
+          ],
+          [
+            4.9884,
+            6.0
+          ],
+          [
+            3.6,
+            6.0
+          ],
+          [
+            3.6,
+            5.9722
+          ]
+        ]
+      ]
+    }
+  },
+  "sleeve_note": "8 x 5 mm 304 SS sleeve over the full drum length (17.5 mm A, 35.5 mm B): dog1@27fecef:cad/parameters.py:663",
+  "sources": [
+    {
+      "repo": "dog1",
+      "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+      "path": "cad/parameters.py",
+      "sha256": "6a02715c75f5caa3ac71c9705af8af0f492e2f90dcec873570957212ff992493",
+      "licence": "original work; no licence file at the pinned commit"
+    },
+    {
+      "repo": "dog1",
+      "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+      "path": "cad/build_carrier.py",
+      "sha256": "6a647974c4024d274244dcdc9a08676a3586ffaf56d94753866b667a66b34989",
+      "licence": "original work; no licence file at the pinned commit"
+    },
+    {
+      "repo": "dog1",
+      "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+      "path": "stl/capstan_small_drum_a.stl",
+      "sha256": "d399ece8d56db29ce29f8167317a5661cdff902abcd0af98258e669c3aa45a94",
+      "licence": "original work; no licence file at the pinned commit"
+    },
+    {
+      "repo": "dog1",
+      "commit": "27fecefc9ec78ef7d4d371b7d75dec090f9fc4c5",
+      "path": "stl/capstan_small_drum_b.stl",
+      "sha256": "14944dcdcc6e16da5bf1b1493a788cafad820ef1b8005c55d027cce2e6e9e762",
+      "licence": "original work; no licence file at the pinned commit"
+    }
+  ]
+}
