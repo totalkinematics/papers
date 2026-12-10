@@ -21,9 +21,9 @@ score ledger ``council_scores.tsv`` under the paper's corpus lock
   176 blind triplets, 174 strict triplets, 17 pre-blind triplets.
 
 The ledger path is resolved without any absolute path in this file: the
-environment variable ``P01_COUNCIL_TSV`` wins; otherwise the workspace
-layout ``<t3>/scratch/2026-12-07-tk-full-audit/council_scores.tsv`` is
-derived from this file's location, then from the home directory.
+environment variable ``P01_COUNCIL_TSV`` wins; otherwise the vendored locked
+snapshot ``evidence/council_scores.tsv`` inside this paper directory is used
+(falling back to ``<t3>/scratch/2026-12-07-tk-full-audit/council_scores.tsv``).
 
 Inferential statistics that need resampling (BCa and slice-cluster
 intervals, permutation p-values) are quoted from the manuscript tables and
@@ -175,13 +175,14 @@ def tsv_path():
     env = os.environ.get("P01_COUNCIL_TSV")
     if env:
         return Path(env)
-    candidates = [PAPER_DIR.parents[3].joinpath(*TSV_SUBDIR, TSV_NAME),
+    candidates = [PAPER_DIR / "evidence" / TSV_NAME,
+                  PAPER_DIR.parents[3].joinpath(*TSV_SUBDIR, TSV_NAME),
                   Path.home().joinpath(".t3", *TSV_SUBDIR, TSV_NAME)]
     for cand in candidates:
         if cand.is_file():
             return cand
-    raise FileNotFoundError("council ledger not found; set P01_COUNCIL_TSV (expected %s)"
-                            % TSV_DISPLAY)
+    raise FileNotFoundError("council ledger not found; set P01_COUNCIL_TSV (expected evidence/%s or %s)"
+                            % (TSV_NAME, TSV_DISPLAY))
 
 
 class Review(object):
@@ -554,7 +555,12 @@ def dispatch_counts(path=None):
     import json
     if path is None:
         env = os.environ.get("P01_COUNCIL_TASKS")
-        path = Path(env) if env else tsv_path().with_name(DISPATCH_NAME)
+        if env:
+            path = Path(env)
+        elif (PAPER_DIR / "evidence" / DISPATCH_NAME).is_file():
+            path = PAPER_DIR / "evidence" / DISPATCH_NAME
+        else:
+            path = tsv_path().with_name(DISPATCH_NAME)
     path = Path(path)
     if not path.is_file():
         return None
@@ -641,18 +647,18 @@ def finish_axes(ax, grid="y"):
 
 
 def neutral_ramp(n_levels=7):
-    """Seven perceptually uniform sequential neutral levels interpolated in
-    CIELAB via ``tk_plot_style.lab_ramp()`` exclusively from official
-    ``TK_PALETTE`` neutral anchors (grid -> slate -> ink; L* 91.2 down to 7.7,
-    delta-L* 13.3-14.5 per step, WCAG >= 4.84:1 against ink or white, zero
-    TK_PLATE_TONES and zero collision with Neon's cobalt score-10 hue)."""
-    anchors = (
-        tk.TK_PALETTE["grid"],                   # L* 91.2 (score 9)
-        tk.TK_PALETTE["slate"],                  # L* 47.9 (score 6)
-        tk.TK_PALETTE["ink"],                    # L*  7.7 (score 3)
-    )
-    rgbs = tk.lab_ramp(anchors, n_levels)
-    return ["#" + "".join("%02X" % round(c * 255) for c in rgb) for rgb in rgbs]
+    """Seven monotonic sequential neutral levels sampled directly from the
+    official house ``tk_neutral`` colormap in ``tk_plot_style.py``
+    (t = 0.25..1.00, corresponding to stops #E4E8EE down to #2B313C;
+    L* 91.9 down to 20.2, WCAG >= 4.91:1 against ink on scores 6-9 and white
+    on scores 3-5, zero collision with Neon's cobalt score-10 hue)."""
+    cmap = tk.tk_colormaps()["tk_neutral"]
+    step = (1.0 - 0.25) / float(n_levels - 1) if n_levels > 1 else 0.0
+    out = []
+    for i in range(n_levels):
+        r, g, b, _ = cmap(0.25 + i * step)
+        out.append("#%02X%02X%02X" % (round(r * 255), round(g * 255), round(b * 255)))
+    return out
 
 
 def text_ink_on(fill):

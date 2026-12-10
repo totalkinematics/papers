@@ -111,6 +111,24 @@ U_BARS_BOTTOM = 0.85
 U_ROW_Y = {"N": 0.615, "C": 0.485, "O": 0.355}
 U_BRACKET_Y = 0.255
 
+# House white halo for labels crossed by a muted dashed y-grid line.
+HALO = dict(boxstyle="square,pad=0.10", facecolor="#FFFFFF", edgecolor="none")
+HALO_NEAR = 0.012  # inches
+
+
+def _halo_if_crossed_y(ax, t, yticks):
+    """Apply the house white halo when a horizontal y-grid line passes through
+    or within HALO_NEAR inches of text object `t`."""
+    fig = ax.figure
+    fig.canvas.draw()
+    _, y0, _, y1 = pc.extent_in(t)
+    gys = [ax.transData.transform((0.0, yv))[1] / fig.dpi for yv in yticks if yv > 0]
+    if any(y0 - HALO_NEAR <= gy <= y1 + HALO_NEAR for gy in gys):
+        t.set_bbox(HALO)
+        t.set_zorder(max(t.get_zorder(), 8))
+        return True
+    return False
+
 
 def panel_a(fig, cv, data):
     h = (Y_TOP - A_BOTTOM - 2 * A_GAP) / 3.0
@@ -143,16 +161,18 @@ def panel_a(fig, cv, data):
         labelled = [10] + ([9] if m == "O" else [])
         for s in labelled:
             c = data["hist"][m].get(s, 0)
-            ax.text(s, c + 3.0, str(c), ha="center", va="bottom", fontsize=pc.FS_SMALL,
-                    color=tk.INK, clip_on=False)
+            t = ax.text(s, c + 5.0, str(c), ha="center", va="bottom", fontsize=pc.FS_SMALL,
+                        color=tk.INK, clip_on=False, zorder=8)
+            _halo_if_crossed_y(ax, t, [0, 50, 100])
         if m == "O":
             # All eight scores <= 4 belong to Opus (>= 2.5 pt clear above bracket).
             yb = 14.0
             ax.plot([2.64, 2.64, 4.36, 4.36], [yb - 4.0, yb, yb, yb - 4.0], color=tk.SLATEDEEP,
                     linestyle="-", lw=pc.LW_AXIS, solid_joinstyle="miter", zorder=3)
             n_low = data["hist"]["O"].get(3, 0) + data["hist"]["O"].get(4, 0)
-            ax.text(2.55, yb + 22.0, "%d scores \u2264 4" % n_low, ha="left", va="baseline",
-                    fontsize=pc.FS_SMALL, color=tk.INK)
+            t_low = ax.text(2.55, yb + 22.0, "%d scores \u2264 4" % n_low, ha="left",
+                            va="baseline", fontsize=pc.FS_SMALL, color=tk.INK, zorder=8)
+            _halo_if_crossed_y(ax, t_low, [0, 50, 100])
     cv.text(0.10, (A_BOTTOM + Y_TOP) / 2.0, "blind rounds (count)", rotation=90,
             ha="center", va="center", fontsize=pc.FS, color=tk.INK)
 
@@ -175,19 +195,23 @@ def panel_upset(fig, cv, x_lab, x0, counts, totals, ymax, yticks, ylabel, note=N
     ax = pc.axes_in(fig, x0, U_BARS_BOTTOM, width, Y_TOP - U_BARS_BOTTOM)
     ax.set_xlim(0.0, width)
     ax.set_ylim(0.0, ymax)
-    pad = ymax * 0.012
+    pad = ymax * 0.018
+    bar_texts = []
     for s in order:
         c = counts.get(s, 0)
         colour = pc.SEAT_COLOUR[next(iter(s))] if len(s) == 1 else tk.SLATEDEEP
         if c:
             ax.bar(xs[s] - x0, c, width=U_BAR_W, color=colour, linewidth=0, zorder=2)
-        ax.text(xs[s] - x0, c + pad, str(c), ha="center", va="bottom",
-                fontsize=pc.FS_SMALL, color=tk.INK, clip_on=False)
+        t = ax.text(xs[s] - x0, c + pad, str(c), ha="center", va="bottom",
+                    fontsize=pc.FS_SMALL, color=tk.INK, clip_on=False, zorder=8)
+        bar_texts.append(t)
     ax.set_xticks([])
     ax.set_yticks(yticks)
     ax.set_ylabel(ylabel)
     pc.finish_axes(ax, grid="y")
     ax.tick_params(axis="x", length=0)
+    for t in bar_texts:
+        _halo_if_crossed_y(ax, t, yticks)
 
     # Membership matrix: seat names on the left, seat totals on the right.
     x_tot = x0 + width + 0.20

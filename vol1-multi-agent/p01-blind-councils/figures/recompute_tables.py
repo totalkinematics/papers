@@ -242,6 +242,47 @@ def verify_tables():
     pc.assert_close(fam4_cl["intra-pool"][1], 0.296, 0.001, "Fam4 cluster pool hi")
     pc.assert_close(fam4_cl["intra-pool"][2], 0.0320, 0.0005, "Fam4 cluster pool p")
 
+    # --- Section 4.2 K=13 leave-one-slice-out jackknife on Delta kappa_QW ---
+    loso_co, loso_pool = [], []
+    for omit in slices_sorted:
+        mask = np.array([(k[0], k[1]) != omit for k in keys_b])
+        q_nc = pc.qwk(s_b["N"][mask], s_b["C"][mask])
+        q_no = pc.qwk(s_b["N"][mask], s_b["O"][mask])
+        q_co = pc.qwk(s_b["C"][mask], s_b["O"][mask])
+        loso_co.append(q_nc - q_co)
+        loso_pool.append(q_nc - 0.5 * (q_no + q_co))
+    assert len(loso_co) == 13 and all(v > 0 for v in loso_co) and all(v > 0 for v in loso_pool)
+    pc.assert_close(min(loso_co), 0.151, 0.0006, "Sec 4.2 LOSO C-O min")
+    pc.assert_close(max(loso_co), 0.229, 0.0006, "Sec 4.2 LOSO C-O max")
+    pc.assert_close(min(loso_pool), 0.115, 0.0006, "Sec 4.2 LOSO pool min")
+    pc.assert_close(max(loso_pool), 0.200, 0.0006, "Sec 4.2 LOSO pool max")
+
+    # --- Section 6.1 strict-clean r <= 4 sensitivity & CAD/control/builds slice mix ---
+    sb_early = [k for k in strict if k[2] <= 4]
+    cp_early = [k for k in corpus.clean_preblind if k[2] <= 4]
+    assert len(sb_early) == 22 and len(cp_early) == 18
+    sb_t = [pc.triplet_summary(corpus.complete[k]) for k in sb_early]
+    cp_t = [pc.triplet_summary(corpus.complete[k]) for k in cp_early]
+    sb_any10, cp_any10 = sum(x["any10"] for x in sb_t), sum(x["any10"] for x in cp_t)
+    assert (sb_any10, cp_any10) == (1, 8)
+    p_sc_fisher = float(stats.fisher_exact([[sb_any10, 22 - sb_any10], [cp_any10, 18 - cp_any10]]).pvalue)
+    sb_defs = [x["crit"] + x["major"] + x["minor"] for x in sb_t]
+    cp_defs = [x["crit"] + x["major"] + x["minor"] for x in cp_t]
+    p_sc_def = float(stats.mannwhitneyu(sb_defs, cp_defs, alternative="two-sided",
+                                        method="asymptotic", use_continuity=False).pvalue)
+    pc.assert_close(100.0 * sb_any10 / 22.0, 4.5, 0.05, "Sec 6.1 strict-clean r<=4 blind %")
+    pc.assert_close(100.0 * cp_any10 / 18.0, 44.4, 0.05, "Sec 6.1 strict-clean r<=4 pre %")
+    pc.assert_close(p_sc_fisher, 0.0055, 0.0001, "Sec 6.1 strict-clean r<=4 Fisher p")
+    pc.assert_close(float(np.mean(sb_defs)), 14.23, 0.005, "Sec 6.1 strict-clean r<=4 blind defs")
+    pc.assert_close(float(np.mean(cp_defs)), 6.39, 0.005, "Sec 6.1 strict-clean r<=4 pre defs")
+    pc.assert_close(p_sc_def, 1.96e-4, 0.02e-4, "Sec 6.1 strict-clean r<=4 MW p")
+    cad_ctrl_builds = {("dog1", "cad-docs"), ("glove1", "cad-docs"), ("hand1", "cad-guide"),
+                       ("tk1", "cad-spec"), ("tk1", "control-skills"), ("robotics-builds", "full")}
+    b_early = [k for k in blind if k[2] <= 4]
+    p_early = [k for k in corpus.preblind if k[2] <= 4]
+    assert sum(1 for k in b_early if (k[0], k[1]) in cad_ctrl_builds) == 16
+    assert sum(1 for k in p_early if (k[0], k[1]) in cad_ctrl_builds) == 4
+
     # --- Table 4 Byrt kappa_max & Table 7 Shapley ---
     cm_co = pc.binary_agreement(cm_b["C"], cm_b["O"])
     pc.assert_close(100.0 * cm_co["kappa"] / cm_co["kmax"], 30.8, 0.05, "Tab4 C-O kappa/kmax")

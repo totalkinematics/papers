@@ -387,13 +387,14 @@ def annotate(cv, axes, dodges):
     halo = dict(boxstyle="square,pad=0.08", facecolor="#FFFFFF", edgecolor="none")
 
     # Direct series labels on panel 1 (tk1/cad-spec): wide separation at
-    # Carbon R3 (8), Neon R4 (5) and Opus R7 (3).
+    # Carbon R3 (8), Neon R4 (5) and Opus R7 (3); anchors clear the bottom
+    # spine (y = 2.4) by >= 2 pt including the white halo.
     ax0 = axes[("tk1", "cad-spec")]
     d0 = dodges[("tk1", "cad-spec")]
     direct_specs = (
         ("C", 3, 8, (3.2, 9.85), "center", tk.INK),
-        ("N", 4, 5, (4.0, 3.20), "center", tk.INK),
-        ("O", 7, 3, (8.35, 3.60), "left", tk.INK),
+        ("N", 4, 5, (4.35, 3.65), "center", tk.INK),
+        ("O", 7, 3, (8.35, 3.70), "left", tk.INK),
     )
     for m, rx, ry, (lx, ly), ha, col in direct_specs:
         px, py = to_in(ax0, rx, ry, SEAT_SIDE[m] * d0)
@@ -454,18 +455,22 @@ def draw(data):
             if t.get_visible() and t.get_text():
                 tick_bottom.append(t.get_window_extent(renderer).y0 / fig.dpi)
     grid_bottom, grid_top = BOTTOM, TOP0
-    xl = pc.text(cv, 0.5 * (X_L + X_R), min(tick_bottom) - 3.0 / 72 - pc.CAP_EM * pc.FS / 72,
-                 "slice round (R)", size=pc.FS, ha="center")
+    xl_runs = pc.rich(cv, 0.5 * (X_L + X_R), min(tick_bottom) - 3.0 / 72 - pc.CAP_EM * pc.FS / 72,
+                      [("slice round ", {"fontsize": pc.FS}),
+                       ("r", {"fontsize": pc.FS, "fontstyle": "italic"})],
+                      ha="center")
     yl = cv.text(min(tick_left) - 3.0 / 72, 0.5 * (grid_bottom + grid_top), "score (rubric points)",
                  fontsize=pc.FS, color=tk.INK, rotation=90, ha="right", va="center")
     key_runs, key_r = draw_key(cv)
     notes = annotate(cv, axes, dodges)
     fw, fh = fig.get_size_inches()
-    pc.assert_inside(key_runs + titles + labels + [xl, yl] + notes, (0, 0, fw, fh),
+    pc.assert_inside(key_runs + titles + labels + xl_runs + [yl] + notes, (0, 0, fw, fh),
                      pad=(0.02, 0.01), what="page")
     assert max(key_r) <= X_R + 1e-3, key_r
+    xl_ext = (min(pc.extent_in(t)[0] for t in xl_runs), min(pc.extent_in(t)[1] for t in xl_runs),
+              max(pc.extent_in(t)[2] for t in xl_runs), max(pc.extent_in(t)[3] for t in xl_runs))
     return fig, {"key_r": key_r, "tick_left": min(tick_left), "tick_bottom": min(tick_bottom),
-                 "xl": pc.extent_in(xl), "yl": pc.extent_in(yl),
+                 "xl": xl_ext, "yl": pc.extent_in(yl),
                  "dodge": (min(dodges.values()), max(dodges.values()))}
 
 

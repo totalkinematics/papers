@@ -134,8 +134,7 @@ def check_outputs(name, paths):
         raise RuntimeError("%s.png is %d px wide; expected %d"
                            % (name, m["png_px"][0], round(m["width_in"] * MIN_DPI)))
     import p01_common as pc
-    allow_pdf = (("\u2020", "7"),) if name == "fig_p01_campaign_score_grid" else ()
-    pc.audit_pdf_spans(HERE / (name + ".pdf"), allow_overlaps=allow_pdf)
+    pc.audit_pdf_spans(HERE / (name + ".pdf"), allow_overlaps=())
     return m
 
 

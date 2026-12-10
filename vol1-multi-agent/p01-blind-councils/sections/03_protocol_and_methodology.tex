@@ -5,7 +5,7 @@
 \section{Blind council protocol, corpus, and methodology}
 \label{sec:protocol}
 
-This section specifies the operational review protocol, the locked multi-repository corpus and its data-hygiene audit, the pre-fabrication hardware-honesty boundary, and the mathematical formulations used throughout \cref{sec:calibration,sec:shapley,sec:anchoring,sec:cases}.
+This section details the review protocol, the locked corpus of six repositories, the data-hygiene audit, our software-only scope boundary, and the statistical methods used in \cref{sec:calibration,sec:shapley,sec:anchoring,sec:cases}.
 
 \subsection{Strictly blind cross-family council architecture}
 \label{sec:protocol-invariants}
@@ -23,7 +23,7 @@ Every tuple of seat statistics and score triples in this monograph follows the f
   \label{fig:p01_blind_protocol}
 \end{figure*}
 
-Each audited workstream is a \emph{slice} $s \in \mathcal{S}$ ($|\mathcal{S}| = 13$) pairing a repository with one scoped target, such as \mbox{\tkpath{hand1/cad-guide}} or \mbox{\tkpath{tk1/power-bom-docs}}.
+Each audited workstream is a \emph{slice} $s \in \mathcal{S}$ ($|\mathcal{S}| = 13$) pairing a repository with one scoped target, such as \tkpath{hand1/cad-guide} or \tkpath{tk1/power-bom-docs}.
 Throughout the monograph, $t$ indexes corpus triplets and rounds, while $r$ denotes the within-slice round ordinal ($r = 1, 2, \dots, R_{s}$).
 In round $t$, a fixer agent produces a commit $\sigma(t)$ targeting open findings on slice $s$.
 The orchestrator then dispatches all three council seats in parallel against $\sigma(t)$ (\cref{fig:p01_blind_protocol}).
@@ -55,7 +55,7 @@ Third, \emph{council-confirmed} means a subsequent blind council round on the re
 \subsection{Campaign corpus, cohorts, data hygiene, and pre-fabrication boundary}
 \label{sec:protocol-corpus}
 
-\Cref{tab:p01_corpus} summarizes the six repositories and 13 logged slice keys audited during the December 2026 campaign.
+\Cref{tab:p01_corpus} summarizes the six repositories and 13 audited slice keys from the December 2026 campaign.
 Following series synchronization policy, every omnibus table in \cref{sec:calibration,sec:shapley,sec:anchoring} locks to \mbox{2026-12-08 18:58:26 EST} so all denominators reconcile atomically.
 Verified post-snapshot commits and council completions through 19:35 EST---lifting the live ledger from 590 to 601 reviews---appear separately in \cref{sec:cases-epilogue}.
 
@@ -100,10 +100,10 @@ Restoring that single shifted row would lift totals to 591 reviews, 194 triplets
 
 \begin{figure*}[tbp]
   \centering
-  \tkwidegraphic{figures/fig_p01_campaign_score_grid.pdf}
+  \includegraphics{figures/fig_p01_campaign_score_grid.pdf}
   \caption{Every score of 4 or below sits in an Opus row, and the sole unanimous 10/10/10 occurred pre-blind.
   All 590 locked seat reviews span 13 slices and \mbox{R1--R32} (Neon, Carbon, Opus top to bottom).
-  The connector links commit \texttt{55b916e} anchored (10/10/10) vs.\ blind (7/7/9); solid brackets mark pre-blind rounds, dashed marks hybrid \texttt{dog1} R4, and the dagger marks \texttt{hand1/cad-guide} R1.}
+  The connector links commit \texttt{55b916e} anchored (10/10/10) vs.\ blind (7/7/9); solid brackets mark zero-of-three pre-blind rounds, dashed marks hybrid \texttt{dog1} R4, and the bracketed dagger marks keyword false positive \texttt{hand1/cad-guide} R1.}
   \label{fig:p01_campaign_score_grid}
 \end{figure*}
 
@@ -117,9 +117,9 @@ We report $\mathcal{T}_{B}$ ($n = 176$) as the canonical main-text cohort and ve
 \Cref{fig:p01_campaign_score_grid} maps every seat score across all 13 slices and marks both boundary rounds alongside the identical-commit A/B.
 
 \paragraph{Pre-fabrication verification scope}
-Every audited repository holds software artifacts only: parametric B-Rep and STL CAD models, VDI~2230 and finite-element checks, and C++17 firmware for RP2040 and SAMD21 MCUs verified with host ASan/UBSan sanitizers and bit-exact replay.
-They cover MuJoCo physics and PPO pipelines, Swift~6 iOS networking, BOM validators, and build guides~\citep{tk2026p04,tk2026p05,tk2026p06,tk2026p07,tk2026p08,tk2026p09,tk2026p10,tk2026p11,tk2026p12,tk2026p13,tk2026p14,tk2026p15,tk2026p16} (hardware status in \cref{sec:limitations-hardware}).
-Open physical or budget design holds are pinned as machine-checked strict \texttt{xfail} test gates (\tkpath{pytest.mark.xfail(strict=True)}).
+Every audited repository holds software artifacts only: parametric B-Rep and STL CAD models, VDI~2230 and structural FEM checks, plus RP2040 and SAMD21 C++17 firmware verified under host ASan\slash UBSan sanitizers and bit-exact replay.
+They cover MuJoCo physics and PPO pipelines, Swift~6 iOS networking, BOM validators, and build guides~\citep{tk2026p04,tk2026p05,tk2026p06,tk2026p07,tk2026p08,tk2026p09,tk2026p10,tk2026p11,tk2026p12,tk2026p13,tk2026p14,tk2026p15,tk2026p16} (status in \cref{sec:limitations-hardware}).
+Open physical or budget holds stay pinned as strict \texttt{pytest} \texttt{xfail} gates (\texttt{pytest.\allowbreak mark.\allowbreak xfail(\allowbreak strict=True)}).
 Those holds count 5 items on \tkpath{tk1} (3 also gating the Power slice), 10 on \tkpath{glove1}, 14 on \tkpath{dog1} (13 at the R9 snapshot; 14 at epilogue R10 \texttt{27fecef}), and 0 on \tkpath{hand1}, \tkpath{robotics-builds}, and \tkpath{site}.
 
 \subsection{Mathematical formulations and inference protocol}
@@ -184,12 +184,14 @@ To attribute marginal council value without ordering bias, we compute the exact 
   \label{eq:shapley}
 \end{equation}
 
-\paragraph{Inter-rater divergence and nonparametric tests}
-Between any seat pair $(a, b)$, we measure score disagreement via mean absolute error ($\mathrm{MAE}_{ab}$, defined as $n^{-1}\sum_{t}|x_{a}(t) - x_{b}(t)|$), rank correlation via tie-adjusted Spearman $\rho_{ab}$ and Kendall $\tau_{b,ab}$, and ordinal agreement via quadratic-weighted \mbox{Cohen's} $\kappa_{\mathrm{QW}}$~\citep{cohen1968weighted}:
+\paragraph{Inter-rater divergence and tests}
+Between any seat pair $(a, b)$, we measure score disagreement via mean absolute error ($\mathrm{MAE}_{ab} = n^{-1}\sum_{t}|x_{a}(t) - x_{b}(t)|$), rank correlation via tie-adjusted Spearman $\rho_{ab}$ and Kendall $\tau_{b,ab}$, and ordinal agreement via quadratic-weighted \mbox{Cohen's} $\kappa_{\mathrm{QW}}$~\citep{cohen1968weighted}:
 \begin{equation}
-  \kappa_{\mathrm{QW}}(a, b)
-  = 1 - \frac{\sum_{i,j} (i - j)^{2} O_{ij}}{\sum_{i,j} (i - j)^{2} E_{ij}}
-  = \frac{2\,\mathrm{Cov}(x_{a}, x_{b})}{\mathrm{Var}(x_{a}) + \mathrm{Var}(x_{b}) + (\bar{x}_{a} - \bar{x}_{b})^{2}},
+  \begin{split}
+    \kappa_{\mathrm{QW}}(a, b)
+    &= 1 - \frac{\sum_{i,j} (i - j)^{2} O_{ij}}{\sum_{i,j} (i - j)^{2} E_{ij}}\\
+    &= \frac{2\,\mathrm{Cov}(x_{a}, x_{b})}{\mathrm{Var}(x_{a}) + \mathrm{Var}(x_{b}) + (\bar{x}_{a} - \bar{x}_{b})^{2}},
+  \end{split}
   \label{eq:qwk}
 \end{equation}
 which uses population moments, matches Lin's concordance correlation coefficient to $< 10^{-12}$ across all pairs, and is invariant to scale bounds $\{0, \dots, 10\}$ versus $\{3, \dots, 10\}$.
@@ -203,8 +205,8 @@ For binary indicators ($p_{m}$ and $h_{m}$) with marginal positive rates $\pi_{a
 \begin{equation}
   \begin{split}
     \kappa_{\max}(a, b) &= \frac{1 - |\pi_{a} - \pi_{b}| - A^{e}_{ab}}{1 - A^{e}_{ab}},\\
-    \kappa_{\min}(a, b) &= \frac{\max(0, \pi_{a}+\pi_{b}-1) + \max(0, 1-\pi_{a}-\pi_{b})
-      - A^{e}_{ab}}{1 - A^{e}_{ab}}.
+    \kappa_{\min}(a, b) &= \frac{\max(0, \pi_{a}+\pi_{b}-1) - A^{e}_{ab}}{1 - A^{e}_{ab}}\\
+      &\quad + \frac{\max(0, 1-\pi_{a}-\pi_{b})}{1 - A^{e}_{ab}}.
   \end{split}
   \label{eq:byrt-bounds}
 \end{equation}

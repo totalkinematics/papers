@@ -4,7 +4,6 @@
 
 \section{Cohort definitions, data-hygiene audit, and notation}
 \label{app:notation}
-\suppressfloats[t]
 
 This appendix reconciles the cohort partitions (\cref{tab:p01_cohorts}), documents the byte-level ledger audit at the \mbox{2026-12-08 18:58:26 EST} lock, and gathers all notation (\cref{tab:p01_notation}).
 Throughout the monograph, seats follow the fixed order Neon, Carbon, Opus ($\mathrm{N}, \mathrm{C}, \mathrm{O}$), score triples print as $\mathrm{N}/\mathrm{C}/\mathrm{O}$, and severity quadruples print as Critical/Major/Minor/Improvement.
@@ -35,8 +34,8 @@ It therefore carries explicit units throughout all text and tables.
 
 Seven incomplete rounds carry \mbox{1--2} valid seats in the locked ledger: R1 on \tkpath{dog1/firmware-pi-sim-app} (Neon), R1 on \tkpath{glove1/cad-docs} (Neon), and R1 (Neon, Carbon) plus R10 (Neon, Opus) on \tkpath{glove1/firmware-app}.
 The remaining three are R16 on \tkpath{hand1/firmware-app} (Neon, Carbon), plus R1 (Neon) and R10 (Neon, Carbon) on \tkpath{tk1/power-bom-docs}.
-For R10 of \mbox{\tkpath{tk1/power-bom-docs}}, Opus was excluded strictly due to a TSV column shift on line 278 despite a completed 21,204-byte blind report on disk for commit \texttt{4a86aa6} (9/10 \texttt{NEEDS\_WORK}, \texttt{0C/0M/1m/0i}).
-Additionally, byte-level inspection of the \mbox{2026-12-08 18:58:26 EST} ledger identified two raw \texttt{NUL} (\texttt{0x00}) bytes at offsets 118,012 (line 295, \tkpath{glove1/firmware-app} R17 Neon) and 118,746 (line 298, R17 Opus).
+For R10 of \tkpath{tk1/power-bom-docs}, Opus was excluded strictly due to a TSV column shift on line 278 despite a completed 21,204-byte blind report on disk for commit \texttt{4a86aa6} (9/10 \texttt{NEEDS\_WORK}, \texttt{0C/0M/1m/0i}).
+Additionally, byte-level inspection of the 2026-12-08 18:58:26~EST ledger identified two raw \texttt{NUL} (\texttt{0x00}) bytes at offsets 118,012 (line 295, \tkpath{glove1/firmware-app} R17 Neon) and 118,746 (line 298, R17 Opus).
 Those bytes came from unescaped protocol resync strings splitting free-text notes across continuation lines (lines 296 and 299) without corrupting numeric columns.
 Cross-checking the three independent campaign instruments reconciles every count without gap: 593 raw TSV data lines minus 3 malformed exclusions yield 590 locked rows (200 Neon, 196 Carbon, 194 Opus).
 Archived report files total 606 on disk (including post-snapshot completions and the schema-shifted R10 report), and the dispatch ledger records 625 seat launches through the 18:58:26 EST lock (609 unique keys plus 16 retries, 2.56\%, and 0 raw dispatch errors).
@@ -45,7 +44,7 @@ Every complete triplet in $\mathcal{T}_{\mathrm{all}}$ ($n = 193$) shares an ide
 \begin{table*}[tbp]
   \centering
   \footnotesize
-  \caption[Notation summary]{Mathematical symbols, operational definitions, and \cref{sec:protocol} source locations.}
+  \caption[Notation summary]{Sixteen standardized symbols unify seat scores, council-relative coverage, Shapley values, and prevalence-bounded reliability metrics across \cref{sec:protocol,sec:calibration,sec:shapley,sec:anchoring}.}
   \label{tab:p01_notation}
   \tkwide{%
   \setlength{\tabcolsep}{4pt}%
@@ -136,7 +135,7 @@ Neon vs.\ Opus \texttt{PASS\_10} hits the exact $2/2^{5} = 0.0625$ sign-flip flo
 \begin{table*}[tbp]
   \centering
   \footnotesize
-  \caption{Per-slice review counts, triplet counts, seat mean scores, spreads, and 10/10 awards across all 13 logged slice keys (6 repositories, 590 locked reviews).
+  \caption{Three 30-triplet firmware slices supply 90 of 193 complete triplets and 45 of 60 individual 10/10 awards across the 13 logged slice keys (6 repositories, 590 locked reviews).
   Seat means average all logged reviews per slice; spreads average within-triplet score ranges over complete triplets.}
   \label{tab:p01_per_slice}
   \tkwide{%
@@ -216,7 +215,7 @@ Total locked counts sum to 54 Critical, 502 Major, \num{1035} Minor, and 288 Imp
 
 \begin{figure*}[tbp]
   \centering
-  \tkwidegraphic{figures/fig_p01_per_slice_trajectories.pdf}
+  \includegraphics{figures/fig_p01_per_slice_trajectories.pdf}
   \caption{Long firmware slices diverge late instead of converging (\texttt{hand1/firmware-app} \mbox{R25--R31} and \texttt{dog1/firmware-pi-sim-app} \mbox{R22--R31}, shaded; $n = 192$ triplets across 12 multi-round slices).
   Curves are dodged horizontally by \qtyrange{1.00}{2.40}{\point} (encoding-only); in 30-round firmware panels, blind markers mark endpoints, gaps, extremes (10 or $\le 4$), and every third round over continuous lines.
   The single-round control (\texttt{tk1/power-bom-docs-blind}, 7/7/9 on \texttt{55b916e}) is omitted.}
@@ -232,19 +231,18 @@ The widest cross-family spreads appear in the top row on \tkpath{tk1/cad-spec} (
 
 \section{Colophon and forensic finding register}
 \label{app:cases}
-\suppressfloats[t]
+\tkbalancelast
 
-This monograph is typeset with the Total Kinematics Technical Series design system (\tkpath{tk_series.sty}, v1.0) on US~Letter paper with a 4.6-inch text measure and a 6.5-inch wide tier.
+This monograph is typeset with the Total Kinematics Technical Series design system (\tkpath{tk_series.sty}, v2.0) on US~Letter paper in a ScienceDirect two-column journal grid (7.40-inch text width, 3.59-inch columns, 0.55-inch side margins).
 \Cref{tab:p01_font_report} records the five typefaces resolved by the XeTeX/Tectonic build engine for this PDF, and \cref{app:finding-register} collects the twelve flagship forensic findings from \cref{sec:cases}.
 All six data figures are built deterministically as vector PDFs from the locked score ledger, while \cref{fig:p01_blind_protocol} is rendered natively in TikZ.
 
-\begin{table*}[tbp]
-  \centering
+\begin{table}[tbp]
   \footnotesize
-  \caption{Resolved typefaces loaded by the build engine (\texttt{tk\_series.sty}, v1.0) across all five house font roles.}
+  \caption{All five house font roles resolve to the intended open-source typefaces under \texttt{tk\_series.sty} (v2.0) with zero fallbacks.}
   \label{tab:p01_font_report}
   \tkfontreport
-\end{table*}
+\end{table}
 
 \subsection{Forensic finding register}
 \label{app:finding-register}

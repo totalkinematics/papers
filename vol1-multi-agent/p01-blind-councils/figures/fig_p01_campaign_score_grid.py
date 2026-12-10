@@ -18,14 +18,13 @@ tab:p01_corpus, the cohort boundary rounds against Section 3, and each
 statement of the caption is asserted before anything is drawn.
 
 Colour: the caption asks for a neutral ramp for scores 3-9. The ramp is
-p01_common.neutral_ramp(), seven perceptually uniform neutral levels built via
-tk_plot_style.lab_ramp() solely from TK_PALETTE anchors (grid -> slate -> ink;
-L* 91.2 down to 7.7, delta-L* 13.3-14.5 per step, zero TK_PLATE_TONES). The
-cobalt TK_SEQUENTIAL_STOPS ramp is not used because it would collide with
-Neon's score-10 hue. Ink digits sit on scores 7-9 and white digits on scores
-3-6 (each pair checked at >= 4.84:1). Score-10 cells carry the seat hue with
-no digit: in greyscale they match the score-5/6 steps in lightness, so the
-missing digit is what keeps them distinct.
+p01_common.neutral_ramp(), seven monotonic levels sampled directly from the
+official house ``tk_neutral`` colormap in ``tk_plot_style.py`` (#E4E8EE down
+to #2B313C; L* 91.9 down to 20.2). The cobalt TK_SEQUENTIAL_STOPS ramp is not
+used because it would collide with Neon's score-10 hue. Ink digits sit on
+scores 6-9 and white digits on scores 3-5 (each pair checked at >= 4.91:1).
+Score-10 cells carry the seat hue with no digit: in greyscale they match the
+score-5/6 steps in lightness, so the missing digit is what keeps them distinct.
 """
 from __future__ import annotations
 
@@ -64,7 +63,7 @@ MAX_ROUND = 32
 X_L, X_R = 0.06, 6.44                 # content box
 PITCH_Y, CELL_H = 0.110, 0.098        # seat-row pitch and cell height
 CELL_GAP = 0.012                      # white gap between neighbouring cells
-GAP_SLICE, GAP_REPO = 0.042, 0.100    # gaps between slice blocks
+GAP_SLICE, GAP_REPO = 0.042, 0.130    # gaps between slice blocks (clears bracket + dagger)
 TOP_BAND = 0.186                      # header numbers and the first bracket
 HEADER_BASE = 0.112                   # header baseline below the page top
 FOOTER_DROP = 0.106                   # footer baseline below the last block
@@ -184,10 +183,10 @@ class Geo(object):
 
 
 def bracket(cv, x0, x1, y_top, dashed=False):
-    """Pre-blind (solid) or hybrid (dashed) bracket above a cell span."""
+    """Pre-blind (solid) or hybrid (dashed, house slate pattern) bracket above a cell span."""
     lo, hi = y_top + BRACKET_LO, y_top + BRACKET_HI
     pc.polyline(cv, [(x0, lo), (x0, hi), (x1, hi), (x1, lo)], color=tk.INK, lw=pc.LW_STRUCT,
-                linestyle=(0, (2.5, 1.5)) if dashed else "-", zorder=8)
+                linestyle=tk.linestyle_for("slate") if dashed else "-", zorder=8)
 
 
 # ---------------------------------------------------------------------------
@@ -242,7 +241,10 @@ def draw_axes(cv, geo):
     for y in (HEIGHT - HEADER_BASE, geo.bottom - FOOTER_DROP):
         for r in range(1, MAX_ROUND + 1):
             pc.text(cv, geo.col_centre(r), y, str(r), ha="center", color=tk.SLATEDEEP)
-        pc.text(cv, geo.label_r, y, "slice round (R)", size=pc.FS, ha="right")
+        pc.rich(cv, geo.label_r, y,
+                [("slice round ", {"fontsize": pc.FS}),
+                 ("r", {"fontsize": pc.FS, "fontstyle": "italic"})],
+                ha="right")
 
 
 def draw_marks(cv, geo, data):
@@ -258,8 +260,12 @@ def draw_marks(cv, geo, data):
     bracket(cv, geo.col_left(hr) + BRACKET_INSET, geo.col_left(hr) + geo.cell_w - BRACKET_INSET,
             geo.tops[hs], dashed=True)
     fs, fr = pc.KEYWORD_FALSE_POSITIVE[:2], pc.KEYWORD_FALSE_POSITIVE[2]
-    # Dagger ink centred where a bracket bar would sit.
-    pc.dagger(cv, geo.col_centre(fr), geo.tops[fs] + BRACKET_LO + 0.030)
+    # Consistent with Fig. 7: hand1/cad-guide R1 is 0/3 protocol-blind, so it
+    # keeps the solid pre-blind bracket and adds the dagger cleanly above it
+    # (>= 1.5 pt clear of both the bracket bar and the slice block above).
+    bracket(cv, geo.col_left(fr) + BRACKET_INSET, geo.col_left(fr) + geo.cell_w - BRACKET_INSET,
+            geo.tops[fs])
+    pc.dagger(cv, geo.col_centre(fr), geo.tops[fs] + BRACKET_HI + 0.050, size=pc.FS_SMALL)
 
     # Connector: anchored 10/10/10 (pre-blind R3) -> blind re-audit R1 (7/7/9),
     # terminating in a 3-seat right-facing bracket spanning Neon, Carbon, Opus.
@@ -358,9 +364,11 @@ def draw_key(cv, geo, data, ramp, white):
             y - 0.5 * (BRACKET_LO + BRACKET_HI), dashed=True)
     runs += two_line_label(cv, kx_text, y, "hybrid round", "(N, C anchored; O blind)")
     y_cursor = y - h_two / 2.0
-    # Keyword false positive dagger (2-line label).
+    # Keyword false positive: solid pre-blind bracket + dagger (matches grid & Fig. 7).
     y = y_cursor - key_gap - h_two / 2.0
-    runs.append(pc.dagger(cv, kx_cell + geo.cell_w / 2, y))
+    bracket(cv, kx_cell + BRACKET_INSET, kx_cell + geo.cell_w - BRACKET_INSET,
+            y - 0.040 - 0.5 * (BRACKET_LO + BRACKET_HI))
+    runs.append(pc.dagger(cv, kx_cell + geo.cell_w / 2, y + 0.030, size=pc.FS_SMALL))
     runs += two_line_label(cv, kx_text, y, "keyword false positive", "(0/3 blind)")
     pc.assert_inside(runs, region, pad=(0.0, 0.0), what="key")
     return region
@@ -390,7 +398,7 @@ def draw(data):
     white_ids = {id(t) for t in white}
     for t in cv.texts:
         if t.get_color() == "#FFFFFF":
-            assert id(t) in white_ids and t.get_text() in {"3", "4", "5", "6"}, t.get_text()
+            assert id(t) in white_ids and t.get_text() in {"3", "4", "5"}, t.get_text()
     return fig, geo
 
 
@@ -399,11 +407,7 @@ def main():
     import matplotlib.pyplot as plt
     data = compute(pc.Corpus())
     fig, geo = draw(data)
-    # The dagger's ink starts 0.19 em above its baseline, so only its text box
-    # (not its ink) reaches the digit box of the cell below; the ink clears the
-    # digit by about 0.03 in.
-    pc.audit_text(fig, allow=(("\u2020", str(FALSE_POSITIVE_SCORES[0])),),
-                  white_ok=("3", "4", "5", "6"), verbose=True)
+    pc.audit_text(fig, white_ok=("3", "4", "5"), verbose=True)
     paths = tk.save_tk_fig(fig, pc.out_stem(NAME))
     plt.close(fig)
     print("height %.2f in, grid x %.3f..%.3f in, pitch %.4f in, %d scored + %d missing cells,"

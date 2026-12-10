@@ -87,27 +87,33 @@ Even $\{\mathrm{C}, \mathrm{O}\}$, however, misses 9/25 (36.0\%) Critical-only r
   \centering
   \footnotesize
   \caption{Single-seat catches account for 35.3\% (49/139) of Critical/Major rounds and 76.0\% (19/25) of Critical-only rounds in the canonical blind cohort ($n = 176$).
-  Columns give exact $2^{3}$ exclusive seat-signature counts with shares of all 176 blind triplets in parentheses.}
+  Columns give exact $2^{3}$ exclusive seat-signature counts and shares of all 176 blind triplets.}
   \label{tab:p01_venn_decompositions}
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r r@{}}
+  \tkwide{%
+  \setlength{\tabcolsep}{5pt}%
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X
+      S[table-format=3.0] S[table-format=3.1]
+      S[table-format=3.0] S[table-format=3.1]
+      S[table-format=3.0] S[table-format=3.1]@{}}
     \toprule
-    Exclusive signature & \makecell[r]{\texttt{PASS\_10}\\ ($x_{m} = 10$)}
-      & \makecell[r]{Crit/Maj\\ ($h_{m} = 1$)}
-      & \makecell[r]{Critical\\ ($c^{\mathrm{cr}}_{m} > 0$)} \\
+    & \multicolumn{2}{c}{\texttt{PASS\_10} ($x_{m} = 10$)}
+    & \multicolumn{2}{c}{Crit/Maj ($h_{m} = 1$)}
+    & \multicolumn{2}{c@{}}{Critical ($c^{\mathrm{cr}}_{m} > 0$)} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(l){6-7}
+    Exclusive signature & {Count} & {(\%)} & {Count} & {(\%)} & {Count} & {(\%)} \\
     \midrule
-    None (0 seats) & 141 (80.1\%) & 37 (21.0\%) & 151 (85.8\%) \\
-    Neon only & 13 (7.4\%) & 8 (4.5\%) & 9 (5.1\%) \\
-    Carbon only & 11 (6.2\%) & 35 (19.9\%) & 4 (2.3\%) \\
-    Opus only & 1 (0.6\%) & 6 (3.4\%) & 6 (3.4\%) \\
-    Neon + Carbon only & 10 (5.7\%) & 39 (22.2\%) & 4 (2.3\%) \\
-    Neon + Opus only & 0 (0.0\%) & 7 (4.0\%) & 1 (0.6\%) \\
-    Carbon + Opus only & 0 (0.0\%) & 6 (3.4\%) & 0 (0.0\%) \\
-    All 3 seats (N+C+O) & 0 (0.0\%) & 38 (21.6\%) & 1 (0.6\%) \\
+    None (0 seats) & 141 & 80.1 & 37 & 21.0 & 151 & 85.8 \\
+    Neon only & 13 & 7.4 & 8 & 4.5 & 9 & 5.1 \\
+    Carbon only & 11 & 6.2 & 35 & 19.9 & 4 & 2.3 \\
+    Opus only & 1 & 0.6 & 6 & 3.4 & 6 & 3.4 \\
+    Neon + Carbon only & 10 & 5.7 & 39 & 22.2 & 4 & 2.3 \\
+    Neon + Opus only & 0 & 0.0 & 7 & 4.0 & 1 & 0.6 \\
+    Carbon + Opus only & 0 & 0.0 & 6 & 3.4 & 0 & 0.0 \\
+    All 3 seats (N+C+O) & 0 & 0.0 & 38 & 21.6 & 1 & 0.6 \\
     \midrule
-    Total rounds & 176 (100.0\%) & 176 (100.0\%) & 176 (100.0\%) \\
+    Total rounds & 176 & 100.0 & 176 & 100.0 & 176 & 100.0 \\
     \bottomrule
-  \end{tabularx}
+  \end{tabularx}}
 \end{table*}
 
 \subsection{Complete three-seat Venn decompositions}
@@ -156,17 +162,17 @@ The fragmentation of high-severity flags across seats is striking:
   \end{tabularx}}
 \end{table*}
 
-Marginal coverage gains depend heavily on entry order: adding Carbon to Opus lifts C/M coverage by $+53.2$ percentage points (pp), while adding Carbon to $\{\mathrm{N}, \mathrm{O}\}$ still adds $+25.2$ pp.
+Marginal coverage gains depend heavily on entry order: adding Carbon to Opus lifts C/M coverage by \tkqty[retain-explicit-plus]{+53.2}{\pp} (percentage points), while adding Carbon to $\{\mathrm{N}, \mathrm{O}\}$ still adds \tkqty[retain-explicit-plus]{+25.2}{\pp}.
 \Cref{eq:shapley} removes this ordering bias by averaging marginal gains uniformly across all $3! = 6$ seat permutations.
 \Cref{tab:p01_shapley} and \cref{fig:p01_breadth_gate_shapley}b report the exact Shapley attributions alongside mean first-, second-, and third-seat marginal gains.
 
 The Shapley decomposition exposes a clean \emph{three-way functional specialization} across seats.
-Strict-cohort sensitivity $\mathcal{T}_{S}$ ($n = 174$) preserves every ranking identically: Non-pass gate $\phi = 30.3\% / 30.8\% / 38.9\%$, Strict-defect explicit $31.4\% / 31.7\% / 36.9\%$, Critical/Major flag $31.6\% / 51.0\% / 17.4\%$, and Critical-only flag $47.3\% / 25.3\% / 27.3\%$.
+Strict-cohort sensitivity $\mathcal{T}_{S}$ ($n = 174$) preserves every ranking identically: Non-pass gate $\phi = 30.3\% / 30.8\% / 38.9\%$, Strict-defect explicit 31.4\%\slash 31.7\%\slash 36.9\%, Critical/Major flag 31.6\%\slash 51.0\%\slash 17.4\%, and Critical-only flag 47.3\%\slash 25.3\%\slash 27.3\%.
 Three complementary roles separate cleanly:
 \begin{enumerate}
-  \item \emph{Opus carries gate stringency.} Opus holds the highest Shapley share on Non-pass gate ($\phi_{\mathrm{O}} = 39.2\%$) and Strict-defect explicit ($\phi_{\mathrm{O}} = 37.3\%$). It closes all 10 contested passes left open by $\{\mathrm{N}, \mathrm{C}\}$ ($+5.7$ pp third-seat gain) and adds $+24.0$ pp as Seat~3 on Critical-only rounds.
-  \item \emph{Carbon carries Critical/Major breadth.} Carbon holds the dominant share on Critical/Major coverage ($\phi_{\mathrm{C}} = 50.5\%$), adding $+25.2$ pp as Seat~3 to $\{\mathrm{N}, \mathrm{O}\}$ through 35 sole C/M catches.
-  \item \emph{Neon carries Critical-severity detection.} Neon leads Critical-only coverage ($\phi_{\mathrm{N}} = 47.3\%$), adding $+36.0$ pp as Seat~3 to $\{\mathrm{C}, \mathrm{O}\}$ via 9 sole Critical catches and the highest per-review defect yield (2.99 defects/review).
+  \item \emph{Opus carries gate stringency.} Opus holds the highest Shapley share on Non-pass gate ($\phi_{\mathrm{O}} = 39.2\%$) and Strict-defect explicit ($\phi_{\mathrm{O}} = 37.3\%$). It closes all 10 contested passes left open by $\{\mathrm{N}, \mathrm{C}\}$ (\tkqty[retain-explicit-plus]{+5.7}{\pp} third-seat gain) and adds \tkqty[retain-explicit-plus]{+24.0}{\pp} as Seat~3 on Critical-only rounds.
+  \item \emph{Carbon carries Critical/Major breadth.} Carbon holds the dominant share on Critical/Major coverage ($\phi_{\mathrm{C}} = 50.5\%$), adding \tkqty[retain-explicit-plus]{+25.2}{\pp} as Seat~3 to $\{\mathrm{N}, \mathrm{O}\}$ through 35 sole C/M catches.
+  \item \emph{Neon carries Critical-severity detection.} Neon leads Critical-only coverage ($\phi_{\mathrm{N}} = 47.3\%$), adding \tkqty[retain-explicit-plus]{+36.0}{\pp} as Seat~3 to $\{\mathrm{C}, \mathrm{O}\}$ via 9 sole Critical catches and the highest per-review defect yield (2.99 defects/review).
 \end{enumerate}
-Mean marginal gains for the \emph{third} seat stay large on severe targets: $+11.8$ pp on Critical/Major rounds and $+25.3$ pp on Critical-only rounds (alongside $+24.2$ pp and $+32.0$ pp from Seat~2).
+Mean marginal gains for the \emph{third} seat stay large on severe targets: \tkqty[retain-explicit-plus]{+11.8}{\pp} on Critical/Major rounds and \tkqty[retain-explicit-plus]{+25.3}{\pp} on Critical-only rounds (alongside \tkqty[retain-explicit-plus]{+24.2}{\pp} and \tkqty[retain-explicit-plus]{+32.0}{\pp} from Seat~2).
 Even under the council-relative boundary ($\gamma(\mathcal{M}) \equiv 1$ gives no credit for defects missed by all three seats), dropping any single seat forfeits a distinct dimension of verification power.

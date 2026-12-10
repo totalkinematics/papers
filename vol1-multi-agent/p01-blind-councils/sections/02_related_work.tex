@@ -14,7 +14,7 @@ Using frontier language models to grade open-ended generations was popularized b
 To dilute single-model idiosyncrasies at lower cost, Panel of LLM Evaluators (PoLL) replaced one flagship judge with a multi-family jury~\citep{verga2024poll}.
 Related methods combine models via iterative multi-agent debate~\citep{chan2024chateval,du2024debate,liang2024mad}, layered mixture-of-agents synthesis~\citep{wang2025moa}, pairwise ranking and fusion~\citep{jiang2023llmblender}, or repeated majority voting~\citep{li2024moreagents}.
 
-Controlled studies, however, question whether cross-agent debate beats independent ensembling under matched token budgets.
+Controlled studies, however, test whether interactive debate beats independent ensembling under matched token budgets.
 \citet{smit2024mad} show that interactive debate adds latency and hyperparameter fragility without reliably beating isolated sampling, while allowing later speakers to conform to early confident assertions.
 More fundamentally, prior judge benchmarks score static items against fixed references via aggregate correlation or accuracy.
 They rarely evaluate pass/fail release gates on evolving multi-file commits, measure how often one seat's 10/10 pass is contested by a sibling, or separate panel value into breadth and gate stringency.
@@ -43,8 +43,8 @@ Yet the landmark experiment of \citet{knight1986experimental} rejected binomial 
 Recent empirical work establishes a direct parallel for foundation models: \citet{kim2025correlated} and \citet{goel2025greatmodels} show that LLM errors correlate strongly within a model lineage and non-trivially across providers, limiting naive redundancy gains.
 
 Measuring agreement in high-stringency review gates also confronts classic psychometric paradoxes.
-\citet{cohen1960kappa} introduced chance-corrected nominal $\kappa$, extended to weighted ordinal scales by \citet{cohen1968weighted}, multi-rater nominal panels by \citet{fleiss1971kappa}, and general metrics by Krippendorff's $\alpha$~\citep{hayes2007krippendorff}.
-However, \citet{feinstein1990paradox} and \citet{byrt1993bias} proved that under skewed or asymmetric marginal prevalence, Cohen's $\kappa$ can collapse near zero despite $> 85\%$ raw agreement, bounded above by $\kappa_{\max}$.
+\citet{cohen1960kappa} introduced chance-corrected nominal $\kappa$, extended to weighted ordinal scales by \citet{cohen1968weighted}, multi-rater panels by \citet{fleiss1971kappa}, and general metrics by Krippendorff's $\alpha$~\citep{hayes2007krippendorff}.
+Yet \citet{feinstein1990paradox} and \citet{byrt1993bias} proved that under skewed or asymmetric marginal prevalence, Cohen's $\kappa$ can collapse near zero despite $> 85\%$ raw agreement, bounded above by $\kappa_{\max}$.
 Because one seat in our council awards 10/10 in only 1/176 blind rounds, interpreting pass agreement without Byrt's $\kappa_{\max}$ ceiling invites severe error.
 We pair $\kappa_{\max}$-bounded pass diagnostics with non-degenerate Critical/Major $\kappa$, quadratic-weighted $\kappa_{\mathrm{QW}}$, exact nonparametric tests~\citep{friedman1937ranks,cochran1950comparison,mcnemar1947note,mann1947test,wilson1927probable,efron1987bca,holm1979simple}, and Shapley attribution~\citep{shapley1953value}.
 
@@ -52,7 +52,7 @@ We pair $\kappa_{\max}$-bounded pass diagnostics with non-degenerate Critical/Ma
 \label{sec:related-se}
 
 Repository-level coding benchmarks like SWE-bench~\citep{jimenez2024swebench} catalyzed agentic tools such as SWE-agent~\citep{yang2024sweagent}, AutoDev~\citep{tufano2024autodev}, RepairAgent~\citep{bouzenia2025repairagent}, MetaGPT~\citep{hong2024metagpt}, and ChatDev~\citep{qian2024chatdev}, along with structured pipelines such as Agentless~\citep{xia2025agentless}.
-Execution-grounded repair loops such as Self-Refine~\citep{madaan2023selfrefine}, Reflexion~\citep{shinn2023reflexion}, and Self-Debug~\citep{chen2024selfdebug} show gains over \mbox{1--3} turns on isolated tasks.
+Execution-grounded repair loops such as Self-Refine~\citep{madaan2023selfrefine}, Reflexion~\citep{shinn2023reflexion}, and Self-Debug~\citep{chen2024selfdebug} yield gains across 1--3 turns on isolated tasks.
 Critical surveys, however, show that intrinsic self-correction without reliable external oracles stalls or degrades~\citep{huang2024cannotselfcorrect,kamoi2024selfcorrection}.
 Classical automated program repair (APR) studies likewise proved that unit test suites are weak correctness oracles: plausible patches often overfit tests while breaking unexercised specifications~\citep{smith2015cure,qi2015analysis,legoues2019automated}.
 Augmented testing~\citep{liu2023evalplus}, mutation testing~\citep{jia2011mutation,petrovic2022practical}, differential testing~\citep{mckeeman1998differential}, chaos engineering~\citep{basiri2016chaos}, and memory or undefined-behavior sanitizers~\citep{serebryany2012asan,dietz2015integer} all strengthen automated oracles.
@@ -60,5 +60,5 @@ Empirical code-review studies further show that peer review adds maintainability
 
 These oracle gaps are especially acute in cyber-physical and robotic software, where geometric, kinematic, timing, and safety invariants span CAD, firmware, simulation, and host toolchains~\citep{afzal2020challenges,garcia2020robotics,luckcuck2019formal,timperley2018crashing,leveson2012safer}.
 Even high-throughput fuzzers, mutation suites, and static verifiers inherit their authors' modeling assumptions.
-Our campaign applies blind cross-family review councils atop executable verification gates across six pre-fabrication repositories, showing how peer seats expose proxy blind spots (\cref{sec:cases}) and how 59.9\% of adjacent fix transitions show higher defect counts (\cref{sec:anchoring}).
-These results bridge directly to companion Paper~02's longitudinal divergence model~\citep{tk2026p02}, companion Paper~03's workstation concurrency analysis~\citep{tk2026p03}, and broader autonomous scientific-workflow systems~\citep{lu2024aiscientist,schmidgall2025agentlab,song2026paperorchestra}.
+Our campaign runs blind cross-family councils over automated verification gates in six software repositories, showing how peer seats expose proxy blind spots (\cref{sec:cases}) and how 59.9\% of adjacent fix transitions show higher defect counts (\cref{sec:anchoring}).
+These results bridge directly to Paper~02's divergence model~\citep{tk2026p02}, Paper~03's workstation concurrency analysis~\citep{tk2026p03}, and broader autonomous scientific-workflow systems~\citep{lu2024aiscientist,schmidgall2025agentlab,song2026paperorchestra}.

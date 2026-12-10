@@ -27,38 +27,38 @@ Across all 590 logged reviews, seat means remain 8.27, 8.25, and 8.24.
   \setlength{\tabcolsep}{4pt}%
   \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X
       S[table-format=1.2] S[table-format=1.2] c c
-      S[table-format=2.1, table-number-alignment=right]
-      S[table-format=2.1, table-number-alignment=right]
+      S[table-format=2.1]
+      S[table-format=2.1]
       r S[table-format=1.2]@{}}
     \toprule
     Seat & {Mean} & {SD} & \makecell{Med\\ (IQR)} & {Range}
-      & \multicolumn{1}{r}{\makecell[r]{10/10\\ (\%)}}
-      & \multicolumn{1}{r}{\makecell[r]{C/M\\ (\%)}}
+      & {\makecell{10/10\\ (\%)}}
+      & {\makecell{C/M\\ (\%)}}
       & {C/M/m/I} & {\makecell{Defects/\\ rev.}} \\
     \midrule
     \multicolumn{9}{@{}l}{\emph{Canonical blind cohort $\mathcal{T}_{B}$ ($n = 176$ per seat)}} \\
     Neon & 8.26 & 1.19 & 8.0 (1.00) & 5--10 & 13.1 & 52.3 & 26/178/323/34 & 2.99 \\
-    \quad count / CI & & & & & \multicolumn{1}{r}{23; [8.9, 18.8]} & \multicolumn{1}{r}{(92)} & & \\
+    \quad count / CI & & & & & {23; [8.9, 18.8]} & {(92)} & & \\
     Carbon & 8.19 & 1.03 & 8.0 (1.00) & 5--10 & 11.9 & 67.0 & 9/206/277/37 & 2.80 \\
-    \quad count / CI & & & & & \multicolumn{1}{r}{21; [7.9, 17.6]} & \multicolumn{1}{r}{(118)} & & \\
+    \quad count / CI & & & & & {21; [7.9, 17.6]} & {(118)} & & \\
     Opus & 8.22 & 1.33 & 9.0 (1.00) & 3--10 & 0.6 & 32.4 & 12/69/347/178 & 2.43 \\
-    \quad count / CI & & & & & \multicolumn{1}{r}{1; [0.1, 3.1]} & \multicolumn{1}{r}{(57)} & & \\
+    \quad count / CI & & & & & {1; [0.1, 3.1]} & {(57)} & & \\
     \midrule
     \multicolumn{9}{@{}l}{\emph{Strict all-three-blind cohort $\mathcal{T}_{S}$ ($n = 174$ per seat)}} \\
     Neon & 8.25 & 1.19 & 8.0 (1.00) & 5--10 & 12.6 & 52.3 & 26/177/317/34 & 2.99 \\
-    \quad count / CI & & & & & \multicolumn{1}{r}{22; [8.5, 18.4]} & \multicolumn{1}{r}{(91)} & & \\
+    \quad count / CI & & & & & {22; [8.5, 18.4]} & {(91)} & & \\
     Carbon & 8.18 & 1.02 & 8.0 (1.00) & 5--10 & 11.5 & 67.2 & 9/205/274/36 & 2.80 \\
-    \quad count / CI & & & & & \multicolumn{1}{r}{20; [7.6, 17.1]} & \multicolumn{1}{r}{(117)} & & \\
+    \quad count / CI & & & & & {20; [7.6, 17.1]} & {(117)} & & \\
     Opus & 8.24 & 1.33 & 9.0 (1.00) & 3--10 & 0.6 & 31.6 & 12/66/340/176 & 2.40 \\
-    \quad count / CI & & & & & \multicolumn{1}{r}{1; [0.1, 3.2]} & \multicolumn{1}{r}{(55)} & & \\
+    \quad count / CI & & & & & {1; [0.1, 3.2]} & {(55)} & & \\
     \midrule
     \multicolumn{9}{@{}l}{\emph{All locked reviews ($n = 200$ Neon, $196$ Carbon, $194$ Opus; total $590$)}} \\
     Neon & 8.27 & 1.25 & 8.0 (1.25) & 5--10 & 15.5 & 51.5 & 31/208/356/38 & 2.98 \\
-    \quad count / CI & & & & & \multicolumn{1}{r}{31; [11.1, 21.2]} & \multicolumn{1}{r}{(103)} & & \\
+    \quad count / CI & & & & & {31; [11.1, 21.2]} & {(103)} & & \\
     Carbon & 8.25 & 1.05 & 8.0 (1.00) & 5--10 & 13.8 & 63.8 & 10/218/302/41 & 2.70 \\
-    \quad count / CI & & & & & \multicolumn{1}{r}{27; [9.6, 19.3]} & \multicolumn{1}{r}{(125)} & & \\
+    \quad count / CI & & & & & {27; [9.6, 19.3]} & {(125)} & & \\
     Opus & 8.24 & 1.31 & 9.0 (1.00) & 3--10 & 1.0 & 32.5 & 13/76/377/209 & 2.40 \\
-    \quad count / CI & & & & & \multicolumn{1}{r}{2; [0.3, 3.7]} & \multicolumn{1}{r}{(63)} & & \\
+    \quad count / CI & & & & & {2; [0.3, 3.7]} & {(63)} & & \\
     \bottomrule
   \end{tabularx}}
 \end{table*}
@@ -89,7 +89,7 @@ Taken together, average rubric scores hide the exact tail behaviors that govern 
 
 \begin{figure*}[tbp]
   \centering
-  \tkwidegraphic{figures/fig_p01_agreement_family.pdf}
+  \includegraphics{figures/fig_p01_agreement_family.pdf}
   \caption{Cross-family pairs agree less than the intra-family Gemini pair on ordinal scores ($\Delta\kappa_{\mathrm{QW}} = +0.168$, round-level $p_{\mathrm{Holm}} = 0.0304$, slice-cluster bootstrap $p = 0.0320$), while \texttt{PASS\_10} $\kappa$ is capped by Opus's 1/176 pass rate ($n = 176$ blind triplets).
   \textbf{a},~Pairwise MAE with thick BCa 95\% bars ($B = 10{,}000$), thin slice-cluster 95\% bars ($K = 13$), and vertical ticks after trimming the eight Opus scores $\le 4$ ($n = 168$).
   \textbf{b},~Quadratic-weighted $\kappa_{\mathrm{QW}}$ (filled, BCa 95\%) against Spearman $\rho$ (open) and trimmed $\kappa_{\mathrm{QW}}$ ticks.
@@ -136,7 +136,7 @@ Excess cross-family MAE concentrates in complex slices rather than mature reposi
     \quad BCa 95\% & {[0.761, 1.080]} & & & & {[0.367, 0.605]} & & {[0.217, 0.517]} \\
     C\tknd O (cross) & 0.966 & 1.398 & 31.8 & 83.5 & 0.333 & 0.291 & 0.306 \\
     \quad BCa 95\% & {[0.830, 1.131]} & & & & {[0.187, 0.464]} & & {[0.159, 0.458]} \\
-    \quad MAE clust.\ 95\% & \multicolumn{7}{l@{}}{N\tknd C (0.659, 0.879);\quad N\tknd O (0.662, 1.207);\quad C\tknd O (0.805, 1.135)} \\
+    \quad MAE clust.\ 95\% & \multicolumn{7}{l@{}}{N\tknd C [0.659, 0.879];\quad N\tknd O [0.662, 1.207];\quad C\tknd O [0.805, 1.135]} \\
     \midrule
     \multicolumn{8}{@{}l}{\emph{Strict all-three-blind cohort $\mathcal{T}_{S}$ ($n = 174$)}} \\
     N\tknd C (intra) & 0.764 & 1.106 & 43.7 & 82.8 & 0.485 & 0.421 & 0.502 \\
@@ -145,7 +145,7 @@ Excess cross-family MAE concentrates in complex slices rather than mature reposi
     \quad BCa 95\% & {[0.753, 1.075]} & & & & {[0.388, 0.614]} & & {[0.224, 0.525]} \\
     C\tknd O (cross) & 0.954 & 1.386 & 32.2 & 83.9 & 0.351 & 0.307 & 0.318 \\
     \quad BCa 95\% & {[0.822, 1.121]} & & & & {[0.211, 0.481]} & & {[0.164, 0.463]} \\
-    \quad MAE clust.\ 95\% & \multicolumn{7}{l@{}}{N\tknd C (0.668, 0.880);\quad N\tknd O (0.657, 1.208);\quad C\tknd O (0.792, 1.129)} \\
+    \quad MAE clust.\ 95\% & \multicolumn{7}{l@{}}{N\tknd C [0.668, 0.880];\quad N\tknd O [0.657, 1.208];\quad C\tknd O [0.792, 1.129]} \\
     \midrule
     \multicolumn{8}{@{}l}{\emph{All complete triplets $\mathcal{T}_{\mathrm{all}}$ ($n = 193$)}} \\
     N\tknd C (intra) & 0.756 & 1.096 & 44.0 & 82.9 & 0.529 & 0.458 & 0.542 \\
@@ -154,7 +154,7 @@ Excess cross-family MAE concentrates in complex slices rather than mature reposi
     \quad BCa 95\% & {[0.756, 1.052]} & & & & {[0.418, 0.630]} & & {[0.266, 0.553]} \\
     C\tknd O (cross) & 0.948 & 1.371 & 32.6 & 83.4 & 0.368 & 0.322 & 0.336 \\
     \quad BCa 95\% & {[0.824, 1.109]} & & & & {[0.226, 0.487]} & & {[0.193, 0.469]} \\
-    \quad MAE clust.\ 95\% & \multicolumn{7}{l@{}}{N\tknd C (0.669, 0.858);\quad N\tknd O (0.672, 1.159);\quad C\tknd O (0.799, 1.116)} \\
+    \quad MAE clust.\ 95\% & \multicolumn{7}{l@{}}{N\tknd C [0.669, 0.858];\quad N\tknd O [0.672, 1.159];\quad C\tknd O [0.799, 1.116]} \\
     \bottomrule
   \end{tabularx}}
 \end{table*}
@@ -163,6 +163,7 @@ By contrast, quadratic-weighted ordinal $\kappa_{\mathrm{QW}}$ separates cross-f
 Intra-family Neon\tknd Carbon (0.508) exceeds Carbon\tknd Opus (0.306) by $+0.203$ (BCa $+0.066$ to $+0.369$, $p_{\mathrm{Holm}} = 0.0168$).
 It also exceeds pooled cross-family concordance (0.340) by $+0.168$ (BCa $+0.039$ to $+0.320$, $p_{\mathrm{Holm}} = 0.0304$).
 Both differences stay positive under $K = 13$ slice-cluster resampling: Carbon\tknd Opus yields 95\% CI $+0.043$ to $+0.343$ (cluster $p = 0.0140$, Holm $p = 0.0420$), while pooled cross-family yields $+0.017$ to $+0.296$ (cluster $p = 0.0320$, Holm $p = 0.0640$).
+Across all 13 leave-one-slice-out jackknife subsamples, $\Delta\kappa_{\mathrm{QW}}$ remains strictly positive for both Carbon\tknd Opus ($[+0.151, +0.229]$) and pooled cross-family ($[+0.115, +0.200]$), ruling out single-slice dominance by the 30-round firmware slices.
 Intra minus Neon\tknd Opus ($+0.133$, BCa $-0.021$ to $+0.303$, $p = 0.123$, cluster $p = 0.127$) is not reliably above zero.
 
 \Cref{tab:p01_pairwise_irr} reports the complete pairwise agreement metrics and bootstrap intervals across $\mathcal{T}_{B}$, $\mathcal{T}_{S}$, and $\mathcal{T}_{\mathrm{all}}$.
@@ -205,14 +206,15 @@ On Critical\slash Major flags, $\kappa_{F}$ is 0.235 (BCa $[0.143,\allowbreak 0.
       S[table-format=+1.4, retain-explicit-plus]
       S[table-format=2.1]
       S[table-format=+1.3, retain-explicit-plus]
-      S[table-format=1.3] r@{}}
+      S[table-format=1.3]
+      S[table-format=1.2e-2, table-align-exponent=false]@{}}
     \toprule
     Pair / $2\times 2$ tuple & {$E[n_{11}]$} & {$A^{o}$} & {Cohen's $\kappa$}
       & {\makecell{$\kappa/\kappa_{\max}$\\ (\%)}} & {PABAK} & {Jaccard $J$}
       & {Fisher $p$} \\
     \midrule
     \multicolumn{8}{@{}l}{\emph{Panel A: binary \textup{\texttt{PASS\_10}} gate (prevalences: N 13.1\%, C 11.9\%, O 0.6\%---severely skewed for Opus)}} \\
-    Neon\tknd Carbon & 2.74 & 0.864 & +0.3768 & 39.7 & +0.727 & 0.294 & $2.90 \times 10^{-5}$ \\
+    Neon\tknd Carbon & 2.74 & 0.864 & +0.3768 & 39.7 & +0.727 & 0.294 & 2.90e-5 \\
     \quad $(10, 13, 11, 142)$ & & & {$[-0.1425, +0.9481]$} & & & & \\
     Neon\tknd Opus & 0.13 & 0.864 & -0.0110 & {---} & +0.727 & 0.000 & 1.000 \\
     \quad $(0, 23, 1, 152)$ & & & {$[-0.0110, +0.0732]$} & & & & \\
@@ -220,9 +222,9 @@ On Critical\slash Major flags, $\kappa_{F}$ is 0.235 (BCa $[0.143,\allowbreak 0.
     \quad $(0, 21, 1, 154)$ & & & {$[-0.0110, +0.0809]$} & & & & \\
     \midrule
     \multicolumn{8}{@{}l}{\emph{Panel B: binary Critical/Major flag (prevalences: N 52.3\%, C 67.0\%, O 32.4\%---non-degenerate)}} \\
-    Neon\tknd Carbon & 61.68 & 0.682 & +0.3536 & 50.5 & +0.364 & 0.579 & $1.03 \times 10^{-6}$ \\
+    Neon\tknd Carbon & 61.68 & 0.682 & +0.3536 & 50.5 & +0.364 & 0.579 & 1.03e-6 \\
     \quad $(77, 15, 41, 43)$ & & & {$[-0.6390, +0.6999]$} & & & & \\
-    Neon\tknd Opus & 29.80 & 0.665 & +0.3401 & 55.9 & +0.330 & 0.433 & $9.01 \times 10^{-7}$ \\
+    Neon\tknd Opus & 29.80 & 0.665 & +0.3401 & 55.9 & +0.330 & 0.433 & 9.01e-7 \\
     \quad $(45, 47, 12, 72)$ & & & {$[-0.6665, +0.6085]$} & & & & \\
     Carbon\tknd Opus & 38.22 & 0.506 & +0.1174 & 30.8 & +0.011 & 0.336 & 0.0594 \\
     \quad $(44, 74, 13, 45)$ & & & {$[-0.7754, +0.3811]$} & & & & \\

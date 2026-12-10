@@ -376,27 +376,24 @@ def draw(data):
             [("MAE (rubric points)", {"fontsize": pc.FS})],
             ha="center")
     pc.rich(cv, pb.x0 + pb.w / 2.0, y_xl,
-            [("concordance (", {"fontsize": pc.FS}),
+            [("concordance ", {"fontsize": pc.FS}),
              ("\u03ba", {"fontsize": pc.FS, "fontstyle": "italic"}),
              ("QW", {"fontsize": pc.FS_SMALL, "dy": SUB_DY}),
              (", ", {"fontsize": pc.FS}),
-             ("\u03c1", {"fontsize": pc.FS, "fontstyle": "italic"}),
-             (")", {"fontsize": pc.FS})],
+             ("\u03c1", {"fontsize": pc.FS, "fontstyle": "italic"})],
             ha="center")
     pc.rich(cv, pc_p.x0 + pc_p.w / 2.0, y_xl,
-            [("10/10 agreement (", {"fontsize": pc.FS}),
+            [("10/10 agreement ", {"fontsize": pc.FS}),
              ("\u03ba", {"fontsize": pc.FS, "fontstyle": "italic"}),
              (", ", {"fontsize": pc.FS}),
              ("A", {"fontsize": pc.FS, "fontstyle": "italic"}),
-             ("o", {"fontsize": pc.FS_SMALL, "fontstyle": "italic", "dy": SUP_DY}),
-             (")", {"fontsize": pc.FS})],
+             ("o", {"fontsize": pc.FS_SMALL, "fontstyle": "italic", "dy": SUP_DY})],
             ha="center")
     pc.rich(cv, pd.x0 + pd.w / 2.0, y_xl,
-            [("C/M agreement (", {"fontsize": pc.FS}),
+            [("C/M agreement ", {"fontsize": pc.FS}),
              ("\u03ba", {"fontsize": pc.FS, "fontstyle": "italic"}),
              (", ", {"fontsize": pc.FS}),
-             ("J", {"fontsize": pc.FS, "fontstyle": "italic"}),
-             (")", {"fontsize": pc.FS})],
+             ("J", {"fontsize": pc.FS, "fontstyle": "italic"})],
             ha="center")
     for p in panels:
         pc.panel_letter(cv, X_L if p.letter == "a" else p.x0, Y_LETTER, p.letter)

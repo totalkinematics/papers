@@ -21,8 +21,12 @@ Second, we track how scores and defect counts evolve across consecutive fix comm
   \tkwide{%
   \setlength{\tabcolsep}{4pt}%
   \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X l
-      S[table-format=3.0] S[table-format=1.2] r
-      S[table-format=2.1] r S[table-format=2.2] r@{}}
+      S[table-format=3.0] S[table-format=1.2]
+      S[table-format=1.2e-2, table-align-exponent=false]
+      S[table-format=2.1]
+      S[table-format=1.2e-2, table-align-exponent=false]
+      S[table-format=2.2]
+      S[table-format=1.2e-2, table-align-exponent=false]@{}}
     \toprule
     & & & \multicolumn{2}{c}{Score} & \multicolumn{2}{c}{10/10 rate} & \multicolumn{2}{c@{}}{Strict defects} \\
     \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(l){8-9}
@@ -35,13 +39,13 @@ Second, we track how scores and defect counts evolve across consecutive fix comm
     & Pre-blind & 17 & 8.63 & & 47.1 & & 6.00 & \\
     Strict clean ($\mathcal{T}_{S}$ vs.\ clean) & Blind & 174 & 8.22 & 0.119 & 19.5 & 0.0306 & 8.20 & 0.0929 \\
     & Pre-blind & 18 & 8.56 & & 44.4 & & 6.39 & \\
-    Matched early ($r \le 4$) & Blind & 24 & 7.38 & 0.0012 & 8.3 & 0.0083 & 13.92 & $1.06 \times 10^{-4}$ \\
+    Matched early ($r \le 4$) & Blind & 24 & 7.38 & 0.0012 & 8.3 & 0.0083 & 13.92 & 1.06e-4 \\
     & Pre-blind & 17 & 8.63 & & 47.1 & & 6.00 & \\
     \midrule
     \multicolumn{9}{@{}l}{\emph{Panel B: secondary review-level tests; treats within-round reviews as independent (clustered caveat)}} \\
-    All 590 reviews & Blind & 530 & 8.23 & 0.0488 & 8.1 & $2.03 \times 10^{-5}$ & 2.74 & 0.0116 \\
+    All 590 reviews & Blind & 530 & 8.23 & 0.0488 & 8.1 & 2.03e-5 & 2.74 & 0.0116 \\
     & Pre-blind & 60 & 8.48 & & 28.3 & & 2.28 & \\
-    Matched early ($r \le 4$) & Blind & 68 & 7.31 & $2.13 \times 10^{-6}$ & 1.5 & $1.05 \times 10^{-5}$ & 4.78 & $1.67 \times 10^{-8}$ \\
+    Matched early ($r \le 4$) & Blind & 68 & 7.31 & 2.13e-6 & 1.5 & 1.05e-5 & 4.78 & 1.67e-8 \\
     & Pre-blind & 60 & 8.48 & & 28.3 & & 2.28 & \\
     By seat: Neon & Blind & 177 & 8.27 & 0.617 & 12.4 & 0.0029 & 2.97 & 0.694 \\
     & Pre-blind & 23 & 8.30 & & 39.1 & & 3.00 & \\
@@ -68,7 +72,7 @@ On that identical commit, blind Opus scored 7/10 with 8 strict defects (2 Major,
 
 \begin{figure*}[tbp]
   \centering
-  \tkwidegraphic{figures/fig_p01_anchoring_regressions.pdf}
+  \includegraphics{figures/fig_p01_anchoring_regressions.pdf}
   \caption{Blind review suppressed early-round ceiling inflation without yielding monotonic fix-loop convergence across the December 2026 campaign.
   \textbf{a},~Round-matched early rounds ($r \le 4$) comparing pre-blind ($n = 17$, open) and blind ($n = 24$, filled) triplets show nearly six-fold lower any-seat 10/10 rates (8.3\% vs.\ 47.1\%) and over double the strict defects, beside the same-commit \texttt{55b916e} findings strip (8 Major, 8 Minor, 1 Improvement).
   \textbf{b},~Across five normalized progress quintiles ($n = 192$ triplets in 12 multi-round slices), slice-equal means rise from 7.74 to 8.18 ($+0.44$) whereas triplet-weighted means peak mid-campaign (8.33) and dip to 8.27.
@@ -77,15 +81,16 @@ On that identical commit, blind Opus scored 7/10 with 8 strict defects (2 Major,
 \end{figure*}
 
 \paragraph{Primary round-level vs.\ secondary review-level evidence}
-Because three seat reviews of one commit share underlying commit difficulty, review-level tests violate independence and understate standard errors.
+Because three seat reviews of one commit share commit difficulty, review-level tests violate independence and understate standard errors.
 We therefore lead with \emph{round-level (triplet)} inference (\cref{tab:p01_blind_vs_preblind}, Panel~A; \cref{fig:p01_anchoring_regressions}a).
-Across early rounds ($r \le 4$, 24 blind vs.\ 17 pre-blind triplets), round-depth matching removes the code-maturity confound.
-Blind triplets average 1.25 points lower (7.38 vs.\ 8.63, Mann\tknd Whitney $p = 0.0012$, rank-biserial $r_{\mathrm{rb}} = -0.598$) with a nearly six-fold lower any-seat 10/10 rate (8.3\% [2/24] vs.\ 47.1\% [8/17], Fisher $p = 0.0083$).
-Strict defects per round more than double (13.92 vs.\ 6.00, Mann\tknd Whitney $p = 1.06 \times 10^{-4}$; Critical+Major rises from 2.41 to 5.42/round, $p = 0.0012$).
+Across early rounds ($r \le 4$, 24 blind vs.\ 17 pre-blind triplets), matching by round depth removes code-maturity confounding.
+Blind triplets average 1.25 points lower (7.38 vs.\ 8.63, Mann--Whitney $p = 0.0012$, rank-biserial $r_{\mathrm{rb}} = -0.598$) with a nearly six-fold lower any-seat 10/10 rate (8.3\% [2/24] vs.\ 47.1\% [8/17], Fisher $p = 0.0083$).
+Strict defects per round more than double (13.92 vs.\ 6.00, Mann--Whitney $p = 1.06 \times 10^{-4}$; Critical+Major rises from 2.41 to 5.42/round, $p = 0.0012$).
+Because canonical early blind rounds include both boundary rounds and carry a higher CAD, control, and builds slice share than pre-blind rounds (16/24 [66.7\%] vs.\ 4/17 [23.5\%]), we also verify the strict-clean $r \le 4$ partition (22 strict blind vs.\ 18 clean pre-blind), where the gap strengthens (any-seat 10/10 rate 4.5\% [1/22] vs.\ 44.4\% [8/18], Fisher $p = 0.0055$; strict defects 14.23 vs.\ 6.39/round, Mann--Whitney $p = 1.96 \times 10^{-4}$).
 
 Across all 176 blind vs.\ 17 pre-blind triplets, blind rounds show lower any-seat pass rates (19.9\% [35/176] vs.\ 47.1\% [8/17], Fisher $p = 0.0272$) and more strict defects per round (8.22 vs.\ 6.00, MW $p = 0.0397$), while mean score stays borderline (8.22 vs.\ 8.63, MW $p = 0.0598$).
 Under the strict clean partition (174 vs.\ 18), only the any-seat pass gap stays below $\alpha = 0.05$ (19.5\% [34/174] vs.\ 44.4\% [8/18], Fisher $p = 0.0306$), whereas mean score (8.22 vs.\ 8.56, $p = 0.119$) and defects per round (8.20 vs.\ 6.39, $p = 0.0929$) attenuate.
-Across the 10 overlapping slices spanning canonical $\mathcal{T}_{P}$ and strict $\mathcal{T}_{S}$, comparing each slice's last pre-blind round directly to its first strict blind round yields 8 mean-score drops, 0 increases, and 2 ties (exact sign test $p = 0.0078$) alongside 8/10 strict-defect increases (9/11 drops, $p = 0.0039$, when adding the keyword false positive \tkpath{hand1/cad-guide} R1).
+To eliminate slice-mix confounding altogether, comparing each overlapping slice's last pre-blind round directly to its first strict blind round across the 10 slices spanning canonical $\mathcal{T}_{P}$ and strict $\mathcal{T}_{S}$ yields 8 mean-score drops, 0 increases, and 2 ties (exact sign test $p = 0.0078$) alongside 8/10 strict-defect increases (9/11 drops, $p = 0.0039$, when adding the keyword false positive \tkpath{hand1/cad-guide} R1).
 \Cref{fig:p01_anchoring_regressions}a summarizes the matched early-round contrast and same-commit control alongside the longitudinal and regression patterns analyzed next.
 
 For comparison with per-review studies, Panel~B of \cref{tab:p01_blind_vs_preblind} lists review-level contrasts under the within-round clustering caveat.
@@ -179,7 +184,7 @@ This plateau reflects both pre-blind score inflation in Quintile~1 and late-roun
     \midrule
     Mean score drop ($\bar{x}_{r+1} < \bar{x}_{r}$) & 41.2 & 73; [34.3, 48.6] & 40.6 & 65; [33.3, 48.4] & 41.1 & 74; [34.2, 48.4] \\
     Min score drop ($\min x_{r+1} < \min x_{r}$) & 28.2 & 50; [22.1, 35.3] & 26.9 & 43; [20.6, 34.2] & 28.3 & 51; [22.3, 35.3] \\
-    Drop $\ge 9/9/9 \to < 9/9/9$ (uncond.) & 12.4 & 22; [8.4, 18.1] & 10.6 & 17; [6.7, 16.4] & 12.2 & 22; [8.2, 17.8] \\
+    Drop $\ge 9/9/9 \to {<}\,9/9/9$ (uncond.) & 12.4 & 22; [8.4, 18.1] & 10.6 & 17; [6.7, 16.4] & 12.2 & 22; [8.2, 17.8] \\
     New Critical from $\mathrm{Crit} = 0$ & 6.8 & 12; [3.9, 11.5] & 7.5 & 12; [4.3, 12.7] & 7.2 & 13; [4.3, 12.0] \\
     Major increase ($\mathrm{Maj}_{r+1} > \mathrm{Maj}_{r}$) & 39.0 & 69; [32.1, 46.3] & 38.8 & 62; [31.5, 46.5] & 39.4 & 71; [32.6, 46.7] \\
     Minor increase ($\mathrm{Min}_{r+1} > \mathrm{Min}_{r}$) & 40.7 & 72; [33.7, 48.0] & 39.4 & 63; [32.1, 47.1] & 40.0 & 72; [33.1, 47.3] \\

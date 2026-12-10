@@ -462,13 +462,13 @@ def draw(data):
     info_a = panel_a(fig, cv, data)
     info_b = panel_b(fig, cv, data)
     info_c = panel_c(fig, cv, data)
-    # Draw multi-run Mann-Whitney footnote with exact unhinted PDF metrics
-    # so every run's advance matches the saved vector PDF without drift.
+    # Draw multi-run Mann-Whitney footnote at 7 pt (matching sibling FOOT1 notes)
+    # with exact unhinted PDF metrics and the exponent kept at the 7 pt floor.
     pc.rich(cv, A2[0], FOOT1,
-            [("Mann\u2013Whitney ", {"fontsize": pc.FS}),
-             ("p", {"fontsize": pc.FS, "fontstyle": "italic"}),
-             (" = 1.06 \u00d7 10", {"fontsize": pc.FS}),
-             ("\u22124", {"fontsize": pc.FS_SMALL, "dx": 0.4 / 72.0, "dy": 3.0 / 72.0})],
+            [("Mann\u2013Whitney ", {"fontsize": pc.FS_SMALL}),
+             ("p", {"fontsize": pc.FS_SMALL, "fontstyle": "italic"}),
+             (" = 1.06 \u00d7 10", {"fontsize": pc.FS_SMALL}),
+             ("\u22124", {"fontsize": pc.FS_SMALL, "dx": 0.4 / 72.0, "dy": 2.6 / 72.0})],
             ha="left")
     pc.panel_letter(cv, X_L, Y_A, "a")
     pc.panel_letter(cv, X_L, Y_B, "b")

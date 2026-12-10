@@ -21,7 +21,7 @@ Fourth, field evidence from multi-repository engineering campaigns---measuring h
 In this monograph---Volume~I, Paper~01 of the Total Kinematics Technical Series---we test whether strictly blind, cross-family adversarial councils overcome single-seat blind spots in an operational autonomous engineering campaign.
 Our empirical corpus spans six pre-fabrication repositories: \tkpath{tk1}, \tkpath{hand1}, \tkpath{glove1}, \tkpath{dog1}, \tkpath{robotics-builds}, and \tkpath{site}.
 The \tkpath{site} repository hosts the \mbox{\tkpath{totalkinematics.tech}} portal (see \cref{sec:limitations-hardware} for hardware status).
-Across 13 logged slice keys (12 multi-round engineering workstreams plus one single-round blind control), the repositories span parametric OpenCASCADE and CadQuery geometry, C++17 firmware with sanitizers and differential replay, and MuJoCo simulation with PPO training.
+Across 13 logged slice keys (12 multi-round engineering workstreams plus one single-round blind control), the repositories span parametric OpenCASCADE and CadQuery geometry, C++17 firmware with sanitizers and differential replay, and MuJoCo simulation with PPO training~\citep{todorov2012mujoco,schulman2017ppo}.
 They also cover a Swift~6 iOS client, electrical safety state machines, bills of materials (BOMs), 73-page build guides, and static web distribution~\citep{tk2026p04,tk2026p05,tk2026p06,tk2026p07,tk2026p08,tk2026p09,tk2026p10,tk2026p11,tk2026p12,tk2026p13,tk2026p14,tk2026p15,tk2026p16}.
 At every council round, three independent seats---Gemini~4 Neon ($\mathrm{N}$), Gemini~4 Carbon ($\mathrm{C}$), and Claude~Opus~5.5 ($\mathrm{O}$)---audit the identical commit SHA in ephemeral read-only clones.
 Seats have zero access to prior-round or sibling reports, and score-anchoring cues are stripped from prompts and commit metadata.
@@ -29,7 +29,7 @@ A commit clears the council gate only on a unanimous 10/10 (\texttt{PASS\_10}) v
 
 \begin{figure*}[tbp]
   \centering
-  \tkwidegraphic{figures/fig_p01_teaser_means_gates.pdf}
+  \includegraphics{figures/fig_p01_teaser_means_gates.pdf}
   \caption{Similar seat means conceal starkly divergent merge gates and defect discovery across the canonical blind cohort ($n = 176$ identical-commit triplets).
   \textbf{a},~Score histograms on the \mbox{0--10} rubric with downward mean triangles; Opus accounts for all eight scores $\le 4$ and places 102 scores at 9/10.
   \textbf{b},~UpSet intersections of Critical/Major flags over the 139 council-flagged blind rounds (37 rounds drew no Critical/Major flag); only 38 rounds draw three-way consensus while 49 are single-seat catches.
@@ -58,19 +58,19 @@ This monograph makes six empirical and methodological contributions within the V
   \item \emph{Strictly blind cross-family council protocol.}
   \Cref{sec:protocol} defines four operational invariants: commit identity ($I_{1}$), strict blindness ($I_{2}$), read-only clone isolation ($I_{3}$), and prompt neutrality ($I_{4}$).
   It also introduces council-relative gate metrics, a three-tier status ladder (\emph{reported}, \emph{fixer-closed}, \emph{council-confirmed}), and a locked 590-review corpus with byte-level hygiene checks.
-  \item \emph{Mean-parity, tail-divergence calibration analysis.}
-  Using paired omnibus tests, $B = 10{,}000$ BCa bootstrap intervals, and Holm\tknd Bonferroni control, \cref{sec:calibration-means} shows that equal seat means coexist with sharply divergent pass rates, severity allocations, and hard vetoes.
+  \item \emph{Mean-parity, tail-divergence calibration.}
+  Using paired omnibus tests, $B = 10{,}000$ BCa bootstrap intervals, and Holm--Bonferroni control, \cref{sec:calibration-means} shows that equal seat means coexist with sharply divergent pass rates, severity allocations, and hard vetoes.
   \item \emph{Prevalence-safe cross-model orthogonality.}
   \Cref{sec:calibration-family,sec:calibration-byrt} quantify intra-family and cross-family disagreement via exact $2^{N}$ sign-flip tests, $2^{13}$ slice-cluster tests, tail-trimmed sensitivity checks, Byrt $\kappa_{\max}$ ceilings on \texttt{PASS\_10}, and binary Critical/Major $\kappa$.
   This separates marginal threshold divergence from conditional error independence while explicitly naming family-versus-effort and self-preference confounds.
   \item \emph{Cooperative Shapley blocker and coverage attribution.}
-  \Cref{sec:shapley} evaluates all seven non-empty subsets across four targets and computes exact three-player Shapley shares, showing that Critical/Major breadth, Critical-only spotting, and gate stringency separate across seats.
+  \Cref{sec:shapley} evaluates all seven non-empty subsets across four targets and computes exact three-player Shapley shares, showing that Critical\slash Major breadth, Critical-only spotting, and gate stringency separate across seats.
   \item \emph{Anchoring suppression and adjacent-round fix regressions.}
   Combining a same-commit natural A/B (\texttt{55b916e}), a hybrid round (\texttt{1c56657}), and round-matched ($r \le 4$) contrasts, \cref{sec:anchoring} shows lower premature pass rates under blind review (8.3\% vs.\ 47.1\% at the round level; $19.3\times$ lower at the clustered review level).
   Across 177 strict adjacent fix transitions ($r \to r+1$), 59.9\% show higher Major or Minor defect counts and 52.4\% drop below 9/9/9 after reaching $\ge 9/9/9$.
   \item \emph{Commit-level forensic blind spots and epilogue.}
-  Six case studies examine executable defects across Swift networking, NumPy C-API boundaries, non-convex 3D hulls, CAN power-board fuzzing (including a \emph{beneficial surviving mutant}, \texttt{M14}), and ergonomic traps (\cref{sec:cases}).
-  Together with post-snapshot audits through 601 reviews---including an eleventh Opus sole block on \tkpath{glove1/firmware-app} R33---these cases show why green CI suites and single-seat 10/10 passes still miss real defects.
+  Six case studies examine executable defects in Swift networking, NumPy C-API checks, non-convex 3D hulls, CAN power-board fuzzing (including beneficial surviving mutant \texttt{M14}), and ergonomic traps (\cref{sec:cases}).
+  With post-snapshot audits through 601 reviews---including an eleventh Opus sole block on \tkpath{glove1/firmware-app} R33---these cases show why green CI suites and single-seat 10/10 passes still miss real defects.
 \end{enumerate}
 
 \paragraph{Series scope and companions}
